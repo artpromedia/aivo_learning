@@ -448,9 +448,12 @@ mobile app mirrors them via `packages/nav-registry`):
 2. **Learner + assessments**: sign out → learner sign-in (`/signin/learner`
    on web; "I'm a learner" on mobile) → pick "Alex Review" → PIN. Home
    `/learner`, tutors `/learner/stages`, quizzes `/learner/quizzes`,
-   homework `/learner/homework` (camera/photo permission prompt appears here
-   — homework photo upload). Baseline assessment runs from first-run learner
-   onboarding (screens `Baseline`, `BaselineReadiness`, `Assessment`).
+   homework `/learner/homework`. During the active window, use an eligible
+   test account with guardian consent to check typed coaching. Check for the
+   unavailable state outside the window, when an account lacks eligibility or
+   consent, and when coaching cannot serve. File reading remains disabled.
+   Baseline assessment runs from first-run learner onboarding (screens `Baseline`,
+   `BaselineReadiness`, `Assessment`).
    **Device-memory prerequisite (state it in the notes!)**: on mobile the
    learner profile tiles come from device-local family memory written at
    parent sign-in (`familyDevice.ts`), so on a fresh install the reviewer
@@ -522,20 +525,22 @@ Points to state in both consoles' review notes:
   the App Store subscription sheet (iOS), Google Play subscriptions
   (Android), or aivolearning.com billing settings (web/Stripe). Cancelling
   Focus is independent of the base plan; access continues to the end of the
-  paid period. The AIVO Pad includes Focus on the Pad (device-scoped
-  entitlement — never charged), so a Pad-only family has nothing to buy.
+  paid period. For the future release, Focus is planned to come with the
+  Aivo Pad at no extra charge.
 
 ## 6. AI-generated content and child-safety disclosures
 
 Facts to put behind the Play "AI-generated content" declaration and Apple
 review notes:
 
-- Production lesson scripts run in `authored_only` mode
-  (`AIVO_LESSON_SCRIPT_MODE="authored_only"`, `AIVO_FEATURE_GENERATED_LESSONS="false"`):
-  learners receive authored or deterministically compiled curriculum content
-  server-side. Interactive tutor turns and assessment/brain assistance are
-  served server-side (`ai-svc` / `tutor-svc`) behind safety and consent gates;
-  the mobile app renders only server responses — no on-device LLM generation.
+- The approved extension ends December 19, 2026 (UTC, inclusive) and covers
+  the legacy hosted fallback. Confirm the deployed cutoff for the candidate
+  before preparing these disclosures. During its active window, eligible
+  test accounts with guardian consent can use server-side lesson generation
+  and typed homework coaching. Other accounts receive authored curriculum
+  content and the Homework Helper unavailable state. Photo and PDF reading
+  remains disabled. Tutor and assessment assistance is subject to server-side
+  safety and consent gates. The mobile app renders server responses.
 - Guardrails are code, not policy prose: `services/responsible-ai-svc`
   (policy catalog `policies.ts`/`policy.ts`, runtime evaluation
   `evaluate.ts`, incident intake `incidents.ts`, parent **opt-outs**

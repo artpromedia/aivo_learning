@@ -1,0 +1,52 @@
+# Use a synthetic caregiver grant that includes goals and a current IEP
+# revision on the scoped learner. No observation or acknowledgment is filed.
+appId: com.aivo.mobile
+name: caregiver-iep-advisory
+tags:
+  - caregiver
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Caregiver"
+      ROLE_ID: "auth-role-caregiver"
+      EMAIL: ${MAESTRO_CAREGIVER_EMAIL}
+      PASSWORD: ${MAESTRO_CAREGIVER_PASSWORD}
+- extendedWaitUntil:
+    visible: "Hi there"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Choose a learner"
+    commands:
+      - tapOn:
+          id: "caregiver-learner-${MAESTRO_LEARNER_ID}"
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "goals"
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_CAREGIVER_GOAL_TITLE}
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Advisory — no consent authority"
+    direction: DOWN
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "Share with the team"
+    direction: DOWN
+    timeout: 15000
+- assertVisible:
+    text: "Share with the team"
+    enabled: false
+- scrollUntilVisible:
+    element:
+      text: "I've read this plan"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Acknowledging says you've read the current plan. It is not approval and not consent — only a parent or guardian can give those."

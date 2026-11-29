@@ -53,8 +53,10 @@ manifestVersion: 1
 # (the visitor is anonymous; the suite mints its own platform principal), so
 # fixtureRevision is untouched. cross-tenant-denial and
 # messages-notification-destinations record their P11 real-service lanes.
-# r2026-11-01.1: public enquiry browser debt closed by the cross-app,
-# real-service Playwright lane in ci.yml real-service-journeys.
+# r2026-11-01.1: public enquiry browser evidence added; the browser debt is
+# closed by the cross-app, real-service Playwright lane in ci.yml
+# real-service-journeys.
+# r2026-11-28.1: add CX-4 family, public storefront, staff and learner journeys.
 # r2026-11-29.1: CC-1 (finding E2E-02) adds two variants of
 # homework-open-session-start: homework-typed-entry-guided and
 # homework-photo-unavailable-typed-entry. Same fixture aliases, so
@@ -75,7 +77,7 @@ revision: r2026-11-29.1
 # (scripts/ci/journey-manifest-lib.mjs, code fixture-revision-mismatch) so no
 # new evidence can inherit a stale fixture identity again.
 fixtureRevision: r2026-11-14.2
-requiredRoles: [parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
+requiredRoles: [public, parent, learner, teacher, therapist, caregiver, district-admin, school-admin, platform-admin]
 
 journeys:
   # ── authentication & access ────────────────────────────────────────────────
@@ -1071,9 +1073,8 @@ journeys:
   # CRM delivery, the platform-admin lead queue — executes as ONE real-service
   # run in ci.yml real-service-journeys
   # (apps/web/src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts),
-  # whose execution record the production certificate reads. That suite is
-  # not a Playwright spec, so the web evidence stays an honest debt: no
-  # browser spec drives the public form and the platform-admin inbox.
+  # whose execution record the production certificate reads. The separate
+  # Playwright spec below drives the public form and the platform-admin inbox.
   - id: public-enquiry-platform-lead
     role: platform-admin
     feature: sales-intake
@@ -1533,3 +1534,381 @@ journeys:
     requiredTestIds: []
     evidence:
       webPlaywrightSpec: e2e/tests/staging/clerk-adult-journeys.spec.ts
+
+  # ── CX-4: family, public surfaces, learner work, and workforce ─────────────
+  - id: sponsor-voucher-redemption
+    role: parent
+    feature: sponsorship
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/billing/upgrade
+    mobileScreen: Billing
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: ["/api/billing/learners/[learnerId]/plan"]
+    backendWrites: [/api/billing/sponsors/vouchers/redeem]
+    expectedStates:
+      success: the selected learner gains the sponsored plan and caregiver seat, and the sponsor sees aggregates only
+      empty: a blank voucher cannot be redeemed
+      wrongRole: a sponsor or learner cannot redeem on behalf of a parent
+      forbidden: a voucher for an ineligible learner is refused without changing the plan
+      notFound: an unrecognized or expired voucher yields a typed error
+      offlineOrServerError: an unavailable service leaves the existing plan intact and displays the redemption error
+    backCancelBehavior: leaving before submission keeps the selected learner's plan unchanged
+    requiredAuditEvent: null
+    requiredTestIds: [sponsor-coverage-summary]
+    evidence:
+      webPlaywrightSpec: e2e/tests/adaptive-persona.spec.ts
+      androidMaestroFlow:
+        debt: "A repeatable mobile redemption needs a distinct disposable voucher and learner per platform"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "A repeatable mobile redemption needs a distinct disposable voucher and learner per platform"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: family-deletion
+    role: parent
+    feature: data-rights
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/privacy/delete
+    mobileScreen: Privacy
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: ["/api/parent/learners/[learnerId]/deletion-request"]
+    backendWrites: ["/api/parent/learners/[learnerId]/deletion-request"]
+    expectedStates:
+      success: a parent requests deletion of one learner and sees a durable pending request, which can be withdrawn during the grace period
+      empty: there is no pending request before submission
+      wrongRole: a learner cannot review or request deletion from parent privacy
+      forbidden: the signed-in parent cannot request deletion for an unrelated learner
+      notFound: an unknown learner returns no request or family data
+      offlineOrServerError: a failed write leaves the displayed deletion state unconfirmed
+    backCancelBehavior: escaping before submission leaves the learner untouched; withdrawal cancels an accepted pending request
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/family-erasure/parent-privacy.spec.ts
+      androidMaestroFlow:
+        debt: "Native request and withdrawal need a disposable family fixture and a reset that preserves siblings"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "Native request and withdrawal need a disposable family fixture and a reset that preserves siblings"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: family-data-export
+    role: parent
+    feature: data-rights
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /parent/privacy/export
+    mobileScreen: Privacy
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: [/api/parent/learners]
+    backendWrites: ["/api/learners/[learnerId]/data-rights"]
+    expectedStates:
+      success: a parent downloads a JSON record for the selected learner
+      empty: a family with no learners is shown the empty export list
+      wrongRole: a learner cannot export from parent privacy
+      forbidden: an unrelated learner's export is refused without revealing their record
+      notFound: a missing learner returns the same refusal as a learner outside the family
+      offlineOrServerError: a failed export displays an error and saves no file
+    backCancelBehavior: the privacy link returns to the parent privacy menu
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/family-erasure/parent-privacy.spec.ts
+      androidMaestroFlow:
+        debt: "The native share/export result needs a synthetic family and a device fixture that can inspect the selected learner's JSON"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "The native share/export result needs a synthetic family and a device fixture that can inspect the selected learner's JSON"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: help-center-search-and-article
+    role: public
+    feature: help-center
+    criticality: P2
+    requiredEntitlement: null
+    webRoute: /search
+    mobileScreen: null
+    approvedSurfaceDifference: public Help Center is a standalone browser surface
+    entrySource: in-app-cta
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: [/api/search]
+    backendWrites: []
+    expectedStates:
+      success: searching from the Help Center home and selecting a match opens the full article
+      empty: an unknown query explains no results and offers recovery links
+      wrongRole: public search accepts anonymous visitors
+      forbidden: unpublished articles do not appear in public results
+      notFound: an unknown article shows the branded 404
+      offlineOrServerError: a failed suggestion request does not discard the search text
+    backCancelBehavior: browser Back restores the search results with the original query
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: apps/help-center/e2e/help-center.spec.ts
+
+  - id: shop-browse-and-bag
+    role: public
+    feature: shop
+    criticality: P2
+    requiredEntitlement: null
+    webRoute: /
+    mobileScreen: null
+    approvedSurfaceDifference: merchandise Shop is a standalone browser surface
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: [/api/catalog]
+    backendWrites: [/api/checkout]
+    expectedStates:
+      success: a visitor finds a product, chooses a size and retains their bag through a reload
+      empty: no matching products offers a return to the full collection
+      wrongRole: browsing accepts anonymous visitors
+      forbidden: an invalid product option cannot be purchased
+      notFound: an unknown product shows the shop 404
+      offlineOrServerError: a closed or unavailable checkout explains the problem and keeps the saved bag
+    backCancelBehavior: Back from checkout returns to the saved bag
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec: e2e/shop/shop-bag.spec.ts
+
+  - id: shop-stripe-purchase
+    role: public
+    feature: shop
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /checkout
+    mobileScreen: null
+    approvedSurfaceDifference: merchandise checkout uses Stripe's browser surface
+    entrySource: in-app-cta
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: [/order-status]
+    backendWrites: [/api/checkout, /api/webhooks/stripe]
+    expectedStates:
+      success: the Stripe payment and webhook produce one confirmed order visible from the checkout browser
+      empty: an empty bag cannot start checkout
+      wrongRole: a different browser cannot read the order by session ID alone
+      forbidden: an unrecognized payment notification cannot confirm an order
+      notFound: an unknown order shows the recovery page
+      offlineOrServerError: the Shop says payment is unconfirmed until the webhook is persisted
+    backCancelBehavior: cancelling returns to the bag without showing a paid order
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "provider: the candidate Shop ships in preview; Stripe sandbox keys, a sandbox catalog, webhook delivery and suppressed fulfillment are needed to exercise a real test purchase"
+        expires: "2026-12-31"
+        owner: commerce
+
+  - id: learner-discovery
+    role: learner
+    feature: discovery
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /onboarding/baseline-adaptive
+    mobileScreen: LinkedAssessment
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites: ["/api/baseline/[learnerId]/start", "/api/baseline/[learnerId]/respond", "/api/baseline/[learnerId]/finalize"]
+    expectedStates:
+      success: an authorized learner opens the assessment runner, chooses an input method and responds to a real item
+      empty: a new run starts at the first item after the access check
+      wrongRole: another learner cannot reuse the assessment URL
+      forbidden: missing guardian consent blocks the assessment
+      notFound: an unknown run can be recovered without leaking another learner's results
+      offlineOrServerError: a dropped connection preserves the chosen response and retries it once
+    backCancelBehavior: progress stays with the learner's run on return
+    requiredAuditEvent: null
+    requiredTestIds: [baseline-mode-touch, baseline-skip]
+    evidence:
+      webPlaywrightSpec: e2e/tests/learner-journeys/ws3-discovery-child.discovery.spec.ts
+      androidMaestroFlow:
+        debt: "The pending child Discovery flow requires a disposable consented run and platform-specific roster fixture"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "The pending child Discovery flow requires a disposable consented run and platform-specific roster fixture"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: learner-today
+    role: learner
+    feature: learner-planning
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /learner
+    mobileScreen: LearnerHome
+    entrySource: tab-navigation
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: [/api/learn/plan/today]
+    backendWrites: []
+    expectedStates:
+      success: every Today tile opens its lesson or an explanatory not-ready state
+      empty: without an available assignment the learner still has a usable Today view
+      wrongRole: a parent session does not act as a learner
+      forbidden: a tile that the learner cannot act on stays disabled or shows the relevant access state
+      notFound: a stale target offers a way back to Today
+      offlineOrServerError: an unservable lesson gives a reason without an unusable Retry
+    backCancelBehavior: Back returns to the same learner's Today
+    requiredAuditEvent: null
+    requiredTestIds: [today-tasks]
+    evidence:
+      webPlaywrightSpec: e2e/tests/learner-journeys/today-tiles-servable.spec.ts
+      androidMaestroFlow:
+        debt: "The existing Stage Today flow checks the navigation shell, but needs a candidate tile fixture that can assert the actual lesson outcome"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "The existing Stage Today flow checks the navigation shell, but needs a candidate tile fixture that can assert the actual lesson outcome"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: learner-learning-studio
+    role: learner
+    feature: lesson-studio
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /learner/studio/[occurrenceId]
+    mobileScreen: StudioSequence
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites: [/api/learning/lesson-studio/prepare]
+    expectedStates:
+      success: a Today assignment serves a Studio envelope and the learner submits scored work through the published steps
+      empty: no served envelope results in a typed not-ready state
+      wrongRole: an adult session does not start work as the learner
+      forbidden: another learner's occurrence does not return its content
+      notFound: an unknown occurrence offers recovery
+      offlineOrServerError: a service refusal explains what happened and keeps saved work
+    backCancelBehavior: leaving the Studio goes back to shell or Today without losing committed work
+    requiredAuditEvent: null
+    requiredTestIds: [studio-envelope-host, studio-next-step-button]
+    evidence:
+      webPlaywrightSpec: e2e/tests/adaptive-persona.spec.ts
+      androidMaestroFlow:
+        debt: "A candidate native Studio envelope fixture is required to distinguish this path from the legacy lesson shell"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "A candidate native Studio envelope fixture is required to distinguish this path from the legacy lesson shell"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: learner-generated-lesson
+    role: learner
+    feature: lesson-generation
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /learner/stage/[tutorId]
+    mobileScreen: TutorStage
+    entrySource: direct-url
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites: [/api/lesson-shell/prepare]
+    expectedStates:
+      success: the candidate prepares a generated lesson and the learner can start its served steps
+      empty: no qualified content results in an explicit unavailable reason
+      wrongRole: a non-learner cannot start a lesson as the learner
+      forbidden: an unentitled learner sees the applicable gate
+      notFound: an unknown tutor cannot prepare a lesson
+      offlineOrServerError: generation failure is typed, and any served fallback reports its actual provenance
+    backCancelBehavior: leaving before work preserves the ability to prepare a lesson later
+    requiredAuditEvent: null
+    requiredTestIds: [lesson-shell-root, lesson-step-counter]
+    evidence:
+      webPlaywrightSpec: e2e/learner-journeys/generated-lesson.spec.ts
+      androidMaestroFlow:
+        debt: "The generated lesson device flow needs a candidate with a generated-content binding and a provenance assertion"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "The generated lesson device flow needs a candidate with a generated-content binding and a provenance assertion"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: learner-scrap-pad-turn-in
+    role: learner
+    feature: lesson-work
+    criticality: P1
+    requiredEntitlement: null
+    webRoute: /learner/stage/[tutorId]
+    mobileScreen: TutorStage
+    entrySource: in-app-cta
+    requiredPlatforms: [web, android, ios]
+    fixtureAliases: []
+    backendReads: []
+    backendWrites: []
+    expectedStates:
+      success: a learner turns in work, confirms the answer and sees the same judged verdict as an authorized adult reviewer
+      empty: a blank answer cannot be confirmed
+      wrongRole: an unrelated viewer cannot read the submitted work
+      forbidden: turning in work requires access to the live lesson step
+      notFound: an unknown work record reveals no work
+      offlineOrServerError: an incomplete upload or scoring failure does not show a confirmed verdict
+    backCancelBehavior: leaving a step without confirmation does not assert that the work was scored
+    requiredAuditEvent: null
+    requiredTestIds: [work-capture, turnin-canvas, turnin-submit, turnin-confirm, turnin-feedback, work-review-item]
+    evidence:
+      webPlaywrightSpec:
+        debt: "The gated browser test exists, but the reviewed web stage does not expose the turn-in and adult verdict selectors it requires"
+        expires: "2026-12-31"
+        owner: learner-journeys
+      androidMaestroFlow:
+        debt: "The existing pending touch flow needs a ready show-work step and per-platform reset"
+        expires: "2026-12-31"
+        owner: e2e-platform
+      iosMaestroFlow:
+        debt: "The existing pending touch flow needs a ready show-work step and per-platform reset"
+        expires: "2026-12-31"
+        owner: e2e-platform
+
+  - id: staff-workforce-sign-in
+    role: platform-admin
+    feature: authentication
+    criticality: P0
+    requiredEntitlement: null
+    webRoute: /login
+    mobileScreen: null
+    approvedSurfaceDifference: PE-01 web handoff for the staff control plane
+    entrySource: direct-url
+    requiredPlatforms: [web]
+    fixtureAliases: []
+    backendReads: [/api/auth/sso/start, /api/auth/sso/callback]
+    backendWrites: []
+    expectedStates:
+      success: each synthetic staff assignment for sys, sales, marketing, support, finance, audit, ops and privacy signs in and sees its role's real home
+      empty: a staff identity without an active assignment receives no staff workspace
+      wrongRole: each role is refused at least one screen outside its assignment
+      forbidden: a login without the required assurance fails closed
+      notFound: an unrecognized identity does not reveal staff data
+      offlineOrServerError: the sign-in door displays the provider failure and allows a fresh attempt
+    backCancelBehavior: a cancelled provider session returns to staff sign-in with no active workforce session
+    requiredAuditEvent: null
+    requiredTestIds: []
+    evidence:
+      webPlaywrightSpec:
+        debt: "provider: DV-2 supplies the staging OIDC application, synthetic accounts and real workforce sign-in spec for all eight assignments"
+        expires: "2026-12-31"
+        owner: workforce

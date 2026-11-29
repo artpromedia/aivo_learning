@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { mockAppState, mockUseData, resetTestState } from "./test-utils";
 import { TherapistSessions } from "@mobile/screens/TherapistSessions";
 
@@ -27,5 +27,22 @@ describe("TherapistSessions", () => {
     const view = render(<TherapistSessions />);
     expect(view.toJSON()).toBeTruthy();
     expect(screen.queryByText(/conflict comparison|offline replay/i)).toBeNull();
+  });
+
+  it("toggles the composer for a specific session and disables saving an empty note", () => {
+    const session = { id: "session-1", learnerId: "learner-1", title: "Reading support", kind: "therapy", startsAt: "2026-04-03T09:00:00.000Z" };
+    const sessions = { status: "success", data: [session], reload: jest.fn() };
+    const emptyNotes = { status: "success", data: [], reload: jest.fn() };
+    mockUseData.mockImplementation((_loader, deps) => deps[0] === "tenant-1" ? sessions : emptyNotes);
+    render(<TherapistSessions />);
+
+    fireEvent.press(screen.getByTestId("therapist-session-session-1"));
+    expect(screen.getByTestId("therapist-session-session-1").props.accessibilityState.expanded).toBe(true);
+    expect(screen.getByTestId("therapist-session-notes-session-1")).toBeTruthy();
+    expect(screen.getByTestId("therapist-session-note-save-session-1").props.accessibilityState.disabled).toBe(true);
+    fireEvent.changeText(screen.getByTestId("therapist-session-note-draft-session-1"), "Synthetic therapy observation");
+    expect(screen.getByTestId("therapist-session-note-save-session-1").props.accessibilityState.disabled).toBe(false);
+    fireEvent.press(screen.getByTestId("therapist-session-session-1"));
+    expect(screen.queryByTestId("therapist-session-notes-session-1")).toBeNull();
   });
 });

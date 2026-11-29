@@ -1,0 +1,36 @@
+appId: com.aivo.mobile
+name: learner-work-offline-screen-certification
+tags: [learner, android-only, screen-certification]
+onFlowComplete:
+  - setAirplaneMode: disabled
+---
+- runFlow: helpers/fixture-learner.yaml
+- setAirplaneMode: enabled
+# The cached profile can retain the navigation. Link delivery also reaches
+# My work from the supported layout when its visible tabs vary by learner.
+- openLink: aivo://learner/work
+- extendedWaitUntil:
+    visible:
+      id: 'work-feed-(unavailable|source-unavailable)'
+    timeout: 45000
+- assertNotVisible:
+    id: work-feed-empty
+- assertNotVisible:
+    id: work-feed-list
+- scrollUntilVisible:
+    element:
+      id: work-feed-retry
+    direction: DOWN
+    timeout: 20000
+- setAirplaneMode: disabled
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: work-feed-retry
+- scrollUntilVisible:
+    element:
+      id: work-open-quiz-${MAESTRO_QUIZ_ID}
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible:
+    id: work-feed-retry

@@ -69,7 +69,7 @@ import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-cove
 import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 import { blankSourceComments } from "./release/source-comments.mjs";
 import { blankSourceBindingBrackets } from "./release/source-bindings.mjs";
-import { isGatedSurface, loadProductionFlags, scanFlagBackedClaims } from "./release/flag-backed-claims.mjs";
+import { loadProductionFlags, scanFlagBackedClaims } from "./release/flag-backed-claims.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -112,6 +112,7 @@ const TARGET_GLOBS = [
   "apps/web/src/lib/billing",
   "apps/web/src/lib/seo.ts",
   "apps/web/src/lib/app-stores.ts",
+  "apps/web/src/lib/marketing/support-cost-comparison.ts",
   "apps/shop/src",
   "apps/help-center/src/content",
   "apps/help-center/messages",
@@ -123,8 +124,13 @@ const TARGET_GLOBS = [
   "docs/enterprise/admin-guide.md",
   "docs/enterprise/README.md",
 ];
+const FLAG_CLAIM_TARGETS = [
+  "apps/help-center/src/app/(site)",
+  "apps/help-center/src/components",
+  "docs/mobile-app/21-store-review-package.md",
+];
 
-const TARGET_EXTS = new Set([".md", ".json", ".ts", ".tsx", ".js", ".jsx", ".html"]);
+const TARGET_EXTS = new Set([".md", ".mdx", ".json", ".ts", ".tsx", ".js", ".jsx", ".html"]);
 
 // Structural exclusions only — never used to hide a real public-claim defect.
 const EXCLUDE_SUBSTRINGS = [
@@ -385,7 +391,7 @@ const files = TARGET_GLOBS.flatMap(listFiles).filter(
 // Every other rule (prohibited wordings, SOC 2, emotion claims, learner caps,
 // trial drift) applies to every namespace — an authenticated surface must not
 // overclaim either.
-const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer.", "onboarding.", "auth.", "parent.billing.", "billing."];
+const PUBLIC_MESSAGE_PREFIXES = ["marketing.", "trust.", "common.footer.", "onboarding.", "auth.", "parent.billing.", "billing.", "help."];
 
 function messagePublicPaths(raw) {
   // Returns the set of raw line numbers whose string value lives under a
@@ -526,8 +532,8 @@ for (const file of files) {
       }
       // Flag-backed capability claims (PR1 / B2 / B7): fail when public copy
       // makes a positive claim whose required production flags are OFF.
-      if (!denial && !approvedSentence && Object.keys(PROD_FLAGS).length > 0 && !isGatedSurface(fileRel, line)) {
-        for (const ff of scanFlagBackedClaims(normalize(launchText), PROD_FLAGS)) {
+      if (Object.keys(PROD_FLAGS).length > 0) {
+        for (const ff of scanFlagBackedClaims(normalize(launchText), PROD_FLAGS, { fileRel, legacyExempt: denial || approvedSentence })) {
           add(fileRel, lineNo, ff.severity, ff.message, line.trim());
         }
       }
@@ -543,6 +549,21 @@ for (const file of files) {
       !approved
     ) {
       add(fileRel, lineNo, "P1", "assurance report described as available; no such report exists", line.trim());
+    }
+  }
+}
+
+// The additional Help Center UI paths and reviewer notes need the production
+// availability check. Strip source comments there just as for web pages.
+for (const file of FLAG_CLAIM_TARGETS.flatMap(listFiles).filter((f) => !EXCLUDE_SUBSTRINGS.some((s) => f.includes(s)))) {
+  const fileRel = rel(file);
+  if (Object.keys(PROD_FLAGS).length === 0) continue;
+  const raw = fs.readFileSync(file, "utf8");
+  const source = /\.(ts|tsx|js|jsx)$/.test(file) ? blankSourceComments(raw, { jsx: /\.(tsx|jsx)$/.test(file) }) : raw;
+  const lines = source.split("\n");
+  for (const [i, line] of lines.entries()) {
+    for (const finding of scanFlagBackedClaims(normalize(line), PROD_FLAGS, { fileRel })) {
+      add(fileRel, i + 1, finding.severity, finding.message, line.trim());
     }
   }
 }

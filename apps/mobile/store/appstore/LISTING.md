@@ -51,8 +51,7 @@ iep,special education,adaptive,tutor,dyslexia,autism,adhd,math,reading,homeschoo
 ## Promotional text (170 max — editable without review)
 
 ```
-New: homework help that reads photos and PDFs, sign-in with email code,
-Apple, Google, or Microsoft, and faster, more reliable lessons.
+Sign in with an email code or use Apple, Google, or Microsoft.
 ```
 
 ## Description (4,000 max)
@@ -70,8 +69,6 @@ PERSONALIZED LEARNING
   coding, life skills, and more.
 - Get step-by-step explanations, hints, read-aloud support, and alternate
   approaches.
-- Snap a photo or upload a PDF of homework and work through it together,
-  with a digital scratch pad to show your thinking.
 - Continue across phone, tablet, and web.
 
 SUPPORT THAT FITS
@@ -133,8 +130,6 @@ for it.
 ```
 - New ways to sign in: email code, or Apple, Google, and Microsoft -
   alongside email + password
-- Homework help now reads photos, pictures, and PDFs - snap it, upload it,
-  and work through it together
 - Fixed a sign-in error some users saw; a problem on one screen no longer
   blocks the rest of the app
 - Reliability improvements + anonymous crash diagnostics (never linked to

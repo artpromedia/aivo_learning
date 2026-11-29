@@ -32,7 +32,8 @@
                   "required": [
                     "status",
                     "service",
-                    "timestamp"
+                    "timestamp",
+                    "sha"
                   ],
                   "additionalProperties": true,
                   "properties": {
@@ -45,6 +46,12 @@
                     "timestamp": {
                       "type": "string",
                       "format": "date-time"
+                    },
+                    "sha": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
                     }
                   }
                 }
@@ -56,9 +63,46 @@
     },
     "/health": {
       "get": {
+        "operationId": "integrationsHealthRoot",
+        "summary": "GET /health",
+        "tags": [
+          "Health"
+        ],
         "responses": {
           "200": {
-            "description": "Default Response"
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "service",
+                    "timestamp",
+                    "sha"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "sha": {
+                      "type": [
+                        "null",
+                        "string"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

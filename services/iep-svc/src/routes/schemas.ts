@@ -60,11 +60,12 @@ const effectivePeriod = {
 
 const healthResponse = {
   type: "object",
-  required: ["status", "service", "timestamp"],
+  required: ["status", "service", "sha", "timestamp"],
   additionalProperties: true,
   properties: {
     status: { type: "string" },
     service: { type: "string" },
+    sha: { type: "string", nullable: true },
     timestamp: { type: "string", format: "date-time" },
   },
 } as const;

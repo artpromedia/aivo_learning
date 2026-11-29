@@ -20,7 +20,6 @@ PERSONALIZED LEARNING
 
 - Learn with 14 subject tutors covering math, reading, writing, science, coding, life skills, and more.
 - Get step-by-step explanations, hints, read-aloud support, and alternate approaches.
-- Snap a photo or upload a PDF of homework and work through it together, with a digital scratch pad to show your thinking.
 - Continue across phone, tablet, and web.
 
 SUPPORT THAT FITS
@@ -66,11 +65,10 @@ Generate with `npm run export:store`, then upload from `store/out/`:
 
 ## Initial release notes (use only if this is the first Google Play release)
 
-Initial Google Play release of AIVO Learning, including adaptive tutoring, learner progress, homework support, family and educator workspaces, accessibility preferences, and privacy controls.
+Initial Google Play release of AIVO Learning with adaptive tutoring, learner progress, family and educator workspaces, accessibility preferences, and privacy controls.
 
 ## Release notes — current resubmission (≤500 chars; use only if a Google Play release already exists)
 
 - New ways to sign in: email code, or Apple, Google, and Microsoft - alongside email + password
-- Homework help now reads photos, pictures, and PDFs - snap it, upload it, and work through it together
 - Fixed a sign-in error some users saw; a problem on one screen no longer blocks the rest of the app
 - Reliability improvements + anonymous crash diagnostics (never linked to your identity)

@@ -1,0 +1,51 @@
+# Direct entry via the production mobile route resolver. The evidence views
+# can legitimately return no items. Each route must resolve independently.
+appId: com.aivo.mobile
+name: parent-adaptive-views
+tags:
+  - parent
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/this-week"
+- extendedWaitUntil:
+    visible:
+      id: "parent-this-week"
+    timeout: 30000
+- assertVisible: "${MAESTRO_LEARNER_A_NAME}'s learning, this week"
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/plan-changes"
+- extendedWaitUntil:
+    visible:
+      id: "parent-plan-changes"
+    timeout: 30000
+- assertVisible: "Why Aivo changed the plan"
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/digest"
+- extendedWaitUntil:
+    visible:
+      id: "parent-weekly-digest"
+    timeout: 30000
+- assertVisible: "${MAESTRO_LEARNER_A_NAME}'s week"
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/memories"
+- extendedWaitUntil:
+    visible:
+      id: "parent-memories"
+    timeout: 30000
+- assertVisible: "What tutors remember"

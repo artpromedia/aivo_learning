@@ -41,6 +41,7 @@ ENV NODE_ENV=production \
     PORT=3100 \
     HOSTNAME=0.0.0.0 \
     HELP_DATA_DIR=/data
+ENV GIT_SHA=${GIT_COMMIT}
 WORKDIR /app
 
 # Runtime never executes a package manager (CMD is plain `node server.js`).

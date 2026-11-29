@@ -1,0 +1,27 @@
+appId: com.aivo.mobile
+name: learner-downloads-screen-certification
+tags: [learner, flag-gated, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/downloads
+- extendedWaitUntil:
+    visible:
+      id: learner-downloads-root
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_DOWNLOAD_TITLE}
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: offline-download-${MAESTRO_CX5_DOWNLOAD_ID}
+    direction: DOWN
+    timeout: 25000
+- tapOn:
+    id: offline-download-${MAESTRO_CX5_DOWNLOAD_ID}
+- scrollUntilVisible:
+    element:
+      text: Available in the Aivo app
+    direction: DOWN
+    timeout: 90000

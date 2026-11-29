@@ -22,18 +22,23 @@ import {
   classrooms,
   learners,
   LMS_PROVIDERS,
+  lockClassroomRoster,
   lmsCourseLinks,
   ltiContexts,
   ltiDeployments,
   ltiPlatforms,
   schools,
+  syncStoredClassroomTeacherLinks,
   users,
+  validateClassroomTeacher,
 } from "@aivo/db";
+import { createLogger } from "@aivo/observability";
 import { bodyOf, guardInternalTenant, requireServiceToken, UUID_RE } from "../lib/internal-service-auth.js";
 import { upsertEnrollment } from "./internal-roster.js";
 
 export const INTERNAL_LMS_COURSE_LINK_PATH = "/internal/lms/course-link";
 export const INTERNAL_LMS_ENROLL_PATH = "/internal/lms/enroll";
+const rosterLogger = createLogger("tenant-svc.lms-roster");
 export const INTERNAL_LMS_PATHS: readonly string[] = [INTERNAL_LMS_COURSE_LINK_PATH, INTERNAL_LMS_ENROLL_PATH];
 
 class Refusal extends Error {
@@ -150,13 +155,15 @@ async function refreshExisting(db: any, link: any, i: CourseLinkInput, contextId
     await tx.update(lmsCourseLinks).set(patch).where(eq(lmsCourseLinks.id, link.id));
     if (i.teacherUserId) {
       // Teacher of record only when the classroom has none (never displaced).
-      const [classroom] = await tx
-        .select({ id: classrooms.id, teacherId: classrooms.teacherId })
-        .from(classrooms)
-        .where(and(eq(classrooms.id, link.classroomId), eq(classrooms.tenantId, i.tenantId)))
-        .limit(1);
+      const classroom = await lockClassroomRoster(tx, i.tenantId, link.classroomId);
       if (classroom && !classroom.teacherId) {
         await tx.update(classrooms).set({ teacherId: i.teacherUserId }).where(eq(classrooms.id, classroom.id));
+      }
+      if (classroom && (!classroom.teacherId || classroom.teacherId === i.teacherUserId)) {
+        const { rejected } = await syncStoredClassroomTeacherLinks(tx, {
+          tenantId: i.tenantId, classroomId: classroom.id, actorUserId: i.teacherUserId, source: "classroom",
+        });
+        if (rejected.length) rosterLogger.warn("LMS course staff could not be linked", { classroomId: classroom.id, rejected });
       }
     }
   });
@@ -172,6 +179,8 @@ export async function linkCourse(db: any, i: CourseLinkInput): Promise<{ classro
       .where(and(eq(users.id, i.teacherUserId), eq(users.tenantId, i.tenantId)))
       .limit(1);
     if (!teacher) throw new Refusal(422, "teacher_not_in_tenant");
+    const eligible = await validateClassroomTeacher(db, i.tenantId, i.teacherUserId);
+    if (!eligible.ok) throw new Refusal(422, "teacher_not_eligible");
   }
   if (i.defaultSchoolId && !(await schoolInTenant(db, i.tenantId, i.defaultSchoolId))) {
     throw new Refusal(422, "school_not_in_tenant");
@@ -248,19 +257,19 @@ export async function enrollLearner(
   classroomId: string,
   learnerId: string,
 ): Promise<{ enrollmentId: string; created: boolean }> {
-  const [classroom] = await db
-    .select({ id: classrooms.id })
-    .from(classrooms)
-    .where(and(eq(classrooms.id, classroomId), eq(classrooms.tenantId, tenantId)))
-    .limit(1);
-  if (!classroom) throw new Refusal(404, "classroom_not_found");
-  const [learner] = await db
-    .select({ id: learners.id })
-    .from(learners)
-    .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
-    .limit(1);
-  if (!learner) throw new Refusal(404, "learner_not_found");
-  return db.transaction((tx: any) => upsertEnrollment(tx, classroomId, learnerId));
+  return db.transaction(async (tx: any) => {
+    if (!await lockClassroomRoster(tx, tenantId, classroomId)) throw new Refusal(404, "classroom_not_found");
+    const [learner] = await tx
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)))
+      .limit(1);
+    if (!learner) throw new Refusal(404, "learner_not_found");
+    const enrollment = await upsertEnrollment(tx, classroomId, learnerId);
+    const { rejected } = await syncStoredClassroomTeacherLinks(tx, { tenantId, classroomId, learnerId, source: "classroom" });
+    if (rejected.length) rosterLogger.warn("LMS enrollment could not be linked", { classroomId, rejected });
+    return enrollment;
+  });
 }
 
 function sendRefusal(reply: FastifyReply, err: unknown) {

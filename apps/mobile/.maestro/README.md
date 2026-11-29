@@ -46,6 +46,25 @@ learner needs three reserve lessons with the prompts configured as
 `MAESTRO_S8_PROMPT_1` through `MAESTRO_S8_PROMPT_3`, and the single-switch task
 configured as `MAESTRO_S13_TASK_ID`.
 
+## S14 sponsor voucher and caregiver seat
+
+Run `pending-fixture/persona-s14-sponsor-voucher.yaml` against the staged
+candidate. Give each device its own synthetic single-learner household, unused
+Pro voucher that requires eligibility attestation, and unused invite address.
+Load `MAESTRO_S14_PARENT_EMAIL`, `MAESTRO_S14_PARENT_PASSWORD`,
+`MAESTRO_S14_LEARNER_ID`, `MAESTRO_S14_LEARNER_NAME`, `MAESTRO_S14_VOUCHER`,
+and `MAESTRO_S14_CAREGIVER_EMAIL` into the session through the fixture store.
+The flow is outside the scheduled suites while they lack these fixtures.
+
+```bash
+node scripts/ci/run-maestro-with-secure-pin.mjs -- maestro test apps/mobile/.maestro/pending-fixture/persona-s14-sponsor-voucher.yaml
+```
+
+For an iOS build with a different bundle ID, use a temporary copy of the
+Maestro directory and substitute that ID on the `appId` line in the flow and
+its helpers, as the existing device workflow does. The sponsor’s view is on
+web. Run the S14 Playwright test against a separate synthetic voucher fixture.
+
 ## FD-2 discovery journeys (pending staging fixtures)
 
 The `pending-fixture/` directory is intentionally outside the active lane:

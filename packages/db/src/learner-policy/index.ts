@@ -40,8 +40,11 @@ export {
   type ValidatedTeacher,
   type SyncClassroomTeacherLinksInput,
   type SyncClassroomTeacherLinksResult,
+  ORGANIZATION_TEAM_LINK_SOURCES,
   validateClassroomTeacher,
+  lockClassroomRoster,
   syncClassroomTeacherLinks,
+  syncStoredClassroomTeacherLinks,
 } from "./roster-teacher-links.js";
 export {
   type LearnerReadPolicy,

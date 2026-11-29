@@ -3,7 +3,7 @@
  *
  * status-page-svc is stateless, so these run with no DB / no broker.
  */
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/index.js";
 
@@ -18,10 +18,22 @@ afterAll(async () => {
 });
 
 describe("status-page-svc routes", () => {
-  it("health responds ok", async () => {
-    const res = await app.inject({ method: "GET", url: "/api/status/health" });
-    expect(res.statusCode).toBe(200);
-    expect(res.json().status).toBeTruthy();
+  it.each([
+    ["image-commit", "agent-commit", "image-commit"],
+    ["", "agent-commit", "agent-commit"],
+    [undefined, undefined, null],
+  ] as const)("serves build identity from %s / %s", async (gitSha, agentSha, sha) => {
+    vi.stubEnv("GIT_SHA", gitSha);
+    vi.stubEnv("AGENT_BUILD_SHA", agentSha);
+    try {
+      for (const url of ["/health", "/api/status/health"]) {
+        const response = await app.inject({ method: "GET", url });
+        expect(response.statusCode).toBe(200);
+        expect(response.json()).toMatchObject({ status: "ok", service: "status-page-svc", sha });
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("incidents list is shaped as { incidents, total }", async () => {

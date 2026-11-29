@@ -1,0 +1,27 @@
+appId: com.aivo.mobile
+name: learner-portfolio-screen-certification
+tags: [learner, flag-gated, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/portfolio
+- extendedWaitUntil:
+    visible:
+      id: portfolio-privacy-note
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_PORTFOLIO_TITLE}
+    direction: DOWN
+    timeout: 30000
+- assertVisible: '^Private$'
+- scrollUntilVisible:
+    element:
+      text: Preview as an audience
+    direction: DOWN
+    timeout: 30000
+- tapOn: Preview as an audience
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_PROJECT_REVISION}
+    direction: DOWN
+    timeout: 30000

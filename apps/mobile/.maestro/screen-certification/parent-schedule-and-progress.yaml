@@ -1,0 +1,63 @@
+# Uses the canonical parent roster and learner.alpha. The calendar assertion
+# is based on the real sessions read, which can be zero.
+appId: com.aivo.mobile
+name: parent-schedule-and-progress
+tags:
+  - parent
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: "parent-home-learner-.*"
+    timeout: 30000
+- tapOn:
+    id: "nav-tab-progress"
+- runFlow:
+    file: ../helpers/reveal-learner-chip.yaml
+    env:
+      CHIP_LEARNER_ID: ${MAESTRO_LEARNER_ID}
+- tapOn:
+    id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+    childOf:
+      id: "learner-switcher"
+- extendedWaitUntil:
+    visible:
+      id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
+      selected: true
+    timeout: 20000
+- assertVisible: "Mastery for ${MAESTRO_LEARNER_A_NAME}"
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "calendar"
+- extendedWaitUntil:
+    visible: "Upcoming for ${MAESTRO_LEARNER_A_NAME}"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      text: '[0-9]+ scheduled sessions?'
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "sessions"
+- extendedWaitUntil:
+    visible:
+      id: "sessions-root"
+    timeout: 20000
+- assertVisible: "Past learning sessions for ${MAESTRO_LEARNER_A_NAME}, newest first, and any lesson ready to start now."
+- runFlow:
+    file: ../helpers/certification-adult-destination.yaml
+    env:
+      DESTINATION: "reports"
+- extendedWaitUntil:
+    visible: "Reports for ${MAESTRO_LEARNER_A_NAME}"
+    timeout: 20000

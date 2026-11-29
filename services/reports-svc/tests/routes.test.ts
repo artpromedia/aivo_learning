@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
 import { buildApp } from "../src/index.js";
 import { DAILY_QUOTA, quotaDay } from "../src/domain.js";
 import { InMemoryReportsRepository } from "../src/repository.js";
@@ -16,6 +16,19 @@ beforeEach(async () => {
   // directly on the repository instance (e.g. the quota counter below).
   repo = new InMemoryReportsRepository();
   app = await buildApp({ db: null, repository: repo });
+});
+
+it("serves the running build SHA on public reports probes", async () => {
+  vi.stubEnv("GIT_SHA", "reports-image-commit");
+  try {
+    for (const url of ["/health", "/healthz"]) {
+      const response = await app.inject({ method: "GET", url });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toMatchObject({ status: "ok", service: "reports-svc", sha: "reports-image-commit" });
+    }
+  } finally {
+    vi.unstubAllEnvs();
+  }
 });
 
 describe("catalog scope filtering", () => {

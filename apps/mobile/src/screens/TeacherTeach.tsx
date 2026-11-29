@@ -161,6 +161,7 @@ export function TeacherTeach() {
         {classes.map((item) => (
           <MobileButton
             key={item.classId}
+            testID={`teacher-teach-class-${item.classId}`}
             label={item.name}
             variant={classId === item.classId ? "primary" : "outline"}
             onPress={() => setClassId(item.classId)}
@@ -173,6 +174,7 @@ export function TeacherTeach() {
         {objectives.map((item) => (
           <MobileButton
             key={item.objectiveId}
+            testID={`teacher-teach-objective-${item.objectiveId}`}
             label={item.label}
             variant={objectiveId === item.objectiveId ? "primary" : "outline"}
             onPress={() => setObjectiveId(item.objectiveId)}
@@ -233,6 +235,7 @@ export function TeacherTeach() {
         {groupMessage ? <UnavailableValue label={groupMessage} /> : null}
       </MobileCard>
       <MobileButton
+        testID="teacher-teach-start"
         label={t("classroom.startSession")}
         onPress={() => void startSession()}
         disabled={!classId || !objectiveId}

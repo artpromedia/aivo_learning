@@ -1,0 +1,72 @@
+appId: com.aivo.mobile
+name: s12-canonical-iep-draft
+tags:
+  - teacher
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_S12_CASE_MANAGER_EMAIL}
+      PASSWORD: ${MAESTRO_S12_CASE_MANAGER_PASSWORD}
+- tapOn:
+    id: "nav-tab-iep"
+- extendedWaitUntil:
+    visible:
+      id: "iep-root"
+    timeout: 30000
+- tapOn:
+    id: "iep-create"
+- extendedWaitUntil:
+    visible:
+      id: "iep-create-root"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "iep-create-learner-${MAESTRO_S12_DRAFT_LEARNER_ID}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "iep-create-learner-${MAESTRO_S12_DRAFT_LEARNER_ID}"
+- scrollUntilVisible:
+    element:
+      id: "iep-draft-saved"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "iep-draft-saved"
+- extendedWaitUntil:
+    visible:
+      id: "iep-eligibility-primary"
+    timeout: 20000
+- tapOn:
+    id: "iep-eligibility-primary"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: "Specific learning disability"
+      FIELD_ID: "iep-eligibility-primary"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "Review dates"
+- scrollUntilVisible:
+    element:
+      id: "iep-draft-saved"
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: "iep-draft-saved"
+- extendedWaitUntil:
+    visible:
+      id: "iep-create-canonical-saved"
+    timeout: 30000

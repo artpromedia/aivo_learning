@@ -39,8 +39,10 @@ describe("TeacherTeach", () => {
 
   it("loads classes and objectives, and presents loading and unavailable reads", async () => {
     const view = render(<TeacherTeach />);
-    fireEvent.press(await screen.findByText("Room 1"));
-    expect(await screen.findByText("Fractions")).toBeTruthy();
+    expect(screen.getByTestId("teacher-teach-start").props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(await screen.findByTestId("teacher-teach-class-class-1"));
+    fireEvent.press(await screen.findByTestId("teacher-teach-objective-objective-1"));
+    expect(screen.getByTestId("teacher-teach-start").props.accessibilityState.disabled).toBe(false);
     expect(screen.getByText("learningExperience.classroom.groups")).toBeTruthy();
 
     view.unmount();

@@ -1,0 +1,35 @@
+appId: com.aivo.mobile
+name: adult-access-scope-screen-certification
+tags: [adult, screen-certification]
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: ${MAESTRO_CX5_ADULT_ROLE_LABEL}
+      ROLE_ID: auth-role-${MAESTRO_CX5_ADULT_ROLE}
+      EMAIL: ${MAESTRO_CX5_ADULT_EMAIL}
+      PASSWORD: ${MAESTRO_CX5_ADULT_PASSWORD}
+- openLink: aivo://${MAESTRO_CX5_ADULT_ROLE}/access
+- extendedWaitUntil:
+    visible:
+      id: access-scope-root
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: access-learner-${MAESTRO_CX5_GRANT_LEARNER_ID}
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: access-permissions-${MAESTRO_CX5_GRANT_LEARNER_ID}
+    direction: DOWN
+    timeout: 30000
+- assertVisible: ${MAESTRO_CX5_GRANTED_PERMISSION}
+- assertNotVisible: ${MAESTRO_CX5_WITHHELD_PERMISSION}
+- openLink: aivo://${MAESTRO_CX5_ADULT_ROLE}/access?grant=${MAESTRO_CX5_MISSING_GRANT_ID}
+- extendedWaitUntil:
+    visible:
+      id: access-grant-not-found
+    timeout: 30000
+- assertNotVisible:
+    id: access-requested-grant

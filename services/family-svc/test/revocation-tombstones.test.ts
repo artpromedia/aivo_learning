@@ -342,7 +342,7 @@ test(
       .where(eq(learnerAccessGrants.id, grant.id));
 
     // Independently authorized district link (different relationship kind).
-    await db.insert(learnerTherapists).values({
+    const [link] = await db.insert(learnerTherapists).values({
       tenantId,
       learnerId: learner.id,
       therapistEmail: therapist.email,
@@ -351,19 +351,50 @@ test(
       status: "ACCEPTED",
       acceptedAt: new Date(),
       source: "district",
-    } as any);
+    } as any).returning();
 
-    const decision = await resolveLearnerAccess(db, {
-      user: { sub: therapist.id, tenantId, role: "THERAPIST", name: null, email: therapist.email } as any,
-      action: "therapist.progress.view",
-      learnerId: learner.id,
+    for (const source of ["district", "school", "sis", "classroom"]) {
+      await db.update(learnerTherapists).set({ source }).where(eq(learnerTherapists.id, link.id));
+      const decision = await resolveLearnerAccess(db, {
+        user: { sub: therapist.id, tenantId, role: "THERAPIST", name: null, email: therapist.email },
+        action: "therapist.progress.view",
+        learnerId: learner.id,
+      });
+      assert.deepEqual(decision, {
+        allow: true, relationship: "district_therapist", reason: "policy.granted", grantId: link.id,
+      }, `${source} authority survives the parent revocation`);
+    }
+  },
+);
+
+test(
+  "revoking a family invite leaves an independently rostered SIS teacher in the class",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learnerTeachers, resolveTeacherLink } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const teacher = await mkUser("TEACHER", "tomb-sis-teacher");
+    const grant = await insertGrant(db, {
+      tenantId, learnerId: learner.id, parentId: parent.id, userId: teacher.id,
+      relationship: "parent_invited_teacher", status: "ACCEPTED",
     });
-    assert.equal(
-      decision.allow,
-      true,
-      "the district_therapist relationship is distinct authority and must survive the parent revocation",
-    );
-    assert.equal((decision as { relationship?: string }).relationship, "district_therapist");
+    const [link] = await db.insert(learnerTeachers).values({
+      tenantId, learnerId: learner.id, teacherEmail: teacher.email, teacherUserId: teacher.id,
+      invitedBy: teacher.id, source: "sis", status: "ACCEPTED",
+    }).returning();
+    const token = await tokenFor({ sub: parent.id, tenantId, role: "PARENT", email: parent.email });
+    const res = await app.inject({
+      method: "POST", url: `/api/access/grants/${grant.id}/revoke`,
+      headers: { authorization: `Bearer ${token}` }, payload: { reason: "Family invitation ended" },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const [saved] = await db.select().from(learnerTeachers).where(eq(learnerTeachers.id, link.id));
+    assert.equal(saved.status, "ACCEPTED");
+    assert.deepEqual(await resolveTeacherLink(db, { sub: teacher.id, tenantId }, learner.id), {
+      allow: true, reason: "policy.granted", relationship: "district_teacher", grantId: link.id,
+    });
   },
 );
 
