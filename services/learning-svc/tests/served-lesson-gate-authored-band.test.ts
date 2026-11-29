@@ -36,6 +36,7 @@ import {
   runAnswerKeyArithmeticGate,
   runGroundingGates,
   runRenderCapabilityGate,
+  runScaffoldRungGate,
 } from "../src/services/grounding-gates.js";
 
 process.env.AIVO_REDTEAM_VERDICT_SECRET ??= "served-lesson-gate-authored-band-test";
@@ -227,4 +228,27 @@ test("answer-key-arithmetic checks a stated equation for truth instead of compar
   });
   assert.equal(both.verdict, "fail");
   assert.match(both.note, /"7 - 3" computes to 4/);
+});
+
+test("every Nova band and program lesson passes the content gates as authored content", () => {
+  const ids = [
+    "nova.comparing-fractions.v1",
+    "nova.fractions-number-line.v1",
+    "nova.unit-fractions.v1",
+    "nova.right-angles.v1",
+    "nova.balance-equations.v1",
+    "nova.coordinate-plane.v1",
+    "nova.linear-functions.v1",
+  ];
+  for (const id of ids) {
+    const template = getTemplatesForTutor("nova").find((t) => t.id === id);
+    assert.ok(template, `${id} is in the nova catalogue`);
+    for (const verdict of [
+      runAnswerKeyArithmeticGate(template.lesson),
+      runScaffoldRungGate(template.lesson),
+      runRenderCapabilityGate(template.lesson, { authored: true }),
+    ]) {
+      assert.notEqual(verdict.verdict, "fail", `${id} ${verdict.validatorKey}: ${verdict.note}`);
+    }
+  }
 });
