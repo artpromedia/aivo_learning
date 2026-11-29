@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 
 import { cleanup, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { afterEach, expect, it, vi } from "vitest";
-import messages from "../../../messages/en.json";
+import en from "../../../messages/en.json";
 import { LearnerPlanManager } from "./LearnerPlanManager";
+
+// en.json carries a `_meta` block with list values, which next-intl's message
+// type rejects; the other catalog tests cast the same way (ParentTopbar.test.tsx).
+const messages = en as unknown as AbstractIntlMessages;
 
 afterEach(() => {
   cleanup();
