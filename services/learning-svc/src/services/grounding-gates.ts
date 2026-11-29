@@ -37,6 +37,7 @@ import type {
   GroundingValidatorVerdict,
   GroundingValidatorVerdictValue,
 } from "@aivo/aivo-intelligence-contracts";
+import { sceneBandActivitySchema } from "@aivo/content-pack";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
 import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
@@ -298,15 +299,55 @@ export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVer
  * client dispatchers. Plan-independent: it also judges a lesson written
  * under an older contract.
  */
-export function runRenderCapabilityGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+export function runRenderCapabilityGate(
+  lesson: Pick<Lesson, "steps">,
+  opts: { authored?: boolean } = {},
+): ValidatorVerdict {
   const validatorKey = "render-capability";
   const version = GROUNDING_GATES_VERSION;
+  const bandSteps: string[] = [];
   const problems = lesson.steps.flatMap((step) => {
     const problem = carrierRenderProblem(step);
-    return problem ? [`step ${step.id}: ${problem}`] : [];
+    if (!problem) return [];
+    if (opts.authored && authoredBandSceneRenders(step)) {
+      bandSteps.push(step.id);
+      return [];
+    }
+    return [`step ${step.id}: ${problem}`];
   });
   if (problems.length > 0) return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
-  return { validatorKey, version, verdict: "pass", note: "every step is a kind both learner clients render, with the choices, items or scene its renderer needs" };
+  const note = "every step is a kind both learner clients render, with the choices, items or scene its renderer needs";
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: bandSteps.length > 0
+      ? `${note}; authored band activity step(s) ${bandSteps.join(", ")} render through the per-kind band renderers both clients implement`
+      : note,
+  };
+}
+
+/**
+ * Staging #1251: an AUTHORED manipulate step built on a band activity
+ * (packages/content-pack scenes/band.ts, for example "band-fracline").
+ * ACTIVITY_CARRIER_CAPABILITIES describes the carriers a MODEL may write, and
+ * band activities are deliberately not one of them: a generated lesson that
+ * carries one still fails. Authored band scenes are a separate renderer per
+ * kind, and both clients key that renderer table on every kind
+ * sceneBandActivitySchema allows (web WEB_BAND_RENDERERS, mobile
+ * NATIVE_BAND_RENDERERS, both typed over ClientBandActivity["kind"]), so a
+ * band activity that parses is one both clients render. Science activities
+ * and malformed band activities still fail.
+ */
+function authoredBandSceneRenders(step: Lesson["steps"][number]): boolean {
+  const scene = step.scene;
+  return (
+    step.kind === "manipulate" &&
+    !!scene &&
+    !scene.scienceActivity &&
+    scene.bandActivity != null &&
+    sceneBandActivitySchema.safeParse(scene.bandActivity).success
+  );
 }
 
 /**
@@ -374,19 +415,43 @@ export function runActivityContractGate(lesson: Pick<Lesson, "steps" | "title" |
  * years old", is never mistaken for an expression) with BALANCED parens
  * (a run with a stray leading/trailing paren is a truncated capture, not a
  * real expression — skipped rather than mis-evaluated). */
-function extractArithmeticExpression(text: string): string | null {
-  const candidates = text.match(/[()xX×÷+\-*/.\s\d]+/g) ?? [];
-  for (const raw of candidates) {
-    const candidate = raw.trim();
+interface PromptArithmetic {
+  /** The expression the step asks about, or null. */
+  question: string | null;
+  /** Equations the prompt states as facts ("5 + 3 = 8"), with their stated value. */
+  stated: Array<{ expr: string; value: number }>;
+}
+
+/**
+ * Staging #1251. Two shapes in a prompt are not the question:
+ *   - a stated equation ("Warm-up: 5 + 3 = 8 is true. ..."): the prompt
+ *     gives its value, so the gate checks that the equation itself is true
+ *     instead of comparing it with the answer;
+ *   - a lone fraction written without spaces ("how many hops is 4/4?"): a
+ *     fraction numeral, the same reading parseNumericAnswer already gives a
+ *     choice such as "1/2". Spaced or symbol division ("16 / 2", "16 ÷ 2")
+ *     and any expression with a second operator are still computed.
+ */
+function extractPromptArithmetic(text: string): PromptArithmetic {
+  const out: PromptArithmetic = { question: null, stated: [] };
+  for (const match of text.matchAll(/[()xX×÷+\-*/.\s\d]+/g)) {
+    const candidate = match[0].trim();
     if (!candidate) continue;
     const numberCount = (candidate.match(/\d+(?:\.\d+)?/g) ?? []).length;
     if (numberCount < 2) continue;
     const opens = (candidate.match(/\(/g) ?? []).length;
     const closes = (candidate.match(/\)/g) ?? []).length;
     if (opens !== closes) continue;
-    return candidate;
+    const after = text.slice((match.index ?? 0) + match[0].length);
+    const statedValue = /^\s*=\s*(-?\d+(?:\.\d+)?)(?![\d/])/.exec(after);
+    if (statedValue) {
+      out.stated.push({ expr: candidate, value: Number(statedValue[1]) });
+      continue;
+    }
+    if (/^\d+\/\d+$/.test(candidate)) continue;
+    if (out.question === null) out.question = candidate;
   }
-  return null;
+  return out;
 }
 
 /** Parse a leading plain numeric answer ("12", "-3.5", "12 cm") from choice
@@ -489,13 +554,22 @@ export function runAnswerKeyArithmeticGate(lesson: Pick<Lesson, "steps">): Valid
     const choices = step.choices ?? [];
     const correct = choices.find((c) => c.correct === true);
     if (!correct) continue; // runAnswerKeyStructureGate already flags this
-    const expr = extractArithmeticExpression(step.prompt ?? "");
+    const arithmetic = extractPromptArithmetic(step.prompt ?? "");
+    for (const stated of arithmetic.stated) {
+      const value = evaluateArithmeticExpression(stated.expr);
+      if (value === null) continue;
+      if (!checkedStepIds.includes(step.id)) checkedStepIds.push(step.id);
+      if (Math.abs(value - stated.value) > 1e-6) {
+        mismatches.push(`step ${step.id}: prompt states "${stated.expr} = ${stated.value}", but ${stated.expr} computes to ${value}`);
+      }
+    }
+    const expr = arithmetic.question;
     if (!expr) continue;
     const computed = evaluateArithmeticExpression(expr);
     if (computed === null) continue;
     const declared = parseNumericAnswer(correct.t);
     if (declared === null) continue;
-    checkedStepIds.push(step.id);
+    if (!checkedStepIds.includes(step.id)) checkedStepIds.push(step.id);
     if (Math.abs(computed - declared) > 1e-6) {
       mismatches.push(
         `step ${step.id}: prompt expression "${expr}" computes to ${computed}, but the correct choice states ${declared}`,
@@ -853,6 +927,13 @@ export interface RunGroundingGatesInput {
    * names an individual plan.
    */
   learnerContextDisclosure?: LearnerContextDisclosureGateInput | null;
+  /**
+   * Staging #1251: the served lesson is hand-authored (no model wrote it).
+   * Only the render-capability gate reads it, to accept authored band
+   * activity scenes; every other gate holds authored content to the same
+   * rule. Omitted means generated, the strict default.
+   */
+  authoredContent?: boolean;
 }
 
 export interface RunGroundingGatesResult {
@@ -872,7 +953,7 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runAnswerKeyStructureGate(input.lesson),
     runAnswerKeyArithmeticGate(input.lesson),
     runScaffoldRungGate(input.lesson),
-    runRenderCapabilityGate(input.lesson),
+    runRenderCapabilityGate(input.lesson, { authored: input.authoredContent === true }),
     runReflectionInteractionGate(input.lesson),
     runActivityContractGate(input.lesson, input.activity ?? null),
     runReadabilityGate(
