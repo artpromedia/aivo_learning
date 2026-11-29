@@ -637,6 +637,8 @@ jobs:
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
+            scripts/e2e/__tests__/release-surfaces.test.mjs \
+            scripts/e2e/__tests__/seed-candidate-audit-tenant.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
