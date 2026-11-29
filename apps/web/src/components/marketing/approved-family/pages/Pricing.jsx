@@ -111,7 +111,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
           </h1>
           <p className={"lead"}>
             {
-              "Start with Aivo Free to assess your child and try weekly learning. Compare all three plans to see who can join, how much learning time is included, and which plans offer homework and IEP support."
+              "Start with Aivo Free to assess your child and try weekly learning. Compare all three plans to see who can join, how much learning time is included, and which plans offer IEP support."
             }
           </p>
         </header>
@@ -149,14 +149,14 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                 <h2>{"Aivo Pro"}</h2>
                 <p>
                   {
-                    "For families who want occasional homework help and a monthly progress review."
+                    "For families who want more subjects and a monthly progress review."
                   }
                 </p>
                 <p className={"price"}>{"$119"}</p>
                 <p>{"per learner per month · USD"}</p>
                 <ul>
                   <li>{"2 parents and 1 caregiver"}</li>
-                  <li>{"2 hours of Homework Helper each month"}</li>
+                  <li>{"Homework Helper is limited to eligible accounts"}</li>
                   <li>
                     {
                       "1 parent IEP progress report with recommendations each month"
@@ -185,7 +185,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                       "2 parents, up to 3 caregivers, 1 therapist and 1 optional teacher"
                     }
                   </li>
-                  <li>{"Unlimited Homework Helper"}</li>
+                  <li>{"Homework Helper is limited to eligible accounts"}</li>
                   <li>
                     {"Weekly parent IEP progress report with recommendations"}
                   </li>
@@ -213,7 +213,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
             <h2>{"Compare family plans"}</h2>
             <p className={"lead"}>
               {
-                "Premium costs $30.99 more per month than Pro and includes unlimited Homework Helper, weekly IEP reports, and more care-team seats."
+                "Premium costs $30.99 more per month than Pro and includes weekly IEP reports and more care-team seats."
               }
             </p>
             <div
@@ -279,8 +279,8 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                   <tr>
                     <th scope={"row"}>{"Homework Helper"}</th>
                     <td>{"Unavailable"}</td>
-                    <td>{"2 hours per month"}</td>
-                    <td>{"Unlimited"}</td>
+                    <td>{"Eligible accounts only"}</td>
+                    <td>{"Eligible accounts only"}</td>
                   </tr>
                   <tr>
                     <th scope={"row"}>{"Parent IEP access"}</th>
@@ -353,7 +353,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                   <td>{"$119"}</td>
                   <td>
                     {
-                      "Two hours of AI homework help alongside regular instruction, monthly IEP reporting and three adult accounts."
+                      "Regular instruction, monthly IEP reporting, and three adult accounts."
                     }
                   </td>
                 </tr>
@@ -362,7 +362,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
                   <td>{"$149.99"}</td>
                   <td>
                     {
-                      "Unlimited AI homework help, weekly IEP reporting and a larger invited support team."
+                      "Weekly IEP reporting and a larger invited support team."
                     }
                   </td>
                 </tr>
@@ -409,11 +409,11 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
             </details>
             <details>
               <summary>
-                {"What does the Homework Helper allowance cover?"}
+                {"Is Homework Helper available?"}
               </summary>
               <p>
                 {
-                  "It applies to Homework Helper use. Regular learning activities are separate from the two-hour Pro allowance."
+                  "Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app."
                 }
               </p>
             </details>
@@ -433,7 +433,7 @@ export default function Pricing({ pricingContent, languagePicker, mobileAppLinks
               </summary>
               <p>
                 {
-                  "Your child’s regular learning time renews each week. The Discovery assessment comes before that allowance. The two parent accounts share access to the same learner. Homework Helper and IEP access are available on paid plans."
+                  "Your child’s regular learning time renews each week. The Discovery assessment comes before that allowance. The two parent accounts share access to the same learner. IEP access depends on the plan."
                 }
               </p>
             </details>

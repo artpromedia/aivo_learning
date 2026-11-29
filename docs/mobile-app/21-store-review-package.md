@@ -448,8 +448,10 @@ mobile app mirrors them via `packages/nav-registry`):
 2. **Learner + assessments**: sign out → learner sign-in (`/signin/learner`
    on web; "I'm a learner" on mobile) → pick "Alex Review" → PIN. Home
    `/learner`, tutors `/learner/stages`, quizzes `/learner/quizzes`,
-   homework `/learner/homework` (camera/photo permission prompt appears here
-   — homework photo upload). Baseline assessment runs from first-run learner
+   homework `/learner/homework`. Check the Homework Helper availability state.
+   File reading is disabled in the reviewed production configuration. Typed
+   coaching can be enabled for participating test accounts with guardian
+   consent. Baseline assessment runs from first-run learner
    onboarding (screens `Baseline`, `BaselineReadiness`, `Assessment`).
    **Device-memory prerequisite (state it in the notes!)**: on mobile the
    learner profile tiles come from device-local family memory written at
@@ -522,20 +524,20 @@ Points to state in both consoles' review notes:
   the App Store subscription sheet (iOS), Google Play subscriptions
   (Android), or aivolearning.com billing settings (web/Stripe). Cancelling
   Focus is independent of the base plan; access continues to the end of the
-  paid period. The AIVO Pad includes Focus on the Pad (device-scoped
-  entitlement — never charged), so a Pad-only family has nothing to buy.
+  paid period. For the future release, Focus is planned to come with the
+  Aivo Pad at no extra charge.
 
 ## 6. AI-generated content and child-safety disclosures
 
 Facts to put behind the Play "AI-generated content" declaration and Apple
 review notes:
 
-- Production lesson scripts run in `authored_only` mode
-  (`AIVO_LESSON_SCRIPT_MODE="authored_only"`, `AIVO_FEATURE_GENERATED_LESSONS="false"`):
-  learners receive authored or deterministically compiled curriculum content
-  server-side. Interactive tutor turns and assessment/brain assistance are
-  served server-side (`ai-svc` / `tutor-svc`) behind safety and consent gates;
-  the mobile app renders only server responses — no on-device LLM generation.
+- The production configuration permits server-side lesson generation only
+  for eligible test tenants with guardian consent through December 5, 2026
+  (UTC, inclusive). Other tenants receive authored curriculum content.
+  Interactive tutor turns and assessment or learner-profile assistance are
+  served server-side behind safety and consent gates. The mobile app renders
+  server responses.
 - Guardrails are code, not policy prose: `services/responsible-ai-svc`
   (policy catalog `policies.ts`/`policy.ts`, runtime evaluation
   `evaluate.ts`, incident intake `incidents.ts`, parent **opt-outs**

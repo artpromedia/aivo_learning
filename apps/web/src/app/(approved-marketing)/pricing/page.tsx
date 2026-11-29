@@ -28,8 +28,8 @@ const APPROVED_PRICING_FAQ = [
     a: "Care-team invitations depend on the plan. See the included seats in the plan details above.",
   },
   {
-    q: "What does the Homework Helper allowance cover?",
-    a: "Homework Helper use is separate from regular learning time. See the allowance in each plan above.",
+    q: "Is Homework Helper available?",
+    a: "Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app.",
   },
   {
     q: "What is in an IEP progress report?",

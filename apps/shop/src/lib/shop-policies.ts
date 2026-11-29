@@ -70,14 +70,14 @@ export const orderSections:PolicySection[]=[
     "id": "ordering",
     "title": "How do I place an order?",
     "paragraphs": [
-      "Choose your product, colour, and size, add it to your bag, and continue to secure Stripe-hosted checkout. Saving an item in your bag does not reserve stock until payment is confirmed."
+      "Choose a product, colour, and size and save it to your bag. When checkout is open, you can review your bag and pay through Stripe. Saving an item in your bag does not reserve stock."
     ]
   },
   {
     "id": "payment",
     "title": "How do I pay?",
     "paragraphs": [
-      "Payments use Stripe-hosted checkout. Available card payment methods, delivery charge, tax, and final total are displayed before you approve payment. Do not send payment details by email."
+      "When checkout is open, Stripe shows available card payment methods, delivery charges, tax, and the final total before you approve payment. Keep payment details out of email."
     ]
   },
   {

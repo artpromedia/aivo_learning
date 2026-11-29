@@ -477,3 +477,91 @@ describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claim
     assert.ok(!gated.report.findings.some((f) => /focus-addon-and-pad-deposits/.test(f.message)), JSON.stringify(gated.report.findings));
   });
 });
+
+describe("E2E-16 production Homework Helper claims", () => {
+  const aiValues = "infra/helm/aivo-service/values-production-ai-svc.yaml";
+  const gatewayValues = "infra/helm/aivo-service/values-production-model-serving-svc.yaml";
+  const modelTruth = "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json";
+  const jsx = "apps/web/src/components/marketing/approved-family/pages/Probe.jsx";
+  const ios = "apps/mobile/store/appstore/LISTING.md";
+  const android = "apps/mobile/store/playstore/LISTING.md";
+  const help = "apps/help-center/src/app/(site)/homework/page.jsx";
+  const helpMessages = "apps/help-center/messages/en.json";
+  const reviewer = "docs/mobile-app/21-store-review-package.md";
+  const shop = "apps/shop/src/app/Probe.jsx";
+  const photoClaim = "Homework help reads photos and PDFs.";
+  const chatClaim = "Get typed homework coaching.";
+  const configured = {
+    [aiValues]: [
+      "env:",
+      '  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-vision"',
+      '  AIVO_MODEL_GATEWAY_URL: "http://gateway:3000"',
+      '  AIVO_WORKLOAD_TOKEN_FILE: "/var/run/secrets/workload-token"',
+    ].join("\n"),
+    [gatewayValues]: [
+      "env:",
+      '  AIVO_MODEL_RUNTIME_AIVO_TUTOR_URL: "http://tutor:9090"',
+      '  AIVO_MODEL_RUNTIME_AIVO_VISION_URL: "http://vision:9090"',
+    ].join("\n"),
+    [modelTruth]: JSON.stringify({ productionPromotionStatus: { activeTrafficBindings: 2 } }),
+  };
+
+  test("detects unavailable claims in JSX, both stores, Help Center and reviewer copy", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: {
+      [aiValues]: 'env:\n  AIVO_TEST_BRIDGE_ENABLED: "true"\n',
+      [modelTruth]: JSON.stringify({ productionPromotionStatus: { activeTrafficBindings: 0 } }),
+      [jsx]: `export default () => <p>We never share personal data. ${photoClaim}</p>;\n`,
+      [ios]: `## Promotional text\n\n${photoClaim}\n`,
+      [android]: "## What's New\n\nSnap a photo or upload a PDF of homework and work through it together.\n",
+      [help]: `export default () => <p>${chatClaim}</p>;\n`,
+      [helpMessages]: JSON.stringify({ help: { intro: photoClaim } }, null, 2),
+      [reviewer]: `## Store review notes\n\n${photoClaim}\n`,
+      [shop]: `export default () => <p>${chatClaim}</p>;\n`,
+    } }));
+    assert.equal(code, 1);
+    for (const file of [jsx, ios, android, helpMessages, reviewer]) {
+      assert.ok(report.findings.some((f) => f.file === file && /homework-photo-and-pdf-reading/.test(f.message)), file);
+    }
+    for (const file of [help, shop]) {
+      assert.ok(report.findings.some((f) => f.file === file && /homework-helper-chat/.test(f.message)), file);
+    }
+  });
+
+  test("rejects a kill-switched or tenant-limited runtime independently of the other capability", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: {
+      ...configured,
+      [aiValues]: `${configured[aiValues]}\n  AIVO_SELF_HOSTED_TENANTS_AIVO_TUTOR: "pilot-tenant"\n`,
+      [gatewayValues]: `${configured[gatewayValues]}\n  AIVO_MODEL_KILL_SWITCH: "aivo-vision"\n`,
+      [ios]: `${photoClaim}\n${chatClaim}\n`,
+    } }));
+    assert.equal(code, 1);
+    for (const id of ["homework-photo-and-pdf-reading", "homework-helper-chat"]) {
+      assert.ok(report.findings.some((f) => f.file === ios && f.message.includes(id)), id);
+    }
+  });
+
+  test("passes qualified configurations, scoped denials and non-rendered JSX comments", () => {
+    const enabled = runGate(fixtureRoot({ plant: { ...configured, [ios]: `${photoClaim}\n${chatClaim}\n` } }));
+    assert.equal(enabled.code, 0, JSON.stringify(enabled.report.findings));
+    const unavailable = runGate(fixtureRoot({ plant: {
+      [aiValues]: 'env:\n  AIVO_SELF_HOSTED_FIRST: "off"\n',
+      [jsx]: `export default () => <>{/* ${photoClaim} */}<p>Homework Helper does not read homework photos or PDFs.</p></>;\n`,
+      [ios]: "Homework Helper is currently unavailable.\n",
+    } }));
+    assert.equal(unavailable.code, 0, JSON.stringify(unavailable.report.findings));
+  });
+});
+
+test("Shop checkout claims follow the checked-in deployment flag", () => {
+  const deployment = "infra/k8s/web/base/web-shop.yaml";
+  const page = "apps/shop/src/app/Probe.jsx";
+  const copy = "export default () => <p>Shop checkout is now open.</p>;\n";
+  for (const available of [false, true]) {
+    const { code, report } = runGate(fixtureRoot({ plant: {
+      [deployment]: `env:\n  - name: AIVO_COMMERCE_LIVE\n    value: "${available}"\n`,
+      [page]: copy,
+    } }));
+    assert.equal(code, available ? 0 : 1, JSON.stringify(report.findings));
+    assert.equal(report.findings.some((f) => f.file === page && /shop-live-checkout/.test(f.message)), !available);
+  }
+});

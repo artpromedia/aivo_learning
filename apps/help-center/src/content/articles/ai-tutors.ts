@@ -197,7 +197,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "homework-support",
     title: "Homework support",
-    summary: "How Aivo helps with homework by guiding understanding rather than giving answers.",
+    summary: "Check the current availability of Homework Helper.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner"],
@@ -205,9 +205,8 @@ export const aiTutorsArticles = [
     tags: ["homework", "homework help", "homework support"],
     related: ["tutor-chat", "how-aivo-tutors-work"],
     blocks: [
-      p("Tutors can help with homework by building understanding — walking through a problem step by step rather than handing over answers."),
-      tip("Encourage your learner to ask the tutor to 'explain it a different way' if they're stuck — tutors will switch approaches."),
-      note("Aivo supports learning integrity. Tutors coach reasoning and skills; they're designed to help learners do the work, not bypass it."),
+      p("Homework Helper is limited to participating test accounts with guardian consent. Check availability in the app."),
+      p("Ask your learner to explain what the problem is asking, then help them pick one step to try. They can use regular Aivo lessons to practice the same skill."),
     ],
   }),
 
