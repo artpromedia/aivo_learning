@@ -783,6 +783,7 @@ export interface operations {
                     "application/json": {
                         status: string;
                         service: string;
+                        sha: string | null;
                         /** Format: date-time */
                         timestamp: string;
                     } & {
@@ -810,6 +811,7 @@ export interface operations {
                     "application/json": {
                         status: string;
                         service: string;
+                        sha: string | null;
                         /** Format: date-time */
                         timestamp: string;
                     } & {

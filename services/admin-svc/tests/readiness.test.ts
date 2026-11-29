@@ -67,11 +67,31 @@ test("/health stays dependency-free liveness (200 even with no usable db)", asyn
   // A db handle that would fail every query — /health must not touch it.
   const deadDb = { execute: async () => { throw new Error("no db"); } };
   const app = await bootApp(deadDb);
+  const keys = ["GIT_SHA", "AGENT_BUILD_SHA"] as const;
+  const prior = keys.map((key) => process.env[key]);
+  const imageSha = "a".repeat(40);
+  const agentSha = "b".repeat(40);
   try {
-    const res = await app.inject({ method: "GET", url: "/health" });
-    assert.strictEqual(res.statusCode, 200);
-    assert.strictEqual(res.json().status, "ok");
+    for (const [gitSha, agentBuildSha, expected] of [
+      [imageSha, agentSha, imageSha],
+      ["", agentSha, agentSha],
+      [undefined, undefined, null],
+    ] as const) {
+      for (const [key, value] of [["GIT_SHA", gitSha], ["AGENT_BUILD_SHA", agentBuildSha]] as const) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+      const res = await app.inject({ method: "GET", url: "/health" });
+      assert.strictEqual(res.statusCode, 200, res.body);
+      const { status, service, sha } = res.json();
+      assert.deepEqual({ status, service, sha }, { status: "ok", service: "admin-svc", sha: expected });
+    }
   } finally {
+    keys.forEach((key, index) => {
+      const value = prior[index];
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    });
     await app.close();
   }
 });

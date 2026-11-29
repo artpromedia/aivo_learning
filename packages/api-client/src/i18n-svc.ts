@@ -42,7 +42,17 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            status: string;
+                            service: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                            sha: string | null;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
                 };
             };
         };
@@ -75,7 +85,17 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": {
+                            status: string;
+                            service: string;
+                            /** Format: date-time */
+                            timestamp: string;
+                            sha: string | null;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    };
                 };
             };
         };
@@ -204,6 +224,7 @@ export interface operations {
                         service: string;
                         /** Format: date-time */
                         timestamp: string;
+                        sha: string | null;
                     } & {
                         [key: string]: unknown;
                     };

@@ -9,8 +9,9 @@ import { DEPLOYMENT_MARKER, releaseSha } from "@/lib/env";
  * Exempt from Cloudflare Access (cluster probes).
  */
 export function GET() {
+  const sha = releaseSha(process.env.GIT_SHA) ?? releaseSha(process.env.AGENT_BUILD_SHA);
   return NextResponse.json(
-    { status: "ok", app: "platform-admin", marker: DEPLOYMENT_MARKER, sha: releaseSha(process.env.GIT_SHA) },
+    { status: "ok", app: "platform-admin", marker: DEPLOYMENT_MARKER, sha },
     { headers: { "cache-control": "no-store" } },
   );
 }

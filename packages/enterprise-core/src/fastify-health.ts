@@ -8,7 +8,22 @@ import type { FastifyInstance } from "fastify";
 export interface HealthResponse {
   status: "ok";
   service: string;
+  sha: string | null;
 }
+
+const schema = {
+  response: {
+    200: {
+      type: "object",
+      required: ["status", "service", "sha"],
+      properties: {
+        status: { type: "string" },
+        service: { type: "string" },
+        sha: { type: ["string", "null"] },
+      },
+    },
+  },
+} as const;
 
 /**
  * Register the public health endpoint that every aivo service must expose.
@@ -17,8 +32,7 @@ export interface HealthResponse {
  * - `/health` is the canonical k8s `httpGet` probe path (matches the shared
  *   helm chart default in `infra/helm/aivo-service`).
  * - `/healthz` is kept as an alias for legacy probes and ingress checks.
- * - Both routes return 200 and a JSON body identifying the service so an
- *   operator hitting the URL from a shell sees something useful.
+ * - Both routes return 200 and identify the running service and build.
  *
  * Call this BEFORE `registerEnterpriseAuthHook` so the route exists even
  * when the auth hook's skip list changes. The auth hook's default skip
@@ -26,7 +40,11 @@ export interface HealthResponse {
  * paths, so the two are belt-and-braces consistent.
  */
 export function registerEnterpriseHealth(app: FastifyInstance, service: string): void {
-  const body: HealthResponse = { status: "ok", service };
-  app.get("/health", async () => body);
-  app.get("/healthz", async () => body);
+  const handler = async (): Promise<HealthResponse> => ({
+    status: "ok",
+    service,
+    sha: process.env.GIT_SHA || process.env.AGENT_BUILD_SHA || null,
+  });
+  app.get("/health", { schema }, handler);
+  app.get("/healthz", { schema }, handler);
 }
