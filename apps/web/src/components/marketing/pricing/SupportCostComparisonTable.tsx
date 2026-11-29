@@ -117,7 +117,7 @@ export function SupportCostComparisonTable({
         </div>
 
         <p className="mt-5 border-t border-subtle pt-4 font-body text-xs leading-relaxed text-muted-strong">
-          For context only — these options are not interchangeable and are not summed as savings. Optional therapist and teacher seats on Aivo Premium provide read/collaboration access for adults your family invites and do not include hired clinical or tutoring labor. Aivo Focus is sold separately.
+          For context only — these options are not interchangeable and are not summed as savings. Optional therapist and teacher seats on Aivo Premium provide read/collaboration access for adults your family invites and do not include hired clinical or tutoring labor.
         </p>
       </div>
     </section>

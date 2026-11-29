@@ -92,6 +92,10 @@ describe("approved family marketing integration (five production pages)", () => 
     expect(pricingText).toContain("$0");
     expect(pricingText).toContain("$119");
     expect(pricingText).toContain("$149.99");
+    expect(pricingText).toContain("Homework Helper is limited to eligible accounts");
+    expect(pricingText).toContain("eligible accounts with guardian consent can type a homework question");
+    expect(pricingText).toContain("Photo and PDF reading is unavailable");
+    expect(pricingText).not.toContain("Unlimited AI Homework Helper");
 
     const edu = await renderDoc(EducatorsPage());
     expect(edu.querySelector("h1")?.textContent).toContain("See how a learner");

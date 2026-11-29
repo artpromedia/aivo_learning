@@ -8,6 +8,15 @@ type VariantRow={id:string;name:string;price_cents:number;stripe_price_id:string
 let database:ReturnType<typeof postgres>|undefined;
 export function db(){const url=process.env.SHOP_DATABASE_URL||process.env.DATABASE_URL;if(!url)throw new CheckoutError('Checkout is not open yet. Your bag is saved.',503);return database??=postgres(url,{max:5,prepare:false,ssl:process.env.PGSSLMODE==='disable'?false:'require'});}
 export function liveConfig(){return resolvePlatformCommerceConfig(process.env);}
+export function checkoutEnabled() {
+  try {
+    liveConfig();
+    return true;
+  } catch (error) {
+    if (error instanceof CheckoutError) return false;
+    throw error;
+  }
+}
 export function stripe(){if(!process.env.STRIPE_SECRET_KEY)throw new CheckoutError('Checkout is not configured.',503);return new Stripe(process.env.STRIPE_SECRET_KEY,{maxNetworkRetries:2});}
 export async function reserveOrder(items:{variantId:string;quantity:number}[]){
  const sql=db();const id=randomUUID();
