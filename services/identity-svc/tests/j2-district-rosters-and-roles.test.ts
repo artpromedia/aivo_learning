@@ -133,17 +133,25 @@ function createInMemoryRosterDb(
             const matched = runWhere(whereExpr);
             const promise = Promise.resolve(matched) as Promise<unknown[]> & {
               limit: (n: number) => Promise<unknown[]>;
+              orderBy: () => Promise<unknown[]>;
             };
             promise.limit = async (n: number) => matched.slice(0, n);
+            promise.orderBy = async () => matched;
             return promise;
           },
         };
       },
     }),
     insert: () => ({
-      values: async (vals: Omit<MockLink, "id">) => {
-        linkRows.push({ id: `link-${linkSeq++}`, ...vals });
-      },
+      values: (vals: Omit<MockLink, "id">) => ({
+        onConflictDoNothing: () => ({
+          returning: async () => {
+            const id = `link-${linkSeq++}`;
+            linkRows.push({ id, ...vals });
+            return [{ id }];
+          },
+        }),
+      }),
     }),
     update: () => ({
       set: (patch: Partial<MockLink>) => ({

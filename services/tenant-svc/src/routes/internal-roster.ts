@@ -40,6 +40,7 @@ import {
   type SyncClassroomTeacherLinksResult,
 } from "@aivo/db";
 import { createServiceAuditClient } from "@aivo/audit-client";
+import { createLogger } from "@aivo/observability";
 import { bodyOf, guardInternalTenant, requireServiceToken } from "../lib/internal-service-auth.js";
 
 export const INTERNAL_ROSTER_PATHS: readonly string[] = ROSTER_ENTITY_KINDS.flatMap((kind) => [
@@ -48,6 +49,7 @@ export const INTERNAL_ROSTER_PATHS: readonly string[] = ROSTER_ENTITY_KINDS.flat
 ]);
 
 const PROVIDER_RE = /^[a-z0-9_]{1,64}$/;
+const rosterLogger = createLogger("tenant-svc.sis-roster");
 
 /** The ONLY roster fields ever persisted in roster_entity_links.attributes (non-PII). */
 const ATTRIBUTE_ALLOWLIST = [
@@ -178,14 +180,16 @@ async function upsertLink(
     });
 }
 
-/** Deactivate (soft) one linked entity. Shared by `/deactivate` and `status: tobedeleted`. */
-function rosterLinkRejections(reply: FastifyReply, result: SyncClassroomTeacherLinksResult) {
+function rosterLinkRejections(result: SyncClassroomTeacherLinksResult) {
   if (!result.rejected.length) return {};
-  reply.request.log.warn({ rejected: result.rejected }, "Some classroom members could not be linked");
+  rosterLogger.warn("Some classroom members could not be linked", {
+    rejected: result.rejected.map(({ kind, reason }) => ({ kind, reason })),
+  });
   return { rosterLinkRejections: result.rejected };
 }
 
-async function deactivateEntity(db: any, reply: FastifyReply, t: LinkTarget, effective: Date) {
+/** Deactivate (soft) one linked entity. Shared by `/deactivate` and `status: tobedeleted`. */
+async function deactivateEntity(db: any, t: LinkTarget, effective: Date) {
   const link = await findLink(db, t);
   if (!link) return { ok: true, skipped: "unknown_sourced_id" };
   const result = await db.transaction(async (tx: any) => {
@@ -227,7 +231,7 @@ async function deactivateEntity(db: any, reply: FastifyReply, t: LinkTarget, eff
       });
     }
   });
-  return { ok: true, deactivated: true, ...(result ? rosterLinkRejections(reply, result) : {}) };
+  return { ok: true, deactivated: true, ...(result ? rosterLinkRejections(result) : {}) };
 }
 
 async function upsertOrg(db: any, t: LinkTarget, record: Record<string, unknown>) {
@@ -407,7 +411,7 @@ async function upsertRosterEnrollment(
       const result = await syncStoredClassroomTeacherLinks(tx, {
         classroomId, tenantId: t.tenantId, source: "sis", learnerId: learner.id,
       });
-      return { ok: true, enrollmentId, ...rosterLinkRejections(reply, result) };
+      return { ok: true, enrollmentId, ...rosterLinkRejections(result) };
     });
   }
 
@@ -439,7 +443,7 @@ async function upsertRosterEnrollment(
         const result = await syncStoredClassroomTeacherLinks(tx, {
           classroomId, tenantId: t.tenantId, source: "sis", actorUserId: teacher.id, removedTeacherIds,
         });
-        return { ok: true, userId: teacher.id, ...rosterLinkRejections(reply, result) };
+        return { ok: true, userId: teacher.id, ...rosterLinkRejections(result) };
       }
       return { ok: true, userId: teacher.id };
     });
@@ -486,7 +490,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
         const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: rec.sourcedId };
         // OneRoster `tobedeleted` arriving through upsert = deactivate.
         if (rec.status === "tobedeleted") {
-          const result = await deactivateEntity(db, reply, t, new Date());
+          const result = await deactivateEntity(db, t, new Date());
           emitRosterWriteAudit(req, reply, t, "deactivate");
           return result;
         }
@@ -530,7 +534,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any): voi
           effective = parsed;
         }
         const t: LinkTarget = { tenantId: guard.tenantId, provider: common.provider, kind, sourcedId: body.sourcedId };
-        const result = await deactivateEntity(db, reply, t, effective);
+        const result = await deactivateEntity(db, t, effective);
         emitRosterWriteAudit(req, reply, t, "deactivate");
         return result;
       },

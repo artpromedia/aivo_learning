@@ -769,6 +769,24 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.ok(reaching.includes(".github/workflows/mobile-release.yml"), "mobile-release.yml (store submission) is discovered");
   });
 
+  test("the hosted-vendor reminder can only write repository issues", () => {
+    const file = ".github/workflows/hosted-vendor-window-reminder.yml";
+    assert.equal(INVENTORY.workflows[file].class, "repository-notification");
+    const wf = loadWorkflow(file);
+    assert.deepEqual(Object.keys(wf.on).sort(), ["schedule", "workflow_dispatch"]);
+    assert.deepEqual(wf.permissions, { contents: "read" });
+    assert.deepEqual(Object.keys(wf.jobs), ["remind"]);
+    const job = wf.jobs.remind;
+    assert.equal(job.environment, undefined);
+    assert.deepEqual(job.permissions, { contents: "read", issues: "write" });
+    assert.doesNotMatch(JSON.stringify(wf), /\bsecrets\s*[.\[]/);
+    assert.doesNotMatch(runText(job), /\b(?:kubectl|helm|terraform)\b/);
+    assert.deepEqual(mutationReasons(job), ["issues: write"]);
+    const issueStep = job.steps.find((step) => /\bgh issue create\b/.test(step.run ?? ""));
+    assert.equal(issueStep?.if, "steps.window.outputs.closing == 'true'");
+    assert.deepEqual(issueStep.env, { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" });
+  });
+
   test("rollback.yml is the documented EMERGENCY path — and cannot promote a build production has not released", () => {
     assert.equal(INVENTORY.workflows[".github/workflows/rollback.yml"].class, "emergency-rollback");
     const wf = loadWorkflow(".github/workflows/rollback.yml");

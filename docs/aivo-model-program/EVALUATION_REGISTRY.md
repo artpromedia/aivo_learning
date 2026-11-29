@@ -34,9 +34,9 @@ The Vault update preserved all previous entries and was verified by readback.
 Training-receipt keys and workload authentication tokens are different identities.
 
 Only the previously unsigned `edu-eval/2.0.1` teaching record was signed with V2.
-Its full ten-file evaluator binding matches the current code; the signed payload,
-probes, thresholds and version are unchanged. Historical V1-signed records and
-existing scorecards were not re-signed or treated as newly verified.
+Its full ten-file evaluator binding matched the code at signing. The signed
+payload, probes, thresholds and version are unchanged. Historical V1-signed
+records and existing scorecards were not re-signed or treated as newly verified.
 
 On the authorized operator host, load the protected backup and verify:
 

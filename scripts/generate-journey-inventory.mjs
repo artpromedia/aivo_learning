@@ -189,6 +189,26 @@ function findPages(dir, segs = [], out = []) {
 // ── api/index.ts definition parse ────────────────────────────────────────────
 function parseApiDefs() {
   const text = readText(API_INDEX);
+  const defs = parseApiDeclarations(text);
+  // Split API modules can expose named exports through the index. Resolve
+  // the declaration where its transport call is defined.
+  const namedReExport = /^export\s+\{([^}]+)\}\s+from\s+["'](\.[^"']+)["']/gm;
+  for (const [, specifiers, spec] of text.matchAll(namedReExport)) {
+    const source = resolveImport(spec, API_INDEX);
+    if (!source) continue;
+    const declarations = parseApiDeclarations(readText(source));
+    for (const specifier of specifiers.split(",")) {
+      const match = specifier.trim().match(/^([A-Za-z_]\w*)(?:\s+as\s+([A-Za-z_]\w*))?$/);
+      if (!match) continue;
+      const [, name, alias = name] = match;
+      const declaration = declarations.get(name);
+      if (declaration) defs.set(alias, declaration);
+    }
+  }
+  return defs;
+}
+
+function parseApiDeclarations(text) {
   const defs = new Map();
   const defRe = /^export\s+(?:const\s+([A-Za-z_][A-Za-z0-9_]*)\s*=|(?:async\s+)?function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\()/gm;
   const starts = [];

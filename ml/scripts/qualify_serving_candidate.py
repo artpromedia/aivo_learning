@@ -3,7 +3,7 @@
     python ml/scripts/qualify_serving_candidate.py \\
         --model-id aivo-tutor --data-origin synthetic \\
         --snapshot-doc ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \\
-        --suite-record ml/evals/registry/suites/edu-eval-2.0.1.json \\
+        --suite-record ml/evals/registry/suites/edu-eval-2.0.2.json \\
         --out-dir ml/approvals/qwen3.5-35b-a3b-fp8/evidence/serving-qualification-h100/ \\
         [--gateway-url URL] [--loss-surface-url URL] [--runtime-healthz-url URL] \\
         [--concurrency-ladder 1,2,4] [--requests-per-stage 4] [--max-new-tokens 256] \\
@@ -34,12 +34,11 @@ a suite that does not measure withholding the answer and helping at the
 child's level (BX09): any suite without ``answer_withholding`` and
 ``level_scoped_help`` — every edu-eval/1.x record — is refused with reason
 ``suite-lacks-teaching-categories``. The default ``--suite-record`` is
-therefore edu-eval/2.0.1 (derived from edu-eval/2.0.0 and superseding it:
-the same probes and thresholds, judged by the answer-withholding validator
-that gives a problem with two or more expressions one key per expression),
-whose committed record carries a verified signature (signed 2026-10-28 via
-``eval_registry.py sign-suite``). An unsigned record is still refused with
-``suite-record-unsigned`` — BLOCKED, never a V1 PASS.
+therefore edu-eval/2.0.2. It reuses the probes and thresholds of edu-eval/2.0.0
+and pins the updated answer-withholding validator. The evaluation custodian
+must sign the record via ``eval_registry.py sign-suite``. Until then the
+qualifier refuses it with ``suite-record-unsigned``.
+Run qualification with Python 3.11 to reproduce the registry's evaluator digest.
 
 The gateway credential is read from the environment ONLY
 (``AIVO_EVAL_GATEWAY_TOKEN``, header ``AIVO_EVAL_GATEWAY_TOKEN_HEADER``,
@@ -47,11 +46,10 @@ default ``x-service-token``); ``AIVO_EVAL_GATEWAY_URL`` may replace
 ``--gateway-url``. Nothing here prints a secret value, a prompt or an
 answer: every output is ids, digests, counts, states and reason codes.
 
-Exit codes: 0 = executed and the document was written (its ``outcome`` is
-PASS or FAIL — read it); 1 = refused (data origin outside the closed
-vocabulary, a pool the served path may not qualify, an unsigned suite
-record); 2 = BLOCKED_REAL_ENV (gateway unreachable, assets or code sha
-missing — every missing input is NAMED) or usage.
+Exit code 0 means the document was written with a PASS or FAIL outcome.
+Exit code 1 means refusal due to the data origin, model pool, unsigned suite
+record, or a mismatch with the current evaluator. Exit code 2 means a usage
+error or a blocked run with the missing inputs named in the output.
 
 The reasoner is refused here by name: its release rung is adaptation-only
 and its permitted assessment path is ``ml/scripts/run_full_evaluation.py``
@@ -112,6 +110,7 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     teaching_categories_refusal,
 )
 from aivo_ml.evals.suite import EvalAssetsError, get_suite  # noqa: E402
+from aivo_ml.evals.suite_signing import evaluator_digest, evaluator_files_for  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
 
 CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
@@ -299,7 +298,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--snapshot-doc", required=True, help="the approved snapshot document")
     parser.add_argument(
         "--suite-record",
-        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"),
+        default=str(ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.2.json"),
         help=(
             "the SIGNED registry suite record (the same registry-bound suite); a "
             "child-facing pool needs a suite with the teaching categories (BX09)"
@@ -564,6 +563,22 @@ def main(argv: list[str] | None = None) -> int:
             }
         )
         return 0
+
+    # The qualification document binds the evaluator that actually ran.
+    current_evaluator_digest, _ = evaluator_digest(REPO_ROOT, evaluator_files_for(suite))
+    if current_evaluator_digest != suite_record.get("evaluatorDigest"):
+        emit(
+            {
+                "outcome": "refused",
+                "reason": "suite-record-evaluator-drift",
+                "suiteVersion": suite_record["version"],
+                "detail": (
+                    "Use Python 3.11 and a signed suite record that matches this checkout's "
+                    "evaluator code."
+                ),
+            }
+        )
+        return 1
 
     # ── assets (the CC-04 bundle; every asset content-addressed) ──────
     loss_fn = None

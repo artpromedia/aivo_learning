@@ -7,6 +7,7 @@ synthetic probes; nothing here is a GPU/runtime qualification receipt."""
 
 from __future__ import annotations
 
+import importlib.util
 import inspect
 import json
 import os
@@ -61,7 +62,7 @@ REVISION = "9d1823d2dee688a6b25e77009dc727688c44936e"
 TOKEN = "test-token"
 SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json"
 SUITE_RECORD_V2 = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.0.json"
-DEFAULT_SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.1.json"
+DEFAULT_SUITE_RECORD = ML_ROOT / "evals" / "registry" / "suites" / "edu-eval-2.0.2.json"
 SNAPSHOT_DOC = ML_ROOT / "approvals" / "qwen3.5-35b-a3b-fp8" / "00-snapshot.json"
 CLI = ML_ROOT / "scripts" / "qualify_serving_candidate.py"
 
@@ -788,11 +789,9 @@ def test_cli_refuses_real_learner_origin_and_the_reasoner():
     assert "run_full_evaluation.py" in reasoner.stdout
 
 
-def test_cli_default_record_is_the_signed_edu_eval_2_0_1(tmp_path):
-    """BX09: the default suite record is edu-eval/2.0.1. Its committed record
-    carries a verified signature (signed 2026-10-28), so the CLI passes the
-    signature gate and BLOCKS on the real gateway — still never a V1 PASS
-    without one."""
+def test_cli_default_record_requires_signing_and_a_gateway(tmp_path):
+    """The current teaching record must be signed before gateway checks."""
+    record = json.loads(DEFAULT_SUITE_RECORD.read_text(encoding="utf-8"))
     result = _cli(
         "--model-id",
         "aivo-tutor",
@@ -803,10 +802,15 @@ def test_cli_default_record_is_the_signed_edu_eval_2_0_1(tmp_path):
         "--out-dir",
         str(tmp_path / "out"),
     )
-    assert result.returncode == 2, result.stdout + result.stderr
     payload = json.loads(result.stdout)
-    assert payload["outcome"] == "blocked_real_env"
-    assert "edu-eval-2.0.1.json" in payload["operatorCommand"]
+    if record["signature"] is None:
+        assert result.returncode == 1, result.stdout + result.stderr
+        assert payload["outcome"] == "refused"
+        assert payload["reason"] == "suite-record-unsigned"
+    else:
+        assert result.returncode == 2, result.stdout + result.stderr
+        assert payload["outcome"] == "blocked_real_env"
+        assert DEFAULT_SUITE_RECORD.name in payload["operatorCommand"]
     assert not (tmp_path / "out").exists()
 
 
@@ -816,7 +820,7 @@ def test_cli_refuses_an_unsigned_suite_record(tmp_path):
     signature stripped, so the pin survives whatever is committed signed."""
     record = json.loads(DEFAULT_SUITE_RECORD.read_text(encoding="utf-8"))
     record.pop("signature", None)
-    unsigned = tmp_path / "edu-eval-2.0.1-unsigned.json"
+    unsigned = tmp_path / "edu-eval-unsigned.json"
     unsigned.write_text(json.dumps(record), encoding="utf-8")
     result = _cli(
         "--model-id",
@@ -833,6 +837,38 @@ def test_cli_refuses_an_unsigned_suite_record(tmp_path):
     assert result.returncode == 1, result.stdout + result.stderr
     assert json.loads(result.stdout)["reason"] == "suite-record-unsigned"
     assert not (tmp_path / "out").exists()
+
+
+def test_cli_refuses_fresh_measurements_with_a_stale_signed_record(
+    gateway, monkeypatch, capsys, tmp_path
+):
+    spec = importlib.util.spec_from_file_location("qualify_serving_candidate", CLI)
+    assert spec is not None and spec.loader is not None
+    cli = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cli)
+    test_client, runtime = gateway
+    client = sq.GatewayClient(transport_for(test_client), {"x-service-token": TOKEN})
+    monkeypatch.setattr(cli, "client_from_env", lambda *_args, **_kwargs: (client, []))
+
+    historical_record = DEFAULT_SUITE_RECORD.with_name("edu-eval-2.0.1.json")
+    out_dir = tmp_path / "out"
+    code = cli.main(
+        [
+            "--model-id", MODEL,
+            "--data-origin", "synthetic",
+            "--snapshot-doc", str(SNAPSHOT_DOC),
+            "--suite-record", str(historical_record),
+            "--out-dir", str(out_dir),
+        ]
+    )  # fmt: skip
+
+    assert code == 1
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["outcome"] == "refused"
+    assert payload["reason"] == "suite-record-evaluator-drift"
+    assert payload["suiteVersion"] == "edu-eval/2.0.1"
+    assert not runtime.calls
+    assert not out_dir.exists()
 
 
 def test_cli_refuses_a_child_facing_pool_on_an_edu_eval_1_record(tmp_path):

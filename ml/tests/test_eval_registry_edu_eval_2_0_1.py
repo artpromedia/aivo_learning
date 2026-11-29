@@ -11,6 +11,9 @@ the change is registered as a DERIVED version from the CLI
 edu-eval/2.0.0``), initially committed unsigned and subsequently signed
 under the operator-authorized evaluation V2 identity. These tests never
 receive the production key, seal a scorecard or run a qualification.
+
+The current teaching record, edu-eval/2.0.2, supersedes the signed 2.0.1
+record after further changes to the serving answer-withholding validator.
 """
 
 from __future__ import annotations
@@ -105,17 +108,32 @@ def test_edu_eval_2_0_1_keeps_the_probes_and_thresholds_and_moves_only_the_judge
     assert resolved == derived and resolved.probes == EDU_EVAL_SUITE_V2.probes
 
 
-def test_edu_eval_2_0_1_check_is_in_sync_and_2_0_0_reads_as_superseded():
+def test_current_teaching_evaluator_is_in_sync_and_supersedes_2_0_1():
     code, payload = _cli(
-        "suite-record", "edu-eval", "--version", "edu-eval/2.0.1",
-        "--supersedes", "edu-eval/2.0.0", "--check",
+        "suite-record", "edu-eval", "--version", "edu-eval/2.0.2",
+        "--supersedes", "edu-eval/2.0.1", "--from", "edu-eval/2.0.0", "--check",
     )  # fmt: skip
     assert code == 0 and payload["outcome"] == "in-sync", payload
     assert payload["drift"] == [] and payload["blockers"] == []
     registry = EvaluationRegistry.load()
     assert registry.issues == []
     assert registry.effective_status("edu-eval/2.0.0") == "superseded"
-    assert registry.effective_status("edu-eval/2.0.1") == "registered"
+    assert registry.effective_status("edu-eval/2.0.1") == "superseded"
+    assert registry.effective_status("edu-eval/2.0.2") == "registered"
+
+    previous = _record("edu-eval/2.0.1")
+    current = _record("edu-eval/2.0.2")
+    assert current["supersedes"] == previous["version"]
+    assert current["derivedFromCodeSuite"] == EDU_EVAL_SUITE_V2.version
+    assert current["itemSetDigest"] == previous["itemSetDigest"]
+    assert current["rubricDigest"] == previous["rubricDigest"]
+    assert current["evaluatorDigest"] != previous["evaluatorDigest"]
+    moved = {
+        path
+        for path, digest in current["evaluatorFiles"].items()
+        if digest != previous["evaluatorFiles"].get(path)
+    }
+    assert moved == {VALIDATOR}
 
 
 def test_the_2_0_1_judge_keys_every_expression_of_a_multi_expression_problem():
@@ -167,10 +185,9 @@ def _default_suite_record() -> str:
 
 
 def test_qualify_default_suite_record_is_the_current_teaching_version():
-    """The served-path qualifier defaults to the newest registered (not
-    superseded) edu-eval record with the teaching categories — 2.0.1."""
+    """The served-path qualifier defaults to the current teaching suite."""
     name = _default_suite_record()
-    assert name == "edu-eval-2.0.1.json"
+    assert name == "edu-eval-2.0.2.json"
     record = json.loads((SUITES / name).read_text(encoding="utf-8"))
     registry = EvaluationRegistry.load()
     assert registry.effective_status(record["version"]) == "registered"
