@@ -76,7 +76,10 @@ env:
   # fallback above is inert in production, so set it to "false" as well.
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
-  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-05"
+  # DV-1b extension (one move, at most MAX_WINDOW_DAYS=14 ahead of the change):
+  # was 2026-12-05. REVERT BY 2026-12-12 (last served UTC day): roll back per
+  # docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md.
+  AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL: "2026-12-12"
   SPEECH_BUDDY_TTS_PROVIDER: "openai"
   SPEECH_BUDDY_STT_PROVIDER: "whisper"
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"

@@ -7,7 +7,7 @@
  * and the service's own resolvers are run on it:
  *
  *   - shared staging and production: pinned to the interim `llm_test_bridge`
- *     (production only through 2026-12-05), no scorecard wiring rendered,
+ *     (production only through 2026-12-12), no scorecard wiring rendered,
  *     the pod boots, and the target stays llm_required;
  *   - the candidate overlay: `llm_required`, explicit flag precedence, the
  *     sealed-scorecard mount and LESSON_IMAGE_DIGEST = the image's own
@@ -137,7 +137,7 @@ const noScorecardOnDisk = () => {
 for (const environment of ["staging", "production"] as const) {
   test(`${environment}: the shared pin renders the expected mode, with no scorecard wiring, and boots honestly`, { skip: SKIP }, () => {
     const rendered = render(environment);
-    // Both shared environments run the time-boxed test bridge (production through 2026-12-05).
+    // Both shared environments run the time-boxed test bridge (production through 2026-12-12).
     const expectedMode = "llm_test_bridge";
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode, `${environment} must keep its approved pin`);
     assert.equal(rendered.env.NODE_ENV, environment, "the boot gate binds (prod-like NODE_ENV)");
