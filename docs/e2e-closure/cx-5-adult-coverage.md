@@ -13,6 +13,7 @@ Use the staging build and the matching synthetic tenant. Export the existing `MA
 | `MAESTRO_CX5_EMPTY_LEARNER_ID` | A learner on the parent roster whose classwork, shared portfolio and support request reads all return successful empty results. Classroom Sync must be enabled. |
 | `MAESTRO_CX5_CAREGIVER_GOAL_TITLE` | An exact goal title under the caregiver's assigned learner with an active IEP revision and `caregiver.goals.view`. |
 | `MAESTRO_CX5_TEACHER_LEARNER_ID`, `MAESTRO_CX5_TEACHER_LEARNER_NAME`, `MAESTRO_CX5_TEACHER_LEARNER_GRADE` | A teacher-owned synthetic class enrolment with a mastery row and a scored assignment, the display name, and the resulting points grade as shown by the app, such as `90% A`. |
+| `MAESTRO_CX5_TEACHER_ACCOMMODATION` | The exact classroom accommodation title for that learner. The plan must be canonical and in force, and the test teacher must have a live implementation responsibility. |
 | `MAESTRO_CLASSROOM_ID`, `MAESTRO_CX5_CLASSROOM_OBJECTIVE_ID`, `MAESTRO_CX5_CLASS_SESSION_ID`, `MAESTRO_CX5_TEACHER_LEARNER_NAME` | The teacher's synthetic classroom with a selectable learning goal and a session readable from both live and review endpoints. Its live roster must include the named learner. |
 | `MAESTRO_CX5_THERAPY_SESSION_ID` | The synthetic session ID from the `therapist.primary` fixture convergence for `learner.alpha`, readable from the therapist sessions endpoint. |
 
@@ -50,7 +51,7 @@ Loading is timing-sensitive on a live candidate. The new component tests cover l
 | CaregiverExtras | Caregiver | `flows/caregiver-journey.yaml`, `caregiver-iep-advisory.yaml` | Assignments navigation, goals navigation, exact released goal with fixture. Need populated assignments, activity state and errors. |
 | CaregiverHome | Caregiver | `flows/caregiver-journey.yaml`, `caregiver-access-boundary.yaml` | Resolved grant and visible scope. Need no-grant, revoked-grant and action receipts. |
 | CaregiverIepAdvisory | Caregiver | `caregiver-iep-advisory.yaml` | Existing goal projected, observer authority, untouched composer disabled, acknowledgment wording. Writes and authoritative rejection require disposable state. |
-| CaregiverTasks | Caregiver | — | Need an observation request and confirmed empty, missing request, failure and retry cases. |
+| CaregiverTasks | Caregiver | `caregiver-observation-request-missing.yaml` | Missing observation request is handled from the real request list, with a working scope switch. Populated request, confirmed empty, failure and retry cases remain. |
 | CorrectionNotice | Parent, teacher | — | Requires issued correction and a denied role fixture. |
 | EditLearner | Parent | `flows/deeplink-parent-edit-form-scheme.yaml` | Actual edit form and visible controls. Write, unsaved-change handling and error paths remain. |
 | FacilitatorHome | Community facilitator | — | No facilitator cohort fixture is defined in the reviewed mobile seed. |
@@ -62,10 +63,10 @@ Loading is timing-sensitive on a live candidate. The new component tests cover l
 | LearnerDetail | Parent, teacher, therapist, caregiver where granted | `flows/deeplink-parent-curriculum-tab.yaml`, `flows/cross-tenant-denial.yaml` | Parent curriculum tab and foreign learner denial. Need the other roles' detail paths and tab controls. |
 | LearningProfile | Parent | — | Needs completed Discovery/family profile and acknowledgment fixtures. |
 | ParentAdaptiveDetail | Parent | `parent-adaptive-views.yaml` | Routes for This Week, Plan Changes, Digest and Tutor Memory with real projection context. Seeded memory, deletion and negative outcomes remain. |
-| ParentBrain | Parent and caregiver | — | Need role-scoped task fixture, read and completion receipts. |
-| ParentBrainProfile | Parent | — | Need committed profile plus disposable review request and offline-queue fixtures. |
+| ParentBrain | Parent and caregiver | `parent-main-brain.yaml` | Real parent task-count read and profile control. Caregiver task scope and task completion remain. |
+| ParentBrainProfile | Parent | `parent-main-brain.yaml` | Opens and cancels a correction on a built synthetic learner profile. Submission and offline queue still need fixtures. |
 | ParentCalendar | Parent, caregiver with schedule permission | `parent-schedule-and-progress.yaml` | Parent learner selection and server-returned scheduled-session count, including zero. Event fixtures, caregiver access and negative states remain. |
-| ParentClasswork | Parent, caregiver with assignments permission | `parent-sharing-empty.yaml`, `parent-classwork-offline.yaml` | Confirmed empty and Android offline service failure, retry after reconnect. Populated imported rows, caregiver grants and denial remain. |
+| ParentClasswork | Parent | `parent-sharing-empty.yaml`, `parent-classwork-offline.yaml` | Confirmed empty and Android offline service failure, retry after reconnect. Populated imported rows and denied learner access remain. The caregiver shell can render this component but has no registered route to it. |
 | ParentCoLearningJoin | Parent | — | Needs active invitation and two authenticated participants. |
 | ParentCoLearningSession | Parent | — | Needs co-learning session, confirm/decline and evidence/expiry fixtures. |
 | ParentContinuity | Parent | `parent-continuity-review.yaml` | Canonical links and transition reads, school search is idle, cannot submit before selecting a destination. Search and approval outcomes remain. |
@@ -89,7 +90,7 @@ Loading is timing-sensitive on a live candidate. The new component tests cover l
 | TeacherGradebook | Teacher | `teacher-gradebook-detail.yaml` | Mastery list details and close, independent points tab and known synthetic grade. Component tests cover loading, empty, unavailable and permission states. Candidate failure cases remain. |
 | TeacherHome | Teacher | `flows/teacher-journey.yaml` | Teacher role shell, dashboard and roster navigation. Use CX-1 to verify exact roster counts and privilege removal. |
 | TeacherIep | Teacher | `flows/teacher-journey.yaml`, `flows/iep-lifecycle.yaml` | IEP tab and staff draft entry. Canonical data and empty/error states remain. |
-| TeacherImplementation | Teacher | — | Needs assigned canonical plan, initial permissions, acknowledgment and controlled write failures. |
+| TeacherImplementation | Teacher | `teacher-canonical-implementation.yaml` | Reads the named learner's canonical plan, exact classroom accommodation and required reason validation in the blocker form. Acknowledgment, submission and controlled write failures remain. |
 | TeacherQuizzes | Teacher | — | Needs teacher-owned quiz and disposable submissions, plus create and cancel controls. |
 | TeacherSyllabus | Teacher | `flows/teacher-curriculum-dirty-publish-blocked.yaml`, `flows/teacher-curriculum-web-handoff.yaml`, `flows/teacher-curriculum-revision-publish.yaml` | Per-run curriculum drafts, unsaved changes, publish, handoff and source. Additional empty and authority variants remain. |
 | TeacherTeach | Teacher | `teacher-class-board.yaml` | Selects a real classroom and goal, enabling class session start. Group writes and start receipt require a per-run session. |

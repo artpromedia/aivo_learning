@@ -21,10 +21,24 @@ appId: com.aivo.mobile
       notVisible:
         id: "nav-tab-more"
     commands:
-      - scrollUntilVisible:
-          element:
-            id: "nav-tab-${DESTINATION}"
-          direction: DOWN
-          timeout: 10000
+      # Scroll in the rail itself. A centered swipe moves the screen body.
+      - repeat:
+          while:
+            notVisible:
+              id: "nav-tab-${DESTINATION}"
+          times: 2
+          commands:
+            - swipe:
+                start: "4%, 32%"
+                end: "4%, 76%"
+      - repeat:
+          while:
+            notVisible:
+              id: "nav-tab-${DESTINATION}"
+          times: 3
+          commands:
+            - swipe:
+                start: "4%, 76%"
+                end: "4%, 32%"
       - tapOn:
           id: "nav-tab-${DESTINATION}"
