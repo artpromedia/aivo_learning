@@ -12,6 +12,8 @@ const storageKey = (parentId: string) => `aivo_active_learner:${parentId}`;
 export type SelectionNotice = "access.revoked" | null;
 
 interface ParentLearnersValue {
+  /** The signed-in parent's user id (the provider's own `parentId`). */
+  parentId: string;
   status: FetchStatus;
   learners: Learner[];
   activeLearner?: Learner;
@@ -28,6 +30,11 @@ export function useParentLearners(): ParentLearnersValue {
   const v = React.useContext(Ctx);
   if (!v) throw new Error("useParentLearners must be used within <ParentLearnerProvider>");
   return v;
+}
+
+/** The signed-in parent's id, or null outside the parent shell (never throws). */
+export function useParentId(): string | null {
+  return React.useContext(Ctx)?.parentId ?? null;
 }
 
 function readStored(parentId: string): string | undefined {
@@ -116,6 +123,7 @@ export function ParentLearnerProvider({
 
   const value = React.useMemo<ParentLearnersValue>(
     () => ({
+      parentId,
       status: r.status,
       learners,
       activeLearner,
@@ -125,7 +133,7 @@ export function ParentLearnerProvider({
       reload: r.reload,
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [r.status, r.data, activeLearner, notice, setActiveLearnerId],
+    [parentId, r.status, r.data, activeLearner, notice, setActiveLearnerId],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
