@@ -22,6 +22,7 @@
     "db:seed:enterprise": "tsx src/seed-enterprise-qa.ts",
     "db:seed:cert": "tsx src/seed-release-certification.ts",
     "db:seed:completeness": "tsx src/seed-completeness-audit.ts",
+    "db:seed:candidate-facilitator": "tsx src/seed-candidate-facilitator.ts",
     "db:seed:domain-items": "tsx src/seed-domain-items.ts",
     "db:seed:objective-pin": "tsx src/seed-objective-pin.ts",
     "db:seed:quests": "tsx src/seed-quests.ts",
