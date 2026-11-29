@@ -118,3 +118,64 @@ test("district admin reads but cannot manage a family's consumer plan", { skip: 
     "district admin must not manage a private consumer plan",
   );
 });
+
+test("siblings independently receive their district or sponsor plan", { skip: SKIP }, async () => {
+  const { learners, seatPools, tenants, users } = await import("@aivo/db");
+  const { loadLearnerPlan } = await import("@aivo/entitlement-runtime");
+  const { assignLearnerEnterpriseSeat } = await import("../src/lib/enterprise-seats.js");
+  const { issueSponsorVouchers, redeemSponsorVoucher } = await import("../src/lib/sponsor-vouchers.js");
+  const districtName = `Synthetic District ${tenantId}`;
+  const sponsorName = `Synthetic Sponsor ${tenantId}`;
+  const [district, sponsor] = await db.insert(tenants).values([
+    { type: "B2B_DISTRICT", name: districtName },
+    { type: "B2B_DISTRICT", name: sponsorName },
+  ]).returning();
+  await db.insert(seatPools).values([
+    { tenantId: district.id, planId: "enterprise", total: 3 },
+    { tenantId: sponsor.id, planId: "pro", total: 1 },
+  ]);
+
+  const siblings = [];
+  for (const position of [2, 3, 4]) {
+    const name = `Synthetic Learner ${position}`;
+    const [user] = await db.insert(users).values({
+      tenantId, name, role: "LEARNER", email: `learner-${position}-${tenantId}@example.test`,
+    }).returning();
+    const [learner] = await db.insert(learners).values({ tenantId, parentId, name, userId: user.id }).returning();
+    siblings.push(learner);
+  }
+  const districtLearnerIds = [learnerRowId, siblings[0].id, siblings[1].id];
+  const sponsoredLearnerId = siblings[2].id;
+  for (const learnerId of districtLearnerIds) {
+    const seat = await assignLearnerEnterpriseSeat(db, { sponsorTenantId: district.id, learnerId, assignedBy: districtAdminId });
+    assert.equal(seat.ok, true);
+  }
+  const issued = await issueSponsorVouchers(db, { sponsorTenantId: sponsor.id, issuedBy: districtAdminId, count: 1, tier: "pro" });
+  assert.ok(issued.ok);
+  const redeemed = await redeemSponsorVoucher(db, {
+    code: issued.vouchers[0].code,
+    parentUserId: parentId,
+    parentEmail: "synthetic-parent@example.test",
+    familyTenantId: tenantId,
+    learnerId: sponsoredLearnerId,
+  });
+  assert.ok(redeemed.ok);
+  assert.equal(redeemed.status, "redeemed");
+
+  const authorization = `Bearer ${await token(parentId, "PARENT")}`;
+  for (const [learnerId, planId, organization] of [
+    ...districtLearnerIds.map((id) => [id, "enterprise", districtName]),
+    [sponsoredLearnerId, "pro", sponsorName],
+  ]) {
+    const response = await app.inject({
+      method: "GET", url: `/api/billing/learners/${learnerId}/plan`, headers: { authorization },
+    });
+    assert.equal(response.statusCode, 200);
+    const plan = response.json();
+    assert.equal(plan.learnerId, learnerId);
+    assert.equal(plan.planId, planId);
+    assert.equal(plan.sponsorshipType, "enterprise");
+    assert.equal(plan.sponsor.name, organization);
+    assert.equal((await loadLearnerPlan(db, learnerId, tenantId)).planId, planId);
+  }
+});

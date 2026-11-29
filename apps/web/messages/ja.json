@@ -23019,6 +23019,7 @@
         "switchedToPlan": "{plan} プランに切り替えました。",
         "managePlan": "学習プランの管理",
         "managePlanSub": "学習者ごとのプラン、含まれる教科、週あたりの時間を確認します。",
+        "learnerPlanLoadFailed": "プランを読み込めませんでした",
         "learnerPlanKicker": "{name} さんのプラン",
         "trial": "体験",
         "trialEndFallback": "体験期間の終了時",
@@ -31419,6 +31420,9 @@
   "errors": {
     "offline": "オフラインのようです。接続を確認してもう一度お試しください。",
     "unreachable": "Aivo に接続できませんでした。少し経ってからもう一度お試しください。",
+    "learnerPlanSeatUnavailable": "学習者の利用枠を確認できませんでした。",
+    "learnerPlanContractUnavailable": "学習者の契約を確認できませんでした。",
+    "learnerPlanTierUnavailable": "学習者のプランの種類を確認できませんでした。",
     "unavailable": "現在ご利用いただけません。データは安全です。まもなくもう一度お試しください。",
     "timeout": "時間がかかりすぎました。もう一度お試しください。",
     "invalid": "一部の内容が受け付けられませんでした。ご確認のうえ、もう一度お試しください。",

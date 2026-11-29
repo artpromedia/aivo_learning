@@ -94,6 +94,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const td = useTranslations("billing.household.downgrade");
   const th = useTranslations("billing.household.cancelModal");
   const foundation = useTranslations("mobileFoundation");
+  const tErrors = useTranslations("errors");
   const errorText = useErrorText();
   const tr = useTranslations("mobile.components.recovery");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
@@ -1194,7 +1195,14 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
         </View>
       ) : null}
 
-      <ParentResultBoundary<LearnerPlanInfo | undefined> result={learnerPlanR} isEmpty={(d) => !d}>
+      {learnerPlanR.status === "error" ? (
+        <ParentResultPanel
+          kind="error"
+          title={t("learnerPlanLoadFailed")}
+          reason={errorText(learnerPlanR.error, tErrors("unavailable"))}
+          onRetry={learnerPlanR.reload}
+        />
+      ) : <ParentResultBoundary<LearnerPlanInfo | undefined> result={learnerPlanR} isEmpty={(d) => !d}>
         {(p) => (
           <View style={s.learnerCard}>
             <View style={s.learnerCardHead}>
@@ -1243,7 +1251,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
             ) : null}
           </View>
         )}
-      </ParentResultBoundary>
+      </ParentResultBoundary>}
 
       {learner && lp && lp.canManagePlan !== false && lp.sponsorshipType !== "enterprise" && <SponsorVoucher key={learner.id} learnerId={learner.id} refresh={learnerPlanR.reload} />}
 

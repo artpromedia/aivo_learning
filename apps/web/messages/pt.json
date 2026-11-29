@@ -23019,6 +23019,7 @@
         "switchedToPlan": "Mudou para o plano {plan}.",
         "managePlan": "Gerenciar plano de aprendizagem",
         "managePlanSub": "Veja o plano de cada aluno, as matérias incluídas e o tempo semanal.",
+        "learnerPlanLoadFailed": "Não foi possível carregar o seu plano",
         "learnerPlanKicker": "Plano de {name}",
         "trial": "Teste",
         "trialEndFallback": "no fim do período de teste",
@@ -31419,6 +31420,9 @@
   "errors": {
     "offline": "Parece estar offline. Verifique a ligação e tente novamente.",
     "unreachable": "Não conseguimos aceder à Aivo. Tente novamente daqui a pouco.",
+    "learnerPlanSeatUnavailable": "Não conseguimos verificar a vaga do estudante.",
+    "learnerPlanContractUnavailable": "Não conseguimos verificar o contrato do estudante.",
+    "learnerPlanTierUnavailable": "Não conseguimos verificar o nível do plano do estudante.",
     "unavailable": "Isto não está disponível de momento. Os seus dados estão seguros — tente novamente em breve.",
     "timeout": "Demorou demasiado. Tente novamente.",
     "invalid": "Alguns dados não puderam ser aceites. Verifique-os e tente novamente.",

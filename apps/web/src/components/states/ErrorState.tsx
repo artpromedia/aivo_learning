@@ -10,6 +10,7 @@ import { errorMessageKey } from "@/lib/errors/presentation";
 
 export interface ErrorStateProps {
   title?: string;
+  headingLevel?: 2 | 3;
   body?: string;
   onRetry?: () => void;
   /** Override the default /help navigation, e.g. to route to a topic-specific help page. */
@@ -41,6 +42,7 @@ function connectionKind(code: string | undefined): "timeout" | "unreachable" | n
 
 export function ErrorState({
   title,
+  headingLevel = 3,
   body,
   onRetry,
   onGetHelp,
@@ -75,6 +77,7 @@ export function ErrorState({
   const resolvedRetryLabel = retryLabel ?? t("actions.tryAgain");
   const resolvedHelpLabel = helpLabel ?? t("actions.getHelp");
   const handleGetHelp = onGetHelp ?? openHelp;
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div
       role="alert"
@@ -86,7 +89,7 @@ export function ErrorState({
       <div className="mx-auto mb-3.5 grid size-12 place-items-center rounded-full bg-red-50">
         <AlertTriangle className="size-6 text-journey-status-failure-fg" aria-hidden />
       </div>
-      <h3 ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">{resolvedTitle}</h3>
+      <Heading ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">{resolvedTitle}</Heading>
       <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{resolvedBody}</p>
       <div className="mt-5 flex justify-center gap-2.5">
         {onRetry && (

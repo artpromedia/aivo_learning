@@ -23019,6 +23019,7 @@
         "switchedToPlan": "Vous êtes passé au forfait {plan}.",
         "managePlan": "Gérer la formule",
         "managePlanSub": "Consultez la formule de chaque apprenant, les matières incluses et le temps hebdomadaire.",
+        "learnerPlanLoadFailed": "Impossible de charger votre forfait",
         "learnerPlanKicker": "Formule de {name}",
         "trial": "Essai",
         "trialEndFallback": "à la fin de la période d'essai",
@@ -31419,6 +31420,9 @@
   "errors": {
     "offline": "Vous semblez hors ligne. Vérifiez votre connexion et réessayez.",
     "unreachable": "Impossible de joindre Aivo. Réessayez dans un instant.",
+    "learnerPlanSeatUnavailable": "Nous n’avons pas pu vérifier la place de votre enfant.",
+    "learnerPlanContractUnavailable": "Nous n’avons pas pu vérifier le contrat de votre enfant.",
+    "learnerPlanTierUnavailable": "Nous n’avons pas pu vérifier le niveau du forfait de votre enfant.",
     "unavailable": "Ceci n’est pas disponible pour le moment. Vos données sont intactes — réessayez sous peu.",
     "timeout": "L’opération a pris trop de temps. Veuillez réessayer.",
     "invalid": "Certaines informations n’ont pas pu être acceptées. Vérifiez-les et réessayez.",

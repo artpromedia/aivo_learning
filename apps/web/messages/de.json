@@ -23019,6 +23019,7 @@
         "switchedToPlan": "Zum {plan}-Tarif gewechselt.",
         "managePlan": "Lernpaket verwalten",
         "managePlanSub": "Sehen Sie Paket, enthaltene Fächer und Wochenzeit je Kind.",
+        "learnerPlanLoadFailed": "Dein Tarif konnte nicht geladen werden",
         "learnerPlanKicker": "Paket von {name}",
         "trial": "Testphase",
         "trialEndFallback": "am Ende der Testphase",
@@ -31419,6 +31420,9 @@
   "errors": {
     "offline": "Sie scheinen offline zu sein. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "unreachable": "Aivo war nicht erreichbar. Bitte versuchen Sie es gleich erneut.",
+    "learnerPlanSeatUnavailable": "Der Platz deines Kindes konnte nicht überprüft werden.",
+    "learnerPlanContractUnavailable": "Der Vertrag deines Kindes konnte nicht überprüft werden.",
+    "learnerPlanTierUnavailable": "Die Tarifstufe deines Kindes konnte nicht überprüft werden.",
     "unavailable": "Das ist gerade nicht verfügbar. Ihre Daten sind sicher — bitte versuchen Sie es bald erneut.",
     "timeout": "Das hat zu lange gedauert. Bitte versuchen Sie es erneut.",
     "invalid": "Einige Angaben konnten nicht übernommen werden. Bitte prüfen Sie sie und versuchen Sie es erneut.",
