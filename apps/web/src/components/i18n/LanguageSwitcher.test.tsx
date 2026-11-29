@@ -238,6 +238,28 @@ describe("anonymous option source (the 401 contract)", () => {
     // Anonymous: no cascade offer regardless of target locale.
     expect(byTestId("lp-cascade-dialog")).toBeNull();
   });
+
+  it("fetchAccount={false} never calls /api/account/language-preferences while keeping public options usable", async () => {
+    const accountCalls: string[] = [];
+    handlers.push((url) => {
+      if (url.includes("/api/account/language-preferences")) {
+        accountCalls.push(url);
+        return { status: 401, body: { status: "error", code: "UNAUTHENTICATED" } };
+      }
+      if (url.includes("/api/public/locale-options")) {
+        return { status: 200, body: { status: "ok", data: { options: OPTIONS } } };
+      }
+      return null;
+    });
+    await render(
+      <LocaleLiveRegion>
+        <LanguageSwitcher fetchAccount={false} />
+      </LocaleLiveRegion>,
+    );
+    expect(accountCalls).toEqual([]);
+    await openPicker();
+    expect(container!.querySelectorAll('[role="option"]').length).toBe(OPTIONS.length);
+  });
 });
 
 describe("trigger label stability", () => {

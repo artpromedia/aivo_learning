@@ -19,7 +19,7 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
  *      renders under the control: the choice lives on this device now and is written to the
  *      account after sign-in (the device→account seeding path, `source: "device_hint"`).
  */
-export function AuthLanguageControl() {
+export function AuthLanguageControl({ authenticated = false }: { authenticated?: boolean } = {}) {
   const t = useTranslations("language");
   const active = useLocale();
   // The locale this mount FIRST rendered with. A later render in a different locale means
@@ -32,7 +32,7 @@ export function AuthLanguageControl() {
 
   return (
     <div className="flex flex-col items-end gap-1.5" data-testid="auth-language-control">
-      <LanguageSwitcher variant="light" compact="belowSm" />
+      <LanguageSwitcher variant="light" compact="belowSm" fetchAccount={authenticated} />
       {changed ? (
         <p className="text-xs font-bold text-muted-strong" data-testid="auth-language-keep">
           {t("auth.keep", { locale: localeName })}

@@ -59,6 +59,7 @@ export function LanguageSwitcher({
    */
   compact = false,
   panel = "floating",
+  fetchAccount = true,
 }: {
   variant?: "light" | "ghost" | "glass";
   /** `"belowLg"`: label only from lg up — for headers that also carry a mega menu + CTAs. */
@@ -69,13 +70,15 @@ export function LanguageSwitcher({
    * clip against the host's scroll box.
    */
   panel?: "floating" | "fitHost";
+  /** When false (known signed-out surface), skip GET /api/account/language-preferences to avoid 401 noise. */
+  fetchAccount?: boolean;
 }) {
   const t = useTranslations("language");
   const active = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
 
-  const prefs = useLocalePreferences();
+  const prefs = useLocalePreferences({ fetchAccount });
   const errorMessage = useLocaleErrorMessage();
 
   const [open, setOpen] = React.useState(false);

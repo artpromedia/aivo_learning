@@ -61,7 +61,7 @@ export default async function AcceptInvitePage({
             control itself. A change re-renders in place; the invitation token in the path
             and the session both survive. */}
         <div className="mx-auto flex w-full max-w-[1040px] justify-end pb-4">
-          <AuthLanguageControl />
+          <AuthLanguageControl authenticated />
         </div>
         <AuthScreenShell>
           <InviteAccept token={token} currentEmail={session.email ?? null} />

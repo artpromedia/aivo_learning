@@ -18,11 +18,28 @@ vi.mock('@/lib/auth/session', () => ({
 vi.mock('@/components/adult-workspace/session', () => ({ webAdultSession: async () => ({ principalId: 'recipient' }) }));
 vi.mock('@/lib/auth/identity', () => ({ previewIdentityInvite: state.preview }));
 vi.mock('@/components/adult-workspace/ColdInvitation', () => ({
-  ColdInvitation: ({ token, revision, allowTeamFallback }: { token: string; revision: string; allowTeamFallback: boolean }) =>
-    <p>Recipient review {token} {revision} {String(allowTeamFallback)}</p>,
+  ColdInvitation: ({
+    token,
+    revision,
+    allowTeamFallback,
+    inviteEmailHint,
+  }: {
+    token: string;
+    revision: string;
+    allowTeamFallback: boolean;
+    inviteEmailHint?: string | null;
+  }) => (
+    <p data-testid="mock-cold" data-hint={inviteEmailHint ?? ''}>
+      Recipient review {token} {revision} {String(allowTeamFallback)}
+    </p>
+  ),
 }));
 vi.mock('@/components/auth/clerk/AccessInvitation', () => ({ AccessInvitation: ({ token, revision }: { token: string; revision: string }) => <p>Public entry {token} {revision}</p> }));
-vi.mock('@/components/auth/AuthLanguageControl', () => ({ AuthLanguageControl: () => null }));
+vi.mock('@/components/auth/AuthLanguageControl', () => ({
+  AuthLanguageControl: ({ authenticated = false }: { authenticated?: boolean }) => (
+    <div data-testid="mock-lang" data-authenticated={String(authenticated)} />
+  ),
+}));
 vi.mock('@/components/auth/AuthAppPrompt', () => ({ AuthAppPrompt: () => null }));
 vi.mock('@/components/auth/clerk/InviteAccept', () => ({ InviteAccept: () => <p>Identity invitation review</p> }));
 vi.mock('@/components/auth/InnerAuthShell', () => ({ InnerAuthScreenShell: ({ children }: {children: React.ReactNode}) => children }));
@@ -81,5 +98,20 @@ describe('email invitation routing', () => {
     vi.stubEnv('IDENTITY_SVC_URL', '');
     render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
     expect(screen.getByText('Recipient review recipient-token 7 true')).toBeTruthy();
+  });
+
+  it('forwards the email search parameter to ColdInvitation as inviteEmailHint', async () => {
+    state.signedIn = true; state.enabled = false;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: 'NOT_IDENTITY_INVITE' });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve({ ...address, email: 'collab@example.test' }) }));
+    expect(screen.getByTestId('mock-cold').getAttribute('data-hint')).toBe('collab@example.test');
+    expect(screen.getByTestId('mock-lang').getAttribute('data-authenticated')).toBe('true');
+  });
+
+  it('mounts AuthLanguageControl unauthenticated when signed out so no 401 preference call fires', async () => {
+    state.signedIn = false; state.enabled = false;
+    state.preview.mockResolvedValueOnce({ ok: false, status: 409, code: null });
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
+    expect(screen.getByTestId('mock-lang').getAttribute('data-authenticated')).toBe('false');
   });
 });

@@ -21,13 +21,13 @@ import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
  * auth-zone language control itself — positioned at the logical inline end so it mirrors
  * under RTL. A language change re-renders in place: `token` and `email` stay in the URL.
  */
-function InviteGate({ children }: { children: React.ReactNode }) {
+function InviteGate({ children, authenticated = false }: { children: React.ReactNode; authenticated?: boolean }) {
   return (
     <div data-testid="invite-gate" className={styles.surface}>
       {/* A flow row, not an overlay: the invite branches centre their own full-height
           stages, and an absolutely-positioned control overlaps their headers at ≤360px. */}
       <div className="flex justify-end px-4 pt-4">
-        <AuthLanguageControl />
+        <AuthLanguageControl authenticated={authenticated} />
       </div>
       {children}
     </div>
@@ -84,7 +84,7 @@ export default async function AcceptInvitePage({
       }
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
-          <InviteGate>
+          <InviteGate authenticated>
             <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-panel border border-default bg-card p-8 text-start">
               <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
               <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
@@ -102,7 +102,7 @@ export default async function AcceptInvitePage({
       }
       const isGuardian = preview.invite.role.toUpperCase() === "PARENT";
       return (
-        <InviteGate>
+        <InviteGate authenticated={Boolean(user)}>
           <WelcomeAcceptForm
             token={token}
             email={preview.invite.email}
@@ -126,7 +126,7 @@ export default async function AcceptInvitePage({
     if (reason === "unknown") recipientReview = true;
     else if (reason !== "collaboration" && reason !== "invalid") {
       return (
-        <InviteGate>
+        <InviteGate authenticated={Boolean(user)}>
           <InviteUnavailable reason={reason} token={token} />
         </InviteGate>
       );
@@ -150,8 +150,8 @@ export default async function AcceptInvitePage({
   const adult = session ? await webAdultSession(session) : null;
   if (adult) {
     const homeHref = roleHome(user.role);
-    return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} allowTeamFallback={!recipientReview}/>
+    return <InviteGate authenticated>{token
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} inviteEmailHint={email ?? null} allowTeamFallback={!recipientReview}/>
       : invite
         ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
         // No credential and no record to open: the signed-in recipient's own
