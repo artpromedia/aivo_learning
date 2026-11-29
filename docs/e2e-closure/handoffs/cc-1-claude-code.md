@@ -134,13 +134,30 @@ curl -s -H "Authorization: Bearer $LEARNER_TOKEN" "https://<staging tutor-svc>/a
 
 ## 7. Web
 
-Not yet merged into this branch. See `docs/e2e-closure/handoffs/cc-1-web-claude-code.md` when it lands.
+Merged (`5bf92b1b`, `155ac156`). Detail and real output: `docs/e2e-closure/handoffs/cc-1-web-claude-code.md`; screenshots at 375 px and 1280 px in `docs/e2e-closure/handoffs/cc-1-screens/web/` (component renders, not the running app; axe 0 violations).
+
+- `/learner/homework`: camera and gallery only when photo reading is available; typed entry first otherwise. Typed or dictated homework now creates a Homework Helper assignment (upload with `textInput`) and opens `/learner/homework/[assignmentId]`. Before, it opened the lesson shell, whose chat is the brain turn, not the Homework Helper (HW-06).
+- `/learner/homework/[assignmentId]`: the chat states by next step; "Try again" only for `try_again`; the helper's availability shown before the learner types.
+- `/parent/learners/[learnerId]/homework`: what the helper cannot do for the child, with a link to `/parent/privacy/consent`.
+- `apps/web/src/lib/services/bff-allowlist.ts` (`01e8d499`): the capabilities and parent homework reads were missing, so the BFF answered 404 without calling tutor-svc. Found by the mobile agent; `extract-bff-calls.mjs --check` now passes.
+- Playwright: `e2e/homework-helper/typed-entry-guided.spec.ts`, `photo-unavailable-typed-entry.spec.ts`; manifest journeys `homework-typed-entry-guided` and `homework-photo-unavailable-typed-entry`. Written, not run.
 
 ## 8. Mobile
 
-Not yet merged into this branch. See `docs/e2e-closure/handoffs/cc-1-mobile-claude-code.md` when it lands.
+Merged (`26ae2c88`). Detail and real output: `docs/e2e-closure/handoffs/cc-1-mobile-claude-code.md`.
+
+- `Homework`: camera and gallery only when photo reading is available. `HomeworkSession`: the chat states by next step and the availability notice. Parent home, child, Homework tab: `HomeworkHelperStatus`.
+- Maestro: `apps/mobile/.maestro/flows/homework-typed-entry-guided.yaml`, `homework-photo-unavailable-typed-entry.yaml`. Written, not run. Tagged `unscheduled` in `apps/mobile/scripts/e2e-plan.mjs` because the `learner-work` group has no room in its lease window; the lead runs them by file (commands in `apps/mobile/.maestro/README.md`) and decides where they get a lane.
+- `scripts/check-mobile-parity-strict.mjs`: two allowlist entries. Mobile reads the same capabilities route through its own hook, which the audit cannot see.
+
+On the merged tree in this container: mobile `tsc --noEmit` exit 0; `npm test` 1538 tests, 1538 pass after the parity entries (1 failed before them); `check-journey-manifest.mjs` exit 0; `e2e-journey-coverage.mjs` "17 journeys flow-mapped, 9 documented exceptions"; web `tsc` exit 0; `i18n:check --strict` 0 issues.
 
 ## 9. Open questions
+
+- Mobile typed entry still goes to the lesson-shell tutor stage, not a Homework Helper assignment (web now does the latter). Mobile's typed Maestro flow therefore starts from the `homework.ready` fixture.
+- The lesson-shell brain chat (`/api/brain/{learnerId}/turn`) shows every failure as a generic outage with "Try asking again", in hard-coded English. Not changed.
+- The two Maestro flows need a lane (split `learner-work` or add a shard) before `unscheduled` can be removed.
+- The nine non-English translations in both catalogs are agent-written and need native review.
 
 - The legacy Anthropic fallback still has no date check outside homework (N-01, DV-1 step 5, decision D1). Homework applies the window itself; tutoring, hints and explanations do not.
 - Staging sets `AIVO_TEST_BRIDGE_TENANTS: "*"`, so on staging every consented learner gets hosted homework chat. That is the staging intent as written in `values-staging-ai-svc.yaml`; confirm it.
