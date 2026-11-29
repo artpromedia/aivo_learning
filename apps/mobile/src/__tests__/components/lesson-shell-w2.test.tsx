@@ -152,6 +152,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
 import en from "@messages/en.json";
 import { C, GRADIENT_CTA } from "@mobile/theme";
 import { TutorStage } from "@mobile/screens/TutorStage";
+import { LocaleProvider } from "@mobile/i18n";
 import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { pendingLessonShellCompletion, queueLessonShellCompletion, setAsideLessonShellCompletion } from "@/lib/offline/offlineOutbox";
@@ -723,6 +724,45 @@ test("honest language state: the fallback line renders ONLY from a real server-r
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByTestId("lesson-session-chip", Q)).toBeTruthy(), WAIT);
   expect(screen.queryByTestId("lesson-language-fallback", Q)).toBeNull();
+});
+
+test("E2E-13: a Sage lesson tells a Spanish reader, in Spanish, that it is taught in English by design", async () => {
+  mockView = viewAt({
+    tutor: { ...TUTOR, slug: "sage", name: "Sage", subject: "Reading & Writing" },
+    languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true },
+  });
+  render(
+    <LocaleProvider initialLocale="es">
+      <TutorStage />
+    </LocaleProvider>,
+  );
+  await waitFor(() => expect(screen.getByTestId("lesson-literacy-language", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByText(
+    "Las lecciones de lectura, escritura y habla se imparten en inglés. Los menús y los botones siguen en Español.",
+    Q,
+  )).toBeTruthy();
+  // The policy, not a temporary fallback: the "right now" line is not shown.
+  expect(screen.queryByTestId("lesson-language-fallback", Q)).toBeNull();
+});
+
+test("E2E-13: an English reader in a Sage lesson, and a math lesson in Spanish, get no literacy statement", async () => {
+  mockView = viewAt({
+    tutor: { ...TUTOR, slug: "sage", name: "Sage", subject: "Reading & Writing" },
+    languageState: { requestedLocale: "en", servedLocale: "en", fallbackApplied: false },
+  });
+  render(<TutorStage />);
+  await waitFor(() => expect(screen.getByTestId("lesson-session-chip", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-literacy-language", Q)).toBeNull();
+
+  screen.unmount();
+  mockView = viewAt({ languageState: { requestedLocale: "es", servedLocale: "en", fallbackApplied: true } });
+  render(
+    <LocaleProvider initialLocale="es">
+      <TutorStage />
+    </LocaleProvider>,
+  );
+  await waitFor(() => expect(screen.getByTestId("lesson-language-fallback", Q)).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("lesson-literacy-language", Q)).toBeNull();
 });
 
 test("a failed save/answer surfaces as the shared session.error.* code line, never transport prose", async () => {

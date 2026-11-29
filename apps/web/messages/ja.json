@@ -953,6 +953,17 @@
       "locked": "おとなの人が決めました",
       "schoolLocked": "学校が決めました",
       "current": "{locale}を使っています"
+    },
+    "literacy": {
+      "title": "読み書きのレッスン",
+      "statement": {
+        "reading_speech_writing": "読む・書く・話すのレッスンは{language}で行います。"
+      },
+      "settingsDetail": "ここで選ぶ言語によって変わることはありません。メニュー、ボタン、メッセージは言語設定に従います。",
+      "lessonDetail": "メニューとボタンは{yourLanguage}のままです。",
+      "languageName": {
+        "en": "英語"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "あなたがえらんだ",
           "keyword": "かきこみから",
           "fallback": "いちばんちかいおう"
-        }
+        },
+        "photoUnavailableLine": "今は写真の読み取りが使えないよ。宿題を入力するか、文字が入ったPDFをアップロードしてね。",
+        "photoUnavailableLineNoTyping": "今は写真の読み取りが使えないよ。文字が入ったPDFをアップロードするか、教科を選んでね。",
+        "typedSend": "宿題を送る",
+        "typedSending": "宿題を準備しているよ…",
+        "typedSendError": "送れなかったよ。書いた言葉はそのまま残っているから、もう一度送ってみてね。",
+        "typedNoQuestion": "その中に問題が見つからなかったよ。言葉を確かめて、もう一度送ってね。",
+        "typedRetry": "もう一度ためす"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -6808,7 +6826,14 @@
         "assisted": "支援された練習 · 独立した習得から除外される",
         "subjectHomework": "{subject}の宿題",
         "guidedQuestions": "質問: {count} · ガイド付き家庭教師の練習",
-        "runsLabel": "家庭教師のレッスンと練習走行"
+        "runsLabel": "家庭教師のレッスンと練習走行",
+        "helperTitle": "宿題ヘルパーが今できないこと",
+        "helperPhotoOff": "写真の読み取りは現在オフです。{name}さんは宿題を入力するか、文字が入ったPDFをアップロードできます。",
+        "helperChatNeedsPermission": "宿題チャットには保護者の許可が必要です。「プライバシーとデータ」で{name}さんのパートナーAIをオンにしてください。",
+        "helperChatPrivacyLink": "プライバシーとデータを開く",
+        "helperChatOff": "宿題チャットは現在ご利用いただけません。{name}さんはステップに沿って取り組みを続けられます。",
+        "helperChatUnchecked": "宿題チャットの状態を確認できませんでした。しばらくしてからもう一度お試しください。",
+        "helperStatusUnavailable": "宿題ヘルパーが今できることを確認できませんでした。"
       },
       "iep": {
         "accommodations": "有効な配慮",
@@ -25306,7 +25331,9 @@
       "finishError": "いまセッションを保存できなかったよ — もう一度ためしてね。",
       "doneTitle": "宿題セッションを保存したよ！",
       "doneBody": "今日はよくがんばったね — ここでやったことはぜんぶ保存されたよ。",
-      "more": "ほかの宿題も手伝って"
+      "more": "ほかの宿題も手伝って",
+      "helpAskGrownUp": "チャットのヘルプには大人のOKが必要だよ。保護者の人が「プライバシーとデータ」でAIのヘルプを許可できるよ。ステップはこのまま続けられるよ。",
+      "helpKeepWorking": "今はチャットのヘルプが使えないよ。ステップを続けて進められるし、作業もそのまま残っているよ。"
     },
     "workspace": {
       "questionCount": "問題 {n} / {m}",
@@ -37166,7 +37193,17 @@
     "skillStrand": "主題またはスキルの要素",
     "approvalStands": "元の承認は引き続き有効です。",
     "followUpResponses": "フォローアップ拒否の記録",
-    "recordFollowUp": "フォローアップの拒否を記録する"
+    "recordFollowUp": "フォローアップの拒否を記録する",
+    "placementInUseGrade": "現在、レッスンは{level}年生レベルで行われています。",
+    "placementInUseKindergarten": "現在、レッスンは年長レベルで行われています。",
+    "placementInUseUnknown": "現在、レッスンは今のレベルのままです。",
+    "placementProvisional": "このレベルは暫定です。保護者がこのレベルの提案を承認または辞退するまで、このレベルが使われます。",
+    "placementProposedGrade": "このカードは{level}年生レベルを提案しています。",
+    "placementProposedKindergarten": "このカードは年長レベルを提案しています。",
+    "placementReminderOnce": "{date, date, medium}にリマインダーを1回送信しました。",
+    "placementReminderTwice": "リマインダーを2回送信しました。最後の送信は{date, date, medium}です。",
+    "placementReminderNext": "次のリマインダーは{date, date, medium}の予定です。",
+    "placementEscalated": "{date, date, medium}に、ケアチームのほかの大人へ「まだ回答待ちです」と伝えました。決められるのは保護者だけです。"
   },
   "storyRetell": {
     "title": "ストーリーシーン",

@@ -1,0 +1,106 @@
+# E2E-10 (docs/e2e-closure, package CC-4): persona P4's first lesson on a phone,
+# after discovery and brain approval. Mobile twin of the last step of
+# e2e/tests/adaptive-persona.spec.ts "E2E-10 P4 discovery, brain finalization
+# and first lesson" (e2e/persona/p4-discovery.ts, firstLessonUsesTheBrain).
+#
+# Status: written, not run. It needs a simulator, the staging candidate build
+# and the fixture below.
+#
+# What it proves: the learner the web journey took through discovery and brain
+# approval opens the first Today task on mobile and gets a NON_VERBAL lesson
+# with the AAC symbol board and single-switch scanning, and completes it by
+# scanning. Every step below is one the S13 flow
+# (acceptance/persona-s13-high-support.yaml) already uses, with the discovery
+# learner in place of the pre-built P4 learner.
+#
+# What it does not do: drive discovery itself on the phone. The mobile
+# discovery screen (src/screens/Baseline.tsx) has no per-choice test ids and
+# no switch scanning yet, the same gap pending-fixture/lj-ws3-discovery-child.yaml
+# records. Discovery and the guardian's approval are done by the web journey
+# first, on the same learner.
+#
+# PENDING: it lives outside flows/ and acceptance/, which config.yaml and the
+# Mobile E2E lane select. Move it into acceptance/ once the fixture exists.
+#
+# Fixture (synthetic data only), the `p4Discovery` learner of e2e/persona/README.md:
+#   a NON_VERBAL learner with an AAC symbol board and switch access in the P2
+#   district, discovery finished and the brain approved by the web journey,
+#   and one published one-step compose task that accepts the phrase "I want".
+#   MAESTRO_PARENT_EMAIL, MAESTRO_PARENT_PASSWORD   the guardian
+#   MAESTRO_P4D_LEARNER_NAME                        first name on the profile tile
+#   MAESTRO_P4D_PIN_D1 .. MAESTRO_P4D_PIN_D4        the learner's PIN digits
+#   MAESTRO_P4D_TASK_ID                             the Today task id
+appId: com.aivo.mobile
+name: E2E-10 P4's first lesson after discovery uses the brain's level and supports
+tags:
+  - persona-acceptance
+  - learner
+  - accessibility
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_P4D_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_P4D_PIN_D1}
+      PIN_D2: ${MAESTRO_P4D_PIN_D2}
+      PIN_D3: ${MAESTRO_P4D_PIN_D3}
+      PIN_D4: ${MAESTRO_P4D_PIN_D4}
+- scrollUntilVisible:
+    element:
+      id: "today-start-${MAESTRO_P4D_TASK_ID}"
+    direction: DOWN
+- tapOn:
+    id: "today-start-${MAESTRO_P4D_TASK_ID}"
+
+# The brain's functioning level and supports reached the lesson.
+- extendedWaitUntil:
+    visible:
+      id: "studio-aac-board"
+    timeout: 30000
+- assertVisible:
+    id: "studio-functioning-level-NON_VERBAL"
+
+# The learner answers with board symbols, one switch, no pointer on the choices.
+- scrollUntilVisible:
+    element:
+      id: "studio-read-material"
+    direction: UP
+- tapOn:
+    id: "studio-read-material"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "I"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "want"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- scrollUntilVisible:
+    element:
+      id: "studio-aac-message"
+      text: "I want"
+    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "Check my work"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "switch-scan-current"
+      text: "Finish lesson"
+    timeout: 120000
+- tapOn:
+    id: "switch-scan-select"
+- extendedWaitUntil:
+    visible:
+      id: "studio-sequence-complete"
+    timeout: 30000

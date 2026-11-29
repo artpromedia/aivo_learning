@@ -14,13 +14,15 @@
  *      pending state, its own saved chip and its own error.
  */
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Info, Loader2 } from "lucide-react";
 import type { SupportedLocale } from "@aivo/i18n-contract";
 import { useLocalePreferences, useLocaleErrorMessage } from "@/hooks/useLocalePreferences";
 import type { UserLocaleField } from "@/lib/api/locale";
 import { LocaleStatusChip } from "./LocaleStatusChip";
 import { FamilyCascadeDialog } from "./FamilyCascadeDialog";
+import { LiteracyLanguageSettingsNote } from "./LiteracyLanguageNote";
+import { showsLiteracyLanguageInSettings } from "@/lib/literacy/literacy-language";
 
 const ROWS: Array<{ field: UserLocaleField; labelKey: string; helpKey: string; nullable: boolean }> = [
   { field: "uiLocale", labelKey: "interfaceLabel", helpKey: "interfaceHelp", nullable: false },
@@ -71,6 +73,16 @@ export function LanguagePreferencesPanel({
     ]).size > 1;
 
   const error = errorMessage(prefs.errorCode, currentName);
+
+  // E2E-13: literacy lessons stay in English whatever is chosen here. Say so to anyone
+  // whose effective languages are not all English; before the account loads, the page's
+  // own language stands in.
+  const uiLocale = useLocale();
+  const showLiteracyNote = showsLiteracyLanguageInSettings(
+    effective
+      ? [effective.uiLocale, effective.notificationLocale, effective.preferredContentLocale]
+      : [uiLocale],
+  );
 
   return (
     <div className="max-w-[760px]">
@@ -202,6 +214,8 @@ export function LanguagePreferencesPanel({
           </button>
         </p>
       ) : null}
+
+      {showLiteracyNote ? <LiteracyLanguageSettingsNote /> : null}
 
       {/* The SECOND explicit action. Deliberately its own card with its own verb: choosing the
           language your children are taught in is a different decision from choosing the

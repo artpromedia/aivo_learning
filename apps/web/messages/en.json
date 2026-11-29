@@ -1005,6 +1005,17 @@
       "locked": "A grown-up set this for you",
       "schoolLocked": "Your school set this",
       "current": "You're using {locale}"
+    },
+    "literacy": {
+      "title": "Literacy lessons",
+      "statement": {
+        "reading_speech_writing": "Reading, writing and speech lessons are taught in {language}."
+      },
+      "settingsDetail": "This does not change with the languages you choose here. Menus, buttons and messages follow your language settings.",
+      "lessonDetail": "Menus and buttons stay in {yourLanguage}.",
+      "languageName": {
+        "en": "English"
+      }
     }
   },
   "demo": {
@@ -3262,7 +3273,14 @@
         "assisted": "Assisted practice · excluded from independent mastery",
         "subjectHomework": "{subject} homework",
         "guidedQuestions": "Questions: {count} · Guided tutor practice",
-        "runsLabel": "Tutor Lesson & Practice Runs"
+        "runsLabel": "Tutor Lesson & Practice Runs",
+        "helperTitle": "What the Homework Helper can't do right now",
+        "helperPhotoOff": "Photo reading is off for now. {name} can type homework or upload a PDF that has text.",
+        "helperChatNeedsPermission": "Homework chat needs your permission. Turn on partner AI for {name} in Privacy & data.",
+        "helperChatPrivacyLink": "Open Privacy & data",
+        "helperChatOff": "Homework chat isn't available right now. {name} can still work through the steps.",
+        "helperChatUnchecked": "We couldn't check homework chat just now. Try again later.",
+        "helperStatusUnavailable": "We couldn't check what the Homework Helper can do right now."
       },
       "brain": {
         "persona": "Recommended tutor persona: {persona}",
@@ -7461,7 +7479,14 @@
           "chip": "picked by you",
           "keyword": "matched from what you wrote",
           "fallback": "my best guess"
-        }
+        },
+        "photoUnavailableLine": "Photo reading is off right now. Type your homework, or upload a PDF that has text.",
+        "photoUnavailableLineNoTyping": "Photo reading is off right now. Upload a PDF that has text, or pick the subject.",
+        "typedSend": "Send my homework",
+        "typedSending": "Getting your homework ready…",
+        "typedSendError": "That didn't send. Your words are still here, so you can try again.",
+        "typedNoQuestion": "I couldn't find a question in that. Check the words, then send it again.",
+        "typedRetry": "Try again"
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -10429,7 +10454,9 @@
       "finishError": "We couldn’t save your session just now, please try again.",
       "doneTitle": "Homework session saved!",
       "doneBody": "Great work today, everything you did here was saved.",
-      "more": "Help with more homework"
+      "more": "Help with more homework",
+      "helpAskGrownUp": "Chat help needs a grown-up's OK. A parent or guardian can allow AI help in Privacy & data. You can keep working on the steps.",
+      "helpKeepWorking": "Chat help isn't available right now. You can keep working through the steps, and your work is still here."
     },
     "workspace": {
       "questionCount": "Question {n} of {m}",
@@ -28936,6 +28963,10 @@
       "readAloudOff": "No thanks",
       "letsStart": "Let's start!",
       "readToMe": "Read to me",
+      "speakChoice": "Hear the answer {label}",
+      "skipWarning": "If you skip the next one too, this part ends there. That is okay.",
+      "cantAccessItem": "Can't access this item",
+      "cantAccessToast": "Skipped, not counted as wrong",
       "done": "{count} done",
       "finishLater": "Finish later",
       "togetherHint": "Together time — let's try these with a little help",
@@ -37164,7 +37195,17 @@
     "skillStrand": "Subject or skill strand",
     "approvalStands": "The original approval stays in effect.",
     "followUpResponses": "Recorded follow-up declines",
-    "recordFollowUp": "Record a follow-up decline"
+    "recordFollowUp": "Record a follow-up decline",
+    "placementInUseGrade": "Lessons use grade {level} for now.",
+    "placementInUseKindergarten": "Lessons use kindergarten level for now.",
+    "placementInUseUnknown": "Lessons stay at the current level for now.",
+    "placementProvisional": "This level is provisional. It stays in use until a parent approves or declines this placement.",
+    "placementProposedGrade": "This card proposes grade {level}.",
+    "placementProposedKindergarten": "This card proposes kindergarten level.",
+    "placementReminderOnce": "A reminder was sent on {date, date, medium}.",
+    "placementReminderTwice": "Two reminders were sent. The last one was on {date, date, medium}.",
+    "placementReminderNext": "The next reminder is due on {date, date, medium}.",
+    "placementEscalated": "On {date, date, medium} the other adults on the care team were told this is still waiting. Only a parent can decide."
   },
   "storyRetell": {
     "title": "Story scene",

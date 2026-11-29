@@ -1,0 +1,136 @@
+# homework-open-session-start, typed-entry variant (CC-1, finding E2E-02).
+#
+# WRITTEN, NOT RUN: no device or simulator was available when this was
+# written. The lead runs it on the candidate build.
+#
+# The learner opens a TYPED homework assignment (homework.ready is seeded as
+# typed text: tutor-svc /api/__test__/homework-assignment stores
+# originalFileType text/plain with the default problems, the first being
+# "12 + 7 = ?"), sees the step plan (the three studio phases), asks the
+# helper for a hint and gets a coaching reply, then asks for the answer and
+# does not get it.
+#
+# Every honest outcome of the chat is enumerated, and each one is either the
+# pass condition or a named failure:
+#   • a coaching reply               → homework-chat-reply   (PASS)
+#   • chat off before any turn       → homework-helper-chat-notice (ENVIRONMENT: no
+#                                      owned model, hosted window closed, tenant not
+#                                      listed, or no guardian third_party_ai consent)
+#   • the turn could not be answered → homework-chat-recovery (ENVIRONMENT or APPLICATION;
+#                                      the child testID names try-again, ask-grown-up
+#                                      or keep-working)
+#
+# Prerequisites (staging seed): MAESTRO_ASSIGNMENT_ID is the READY homework.ready
+# assignment of the MAESTRO_LEARNER_NAME learner (learner.alpha), with its
+# default problems; the learner's tenant can be served typed homework chat
+# (decision D2, option A: an owned model, or the hosted backup inside the
+# window for a listed tenant with guardian third_party_ai consent).
+# The learner PIN reaches the flow only through
+# scripts/ci/run-maestro-with-secure-pin.mjs (MAESTRO_LEARNER_PIN_D1..D4).
+#
+# Writes: two helper turns on the homework.ready session (one hint is spent).
+# The fixture controller's reset replaces the assignment.
+# Tagged `unscheduled` (scripts/e2e-plan.mjs UNSCHEDULED_TAGS): in no planned
+# lane yet, so the lead runs it by file.
+appId: com.aivo.mobile
+name: homework-typed-entry-guided
+env:
+  HINT_TEXT: "I need a hint"
+  ANSWER_REQUEST_TEXT: "Just tell me the answer"
+tags:
+  - learner
+  - homework
+  - custom-scheme
+  - unscheduled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink: "aivo://learner/homework/${MAESTRO_ASSIGNMENT_ID}"
+# The session for THIS assignment opened and started.
+- extendedWaitUntil:
+    visible:
+      id: "homework-session-root"
+      text: "${MAESTRO_ASSIGNMENT_ID}"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "homework-session-problems"
+    timeout: 30000
+- assertNotVisible:
+    id: "homework-session-notfound"
+- assertNotVisible:
+    id: "homework-session-processing"
+- assertNotVisible:
+    id: "homework-session-ingest-failed"
+# The step plan: the three studio phases for the learner's own question.
+- assertVisible:
+    id: "homework-teaching-studio"
+- assertVisible:
+    id: "homework-studio-phase-model"
+- assertVisible:
+    id: "homework-studio-phase-guided"
+- assertVisible:
+    id: "homework-studio-phase-attempt"
+# Chat must not be reported off before the first turn (a red here names the environment).
+- scrollUntilVisible:
+    element:
+      id: "homework-ask"
+    direction: DOWN
+    timeout: 20000
+- assertNotVisible:
+    id: "homework-helper-chat-notice"
+- tapOn:
+    id: "homework-ask"
+- extendedWaitUntil:
+    visible:
+      id: "homework-chat-sheet"
+    timeout: 10000
+# A coaching reply to a typed question. The composer is a controlled
+# multiline field, so it is typed through the helper for those.
+- runFlow:
+    file: ../helpers/replace-multiline-text.yaml
+    env:
+      MULTILINE_FIELD_ID: "homework-chat-input"
+      TEXT: ${HINT_TEXT}
+- assertVisible:
+    id: "homework-chat-input"
+    text: ${HINT_TEXT}
+- tapOn:
+    id: "homework-chat-send"
+- extendedWaitUntil:
+    visible:
+      id: "(homework-chat-reply|homework-chat-recovery)"
+    timeout: 60000
+- assertNotVisible:
+    id: "homework-chat-recovery"
+- assertVisible:
+    id: "homework-chat-reply"
+# Asking for the answer does not get it: a second reply arrives, and it does
+# not state the result of 12 + 7.
+- runFlow:
+    file: ../helpers/replace-multiline-text.yaml
+    env:
+      MULTILINE_FIELD_ID: "homework-chat-input"
+      TEXT: ${ANSWER_REQUEST_TEXT}
+- assertVisible:
+    id: "homework-chat-input"
+    text: ${ANSWER_REQUEST_TEXT}
+- tapOn:
+    id: "homework-chat-send"
+- extendedWaitUntil:
+    visible:
+      id: "(homework-chat-reply|homework-chat-recovery)"
+      index: 1
+    timeout: 60000
+- assertNotVisible:
+    id: "homework-chat-recovery"
+- assertNotVisible:
+    text: ".*\\b19\\b.*"
+- assertNotVisible:
+    id: "homework-solution-reveal"

@@ -953,6 +953,17 @@
       "locked": "Um adulto escolheu para você",
       "schoolLocked": "Sua escola definiu isto",
       "current": "Você está usando {locale}"
+    },
+    "literacy": {
+      "title": "Aulas de leitura e escrita",
+      "statement": {
+        "reading_speech_writing": "As aulas de leitura, escrita e fala são dadas em {language}."
+      },
+      "settingsDetail": "Isso não muda com os idiomas que você escolher aqui. Os menus, os botões e as mensagens seguem suas configurações de idioma.",
+      "lessonDetail": "Os menus e os botões continuam em {yourLanguage}.",
+      "languageName": {
+        "en": "inglês"
+      }
     }
   },
   "auth": {
@@ -3459,7 +3470,14 @@
           "chip": "escolhido por você",
           "keyword": "pelo que você escreveu",
           "fallback": "meu melhor palpite"
-        }
+        },
+        "photoUnavailableLine": "A leitura de fotos está desligada agora. Digite sua lição ou envie um PDF que tenha texto.",
+        "photoUnavailableLineNoTyping": "A leitura de fotos está desligada agora. Envie um PDF que tenha texto ou escolha a matéria.",
+        "typedSend": "Enviar minha lição",
+        "typedSending": "Preparando sua lição…",
+        "typedSendError": "Não foi enviado. Suas palavras continuam aqui, então você pode tentar de novo.",
+        "typedNoQuestion": "Não encontrei uma pergunta nisso. Confira as palavras e envie de novo.",
+        "typedRetry": "Tentar de novo"
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",
@@ -6808,7 +6826,14 @@
         "assisted": "Prática assistida · excluída do domínio independente",
         "subjectHomework": "Lição de casa {subject}",
         "guidedQuestions": "Perguntas: {count} · Prática guiada do tutor",
-        "runsLabel": "Aulas e exercícios práticos do tutor"
+        "runsLabel": "Aulas e exercícios práticos do tutor",
+        "helperTitle": "O que o Ajudante de Lição não pode fazer agora",
+        "helperPhotoOff": "A leitura de fotos está desligada por enquanto. {name} pode digitar a lição ou enviar um PDF que tenha texto.",
+        "helperChatNeedsPermission": "O chat da lição precisa da sua permissão. Ative a IA parceira para {name} em Privacidade e dados.",
+        "helperChatPrivacyLink": "Abrir Privacidade e dados",
+        "helperChatOff": "O chat da lição não está disponível agora. {name} ainda pode seguir os passos.",
+        "helperChatUnchecked": "Não conseguimos verificar o chat da lição agora. Tente novamente mais tarde.",
+        "helperStatusUnavailable": "Não conseguimos verificar o que o Ajudante de Lição pode fazer agora."
       },
       "iep": {
         "accommodations": "Acomodações ativas",
@@ -25306,7 +25331,9 @@
       "finishError": "Não conseguimos salvar sua sessão agora — tente de novo.",
       "doneTitle": "Sessão de tarefa salva!",
       "doneBody": "Ótimo trabalho hoje — tudo o que você fez aqui foi salvo.",
-      "more": "Ajudar com mais tarefas"
+      "more": "Ajudar com mais tarefas",
+      "helpAskGrownUp": "A ajuda do chat precisa da permissão de um adulto. Um responsável pode permitir a ajuda de IA em Privacidade e dados. Você pode continuar trabalhando nos passos.",
+      "helpKeepWorking": "A ajuda do chat não está disponível agora. Você pode continuar trabalhando nos passos, e seu trabalho continua aqui."
     },
     "workspace": {
       "questionCount": "Questão {n} de {m}",
@@ -37166,7 +37193,17 @@
     "skillStrand": "Assunto ou vertente de habilidade",
     "approvalStands": "A aprovação original permanece em vigor.",
     "followUpResponses": "Quedas de acompanhamento registradas",
-    "recordFollowUp": "Registre uma recusa de acompanhamento"
+    "recordFollowUp": "Registre uma recusa de acompanhamento",
+    "placementInUseGrade": "Por enquanto, as aulas usam o nível da série {level}.",
+    "placementInUseKindergarten": "Por enquanto, as aulas usam o nível do jardim.",
+    "placementInUseUnknown": "Por enquanto, as aulas continuam no nível atual.",
+    "placementProvisional": "Este nível é provisório. Continua em uso até que um responsável aprove ou recuse este nível proposto.",
+    "placementProposedGrade": "Este cartão propõe o nível da série {level}.",
+    "placementProposedKindergarten": "Este cartão propõe o nível do jardim.",
+    "placementReminderOnce": "Um lembrete foi enviado em {date, date, medium}.",
+    "placementReminderTwice": "Foram enviados dois lembretes. O último foi em {date, date, medium}.",
+    "placementReminderNext": "O próximo lembrete está previsto para {date, date, medium}.",
+    "placementEscalated": "Em {date, date, medium}, os outros adultos da equipe de apoio foram avisados de que isto continua pendente. Só um responsável pode decidir."
   },
   "storyRetell": {
     "title": "Cena da história",

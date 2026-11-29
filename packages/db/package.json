@@ -30,6 +30,7 @@
     "db:seed:nces": "node ../../scripts/seed-nces-districts.mjs",
     "db:studio": "drizzle-kit studio",
     "check:schema-drift": "tsx scripts/check-schema-drift.ts",
+    "triage:lifecycle": "tsx scripts/learner-lifecycle-triage.ts",
     "verify:finalize-objects": "node scripts/verify-finalize-objects.mjs"
   },
   "dependencies": {

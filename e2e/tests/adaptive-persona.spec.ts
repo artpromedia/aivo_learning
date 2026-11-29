@@ -14,7 +14,8 @@
  * the `p1Lj` fixture (seed key p1LjMathAtGrade5); otherwise it is collected and
  * skipped, so it cannot turn the gate red before that contract ships. */
 import { test, expect } from "@playwright/test";
-import { button, emailEntry, fixtures, ljAcceptance, openToday, visitAs } from "../persona/fixtures";
+import { button, emailEntry, fixtures, ljAcceptance, openToday, p4DiscoveryAcceptance, visitAs } from "../persona/fixtures";
+import { firstLessonUsesTheBrain, guardianApprovesBrain, guardianSeesBuiltHighSupportBrain, guardianSeesHighSupportProfile, learnerDiscoveryBySwitch } from "../persona/p4-discovery";
 import { approveMathPlacement, createSeventhGrader, learnerBaseline, observeLiveBrain, signupAndAssess, studioResponse, verifyBuiltBrain, waitForPlacementRecommendations } from "../persona/family";
 import { assertFirstMathLessonAtFunctionalLevel, assertParentSummaryTruthful, type ServedLessonContract } from "../persona/lj-functional-level";
 import { captions, firstLesson, offline, openPreparedStudio, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
@@ -236,4 +237,40 @@ test.describe("LJ WS1 Persona 1 functional-level lessons @persona-ui @lj-accepta
       visitAs(browser, baseURL!, "p1Parent", p => assertParentSummaryTruthful(p, cfg.learnerId, contract!)),
     );
   });
+});
+
+/** E2E-10. Written, not run: it needs the staging candidate, AIVO_P4_DISCOVERY_ACCEPTANCE=1 and the
+ * `p4Discovery` fixture (e2e/persona/README.md, "P4 discovery"). Without the flag it is collected and
+ * skipped, so it cannot turn the persona gate red before the lead has seeded the learner. */
+test.describe("E2E-10 P4 discovery, brain finalization and first lesson @persona-ui @p4-discovery", () => {
+  test.skip(!p4DiscoveryAcceptance(), "runs only with AIVO_P4_DISCOVERY_ACCEPTANCE=1 (needs the p4Discovery fixture)");
+  test.setTimeout(480_000);
+  test("S2/S3/S13 P4 completes discovery by switch, the guardian approves a brain that carries the level, supports and interests, and the first lesson uses them", async ({ browser, baseURL }) => {
+    const data = fixtures(baseURL!);
+    expect(data.p4Discovery, "AIVO_P4_DISCOVERY_ACCEPTANCE needs the p4Discovery fixture").toBeDefined();
+    const cfg = data.p4Discovery!;
+    await visitAs(browser, baseURL!, "p4DiscoveryGuardian", async parent => {
+      await test.step("S1 the parent assessment recorded the functioning level, supports and interests", () =>
+        guardianSeesHighSupportProfile(parent, cfg));
+      const watch = await parent.context().newPage();
+      try {
+        await test.step("S2 the learner completes discovery in the switch response mode with no pointer input", () =>
+          learnerDiscoveryBySwitch(browser, baseURL!, data.actors.p4DiscoveryLearner, cfg, () =>
+            test.step("S3 the guardian sees the live build when finalization queues it", () => observeLiveBrain(watch, cfg.learnerId)),
+          ));
+        await test.step("S3 the built brain shows NON_VERBAL, the AAC and switch supports and the interests", () =>
+          guardianSeesBuiltHighSupportBrain(watch, cfg));
+      } finally {
+        await watch.close();
+      }
+      await test.step("S3 the guardian approves the brain", () => guardianApprovesBrain(parent, cfg));
+    });
+    await test.step("S13 the first lesson from Today is NON_VERBAL, takes symbol-board answers and is completed with one switch", () =>
+      visitAs(browser, baseURL!, "p4DiscoveryLearner", p => firstLessonUsesTheBrain(p, cfg)));
+  });
+  // A recorded gap, not a passing claim. The web discovery baseline offers "Switch access" but sends it as the
+  // keyboard response mode and has no scan highlight (AdaptiveBaselineRunner.tsx: RESPONSE_MODES and the
+  // `wireResponseMode` mapping), so a learner with ONE switch cannot answer discovery without a partner.
+  // The Studio has single-switch scanning (StudioAccessRegion). Remove `fixme` when discovery has it too.
+  test.fixme("S2 P4 answers discovery with a single switch (scan highlight, then select)", async () => {});
 });

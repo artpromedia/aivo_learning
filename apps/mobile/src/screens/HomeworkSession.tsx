@@ -53,10 +53,12 @@ import {
   HOMEWORK_STATE_CHIP,
   HOMEWORK_SUMMARY_TAG,
   HomeworkBreakOverlayNative,
+  HomeworkChatOffNotice,
   HomeworkChatSheet,
   HomeworkScratchpadSheet,
   useHomeworkMsg,
 } from "@mobile/components/homeworkJourney";
+import { homeworkChatFailure, useHomeworkCapabilities, type HomeworkChatFailure } from "@mobile/lib/homeworkHelper";
 
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   return (
@@ -339,6 +341,17 @@ function WorkspaceBody({
   const [composer, setComposer] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
   const [chatError, setChatError] = React.useState(false);
+  // E2E-02: what the last failed turn said the learner can do next.
+  const [chatFailure, setChatFailure] = React.useState<HomeworkChatFailure | null>(null);
+  // Said up front: chat that capabilities report as off for a reason a retry
+  // will not fix. `try_again` (including a capabilities read that failed)
+  // shows nothing until a turn actually fails.
+  const capabilities = useHomeworkCapabilities(learnerId);
+  const upfrontChat = capabilities.kind === "ready" ? capabilities.capabilities.helperChat : null;
+  const chatOffNotice =
+    upfrontChat?.state === "unavailable" && (upfrontChat.nextStep === "ask_grown_up" || upfrontChat.nextStep === "keep_working")
+      ? upfrontChat.nextStep
+      : null;
   const [workMessage, setWorkMessage] = React.useState<string | null>(null);
   const [solutionReply, setSolutionReply] = React.useState<HomeworkChatMessage["solutionReveal"] | null>(null);
   const [checkSentFor, setCheckSentFor] = React.useState<number | null>(null);
@@ -704,6 +717,7 @@ function WorkspaceBody({
     const requestWorkRevision = record?.workRevision;
     setWorkMessage(null);
     setChatError(false);
+    setChatFailure(null);
     setThinking(true);
     setMessages((m) => [...m, { role: "user", content: visibleText }]);
     const res = await api.sendHomeworkMessage(session.sessionId, visibleText, locale, {
@@ -754,6 +768,9 @@ function WorkspaceBody({
       setMessages((m) => m.slice(0, -1));
       setComposer(visibleText);
       setChatError(true);
+      // The 503 `homework_chat_unavailable` body (kept on error.details): the
+      // next step and the reviewed cue. Anything untyped reads as try again.
+      setChatFailure(res.status === "error" ? homeworkChatFailure(res.error) : null);
       const errorDetails = res.status === "error" ? (res.error?.details ?? {}) as Record<string, unknown> : {};
       const nested = errorDetails.error && typeof errorDetails.error === "object" ? errorDetails.error as Record<string, unknown> : {};
       const code = typeof errorDetails.code === "string" ? errorDetails.code : typeof nested.code === "string" ? nested.code : res.status === "error" ? res.error?.code : undefined;
@@ -1089,6 +1106,8 @@ function WorkspaceBody({
           messages={chatMessages}
           thinking={thinking}
           chatError={chatError}
+          failure={chatFailure}
+          chatOffNotice={chatOffNotice}
           composer={composer}
           onComposerChange={setComposer}
           onSend={() => {
@@ -1741,6 +1760,7 @@ function WorkspaceBody({
                 </LinearGradient>
               </Pressable>
             </ScanTarget>
+            {chatOffNotice ? <HomeworkChatOffNotice nextStep={chatOffNotice} testID="homework-helper-chat-notice" /> : null}
             <View style={s.actionRow}>
               <ScanTarget asChild label={tw("help")} onActivate={openLadder}>
                 <Pressable onPress={openLadder} accessibilityRole="button" testID="homework-help" style={[s.helpBtn, { minHeight: minH }]}>

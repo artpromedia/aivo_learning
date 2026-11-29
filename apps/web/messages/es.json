@@ -1007,6 +1007,17 @@
       "locked": "Un adulto lo eligió por ti",
       "schoolLocked": "Tu escuela lo configuró",
       "current": "Estás usando {locale}"
+    },
+    "literacy": {
+      "title": "Lecciones de lectoescritura",
+      "statement": {
+        "reading_speech_writing": "Las lecciones de lectura, escritura y habla se imparten en {language}."
+      },
+      "settingsDetail": "Esto no cambia con los idiomas que elijas aquí. Los menús, los botones y los mensajes siguen tu configuración de idioma.",
+      "lessonDetail": "Los menús y los botones siguen en {yourLanguage}.",
+      "languageName": {
+        "en": "inglés"
+      }
     }
   },
   "auth": {
@@ -3513,7 +3524,14 @@
           "chip": "elegido por ti",
           "keyword": "según lo que escribiste",
           "fallback": "mi mejor suposición"
-        }
+        },
+        "photoUnavailableLine": "La lectura de fotos está desactivada por ahora. Escribe tu tarea o sube un PDF que tenga texto.",
+        "photoUnavailableLineNoTyping": "La lectura de fotos está desactivada por ahora. Sube un PDF que tenga texto o elige la materia.",
+        "typedSend": "Enviar mi tarea",
+        "typedSending": "Preparando tu tarea…",
+        "typedSendError": "No se pudo enviar. Tus palabras siguen aquí, así que puedes intentarlo de nuevo.",
+        "typedNoQuestion": "No encontré una pregunta en eso. Revisa las palabras y vuelve a enviarlo.",
+        "typedRetry": "Intentar de nuevo"
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -6862,7 +6880,14 @@
         "assisted": "Práctica con ayuda · excluida del dominio independiente",
         "subjectHomework": "Tarea de {subject}",
         "guidedQuestions": "Preguntas: {count} · Práctica guiada con tutor",
-        "runsLabel": "Sesiones de lecciones y práctica con tutor"
+        "runsLabel": "Sesiones de lecciones y práctica con tutor",
+        "helperTitle": "Lo que el Asistente de tareas no puede hacer ahora",
+        "helperPhotoOff": "La lectura de fotos está desactivada por ahora. {name} puede escribir la tarea o subir un PDF que tenga texto.",
+        "helperChatNeedsPermission": "El chat de tareas necesita tu permiso. Activa la IA de socios para {name} en Privacidad y datos.",
+        "helperChatPrivacyLink": "Abrir Privacidad y datos",
+        "helperChatOff": "El chat de tareas no está disponible ahora. {name} puede seguir trabajando en los pasos.",
+        "helperChatUnchecked": "No pudimos comprobar el chat de tareas en este momento. Inténtalo más tarde.",
+        "helperStatusUnavailable": "No pudimos comprobar qué puede hacer el Asistente de tareas en este momento."
       },
       "iep": {
         "accommodations": "Adaptaciones activas",
@@ -25360,7 +25385,9 @@
       "finishError": "No pudimos guardar tu sesión ahora; inténtalo de nuevo.",
       "doneTitle": "¡Sesión de tarea guardada!",
       "doneBody": "Gran trabajo hoy: todo lo que hiciste aquí quedó guardado.",
-      "more": "Ayuda con más tarea"
+      "more": "Ayuda con más tarea",
+      "helpAskGrownUp": "La ayuda del chat necesita el permiso de un adulto. Tu mamá, tu papá o quien te cuida puede permitir la ayuda de IA en Privacidad y datos. Puedes seguir trabajando en los pasos.",
+      "helpKeepWorking": "La ayuda del chat no está disponible ahora. Puedes seguir trabajando en los pasos, y tu trabajo sigue aquí."
     },
     "workspace": {
       "questionCount": "Pregunta {n} de {m}",
@@ -28916,6 +28943,10 @@
       "readAloudOff": "No, gracias",
       "letsStart": "¡Empezamos!",
       "readToMe": "Léemelo",
+      "speakChoice": "Escuchar la respuesta {label}",
+      "skipWarning": "Si también saltas la siguiente, esta parte termina ahí. No pasa nada.",
+      "cantAccessItem": "No puedo usar esta pregunta",
+      "cantAccessToast": "Saltada, no cuenta como incorrecta",
       "done": "{count} completadas",
       "finishLater": "Terminar más tarde",
       "togetherHint": "Tiempo en equipo — probemos estas con un poco de ayuda",
@@ -37166,7 +37197,17 @@
     "skillStrand": "Materia o área de habilidad",
     "approvalStands": "La aprobación original sigue vigente.",
     "followUpResponses": "Rechazos posteriores registrados",
-    "recordFollowUp": "Registrar un rechazo posterior"
+    "recordFollowUp": "Registrar un rechazo posterior",
+    "placementInUseGrade": "Por ahora, las lecciones usan el nivel de grado {level}.",
+    "placementInUseKindergarten": "Por ahora, las lecciones usan el nivel de kínder.",
+    "placementInUseUnknown": "Por ahora, las lecciones siguen en el nivel actual.",
+    "placementProvisional": "Este nivel es provisional. Se sigue usando hasta que un padre, madre o tutor apruebe o rechace este nivel propuesto.",
+    "placementProposedGrade": "Esta tarjeta propone el nivel de grado {level}.",
+    "placementProposedKindergarten": "Esta tarjeta propone el nivel de kínder.",
+    "placementReminderOnce": "Se envió un recordatorio el {date, date, medium}.",
+    "placementReminderTwice": "Se enviaron dos recordatorios. El último fue el {date, date, medium}.",
+    "placementReminderNext": "El próximo recordatorio se enviará el {date, date, medium}.",
+    "placementEscalated": "El {date, date, medium} se avisó a los demás adultos del equipo de apoyo de que esto sigue pendiente. Solo un padre, madre o tutor puede decidir."
   },
   "storyRetell": {
     "title": "Escena de la historia",

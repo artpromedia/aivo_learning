@@ -1,0 +1,183 @@
+tutor,subject,grade,state,state_after_hosted_window,template_id,lesson_title,scorable_in_band,scorable_at_grade,authored_only_readiness,bridge_inventory
+nova,"Math",K,authored_aligned,authored_aligned,nova.stage-handoff.v1,"Make 5",2,2,ready,authored
+nova,"Math",1,authored_unaligned,authored_unaligned,nova.stage-handoff.v1,"Make 5",2,2,practice_only:objective_unaligned,generated_eligible
+nova,"Math",2,authored_unaligned,authored_unaligned,nova.stage-handoff.v1,"Make 5",2,2,practice_only:objective_unaligned,generated_eligible
+nova,"Math",3,authored_aligned,authored_aligned,nova.comparing-fractions.v1,"Comparing fractions",3,2,ready,generated_eligible
+nova,"Math",4,authored_bridge,authored_bridge,,"Comparing fractions",3,1,ready,generated_eligible
+nova,"Math",5,authored_unaligned,authored_unaligned,nova.comparing-fractions.v1,"Comparing fractions",3,0,practice_only:objective_unaligned,generated_eligible
+nova,"Math",6,authored_aligned,authored_aligned,nova.balance-equations.v1,"Keeping the equation balanced",2,2,ready,generated_eligible
+nova,"Math",7,authored_bridge,authored_bridge,,"Keeping the equation balanced",2,0,ready,generated_eligible
+nova,"Math",8,authored_bridge,authored_bridge,,"Points on the coordinate plane",2,0,ready,generated_eligible
+nova,"Math",9,authored_unaligned,authored_unaligned,nova.linear-functions.v1,"Fitting a line to two points",1,1,practice_only:objective_unaligned,generated_eligible
+nova,"Math",10,authored_aligned,authored_aligned,nova.linear-functions.v1,"Fitting a line to two points",1,1,ready,generated_eligible
+nova,"Math",11,authored_unaligned,authored_unaligned,nova.linear-functions.v1,"Fitting a line to two points",1,1,practice_only:objective_unaligned,generated_eligible
+nova,"Math",12,authored_bridge,authored_bridge,,"Fitting a line to two points",1,1,ready,authored
+sage,"Reading & Writing",K,authored_aligned,authored_aligned,sage.stage-handoff.v1,"The word sun",2,2,ready,authored
+sage,"Reading & Writing",1,authored_unaligned,authored_unaligned,sage.stage-handoff.v1,"The word sun",2,2,practice_only:objective_unaligned,generated_eligible
+sage,"Reading & Writing",2,authored_unaligned,authored_unaligned,sage.stage-handoff.v1,"The word sun",2,2,practice_only:objective_unaligned,generated_eligible
+sage,"Reading & Writing",3,authored_aligned,authored_aligned,sage.words-and-their-meanings.v1,"Words & their meanings",2,2,ready,generated_eligible
+sage,"Reading & Writing",4,authored_bridge,authored_bridge,,"Reading for meaning",2,0,ready,generated_eligible
+sage,"Reading & Writing",5,authored_unaligned,authored_unaligned,sage.words-and-their-meanings.v1,"Words & their meanings",2,0,practice_only:objective_unaligned,generated_eligible
+sage,"Reading & Writing",6,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+sage,"Reading & Writing",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",K,authored_aligned,authored_aligned,spark.stage-handoff.v1,"Sink or float",3,2,ready,authored
+spark,"Science",1,authored_unaligned,authored_unaligned,spark.stage-handoff.v1,"Sink or float? The apple test",3,2,practice_only:objective_unaligned,generated_eligible
+spark,"Science",2,authored_aligned,authored_aligned,spark.sink-or-float-lab.v1,"Sink or float? The apple test",3,3,ready,authored
+spark,"Science",3,authored_aligned,authored_aligned,spark.what-plants-need.v1,"What plants need",1,1,ready,generated_eligible
+spark,"Science",4,authored_unaligned,authored_unaligned,spark.what-plants-need.v1,"What plants need",1,0,practice_only:objective_unaligned,generated_eligible
+spark,"Science",5,authored_unaligned,authored_unaligned,spark.what-plants-need.v1,"What plants need",1,0,practice_only:objective_unaligned,generated_eligible
+spark,"Science",6,authored_bridge,authored_bridge,,"What plants need",0,0,ready,generated_eligible
+spark,"Science",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+spark,"Science",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",K,authored_aligned,authored_aligned,chrono.stage-handoff.v1,"Writing through time",2,2,ready,authored
+chrono,"Social Studies",1,authored_unaligned,authored_unaligned,chrono.stage-handoff.v1,"Writing through time",2,2,practice_only:objective_unaligned,generated_eligible
+chrono,"Social Studies",2,authored_unaligned,authored_unaligned,chrono.stage-handoff.v1,"Writing through time",2,2,practice_only:objective_unaligned,generated_eligible
+chrono,"Social Studies",3,authored_aligned,authored_aligned,chrono.life-long-ago-vs-today.v1,"Life long ago vs. today",2,1,ready,generated_eligible
+chrono,"Social Studies",4,authored_bridge,authored_bridge,,"Life long ago vs. today",2,0,ready,generated_eligible
+chrono,"Social Studies",5,authored_aligned,authored_aligned,chrono.moving-west.v1,"Moving west",2,1,ready,generated_eligible
+chrono,"Social Studies",6,authored_bridge,authored_bridge,,"Moving west",0,0,ready,generated_eligible
+chrono,"Social Studies",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+chrono,"Social Studies",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+pixel,"Coding",K,authored_aligned,authored_aligned,pixel.putting-steps-in-order.v1,"Putting steps in order",3,3,ready,authored
+pixel,"Coding",1,authored_unaligned,authored_unaligned,pixel.putting-steps-in-order.v1,"Putting steps in order",3,3,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",2,authored_unaligned,authored_unaligned,pixel.putting-steps-in-order.v1,"Putting steps in order",3,3,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",3,authored_aligned,authored_aligned,pixel.fix-the-bug-square.v1,"Fix the bug: the turtle’s square",1,1,ready,generated_eligible
+pixel,"Coding",4,authored_unaligned,authored_unaligned,pixel.fix-the-bug-square.v1,"Fix the bug: the turtle’s square",1,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",5,authored_unaligned,authored_unaligned,pixel.fix-the-bug-square.v1,"Fix the bug: the turtle’s square",1,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",6,generated_hosted,practice_only,,"Connect a sensor reading to another component",0,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",7,generated_hosted,practice_only,,"Connect a sensor reading to another component",0,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",8,generated_hosted,practice_only,,"Connect a sensor reading to another component",0,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",9,generated_hosted,practice_only,,"Design algorithms with composite data",0,0,practice_only,generated_eligible
+pixel,"Coding",10,generated_hosted,practice_only,,"Design algorithms with composite data",0,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",11,generated_hosted,practice_only,,"Design algorithms with composite data",0,0,practice_only:objective_unaligned,generated_eligible
+pixel,"Coding",12,generated_hosted,practice_only,,"Design algorithms with composite data",0,0,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",K,authored_aligned,authored_aligned,echo.stage-handoff.v1,"The sss sound",3,3,ready,authored
+echo,"Speech",1,authored_unaligned,authored_unaligned,echo.the-s-sound.v1,"The S sound",3,3,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",2,authored_unaligned,authored_unaligned,echo.the-s-sound.v1,"The S sound",3,3,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",3,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",4,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",5,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",6,generated_hosted,practice_only,,"Check what worked on a practice call",0,0,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",7,generated_hosted,practice_only,,"Check what worked on a practice call",0,0,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",8,generated_hosted,practice_only,,"Check what worked on a practice call",0,0,practice_only:objective_unaligned,generated_eligible
+echo,"Speech",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+echo,"Speech",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+harmony,"Feelings & SEL",K,authored_aligned,authored_aligned,harmony.stage-handoff.v1,"Inside weather",4,3,ready,authored
+harmony,"Feelings & SEL",1,authored_aligned,authored_aligned,harmony.all-tutors.v1,"Inside weather",4,4,ready,generated_eligible
+harmony,"Feelings & SEL",2,authored_unaligned,authored_unaligned,harmony.big-feelings-small-steps.v1,"Big feelings, small steps",4,3,practice_only:objective_unaligned,generated_eligible
+harmony,"Feelings & SEL",3,authored_aligned,authored_aligned,harmony.how-are-you-feeling.v1,"How are you feeling?",1,1,ready,generated_eligible
+harmony,"Feelings & SEL",4,authored_bridge,authored_bridge,,"How are you feeling?",1,1,ready,generated_eligible
+harmony,"Feelings & SEL",5,authored_bridge,authored_bridge,,"How are you feeling?",1,1,ready,generated_eligible
+harmony,"Feelings & SEL",6,authored_bridge,authored_bridge,,"How are you feeling?",0,0,ready,generated_eligible
+harmony,"Feelings & SEL",7,authored_bridge,authored_bridge,,"Inside weather",0,0,ready,generated_eligible
+harmony,"Feelings & SEL",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+harmony,"Feelings & SEL",9,authored_bridge,authored_bridge,,"Inside weather",0,0,ready,generated_eligible
+harmony,"Feelings & SEL",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+harmony,"Feelings & SEL",11,authored_bridge,authored_bridge,,"Inside weather",0,0,ready,authored
+harmony,"Feelings & SEL",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+atlas,"Geography",K,authored_aligned,authored_aligned,atlas.stage-handoff.v1,"Animal addresses",2,2,ready,authored
+atlas,"Geography",1,authored_unaligned,authored_unaligned,atlas.stage-handoff.v1,"Animal addresses",2,2,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",2,authored_unaligned,authored_unaligned,atlas.stage-handoff.v1,"Animal addresses",2,2,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",3,authored_aligned,authored_aligned,atlas.continents-and-oceans.v1,"Continents & oceans",2,2,ready,generated_eligible
+atlas,"Geography",4,authored_bridge,authored_bridge,,"Continents & oceans",2,0,ready,generated_eligible
+atlas,"Geography",5,authored_unaligned,authored_unaligned,atlas.continents-and-oceans.v1,"Continents & oceans",2,0,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",6,generated_hosted,practice_only,,"Calculate how much space populations share",0,0,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",7,generated_hosted,practice_only,,"Calculate how much space populations share",0,0,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",8,generated_hosted,practice_only,,"Calculate how much space populations share",0,0,practice_only:objective_unaligned,generated_eligible
+atlas,"Geography",9,authored_bridge,authored_bridge,,"Continents & oceans",0,0,ready,authored
+atlas,"Geography",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+atlas,"Geography",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+atlas,"Geography",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+cadence,"Music",K,authored_aligned,authored_aligned,cadence.copy-the-beat.v1,"Copy the beat",4,3,ready,authored
+cadence,"Music",1,authored_unaligned,authored_unaligned,cadence.copy-the-beat.v1,"Copy the beat",4,3,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",2,authored_aligned,authored_aligned,cadence.eight-count-beat.v1,"The eight-count beat",4,4,ready,generated_eligible
+cadence,"Music",3,generated_hosted,practice_only,,"Distinguish a single note from a pair",0,0,practice_only,generated_eligible
+cadence,"Music",4,generated_hosted,practice_only,,"Distinguish a single note from a pair",0,0,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",5,generated_hosted,practice_only,,"Distinguish a single note from a pair",0,0,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",6,generated_hosted,practice_only,,"Preserve small subdivisions in a syncopated passage",0,0,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",7,generated_hosted,practice_only,,"Preserve small subdivisions in a syncopated passage",0,0,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",8,generated_hosted,practice_only,,"Preserve small subdivisions in a syncopated passage",0,0,practice_only:objective_unaligned,generated_eligible
+cadence,"Music",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+cadence,"Music",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+cadence,"Music",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+cadence,"Music",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",K,authored_aligned,authored_aligned,vigor.move-and-freeze.v1,"Move & freeze",3,3,ready,authored
+vigor,"Physical Education",1,authored_unaligned,authored_unaligned,vigor.move-and-freeze.v1,"Move & freeze",3,3,practice_only:objective_unaligned,generated_eligible
+vigor,"Physical Education",2,authored_unaligned,authored_unaligned,vigor.move-and-freeze.v1,"Move & freeze",3,3,practice_only:objective_unaligned,generated_eligible
+vigor,"Physical Education",3,authored_aligned,authored_aligned,vigor.march-at-your-pace.v1,"March at your pace",1,1,ready,generated_eligible
+vigor,"Physical Education",4,authored_unaligned,authored_unaligned,vigor.march-at-your-pace.v1,"March at your pace",1,1,practice_only:objective_unaligned,generated_eligible
+vigor,"Physical Education",5,authored_unaligned,authored_unaligned,vigor.march-at-your-pace.v1,"March at your pace",1,1,practice_only:objective_unaligned,generated_eligible
+vigor,"Physical Education",6,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+vigor,"Physical Education",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+lingua,"World Languages",K,authored_aligned,authored_aligned,lingua.stage-handoff.v1,"¡Hola!",4,4,ready,authored
+lingua,"World Languages",1,authored_aligned,authored_aligned,lingua.all-tutors.v1,"First Spanish words",4,4,ready,authored
+lingua,"World Languages",2,authored_aligned,authored_aligned,lingua.cat-drinks-milk.v1,"El gato bebe leche",4,4,ready,authored
+lingua,"World Languages",3,authored_bridge,authored_bridge,,"El gato bebe leche",2,2,ready,authored
+lingua,"World Languages",4,authored_unaligned,authored_unaligned,lingua.greetings-in-spanish.v1,"Greetings in Spanish",2,2,practice_only:objective_unaligned,generated_eligible
+lingua,"World Languages",5,authored_unaligned,authored_unaligned,lingua.greetings-in-spanish.v1,"Greetings in Spanish",2,2,practice_only:objective_unaligned,generated_eligible
+lingua,"World Languages",6,authored_aligned,authored_aligned,lingua.greetings-in-spanish.v1,"Greetings in Spanish",2,2,ready,generated_eligible
+lingua,"World Languages",7,authored_unaligned,authored_unaligned,lingua.greetings-in-spanish.v1,"Greetings in Spanish",2,2,practice_only:objective_unaligned,generated_eligible
+lingua,"World Languages",8,authored_unaligned,authored_unaligned,lingua.greetings-in-spanish.v1,"Greetings in Spanish",2,2,practice_only:objective_unaligned,generated_eligible
+lingua,"World Languages",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+lingua,"World Languages",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+lingua,"World Languages",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+lingua,"World Languages",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",K,authored_aligned,authored_aligned,forge.stage-handoff.v1,"Strong shapes",2,2,ready,authored
+forge,"Engineering",1,authored_aligned,authored_aligned,forge.all-tutors.v1,"Strongest shape",2,2,ready,authored
+forge,"Engineering",2,authored_bridge,authored_bridge,,"Strongest shape",2,2,ready,authored
+forge,"Engineering",3,authored_aligned,authored_aligned,forge.build-a-strong-bridge.v1,"Build a strong bridge",2,2,ready,generated_eligible
+forge,"Engineering",4,authored_unaligned,authored_unaligned,forge.bridge-test-lab.v1,"Build a strong bridge",2,1,practice_only:objective_unaligned,generated_eligible
+forge,"Engineering",5,authored_unaligned,authored_unaligned,forge.bridge-test-lab.v1,"Build a strong bridge",2,1,practice_only:objective_unaligned,generated_eligible
+forge,"Engineering",6,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+forge,"Engineering",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",K,authored_aligned,authored_aligned,compass.stage-handoff.v1,"Getting ready",2,2,ready,authored
+compass,"Executive Function & Life Skills",1,authored_bridge,authored_bridge,,"Getting ready",2,2,ready,authored
+compass,"Executive Function & Life Skills",2,authored_unaligned,authored_unaligned,compass.stage-handoff.v1,"Getting ready",2,2,practice_only:objective_unaligned,generated_eligible
+compass,"Executive Function & Life Skills",3,authored_unaligned,authored_unaligned,compass.plan-a-big-task.v1,"Plan a big task",2,0,practice_only:objective_unaligned,generated_eligible
+compass,"Executive Function & Life Skills",4,authored_aligned,authored_aligned,compass.plan-a-big-task.v1,"Plan a big task",2,1,ready,authored
+compass,"Executive Function & Life Skills",5,authored_aligned,authored_aligned,compass.study-plan-builder.v1,"Build a study plan",2,1,ready,authored
+compass,"Executive Function & Life Skills",6,authored_bridge,authored_bridge,,"Build a study plan",0,0,ready,authored
+compass,"Executive Function & Life Skills",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+compass,"Executive Function & Life Skills",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",K,authored_aligned,authored_aligned,muse.shapes-become-animals.v1,"Shapes become animals",4,4,ready,authored
+muse,"Art",1,authored_unaligned,authored_unaligned,muse.shapes-become-animals.v1,"Shapes become animals",4,4,practice_only:objective_unaligned,generated_eligible
+muse,"Art",2,authored_unaligned,authored_unaligned,muse.shapes-become-animals.v1,"Shapes become animals",4,4,practice_only:objective_unaligned,generated_eligible
+muse,"Art",3,generated_hosted,practice_only,,"Explore what a frame includes",0,0,practice_only:objective_unaligned,generated_eligible
+muse,"Art",4,generated_hosted,practice_only,,"Explore what a frame includes",0,0,practice_only:objective_unaligned,generated_eligible
+muse,"Art",5,generated_hosted,practice_only,,"Explore what a frame includes",0,0,practice_only:objective_unaligned,generated_eligible
+muse,"Art",6,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",7,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",8,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",9,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",10,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",11,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible
+muse,"Art",12,generated_hosted,none,,"",0,0,unavailable:no_inventory,generated_eligible

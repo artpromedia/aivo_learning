@@ -9,6 +9,7 @@
  */
 import { canonicalizeSubject } from "@aivo/aivo-intelligence-contracts";
 import { MARKING_SCOPES, POLICY_SCHEMA, type MarkingScope, type VariantIssue } from "../types.js";
+import { LITERACY_POLICY } from "../literacy.js";
 import { isRecord } from "./util.js";
 
 export interface VariantPolicy {
@@ -26,7 +27,8 @@ export interface VariantPolicy {
 
 export const DEFAULT_POLICY: VariantPolicy = {
   schema: POLICY_SCHEMA,
-  literacy: { decision: "L-1", option: "A", subjects: ["reading", "writing", "speech"], targetLanguage: "en" },
+  // One source: the client-safe constant the apps read to say which language literacy lessons use.
+  literacy: { ...LITERACY_POLICY, subjects: [...LITERACY_POLICY.subjects] },
   markingRequired: ["literacy", "world_language", "coding"],
 };
 

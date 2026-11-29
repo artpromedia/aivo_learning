@@ -30,6 +30,18 @@ def _engine(database_url: str):
     )
 
 
+THIRD_PARTY_AI_SCOPE = "third_party_ai"
+
+
+def scope_grants_third_party_ai(scope: str | None) -> bool:
+    """True when a consent row's comma-separated ``scope`` names third-party AI.
+
+    The one reading of the scope column: the per-request gate below and the
+    operator check (``ai_svc.ops.hosted_tenant_consent_check``) both use it.
+    """
+    return THIRD_PARTY_AI_SCOPE in {s.strip() for s in (scope or "").split(",")}
+
+
 def _has_scope(database_url: str, tenant_id: str, learner_id: str) -> bool:
     from sqlalchemy import text
 
@@ -41,9 +53,7 @@ def _has_scope(database_url: str, tenant_id: str, learner_id: str) -> bool:
             ),
             {"tid": tenant_id, "lid": learner_id},
         )
-        return any(
-            "third_party_ai" in {s.strip() for s in (row[0] or "").split(",")} for row in rows
-        )
+        return any(scope_grants_third_party_ai(row[0]) for row in rows)
 
 
 def _consent_database_url() -> str:

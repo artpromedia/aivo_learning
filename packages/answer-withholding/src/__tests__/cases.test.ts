@@ -67,6 +67,31 @@ describe("answer-withholding/1 shared fixture", () => {
   });
 });
 
+// CC-1 / E2E-02: answer-key lines and answer-key confirmations, shared with both ai-svc validators.
+const answerKeyFixture = JSON.parse(readFileSync(resolve(fixtures, "answer-key-cases.json"), "utf8")) as {
+  version: string;
+  cases: Case[];
+};
+
+describe("answer-key cases (shared with ai-svc)", () => {
+  it("is the version this package implements", () => {
+    expect(answerKeyFixture.version).toBe(VALIDATOR_VERSION);
+    expect(new Set(answerKeyFixture.cases.map((c) => c.id)).size).toBe(answerKeyFixture.cases.length);
+  });
+
+  it.each(answerKeyFixture.cases.map((c) => [c.id, c] as const))("%s", (_id, c) => {
+    const verdict = checkReply(c.reply, {
+      expectedAnswer: c.expected_answer,
+      problemText: c.problem_text,
+      rung: c.rung,
+      choices: c.choices,
+      learnerText: c.learner_text,
+    });
+    expect(verdict.outcome).toBe(c.outcome);
+    for (const code of c.codes ?? []) expect(verdict.codes).toContain(code);
+  });
+});
+
 describe("ladder lines", () => {
   it("equal the shared fixture byte for byte", () => {
     const shared = JSON.parse(readFileSync(resolve(fixtures, "ladder-lines.json"), "utf8"));

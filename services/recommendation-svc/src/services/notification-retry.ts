@@ -67,6 +67,14 @@ export interface ParentNoticeInput {
   learnerId: string;
   learnerName: string | null;
   title: string;
+  /** How many recommendations this one notice stands for (default 1). */
+  count?: number;
+  /**
+   * E2E-11: a placement-consent reminder (placement-consent-reminders.ts).
+   * comms-svc files it under its own template and digest, so the first
+   * announcement's 24 h digest does not swallow the 24 h reminder.
+   */
+  reminder?: { stage: "24h" | "72h"; servedLevel: string | null };
 }
 
 /** One comms-svc recommendation-pending call. Never throws. */
@@ -84,8 +92,9 @@ export async function deliverParentRecommendationNotice(
       parentEmail: input.parentEmail,
       learnerId: input.learnerId,
       learnerName: input.learnerName,
-      count: 1,
+      count: input.count ?? 1,
       topTitle: input.title,
+      ...(input.reminder ? { reminder: input.reminder } : {}),
     },
   });
   return result.ok ? { ok: true } : { ok: false, error: result.error, status: result.status };

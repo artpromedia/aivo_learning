@@ -8,6 +8,9 @@
  *     from `tutor-svc`, labeled truthfully as assisted homework practice (not independent
  *     mastery), with read-only review under the parent session.
  *  2. Assigned / lesson-shell runs (`api.listLessonRuns(learnerId)`).
+ *  3. E2E-02: what the Homework Helper cannot do for this child right now
+ *     (photo reading, chat) and what the parent can do, from
+ *     GET /api/tutors/homework/parent/:parentId (ParentHomeworkHelperStatus).
  */
 import * as React from "react";
 import { useParams } from "next/navigation";
@@ -25,6 +28,8 @@ import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHead
 import { type HomeworkStudioDomainKey, resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { HomeworkReviewButton } from "@/components/shared/HomeworkOversightReview";
 import { ParentHomeworkSolutionHistory } from "@/components/parent/ParentHomeworkSolutionHistory";
+import { ParentHomeworkHelperStatus } from "@/components/parent/ParentHomeworkHelperStatus";
+import { useParentId } from "@/components/parent/ParentLearnerContext";
 
 const HOMEWORK_SUBJECT_MESSAGES: Record<HomeworkStudioDomainKey, string> = {
   math: "math",
@@ -54,6 +59,7 @@ export default function HomeworkTab() {
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const uploads = useResult(() => api.listHomework(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
+  const parentId = useParentId();
 
   if (runs.status === "loading" || uploads.status === "loading" || learner.status === "loading") {
     return <Loading label={tc("states.loading")} />;
@@ -111,6 +117,8 @@ export default function HomeworkTab() {
         <Shield className="mt-0.5 size-5 shrink-0 text-action" aria-hidden />
         <p className="text-sm text-ink-2">{t("note", { name })}</p>
       </div>
+
+      <ParentHomeworkHelperStatus parentId={parentId} learnerId={learnerId} name={name} />
 
       {(runs.status === "error" || uploads.status === "error") && (
         <div

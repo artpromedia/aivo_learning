@@ -204,6 +204,11 @@ export const JOURNEY_GROUPS = {
       "lesson-explainer-preview",
       "deeplink-homework-assignment",
       "deeplink-homework-assignment-scheme",
+      // CC-1 (E2E-02) variants of homework-open-session-start: the typed one
+      // spends a hint on the homework.ready session; the photo-unavailable one
+      // creates and rejects a lesson-shell intake.
+      "homework-typed-entry-guided",
+      "homework-photo-unavailable-typed-entry",
       "deeplink-learner-quiz-cold",
       "deeplink-learner-quiz-cold-scheme",
       "deeplink-learner-quiz-warm",

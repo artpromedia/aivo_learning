@@ -109,7 +109,7 @@ def bridge_env(monkeypatch):
     monkeypatch.delenv("AIVO_TEST_BRIDGE_CUTOVER_TENANTS", raising=False)
     monkeypatch.delenv("AIVO_TEST_BRIDGE_KILL_SWITCH", raising=False)
     monkeypatch.setenv("AIVO_TEST_BRIDGE_DAILY_CAP_CENTS", "5000")
-    monkeypatch.setenv("AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS", "0.05")
+    monkeypatch.setenv("AIVO_OWNED_FIRST_TIMEOUT_SECONDS", "0.05")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "false")
 

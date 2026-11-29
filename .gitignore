@@ -135,3 +135,6 @@ packages/db/.rollback-exports/
 # JVM crash/replay artifacts — never commit
 hs_err_pid*.log
 replay_pid*.log
+
+# Claude Code agent worktrees (local checkouts of other branches; never committed)
+.claude/worktrees/

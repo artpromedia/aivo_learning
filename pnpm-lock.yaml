@@ -286,6 +286,9 @@ importers:
       '@aivo/content-pack':
         specifier: workspace:*
         version: link:../../packages/content-pack
+      '@aivo/content-variants':
+        specifier: workspace:*
+        version: link:../../packages/content-variants
       '@aivo/design-tokens':
         specifier: workspace:*
         version: link:../../packages/design-tokens

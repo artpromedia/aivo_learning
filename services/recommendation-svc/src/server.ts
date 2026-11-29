@@ -28,6 +28,7 @@ import { dedupeAgainstPending } from "./services/progression-candidates.js";
 import { loadTenantEnrollmentFromDb } from "./services/difficulty-approvers.js";
 import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
 import { retryFailedNotificationDeliveriesOnce } from "./services/notification-retry.js";
+import { sendPlacementConsentRemindersOnce } from "./services/placement-consent-reminders.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
@@ -319,11 +320,33 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         };
       },
     });
+    // E2E-11 / LJ-D1 — a placement card no parent has answered: reminders to
+    // the parents at 24 h and 72 h, and an escalation notice to the other
+    // adults on the card at 72 h. Fleet-safe like the sweeps above. The pass
+    // never decides a recommendation: an unanswered card stays PENDING and
+    // the served level stays where it is (placement-consent-reminders.ts).
+    const placementReminderSweep = startSafeCron({
+      jobName: "recommendation-placement-consent-reminders",
+      periodMs: 30 * 60 * 1000,
+      tickIntervalMs: 5 * 60 * 1000,
+      lock,
+      ledger,
+      log: logger,
+      run: async () => {
+        const result = await sendPlacementConsentRemindersOnce(db, recommendationRouteLog.logger);
+        return {
+          status: result.failed > 0 ? ("partial" as const) : ("ok" as const),
+          sent: result.reminded + result.escalated,
+          failed: result.failed,
+        };
+      },
+    });
     app.addHook("onClose", async () => {
       outboxHandle.stop();
       stopMonitor();
       supportCaseSweep.stop();
       notifyRetrySweep.stop();
+      placementReminderSweep.stop();
     });
     // Readiness surface: outbox backlog (degraded renders as delayed —
     // never as zero progress).

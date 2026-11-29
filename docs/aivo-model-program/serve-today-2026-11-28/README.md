@@ -18,7 +18,7 @@ Nothing owned serves a learner in production. Committed source says so in five p
 What answers learners today:
 
 - **Text** (tutoring, hints, explanations): the Anthropic legacy fallback, on `anthropic/claude-sonnet-4-6`. It is enabled in production for tenants listed in Vault, after a 5 s owned-first timeout.
-- **Homework chat:** owned only. With no owned model it returns 503.
+- **Homework chat:** owned first. Since 2026-11-29 (decision D2, option A) typed chat may use the Anthropic backup inside the hosted window, for listed tenants with guardian consent; otherwise it answers a typed 503 (`docs/homework-agentic-tutor.md`).
 - **Lessons:** authored only (`AIVO_LESSON_SCRIPT_MODE: authored_only`).
 - **Photos:** not readable, because no vision model serves.
 - **Video:** the deterministic narrated slideshow, in staging only.
@@ -39,7 +39,7 @@ Owned models serving real learners need human-signed gates that do not exist yet
 | --- | --- | --- | --- |
 | Tutoring, hints, explanations | `aivo-tutor` (Qwen3.5-35B-A3B-FP8), escalating to `aivo-reasoner` (Qwen3.8-27B) | Anthropic `claude-opus-5-5` once track A is done; `anthropic/claude-sonnet-4-6` until then | Only for tenants in `AIVO_ANTHROPIC_FALLBACK_TENANTS`, with per-learner third-party AI consent. The `synthetic` traffic class must stay restricted to internal callers. |
 | Lesson script generation and leveling | `aivo-tutor` -> `aivo-reasoner` | None. Production serves authored lessons. | D1: `hostedFallbackAllowed: false`. The staging test bridge (D7) is the only exception, staging only. |
-| Homework chat | `aivo-tutor` | None (503 with the reviewed cue) | Owner policy 2026-10-25 |
+| Homework chat | `aivo-tutor` | Anthropic, typed text only, through `homework_text_completion` | Owner policy 2026-10-25, amended by decision D2 option A on 2026-11-29: inside the hosted window, for tenants on the bridge or fallback list, with per-learner third-party AI consent. Otherwise a typed 503 with the reviewed cue. |
 | Homework photos (OCR) | `aivo-vision` (not acquired) | None. The UI leads with typed entry (LJ-D4). | Children's photos never go to a hosted model. **Main violates this for test-bridge tenants (finding 5); track A fixes it.** |
 | Handwriting | owned reader slot, `AIVO_HANDWRITING_PROVIDER=none` | Learner-confirmed answer (LJ-D6) | Never hosted |
 | Narration (TTS) | `aivo-tts` on the media worker | local libflite in the render worker | Never hosted |

@@ -22,6 +22,7 @@ certification tooling.
 | Same-SHA closure aggregator (READY / NOT_READY) | `scripts/ci/e2e-closure.mjs` |
 | Journey gap-closure (eleven-gap) verification report | `journey-gap-closure-verification.md` |
 | Branch governance (required checks + `gh api` ruleset) | `docs/ops/branch-protection.md` + `scripts/ci/check-branch-protection.mjs` |
+| Learner lifecycle triage (CC-3 phase 1, finding E2E-06) | `cc-3-lifecycle-triage.md` + `.csv`, `cc-3-lifecycle-rowcounts.sql`, hand-over in `handoffs/` |
 
 ## The five run-#111 repairs (Prompt 3)
 
