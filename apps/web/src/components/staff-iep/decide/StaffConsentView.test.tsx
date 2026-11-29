@@ -242,6 +242,36 @@ async function openAmendmentRequest() {
   await flush();
 }
 
+describe("StaffConsentView — initial services consent", () => {
+  async function sendInitialServicesRequest() {
+    await renderView();
+    await act(async () => button("Request a consent")!.click());
+    await act(async () => setValue(container.querySelector("select")!, "initial_services"));
+    await act(async () => setValue(container.querySelector("textarea")!, "I consent to the services in this IEP."));
+    await act(async () => button("Send the consent request")!.click());
+    await flush();
+  }
+
+  it("pins initial-services consent to the plan's draft for activation", async () => {
+    listLearnerPlans.mockResolvedValue({ status: "success", data: [{ ...PLAN, lifecycleState: "approved", activeVersionId: null }] });
+    listPlanVersions.mockResolvedValue({ status: "success", data: [version({ state: "draft" }), VERSIONS[0]] });
+
+    await sendInitialServicesRequest();
+
+    expect(requestConsent).toHaveBeenCalledOnce();
+    expect(requestConsent).toHaveBeenCalledWith(L1, {
+      kind: "initial_services", consentText: "I consent to the services in this IEP.", planId: PLAN_ID, versionId: V4_ID,
+    });
+  });
+
+  it("refuses to send unbound initial-services consent when there is no eligible draft", async () => {
+    await sendInitialServicesRequest();
+
+    expect(requestConsent).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain("The consent request was not recorded.");
+  });
+});
+
 describe("StaffConsentView — A08 recommendation picker", () => {
   it("lists the plan's outstanding canonical recommendations, with the typed change and its impact", async () => {
     await openAmendmentRequest();

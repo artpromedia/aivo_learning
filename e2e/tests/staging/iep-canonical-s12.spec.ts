@@ -34,15 +34,12 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     throw new Error("S12 requires the staging host or a local fixture, never a production URL.");
   }
   const learnerId = fixtureId("LEARNER_ID");
-  const draftLearnerId = fixtureId("DRAFT_LEARNER_ID");
-  expect(draftLearnerId, "Use a separate unsigned draft so its goal edit cannot invalidate the signed activation fixture.")
-    .not.toBe(learnerId);
   const planId = fixtureId("PLAN_ID");
+  const versionId = fixtureId("VERSION_ID");
   const goalId = fixtureId("GOAL_ID");
-  const consentId = fixtureId("CONSENT_ID");
   const meetingId = fixtureId("MEETING_ID");
   const prescriptionId = fixtureId("PRESCRIPTION_ID");
-  const statement = fixture("GOAL_STATEMENT");
+  const statement = `S12 synthetic goal revision ${Date.now()}`;
   const scheduledFor = fixture("SERVICE_DATETIME_UTC");
   expect(scheduledFor).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
   const serviceDay = scheduledFor.slice(0, 10);
@@ -52,42 +49,94 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
   const guardian = await signIn(browser, "PARENT");
   const provider = await signIn(browser, "THERAPIST");
 
-  await test.step("Staff save and reopen a draft goal", async () => {
-    const path = `/staff/iep/${draftLearnerId}/edit`;
-    await caseManager.goto(path);
+  await test.step("Staff save, reopen and submit the draft goal", async () => {
+    await caseManager.goto(`/staff/iep/${learnerId}/edit`);
     await caseManager.getByRole("button", { name: "Goals", exact: true }).click();
-    const goal = caseManager.getByLabel(/Goal statement/i).first();
-    const changed = `S12 synthetic goal revision ${Date.now()}`;
-    await goal.fill(changed);
+    await caseManager.getByLabel(/Goal statement/i).fill(statement);
     const saved = caseManager.waitForResponse((res) => res.request().method() === "PATCH" &&
-      /\/api\/iep-canonical\/goals\/[^/]+$/.test(new URL(res.url()).pathname));
-    await caseManager.getByRole("button", { name: /save goal/i }).first().click();
-    expect((await saved).ok()).toBe(true);
+      new URL(res.url()).pathname === `${api}/goals/${goalId}`);
+    await caseManager.getByRole("button", { name: "Save goal" }).click();
+    const goal = await saved;
+    expect(goal.ok()).toBe(true);
+    expect(await goal.json()).toMatchObject({ id: goalId, versionId, statement });
     await caseManager.reload();
     await caseManager.getByRole("button", { name: "Goals", exact: true }).click();
-    await expect(caseManager.getByLabel(/Goal statement/i).first()).toHaveValue(changed);
+    await expect(caseManager.getByLabel(/Goal statement/i)).toHaveValue(statement);
+    await caseManager.getByRole("button", { name: "Review & submit" }).click();
+    await caseManager.getByLabel(/Reason \(recorded on the transition\)/).fill("S12 synthetic review");
+    const submitted = caseManager.waitForResponse((res) => res.request().method() === "POST" &&
+      new URL(res.url()).pathname === `${api}/plans/${planId}/transition`);
+    await caseManager.getByRole("button", { name: "Submit for team review" }).click();
+    expect((await submitted).ok()).toBe(true);
   });
 
-  await test.step("Open the completed meeting and record the guardian's bound consent", async () => {
+  await test.step("Record a decision in the IEP meeting", async () => {
     await caseManager.goto(`/staff/iep/${learnerId}/meetings/${meetingId}`);
     await expect(caseManager.getByRole("heading", { name: "Decisions log" })).toBeVisible();
     await expect(caseManager.getByText(fixture("MEETING_PURPOSE"), { exact: true })).toBeVisible();
+    await caseManager.getByLabel("Subject", { exact: true }).fill("Synthetic goal review");
+    await caseManager.getByLabel("Decision", { exact: true }).fill(statement);
+    await caseManager.getByRole("button", { name: "Record decision" }).click();
+    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+    await caseManager.reload();
+    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+  });
+
+  await test.step("Record review transitions and the guardian's bound consent", async () => {
+    let from = "team_review";
+    for (const to of ["approval_pending", "signature_pending", "approved"]) {
+      const transition = await caseManager.request.post(`${api}/plans/${planId}/transition`, {
+        data: { toState: to, expectedFromState: from, reason: "S12 synthetic team review" },
+      });
+      expect(transition.ok()).toBe(true);
+      from = to;
+    }
+    await caseManager.goto(`/staff/iep/${learnerId}/consent`);
+    await caseManager.getByRole("button", { name: "Request a consent" }).click();
+    await caseManager.getByLabel("Consent kind").selectOption("initial_services");
+    await caseManager.getByLabel(/Consent text/).fill("I consent to the initial provision of services described in this synthetic IEP.");
+    const requested = caseManager.waitForResponse((res) => res.request().method() === "POST" &&
+      new URL(res.url()).pathname === `${api}/learners/${learnerId}/consents`);
+    await caseManager.getByRole("button", { name: "Send the consent request" }).click();
+    const result = await requested;
+    expect(result.status()).toBe(201);
+    const consent = await result.json() as { id: string; state: string; versionId: string };
+    expect(consent).toMatchObject({ versionId, state: "pending" });
+
     await guardian.goto(`/family/${learnerId}/iep`);
     const decision = guardian.waitForResponse((res) => res.request().method() === "POST" &&
-      new URL(res.url()).pathname === `${api}/consents/${consentId}/decision`);
+      new URL(res.url()).pathname === `${api}/consents/${consent.id}/decision`);
     await guardian.getByRole("button", { name: "Grant consent" }).click();
     const response = await decision;
     expect(response.ok()).toBe(true);
-    expect(await response.json()).toMatchObject({ id: consentId, state: "granted" });
+    expect(await response.json()).toMatchObject({ id: consent.id, state: "granted" });
   });
 
-  await test.step("Staff activate the same IEP", async () => {
+  await test.step("Sign the revised version and activate it from the staff page", async () => {
+    const version = await caseManager.request.get(`${api}/versions/${versionId}`);
+    expect(version.ok()).toBe(true);
+    const { contentHash } = await version.json() as { contentHash: string };
+    expect(contentHash).toMatch(/^[a-f\d]{64}$/i);
+    for (const [page, persona, signerRole] of [
+      [guardian, "PARENT", "parent_guardian"],
+      [caseManager, "CASE_MANAGER", "case_manager"],
+    ] as const) {
+      const signature = await page.request.post(`${api}/versions/${versionId}/signatures`, {
+        data: {
+          signerRole, intent: "agreement", consentEstablishing: false, signatureKind: "typed",
+          typedName: fixture(`${persona}_NAME`), signedText: "I agree to this synthetic IEP.", versionHash: contentHash,
+        },
+      });
+      expect(signature.status()).toBe(201);
+    }
     await caseManager.goto(`/staff/iep/${learnerId}/activate`);
     await caseManager.getByRole("button", { name: /Review activation of version/ }).click();
     const activation = caseManager.waitForResponse((res) => res.request().method() === "POST" &&
       new URL(res.url()).pathname === `${api}/plans/${planId}/activate`);
     await caseManager.getByRole("button", { name: /^Activate version/ }).click();
-    expect((await activation).ok()).toBe(true);
+    const activated = await activation;
+    expect(activated.ok()).toBe(true);
+    expect(await activated.json()).toMatchObject({ version: { id: versionId, state: "active" } });
     await expect(caseManager.getByText(/Version \d+ is active — recorded by the IEP service/)).toBeVisible();
   });
 
