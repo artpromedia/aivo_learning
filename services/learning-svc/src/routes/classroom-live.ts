@@ -71,6 +71,7 @@ import {
   type Caller,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit, type LessonRunAuditEventType } from "../lib/audit.js";
+import { learningRouteLog } from "../lib/route-log.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
 import { getRealtimeBus, subjects } from "../realtime/bus.js";
 import {
@@ -424,7 +425,11 @@ export function registerClassroomLiveRoutes(app: FastifyInstance, db: any): void
     });
     if (change.kind === "classroom_not_found") return refuse(reply, 404, change.kind, "class not found");
     if (change.kind === "already_teacher_of_record") return refuse(reply, 409, change.kind, "this teacher already leads the class");
-    if (change.rejected.length) req.log.warn({ rejected: change.rejected }, "Some classroom members could not be linked");
+    if (change.rejected.length) {
+      learningRouteLog.logger.warn("Some classroom members could not be linked", {
+        rejected: change.rejected.map(({ kind, reason }) => ({ kind, reason })),
+      });
+    }
     await audit(db, req, "CLASSROOM_CO_TEACHER_CHANGED", classroom.tenantId, classroom.id, {
       change: add ? "added" : "removed", userId, replay: change.replayed,
     });

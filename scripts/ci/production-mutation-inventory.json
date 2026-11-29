@@ -55,6 +55,10 @@
       "class": "read-only-audit",
       "barrier": "GET-only observation through kubectl get/port-forward; binds the selected Environment; never changes traffic or training. Its optional serving-gate job (run_serving_gate) calls reusable-model-serving-gate.yml only after this run's audit succeeded (implicit success() on needs: audit)."
     },
+    ".github/workflows/hosted-vendor-window-reminder.yml": {
+      "class": "repository-notification",
+      "barrier": "Scheduled or manually dispatched check of the committed production hosted-vendor window. The job has contents:read and issues:write. It opens a reminder in this repository only when the check reports a closing window and no matching reminder is open. It uses the repository token with no production Environment or deployment credentials."
+    },
     ".github/workflows/reusable-model-serving-gate.yml": {
       "class": "reusable-verification",
       "barrier": "g2 post-rollout serving gate: workflow_call only (never dispatched on its own), binds the caller's target Environment, gates exactly the committed pools (production-release-scope.json model) with ONE synthetic canary each through the deployed invoke route. Its identities are exactly model-serving:read and model-serving:invoke (scripts/ci/model-serving-identity.mjs refuses every other audience); no promote, rollback, kill-switch or binding scope, no mutating kubectl — it can never open traffic or move a stage."
