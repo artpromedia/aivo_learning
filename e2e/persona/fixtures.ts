@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page, type Locator } from "@playwright/test";
 
-type Actor = "p1Parent" | "p1Learner" | "p1LjLearner" | "p1Teacher" | "p1Caregiver" | "district" | "school" | "teacher" | "spedLead" | "therapist" | "districtGuardian" | "districtApprover" | "p4" | "p3Parent" | "sponsor" | "p5Parent";
+type Actor = "p1Parent" | "p1Learner" | "p1LjLearner" | "p1Teacher" | "p1Caregiver" | "district" | "school" | "teacher" | "spedLead" | "therapist" | "districtGuardian" | "districtApprover" | "p4" | "p4DiscoveryGuardian" | "p4DiscoveryLearner" | "p3Parent" | "sponsor" | "p5Parent";
 type Session = Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 /** Responses are written from the visible prompt and accessible control names of the seeded
@@ -20,6 +20,27 @@ export interface PersonaData {
   p5: { learnerId: string; siblingId: string; deletionRequestId?: string };
   /** LJ Persona 1 (seed key p1LjMathAtGrade5): needed only when AIVO_LJ_ACCEPTANCE=1. */
   p1Lj?: LjPersonaOne;
+  /** E2E-10: a fresh P4-shaped learner with no baseline yet. Needed only when AIVO_P4_DISCOVERY_ACCEPTANCE=1. */
+  p4Discovery?: P4Discovery;
+}
+/**
+ * E2E-10. A NON_VERBAL learner with an AAC symbol board and switch access in P2's district, with a
+ * guardian on record, a completed parent assessment and consent, and no baseline. Synthetic data only.
+ */
+export interface P4Discovery {
+  learnerId: string;
+  /** Text the guardian's learning-profile page must show (regular-expression sources, case-insensitive). */
+  profileFacts: string[];
+  /** Discovery prompts and the single choice to give for each, in the order the staging bank serves them. */
+  discovery: Work[];
+  /** Text the built brain must show: the functioning level, each support and each interest (regular-expression sources). */
+  brainFacts: string[];
+  /** The Today name of the first lesson: a studio task that takes a symbol-board answer. */
+  firstLesson: string;
+  /** The interest the first lesson's scenario should use, when the task is a generated one. */
+  firstLessonTheme?: string;
+  /** Accessible names of the scan targets to select, in order, to complete the first lesson with one switch. */
+  scanSequence: string[];
 }
 /** The grade-5 math-load band the lesson's numbers must stay inside (content-pack band table). */
 export interface MathLoadBand {
@@ -41,6 +62,8 @@ export interface LjPersonaOne {
 }
 /** LJ wave acceptance runs only when asked for: it asserts contract fields other lanes are still building. */
 export const ljAcceptance = () => process.env.AIVO_LJ_ACCEPTANCE === "1";
+/** E2E-10: the P4 discovery journey runs only when asked for; it needs the `p4Discovery` fixture. */
+export const p4DiscoveryAcceptance = () => process.env.AIVO_P4_DISCOVERY_ACCEPTANCE === "1";
 function assertFixtureHost(baseURL: string) {
   const url = new URL(baseURL);
   if (!["staging.aivolearning.com", "localhost", "127.0.0.1", "[::1]"].includes(url.hostname)) {
