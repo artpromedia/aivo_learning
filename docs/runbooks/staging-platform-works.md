@@ -21,7 +21,7 @@ Nothing secret is ever committed in Helm values or Kustomize overlays. Before ro
 | Vault Path | Required Keys | Consumed By |
 |---|---|---|
 | `aivo-staging/ai` | `ANTHROPIC_API_KEY`, `AIVO_TEST_BRIDGE_TENANTS`, `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` (optional) | `ai-svc` via `ai-common-secrets` |
-| `aivo-staging/test-bridge` | `AIVO_TEST_BRIDGE_TENANTS`, `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` (optional), `AIVO_REDTEAM_VERDICT_SECRET` | `learning-svc` via `aivo-test-bridge-secrets` |
+| `aivo-staging/test-bridge` | `AIVO_TEST_BRIDGE_TENANTS`, `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` (optional), `AIVO_REDTEAM_VERDICT_SECRET` | `learning-svc`, `data-governance-svc` via `aivo-test-bridge-secrets` |
 | `aivo-staging/billing` | Stripe test-mode keys (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`), Apple/Google sandbox IDs | `billing-svc` via `aivo-common-env` |
 | `aivo-staging/comms` | Postmark or SendGrid sandbox API key | `comms-svc` via `aivo-common-env` |
 | `aivo-staging/storage/app-shared` | S3/MinIO access credentials for `aivo-staging-*` buckets | `ai-svc`, `learning-svc`, `explainer-render-worker`, `assessment-svc` |
@@ -36,6 +36,40 @@ Recommended initial `AIVO_TEST_BRIDGE_TENANTS` value in Vault for synthetic pers
 ```text
 a1b00000-0001-4000-8000-000000000001,a1b00000-0002-4000-8000-000000000002,a1b00000-0003-4000-8000-000000000002,a1b00000-0005-4000-8000-000000000001
 ```
+
+### Vault test-bridge sync
+
+If **Sync ExternalSecrets** reports `aivo-staging/aivo-test-bridge-secrets`
+as `SecretSyncedError` because `secret/aivo-staging/test-bridge` is missing,
+use an authorized staging Vault session with `VAULT_ADDR` and `VAULT_TOKEN`
+set and `vault`, `openssl`, and `jq` installed. Run the scoped seed from the
+repository root.
+
+```bash
+bash scripts/ops/vault-seed-paths.sh staging --test-bridge-only
+bash scripts/ops/vault-seed-paths.sh staging --test-bridge-only --check
+```
+
+The seed copies the configured staging AI allowlist and optional cutover list.
+At least one allowed tenant must remain active after cutovers. The seed
+generates a verdict signing key from 32 random bytes for a new document.
+If the document already exists, the seed checks its required fields and keeps
+its values. `--check` is read-only and reports missing paths or invalid fields
+without displaying values.
+Resolve any missing source fields or incomplete existing document through the
+authorized staging Vault operator. [Vault layout and seeding](../../infra/vault/README.md#staging-test-bridge-document)
+
+From the staging Kubernetes context, wait for External Secrets Operator to
+sync. The manifest refresh interval is five minutes.
+
+```bash
+kubectl -n aivo-staging wait --for=condition=Ready externalsecret/aivo-test-bridge-secrets --timeout=360s
+kubectl -n aivo-staging get secret aivo-test-bridge-secrets -o name
+```
+
+After the ExternalSecret is `Ready` and the Kubernetes Secret exists, retry
+the failed Deploy — Staging run for the same candidate SHA. Use the run ID
+from the Actions URL with `gh run rerun <run-id> --failed`.
 
 ---
 
