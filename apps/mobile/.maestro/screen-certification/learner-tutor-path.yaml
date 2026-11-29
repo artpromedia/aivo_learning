@@ -1,0 +1,34 @@
+appId: com.aivo.mobile
+name: learner-tutor-path-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/stages?all=1
+- extendedWaitUntil:
+    visible:
+      id: tutors-root
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}
+    direction: DOWN
+    timeout: 30000
+    centerElement: true
+- tapOn:
+    id: tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}
+- extendedWaitUntil:
+    visible:
+      id: tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}
+    timeout: 30000
+- openLink: aivo://learner/path/${MAESTRO_LESSON_TUTOR_SLUG}
+- extendedWaitUntil:
+    visible:
+      id: path-map
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: path-node-${MAESTRO_CX5_PATH_DELIVERY_BAND}
+    direction: DOWN
+    timeout: 30000
+- assertNotVisible:
+    id: path-empty

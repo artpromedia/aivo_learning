@@ -1,0 +1,65 @@
+# Use a synthetic classroom, one of its objectives and a session that the
+# fixture teacher can read through both the live and the review endpoints.
+appId: com.aivo.mobile
+name: teacher-class-board
+tags:
+  - teacher
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Teacher"
+      ROLE_ID: "auth-role-teacher"
+      EMAIL: ${MAESTRO_TEACHER_EMAIL}
+      PASSWORD: ${MAESTRO_TEACHER_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://teacher/teach"
+- extendedWaitUntil:
+    visible:
+      id: "teacher-teach-class-${MAESTRO_CLASSROOM_ID}"
+    timeout: 30000
+- tapOn:
+    id: "teacher-teach-class-${MAESTRO_CLASSROOM_ID}"
+- scrollUntilVisible:
+    element:
+      id: "teacher-teach-objective-${MAESTRO_CX5_CLASSROOM_OBJECTIVE_ID}"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "teacher-teach-objective-${MAESTRO_CX5_CLASSROOM_OBJECTIVE_ID}"
+- scrollUntilVisible:
+    element:
+      id: "teacher-teach-start"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "teacher-teach-start"
+    enabled: true
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://teacher/teach/${MAESTRO_CX5_CLASS_SESSION_ID}"
+- extendedWaitUntil:
+    visible: "Pause all"
+    timeout: 30000
+- assertVisible: "Resume all"
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_TEACHER_LEARNER_NAME}
+    direction: DOWN
+    timeout: 20000
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://teacher/teach/${MAESTRO_CX5_CLASS_SESSION_ID}/review"
+- extendedWaitUntil:
+    visible: "Next teaching"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: "Learners to check in with"
+    direction: DOWN
+    timeout: 20000

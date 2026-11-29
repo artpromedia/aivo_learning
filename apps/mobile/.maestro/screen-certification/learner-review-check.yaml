@@ -1,0 +1,24 @@
+appId: com.aivo.mobile
+name: learner-review-check-screen-certification
+tags: [learner, flag-gated, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/review/${MAESTRO_CX5_REVIEW_CHECK_ID}
+- extendedWaitUntil:
+    visible:
+      id: review-root
+    timeout: 30000
+- assertVisible: ${MAESTRO_CX5_REVIEW_PROMPT}
+- scrollUntilVisible:
+    element:
+      id: review-choice-${MAESTRO_CX5_REVIEW_CHOICE_INDEX}
+    direction: DOWN
+    timeout: 25000
+- tapOn:
+    id: review-choice-${MAESTRO_CX5_REVIEW_CHOICE_INDEX}
+- extendedWaitUntil:
+    visible:
+      id: review-result-${MAESTRO_CX5_REVIEW_OUTCOME}
+    timeout: 30000
+- assertNotVisible:
+    id: review-queued

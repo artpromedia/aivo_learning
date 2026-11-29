@@ -71,7 +71,7 @@ export function TherapistCalendar() {
                   <SectionTitle>{d.label}{d.past ? t("pastSuffix") : ""}</SectionTitle>
                   <View style={{ gap: 12 }}>
                     {d.rows.map((e) => (
-                      <MobileCard key={e.id}>
+                      <MobileCard key={e.id} testID={`therapist-calendar-session-${e.id}`}>
                         <View style={{ alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <BodyText numberOfLines={2}>{e.title}</BodyText>

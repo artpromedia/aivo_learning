@@ -1,0 +1,30 @@
+appId: com.aivo.mobile
+name: parent-privacy-screen-certification
+tags: [parent, screen-certification]
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: Parent
+      ROLE_ID: auth-role-parent
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- openLink: aivo://parent/privacy
+- extendedWaitUntil:
+    visible: Privacy & data
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: ${MAESTRO_CX5_LEARNER_FULL_NAME}
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Active sessions
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      text: Policies & agreements
+    direction: DOWN
+    timeout: 25000

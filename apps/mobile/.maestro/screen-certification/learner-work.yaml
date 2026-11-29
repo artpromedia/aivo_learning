@@ -1,0 +1,47 @@
+appId: com.aivo.mobile
+name: learner-work-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- tapOn:
+    id: nav-tab-work
+- extendedWaitUntil:
+    visible:
+      id: work-feed-root
+    timeout: 30000
+- tapOn:
+    id: work-tab-upcoming
+- extendedWaitUntil:
+    visible:
+      id: work-feed-empty
+    timeout: 30000
+- tapOn:
+    id: work-tab-needs-a-look
+- extendedWaitUntil:
+    visible:
+      id: work-feed-empty
+    timeout: 30000
+- tapOn:
+    id: work-tab-done
+- extendedWaitUntil:
+    visible:
+      id: work-feed-empty
+    timeout: 30000
+- tapOn:
+    id: work-tab-today
+- scrollUntilVisible:
+    element:
+      id: work-open-quiz-${MAESTRO_QUIZ_ID}
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: work-open-quiz-${MAESTRO_QUIZ_ID}
+- extendedWaitUntil:
+    visible:
+      id: quiz-take-root
+    timeout: 30000
+- assertVisible:
+    id: quiz-take-root
+    text: ${MAESTRO_QUIZ_ID}
+- assertNotVisible:
+    id: quiz-take-notfound

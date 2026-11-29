@@ -1,0 +1,34 @@
+# Opens actual learned profile data from the Main Brain task center. The
+# synthetic learner must have a built profile and a served corrections read.
+appId: com.aivo.mobile
+name: parent-main-brain
+tags:
+  - parent
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/brain"
+- extendedWaitUntil:
+    visible: '[0-9]+ unread · [0-9]+ escalated'
+    timeout: 30000
+- tapOn: "Review & correct"
+- scrollUntilVisible:
+    element:
+      text: "Suggest a correction"
+    direction: DOWN
+    timeout: 30000
+- tapOn: "Suggest a correction"
+- extendedWaitUntil:
+    visible: "What it should say"
+    timeout: 15000
+- tapOn: "Cancel"
+- assertNotVisible: "What it should say"

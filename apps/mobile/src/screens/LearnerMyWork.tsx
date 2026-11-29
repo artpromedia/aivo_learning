@@ -140,13 +140,13 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
 
   const feedContent = () => {
     if (feed.status === "loading") {
-      return <MobileCard title={tf("loadingTitle")}><Text style={s.stateText}>{tf("loadingBody")}</Text></MobileCard>;
+      return <MobileCard title={tf("loadingTitle")} testID="work-feed-loading"><Text style={s.stateText}>{tf("loadingBody")}</Text></MobileCard>;
     }
     if (feed.status === "error") {
       return (
-        <MobileCard title={tf("unavailableTitle")}>
+        <MobileCard title={tf("unavailableTitle")} testID="work-feed-unavailable">
           <Text style={s.stateText}>{tf("unavailableBody")}</Text>
-          <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" />
+          <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" testID="work-feed-retry" />
         </MobileCard>
       );
     }
@@ -166,12 +166,15 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
           data.sources.quizzes === "unavailable" ? (
             <MobileCard title={tf("unavailableTitle")} testID="work-feed-source-unavailable">
               <Text style={s.stateText}>{tf("unavailableBody")}</Text>
-              <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" />
+              <MobileButton label={tf("retry")} onPress={feed.reload} variant="outline" testID="work-feed-retry" />
             </MobileCard>
           ) : (
-            <MobileCard title={data.sources.classwork === "not_connected"
-              ? t("notConnectedTitle")
-              : tab === "done" ? t("emptyDoneTitle") : t("emptyTitle")}>
+            <MobileCard
+              title={data.sources.classwork === "not_connected"
+                ? t("notConnectedTitle")
+                : tab === "done" ? t("emptyDoneTitle") : t("emptyTitle")}
+              testID="work-feed-empty"
+            >
               <Text style={s.stateText}>{data.sources.classwork === "not_connected"
                 ? t("notConnectedBody")
                 : tab === "done" ? t("emptyDoneBody") : t("emptyBody")}</Text>

@@ -1,0 +1,21 @@
+appId: com.aivo.mobile
+name: learner-special-needs-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/special-needs
+- extendedWaitUntil:
+    visible: ${MAESTRO_CX5_READING_WORD}
+    timeout: 30000
+- assertVisible: Practice again
+- tapOn: '^Speech$'
+- extendedWaitUntil:
+    visible: ${MAESTRO_CX5_SPEECH_WORD}
+    timeout: 30000
+- assertVisible: Record trial
+- tapOn: '^Focus$'
+- extendedWaitUntil:
+    visible: ${MAESTRO_CX5_FOCUS_TASK}
+    timeout: 30000
+- tapOn: '^Feelings$'
+- assertVisible: 'How are you feeling\?'

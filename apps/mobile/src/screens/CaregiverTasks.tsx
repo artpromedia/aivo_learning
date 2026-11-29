@@ -130,7 +130,12 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("lead")}</Text>
       <Text style={s.sub}>{hc("tasksAcrossAllLearners")}</Text>
-      <Pressable accessibilityRole="button" accessibilityState={{ selected: allLearners }} onPress={() => setAllLearners((value) => !value)}>
+      <Pressable
+        testID="caregiver-tasks-scope"
+        accessibilityRole="button"
+        accessibilityState={{ selected: allLearners }}
+        onPress={() => setAllLearners((value) => !value)}
+      >
         <Text style={s.scopeNote}>{allLearners ? t("activeLearner") : t("allLearners")}</Text>
       </Pressable>
 
@@ -146,7 +151,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       {focusMissing ? (
-        <View style={[s.card]} accessibilityRole="alert">
+        <View style={[s.card]} accessibilityRole="alert" testID="caregiver-tasks-request-missing">
           <Text style={s.cardHead}>○ {t("requestNotAvailableTitle")}</Text>
           <Text style={s.cardBody}>{t("requestNotAvailableBody")}</Text>
         </View>

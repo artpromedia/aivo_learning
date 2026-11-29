@@ -1,0 +1,39 @@
+# Open the learner's actual continuity projection and confirm the draft
+# cannot be submitted before choosing a school or district.
+appId: com.aivo.mobile
+name: parent-continuity-review
+tags:
+  - parent
+  - screen-certification
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/continuity"
+- extendedWaitUntil:
+    visible: "Continuity information is up to date."
+    timeout: 30000
+- assertVisible: "Active school links"
+- runFlow:
+    file: ../helpers/certification-open-link.yaml
+    env:
+      LINK: "aivo://parent/learners/${MAESTRO_LEARNER_ID}/continuity/new?kind=school_change"
+- extendedWaitUntil:
+    visible: "Destination school or district"
+    timeout: 30000
+- assertVisible: "Type at least 2 characters to search the school directory."
+- scrollUntilVisible:
+    element:
+      text: "Create draft"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    text: "Create draft"
+    enabled: false

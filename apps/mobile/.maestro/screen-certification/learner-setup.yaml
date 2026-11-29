@@ -1,0 +1,33 @@
+appId: com.aivo.mobile
+name: learner-setup-screen-certification
+tags: [learner, screen-certification]
+---
+- runFlow: helpers/fixture-learner.yaml
+- openLink: aivo://learner/setup
+- extendedWaitUntil:
+    visible:
+      id: setup-root
+    timeout: 30000
+- assertVisible:
+    id: setup-floor
+- scrollUntilVisible:
+    element:
+      id: pref-row-largeText
+    direction: DOWN
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: session-chip-quietCelebration
+    direction: DOWN
+    timeout: 25000
+- tapOn:
+    id: session-chip-quietCelebration
+- assertVisible: On for today
+- tapOn:
+    id: session-chip-quietCelebration
+- assertNotVisible: On for today
+- scrollUntilVisible:
+    element:
+      id: setup-adult
+    direction: DOWN
+    timeout: 25000
