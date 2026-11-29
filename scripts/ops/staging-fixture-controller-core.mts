@@ -1158,6 +1158,7 @@ export interface ControllerApi {
     set(session: Session, uiLocale: string): Promise<void>;
   };
   lessonShell?: {
+    tutorReadiness(session: Session, learnerId: string, tutorSlug: string): Promise<{ ready: boolean; detail: string }>;
     summaries(session: Session, learnerId: string): Promise<Array<{ sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } }>>;
     /**
      * GET /api/bff/family/api/family/learners/:id/sessions — the read the
@@ -5066,6 +5067,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
       }
     }
+  }
+
+  // The web Focus suite consumes this projection after brain and billing convergence.
+  // Publish it separately from entitlement so only Focus setup fails on an unready tutor.
+  const focus = entries.get("focus.entitlement");
+  if (verb === "converge" && opts.platform === "web" && session && alphaId && focus?.verification.status === "verified") {
+    diagAlias("focus.entitlement");
+    const readiness = await api.lessonShell?.tutorReadiness(session, alphaId, "nova").catch(() => ({
+      ready: false,
+      detail: "state=unreachable",
+    }));
+    const detail = readiness?.detail ?? "state=capability_missing";
+    focus.expectedState.lessonReady = readiness?.ready === true;
+    focus.expectedState.lessonReadinessDetail = detail;
+    postcondition("focus.lesson-readiness", readiness?.ready ? true : "warn", detail);
   }
 
   // ── lesson_tutor.content_qualified — the contract's lesson tutor can START ──
