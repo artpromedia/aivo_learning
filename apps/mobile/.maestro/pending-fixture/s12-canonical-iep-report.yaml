@@ -1,0 +1,38 @@
+appId: com.aivo.mobile
+name: s12-canonical-iep-report
+tags:
+  - parent
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_S12_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_S12_PARENT_PASSWORD}
+- tapOn:
+    id: "nav-tab-iep-review"
+- extendedWaitUntil:
+    visible:
+      id: "parent-iep-plan-in-force"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "family-report-view-${MAESTRO_S12_REPORT_ID}"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "family-report-view-${MAESTRO_S12_REPORT_ID}"
+- scrollUntilVisible:
+    element:
+      id: "family-report-detail-${MAESTRO_S12_REPORT_ID}"
+    direction: DOWN
+    timeout: 30000
+- assertVisible:
+    text: ${MAESTRO_S12_GOAL_STATEMENT}
+    childOf:
+      id: "family-report-detail-${MAESTRO_S12_REPORT_ID}"
+- assertVisible:
+    text: ".*: 15 service minutes delivered"
+    childOf:
+      id: "family-report-detail-${MAESTRO_S12_REPORT_ID}"

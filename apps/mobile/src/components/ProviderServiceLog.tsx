@@ -18,7 +18,7 @@ export function ProviderServiceLog({ learnerId }: { learnerId?: string }) {
   const t = useTranslations("iep.canonical.providerWorkspace");
   const [open, setOpen] = React.useState(false);
   return <MobileCard>
-    <MobileButton label={t("logFormHeading")} variant="outline" onPress={() => setOpen(!open)} />
+    <MobileButton testID="iep-service-log-open" label={t("logFormHeading")} variant="outline" onPress={() => setOpen(!open)} />
     {open && <ProviderServices key={learnerId ?? "all"} learnerId={learnerId} />}
   </MobileCard>;
 }
@@ -42,7 +42,7 @@ function ProviderServices({ learnerId }: { learnerId?: string }) {
   const rx = prescriptions.find(p => p.id === rxId);
   return <View style={{ gap: 8 }}>
     <Text>{t("prescriptionLabel")}</Text>
-    {prescriptions.map(p => <Choice key={p.id} selected={rxId === p.id} onPress={() => select(p.id)}
+    {prescriptions.map(p => <Choice key={p.id} testID={`iep-service-prescription-${p.id}`} selected={rxId === p.id} onPress={() => select(p.id)}
       label={t("prescriptionOption", { service: p.serviceType, name: name(p.learnerId) ?? tc("nameUnavailable") }) + " · " +
         t("prescribed", { minutes: p.sessionMinutes }) + " · " + p.startDate + " – " + p.endDate} />)}
     {rx && <DeliveryForm key={rx.id} rx={rx} ledger={ledger.data.makeupLedger.filter(d => d.servicePrescriptionId === rx.id)}
@@ -50,10 +50,10 @@ function ProviderServices({ learnerId }: { learnerId?: string }) {
   </View>;
 }
 
-function Choice({ label, selected, onPress, checkbox = false, disabled = false }: {
-  label: string; selected: boolean; onPress: () => void; checkbox?: boolean; disabled?: boolean;
+function Choice({ label, selected, onPress, checkbox = false, disabled = false, testID }: {
+  label: string; selected: boolean; onPress: () => void; checkbox?: boolean; disabled?: boolean; testID?: string;
 }) {
-  return <Pressable accessibilityRole={checkbox ? "checkbox" : "radio"} accessibilityLabel={label}
+  return <Pressable testID={testID} accessibilityRole={checkbox ? "checkbox" : "radio"} accessibilityLabel={label}
     accessibilityState={{ checked: selected, disabled }} disabled={disabled} onPress={onPress}
     style={{ minHeight: 44, justifyContent: "center" }}>
     <Text>{selected ? "✓ " : ""}{label}</Text>
@@ -106,13 +106,13 @@ function DeliveryForm({ rx, ledger, onLogged }: {
     }
   };
   return <View style={{ gap: 8 }}>
-    <MobileField label={t("scheduledLabel")} hint={t("localDateTime")} placeholder={t("dateTimeFormatPlaceholder")}
+    <MobileField testID="iep-service-log-scheduled" label={t("scheduledLabel")} hint={t("localDateTime")} placeholder={t("dateTimeFormatPlaceholder")}
       editable={!busy} value={scheduledFor} onChangeText={setScheduled} autoCapitalize="none" />
     <Text>{t("outcomeLabel")}</Text>
     {(Object.keys(deliveryOutcomeLabels) as DeliveryOutcome[]).map(value =>
       <Choice key={value} label={t(`outcomes.${deliveryOutcomeLabels[value]}`)} selected={outcome === value} disabled={busy}
         onPress={() => { setOutcome(value); setAttendance(attendanceFor(value)); }} />)}
-    {!missed ? <MobileField label={t("minutesLabel")} editable={!busy} keyboardType="number-pad" value={minutes} onChangeText={setMinutes} />
+    {!missed ? <MobileField testID="iep-service-log-minutes" label={t("minutesLabel")} editable={!busy} keyboardType="number-pad" value={minutes} onChangeText={setMinutes} />
       : <MobileField label={t("reasonInputLabel")} editable={!busy} value={reason} onChangeText={setReason} />}
     <Choice checkbox label={t("learnerAttended")} selected={attendance.learnerAttended}
       disabled={busy || !missed || outcome === "missed_learner_absent"}
@@ -127,8 +127,8 @@ function DeliveryForm({ rx, ledger, onLogged }: {
       selected={makeupId === d.id} disabled={busy} onPress={() => setMakeup(prev => prev === d.id ? "" : d.id)} />)}
     <MobileField label={t("noteLabel")} multiline editable={!busy} value={note} onChangeText={setNote} />
     {error ? <Text accessibilityLiveRegion="polite">{error}</Text> : null}
-    {receipt && <View accessibilityLiveRegion="polite"><Text>{t(receipt.makeupRequired ? "successMakeup" : "successNoMakeup")}</Text>
+    {receipt && <View testID="iep-service-log-receipt" accessibilityLiveRegion="polite"><Text>{t(receipt.makeupRequired ? "successMakeup" : "successNoMakeup")}</Text>
       <Text>{t("deliveredMinutes", { minutes: receipt.deliveredMinutes })} · {t("receipt", { id: receipt.id })}</Text></View>}
-    <MobileButton label={t(busy ? "submitBusy" : "submit")} onPress={() => { void save(); }} disabled={!body || busy} />
+    <MobileButton testID="iep-service-log-submit" label={t(busy ? "submitBusy" : "submit")} onPress={() => { void save(); }} disabled={!body || busy} />
   </View>;
 }

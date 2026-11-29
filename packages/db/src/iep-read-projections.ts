@@ -5,15 +5,9 @@
  *
  * Canonical writes remain exclusively inside `services/iep-svc` (`CANONICAL_OWNERSHIP.md`).
  */
-import { and, eq, gt, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { loadEffectiveIepVersion } from "./iep-effective-version.js";
 import {
-  iepGoals,
-  iepPresentLevels,
-  iepProfiles,
-  iepRecords,
-  iepServices,
-  learners,
   spedAccommodations,
   spedGoals,
   spedIepPlans,
@@ -79,6 +73,43 @@ export async function verifyMigrationParityReceipt(db: Pick<import("./index.js")
   if (!digest) return { blocker: `ownership_parity_required:${run.id}` };
   if (digest !== await migrationOwnershipDigest(db, run.tenantId, run.id)) return { blocker: `parity_drift:${run.id}` };
   return { at };
+}
+
+/** Detect post-parity edits and changes in the number of rows covered by the
+ * platform snapshot. In particular, deleting a child row leaves no timestamp
+ * to compare. Compare the snapshot and both readiness gates on the same scope. */
+export async function hasLegacyIepDrift(
+  db: Pick<import("./index.js").Database, "execute">,
+  tenantId: string,
+  parityAt: Date,
+  run: { sourceSystem: string; sourceFiles: unknown },
+): Promise<boolean> {
+  const counts = await db.execute<{
+    name: string;
+    rows: number;
+    changed: boolean;
+  }>(sql`
+    WITH cohort AS (SELECT id FROM learners WHERE tenant_id = ${tenantId}::uuid),
+    profiles AS (SELECT p.id, p.updated_at FROM iep_profiles p JOIN cohort c ON c.id = p.learner_id),
+    source_rows AS (
+      SELECT 'iep_profiles' AS name, updated_at AS modified_at FROM profiles
+      UNION ALL SELECT 'iep_goals', g.updated_at FROM iep_goals g JOIN cohort c ON c.id = g.learner_id
+      UNION ALL SELECT 'iep_present_levels', l.updated_at FROM iep_present_levels l JOIN profiles p ON p.id = l.iep_profile_id
+      UNION ALL SELECT 'iep_services', s.updated_at FROM iep_services s JOIN profiles p ON p.id = s.iep_profile_id
+      UNION ALL SELECT 'iep_signatures', s.signed_at FROM iep_signatures s JOIN profiles p ON p.id = s.iep_profile_id
+      UNION ALL SELECT 'iep_records', greatest(r.updated_at, r.created_at) FROM iep_records r JOIN cohort c ON c.id = r.learner_id
+    )
+    SELECT name, count(*)::int AS rows, bool_or(modified_at > ${parityAt.toISOString()}::timestamptz) AS changed
+    FROM source_rows GROUP BY name
+  `);
+  if (counts.some(({ changed }) => changed)) return true;
+  if (run.sourceSystem !== "aivo_platform_legacy_iep" || !Array.isArray(run.sourceFiles)) return false;
+
+  const observed = new Map(counts.map(({ name, rows }) => [name, rows]));
+  const expected = new Map((run.sourceFiles as { name: string; rows: number }[]).map(({ name, rows }) => [name, rows]));
+  return ["iep_profiles", "iep_goals", "iep_present_levels", "iep_services", "iep_signatures"].some(
+    (name) => (observed.get(name) ?? 0) !== (expected.get(name) ?? 0),
+  );
 }
 
 /**
@@ -159,74 +190,7 @@ export async function verifyCanonicalIepCutoverReadiness(
         blockers.push(parity.blocker);
         continue;
       }
-      const parityAt = parity.at;
-
-      const [driftedProfiles, driftedGoals, driftedRecords] = await Promise.all([
-        d
-          .select({ id: iepProfiles.id })
-          .from(iepProfiles)
-          .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepProfiles.updatedAt, parityAt)))
-          .limit(1),
-        d
-          .select({ id: iepGoals.id })
-          .from(iepGoals)
-          .innerJoin(learners, eq(learners.id, iepGoals.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepGoals.updatedAt, parityAt)))
-          .limit(1),
-        d
-          .select({ id: iepRecords.id })
-          .from(iepRecords)
-          .innerJoin(learners, eq(learners.id, iepRecords.learnerId))
-          .where(and(eq(learners.tenantId, tenantId), gt(iepRecords.createdAt, parityAt)))
-          .limit(1),
-      ]);
-      let subRowDrifted = false;
-      const tenantProfileIdsRows = await d
-        .select({ id: iepProfiles.id })
-        .from(iepProfiles)
-        .innerJoin(learners, eq(learners.id, iepProfiles.learnerId))
-        .where(eq(learners.tenantId, tenantId));
-      const profileIds = tenantProfileIdsRows.map((p: any) => p.id as string);
-      if (profileIds.length > 0) {
-        const [plDrift, svcDrift] = await Promise.all([
-          d
-            .select({ id: iepPresentLevels.id })
-            .from(iepPresentLevels)
-            .where(
-              and(
-                inArray(iepPresentLevels.iepProfileId, profileIds),
-                gt(iepPresentLevels.updatedAt, parityAt),
-              ),
-            )
-            .limit(1),
-          d
-            .select({ id: iepServices.id })
-            .from(iepServices)
-            .where(
-              and(
-                inArray(iepServices.iepProfileId, profileIds),
-                gt(iepServices.updatedAt, parityAt),
-              ),
-            )
-            .limit(1),
-        ]);
-        subRowDrifted = plDrift.length > 0 || svcDrift.length > 0;
-      }
-      if (run.sourceSystem === "aivo_platform_legacy_iep" && Array.isArray(run.sourceFiles)) {
-        const profEntry = (run.sourceFiles as { name?: string; rows?: number }[]).find(
-          (f) => f.name === "iep_profiles",
-        );
-        if (profEntry && typeof profEntry.rows === "number" && profEntry.rows !== profileIds.length) {
-          subRowDrifted = true;
-        }
-      }
-      if (
-        driftedProfiles.length > 0 ||
-        driftedGoals.length > 0 ||
-        driftedRecords.length > 0 ||
-        subRowDrifted
-      ) {
+      if (await hasLegacyIepDrift(d, tenantId, parity.at, run)) {
         blockers.push(`stale_parity_source_changed:${run.id}`);
       }
     }

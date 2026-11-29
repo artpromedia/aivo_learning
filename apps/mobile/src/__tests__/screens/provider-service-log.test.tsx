@@ -27,11 +27,12 @@ beforeEach(() => {
 
 async function open() {
   render(<ProviderServiceLog learnerId="learner" />);
-  fireEvent.press(screen.getByRole("button", { name: "logFormHeading" }));
+  fireEvent.press(screen.getByTestId("iep-service-log-open"));
   const assignedChoice = await screen.findByRole("radio", { name: /Speech/ });
   expect(screen.queryByRole("radio", { name: /Other child|Scheduled/ })).toBeNull();
+  expect(assignedChoice).toBe(screen.getByTestId("iep-service-prescription-rx-1"));
   fireEvent.press(assignedChoice);
-  fireEvent.changeText(screen.getByLabelText("scheduledLabel"), "2026-09-15 09:00");
+  fireEvent.changeText(screen.getByTestId("iep-service-log-scheduled"), "2026-09-15 09:00");
 }
 
 test("logs actual minutes against the selected prescription and original obligation; retries reuse the receipt key", async () => {
@@ -41,13 +42,14 @@ test("logs actual minutes against the selected prescription and original obligat
   fireEvent.press(screen.getByRole("radio", { name: "outcomes.partial" }));
   fireEvent.press(screen.getByRole("button", { name: "submit" }));
   expect(log).not.toHaveBeenCalled();
-  fireEvent.changeText(screen.getByLabelText("minutesLabel"), "15");
+  fireEvent.changeText(screen.getByTestId("iep-service-log-minutes"), "15");
   fireEvent.press(screen.getByRole("checkbox", { name: /goalOption/ }));
   fireEvent.press(screen.getByRole("checkbox", { name: /makeupFor/ }));
-  fireEvent.press(screen.getByRole("button", { name: "submit" }));
+  fireEvent.press(screen.getByTestId("iep-service-log-submit"));
   await screen.findByText("errorUnreachable");
   fireEvent.press(screen.getByRole("button", { name: "submit" }));
   await screen.findByText(/receipt delivery-receipt/);
+  expect(screen.getByTestId("iep-service-log-receipt")).toBeTruthy();
   expect(log).toHaveBeenCalledTimes(2);
   expect(log.mock.calls[1][0]).toEqual(log.mock.calls[0][0]);
   expect(log.mock.calls[1][0]).toMatchObject({ servicePrescriptionId: "rx-1", outcome: "partial", deliveredMinutes: 15,

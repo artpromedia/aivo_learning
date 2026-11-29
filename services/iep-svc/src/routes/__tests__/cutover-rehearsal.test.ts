@@ -461,6 +461,20 @@ describe("cohort cutover rehearsal", () => {
     await s.db.delete(iepRecords).where(eq(iepRecords.id, rec!.id));
     expect((await api(s, adminA).get("/cutover-readiness")).json().ready).toBe(true);
 
+    // A deleted dependent row has no modified timestamp. Both the readiness
+    // endpoint and identity-svc's flag gate must catch the inventory change.
+    const [removedService] = await s.db.delete(iepServices)
+      .where(eq(iepServices.iepProfileId, legacyA.profileId)).returning();
+    expect(removedService).toBeDefined();
+    expect((await api(s, adminA).get("/cutover-readiness")).json().blockers).toContain(
+      `stale_parity_source_changed:${runId}`,
+    );
+    expect((await verifyCanonicalIepCutoverReadiness(s.db, identityA.tenantId)).blockers).toContain(
+      `stale_parity_source_changed:${runId}`,
+    );
+    await s.db.insert(iepServices).values(removedService!);
+    expect((await api(s, adminA).get("/cutover-readiness")).json().ready).toBe(true);
+
     // Enable cutover on Tenant A only; verify AIVO_KILL_IEP_CANONICAL_CUTOVER overrides immediately
     await setCutoverFlag(s, identityA.tenantId, true);
     expect((await api(s, adminA).get("/cutover-readiness")).json().cutoverFlagOn).toBe(true);
