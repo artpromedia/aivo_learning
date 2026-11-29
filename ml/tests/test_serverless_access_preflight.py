@@ -12,12 +12,19 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "infra/runpod/scripts"))
 import serverless_access_preflight as preflight
 
-VOLUME = {"id": "volume", "dataCenterId": "US-KS-2", "size": 750}
+VOLUME = {"id": "volume", "dataCenter": "US-KS-2", "size": 750}
 SECRET = "synthetic-secret-never-log"
 
 
+def inventory(endpoints, *, more=False, cursor=None):
+    return {
+        "endpoints": endpoints,
+        "pagination": {"hasNextPage": more, "nextCursor": cursor},
+    }
+
+
 def test_inventory_is_not_cache_or_activation_evidence(monkeypatch):
-    read = Mock(side_effect=[[{"id": "endpoint", "env": {"TOKEN": SECRET}}], VOLUME])
+    read = Mock(side_effect=[inventory([{"id": "endpoint", "env": {"TOKEN": SECRET}}]), VOLUME])
     monkeypatch.setattr(preflight, "_read", read)
     report = preflight.check_access(SECRET, "volume", "US-KS-2")
     assert report["status"] == "READ_ACCESS_VERIFIED"
@@ -31,22 +38,26 @@ def test_inventory_is_not_cache_or_activation_evidence(monkeypatch):
         assert report[field] is False
     assert SECRET not in json.dumps(report)
     assert [call.args for call in read.call_args_list] == [
-        ("/endpoints", SECRET), ("/networkvolumes/volume", SECRET),
+        ("/serverless", SECRET), ("/network-volumes/volume", SECRET),
     ]
 
 
-@pytest.mark.parametrize("endpoints", [None, {}, [{}], ["bad"], [{"id": "../bad"}]])
+@pytest.mark.parametrize("endpoints", [
+    None, {}, inventory([{}]), inventory(["bad"]), inventory([{"id": "../bad"}]),
+    {"endpoints": [], "pagination": {}},
+    inventory([], more=True, cursor=None),
+])
 def test_invalid_inventory_blocks(monkeypatch, endpoints):
     monkeypatch.setattr(preflight, "_read", Mock(side_effect=[endpoints, VOLUME]))
     assert preflight.check_access(SECRET, "volume", "US-KS-2")["status"] == "BLOCKED_REAL_ENV"
 
 
 @pytest.mark.parametrize("volume", [
-    None, {}, {**VOLUME, "id": "other"}, {**VOLUME, "dataCenterId": "EU-RO-1"},
+    None, {}, {**VOLUME, "id": "other"}, {**VOLUME, "dataCenter": "EU-RO-1"},
     {**VOLUME, "size": True}, {**VOLUME, "size": 0}, {**VOLUME, "size": "750"},
 ])
 def test_invalid_volume_blocks(monkeypatch, volume):
-    monkeypatch.setattr(preflight, "_read", Mock(side_effect=[[], volume]))
+    monkeypatch.setattr(preflight, "_read", Mock(side_effect=[inventory([]), volume]))
     assert preflight.check_access(SECRET, "volume", "US-KS-2")["status"] == "BLOCKED_REAL_ENV"
 
 
@@ -89,12 +100,12 @@ def test_transport_is_bounded_pinned_and_get_only(monkeypatch, body, status, val
     monkeypatch.setattr(preflight, "build_opener", build)
     monkeypatch.setenv("AIVO_RUNPOD_REST_BASE", "https://untrusted.invalid")
     if valid:
-        assert preflight._read("/endpoints", SECRET) == []
+        assert preflight._read("/serverless", SECRET) == []
     else:
         with pytest.raises(ValueError):
-            preflight._read("/endpoints", SECRET)
+            preflight._read("/serverless", SECRET)
     request = opener.open.call_args.args[0]
-    assert request.full_url == "https://rest.runpod.io/v1/endpoints"
+    assert request.full_url == "https://api.runpod.io/v2/serverless"
     assert request.method == "GET" and request.data is None
     assert request.get_header("User-agent") == "aivo-runpod-serverless-preflight/1"
     assert request.get_header("Authorization") == f"Bearer {SECRET}"
@@ -107,7 +118,7 @@ def test_transport_is_bounded_pinned_and_get_only(monkeypatch, body, status, val
 @pytest.mark.parametrize("available", [True, False])
 def test_cli_persists_both_outcomes_without_secrets(monkeypatch, tmp_path, capsys, available):
     monkeypatch.setenv(preflight.KEY_ENV, SECRET if available else "")
-    monkeypatch.setattr(preflight, "_read", Mock(side_effect=[[], VOLUME]))
+    monkeypatch.setattr(preflight, "_read", Mock(side_effect=[inventory([]), VOLUME]))
     out = tmp_path / "report.json"
     assert preflight.main(["--volume-id", "volume", "--data-center", "US-KS-2",
                            "--out", str(out)]) == (0 if available else 2)
@@ -115,3 +126,37 @@ def test_cli_persists_both_outcomes_without_secrets(monkeypatch, tmp_path, capsy
         "READ_ACCESS_VERIFIED" if available else "BLOCKED_REAL_ENV"
     )
     assert SECRET not in capsys.readouterr().out
+
+
+def test_paginated_inventory_is_complete_and_read_only(monkeypatch):
+    read = Mock(
+        side_effect=[
+            inventory([{"id": "endpoint", "env": {"TOKEN": SECRET}}], more=True, cursor="page+2"),
+            inventory([{"id": "endpoint-2"}]),
+            VOLUME,
+        ]
+    )
+    monkeypatch.setattr(preflight, "_read", read)
+
+    report = preflight.check_access(SECRET, "volume", "US-KS-2")
+
+    assert report["status"] == "READ_ACCESS_VERIFIED"
+    assert report["checks"]["endpoints.read"]["count"] == 2
+    assert SECRET not in json.dumps(report)
+    assert [call.args for call in read.call_args_list] == [
+        ("/serverless", SECRET), ("/serverless?cursor=page%2B2", SECRET),
+        ("/network-volumes/volume", SECRET),
+    ]
+
+
+def test_repeated_inventory_cursor_blocks_without_looping(monkeypatch):
+    page = inventory([], more=True, cursor="same")
+    read = Mock(side_effect=[page, page, VOLUME])
+    monkeypatch.setattr(preflight, "_read", read)
+
+    report = preflight.check_access(SECRET, "volume", "US-KS-2")
+
+    assert report["status"] == "BLOCKED_REAL_ENV"
+    assert report["checks"]["endpoints.read"]["reason"] == "invalid-endpoint-pagination"
+    assert report["checks"]["snapshot-volume.read"]["status"] == "ok"
+    assert read.call_count == 3

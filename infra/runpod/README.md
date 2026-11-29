@@ -389,13 +389,14 @@ not lift that ceiling or either gateway kill switch.
 The manual `model-runtime-qualification` workflow's `runpod_access_preflight`
 also reads Serverless endpoint inventory and the existing snapshot volume's
 identity, size and expected `US-KS-2` data center. The Serverless probe uses
-the documented `https://rest.runpod.io/v1` control plane; it does not change
-the older Pod adapter's API contract. Only GET requests are permitted and
-redirects are refused. Reports contain counts and allowlisted volume metadata,
-never endpoint environments or provider error bodies. Both access reports are
-uploaded even when a read fails. This proves neither endpoint write authority,
-cache bytes, shutdown behavior nor GPU readiness. A rejected key is a blocker,
-not a reason to activate a worker or fall back to legacy inference.
+the documented `https://api.runpod.io/v2` control plane; it does not change
+the Pod adapter's API contract. Only GET requests are permitted, endpoint
+inventory pagination is followed with bounded limits, and redirects are refused.
+Reports contain counts and allowlisted volume metadata, never endpoint
+environments or provider error bodies. Both access reports are uploaded even
+when a read fails. This proves neither endpoint write authority, cache bytes,
+shutdown behavior nor GPU readiness. A rejected key is a blocker, not a reason
+to activate a worker or fall back to legacy inference.
 The probe identifies itself with `User-Agent: aivo-runpod-serverless-preflight/1`.
 On 2026-10-29, the default Python urllib user agent received Cloudflare error
 1010 (HTTP 403) before API authentication. Explicit client identification avoids
@@ -553,9 +554,9 @@ Provider references:
 
 [`serverless_control.py`](scripts/serverless_control.py) runs outside the GPU
 workers and CI, on the operator's `aivo-app1`. Its only provider mutation is
-`PATCH /endpoints/{id}` with `workersMin=0, workersMax=0`. It never creates or
-deletes resources, raises worker limits, invokes models, changes credentials,
-or authorizes serving. The existing planner remains HOLD-only.
+`PATCH /v2/serverless/{id}` with `{"workers":{"min":0,"max":0}}`. It never
+creates or deletes resources, raises worker limits, invokes models, changes
+credentials, or authorizes serving. The existing planner remains HOLD-only.
 
 The private campaign JSON has these exact fields:
 
@@ -645,17 +646,23 @@ python3 infra/runpod/scripts/sync_model_cache.py verify \
 
 If no existing read-only mount/authorized object-store path is available, cache
 verification remains blocked. Never start an ungoverned GPU just to inspect it.
-The PATCH, GET (with `includeWorkers=true` and `includeTemplate=true`) and billing
-contracts were checked against the provider reference on 2026-10-29:
-[update](https://docs.runpod.io/api-reference/endpoints/PATCH/endpoints/endpointId),
-[read](https://docs.runpod.io/api-reference/endpoints/GET/endpoints/endpointId),
-[billing](https://docs.runpod.io/api-reference/billing/GET/billing/endpoints).
-Observed on 2026-10-31 for load-balancing endpoints: that GET omits the template
-`imageName`, `dataCenterIds` and an empty `workers` list. The controller fills
-them from `GET /templates/{id}`, the network volume's `dataCenterId` (a volume
-endpoint only places workers there) and the GraphQL pod list (`costPerHr`),
-cross-checked against `/v2/{id}/health`; health-counted workers missing from the
-pod list stay unpriced and trigger shutdown.
+
+The retired REST v1 endpoint contract is not used. The controller reads the
+current [REST v2 contract](https://api.runpod.io/v2/openapi.json): endpoint
+configuration, active worker details, GPU catalog and serverless billing. It
+resolves pool membership and exclusions to exact GPU types, refreshing the
+catalog on every active read, and obtains the legacy template ID and pod rates
+from GraphQL. It cross-checks the worker list with `/v2/{id}/health`; an
+unobserved, unpriced, stale or mismatched worker triggers shutdown. The GraphQL
+template ID must still be present and match the enrolled plan; an endpoint
+without that identity is refused, not inferred from its image. Provider billing
+windows can round out to whole hours and conservatively include earlier spend.
+
+The account's REST quota is shared with other tools and can change. Inspect the
+provider's `RateLimit-Policy` header and monitor for 429s; a read failure
+triggers shutdown rather than proving that workers have stopped. Source tests
+and read-only preflight do not replace the independently authorized live
+shutdown drill described above.
 
 The artifacts-publish workflow's `gpu_profile` input picks the declared profile
 (`a100-pcie-80gb` or `a100-sxm-80gb`, both admitted by the tutor and reasoner
