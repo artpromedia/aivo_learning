@@ -34,10 +34,14 @@ from ..services.self_hosted_route import is_aivo_model
 logger = logging.getLogger(__name__)
 
 # ── model policy (owner, 2026-10-25) ─────────────────────────────────────
-# Homework is served ONLY by AIVO's own models through model-serving-svc.
-# These chains are named, all-AIVO, and never cascade to a hosted vendor:
-# when nothing self-hosted serves, the typed ``SelfHostedUnavailable``
-# (retryable 503 ``self_hosted_unavailable``) is the answer.
+# Homework is served by AIVO's own models through model-serving-svc. These
+# chains are named and all-AIVO, and ``self_hosted_completion`` below never
+# cascades to a hosted vendor: when nothing self-hosted serves, the typed
+# ``SelfHostedUnavailable`` is the answer. The one exception is decided
+# outside this module (owner decision D2, 2026-11-29): typed Homework Helper
+# text may use the consented Anthropic backup inside the hosted window, through
+# ``services.homework_text.homework_text_completion``. Photos, scans and
+# handwriting never do.
 HOMEWORK_ADAPTATION_MODEL_CHAIN: tuple[str, ...] = ("aivo-educore", "aivo-tutor", "aivo-reasoner")
 HOMEWORK_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
 
@@ -55,12 +59,16 @@ async def self_hosted_completion(
     prompt_version: str | None = None,
     response_format: dict | None = None,
 ) -> dict:
-    """The one model entry point of the homework surfaces (adapter + chat).
+    """The strict, owned-only model entry point of homework.
 
     ``hosted_allowed`` must be False and every chain entry an ``aivo-*``
     model; anything else fails closed with ``SelfHostedUnavailable`` before
     a model is called. Delegates to ``generate_completion_self_hosted`` (the
-    routed AIVO pools, then the AIVO-only plane ladder).
+    routed AIVO pools, then the AIVO-only plane ladder). It never reaches a
+    hosted vendor, for any tenant: homework adaptation calls it directly, and
+    typed Homework Helper text goes through
+    ``services.homework_text.homework_text_completion``, the one explicit
+    entry point that may add the consented hosted backup (decision D2).
 
     ``response_format`` (C2) is a bounded JSON Schema handed to the plane as
     its ``responseSchema``: homework chat sends the coaching action schema,
@@ -77,37 +85,17 @@ async def self_hosted_completion(
     structured: dict[str, Any] = (
         {"response_format": response_format} if response_format is not None else {}
     )
-    try:
-        return await generate_completion_self_hosted(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            model_chain=chain,
-            tenant_id=tenant_id,
-            prompt_version=prompt_version,
-            routing=routing,
-            **structured,
-        )
-    except SelfHostedUnavailable:
-        from ..services.anthropic_test_bridge import test_bridge_config
-        from ..services.llm_gateway import generate_completion as _gateway_generate
-
-        bridge_cfg = test_bridge_config()
-        if bridge_cfg is None or not bridge_cfg.allows(tenant_id) or routing is None:
-            raise
-        return await _gateway_generate(
-            system_prompt=system_prompt,
-            user_prompt=user_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            model_chain=chain,
-            tenant_id=tenant_id,
-            prompt_version=prompt_version,
-            routing=routing,
-            purpose="homework",
-            **structured,
-        )
+    return await generate_completion_self_hosted(
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        model_chain=chain,
+        tenant_id=tenant_id,
+        prompt_version=prompt_version,
+        routing=routing,
+        **structured,
+    )
 
 
 # The module-level name the adapter calls (and tests stub): self-hosted only.

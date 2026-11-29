@@ -75,6 +75,11 @@ from ..services.homework_release import (
     DisplayedHint,
     cumulative_codes,
 )
+from ..services.homework_text import (
+    classify_unexpected,
+    homework_text_completion,
+    typed_unavailable,
+)
 from ..services.injection_guard import detect_prompt_injection
 from ..services.instructional_context import (
     receipt_view,
@@ -99,17 +104,18 @@ from ..vision.aivo_ocr import OCR_MODEL_ID, ocr_availability
 from ..vision.homework_adapter import (
     HOMEWORK_CHAT_MODEL_CHAIN,
     adapt_homework,
-    self_hosted_completion,
 )
 from ..vision.ocr_processor import PDF_MAX_PAGES, OcrFailed, process_ocr
 from ..vision.upload_validation import validate_upload
 
 logger = logging.getLogger("ai-svc.homework")
 
-# Model policy (owner, 2026-10-25): homework chat is served only by AIVO's own
-# models. The route calls this module-level name (tests stub it); it is the
-# self-hosted-only entry point, never the hosted-cascading gateway.
-generate_completion = self_hosted_completion
+# Model policy (owner, 2026-10-25, amended by decision D2 on 2026-11-29):
+# homework chat is served by AIVO's own models first. Typed chat text may then
+# use the consented Anthropic backup inside the hosted window, for listed
+# tenants only; ``homework_text_completion`` is the one entry point that
+# decides it. The route calls this module-level name (tests stub it).
+generate_completion = homework_text_completion
 
 # Red-team HW-03 bounds: generous enough that a long word problem's actual
 # quantities, units and conditions survive, bounded enough that the prompt
@@ -1097,11 +1103,22 @@ async def homework_chat(body: HomeworkChatRequest):
         raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
-    except (SelfHostedUnavailable, HighImpactReviewQueued) as e:
+    except HighImpactReviewQueued as e:
         raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
+    except SelfHostedUnavailable as e:
+        # E2E-02: never an untyped 503. The envelope names why help is not
+        # available (details.homeworkHelp), so tutor-svc and both clients can
+        # say so honestly instead of offering a retry that cannot work.
+        outcome = typed_unavailable(
+            e, tenant_id=tenant_id, user_prompt=turn_prompt, routing=gen_kwargs["routing"]
+        )
+        raise HTTPException(status_code=503, detail={"error": outcome.envelope()}) from e
     except Exception as e:
-        logger.error("Homework chat failed: %s", e)
-        raise HTTPException(status_code=503, detail=f"Homework chat failed: {e!s}") from e
+        # The exception text can carry prompt content: log and return its type only.
+        logger.error("Homework chat failed: %s", type(e).__name__)
+        raise HTTPException(
+            status_code=503, detail={"error": classify_unexpected("chat").envelope()}
+        ) from e
 
     def gate(content: str) -> dict[str, Any]:
         # Homework replies are child-facing: the same quality gate as
