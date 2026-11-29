@@ -127,6 +127,12 @@ export interface RespondBaselineOptions {
    * stored outcome back (`replayed: true`) instead of `stale_served_item`.
    */
   operationId?: string;
+  /**
+   * LJ WS3 / C-A5: send this serving as an access barrier ("Can't access this
+   * item") instead of the learner's own skip. Only `skipAdaptiveBaselineItem`
+   * reads it. The kind is one of the shared ACCESS_BARRIER_KINDS.
+   */
+  accessBarrier?: { kind: "input-method-unavailable"; responseMode?: string };
 }
 
 /**
@@ -234,6 +240,11 @@ export interface RespondBaselineResult {
    * Absent/false for every other ending, bank exhaustion included.
    */
   earlyDone?: boolean;
+  /**
+   * LJ WS3 / C-A5: set when one more skip would end the run (the learner's
+   * own skips in a row; access barriers never count). Null or absent otherwise.
+   */
+  skipWarning?: { skipsInARow: number; endsRunAfter: number } | null;
   /** Four-area Discovery: a section boundary was crossed on this answer. */
   sectionCompleted?: boolean;
   /** Four-area Discovery: offer a calm break at the section boundary. */
@@ -614,7 +625,9 @@ export const skipAdaptiveBaselineItem = async (
         body: {
           sessionId,
           servedActivityId,
-          skipped: true,
+          // An access barrier is not a skip: the server records it with zero
+          // measurement effect and never counts it toward the skip stop rule.
+          ...(options?.accessBarrier ? { accessBarrier: options.accessBarrier } : { skipped: true }),
           responseTimeMs,
           ...(supported ? { supported: true } : {}),
           ...(servedItemId ? { servedItemId } : {}),

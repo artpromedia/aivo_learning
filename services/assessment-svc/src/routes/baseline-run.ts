@@ -47,7 +47,7 @@ import {
   teacherAssessments,
 } from "@aivo/db";
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
-import { normalizeResponseTimeMs } from "@aivo/adaptive-baseline";
+import { normalizeResponseTimeMs, SKIP_STREAK_STOP, trailingSkipStreak, type BaselineState } from "@aivo/adaptive-baseline";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import {
   ACADEMIC_PLACEMENT_SUBJECT_KEYS,
@@ -2375,6 +2375,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         },
       });
 
+      // LJ WS3 / C-A5: the learner's own skips in a row after this answer
+      // (access barriers are transparent to the count, as in the stop rule).
+      // When one more skip would end the run, say so BEFORE it fires, so the
+      // client can warn instead of ending the run without notice.
+      const runAfter = (norm.persist as { run?: unknown }).run as BaselineState | undefined;
+      const skipsInARow = !norm.done && Array.isArray(runAfter?.administered) ? trailingSkipStreak(runAfter!) : 0;
+      const skipWarning =
+        skipsInARow > 0 && skipsInARow === SKIP_STREAK_STOP - 1
+          ? { skipsInARow, endsRunAfter: SKIP_STREAK_STOP - skipsInARow }
+          : null;
+
       return reply.send({
         // Render-safe only (null when done). Instance-tracked servings carry
         // the frozen payload + servedItemId + honest sourceMode.
@@ -2406,6 +2417,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // ordinary "all done" copy, which would read as if the skips had been
         // measured. False for every other ending, bank exhaustion included.
         earlyDone: norm.earlyDone,
+        // C-A5: `{ skipsInARow, endsRunAfter }` when the next skip would end
+        // the run; null otherwise. Access barriers never count toward it.
+        skipWarning,
         // Four-area Discovery additive fields. `sectionCompleted` flags a
         // section boundary on this answer, `offerBreak` invites a calm pause at
         // it (the client keeps its own every-5), and `discovery` is the bundle's
