@@ -1,0 +1,2536 @@
+{
+  "aacSyncState": {
+    "pd": "yes",
+    "kind": "assistive technology: AAC vendor link and external board id",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Written by family-svc."
+  },
+  "aacVocabulary": {
+    "pd": "yes",
+    "kind": "assistive technology: the learner's AAC board vocabulary",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Written by family-svc.",
+    "spot": true
+  },
+  "accessInvitations": {
+    "pd": "yes",
+    "kind": "adult contact (recipient email and phone), relationship to the child, invitation token hashes",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "Token hashes must stay out of the export.",
+    "spot": true
+  },
+  "accommodationChangeRequests": {
+    "pd": "yes",
+    "kind": "request to change an accommodation for the child",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "adaptiveBaselineSessionDedupes": {
+    "pd": "yes",
+    "kind": "identifiers and status only: which duplicate baseline session was kept",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "adaptiveBaselineSessionStateReconciliations": {
+    "pd": "yes",
+    "kind": "identifiers and status only: repair log for baseline session state",
+    "derived": "yes",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "adaptiveBaselineSessions": {
+    "pd": "yes",
+    "kind": "education record: baseline assessment session with state, coverage and learner assent",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "adaptiveEventOutbox": {
+    "pd": "yes",
+    "kind": "learning events about the child waiting to be sent to other services (JSON payload)",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "decision": "Is the rule proposed for this record in row 9 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. It deletes rows with source_service brain-svc only.",
+    "note": "Shared outbox written through packages/db/src/adaptive-outbox.ts by several services. Unsent events must be cancelled before the delete, or a later delivery can recreate data.",
+    "spot": true
+  },
+  "adminClassrooms": {
+    "pd": "yes",
+    "kind": "roster: learner ids inside a classroom row that also lists teachers and other children",
+    "derived": "no",
+    "owner": "admin-svc",
+    "action": "anonymize",
+    "group": "CC-3A family access and invitations",
+    "decision": "This record also holds another person's work or other children's data: is removing only this child's reference and keeping the rest the approved rule?",
+    "note": "Anonymize here means removing this learner id from learner_ids (the detach disposition in data-governance-svc privacy-execution.ts).",
+    "spot": true
+  },
+  "aiUsageLog": {
+    "pd": "yes",
+    "kind": "usage telemetry: model, tokens and cost per learner and session",
+    "derived": "no",
+    "owner": "admin-svc",
+    "action": "anonymize",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "Anonymize here means clearing learner_id and session_id and keeping the cost row. Only a test-helper route writes it. No tenant_id column.",
+    "spot": true
+  },
+  "appleTransactions": {
+    "pd": "yes",
+    "kind": "billing record: App Store transaction ids, product, dates and the raw store payload",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period.",
+    "spot": true
+  },
+  "assessmentAttempts": {
+    "pd": "yes",
+    "kind": "education record: assessment attempt with domain scores",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "Child tables assessment_responses and observational_assessments are not in the inventory.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "assessmentBundleSnapshots": {
+    "pd": "yes",
+    "kind": "snapshot of which evidence was used, with contributor summary",
+    "derived": "yes",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "assessmentEvidence": {
+    "pd": "yes",
+    "kind": "education and clinical evidence about the child: value, instrument, setting, contributor",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "avatarInventory": {
+    "pd": "yes",
+    "kind": "game items the learner owns",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "engagement-svc has no governance route and is not in the governance owner list. No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "badges": {
+    "pd": "yes",
+    "kind": "badges earned (name, description)",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "baselineGeneratedItems": {
+    "pd": "yes",
+    "kind": "assessment items generated for this learner, with model and safety metadata",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "generated_payload holds the answer specification; an export projection must leave scoring keys out."
+  },
+  "baselineItemAudits": {
+    "pd": "yes",
+    "kind": "safety-gate findings on items shown to the learner",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "Quality record about items, not about the child."
+  },
+  "baselineItemResponseLogs": {
+    "pd": "yes",
+    "kind": "education record: per-item baseline responses (correct, latency, ability estimate)",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found; read by admin-svc and a calibration script. If rows exist they are assessment data and belong in the export.",
+    "spot": true
+  },
+  "baselinePolicyExceptions": {
+    "pd": "yes",
+    "kind": "request to waive a baseline requirement with free-text reason and decision",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "baselineReadinessSnapshots": {
+    "pd": "yes",
+    "kind": "snapshot of readiness blockers and evidence",
+    "derived": "yes",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "baselineRequirementSets": {
+    "pd": "yes",
+    "kind": "per-learner baseline policy set (gates, source, activation)",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "erase only",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "Policy configuration; the waivers and reasons live in baseline_requirements."
+  },
+  "baselineRequirements": {
+    "pd": "yes",
+    "kind": "required assessors, waivers and free-text waiver reason",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "Child table baseline_requirement_evidence_links is not in the inventory."
+  },
+  "billingDiscountReservations": {
+    "pd": "yes",
+    "kind": "billing record: discount code reservation with checkout session id and amount",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period."
+  },
+  "billingPriceSnapshots": {
+    "pd": "yes",
+    "kind": "billing record: price quoted per learner with household totals and campaign code",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column."
+  },
+  "brainCloneJobEvents": {
+    "pd": "yes",
+    "kind": "brain build job log with free-text explanation",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export."
+  },
+  "brainCloneJobs": {
+    "pd": "yes",
+    "kind": "brain build job: status, assessment versions, failure code",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export."
+  },
+  "brainInsights": {
+    "pd": "yes",
+    "kind": "free-text insight about the child written by an adult",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "Written by family-svc, erased by brain-svc."
+  },
+  "brainProfileApprovals": {
+    "pd": "yes",
+    "kind": "consent evidence: a parent's approval of the brain profile with consent version and IP hash",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "decision needed",
+    "group": "CC-3B learner model",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "The existing handler deletes it.",
+    "spot": true
+  },
+  "brainProfileChanges": {
+    "pd": "yes",
+    "kind": "change feed of the child's profile: fields and summary text",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export."
+  },
+  "brainProfileConflicts": {
+    "pd": "yes",
+    "kind": "free-text conflicts between sources about the child",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "No writer found; named only in the brain-svc erase list."
+  },
+  "brainProfileDecisions": {
+    "pd": "yes",
+    "kind": "profile decisions about the child with inference flags",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "No writer found; named only in the brain-svc erase list."
+  },
+  "brainProfileEvidence": {
+    "pd": "yes",
+    "kind": "evidence detail behind a profile decision",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "No writer found; named only in the brain-svc erase list."
+  },
+  "brainProfileParentCorrections": {
+    "pd": "yes",
+    "kind": "a parent's corrections to the profile: original and corrected values, free-text note",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "Written by family-svc, erased by brain-svc."
+  },
+  "brainProfileSources": {
+    "pd": "yes",
+    "kind": "contributor user ids and the fields taken from each source",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "No writer found; named only in the brain-svc erase list."
+  },
+  "brainRecommendations": {
+    "pd": "yes",
+    "kind": "recommendations about the child with evidence, signals and parent notes",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also erased for family-scope rows by services/recommendation-svc/src/routes/governance.ts. Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "Two services delete this table today."
+  },
+  "brainStateCommands": {
+    "pd": "yes",
+    "kind": "command ledger with payloads that change the brain state",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export."
+  },
+  "brainStateSnapshots": {
+    "pd": "yes",
+    "kind": "full historical copies of the brain state",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "brainStates": {
+    "pd": "yes",
+    "kind": "health and disability: mastery, disability signals, IEP profile, sensory profile, accommodations, parent notes",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "decision": "Is the rule proposed for this record in row 2 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "breakActivities": {
+    "pd": "yes",
+    "kind": "break activity log",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "caregiverObservations": {
+    "pd": "yes",
+    "kind": "free-text notes and mood about the child from a caregiver",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "caseloadAssignments": {
+    "pd": "yes",
+    "kind": "therapist-to-learner assignment with school and organization",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations"
+  },
+  "causalAnalyses": {
+    "pd": "yes",
+    "kind": "model hypothesis about a drop in mastery (free text, correlated factors)",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No writer found; read by brain-svc routes.",
+    "spot": true
+  },
+  "challengeParticipants": {
+    "pd": "yes",
+    "kind": "challenge scores",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "classEnrollments": {
+    "pd": "yes",
+    "kind": "roster link between a class and a learner",
+    "derived": "no",
+    "owner": "tenant-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table. No tenant_id column."
+  },
+  "classroomEnrollments": {
+    "pd": "yes",
+    "kind": "education record: the child's place on a class roster",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "decision": "Is the rule proposed for this record in row 5 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "populated": "named as a blocker for a realistic learner in services/learning-svc/tests/lx-a01-connected-journey.integration.test.ts",
+    "spot": true
+  },
+  "collaborationInvites": {
+    "pd": "yes",
+    "kind": "adult contact (invitee email), role, invitation token",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "The token column is stored in clear and must stay out of the export.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "consentRecords": {
+    "pd": "yes",
+    "kind": "consent evidence: consent type, version, granted and revoked times",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?",
+    "handler": "export+erase: services/identity-svc/src/routes/governance.ts; erase also in services/identity-svc/src/services/family-identity-erasure.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "The existing handlers delete it. identity-svc runs last in a family deletion, so a child's consent row is still present when learning-svc probes. No tenant_id column.",
+    "spot": true
+  },
+  "contentModerationLog": {
+    "pd": "yes",
+    "kind": "safeguarding: flagged learner content (text), reason and review notes",
+    "derived": "no",
+    "owner": "admin-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "spot": true
+  },
+  "contentModerationQueue": {
+    "pd": "yes",
+    "kind": "safeguarding: flagged content (text) awaiting review",
+    "derived": "no",
+    "owner": "admin-svc",
+    "action": "decision needed",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table.",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?"
+  },
+  "contentVariantRequests": {
+    "pd": "yes",
+    "kind": "requested content variant for the learner (reading band, locale, response mode)",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity"
+  },
+  "contributionAcknowledgements": {
+    "pd": "yes",
+    "kind": "adult contact (contributor email) and the learner's first name",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found; read by family-svc.",
+    "spot": true
+  },
+  "contributionSubmissionVersions": {
+    "pd": "yes",
+    "kind": "versioned copies of what adults submitted about the child",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "Written through packages/db/src/submission-versions.ts."
+  },
+  "currencyTransactions": {
+    "pd": "yes",
+    "kind": "game currency ledger",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "curriculumRequests": {
+    "pd": "yes",
+    "kind": "a parent's curriculum request to a teacher: teacher email, free-text message",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "curriculumUploads": {
+    "pd": "yes",
+    "kind": "uploaded school material: file name and raw text",
+    "derived": "no",
+    "owner": "tutor-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them.",
+    "spot": true
+  },
+  "dataExportJobs": {
+    "pd": "yes",
+    "kind": "export job with storage references to export files",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table. If rows exist, the export files they point to hold a full copy of the learner's data and must be deleted first."
+  },
+  "decisionSettlementReceipts": {
+    "pd": "yes",
+    "kind": "idempotency receipts for settled commands, with a device id",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity"
+  },
+  "deletionRequests": {
+    "pd": "yes",
+    "kind": "deletion request: requester, status, retention hold",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "How long is the record of a deletion request kept as proof that it was handled, and which learner fields may it keep?",
+    "note": "No tenant_id column. account_deletion_requests, the newer table, is already marked data-governance-svc/deletion-receipt."
+  },
+  "districtAdminInvites": {
+    "pd": "yes",
+    "kind": "adult contact (staff invite email and name); learner_id is an optional link",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "anonymize",
+    "group": "CC-3A family access and invitations",
+    "note": "The invite is the staff member's record. Anonymize here means clearing learner_id; the foreign key already does this (ON DELETE SET NULL)."
+  },
+  "efSessionOutcomes": {
+    "pd": "yes",
+    "kind": "behavioural: accuracy, frustration rate and attention minutes per session",
+    "derived": "no",
+    "owner": "tutor-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "efTaskBreakdowns": {
+    "pd": "yes",
+    "kind": "task breakdown steps made for the learner",
+    "derived": "no",
+    "owner": "tutor-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Child table ef_task_step_progress is not in the inventory."
+  },
+  "enterpriseAuditEvents": {
+    "pd": "yes",
+    "kind": "audit log: actor, action, learner id, IP and user-agent hashes",
+    "derived": "no",
+    "owner": "audit-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3H accountability records",
+    "decision": "For audit rows that name a learner, what is the retention period, and on a deletion are they deleted, de-identified in place, or kept attributable until that period ends?",
+    "handler": "no erase: a family deletion request is refused with attributable_audit_evidence_retained while a row names the learner: services/audit-svc/src/routes/governance.ts",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, security and audit logs on a rolling schedule (apps/web/src/content/legal/delete-account.md). The policy gives no period.",
+    "spot": true
+  },
+  "enterpriseLtiLaunches": {
+    "pd": "yes",
+    "kind": "LTI launch record",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "enterpriseSeatAssignments": {
+    "pd": "yes",
+    "kind": "billing: district seat assigned to the learner",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Seat history may be evidence for a district invoice; row 7 of the legal decision sheet would otherwise apply by analogy."
+  },
+  "evidenceAdjudications": {
+    "pd": "yes",
+    "kind": "scoring correction: original and corrected evidence, reason, actor",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are scoring-correction and adjudication records deleted with the learner, or kept as accountability records, and for how long?"
+  },
+  "externalLearnerAssignments": {
+    "pd": "yes",
+    "kind": "LMS assignment link with provider user id",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "externalSubmissions": {
+    "pd": "yes",
+    "kind": "education record: LMS submissions with grades and attachments",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "familyPlanTrials": {
+    "pd": "yes",
+    "kind": "billing: trial record",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table. Foreign key to learners is ON DELETE SET NULL."
+  },
+  "focusAddonEvents": {
+    "pd": "yes",
+    "kind": "billing record: add-on subscription provider events with payload",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period."
+  },
+  "focusAddonSubscriptions": {
+    "pd": "yes",
+    "kind": "billing record: add-on subscription with store and Stripe references",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period."
+  },
+  "functionalMilestones": {
+    "pd": "yes",
+    "kind": "developmental milestones with evidence notes",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No writer found; read by brain-svc and family-svc."
+  },
+  "goalProgressMeasurements": {
+    "pd": "yes",
+    "kind": "measured progress on a therapy goal",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "googlePlayTransactions": {
+    "pd": "yes",
+    "kind": "billing record: Google Play purchase token, order id, product and the raw store payload",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period."
+  },
+  "gradeScores": {
+    "pd": "yes",
+    "kind": "education record: grades with notes",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?"
+  },
+  "holidayLearningPlans": {
+    "pd": "yes",
+    "kind": "holiday learning plan for the child with rationale",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Child table holiday_learning_plan_items is not in the inventory."
+  },
+  "holidayLearningPreferences": {
+    "pd": "yes",
+    "kind": "family schedule preferences (rest days, travel days)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "holidayLearningProgressEvents": {
+    "pd": "yes",
+    "kind": "holiday plan progress events",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "homeworkHelperUsageEvents": {
+    "pd": "yes",
+    "kind": "Homework Helper usage meter deltas",
+    "derived": "yes",
+    "owner": "homework-svc",
+    "action": "erase only",
+    "group": "CC-3E billing and usage",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export.",
+    "note": "No tenant_id column."
+  },
+  "homeworkHelperUsagePeriods": {
+    "pd": "yes",
+    "kind": "Homework Helper usage period rollup",
+    "derived": "yes",
+    "owner": "homework-svc",
+    "action": "erase only",
+    "group": "CC-3E billing and usage",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export."
+  },
+  "homeworkHelperUsageSessions": {
+    "pd": "yes",
+    "kind": "usage: when and how long the child used Homework Helper",
+    "derived": "no",
+    "owner": "homework-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export.",
+    "note": "Written through packages/entitlement-runtime. homework-svc has no governance route.",
+    "spot": true
+  },
+  "householdDiscountAllocations": {
+    "pd": "yes",
+    "kind": "billing record: discount allocated to a learner subscription",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column."
+  },
+  "iepAmendments": {
+    "pd": "yes",
+    "kind": "special education: proposed IEP changes and the parent's response",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?"
+  },
+  "iepDocuments": {
+    "pd": "yes",
+    "kind": "special education: uploaded IEP document link and parsed content",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?",
+    "note": "No Drizzle or SQL writer matched; referenced in assessment-svc, family-svc and identity-svc routes. The stored file must be deleted with the row. The write routes are retired and answer 410 (services/assessment-svc/src/routes/iep.ts), so only rows written before that can exist.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "iepDrafts": {
+    "pd": "yes",
+    "kind": "special education: AI-drafted IEP",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?",
+    "handler": "erase only, private family rows only (school plans are left in place): services/iep-svc/src/routes/governance.ts. No export. It deletes unreviewed AI drafts only.",
+    "note": "No writer found."
+  },
+  "iepEvaluations": {
+    "pd": "yes",
+    "kind": "special education: eligibility evaluation (referral reason, observations, decision)",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?"
+  },
+  "iepGoals": {
+    "pd": "yes",
+    "kind": "special education: IEP goal text, baseline, progress",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "iepProfiles": {
+    "pd": "yes",
+    "kind": "special education: disability categories, accommodations, goals, placement",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "Legacy IEP table next to the sped_* store. Child tables (iep_services, iep_signatures, iep_revisions and others) are not in the inventory."
+  },
+  "iepProgressNotes": {
+    "pd": "yes",
+    "kind": "special education: progress note text and attachment link",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?"
+  },
+  "iepProgressReports": {
+    "pd": "yes",
+    "kind": "special education: progress report narrative and AI summary",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?"
+  },
+  "iepRecords": {
+    "pd": "yes",
+    "kind": "special education: district IEP register (disability category, placement, case manager, document links)",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "Written by the district route in identity-svc; a third IEP store next to iep_profiles and sped_iep_plans.",
+    "spot": true
+  },
+  "interventions": {
+    "pd": "yes",
+    "kind": "education record: school intervention (tier, description, progress notes)",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?"
+  },
+  "languageProfiles": {
+    "pd": "yes",
+    "kind": "the child's languages and instruction language",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No tenant_id column."
+  },
+  "leaderboardEntries": {
+    "pd": "yes",
+    "kind": "XP totals and rank",
+    "derived": "yes",
+    "owner": "engagement-svc",
+    "action": "erase only",
+    "group": "CC-3J engagement",
+    "note": "No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerAccessGrants": {
+    "pd": "yes",
+    "kind": "who has access to the child: relationship, status, revocation, consent record id",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations"
+  },
+  "learnerAccessibilityPrefs": {
+    "pd": "yes",
+    "kind": "accessibility preferences (disability-related)",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerAdaptiveProfiles": {
+    "pd": "yes",
+    "kind": "health and disability: placements, access and cognitive profile, accommodations, speech and SEL profile, reviewer notes",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "Written by assessment-svc and recommendation-svc, erased by brain-svc."
+  },
+  "learnerAffiliationHistory": {
+    "pd": "yes",
+    "kind": "school affiliation changes with previous and next values and evidence",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerBadges": {
+    "pd": "yes",
+    "kind": "badges earned",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts",
+    "note": "No tenant_id column."
+  },
+  "learnerBrainProfiles": {
+    "pd": "yes",
+    "kind": "brain profile document (state JSON) and approval status",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "No Drizzle or SQL writer matched; referenced in services/brain-svc/src/brain_svc/services/consolidation.py.",
+    "spot": true
+  },
+  "learnerCaregivers": {
+    "pd": "yes",
+    "kind": "adult contact (caregiver email), relationship, permissions, invitation token hash",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "decision": "Is the rule proposed for this record in row 4 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "note": "Token hash must stay out of the export.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "learnerContinuityTransitions": {
+    "pd": "yes",
+    "kind": "transfer of a learner record between tenants: request, preview, verification, actor",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "No tenant_id column, so the learning-svc probe is not tenant-scoped for this table. Child tables learner_continuity_decisions and learner_continuity_receipts are not in the inventory."
+  },
+  "learnerDistrictReleases": {
+    "pd": "yes",
+    "kind": "release of the learner from a district: reason, free-text note, guardian user ids, retention policy label",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "decision needed",
+    "group": "CC-3A family access and invitations",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "The code labels each release guardian_account or district_retention_policy (services/identity-svc/src/lib/learner-release.ts) but defines no period for the second.",
+    "spot": true
+  },
+  "learnerFunctioningLevels": {
+    "pd": "yes",
+    "kind": "disability: functioning level with parent and IEP signals",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerInstructionalQueue": {
+    "pd": "yes",
+    "kind": "queue of classwork for the learner",
+    "derived": "yes",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Also written by homework-svc."
+  },
+  "learnerInterestControls": {
+    "pd": "yes",
+    "kind": "interest themes allowed or paused for the child",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerInterestSignals": {
+    "pd": "yes",
+    "kind": "the child's interests with free-text note",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerKnowledgeCards": {
+    "pd": "yes",
+    "kind": "knowledge cards earned",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts"
+  },
+  "learnerLanguageChangeRequests": {
+    "pd": "yes",
+    "kind": "request to change the child's language",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerMilestones": {
+    "pd": "yes",
+    "kind": "milestones with title and description",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "No tenant_id column."
+  },
+  "learnerMisconceptionEvidence": {
+    "pd": "yes",
+    "kind": "evidence rows behind a misconception hypothesis",
+    "derived": "no",
+    "owner": "subject-brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "note": "Foreign key to learner_misconception_hypotheses is ON DELETE CASCADE."
+  },
+  "learnerMisconceptionHypotheses": {
+    "pd": "yes",
+    "kind": "model inference: misconceptions the child is believed to hold",
+    "derived": "no",
+    "owner": "subject-brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "note": "subject-brain-svc has no governance route.",
+    "spot": true
+  },
+  "learnerMisconceptionHypothesisEvents": {
+    "pd": "yes",
+    "kind": "status change log of a misconception hypothesis",
+    "derived": "yes",
+    "owner": "subject-brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "note": "Foreign key to learner_misconception_hypotheses is ON DELETE CASCADE."
+  },
+  "learnerObservedStateCheckpoints": {
+    "pd": "yes",
+    "kind": "skill-state and subject rollups",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "Written by recommendation-svc, erased by brain-svc."
+  },
+  "learnerPacingPlans": {
+    "pd": "yes",
+    "kind": "per-learner pacing plan with rationale",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerParents": {
+    "pd": "yes",
+    "kind": "adult contact (parent email), relationship, permission profile, invitation token hash",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "populated": "seeded for the leaving-family persona P5 that step S15 deletes; named as a blocker for a realistic learner in services/learning-svc/tests/lx-a01-connected-journey.integration.test.ts",
+    "note": "Token hash must stay out of the export.",
+    "spot": true
+  },
+  "learnerPlanAssignments": {
+    "pd": "yes",
+    "kind": "billing: which plan covers the child",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage",
+    "decision": "Is the rule proposed for this record in row 7 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "populated": "seeded for the leaving-family persona P5 that step S15 deletes; named as a blocker for a realistic learner in the legal decision sheet",
+    "spot": true
+  },
+  "learnerProfileAcknowledgements": {
+    "pd": "yes",
+    "kind": "an adult's acknowledgement of the learning profile with decision and note",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "learnerProfiles": {
+    "pd": "yes",
+    "kind": "placement results, subject estimates, pace and frustration measures",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "decision": "Is the rule proposed for this record in row 1 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "spot": true
+  },
+  "learnerRecognitionGrants": {
+    "pd": "yes",
+    "kind": "recognition granted for completed work",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts"
+  },
+  "learnerRecognitionStamps": {
+    "pd": "yes",
+    "kind": "recognition stamp sent to the child by an adult",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts"
+  },
+  "learnerRecordLinks": {
+    "pd": "yes",
+    "kind": "link between a learner record and another tenant or school, with scope and provenance",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?"
+  },
+  "learnerSettings": {
+    "pd": "yes",
+    "kind": "accommodations, learning goals and preferences for the child",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "populated": "pinned as a blocker by services/learning-svc/tests/n5-learning-lifecycle.test.ts",
+    "note": "No tenant_id column.",
+    "spot": true
+  },
+  "learnerSkillMastery": {
+    "pd": "yes",
+    "kind": "education record: mastery per skill",
+    "derived": "no",
+    "owner": "mastery-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
+  },
+  "learnerSkillMasteryRecomputes": {
+    "pd": "yes",
+    "kind": "recompute log with before and after mastery",
+    "derived": "yes",
+    "owner": "mastery-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
+  },
+  "learnerSkillMemory": {
+    "pd": "yes",
+    "kind": "retention model per skill (review schedule)",
+    "derived": "yes",
+    "owner": "mastery-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
+  },
+  "learnerStreaks": {
+    "pd": "yes",
+    "kind": "streak counters",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "No tenant_id column."
+  },
+  "learnerSubjectPrograms": {
+    "pd": "yes",
+    "kind": "which provider teaches each subject, confirmation and notes",
+    "derived": "no",
+    "owner": "identity-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerSubjectSelections": {
+    "pd": "yes",
+    "kind": "billing: subjects selected under the plan",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage",
+    "note": "Proposed by analogy with row 7 of the legal decision sheet (inferred). No tenant_id column."
+  },
+  "learnerSubscriptions": {
+    "pd": "yes",
+    "kind": "billing record: per-learner subscription with provider subscription ids and amounts",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3E billing and usage",
+    "decision": "How long are learner-linked billing records (store transactions, subscription, price and discount records) kept after the learner or account is deleted, and may the learner id be removed from them while they are kept?",
+    "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column.",
+    "spot": true
+  },
+  "learnerTeachers": {
+    "pd": "yes",
+    "kind": "adult contact (teacher email), role, classroom, permissions, invitation token hash",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "decision": "Is the rule proposed for this record in row 3 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "note": "Token hash must stay out of the export. Roster-sourced links (source district, sis, classroom) are school-controlled.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerThemeUses": {
+    "pd": "yes",
+    "kind": "which interest themes were used in lessons",
+    "derived": "yes",
+    "owner": "tutor-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "learnerTherapists": {
+    "pd": "yes",
+    "kind": "adult contact (therapist email), specialty and credentials, permissions, invitation token hash",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "Token hash must stay out of the export.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerUpgradeRequests": {
+    "pd": "yes",
+    "kind": "billing: an adult's upgrade request about the child",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage"
+  },
+  "learnerWeeklyUsage": {
+    "pd": "yes",
+    "kind": "weekly usage rollup",
+    "derived": "yes",
+    "owner": "billing-svc",
+    "action": "erase only",
+    "group": "CC-3E billing and usage"
+  },
+  "learnerWholeLearnerExclusions": {
+    "pd": "yes",
+    "kind": "topics excluded for the child",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found; read by packages/db/src/whole-learner-policy/read.ts."
+  },
+  "learningCorrectionImpactRecords": {
+    "pd": "yes",
+    "kind": "which of the learner's records a scoring incident affected",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are scoring-correction and adjudication records deleted with the learner, or kept as accountability records, and for how long?"
+  },
+  "learningCorrectionReceipts": {
+    "pd": "yes",
+    "kind": "outcome of a scoring correction for one of the learner's records",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are scoring-correction and adjudication records deleted with the learner, or kept as accountability records, and for how long?"
+  },
+  "learningSupportCases": {
+    "pd": "yes",
+    "kind": "safeguarding: support case with urgency, safeguarding reference and escalation",
+    "derived": "no",
+    "owner": "recommendation-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "handler": "erase only, family-scope rows only: services/recommendation-svc/src/routes/governance.ts. No export. It deletes cases with no school and no safeguarding reference, and leaves the rest.",
+    "note": "Child tables learning_support_case_actions and _events are not in the inventory.",
+    "spot": true
+  },
+  "learningUsageEvents": {
+    "pd": "yes",
+    "kind": "usage meter deltas per session",
+    "derived": "yes",
+    "owner": "billing-svc",
+    "action": "erase only",
+    "group": "CC-3E billing and usage",
+    "note": "No tenant_id column."
+  },
+  "learningUsageSessions": {
+    "pd": "yes",
+    "kind": "usage: when and how long the child studied, per subject and tutor",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "export+erase",
+    "group": "CC-3E billing and usage",
+    "note": "Written through packages/entitlement-runtime, which several services call.",
+    "spot": true
+  },
+  "lessonPlans": {
+    "pd": "yes",
+    "kind": "a teacher's lesson plan for one learner (content, accommodations)",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "decision": "This record also holds another person's work or other children's data: is removing only this child's reference and keeping the rest the approved rule?",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "lessonRepresentationRequests": {
+    "pd": "yes",
+    "kind": "request ledger for another representation of a lesson step",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity"
+  },
+  "lmsPassbackAttempts": {
+    "pd": "yes",
+    "kind": "education record: scores sent to the LMS",
+    "derived": "no",
+    "owner": "integration-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them.",
+    "spot": true
+  },
+  "mainBrainFindings": {
+    "pd": "yes",
+    "kind": "model findings about the child: state, trend, explanation, IEP relevance",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "Written by recommendation-svc, erased by brain-svc."
+  },
+  "masteryObservationAdjudications": {
+    "pd": "yes",
+    "kind": "scoring correction: original and corrected result, reason, actor",
+    "derived": "no",
+    "owner": "mastery-svc",
+    "action": "decision needed",
+    "group": "CC-3B learner model",
+    "decision": "Are scoring-correction and adjudication records deleted with the learner, or kept as accountability records, and for how long?",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export.",
+    "note": "The existing handler deletes the learner's rows and, for an adult subject, replaces actor_id."
+  },
+  "masteryObservationIntake": {
+    "pd": "yes",
+    "kind": "intake ledger with the observation payload",
+    "derived": "yes",
+    "owner": "mastery-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
+  },
+  "masteryObservations": {
+    "pd": "yes",
+    "kind": "education record: one row per answered item (correct, latency, support used)",
+    "derived": "no",
+    "owner": "mastery-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export.",
+    "spot": true
+  },
+  "measurementParticipants": {
+    "pd": "yes",
+    "kind": "research: pseudonym, cohort, stage and exposure",
+    "derived": "no",
+    "owner": "research-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "When a learner in an outcome-measurement study is deleted, is the pseudonymised participant row deleted, or kept de-identified under the study protocol?",
+    "note": "Child table measurement_observations is not in the inventory.",
+    "spot": true
+  },
+  "messageThreads": {
+    "pd": "yes",
+    "kind": "message thread subject and learner link",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request: services/comms-svc/src/routes/governance.ts. No export. It also deletes messages and participants.",
+    "spot": true
+  },
+  "notificationTasks": {
+    "pd": "yes",
+    "kind": "notices to adults about the child (title, body)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "decision": "Is the rule proposed for this record in row 8 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "handler": "erase only, family deletion request: services/comms-svc/src/routes/governance.ts. No export.",
+    "note": "Written by six services.",
+    "spot": true
+  },
+  "observationCorroborations": {
+    "pd": "yes",
+    "kind": "summaries of adult observations used to corroborate a recommendation",
+    "derived": "yes",
+    "owner": "brain-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
+    "note": "Written by recommendation-svc, erased by brain-svc."
+  },
+  "parentAssessments": {
+    "pd": "yes",
+    "kind": "health and disability: diagnoses and questionnaire responses from the parent",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "parentIepReportBundles": {
+    "pd": "yes",
+    "kind": "special education: IEP goals, evidence and recommendations packaged for the parent",
+    "derived": "yes",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "Generated report (content_hash, revision). Named by the red-team review; no export or erase code touches it.",
+    "spot": true
+  },
+  "parentIepReportDeliveries": {
+    "pd": "yes",
+    "kind": "delivery log of IEP report bundles to a parent user",
+    "derived": "yes",
+    "owner": "family-svc",
+    "action": "erase only",
+    "group": "CC-3A family access and invitations",
+    "note": "Child of parent_iep_report_bundles (foreign key, no action): erase it first. No tenant_id column.",
+    "spot": true
+  },
+  "parentInAppNotifications": {
+    "pd": "yes",
+    "kind": "in-app notifications to a parent about the child (title, body)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request: services/comms-svc/src/routes/governance.ts. No export.",
+    "note": "No tenant_id column."
+  },
+  "parentNotifications": {
+    "pd": "yes",
+    "kind": "notifications to a parent about the child (title, body)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request: services/comms-svc/src/routes/governance.ts. No export.",
+    "note": "No tenant_id column."
+  },
+  "parentReportedEvents": {
+    "pd": "yes",
+    "kind": "free-text events about the child reported by a parent",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. Also export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No writer found; read by brain-svc and family-svc."
+  },
+  "planningAssistantSessions": {
+    "pd": "yes",
+    "kind": "AI planning assistant session with a context snapshot",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Child tables planning_assistant_turns, _proposals, _approvals and _tool_runs are not in the inventory."
+  },
+  "problemSessionEvents": {
+    "pd": "yes",
+    "kind": "problem-solving events with payload",
+    "derived": "no",
+    "owner": "problem-session-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export."
+  },
+  "problemSessions": {
+    "pd": "yes",
+    "kind": "problem-solving sessions (subject, skill, status)",
+    "derived": "no",
+    "owner": "problem-session-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export.",
+    "note": "problem-session-svc has no governance route.",
+    "spot": true
+  },
+  "profileRecommendationSnapshots": {
+    "pd": "yes",
+    "kind": "before and after copies of the profile for a recommendation",
+    "derived": "yes",
+    "owner": "recommendation-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, family-scope rows only: services/recommendation-svc/src/routes/governance.ts. No export.",
+    "note": "No tenant_id column."
+  },
+  "profileRecommendationsV2": {
+    "pd": "yes",
+    "kind": "recommendations with per-audience summaries, evidence, IEP flag, decision",
+    "derived": "no",
+    "owner": "recommendation-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, family-scope rows only: services/recommendation-svc/src/routes/governance.ts. No export. It deletes rows with decision_scope family_b2c only."
+  },
+  "questProgress": {
+    "pd": "yes",
+    "kind": "quest progress and score",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "quizSubmissions": {
+    "pd": "yes",
+    "kind": "education record: quiz scores",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "Child table quiz_responses is not in the inventory."
+  },
+  "recommendationEngagements": {
+    "pd": "yes",
+    "kind": "comments by adults on a recommendation (free-text body)",
+    "derived": "no",
+    "owner": "recommendation-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, family-scope rows only: services/recommendation-svc/src/routes/governance.ts. No export."
+  },
+  "recommendationFollowUps": {
+    "pd": "yes",
+    "kind": "follow-up responses on a recommendation",
+    "derived": "no",
+    "owner": "recommendation-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "note": "Foreign key to profile_recommendations_v2 is ON DELETE CASCADE: rows vanish when recommendation-svc deletes the parent, with no export and no count.",
+    "spot": true
+  },
+  "reportRuns": {
+    "pd": "yes",
+    "kind": "report run with parameters, artifact reference and download token hash",
+    "derived": "yes",
+    "owner": "reports-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "The stored report file must be deleted with the row. reports-svc has no governance route.",
+    "spot": true
+  },
+  "roleTaskRequests": {
+    "pd": "yes",
+    "kind": "task request between adults about the child with free-text note",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "rubricAssessmentDimensions": {
+    "pd": "yes",
+    "kind": "rubric scores on the child's work",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "schoolCalendars": {
+    "pd": "yes",
+    "kind": "calendar; only rows with scope_type LEARNER carry a learner id",
+    "derived": "no",
+    "owner": "brain-svc",
+    "action": "export+erase",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export. It deletes LEARNER-scope calendars and their terms and breaks only.",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. School and district calendars have no learner id and are out of scope."
+  },
+  "schoolSupportAudit": {
+    "pd": "yes",
+    "kind": "audit log of school support membership operations",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "For audit rows that name a learner, what is the retention period, and on a deletion are they deleted, de-identified in place, or kept attributable until that period ends?",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. An audit table that a learner delete silently empties.",
+    "spot": true
+  },
+  "schoolSupportMemberships": {
+    "pd": "yes",
+    "kind": "school staff support assignment with instruction text",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "schoolSupportNotes": {
+    "pd": "yes",
+    "kind": "free-text notes about the child from school staff",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "This record is written by school or district staff: is it deleted only on the school's instruction or at contract end, and is there a minimum retention period?",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "scratchPadReviewEvents": {
+    "pd": "yes",
+    "kind": "review actions on a scratch pad session",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export."
+  },
+  "scratchPadSessions": {
+    "pd": "yes",
+    "kind": "the child's handwritten or drawn work sessions; strokes and images live in child tables and object storage",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "export+erase",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export. It queues the stored objects for deletion and deletes the child tables.",
+    "populated": "learning-svc refuses while a row exists (services/learning-svc/tests/n5-learning-lifecycle.test.ts)",
+    "note": "Written by learning-svc; erased under the owner name tutor-svc. Child tables (scratch_pad_pages, _strokes, _artifacts and others) are not in the inventory.",
+    "spot": true
+  },
+  "selCheckins": {
+    "pd": "yes",
+    "kind": "emotional state: emotion, intensity and free-text notes",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "note": "Sensitive. No tenant_id column.",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  },
+  "sensoryProfiles": {
+    "pd": "yes",
+    "kind": "disability: sensory profile with notes",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "shadowModelEstimates": {
+    "pd": "yes",
+    "kind": "shadow model estimates per skill",
+    "derived": "yes",
+    "owner": "mastery-svc",
+    "action": "erase only",
+    "group": "CC-3B learner model",
+    "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
+  },
+  "spedAccommodations": {
+    "pd": "yes",
+    "kind": "special education: accommodations with description and evidence",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedAgentDrafts": {
+    "pd": "yes",
+    "kind": "special education: AI-drafted IEP text proposals",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedAgentSessions": {
+    "pd": "yes",
+    "kind": "special education: IEP assistant sessions (audience, mode, language)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "handler": "erase only, private family rows only (school plans are left in place): services/iep-svc/src/routes/governance.ts. No export. It deletes sessions with no plan and a parent or student audience."
+  },
+  "spedAgentTurns": {
+    "pd": "yes",
+    "kind": "special education: IEP assistant turns: free-text input and responses",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "handler": "erase only, private family rows only (school plans are left in place): services/iep-svc/src/routes/governance.ts. No export. It deletes turns of private family sessions only.",
+    "spot": true
+  },
+  "spedApplySagas": {
+    "pd": "yes",
+    "kind": "special education: workflow state for applying a decided change (error text)",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedAssessmentParticipation": {
+    "pd": "yes",
+    "kind": "special education: state assessment participation and alternate assessment rationale",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedAssistiveTechnology": {
+    "pd": "yes",
+    "kind": "special education: assistive technology devices and purpose",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedBehaviorSupports": {
+    "pd": "yes",
+    "kind": "special education: behaviour supports, functional behaviour assessment evidence, crisis plan reference",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedComplianceResults": {
+    "pd": "yes",
+    "kind": "special education: compliance rule findings for a plan",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedConsents": {
+    "pd": "yes",
+    "kind": "special education: consent evidence: parental consent decisions in the IEP process (text, decision, revocation)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedEsyDecisions": {
+    "pd": "yes",
+    "kind": "special education: extended school year eligibility and rationale",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedExcusals": {
+    "pd": "yes",
+    "kind": "special education: meeting excusals and parent agreement",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedFamilyRequests": {
+    "pd": "yes",
+    "kind": "special education: a family's request to the school (concern and evidence text)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "handler": "no erase: a family deletion request is refused with school_attachment_disposition_required while an attached document is in a school record: services/assessment-svc/src/routes/governance.ts",
+    "note": "No retention_class column on this table. Child table sped_family_request_events is not in the inventory.",
+    "spot": true
+  },
+  "spedGoalObservations": {
+    "pd": "yes",
+    "kind": "special education: goal observation data: values, setting, observer, barriers",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedGoals": {
+    "pd": "yes",
+    "kind": "special education: IEP goals: statement, baseline, target",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedIdeaEvents": {
+    "pd": "yes",
+    "kind": "special education: IDEA timeline events and due dates",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedIepPlans": {
+    "pd": "yes",
+    "kind": "special education: IEP plan with eligibility (disability) categories and review dates",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "spot": true
+  },
+  "spedIepVersions": {
+    "pd": "yes",
+    "kind": "special education: IEP versions with content hash and effective dates",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedImplementationBlockers": {
+    "pd": "yes",
+    "kind": "special education: staff-reported implementation problems (free text)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedImplementationResponsibilities": {
+    "pd": "yes",
+    "kind": "special education: staff responsibilities for carrying out the plan",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedLifecycleTransitions": {
+    "pd": "yes",
+    "kind": "special education: plan state change log (actor, reason)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "No retention_class column on this table."
+  },
+  "spedMeasurementPlans": {
+    "pd": "yes",
+    "kind": "special education: goal measurement plans, baselines and targets",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedMeetingParticipants": {
+    "pd": "yes",
+    "kind": "special education: IEP meeting participants and attendance",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedMeetings": {
+    "pd": "yes",
+    "kind": "special education: IEP meetings: notes, decisions, interpreter, parent language",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedModifications": {
+    "pd": "yes",
+    "kind": "special education: curriculum modifications",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedNotices": {
+    "pd": "yes",
+    "kind": "special education: notices issued to the family and their delivery state",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedObjectives": {
+    "pd": "yes",
+    "kind": "special education: goal objectives and criteria",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedParentParticipationAttempts": {
+    "pd": "yes",
+    "kind": "special education: attempts to reach the parent for a meeting",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedPlacements": {
+    "pd": "yes",
+    "kind": "special education: placement and least-restrictive-environment statement",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedPresentLevels": {
+    "pd": "yes",
+    "kind": "special education: present levels narrative with parent and learner input",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedPriorWrittenNotices": {
+    "pd": "yes",
+    "kind": "special education: prior written notices: action, explanation, evidence",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedProgressReports": {
+    "pd": "yes",
+    "kind": "special education: IEP progress reports released to the family",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedProgressSnapshots": {
+    "pd": "yes",
+    "kind": "special education: computed goal progress and trend",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedProviderContributions": {
+    "pd": "yes",
+    "kind": "special education: provider contributions (free-text body, evidence)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "No retention_class column on this table."
+  },
+  "spedRecommendationDecisions": {
+    "pd": "yes",
+    "kind": "special education: decisions on recommended changes (authority basis, reason)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedRecommendations": {
+    "pd": "yes",
+    "kind": "special education: recommended IEP changes with rationale and evidence",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedServiceDeliveries": {
+    "pd": "yes",
+    "kind": "special education: service delivery log (minutes, attendance, notes)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedServicePrescriptions": {
+    "pd": "yes",
+    "kind": "special education: prescribed services (type, frequency, provider)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedSignatures": {
+    "pd": "yes",
+    "kind": "special education: signatures: typed name, signed text, IP and user-agent hashes",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "spot": true
+  },
+  "spedSpecialFactors": {
+    "pd": "yes",
+    "kind": "special education: special factors (behaviour, language, braille, communication, assistive technology)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedSupplementaryAids": {
+    "pd": "yes",
+    "kind": "special education: supplementary aids and services",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTasks": {
+    "pd": "yes",
+    "kind": "special education: workflow tasks (title, description, assignee)",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTeamMemberships": {
+    "pd": "yes",
+    "kind": "special education: IEP team membership, roles and authority",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTransitionPlans": {
+    "pd": "yes",
+    "kind": "special education: transition plan with the learner's own words",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTransportation": {
+    "pd": "yes",
+    "kind": "special education: transportation needs",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "speechBuddyConsents": {
+    "pd": "yes",
+    "kind": "consent evidence: parent consent for speech practice (scope, age band)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?"
+  },
+  "streaks": {
+    "pd": "yes",
+    "kind": "streak counters",
+    "derived": "yes",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No tenant_id column."
+  },
+  "teacherAssessments": {
+    "pd": "yes",
+    "kind": "a teacher's assessment of the child: strengths, challenges, observations",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "teacherInsights": {
+    "pd": "yes",
+    "kind": "free-text insight about the child from a teacher",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "teacherLessonAssignments": {
+    "pd": "yes",
+    "kind": "a teacher's assignment that lists every child it was given to",
+    "derived": "no",
+    "owner": "learning-svc",
+    "action": "anonymize",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "decision": "Is the rule proposed for this record in row 6 of docs/learning-experience/legal-decision-sheet-data-deletion.md approved (the sheet is unsigned in this repository)?",
+    "populated": "pinned as a blocker by services/learning-svc/tests/lx-a20-learning-experience-lifecycle.integration.test.ts",
+    "note": "Anonymize here means removing this learner id from learner_ids. Child tables classroom_live_sessions and teacher_assignment_versions are not in the inventory.",
+    "spot": true
+  },
+  "teacherParentInvites": {
+    "pd": "yes",
+    "kind": "adult contact (parent email), child first and last name, free-text notes, token hash",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3A family access and invitations",
+    "note": "Token hash must stay out of the export."
+  },
+  "termSyllabi": {
+    "pd": "yes",
+    "kind": "uploaded syllabus: file name and raw text",
+    "derived": "no",
+    "owner": "tutor-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Child table term_syllabus_units is not in the inventory."
+  },
+  "therapistAssessments": {
+    "pd": "yes",
+    "kind": "clinical: a therapist's assessment (sensory, communication, regulation notes)",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP"
+  },
+  "therapyGoals": {
+    "pd": "yes",
+    "kind": "clinical: therapy goals, baseline and progress",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "therapySessionNoteEntries": {
+    "pd": "yes",
+    "kind": "clinical: therapy session note text",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "spot": true
+  },
+  "therapySessions": {
+    "pd": "yes",
+    "kind": "clinical: therapy session notes and progress",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "transitionPlans": {
+    "pd": "yes",
+    "kind": "special education: transition plan (vocational, independent living, self-advocacy)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "export+erase",
+    "group": "CC-3G family collaboration and settings",
+    "decision": "On a school or district account, are these IEP rows deleted only on the school's instruction, and is there a minimum retention period?",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "tutorSurfaceOperations": {
+    "pd": "yes",
+    "kind": "idempotency ledger for surface submissions with the stored response",
+    "derived": "yes",
+    "owner": "tutor-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "handler": "erase only, family deletion request, run in-process by data-governance-svc on behalf of the owner: services/data-governance-svc/src/services/family-owner-erasure.ts. No export.",
+    "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. tutor-svc has no governance route.",
+    "spot": true
+  },
+  "usageAdjustments": {
+    "pd": "yes",
+    "kind": "manual usage adjustment with reason",
+    "derived": "no",
+    "owner": "billing-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "usageReservations": {
+    "pd": "yes",
+    "kind": "short-lived usage reservation",
+    "derived": "yes",
+    "owner": "billing-svc",
+    "action": "erase only",
+    "group": "CC-3E billing and usage",
+    "note": "No tenant_id column."
+  },
+  "virtualCurrency": {
+    "pd": "yes",
+    "kind": "coin and gem balance",
+    "derived": "yes",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "note": "No tenant_id column."
+  },
+  "webAgeGateRecords": {
+    "pd": "yes",
+    "kind": "consent evidence: age gate record (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "decision needed",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table.",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?"
+  },
+  "webBaselineAssessments": {
+    "pd": "yes",
+    "kind": "education record: baseline assessment (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webBaselineAttempts": {
+    "pd": "yes",
+    "kind": "education record: baseline answers (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webBaselineTelemetry": {
+    "pd": "yes",
+    "kind": "baseline telemetry (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webChildProfileDisclosures": {
+    "pd": "yes",
+    "kind": "consent evidence: record of what was disclosed about a child profile (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "decision needed",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table.",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?"
+  },
+  "webCollaboratorInsights": {
+    "pd": "yes",
+    "kind": "adult insights about the child (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webCollaboratorMembers": {
+    "pd": "yes",
+    "kind": "adults linked to the child (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webConsentRecords": {
+    "pd": "yes",
+    "kind": "consent evidence: parent consent record (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "decision needed",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table.",
+    "decision": "After a child's data is deleted, must evidence that a parent gave or withdrew consent be kept, and if so which fields and for how long?"
+  },
+  "webHandoffs": {
+    "pd": "yes",
+    "kind": "short-lived handoff record between app and web (principal user, target path)",
+    "derived": "yes",
+    "owner": "family-svc",
+    "action": "erase only",
+    "group": "CC-3G family collaboration and settings"
+  },
+  "webIepAiDrafts": {
+    "pd": "yes",
+    "kind": "special education: AI-drafted IEP (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webIepDocAccessLogs": {
+    "pd": "yes",
+    "kind": "audit log: who opened an IEP document (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "decision needed",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table.",
+    "decision": "For audit rows that name a learner, what is the retention period, and on a deletion are they deleted, de-identified in place, or kept attributable until that period ends?"
+  },
+  "webIepDocuments": {
+    "pd": "yes",
+    "kind": "special education: IEP document (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webLearnerEngagement": {
+    "pd": "yes",
+    "kind": "engagement state (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webLearnerSensoryProfiles": {
+    "pd": "yes",
+    "kind": "disability: sensory profile (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webLearnerVoicePreferences": {
+    "pd": "yes",
+    "kind": "voice preferences (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webLearningPaths": {
+    "pd": "yes",
+    "kind": "learning path (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webMasteryMaps": {
+    "pd": "yes",
+    "kind": "web projection of the learner's mastery (JSON document)",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "spot": true
+  },
+  "webMasterySnapshots": {
+    "pd": "yes",
+    "kind": "mastery snapshot (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webParentAssessments": {
+    "pd": "yes",
+    "kind": "health and disability: parent questionnaire (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found; named in a comment in services/assessment-svc/src/services/canonical-assessment.ts as a draft buffer."
+  },
+  "webParentLearnerRelationships": {
+    "pd": "yes",
+    "kind": "parent-to-learner relationship (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No service writer found; packages/db/src/seed-pilots.ts seeds it, so it holds rows wherever that seed ran.",
+    "spot": true
+  },
+  "webQuestProgress": {
+    "pd": "yes",
+    "kind": "quest progress (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webReviewSchedules": {
+    "pd": "yes",
+    "kind": "review schedule (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webSkillMasteries": {
+    "pd": "yes",
+    "kind": "web projection of mastery per skill (JSON document)",
+    "derived": "yes",
+    "owner": "learning-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity"
+  },
+  "webTeacherAssessments": {
+    "pd": "yes",
+    "kind": "a teacher's assessment of the child (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "webTherapistAssessments": {
+    "pd": "yes",
+    "kind": "clinical: a therapist's assessment of the child (legacy web store, JSON document)",
+    "derived": "no",
+    "owner": "data-governance-svc",
+    "action": "erase only",
+    "group": "CC-3I legacy and unwritten tables",
+    "note": "No writer found in services/*/src, apps/*/src or packages/*/src. If staging and production hold zero rows, the cheaper fix is a migration that drops the table."
+  },
+  "xpEvents": {
+    "pd": "yes",
+    "kind": "XP events",
+    "derived": "no",
+    "owner": "engagement-svc",
+    "action": "export+erase",
+    "group": "CC-3J engagement",
+    "handler": "export only, on the parent route GET /api/family/data-export/:learnerId (select-all, outside the governance fan-out): services/family-svc/src/routes/data-export.ts Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade).",
+    "spot": true
+  }
+}
