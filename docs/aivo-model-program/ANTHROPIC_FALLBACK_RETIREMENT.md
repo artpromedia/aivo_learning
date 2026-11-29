@@ -26,7 +26,7 @@ Hard structural invariants enforced in code (`services/ai-svc/src/ai_svc/service
    - Any non-synthetic request without `routing.learner_ref` is refused (`third_party_ai_learner_ref_missing`).
    - `hosted_allowed=True` cannot bypass `has_third_party_ai_permission` unless `routing.caller_service` is explicitly allow-listed in `AIVO_HOSTED_BYPASS_SERVICE_IDENTITIES` (default empty), with a structured audit event emitted on every authorized bypass.
 5. **No wasted 5 s latency on ceiling-capped models:**
-   - `serving_ceiling_preflight.chain_refused_by_ceiling` short-circuits real-learner requests before `asyncio.timeout(config.owned_timeout)` whenever every target owned model is capped at `synthetic` / `shadow`.
+   - `serving_ceiling_preflight.chain_refused_by_ceiling` short-circuits real-learner requests before the owned-first timeout (`AIVO_OWNED_FIRST_TIMEOUT_SECONDS`) whenever every target owned model is capped at `synthetic` / `shadow`.
 
 ---
 

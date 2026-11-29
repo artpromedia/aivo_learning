@@ -43,6 +43,7 @@ from .budget_caps import (
     get_ledger,
     require_tenant_budget,
 )
+from .owned_first_timeout import owned_first_timeout_seconds, record_owned_first_timeout
 from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
@@ -1141,6 +1142,70 @@ def _attach_legacy_outcome(
     return result
 
 
+async def _hosted_consent_denial(
+    *,
+    bridge_eligible: bool,
+    routing: RoutingContext,
+    tenant_id: str,
+    hosted_allowed: bool | None,
+) -> str | None:
+    """The outcome code that refuses hosted egress for this request, or None.
+
+    One place for the consent rule of both hosted paths, so the gateway can
+    ask it before it abandons an owned generation as well as before it calls
+    a vendor.
+
+    Test bridge (Prompt T0 item 5): every request must carry ``learner_ref``
+    and pass the per-learner third-party consent check, with NO bypass
+    (``hosted_allowed=True`` never skips consent on the bridge).
+
+    Legacy fallback (WS3 item 1): the same for any non-synthetic request; a
+    ``hosted_allowed=True`` bypass is restricted to the explicit
+    service-identity allow-list (empty by default) and is audit-logged.
+    """
+    from .third_party_ai_permission import has_third_party_ai_permission
+
+    learner_ref = (routing.learner_ref or "").strip()
+    if bridge_eligible:
+        if not learner_ref:
+            return "third_party_ai_learner_ref_missing"
+        if not await has_third_party_ai_permission(tenant_id, learner_ref):
+            return "third_party_ai_permission_missing"
+        return None
+    if routing.is_synthetic:
+        return None
+    if not learner_ref:
+        return "third_party_ai_learner_ref_missing"
+    if hosted_allowed is True:
+        caller_service = (routing.caller_service or "").strip()
+        if caller_service and caller_service in _hosted_bypass_service_identities():
+            logger.info(
+                json.dumps(
+                    {
+                        "event": "hosted_consent_bypass_authorized",
+                        "service": caller_service,
+                        "tenant_id": tenant_id,
+                        "task_type": routing.signals.task_type,
+                    }
+                )
+            )
+            return None
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "hosted_consent_bypass_denied",
+                    "service": caller_service or "none",
+                    "tenant_id": tenant_id,
+                    "task_type": routing.signals.task_type,
+                }
+            )
+        )
+        return "third_party_ai_bypass_unauthorized"
+    if not await has_third_party_ai_permission(tenant_id, learner_ref):
+        return "third_party_ai_permission_missing"
+    return None
+
+
 async def generate_completion(
     system_prompt: str,
     user_prompt: str | list,
@@ -1226,7 +1291,7 @@ async def generate_completion(
     eligible = bridge_eligible or legacy_eligible
 
     # WS3 item 2: Short-circuit the owned plane BEFORE calling
-    # generate_completion_self_hosted or entering the 5 s owned_timeout when
+    # generate_completion_self_hosted or entering the owned-first timeout when
     # every target owned model is already refused by a signed serving ceiling
     # for this request's trafficDataClass and stage.
     traffic_class = _traffic_data_class(routing)
@@ -1243,11 +1308,28 @@ async def generate_completion(
         stage=routing_flags.rollout_stage(),
     )
 
+    task_type = routing.signals.task_type if routing is not None else None
+    consent_denials: list[str | None] = []
+
+    async def hosted_denial() -> str | None:
+        """Why the backup may not serve this request, read at most once."""
+        if not consent_denials:
+            assert routing is not None and tenant_id is not None
+            consent_denials.append(
+                await _hosted_consent_denial(
+                    bridge_eligible=bridge_eligible,
+                    routing=routing,
+                    tenant_id=tenant_id,
+                    hosted_allowed=hosted_allowed,
+                )
+            )
+        return consent_denials[0]
+
     attempted: list[dict]
     if ceiling_refused is not None and (eligible or not high_impact):
         if not eligible:
             raise SelfHostedUnavailable(
-                task_type=routing.signals.task_type if routing is not None else None,
+                task_type=task_type,
                 attempted=ceiling_refused,
             )
         attempted = ceiling_refused
@@ -1264,24 +1346,45 @@ async def generate_completion(
             routing=routing,
             requested_model=preferred_model,
         )
+        if not eligible:
+            # No backup may serve this request, so the owned model is never
+            # put on a clock here: its own deadlines are the only bound.
+            return await owned
+        # Serving plan A7: one owned-first timeout per surface. It decides
+        # when the backup is CONSIDERED. If consent or listing then refuses
+        # the backup, the owned generation is kept, never abandoned.
+        surface, owned_timeout = owned_first_timeout_seconds(
+            purpose=purpose, prompt_version=prompt_version, task_type=task_type
+        )
+        owned_task = asyncio.ensure_future(owned)
         try:
-            if not eligible:
-                return await owned
-            if config is not None:
-                owned_timeout = config.owned_timeout
-            else:
-                try:
-                    owned_timeout = float(os.getenv("AIVO_TEST_BRIDGE_OWNED_TIMEOUT_SECONDS", "5"))
-                except ValueError:
-                    owned_timeout = 5.0
-            async with asyncio.timeout(owned_timeout):
-                return await owned
+            try:
+                async with asyncio.timeout(owned_timeout):
+                    return await asyncio.shield(owned_task)
+            except TimeoutError:
+                if owned_task.done():
+                    raise  # the owned call's own deadline, not ours
+                denial = await hosted_denial()
+                if denial is None and not owned_task.done():
+                    record_owned_first_timeout(surface, "hosted_backup")
+                    raise
+                if denial is not None:
+                    record_owned_first_timeout(surface, "owned_kept")
+                    logger.info(
+                        json.dumps(
+                            {
+                                "event": "owned_first_wait_extended",
+                                "surface": surface,
+                                "task_type": task_type,
+                                "reason": denial,
+                            }
+                        )
+                    )
+                return await owned_task
         except TimeoutError:
-            if not eligible:
-                raise
             attempted = [{"outcome": "owned_timeout"}]
         except SelfHostedUnavailable as exc:
-            if not eligible or isinstance(exc, GeneratedOutputRejected):
+            if isinstance(exc, GeneratedOutputRejected):
                 # A rejected single generation is never an egress grant.
                 raise
             attempted = exc.attempted
@@ -1295,24 +1398,21 @@ async def generate_completion(
             }
             if any(a.get("outcome") not in allowed_outcomes for a in attempted):
                 raise
+        finally:
+            if not owned_task.done():
+                owned_task.cancel()
+                await asyncio.gather(owned_task, return_exceptions=True)
+
+    assert tenant_id is not None and routing is not None
+    assert isinstance(user_prompt, str)
+    # Every hosted request passes the consent rule of its path first (Prompt
+    # T0 item 5 for the bridge, WS3 item 1 for the legacy fallback).
+    denial = await hosted_denial()
+    if denial is not None:
+        raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": denial}])
 
     if bridge_eligible:
-        assert bridge_cfg is not None and tenant_id is not None and routing is not None
-        assert isinstance(user_prompt, str)
-        # Prompt T0 item 5: Every bridge request with learner context must carry
-        # learner_ref and pass the per-learner third-party consent check, with
-        # NO bypass (hosted_allowed=True never skips consent on the bridge).
-        learner_ref = (routing.learner_ref or "").strip()
-        if not learner_ref:
-            raise SelfHostedUnavailable(
-                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
-            )
-        from .third_party_ai_permission import has_third_party_ai_permission
-
-        if not await has_third_party_ai_permission(tenant_id, learner_ref):
-            raise SelfHostedUnavailable(
-                attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
-            )
+        assert bridge_cfg is not None
         return await _anthropic_test_bridge_completion(
             config=bridge_cfg,
             system_prompt=system_prompt,
@@ -1330,54 +1430,7 @@ async def generate_completion(
             attempted=attempted,
         )
 
-    assert config is not None and tenant_id is not None
-    assert isinstance(user_prompt, str)
-    # WS3 item 1: Mandatory consent enforcement for any non-synthetic request.
-    # Missing learner_ref refuses hosted routing; hosted_allowed=True bypass is
-    # restricted strictly to the explicit service-identity allow-list with an
-    # audit log event (empty allow-list by default).
-    if routing is not None and not routing.is_synthetic:
-        learner_ref = (routing.learner_ref or "").strip()
-        if not learner_ref:
-            raise SelfHostedUnavailable(
-                attempted=[*attempted, {"outcome": "third_party_ai_learner_ref_missing"}]
-            )
-        bypass_authorized = False
-        if hosted_allowed is True:
-            caller_service = (routing.caller_service or "").strip()
-            if caller_service and caller_service in _hosted_bypass_service_identities():
-                bypass_authorized = True
-                logger.info(
-                    json.dumps(
-                        {
-                            "event": "hosted_consent_bypass_authorized",
-                            "service": caller_service,
-                            "tenant_id": tenant_id,
-                            "task_type": routing.signals.task_type,
-                        }
-                    )
-                )
-            else:
-                logger.warning(
-                    json.dumps(
-                        {
-                            "event": "hosted_consent_bypass_denied",
-                            "service": caller_service or "none",
-                            "tenant_id": tenant_id,
-                            "task_type": routing.signals.task_type,
-                        }
-                    )
-                )
-                raise SelfHostedUnavailable(
-                    attempted=[*attempted, {"outcome": "third_party_ai_bypass_unauthorized"}]
-                )
-        if not bypass_authorized:
-            from .third_party_ai_permission import has_third_party_ai_permission
-
-            if not await has_third_party_ai_permission(tenant_id, learner_ref):
-                raise SelfHostedUnavailable(
-                    attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
-                )
+    assert config is not None
     return await _anthropic_fallback_completion(
         config=config,
         system_prompt=system_prompt,
