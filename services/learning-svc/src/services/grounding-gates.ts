@@ -255,7 +255,13 @@ export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVer
     if (typeof step.simplePrompt !== "string" || step.simplePrompt.trim().length === 0) {
       problems.push(`step ${step.id}: no simplePrompt (rung ≥1 support surface missing)`);
     }
-    if (!Array.isArray(step.hints) || step.hints.filter((h) => typeof h === "string" && h.trim()).length === 0) {
+    // Staging #1251: a scene step's first rung is the scene's own nudge. The
+    // server serves it on "I'm stuck" (hint_requested) and the client counts
+    // it as a rung (lesson-shell-answer-keys C03 fix-3), so a scene that
+    // authors a nudge already carries the hint this rule asks for; step
+    // hints there would replace the server-owned nudge.
+    const sceneNudge = typeof step.scene?.nudge === "string" && step.scene.nudge.trim().length > 0;
+    if (!sceneNudge && (!Array.isArray(step.hints) || step.hints.filter((h) => typeof h === "string" && h.trim()).length === 0)) {
       problems.push(`step ${step.id}: no hint (anotherWay has nothing to synthesize from)`);
     }
     const choices = step.choices ?? [];
@@ -283,7 +289,7 @@ export function runScaffoldRungGate(lesson: Pick<Lesson, "steps">): ValidatorVer
     validatorKey,
     version,
     verdict: "pass",
-    note: "every scored step carries simplePrompt + a hint; every >2-choice step carries a valid reduced subset containing the correct choice",
+    note: "every scored step carries simplePrompt + a hint (a scene's nudge counts); every >2-choice step carries a valid reduced subset containing the correct choice",
   };
 }
 
