@@ -31,14 +31,6 @@ function requireOrSkip() {
   test.skip(missing.length > 0, `missing staging prerequisites: ${missing.join(", ")}`);
 }
 
-function hasVerifiedFocusEntitlement() {
-  return Boolean(
-    fixtureManifest()?.entries.some(
-      (entry) => entry.alias === FOCUS_ENTITLEMENT_ALIAS && entry.verification.status === "verified",
-    ),
-  );
-}
-
 async function signInParent(page: Page) {
   await page.goto("/signin/legacy");
   await page.locator('input[name="email"]').fill(PARENT_EMAIL!);
@@ -303,10 +295,15 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   }
 
   test.beforeAll(async ({ browser }: { browser: Browser }, testInfo) => {
+    const focusFixture = fixtureManifest()?.entries.find((entry) => entry.alias === FOCUS_ENTITLEMENT_ALIAS);
     test.skip(
-      !hasVerifiedFocusEntitlement(),
+      focusFixture?.verification.status !== "verified",
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
+    expect(
+      focusFixture?.expectedState.lessonReady,
+      `Focus setup requires a ready ${TUTOR_SLUG} tutor (${focusFixture?.expectedState.lessonReadinessDetail ?? "state=preflight_missing"})`,
+    ).toBe(true);
     learnerId = resolvedId(LEARNER_ALIAS, "learnerId")!;
     learnerName = resolvedId(LEARNER_ALIAS, "learnerName")!;
     parentContext = await browser.newContext({ baseURL: BASE });

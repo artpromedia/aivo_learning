@@ -1,4 +1,5 @@
 import { test as base, type Page, type Request, type Response, type TestInfo } from "@playwright/test";
+import { setTimeout as delay } from "node:timers/promises";
 import {
   CONTROLLER_TIMEOUT_MS,
   leaseInvitation,
@@ -6,14 +7,17 @@ import {
   safeApiPathname,
   type InvitationKind,
   type LeasedInvitation,
-} from "./invitation-lease";
+} from "./invitation-lease.ts";
 
 type InvitationFixtures = {
   identityInvite: LeasedInvitation;
   collaborationInvite: LeasedInvitation;
   redactedPage: Page;
 };
-type RedactedPage = Page & { registerRedactionToken(token: string): void };
+type RedactedPage = Page & {
+  registerRedactionToken(token: string): void;
+  finishInvitationDiagnostics(): Promise<void>;
+};
 
 /**
  * One invitation test = controller renew (setup) + the browser journey +
@@ -35,14 +39,19 @@ function allowFixtureControllerRetryBudget(testInfo: TestInfo) {
   }
 }
 
-async function closeInvitePage(page: Page) {
-  // Playwright's automatic failure snapshot can include token-bearing link URLs.
-  if (!page.isClosed()) await page.close();
+async function closeInvitePage(page: RedactedPage) {
+  try {
+    // The leased fixture tears down first, while the page is still open.
+    await page.finishInvitationDiagnostics();
+  } finally {
+    // Playwright's automatic failure snapshot can include token-bearing link URLs.
+    if (!page.isClosed()) await page.close();
+  }
 }
 
 async function withLeasedInvitation(
   kind: InvitationKind,
-  redactedPage: Page,
+  page: Page,
   testInfo: TestInfo,
   use: (lease: LeasedInvitation) => Promise<void>,
 ) {
@@ -60,7 +69,8 @@ async function withLeasedInvitation(
     // WHY a renew or cleanup was slow; tracing is off for these journeys.
     diagnostics: (name, body) => testInfo.attach(name, { body, contentType: "text/plain" }),
   });
-  (redactedPage as RedactedPage).registerRedactionToken(lease.token());
+  const redactedPage = page as RedactedPage;
+  redactedPage.registerRedactionToken(lease.token());
   try {
     await use(lease);
   } finally {
@@ -72,6 +82,135 @@ async function withLeasedInvitation(
   }
 }
 
+// The Playwright list reporter prints at most 300 characters per text attachment.
+const LIST_REPORTER_ATTACHMENT_LIMIT = 300;
+const DIAGNOSTIC_TIMEOUT_MS = 1_000;
+
+type FailedResponse = { summary: string; code: string };
+
+function printableErrorCode(body: unknown): string {
+  const envelope = body as { code?: unknown; error?: { code?: unknown } } | null;
+  return [envelope?.code, envelope?.error?.code].find(
+    (code): code is string => typeof code === "string" && /^[a-zA-Z0-9_.-]{1,80}$/.test(code),
+  ) ?? "none";
+}
+
+function failingRequestAttachments(failures: FailedResponse[], tokens: readonly string[]): string[] {
+  const attachments: string[] = [];
+  let chunk = "";
+  for (const failure of failures) {
+    const summary = redactTokens(failure.summary, tokens);
+    const suffix = redactTokens(` code=${failure.code}`, tokens);
+    const summaryLimit = LIST_REPORTER_ATTACHMENT_LIMIT - suffix.length;
+    const line = (summary.length <= summaryLimit ? summary : `${summary.slice(0, summaryLimit - 3)}...`) + suffix;
+    if (chunk && chunk.length + line.length + 1 > LIST_REPORTER_ATTACHMENT_LIMIT) {
+      attachments.push(chunk);
+      chunk = "";
+    }
+    chunk = chunk ? `${chunk}\n${line}` : line;
+  }
+  if (chunk) attachments.push(chunk);
+  return attachments;
+}
+
+export async function withInvitationDiagnostics(page: Page, use: (page: Page) => Promise<void>, testInfo: TestInfo) {
+  const tokens: string[] = [];
+  const redactedPage = page as RedactedPage;
+  redactedPage.registerRedactionToken = (token) => {
+    if (!tokens.includes(token)) tokens.push(token);
+  };
+  const attachPageText = async (timeout?: number) => {
+    const body = await page.locator("body").innerText({ timeout }).catch(() => "");
+    if (body) {
+      await testInfo.attach("page-diagnostics", {
+        body: redactTokens(body, tokens),
+        contentType: "text/plain",
+      });
+    }
+  };
+  const originalGoto = page.goto.bind(page);
+  page.goto = async (url, options) => {
+    const result = await originalGoto(url, options);
+    await attachPageText();
+    return result;
+  };
+  page.on("console", (message) => {
+    const text = redactTokens(message.text(), tokens);
+    void testInfo.attach("console", { body: text, contentType: "text/plain" });
+  });
+  page.on("pageerror", (error) => {
+    void testInfo.attach("page-error", {
+      body: redactTokens(error.message, tokens),
+      contentType: "text/plain",
+    });
+  });
+  // Tracing would record token-bearing URLs and bodies verbatim. Keep the
+  // redacted API summary plus a compact list of typed errors for the CI log.
+  const network: string[] = [];
+  const failures: FailedResponse[] = [];
+  const pendingCodes: Promise<void>[] = [];
+  const onResponse = (response: Response) => {
+    const pathname = safeApiPathname(response.url(), tokens);
+    if (!pathname) return;
+    const status = response.status();
+    const summary = `${status} ${response.request().method()} ${pathname}`;
+    network.push(summary);
+    if (status >= 200 && status < 300) return;
+
+    const failure = { summary, code: "none" };
+    failures.push(failure);
+    const mediaType = response.headers()["content-type"]?.split(";", 1)[0]?.trim().toLowerCase();
+    if (mediaType === "application/json" || mediaType?.endsWith("+json")) {
+      const readCode = response.json()
+        .then((body: unknown) => { failure.code = printableErrorCode(body); })
+        .catch(() => {});
+      pendingCodes.push(readCode);
+    }
+  };
+  const onRequestFailed = (request: Request) => {
+    const pathname = safeApiPathname(request.url(), tokens);
+    if (pathname) network.push(`ERR ${request.method()} ${pathname} (${request.failure()?.errorText ?? "request failed"})`);
+  };
+  page.on("response", onResponse);
+  page.on("requestfailed", onRequestFailed);
+
+  let finished = false;
+  redactedPage.finishInvitationDiagnostics = async () => {
+    if (finished) return;
+    finished = true;
+    page.off("response", onResponse);
+    page.off("requestfailed", onRequestFailed);
+    if ((testInfo.status === "failed" || testInfo.status === "timedOut") && !page.isClosed()) {
+      await attachPageText(DIAGNOSTIC_TIMEOUT_MS);
+    }
+    if (network.length) {
+      await testInfo.attach("network-summary", {
+        body: redactTokens(network.join("\n"), tokens),
+        contentType: "text/plain",
+      });
+    }
+    if (pendingCodes.length) {
+      const timeout = new AbortController();
+      try {
+        await Promise.race([
+          Promise.all(pendingCodes),
+          delay(DIAGNOSTIC_TIMEOUT_MS, undefined, { signal: timeout.signal }),
+        ]);
+      } finally {
+        timeout.abort();
+      }
+    }
+    for (const body of failingRequestAttachments(failures, tokens)) {
+      await testInfo.attach("failing-requests", { body, contentType: "text/plain" });
+    }
+  };
+  try {
+    await use(page);
+  } finally {
+    await redactedPage.finishInvitationDiagnostics();
+  }
+}
+
 export const test = base.extend<InvitationFixtures>({
   identityInvite: async ({ redactedPage }, use, testInfo) => {
     await withLeasedInvitation("identity", redactedPage, testInfo, use);
@@ -79,62 +218,7 @@ export const test = base.extend<InvitationFixtures>({
   collaborationInvite: async ({ redactedPage }, use, testInfo) => {
     await withLeasedInvitation("collaboration", redactedPage, testInfo, use);
   },
-  redactedPage: async ({ page }, use, testInfo) => {
-    const tokens: string[] = [];
-    (page as RedactedPage).registerRedactionToken = (token: string) => {
-      if (!tokens.includes(token)) tokens.push(token);
-    };
-    const originalGoto = page.goto.bind(page);
-    page.goto = async (url, options) => {
-      const result = await originalGoto(url, options);
-      const body = await page.locator("body").innerText().catch(() => "");
-      if (body) {
-        await testInfo.attach("page-diagnostics", {
-          body: redactTokens(body, tokens),
-          contentType: "text/plain",
-        });
-      }
-      return result;
-    };
-    page.on("console", (message) => {
-      const text = redactTokens(message.text(), tokens);
-      void testInfo.attach("console", { body: text, contentType: "text/plain" });
-    });
-    page.on("pageerror", (error) => {
-      void testInfo.attach("page-error", {
-        body: redactTokens(error.message, tokens),
-        contentType: "text/plain",
-      });
-    });
-    // Token-safe network summary: `<status> <method> <api pathname>` per API
-    // response, in completion order. Tracing is off for these journeys (it
-    // would record token-bearing URLs and bodies verbatim), so this is the
-    // only record of WHICH request answered 4xx/5xx — a bare "Failed to load
-    // resource: 500" console line cannot say (Deploy — Staging #928).
-    const network: string[] = [];
-    const onResponse = (response: Response) => {
-      const pathname = safeApiPathname(response.url(), tokens);
-      if (pathname) network.push(`${response.status()} ${response.request().method()} ${pathname}`);
-    };
-    const onRequestFailed = (request: Request) => {
-      const pathname = safeApiPathname(request.url(), tokens);
-      if (pathname) network.push(`ERR ${request.method()} ${pathname} (${request.failure()?.errorText ?? "request failed"})`);
-    };
-    page.on("response", onResponse);
-    page.on("requestfailed", onRequestFailed);
-    try {
-      await use(page);
-    } finally {
-      page.off("response", onResponse);
-      page.off("requestfailed", onRequestFailed);
-      if (network.length) {
-        await testInfo.attach("network-summary", {
-          body: redactTokens(network.join("\n"), tokens),
-          contentType: "text/plain",
-        });
-      }
-    }
-  },
+  redactedPage: ({ page }, use, testInfo) => withInvitationDiagnostics(page, use, testInfo),
 });
 
 export { expect } from "@playwright/test";

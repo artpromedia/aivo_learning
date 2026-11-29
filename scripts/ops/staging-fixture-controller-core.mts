@@ -1158,6 +1158,7 @@ export interface ControllerApi {
     set(session: Session, uiLocale: string): Promise<void>;
   };
   lessonShell?: {
+    tutorReadiness(session: Session, learnerId: string, tutorSlug: string): Promise<{ ready: boolean; detail: string }>;
     summaries(session: Session, learnerId: string): Promise<Array<{ sessionId: string; tutorSlug?: string; summary?: { completed?: boolean } }>>;
     /**
      * GET /api/bff/family/api/family/learners/:id/sessions — the read the
@@ -2458,7 +2459,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
   const deviceCredential = (key: string) => env.RESOLVED_MAESTRO_COLLAB_KIND ? nonBlank(env[key]) : undefined;
-  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
+  const configuredCollabEmail = nonBlank(env.E2E_STAGING_COLLAB_EMAIL);
+  const collabEmail = (deviceCredential("RESOLVED_MAESTRO_COLLAB_EMAIL") ?? configuredCollabEmail ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
   const collabPassword = deviceCredential("RESOLVED_MAESTRO_COLLAB_PASSWORD") ?? nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
   const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
   const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
@@ -4434,7 +4436,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           throw new Error("device invitation requires a matching, verified native recipient profile; verify the configured fixture email before leasing");
         }
       } else if (!deviceRecipient && mutating && collabEmail && collabPassword) {
-        await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+        if (configuredCollabEmail) {
+          // Only the parent-derived address belongs to this provisioning flow.
+          const recipient = await api.family.tokenSignIn(collabEmail, collabPassword);
+          if (!recipient.ok) throw new Error("configured web collaboration recipient must already exist and be able to sign in before leasing");
+        } else {
+          await api.family.register(collabEmail, collabPassword, "E2E Collab Invitee", "PARENT");
+        }
       }
       // The rotation is bound to CAREGIVER invitations for the collaboration
       // address only (sameAddress: family-svc's trimmed/lowercased form) — an
@@ -5066,6 +5074,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         }
       }
     }
+  }
+
+  // The web Focus suite consumes this projection after brain and billing convergence.
+  // Publish it separately from entitlement so only Focus setup fails on an unready tutor.
+  const focus = entries.get("focus.entitlement");
+  if (verb === "converge" && opts.platform === "web" && session && alphaId && focus?.verification.status === "verified") {
+    diagAlias("focus.entitlement");
+    const readiness = await api.lessonShell?.tutorReadiness(session, alphaId, "nova").catch(() => ({
+      ready: false,
+      detail: "state=unreachable",
+    }));
+    const detail = readiness?.detail ?? "state=capability_missing";
+    focus.expectedState.lessonReady = readiness?.ready === true;
+    focus.expectedState.lessonReadinessDetail = detail;
+    postcondition("focus.lesson-readiness", readiness?.ready ? true : "warn", detail);
   }
 
   // ── lesson_tutor.content_qualified — the contract's lesson tutor can START ──

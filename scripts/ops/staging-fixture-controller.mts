@@ -1333,6 +1333,28 @@ export function buildLiveApi(
     // learning-svc through the BFF: the store the parent sessions / session-review
     // surfaces read on staging (the web-local mirror only answers on setup-degrade).
     lessonShell: {
+      async tutorReadiness(session, learnerId, tutorSlug) {
+        // Guardian read access is enough for the hub's projection. Prepare is still the serving authority.
+        const r = await req("GET", `/api/bff/learning/api/learning/lesson-shell/tutors?learnerId=${encodeURIComponent(learnerId)}`, undefined, session);
+        const j = r.json as {
+          state?: unknown;
+          code?: unknown;
+          error?: string | { code?: unknown };
+          lessonServing?: { state?: unknown; code?: unknown };
+          readiness?: Record<string, { readiness?: unknown; readinessV2?: { state?: unknown; reasons?: unknown[] } }>;
+        } | null;
+        const tutor = j?.readiness?.[tutorSlug];
+        const diagnosticTag = (value: unknown) => typeof value === "string" && /^[a-z][a-z0-9_.-]{0,38}$/i.test(value) ? value : undefined;
+        const tutorState = tutor?.readinessV2 ? tutor.readinessV2.state : tutor?.readiness;
+        const state = diagnosticTag(r.status === 200 ? tutorState : j?.state) ?? "missing";
+        const reason = diagnosticTag(tutor?.readinessV2?.reasons?.[0]);
+        const serving = j?.lessonServing === undefined ? "active" : diagnosticTag(j.lessonServing?.state) ?? "unknown";
+        const code = diagnosticTag(j?.code) ?? diagnosticTag(j?.lessonServing?.code)
+          ?? diagnosticTag(typeof j?.error === "string" ? j.error : j?.error?.code);
+        const detail = [`HTTP ${r.status}`, `state=${state}`, reason && `reason=${reason}`, code && `code=${code}`, `lessonServing=${serving}`]
+          .filter(Boolean).join(" ");
+        return { ready: r.status === 200 && state === "ready" && serving === "active", detail };
+      },
       async summaries(session, learnerId) {
         const r = await req("GET", `/api/bff/learning/api/learning/lesson-shell/summaries/${encodeURIComponent(learnerId)}`, undefined, session);
         const rows = r.json as Array<{ sessionId?: string; tutorSlug?: string; summary?: { completed?: boolean } }> | null;
