@@ -21,7 +21,8 @@ test("S15: a parent exports the selected learner's data as JSON", async ({ page 
   expect(sibling).not.toBe(learner);
   await page.goto("/parent/privacy");
   await page.locator('main a[href="/parent/privacy/export"]').click();
-  await expect(page.getByTestId(`privacy-export-${sibling}`)).toBeVisible();
+  await expect(page).toHaveURL(/\/parent\/privacy\/export$/, { timeout: 30_000 });
+  await expect(page.getByTestId(`privacy-export-${sibling}`)).toBeVisible({ timeout: 20_000 });
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByTestId(`privacy-export-${learner}`).click(),
