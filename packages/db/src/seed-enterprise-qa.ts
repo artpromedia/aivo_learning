@@ -20,6 +20,7 @@
  * the legacy demo seeds; real login flows go through identity-svc.
  */
 import { createDb } from "./index.js";
+import { assertIsolatedSeedTarget } from "./local-fixture-guard.js";
 import {
   tenants,
   users,
@@ -44,11 +45,8 @@ const daysFromNow = (n: number) => new Date(Date.now() + n * 86_400_000);
 
 async function seedEnterpriseQa() {
   const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error("[seed:enterprise] DATABASE_URL not set");
-    process.exit(1);
-  }
-  const db = createDb(url);
+  assertIsolatedSeedTarget("seed:enterprise", process.env, url);
+  const db = createDb(url!);
 
   const existing = await db
     .select({ id: curriculumJurisdictions.id })

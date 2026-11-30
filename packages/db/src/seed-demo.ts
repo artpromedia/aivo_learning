@@ -1,4 +1,5 @@
 import { createDb } from "./index.js";
+import { assertIsolatedSeedTarget } from "./local-fixture-guard.js";
 import {
   tenants, users, learners, learnerTeachers, iepProfiles, iepGoals,
   learnerStreaks, learnerBadges, learnerMilestones, brainStates, lessonSessions, learnerTherapists, subscriptions, therapyGoals, therapySessions,
@@ -30,11 +31,8 @@ const DEMO_TOTP_OTPAUTH =
  */
 async function seedDemo() {
   const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error("DATABASE_URL not set");
-    process.exit(1);
-  }
-  const db = createDb(url);
+  assertIsolatedSeedTarget("seed:demo", process.env, url);
+  const db = createDb(url!);
 
   const PASSWORD = "Demo123!";
   const passwordHash = await argon2.hash(PASSWORD);

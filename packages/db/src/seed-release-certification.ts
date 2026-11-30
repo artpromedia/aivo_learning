@@ -20,6 +20,7 @@
 import argon2 from "argon2";
 import { eq } from "drizzle-orm";
 import { createDb } from "./index.js";
+import { assertIsolatedSeedTarget } from "./local-fixture-guard.js";
 import {
   tenants,
   users,
@@ -41,11 +42,8 @@ import {
 
 async function seedReleaseCertification() {
   const url = process.env.DATABASE_URL;
-  if (!url) {
-    console.error("[seed:cert] DATABASE_URL not set");
-    process.exit(1);
-  }
-  const db = createDb(url);
+  assertIsolatedSeedTarget("seed:cert", process.env, url);
+  const db = createDb(url!);
 
   const sentinel = await db
     .select({ id: tenants.id })
