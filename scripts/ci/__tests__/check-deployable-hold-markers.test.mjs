@@ -27,6 +27,7 @@ import {
   ungatedApplies,
 } from "../check-deployable-hold-markers.mjs";
 import { parseYamlDocuments } from "../check-network-policy-render.mjs";
+import { evaluateAll } from "../check-image-evidence-policy.mjs";
 
 const SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "check-deployable-hold-markers.mjs");
 const codes = (findings) => [...new Set(findings.map((f) => f.code))].sort();
@@ -93,11 +94,92 @@ test("every deploy set still carrying a hold refuses the apply; the pinned confo
   assert.ok(training.includes("training-campaign-job: ungoverned-first-party-image:training-campaign:runner"));
   const balancer = held("runtime-balancer");
   assert.ok(balancer.some((m) => m.includes("placeholder-binding-value:aivo-runtime-balancer-identity:AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST")));
-  assert.ok(balancer.includes("runtime-balancer: ungoverned-first-party-image:aivo-runtime-balancer:balancer"));
+  assert.ok(balancer.includes("runtime-balancer: malformed-image-digest:aivo-runtime-balancer:balancer"));
   const base = held("model-serving-base");
   assert.ok(base.some((m) => m.includes("placeholder-deployment-id:aivo-ali-binding-tutor-a")));
   assert.ok(base.some((m) => m.includes("placeholder-binding-value:aivo-ali-release-target-tutor-a:release-target.json#modelVersion")));
-  assert.deepEqual(Object.keys(DEPLOY_SETS).sort(), ["model-serving-base", "netpol-conformance", "runtime-balancer", "training-campaign-job"]);
+  assert.deepEqual(held("runtime-balancer-staging"), []);
+  assert.deepEqual(Object.keys(DEPLOY_SETS).sort(), ["model-serving-base", "netpol-conformance", "runtime-balancer", "runtime-balancer-staging", "training-campaign-job"]);
+});
+
+test("the staging fronts retain the canonical shadow identities, bounded requests and no worker activation", () => {
+  const docs = parseYamlDocuments(fs.readFileSync(path.join(ROOT, DEPLOY_SETS["runtime-balancer-staging"][0]), "utf8"));
+  assert.equal(docs.length, 10);
+  assert.ok(docs.every((d) => d.metadata.namespace === "aivo-staging"));
+  const record = JSON.parse(fs.readFileSync(path.join(ROOT, "infra/k8s/model-serving/supply-chain-record.json"), "utf8"));
+  for (const model of ["tutor", "reasoner"]) {
+    const name = `aivo-runtime-balancer-${model}`;
+    const profile = JSON.parse(fs.readFileSync(path.join(ROOT, `infra/runpod/serverless/${model}-qualification.json`), "utf8"));
+    const target = JSON.parse(fs.readFileSync(path.join(ROOT, `infra/runpod/deployments/dual-model/aivo-ali-inference-${model}-a.json`), "utf8"));
+    const data = docs.find((d) => d.kind === "ConfigMap" && d.metadata.name === `${name}-identity`).data;
+    assert.equal(data.AIVO_BALANCER_UPSTREAM_MODE, "runpod-serverless");
+    assert.equal(data.AIVO_BALANCER_EXPECTED_MODEL_ID, profile.modelId);
+    assert.equal(data.AIVO_BALANCER_EXPECTED_POOL, profile.pool);
+    assert.equal(data.AIVO_BALANCER_EXPECTED_STAGE, "shadow");
+    assert.equal(data.AIVO_BALANCER_EXPECTED_MODEL_VERSION, target.snapshotObjectKey.split("/")[2]);
+    assert.equal(data.AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST, target.modelSnapshotDigest);
+    assert.equal(Number(data.AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS), profile.coldStartTimeoutSeconds);
+    assert.equal(Number(data.AIVO_BALANCER_TIMEOUT_SECONDS), profile.requestTimeoutSeconds);
+    assert.equal(data.AIVO_BALANCER_MAX_CONCURRENCY, "1");
+    assert.equal(data.AIVO_BALANCER_MAX_QUEUE_DEPTH, "1");
+    assert.equal(data.AIVO_BALANCER_MAX_QUEUE_WAIT_SECONDS, "1");
+    assert.equal(data.AIVO_BALANCER_MAX_BODY_BYTES, "1048576");
+    assert.match(data.AIVO_BALANCER_UPSTREAMS, /^endpoint=https:\/\/[a-z0-9-]+\.api\.runpod\.ai$/);
+    const deployment = docs.find((d) => d.kind === "Deployment" && d.metadata.name === name);
+    assert.equal(deployment.spec.replicas, 1);
+    const pod = deployment.spec.template;
+    assert.equal(pod.metadata.labels["app.aivo.dev/role"], "model-runtime");
+    assert.equal(pod.spec.automountServiceAccountToken, false);
+    assert.equal(pod.spec.securityContext.runAsNonRoot, true);
+    const container = pod.spec.containers[0];
+    assert.equal(container.image, `${record.runtimeBalancerImage.name}@${record.runtimeBalancerImage.imageDigest}`);
+    for (const probe of [container.readinessProbe, container.livenessProbe]) {
+      assert.deepEqual(probe.httpGet, { path: "/ping", port: 9090 });
+    }
+    assert.equal(container.securityContext.allowPrivilegeEscalation, false);
+    assert.deepEqual(container.securityContext.capabilities.drop, ["ALL"]);
+    const secret = docs.find((d) => d.kind === "ExternalSecret" && d.metadata.name === `${name}-upstreams`);
+    assert.deepEqual(secret.spec.data.map((d) => d.secretKey).sort(), [
+      "AIVO_BALANCER_ADMIN_TOKEN", "AIVO_BALANCER_INBOUND_TOKEN",
+      "AIVO_BALANCER_RUNPOD_API_KEY", "AIVO_BALANCER_UPSTREAM_TOKEN_ENDPOINT",
+    ]);
+    assert.ok(secret.spec.data.every((d) => d.remoteRef.key === "aivo-staging/model-plane"));
+  }
+  const policy = docs.find((d) => d.kind === "NetworkPolicy").spec;
+  assert.deepEqual(policy.ingress[0].from, [{ podSelector: { matchLabels: { "app.kubernetes.io/name": "model-serving-svc" } } }]);
+  assert.deepEqual(policy.ingress[0].ports, [{ protocol: "TCP", port: 9090 }]);
+  assert.deepEqual(policy.egress[1].ports, [{ protocol: "TCP", port: 443 }]);
+  const gatewayPolicy = docs.find((d) => d.kind === "NetworkPolicy" && d.metadata.name === "model-serving-serverless-balancers").spec;
+  assert.deepEqual(gatewayPolicy.podSelector, { matchLabels: { "app.kubernetes.io/name": "model-serving-svc" } });
+  assert.deepEqual(gatewayPolicy.policyTypes, ["Egress"]);
+  assert.deepEqual(gatewayPolicy.egress[0].ports, [{ protocol: "TCP", port: 9090 }]);
+  assert.deepEqual(gatewayPolicy.egress[0].to[0].podSelector, {
+    matchLabels: { "app.aivo.dev/role": "model-runtime" },
+    matchExpressions: [{ key: "app", operator: "In", values: ["aivo-runtime-balancer-tutor", "aivo-runtime-balancer-reasoner"] }],
+  });
+});
+
+test("the recorded balancer release evidence matches the signed workflow artifact", () => {
+  const record = JSON.parse(fs.readFileSync(path.join(ROOT, "infra/k8s/model-serving/supply-chain-record.json"), "utf8"));
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "infra/runpod/balancer/image-evidence.json"), "utf8"));
+  const findings = evaluateAll({
+    record: { evidencePolicy: record.evidencePolicy, runtimeBalancerImage: record.runtimeBalancerImage },
+    templates: [],
+    evidenceDocs: [{ doc, source: "image-evidence-runtime-balancer" }],
+    now: doc.builtAt,
+    release: true,
+  });
+  assert.deepEqual(findings, []);
+});
+
+test("staging cannot pin an unrecorded balancer image while production markers remain holds", (t) => {
+  const tree = treeCopy(t);
+  tree.edit(DEPLOY_SETS["runtime-balancer-staging"][0], (s) =>
+    s.replaceAll(/aivo-runtime-balancer@sha256:[0-9a-f]{64}/g, `aivo-runtime-balancer@sha256:${"e".repeat(64)}`),
+  );
+  assert.ok(evaluateDeploySet("runtime-balancer-staging", tree.root).some((f) => f.message.includes("unrecorded-image-digest")));
+  assert.ok(evaluateDeploySet("runtime-balancer", tree.root).some((f) => f.message.includes("malformed-image-digest")));
+  assert.deepEqual(codes(evaluateTree(tree.root)), ["IMAGE-PIN-UNRECORDED"]);
 });
 
 test("a new unowned marker in a deployable path fails the default lane", (t) => {
@@ -207,7 +289,7 @@ test("re-pinning the withdrawn unsigned balancer image is refused, never a resol
   const messages = evaluateTree(tree.root).map((f) => `${f.code} ${f.message}`);
   assert.ok(messages.some((m) => m.startsWith("HOLD-REGISTER-STALE HM-15")), messages.join("\n"));
   assert.ok(messages.some((m) => m.startsWith("HOLD-UNENFORCED HM-10: enforcer non-pullable-image-marker lost its refusal")));
-  assert.ok(evaluateDeploySet("runtime-balancer", tree.root).some((f) => f.message.includes("ungoverned-first-party-image:aivo-runtime-balancer:balancer")));
+  assert.ok(evaluateDeploySet("runtime-balancer", tree.root).some((f) => f.message.includes("unrecorded-image-digest:aivo-runtime-balancer:balancer")));
 });
 
 test("a register entry cannot drop its enforcer or claim a scope it lacks", (t) => {

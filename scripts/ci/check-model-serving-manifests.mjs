@@ -800,7 +800,7 @@ export function placeholderPinIssues(docs) {
 /** image repository -> signed digest, from the supply-chain record. Pure. */
 export function recordedImageDigests(record) {
   const out = new Map();
-  for (const key of ["image", "trainingImage", "runtimeProxyImage"]) {
+  for (const key of ["image", "trainingImage", "runtimeProxyImage", "runtimeBalancerImage"]) {
     const entry = record?.[key];
     if (entry && typeof entry.name === "string" && /^sha256:[0-9a-f]{64}$/.test(String(entry.imageDigest ?? ""))) {
       out.set(entry.name, entry.imageDigest);
@@ -825,7 +825,7 @@ export function imagePinIssues(docs, recorded) {
       if (at < 0) continue;
       const repository = image.slice(0, at).replace(/:[^/:]+$/, "");
       const digest = image.slice(at + 1);
-      if (!recorded.has(repository) || digest === PLACEHOLDER_DIGEST) continue;
+      if (!recorded.has(repository) || !/^sha256:[0-9a-f]{64}$/.test(digest) || digest === PLACEHOLDER_DIGEST) continue;
       if (digest !== recorded.get(repository)) {
         issues.push(`unrecorded-image-digest:${name}:${String(container?.name ?? "?")}`);
       }

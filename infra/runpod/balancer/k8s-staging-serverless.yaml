@@ -1,0 +1,259 @@
+# Staging synthetic shadow fronts only. Applying these resources does not
+# activate RunPod workers, lift gateway kill switches or authorize learner traffic.
+# Seed aivo-staging/model-plane in Vault before applying.
+# node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer-staging
+# kubectl apply -f infra/runpod/balancer/k8s-staging-serverless.yaml
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: aivo-runtime-balancer-tutor-upstreams
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target: { name: aivo-runtime-balancer-tutor-upstreams, creationPolicy: Owner, deletionPolicy: Retain }
+  data:
+    - secretKey: AIVO_BALANCER_RUNPOD_API_KEY
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_RUNPOD_API_KEY }
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_ENDPOINT
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_UPSTREAM_TOKEN_TUTOR }
+    - secretKey: AIVO_BALANCER_INBOUND_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_INBOUND_TOKEN_TUTOR }
+    - secretKey: AIVO_BALANCER_ADMIN_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_ADMIN_TOKEN_TUTOR }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-runtime-balancer-tutor-identity
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  AIVO_BALANCER_PORT: "9090"
+  AIVO_BALANCER_UPSTREAM_MODE: "runpod-serverless"
+  AIVO_BALANCER_UPSTREAMS: "endpoint=https://znkoomkumiw4kx.api.runpod.ai"
+  AIVO_BALANCER_EXPECTED_MODEL_ID: "aivo-tutor"
+  AIVO_BALANCER_EXPECTED_MODEL_VERSION: "9d1823d2dee688a6b25e77009dc727688c44936e"
+  AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST: "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
+  AIVO_BALANCER_EXPECTED_STAGE: "shadow"
+  AIVO_BALANCER_EXPECTED_POOL: "default-tutoring"
+  AIVO_BALANCER_MAX_CONCURRENCY: "1"
+  AIVO_BALANCER_MAX_QUEUE_DEPTH: "1"
+  AIVO_BALANCER_MAX_QUEUE_WAIT_SECONDS: "1"
+  AIVO_BALANCER_MAX_BODY_BYTES: "1048576"
+  AIVO_BALANCER_TIMEOUT_SECONDS: "150"
+  AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS: "120"
+  AIVO_BALANCER_PROBE_INTERVAL_SECONDS: "5"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-runtime-balancer-tutor
+  namespace: aivo-staging
+  labels:
+    app: aivo-runtime-balancer-tutor
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: aivo-runtime-balancer-tutor }
+  template:
+    metadata:
+      labels:
+        app: aivo-runtime-balancer-tutor
+        app.aivo.dev/role: model-runtime
+      annotations:
+        secret.reloader.stakater.com/reload: aivo-runtime-balancer-tutor-upstreams
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{ name: ghcr-pull-secret }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: balancer
+          image: ghcr.io/artpromedia/aivo-runtime-balancer@sha256:f181603939ddc8255ab0c424c8989d4d7c8bd87320d9af4b12600fd014200577
+          ports: [{ containerPort: 9090 }]
+          envFrom:
+            - secretRef: { name: aivo-runtime-balancer-tutor-upstreams }
+            - configMapRef: { name: aivo-runtime-balancer-tutor-identity }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          livenessProbe:
+            httpGet: { path: /ping, port: 9090 }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /ping, port: 9090 }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-runtime-balancer-tutor
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  selector: { app: aivo-runtime-balancer-tutor }
+  ports: [{ port: 9090, targetPort: 9090, protocol: TCP }]
+---
+apiVersion: external-secrets.io/v1beta1
+kind: ExternalSecret
+metadata:
+  name: aivo-runtime-balancer-reasoner-upstreams
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  refreshInterval: 5m
+  secretStoreRef: { kind: ClusterSecretStore, name: k8s-secret-store }
+  target: { name: aivo-runtime-balancer-reasoner-upstreams, creationPolicy: Owner, deletionPolicy: Retain }
+  data:
+    - secretKey: AIVO_BALANCER_RUNPOD_API_KEY
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_RUNPOD_API_KEY }
+    - secretKey: AIVO_BALANCER_UPSTREAM_TOKEN_ENDPOINT
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_UPSTREAM_TOKEN_REASONER }
+    - secretKey: AIVO_BALANCER_INBOUND_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_INBOUND_TOKEN_REASONER }
+    - secretKey: AIVO_BALANCER_ADMIN_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_ADMIN_TOKEN_REASONER }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-runtime-balancer-reasoner-identity
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+data:
+  AIVO_BALANCER_PORT: "9090"
+  AIVO_BALANCER_UPSTREAM_MODE: "runpod-serverless"
+  AIVO_BALANCER_UPSTREAMS: "endpoint=https://zlhdk85kybiwdd.api.runpod.ai"
+  AIVO_BALANCER_EXPECTED_MODEL_ID: "aivo-reasoner"
+  AIVO_BALANCER_EXPECTED_MODEL_VERSION: "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+  AIVO_BALANCER_EXPECTED_ARTIFACT_DIGEST: "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
+  AIVO_BALANCER_EXPECTED_STAGE: "shadow"
+  AIVO_BALANCER_EXPECTED_POOL: "advanced-reasoning"
+  AIVO_BALANCER_MAX_CONCURRENCY: "1"
+  AIVO_BALANCER_MAX_QUEUE_DEPTH: "1"
+  AIVO_BALANCER_MAX_QUEUE_WAIT_SECONDS: "1"
+  AIVO_BALANCER_MAX_BODY_BYTES: "1048576"
+  AIVO_BALANCER_TIMEOUT_SECONDS: "150"
+  AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS: "120"
+  AIVO_BALANCER_PROBE_INTERVAL_SECONDS: "5"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aivo-runtime-balancer-reasoner
+  namespace: aivo-staging
+  labels:
+    app: aivo-runtime-balancer-reasoner
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: aivo-runtime-balancer-reasoner }
+  template:
+    metadata:
+      labels:
+        app: aivo-runtime-balancer-reasoner
+        app.aivo.dev/role: model-runtime
+      annotations:
+        secret.reloader.stakater.com/reload: aivo-runtime-balancer-reasoner-upstreams
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets: [{ name: ghcr-pull-secret }]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: balancer
+          image: ghcr.io/artpromedia/aivo-runtime-balancer@sha256:f181603939ddc8255ab0c424c8989d4d7c8bd87320d9af4b12600fd014200577
+          ports: [{ containerPort: 9090 }]
+          envFrom:
+            - secretRef: { name: aivo-runtime-balancer-reasoner-upstreams }
+            - configMapRef: { name: aivo-runtime-balancer-reasoner-identity }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+          livenessProbe:
+            httpGet: { path: /ping, port: 9090 }
+            periodSeconds: 15
+          readinessProbe:
+            httpGet: { path: /ping, port: 9090 }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: aivo-runtime-balancer-reasoner
+  namespace: aivo-staging
+  labels:
+    app.kubernetes.io/part-of: aivo-platform
+spec:
+  selector: { app: aivo-runtime-balancer-reasoner }
+  ports: [{ port: 9090, targetPort: 9090, protocol: TCP }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: aivo-runtime-balancers
+  namespace: aivo-staging
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: [aivo-runtime-balancer-tutor, aivo-runtime-balancer-reasoner]
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app.kubernetes.io/name: model-serving-svc }
+      ports: [{ protocol: TCP, port: 9090 }]
+  egress:
+    - to:
+        - namespaceSelector: {}
+      ports: [{ protocol: UDP, port: 53 }, { protocol: TCP, port: 53 }]
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
+      ports: [{ protocol: TCP, port: 443 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-serving-serverless-balancers
+  namespace: aivo-staging
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: model-serving-svc }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.aivo.dev/role: model-runtime }
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [aivo-runtime-balancer-tutor, aivo-runtime-balancer-reasoner]
+      ports: [{ protocol: TCP, port: 9090 }]

@@ -1,0 +1,62 @@
+{
+  "kind": "aivo.image-evidence/1",
+  "lane": "runtime-balancer",
+  "image": "ghcr.io/artpromedia/aivo-runtime-balancer",
+  "imageDigest": "sha256:f181603939ddc8255ab0c424c8989d4d7c8bd87320d9af4b12600fd014200577",
+  "sourceCommit": "22b4fe916569df9039bb3a7aeb15d761028be278",
+  "baseImage": {
+    "ref": "python",
+    "tag": "3.12-alpine",
+    "digest": "sha256:5789aa194f757888f41fa3d48e14b6feaa1b57c0af0b56fcb1372d6474d3bff0"
+  },
+  "platform": "linux/amd64",
+  "dockerfile": "infra/runpod/balancer/Dockerfile",
+  "sbom": {
+    "digest": "sha256:d623d54ffd5d35077f32a09f535b1c15d1a8e84f36512dc7056867656ed0ca46",
+    "format": "cyclonedx-json",
+    "tool": "syft",
+    "version": "1.51.1",
+    "components": 937,
+    "catalogerExclusions": []
+  },
+  "scanScope": {
+    "note": "the vulnerability result covers the SBOM produced under these cataloger exclusions on this platform — nothing else",
+    "platform": "linux/amd64",
+    "catalogerExclusions": []
+  },
+  "scan": {
+    "tool": "grype",
+    "version": "0.118.0",
+    "digest": "sha256:a93f173eb7a54dca801d81488c459a70cdb10c3fe6b1ab6c5d004aabce94e1a4",
+    "dbBuilt": "2026-10-30T06:23:28Z",
+    "at": "2026-10-30T22:51:42.342731082Z",
+    "failOn": "high",
+    "counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 14,
+      "low": 1,
+      "negligible": 1
+    },
+    "unknownSeverity": 0,
+    "ignored": 0
+  },
+  "provenance": {
+    "type": "slsaprovenance (cosign attest)",
+    "digest": "sha256:7392e332ed9a9ad21b326767204851bf5fe37bdacac45688bf241afcacb5f939"
+  },
+  "signature": {
+    "tool": "cosign",
+    "mode": "keyless",
+    "identity": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/model-runtime-balancer-supply-chain.yml@refs/heads/main",
+    "oidcIssuer": "https://token.actions.githubusercontent.com",
+    "verifiedInRun": true
+  },
+  "builtAt": "2026-10-30T22:51:52Z",
+  "workflowRun": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/41140607706/attempts/1",
+  "runtimeVersions": {
+    "python": "3.12.16"
+  },
+  "floorRecordDigest": "sha256:ff3fdb151e875c49e1daf56ddd62b0c11cdf9aeede73aec9bab38fa85bf43490",
+  "floorStatus": "PASS"
+}
