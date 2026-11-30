@@ -464,3 +464,61 @@ test("the verifier refuses an export that is unbound, bound to another database,
     assert.match(checkServerEvidence(tampered, { key: KEY, candidate: candidate() }).reason, new RegExp(`^server_evidence_malformed:${reason}:`));
   }
 });
+
+test("X-07: authored and Today flows export canonicalObjectiveId; conflicting objectives remain unresolved", () => {
+  // Authored session with persisted canonicalObjectiveId exports the canonical ID before and after completion.
+  const openAuthored = sessionRow({
+    id: OPEN_SESSION,
+    status: "IN_PROGRESS",
+    completedAt: null,
+    planVersion: null,
+    canonicalObjectiveId: "u.math.ccss.3-nf-a-1",
+    todayObjectiveId: null,
+  });
+  const openBody = buildServerEvidence(
+    input({
+      requested: { sessionIds: [OPEN_SESSION], learnerIds: [] },
+      sessions: [openAuthored],
+      events: [attemptRow("att-open", 1, { sessionId: OPEN_SESSION })],
+      summaries: [],
+    }),
+  );
+  assert.equal(openBody.sessions[0].objectiveId, "u.math.ccss.3-nf-a-1");
+
+  // Completed authored session where canonicalObjectiveId was persisted at prepare exports canonical u.* even if legacy summary held a raw standard code.
+  const completedAuthored = buildServerEvidence(
+    input({
+      sessions: [sessionRow({ canonicalObjectiveId: "u.math.ccss.3-nf-a-1" })],
+      summaries: [completedSummary({ objectiveId: "3.NF.A.1" })],
+    }),
+  );
+  assert.equal(completedAuthored.sessions[0].objectiveId, "u.math.ccss.3-nf-a-1");
+
+  // Completed Today flow with matching canonical objective IDs exports cleanly.
+  const completedToday = buildServerEvidence(
+    input({
+      sessions: [sessionRow({ canonicalObjectiveId: "u.math.ccss.3-nf-a-1", todayObjectiveId: "u.math.ccss.3-nf-a-1" })],
+      summaries: [completedSummary({ objectiveId: "u.math.ccss.3-nf-a-1" })],
+    }),
+  );
+  assert.equal(completedToday.sessions[0].objectiveId, "u.math.ccss.3-nf-a-1");
+
+  // Conflicting prepare vs Today canonical IDs stay unresolved (null).
+  const conflictingToday = buildServerEvidence(
+    input({
+      sessions: [sessionRow({ canonicalObjectiveId: "u.math.ccss.3-nf-a-1", todayObjectiveId: "u.math.ccss.4-nf-a-1" })],
+      summaries: [completedSummary({ objectiveId: "u.math.ccss.3-nf-a-1" })],
+    }),
+  );
+  assert.equal(conflictingToday.sessions[0].objectiveId, null);
+
+  // Conflicting prepare vs completion canonical IDs stay unresolved (null).
+  const conflictingCompletion = buildServerEvidence(
+    input({
+      sessions: [sessionRow({ canonicalObjectiveId: "u.math.ccss.3-nf-a-1" })],
+      summaries: [completedSummary({ objectiveId: "u.math.ccss.4-nf-a-1" })],
+    }),
+  );
+  assert.equal(conflictingCompletion.sessions[0].objectiveId, null);
+});
+

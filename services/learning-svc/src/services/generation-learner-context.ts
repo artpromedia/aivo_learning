@@ -588,6 +588,59 @@ export interface LearnerContextResolverInput {
   iepDeps?: LoadGovernedIepGoalsDeps;
 }
 
+function denylistStringList(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0);
+}
+
+/**
+ * BE-12: Build a merged per-learner PII denylist from a learner record
+ * (`learners` row) so normal lesson preparation and Studio apply the exact
+ * same governed identity filter before goal text or themes leave learning-svc.
+ */
+export function buildLearnerPiiDenylistFromRecord(input: {
+  learnerId: string;
+  learnerRow?: Record<string, unknown> | null;
+  override?: LearnerPiiDenylist | null;
+}): LearnerPiiDenylist {
+  const supportPrefs = (input.learnerRow?.supportPreferences ?? {}) as Record<string, unknown>;
+  const externalSchool = (input.learnerRow?.externalSchool ?? null) as Record<string, unknown> | null;
+  const legalName =
+    input.override?.legalName ??
+    (typeof input.learnerRow?.name === "string" ? input.learnerRow.name : null);
+  const preferredName =
+    input.override?.preferredName ??
+    (typeof supportPrefs.preferredName === "string" ? supportPrefs.preferredName : null);
+  const nicknames = [
+    ...denylistStringList(supportPrefs.nicknames),
+    ...(input.override?.nicknames ?? []),
+  ];
+  const guardianNames = [
+    ...denylistStringList(supportPrefs.guardianNames),
+    ...(input.override?.guardianNames ?? []),
+  ];
+  const siblingNames = [
+    ...denylistStringList(supportPrefs.siblingNames),
+    ...(input.override?.siblingNames ?? []),
+  ];
+  const schoolName =
+    input.override?.schoolName ??
+    (typeof externalSchool?.name === "string" ? externalSchool.name : null) ??
+    (typeof supportPrefs.schoolName === "string" ? supportPrefs.schoolName : null) ??
+    (typeof input.learnerRow?.districtName === "string" ? input.learnerRow.districtName : null);
+  const districtIdentifiers =
+    typeof input.learnerRow?.districtName === "string" && input.learnerRow.districtName.trim()
+      ? [input.learnerRow.districtName.trim()]
+      : [];
+  const identifiers = [
+    input.learnerId,
+    ...districtIdentifiers,
+    ...denylistStringList(supportPrefs.identifiers),
+    ...(input.override?.identifiers ?? []),
+  ];
+  return { legalName, preferredName, nicknames, guardianNames, siblingNames, schoolName, identifiers };
+}
+
 /**
  * One resolver per prepare: the IEP goals and the interest decision are
  * read once, and a context is built for each lesson the prepare may
@@ -595,6 +648,12 @@ export interface LearnerContextResolverInput {
  * lesson's skill).
  */
 export function createLearnerContextResolver(db: unknown, input: LearnerContextResolverInput): (lesson: { skillCode: string; standardCodes: readonly string[] }) => Promise<GenerationLearnerContext> {
+  const firstLegalName = input.learnerNames.find((n): n is string => typeof n === "string" && n.trim().length > 0) ?? null;
+  const effectiveDenylist: LearnerPiiDenylist = {
+    ...(input.learnerPiiDenylist ?? {}),
+    legalName: input.learnerPiiDenylist?.legalName ?? firstLegalName,
+    identifiers: [...(input.learnerPiiDenylist?.identifiers ?? []), input.learnerId],
+  };
   let loaded: Promise<{ iep: GovernedIepLinks; interestTheme: string | null }> | null = null;
   const load = () =>
     (loaded ??= Promise.all([
@@ -605,17 +664,16 @@ export function createLearnerContextResolver(db: unknown, input: LearnerContextR
           learnerId: input.learnerId,
           lookup: input.lookup,
           learnerNames: input.learnerNames,
-          ...(input.learnerPiiDenylist ? { learnerPiiDenylist: input.learnerPiiDenylist } : {}),
+          learnerPiiDenylist: effectiveDenylist,
           ...(input.injectionClassifier ? { injectionClassifier: input.injectionClassifier } : {}),
         },
         input.iepDeps,
       ),
       input.resolveInterestTheme().catch(() => null),
     ]).then(([iep, rawTheme]) => {
-      const redactedTheme =
-        rawTheme && input.learnerPiiDenylist
-          ? redactTextWithLearnerDenylist(rawTheme, input.learnerPiiDenylist)
-          : rawTheme;
+      const redactedTheme = rawTheme
+        ? redactTextWithLearnerDenylist(rawTheme, effectiveDenylist)
+        : rawTheme;
       const interestTheme =
         redactedTheme && !/\[(redacted)\]|\b(the learner|a family member|the school)\b/i.test(redactedTheme)
           ? redactedTheme

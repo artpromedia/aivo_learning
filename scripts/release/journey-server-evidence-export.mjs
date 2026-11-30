@@ -491,14 +491,35 @@ export function buildServerEvidence(input) {
     // The adaptive plan revision the session is at (0 until the plan is revised): the `planVersion` the client is sent.
     // `skillCode` is a display label on some authored lessons ("3.NF.A.2 - Fractions on a number line"). It stands in for
     // the objective, as it does on the completion receipt, only when it is an identifier; otherwise there is none.
+    // X-07: Prefer the canonical objective ID (`u.*`) persisted at prepare / completion; conflicting prepare, Today, or
+    // completion canonical IDs remain unresolved (`null`) rather than exporting an incorrect objective.
+    const CANONICAL_OBJ = /^u\.[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+$/i;
     const skillCode = TOKEN.test(row.skillCode ?? "") ? row.skillCode : null;
+    const canonicalObj = token(row.canonicalObjectiveId ?? null, "objectiveId");
+    const todayObj = token(row.todayObjectiveId ?? null, "objectiveId");
+    const summaryObj = completed ? token(summary?.objectiveId ?? null, "objectiveId") : null;
+    let resolvedObjectiveId;
+    if (canonicalObj && todayObj && canonicalObj !== todayObj) {
+      resolvedObjectiveId = null;
+    } else if (completed) {
+      const boundCanonical = [canonicalObj, todayObj].find((v) => v && CANONICAL_OBJ.test(v)) ?? null;
+      if (summaryObj && CANONICAL_OBJ.test(summaryObj)) {
+        resolvedObjectiveId = boundCanonical && boundCanonical !== summaryObj ? null : summaryObj;
+      } else if (boundCanonical) {
+        resolvedObjectiveId = boundCanonical;
+      } else {
+        resolvedObjectiveId = summaryObj ?? todayObj ?? skillCode;
+      }
+    } else {
+      resolvedObjectiveId = canonicalObj ?? todayObj ?? null;
+    }
     const planVersion = Number(row.planVersion ?? 0);
     if (!Number.isSafeInteger(planVersion) || planVersion < 0) fail("value_not_exportable", "artifactVersion");
     const session = {
       sessionId: token(row.id.toLowerCase(), "sessionId"),
       learnerRef: sha256Ref(row.learnerId),
-      // The objective the completion was recorded against. Before a completion: the objective the Today task bound the session to, or none.
-      objectiveId: token(completed ? summary?.objectiveId ?? skillCode : row.todayObjectiveId, "objectiveId"),
+      // The objective the completion was recorded against. Before a completion: the canonical/Today objective bound at prepare, or none.
+      objectiveId: resolvedObjectiveId,
       contentId: token(row.templateId, "contentId"),
       // Content and rubric versions are completion facts (the completion receipt's sourceVersion and policyVersion).
       contentVersion: completed ? token(summary?.contentVersion ?? "authored-v1", "contentVersion") : null,
@@ -587,6 +608,7 @@ export async function readCandidateRows(sql, { candidate, tenantId, sessionIds =
                  (coalesce(s.session_data, '{}'::jsonb) ? 'lessonShell') AS "isLessonShell",
                  s.session_data #>> '{lessonShell,templateId}' AS "templateId",
                  s.session_data #>> '{lessonShell,lesson,skillCode}' AS "skillCode",
+                 s.session_data #>> '{lessonShell,canonicalObjectiveId}' AS "canonicalObjectiveId",
                  s.session_data #>> '{lessonShell,todayBinding,objectiveId}' AS "todayObjectiveId",
                  s.session_data #>> '{lessonShell,state,adaptive,planVersion}' AS "planVersion",
                  s.quality_gate_result -> 'lessonServingDecision' AS "servingDecision"

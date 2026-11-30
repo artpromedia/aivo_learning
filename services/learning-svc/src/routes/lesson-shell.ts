@@ -390,7 +390,8 @@ import {
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
-import { createLearnerContextResolver } from "../services/generation-learner-context.js";
+import { buildLearnerPiiDenylistFromRecord, createLearnerContextResolver } from "../services/generation-learner-context.js";
+import { canonicalObjectiveIdsForSkills, resolveCanonicalObjectiveId } from "../services/canonical-objective.js";
 import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import {
   RESERVE_FILL_SERVICE_NAME,
@@ -685,6 +686,8 @@ export interface ShellSessionData {
     /** G2: immutable Today task occurrence bound to this launched session. */
     taskOccurrenceId?: string | null;
     todayBinding?: TodayLessonBinding;
+    /** X-07: canonical universe objective ID (`u.*`) bound at prepare time, or null when ambiguous/unmapped. */
+    canonicalObjectiveId?: string | null;
     /** D05: the entry provenance (teacher_assigned | homework_upload) the
      * serve was bound under — persisted with the session so a deep-link
      * replay resolves it and the completion ledger cites the version. */
@@ -2364,9 +2367,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
-    // Learner row (also the learner_inactive / grade source).
+    // Learner row (also the learner_inactive / grade source and BE-12 PII denylist source).
     const [learnerRow] = await db
-      .select({ id: learners.id, name: learners.name, gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .select({
+        id: learners.id,
+        name: learners.name,
+        gradeLevel: learners.gradeLevel,
+        curriculumAlignment: learners.curriculumAlignment,
+        supportPreferences: learners.supportPreferences,
+        externalSchool: learners.externalSchool,
+        districtName: learners.districtName,
+      })
       .from(learners)
       .where(eq(learners.id, learnerId));
     if (!learnerRow) return state("learner_inactive");
@@ -3595,6 +3606,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // withdrawn consent returned before this line. Sent to ai-svc only,
       // never logged; the cache key carries its digest. The learner's name
       // is passed for one use: removing it from goal statements.
+      const learnerPiiDenylist = buildLearnerPiiDenylistFromRecord({
+        learnerId,
+        learnerRow: learnerRow as Record<string, unknown>,
+      });
       const baseLearnerContextResolver = adaptivePlan
         ? createLearnerContextResolver(db, {
             tenantId,
@@ -3606,6 +3621,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             activeAccommodations: governed.plannerInputs.activeAccommodations,
             resolveInterestTheme: () => resolveHomeworkInterestTheme({ approvedTheme, tenantId, learnerId, tutorSlug, enrolledGrade: adaptation.gradeLevel ?? null }),
             learnerNames: [learnerRow.name],
+            learnerPiiDenylist,
           })
         : null;
       // WS4.2: Fail closed when the learner's IEP cannot be read — never pass
@@ -5769,9 +5785,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       lessonVersion: composed.lessonVersion,
       teachingAttachment: composed.teachingAttachment,
     });
+    const servedCanonicalObjectiveIds = canonicalObjectiveIdsForSkills([...servedGraphSkillIds, effectiveSkillCode]);
     let todayBinding: TodayLessonBinding | undefined;
     if (todayOccurrence && body.todayCommandId) {
-      const servedIds = new Set([...servedGraphSkillIds, effectiveSkillCode, composed.templateId]);
+      const servedIds = new Set([...servedGraphSkillIds, ...servedCanonicalObjectiveIds, effectiveSkillCode, composed.templateId]);
       if ((todayOccurrence.objectiveId && !servedIds.has(todayOccurrence.objectiveId)) ||
           (todayOccurrence.graphSkillId && !servedIds.has(todayOccurrence.graphSkillId)) ||
           (body.todayLessonId && body.todayLessonId !== composed.templateId)) return todayRefusal();
@@ -5783,6 +5800,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         commandId: body.todayCommandId,
       };
     }
+    const canonicalObjectiveId = resolveCanonicalObjectiveId({
+      todayObjectiveId: todayBinding?.objectiveId ?? null,
+      primaryGraphSkillId: todayBinding?.graphSkillId ?? servedGraphSkillIds[0] ?? null,
+      graphSkillIds: servedGraphSkillIds,
+      skillCode: effectiveSkillCode,
+    });
     provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
       servedContentPin: contentPin,
       ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
@@ -5819,6 +5842,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : null,
         taskOccurrenceId,
         ...(todayBinding ? { todayBinding } : {}),
+        canonicalObjectiveId,
         entry: assignmentEntry
           ? { ...assignmentEntry, ...(taskOccurrenceId ? { taskOccurrenceId } : {}) }
           : null,
@@ -9338,10 +9362,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const contentVersionAtCompletion = servedContentVersion(shellData.lesson.steps as unknown[]);
       const boundTaskOccurrenceId =
         shellData.todayBinding?.taskOccurrenceId ?? shellData.taskOccurrenceId ?? shellData.entry?.taskOccurrenceId ?? null;
-      const objectiveIdAtCompletion =
-        shellData.todayBinding?.objectiveId ?? (planTarget.standardCode && planTarget.standardCode !== "authored"
-          ? planTarget.standardCode
-          : primaryTargetKey || null);
+      const canonicalObjectiveAtCompletion = resolveCanonicalObjectiveId({
+        todayObjectiveId: shellData.todayBinding?.objectiveId ?? null,
+        persistedCanonicalObjectiveId: shellData.canonicalObjectiveId ?? null,
+        primaryGraphSkillId: shellData.todayBinding?.graphSkillId ?? evidenceKeying.primaryGraphSkillId ?? null,
+        graphSkillIds: targetSkillIds.length > 0 ? targetSkillIds : evidenceKeying.graphSkillIds,
+        skillCode: shellData.lesson.skillCode,
+      });
+      const objectiveIdAtCompletion = canonicalObjectiveAtCompletion;
       const governedCompletionBase: GovernedCompletionContext = {
         objectiveId: objectiveIdAtCompletion,
         graphSkillId: shellData.todayBinding?.graphSkillId ?? evidenceKeying.primaryGraphSkillId ?? (primaryTargetKey || null),
