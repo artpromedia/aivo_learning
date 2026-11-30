@@ -379,6 +379,20 @@ class TutorChatResponse(BaseModel):
     latency_ms: int | None = None
 
 
+# A LESSON_SHELL reply is a whole multi-step lesson (title, objective and every
+# planned step with prompts, simple prompts, hints, choices and activity
+# payloads). The 2000-token request default truncated it mid-JSON
+# (stop_reason max_tokens), so every fresh generation failed validation. A
+# caller that sends max_tokens keeps its own value.
+LESSON_SHELL_MAX_TOKENS = 4096
+
+
+def _content_max_tokens(req: ContentRequest) -> int:
+    if req.content_type == "LESSON_SHELL" and "max_tokens" not in req.model_fields_set:
+        return LESSON_SHELL_MAX_TOKENS
+    return req.max_tokens
+
+
 @router.post("/generate", response_model=ContentResponse)
 async def generate_content(req: ContentRequest):
     # ONE governed scope decides the level the lesson is WRITTEN at and the
@@ -530,7 +544,7 @@ async def generate_content(req: ContentRequest):
             result = await generate_completion(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
-                max_tokens=req.max_tokens,
+                max_tokens=_content_max_tokens(req),
                 tenant_id=req.brain_context.get("tenant_id"),
                 prompt_version=prompt_version("content_generation"),
                 routing=routing_ctx,

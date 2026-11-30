@@ -616,6 +616,7 @@ def _client(monkeypatch):
     async def stub_completion(system_prompt, user_prompt, **kwargs):  # STUB, not a model
         captured["system"] = system_prompt
         captured["user"] = user_prompt
+        captured["max_tokens"] = kwargs.get("max_tokens")
         return {
             "content": STUB_LESSON,
             "model": "stub-generation",
@@ -648,6 +649,16 @@ def _body(**extra) -> dict:
         "content_type": "LESSON_SHELL",
         **extra,
     }
+
+
+def test_a_lesson_shell_gets_the_whole_lesson_output_budget_unless_the_caller_sets_one(monkeypatch):
+    client, captured = _client(monkeypatch)
+    assert client.post("/api/ai/generate", json=_body()).status_code == 200
+    assert captured["max_tokens"] == generate_mod.LESSON_SHELL_MAX_TOKENS
+    assert client.post("/api/ai/generate", json=_body(max_tokens=1500)).status_code == 200
+    assert captured["max_tokens"] == 1500
+    assert client.post("/api/ai/generate", json=_body(content_type="LESSON")).status_code == 200
+    assert captured["max_tokens"] == 2000
 
 
 def test_route_renders_the_sent_plan_and_profile_and_logs_neither(monkeypatch, caplog):
