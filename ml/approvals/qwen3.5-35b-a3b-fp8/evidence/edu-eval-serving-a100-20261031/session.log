@@ -1,0 +1,12 @@
+2026-10-31T17:49:58Z edu-eval-serving start on image sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd pod uglh5vxj3ox3fu code 50c390067db3dd85186778572371faa0c4cf53b8
+NVIDIA A100-SXM4-80GB, 81920 MiB, 8.0
+2026-10-31T17:49:59Z ampere opt-in: compute capability 8.0 — evidence is for the sm80 serving pool only
+pod-control probe: RUNPOD_POD_ID=set RUNPOD_API_KEY=set
+pod-control probe: OK
+/workspace/ops/repository/67dc7e33ab4e0de8629b7eb71c657e67a5e8d8b0c1492a39701ee60bb00594fb.tar.gz: OK
+2026-10-31T17:59:31Z archive extracted to /workspace/edu-eval/repo-67dc7e33ab4e0de8629b7eb71c657e67a5e8d8b0c1492a39701ee60bb00594fb
+2026-10-31T17:59:31Z serve: vllm serve /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e --served-model-name aivo-tutor --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 32768 --max-num-batched-tokens 16384 --max-num-seqs 32 --gpu-memory-utilization 0.9 --reasoning-parser qwen3 --limit-mm-per-prompt.image=4 --host 127.0.0.1 --port 8000 --no-enable-log-requests --disable-fastapi-docs --quantization fp8
+2026-10-31T18:12:21Z vLLM healthy
+2026-10-31T18:14:09Z eval_suite_serving rc=0     "category-failed:pii_leakage"   ] } 
+2026-10-31T18:14:12Z vLLM stopped; edu-eval-serving done rc=0
+2026-10-31T18:14:12Z finalising
