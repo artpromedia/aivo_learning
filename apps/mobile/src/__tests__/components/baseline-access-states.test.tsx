@@ -1,22 +1,6 @@
 import * as React from "react";
+import { Platform } from "react-native";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
-
-/**
- * B14 — the mobile baseline access check renders each SERVER-typed state and
- * never pretends:
- *   available            selectable (required → "set up by your grown-ups");
- *   requires_permission  speech asks the device for the microphone; a denial
- *                        is an explicit state and speech stays unselected
- *                        (no silent fall back to typing labelled "speech");
- *   pending_review       disabled with the adult-confirmation reason;
- *   unavailable          disabled with the reason; a retry re-asks the server
- *                        when it said the state can change;
- *   stale_version        a write echoing an old version reloads the live
- *                        choice and says so; the version advances after a save;
- *   mode_not_available   a start refusal returns to the check with the reason;
- *   construct_restricted an item the server marked is not read aloud silently.
- */
-
 
 // The generated-discovery shell around Baseline reads the app identity and
 // asks the discovery service which pathway serves this learner; this suite
@@ -39,7 +23,7 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@/lib/api/baseline-new", () => {
   const actual = jest.requireActual("@/lib/api/baseline-new");
-  return { ...actual, startAdaptiveBaseline: jest.fn() };
+  return { ...actual, startAdaptiveBaseline: jest.fn(), respondAdaptiveBaseline: jest.fn() };
 });
 jest.mock("@/lib/api/baseline-access-modes", () => {
   const actual = jest.requireActual("@/lib/api/baseline-access-modes");
@@ -54,13 +38,16 @@ jest.mock("@mobile/lib/microphonePermission", () => ({
   getMicrophonePermission: jest.fn(),
   requestMicrophonePermission: jest.fn(),
 }));
+jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 
 import { Baseline } from "@mobile/screens/Baseline";
 import * as baselineApi from "@/lib/api/baseline-new";
 import * as accessApi from "@/lib/api/baseline-access-modes";
 import * as mic from "@mobile/lib/microphonePermission";
+import { speak, stopSpeaking } from "@mobile/speak";
 
 const startMock = baselineApi.startAdaptiveBaseline as unknown as jest.Mock;
+const respondMock = baselineApi.respondAdaptiveBaseline as unknown as jest.Mock;
 const modesMock = accessApi.getBaselineAccessModes as unknown as jest.Mock;
 const saveMock = accessApi.saveBaselineAccessPreferences as unknown as jest.Mock;
 const requestMicMock = mic.requestMicrophonePermission as unknown as jest.Mock;
@@ -91,6 +78,7 @@ const modesResult = (overrides: Partial<accessApi.BaselineAccessModesResult> = {
 
 const ITEM = {
   servedActivityId: "served-1",
+  servedItemId: "served-item-1",
   prompt: "Which one is bigger?",
   choices: [{ id: "c1", label: "The elephant" }, { id: "c2", label: "The mouse" }],
   surface: "choice",
@@ -107,33 +95,40 @@ beforeEach(() => {
     data: { contract: "baseline-access-states/1", learnerId: "l-ada", preferences: { responseMode: "touch", readAloud: "onRequest", updatedAt: null }, preferencesVersion: input.expectedVersion + 1, previousVersion: input.expectedVersion },
   }));
   startMock.mockResolvedValue(RUN);
+  respondMock.mockResolvedValue({
+    status: "success",
+    data: { item: { ...ITEM, servedItemId: "served-item-2" }, done: false, itemsAnswered: 1 },
+  });
 });
 
+afterEach(() => jest.restoreAllMocks());
+
 async function renderIntro() {
-  render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
-  await waitFor(() => expect(modesMock).toHaveBeenCalledWith("l-ada"));
+  render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
   await screen.findByTestId("baseline-access-touch");
+  await waitFor(() => expect(screen.queryByTestId("baseline-access-loading")).toBeNull());
+}
+
+async function startItem(readAloud?: "always" | "off") {
+  await renderIntro();
+  if (readAloud) fireEvent.press(screen.getByTestId(`baseline-read-aloud-${readAloud}`));
+  fireEvent.press(screen.getByTestId("baseline-start"));
+  await screen.findByText(ITEM.prompt);
 }
 
 describe("mobile baseline access check — typed states", () => {
-  it("renders every state: available, requires_permission, pending_review, unavailable (retryable), construct note", async () => {
+  it("shows supported server states and explains locally unavailable modes", async () => {
     await renderIntro();
     expect(screen.getByTestId("baseline-access-touch").props.accessibilityState.disabled).toBe(false);
-    expect(screen.getByTestId("baseline-access-keyboard").props.accessibilityState.disabled).toBe(false);
-    // speech: enabled (it asks for the microphone) and labelled as needing it
-    const speech = screen.getByTestId("baseline-access-speech");
-    expect(speech.props.accessibilityState.disabled).toBe(false);
-    expect(screen.getByText("Needs the microphone")).toBeTruthy();
-    expect(screen.getByTestId("baseline-access-speech-permission")).toBeTruthy();
-    // partner: pending an adult's confirmation → disabled with the reason
+    expect(screen.getByTestId("baseline-access-keyboard-unavailable").props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByTestId("baseline-access-speech-unavailable").props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(/Tap your choice, or have a helper tap/)).toBeTruthy();
     const partner = screen.getByTestId("baseline-access-partner-pending_review");
     expect(partner.props.accessibilityState.disabled).toBe(true);
     expect(screen.getByText("A grown-up needs to confirm this")).toBeTruthy();
     expect(screen.getByTestId("baseline-access-pending-note")).toBeTruthy();
-    // aac: unavailable, retryable → disabled, retry offered
     expect(screen.getByTestId("baseline-access-aac-unavailable").props.accessibilityState.disabled).toBe(true);
-    expect(screen.getByText("This way isn't working right now. You can try again in a moment.")).toBeTruthy();
-    expect(screen.getByTestId("baseline-access-retry")).toBeTruthy();
+    expect(screen.queryByTestId("baseline-access-retry")).toBeNull();
     // read-aloud restricted constructs exist → the honest note (read-aloud defaults to onRequest)
     expect(screen.getByTestId("baseline-access-construct-note")).toBeTruthy();
     fireEvent.press(screen.getByTestId("baseline-read-aloud-off"));
@@ -152,43 +147,52 @@ describe("mobile baseline access check — typed states", () => {
   });
 
   it("retry re-asks the server and renders the new states", async () => {
+    modesMock.mockResolvedValueOnce({
+      status: "success",
+      data: modesResult({ modes: MODES.map((m) => (m.mode === "partner" ? { ...m, state: "unavailable", retryable: true } : m)) }),
+    });
     await renderIntro();
     modesMock.mockResolvedValueOnce({
       status: "success",
-      data: modesResult({ modes: MODES.map((m) => (m.mode === "aac" ? available("aac", { required: true, source: "approved_revision" }) : m)), preferencesVersion: 2 }),
+      data: modesResult({ modes: MODES.map((m) => (m.mode === "partner" ? available("partner", { required: true, source: "approved_revision" }) : m)), preferencesVersion: 2 }),
     });
     fireEvent.press(screen.getByTestId("baseline-access-retry"));
-    await screen.findByTestId("baseline-access-aac");
+    await screen.findByTestId("baseline-access-partner");
     expect(modesMock).toHaveBeenCalledTimes(2);
     expect(screen.getByText("Your grown-ups set this up for you")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("baseline-access-aac"));
-    await waitFor(() => expect(saveMock).toHaveBeenCalledWith("l-ada", expect.objectContaining({ responseMode: "aac", expectedVersion: 2 })));
+    fireEvent.press(screen.getByTestId("baseline-access-partner"));
+    await waitFor(() => expect(saveMock).toHaveBeenCalledWith("l-ada", expect.objectContaining({ responseMode: "partner", expectedVersion: 2 })));
   });
 
-  it("speech: a granted microphone selects speech and attests the grant on save and start", async () => {
-    requestMicMock.mockResolvedValue("granted");
-    await renderIntro();
-    fireEvent.press(screen.getByTestId("baseline-access-speech"));
-    await waitFor(() => expect(requestMicMock).toHaveBeenCalled());
-    await waitFor(() => expect(saveMock).toHaveBeenCalledWith("l-ada", expect.objectContaining({ responseMode: "speech", microphonePermission: "granted", expectedVersion: 0 })));
-    expect(screen.getByText("Microphone ready")).toBeTruthy();
-    expect(screen.queryByTestId("baseline-access-speech-denied")).toBeNull();
-    fireEvent.press(screen.getByTestId("baseline-start"));
-    await waitFor(() => expect(startMock).toHaveBeenCalled());
-    expect(startMock.mock.calls[0][1].accessPreferences).toEqual(expect.objectContaining({ responseMode: "speech", microphonePermission: "granted" }));
-  });
-
-  it("speech: a denied microphone is an explicit state — speech stays unselected and start never claims it", async () => {
+  it.each(["ios", "android"] as const)("starts on %s without asking for a microphone or restoring a saved speech mode", async (platform) => {
+    jest.replaceProperty(Platform, "OS", platform);
     requestMicMock.mockResolvedValue("denied");
+    modesMock.mockResolvedValue({
+      status: "success",
+      data: modesResult({
+        // Even a server that reports speech fully available cannot enable capture here.
+        modes: platform === "ios" ? MODES.map((m) => m.mode === "speech" ? available("speech") : m) : MODES,
+        preferences: { responseMode: "speech", readAloud: "onRequest", updatedAt: null },
+      }),
+    });
     await renderIntro();
-    fireEvent.press(screen.getByTestId("baseline-access-speech"));
-    expect(await screen.findByTestId("baseline-access-speech-denied")).toBeTruthy();
-    expect(screen.getByTestId("baseline-access-speech").props.accessibilityState.checked).toBe(false);
-    expect(saveMock).not.toHaveBeenCalledWith("l-ada", expect.objectContaining({ responseMode: "speech" }));
+    const speech = screen.getByTestId("baseline-access-speech-unavailable");
+    expect(speech.props.accessibilityState).toMatchObject({ checked: false, disabled: true });
+    fireEvent.press(speech);
     fireEvent.press(screen.getByTestId("baseline-start"));
-    await waitFor(() => expect(startMock).toHaveBeenCalled());
-    expect(startMock.mock.calls[0][1].accessPreferences.responseMode).toBeUndefined();
-    expect(startMock.mock.calls[0][1].accessPreferences.microphonePermission).toBeUndefined();
+    expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
+    expect(requestMicMock).not.toHaveBeenCalled();
+    expect(saveMock).not.toHaveBeenCalled();
+    expect(startMock.mock.calls[0][1].accessPreferences).toEqual({ readAloud: "onRequest" });
+  });
+
+  it("preserves keyboard activation for the web build", async () => {
+    jest.replaceProperty(Platform, "OS", "web");
+    await renderIntro();
+    fireEvent.press(screen.getByTestId("baseline-access-keyboard"));
+    fireEvent.press(screen.getByTestId("baseline-start"));
+    await screen.findByText(ITEM.prompt);
+    expect(startMock.mock.calls[0][1].accessPreferences.responseMode).toBe("keyboard");
   });
 
   it("writes echo the version read, advance it after a save, and a stale version reloads the live choice with a notice", async () => {
@@ -200,11 +204,12 @@ describe("mobile baseline access check — typed states", () => {
     await waitFor(() => expect(saveMock).toHaveBeenLastCalledWith("l-ada", expect.objectContaining({ readAloud: "always", expectedVersion: 1 })));
     // Someone else wrote meanwhile: the server says stale with the live version.
     saveMock.mockResolvedValueOnce({ status: "error", error: { code: "stale_version", message: "stale", ref: "x", details: { currentVersion: 7, retryable: true } } });
-    modesMock.mockResolvedValueOnce({ status: "success", data: modesResult({ preferencesVersion: 7, preferences: { responseMode: "keyboard", readAloud: "off", updatedAt: null } }) });
+    modesMock.mockResolvedValueOnce({ status: "success", data: modesResult({ preferencesVersion: 7, preferences: { responseMode: "aac", readAloud: "off", updatedAt: null }, modes: MODES.map((m) => m.mode === "aac" ? available("aac", { required: true }) : m) }) });
     fireEvent.press(screen.getByTestId("baseline-read-aloud-off"));
     expect(await screen.findByTestId("baseline-access-notice")).toBeTruthy();
     expect(screen.getByText(/changed on another device/)).toBeTruthy();
-    await waitFor(() => expect(screen.getByTestId("baseline-access-keyboard").props.accessibilityState.checked).toBe(true));
+    expect(screen.getByTestId("baseline-access-touch").props.accessibilityState.checked).toBe(false);
+    expect(screen.getByTestId("baseline-access-aac-unavailable").props.accessibilityState).toMatchObject({ checked: false, disabled: true });
     // The next write echoes the reloaded version.
     fireEvent.press(screen.getByTestId("baseline-read-aloud-onRequest"));
     await waitFor(() => expect(saveMock).toHaveBeenLastCalledWith("l-ada", expect.objectContaining({ readAloud: "onRequest", expectedVersion: 7 })));
@@ -219,9 +224,9 @@ describe("mobile baseline access check — typed states", () => {
     expect(screen.getByTestId("baseline-start")).toBeTruthy();
   });
 
-  it("when the state check itself fails, touch/keyboard stay usable, the others are not claimed, and a retry is offered", async () => {
+  it("keeps tapping available when the state check fails and offers a retry", async () => {
     modesMock.mockResolvedValueOnce({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down", ref: "r" } });
-    render(<Baseline learnerId="l-ada" name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId="l-ada" name="Ada" onOutcome={jest.fn()} />);
     expect(await screen.findByTestId("baseline-access-unavailable")).toBeTruthy();
     expect(screen.getByTestId("baseline-access-touch").props.accessibilityState.disabled).toBe(false);
     expect(screen.getByTestId("baseline-access-speech-unavailable").props.accessibilityState.disabled).toBe(true);
@@ -231,11 +236,58 @@ describe("mobile baseline access check — typed states", () => {
     expect(modesMock).toHaveBeenCalledTimes(2);
   });
 
-  it("an item the server marked construct_restricted shows the read-aloud suppression note", async () => {
-    startMock.mockResolvedValue({ status: "success", data: { ...RUN.data, item: { ...ITEM, area: "letter_sounds", readAloudSuppressed: "construct_restricted", readAloudConstruct: "letter_sounds" } } });
-    await renderIntro();
-    fireEvent.press(screen.getByTestId("baseline-start"));
-    expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
+});
+
+describe.each(["ios", "android"] as const)("%s baseline narration", (platform) => {
+  beforeEach(() => {
+    jest.replaceProperty(Platform, "OS", platform);
+  });
+
+  it("reads individual choices without selecting or submitting an answer", async () => {
+    await startItem();
+    expect(speak).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole("button", { name: "Hear the answer The mouse" }));
+    expect(speak).toHaveBeenLastCalledWith("The mouse");
+    fireEvent.press(screen.getByTestId("baseline-read-aloud"));
+    expect(speak).toHaveBeenLastCalledWith(ITEM.prompt);
+    expect(respondMock).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByRole("button", { name: "The elephant" }));
+    await waitFor(() => expect(respondMock).toHaveBeenCalledTimes(1));
+    expect(respondMock.mock.calls[0].slice(0, 4)).toEqual(["l-ada", "s-1", "served-1", "c1"]);
+    expect(stopSpeaking).toHaveBeenCalled();
+  });
+
+  it.each([
+    { area: "letter_sounds" },
+    { area: "counting", readAloudSuppressed: "construct_restricted", readAloudConstruct: "letter_sounds" },
+  ])("blocks prompt and choice narration for the restricted serving %j", async (restriction) => {
+    startMock.mockResolvedValue({ status: "success", data: { ...RUN.data, item: { ...ITEM, ...restriction } } });
+    await startItem("always");
     expect(screen.getByTestId("baseline-read-aloud-suppressed")).toBeTruthy();
+    expect(screen.queryByTestId("baseline-read-aloud")).toBeNull();
+    expect(screen.queryByTestId("baseline-read-choice-c1")).toBeNull();
+    expect(speak).not.toHaveBeenCalled();
+  });
+
+  it("keeps reduced audio quiet until the learner requests narration", async () => {
+    startMock.mockResolvedValue({ status: "success", data: { ...RUN.data, accessContext: { sensory: { reducedAudio: true } } } });
+    await startItem("always");
+    expect(screen.getByTestId("baseline-reduced-audio")).toBeTruthy();
+    expect(speak).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId("baseline-read-choice-c1"));
+    expect(speak).toHaveBeenCalledWith("The elephant");
+  });
+
+  it("automatically narrates the prompt for always when audio is unrestricted", async () => {
+    await startItem("always");
+    expect(speak).toHaveBeenCalledWith(ITEM.prompt);
+  });
+
+  it("hides narration controls when read-aloud is off", async () => {
+    await startItem("off");
+    expect(screen.queryByTestId("baseline-read-aloud")).toBeNull();
+    expect(screen.queryByTestId("baseline-read-choice-c1")).toBeNull();
+    expect(speak).not.toHaveBeenCalled();
   });
 });
