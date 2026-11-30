@@ -5,13 +5,13 @@
  * dunning schedule drives retries for non-self-retrying gateways (Razorpay/M-Pesa). Ported from
  * aivolearning's billing-svc + dunning machine. Tenant-scoped + audited.
  */
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { authorizeEnrollment } from "@aivo/billing-entitlements/qualification";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
-import { publish } from "../../events/bus";
+import { mirrorCommittedEvents, publish, runWithDeferredOutbox } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { gatewayForCountry, gatewayByName, type WebhookEvent, type WebhookAttribution } from "./gateways";
 import {
@@ -40,6 +40,58 @@ const SELF_SERVE_BASE_PLANS = new Set(["pro", "premium"]);
  * where possible. No-op for tutor add-on intents (handled by
  * emitTutorAddonLifecycle) and non-self-serve plans.
  */
+/**
+ * BE-05: which learner a base-plan payment belongs to. Only evidence bound to THIS payment counts:
+ * the checkout metadata on the signed gateway payload, or the checkout audit row whose recorded
+ * sessionId equals this intent's gateway ref. A tenant's most recent (unrelated) checkout is never
+ * evidence — in a two-child household that is the sibling. When the two sources disagree, or
+ * neither exists, the payment is `unresolved` and goes to reconciliation instead of a guess.
+ */
+export type BasePlanLearnerResolution =
+  | { kind: "bound"; learnerId: string; selectedSubjects: string[] }
+  | { kind: "unresolved"; reason: "no_bound_checkout" | "metadata_audit_conflict" };
+
+export async function resolveBasePlanLearner(
+  db: Db,
+  intent: Pick<s.PaymentIntentRow, "tenantId" | "gatewayRef">,
+  attribution?: WebhookAttribution,
+): Promise<BasePlanLearnerResolution> {
+  const metadataLearner = (attribution?.learnerId ?? "").trim();
+  const metadataSubjects = attribution?.selectedSubjects ?? [];
+  let audit: { subjectId: string; details: unknown } | undefined;
+  if (intent.gatewayRef) {
+    const rows = await db
+      .select({ subjectId: s.auditEvents.subjectId, details: s.auditEvents.details })
+      .from(s.auditEvents)
+      .where(
+        and(
+          eq(s.auditEvents.tenantId, intent.tenantId),
+          eq(s.auditEvents.action, "start_learner_checkout"),
+          sql`${s.auditEvents.details}->>'sessionId' = ${intent.gatewayRef}`,
+        ),
+      )
+      .orderBy(desc(s.auditEvents.seq))
+      .limit(2);
+    const learnersNamed = new Set(rows.map((r) => r.subjectId).filter(Boolean));
+    if (learnersNamed.size > 1) return { kind: "unresolved", reason: "metadata_audit_conflict" };
+    audit = rows[0];
+  }
+  const auditLearner = (audit?.subjectId ?? "").trim();
+  if (metadataLearner && auditLearner && metadataLearner !== auditLearner) {
+    return { kind: "unresolved", reason: "metadata_audit_conflict" };
+  }
+  const learnerId = metadataLearner || auditLearner;
+  if (!learnerId) return { kind: "unresolved", reason: "no_bound_checkout" };
+  let selectedSubjects = metadataSubjects;
+  if (selectedSubjects.length === 0) {
+    const d = audit?.details as { selectedSubjects?: unknown } | null | undefined;
+    if (d && Array.isArray(d.selectedSubjects)) {
+      selectedSubjects = d.selectedSubjects.filter((v): v is string => typeof v === "string");
+    }
+  }
+  return { kind: "bound", learnerId, selectedSubjects };
+}
+
 async function emitBasePlanLifecycle(
   db: Db,
   intent: s.PaymentIntentRow,
@@ -47,30 +99,23 @@ async function emitBasePlanLifecycle(
   attribution?: WebhookAttribution,
 ): Promise<void> {
   if (!SELF_SERVE_BASE_PLANS.has(intent.plan)) return;
-  let learnerId = attribution?.learnerId ?? "";
-  let selectedSubjects = attribution?.selectedSubjects ?? [];
-  if (!learnerId) {
-    // Last resort: recover the learner from the checkout's audit trail. Prefer the audit row whose
-    // recorded sessionId matches THIS intent's gateway ref so concurrent checkouts don't cross
-    // wires; only then fall back to the tenant's most recent checkout.
-    const recent = await db
-      .select({ subjectId: s.auditEvents.subjectId, details: s.auditEvents.details })
-      .from(s.auditEvents)
-      .where(and(eq(s.auditEvents.tenantId, intent.tenantId), eq(s.auditEvents.action, "start_learner_checkout")))
-      .orderBy(desc(s.auditEvents.seq))
-      .limit(50);
-    const matching = recent.find((row) => {
-      const d = row.details as { sessionId?: unknown; selectedSubjects?: unknown } | null;
-      return !!d && typeof d.sessionId === "string" && d.sessionId === intent.gatewayRef;
+  const resolution = await resolveBasePlanLearner(db, intent, attribution);
+  const learnerId = resolution.kind === "bound" ? resolution.learnerId : "";
+  const selectedSubjects = resolution.kind === "bound" ? resolution.selectedSubjects : [];
+  if (resolution.kind === "unresolved" && status === "succeeded") {
+    // A settled payment with no provable learner: record an explicit reconciliation case. The
+    // activation below still goes out WITHOUT a learner, which the provisioner refuses loudly
+    // (durable retry → dead letter), so the paid event is queryable and replayable, never granted
+    // to a guessed child.
+    await appendAudit(db, {
+      tenantId: intent.tenantId,
+      actorId: "gateway-webhook",
+      actorRole: "system",
+      action: "payment_learner_reconciliation_required",
+      resource: `billing/${intent.gateway}`,
+      subjectId: intent.id,
+      details: { reason: resolution.reason, planId: intent.plan },
     });
-    const chosen = matching ?? recent[0];
-    learnerId = chosen?.subjectId || "";
-    if (selectedSubjects.length === 0) {
-      const d = chosen?.details as { selectedSubjects?: unknown } | null;
-      if (d && Array.isArray(d.selectedSubjects)) {
-        selectedSubjects = d.selectedSubjects.filter((v): v is string => typeof v === "string");
-      }
-    }
   }
   await publish(db, {
     type: status === "succeeded" ? EVENTS.BILLING_PLAN_ACTIVATED : EVENTS.BILLING_PLAN_DEACTIVATED,
@@ -244,22 +289,41 @@ export async function handleWebhook(db: Db, gatewayName: string, rawBody: string
   if (!intent) return { ok: false };
   if (intent.status === "succeeded" || intent.status === "canceled") return { ok: true, status: intent.status }; // already terminal — idempotent
 
-  await db.update(s.paymentIntents).set({ status: event.status, updatedAt: new Date() }).where(eq(s.paymentIntents.id, intent.id));
-  const prior = await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, intent.id));
-  await db.insert(s.paymentAttempts).values({ tenantId: intent.tenantId, intentId: intent.id, attempt: prior.length + 1, status: event.status, detail: "webhook" });
-  await appendAudit(db, { tenantId: intent.tenantId, actorId: "gateway-webhook", actorRole: "system", action: "payment_webhook", resource: `billing/${gatewayName}`, subjectId: intent.id, details: { status: event.status } });
+  // BE-05: the status move and the lifecycle events it triggers commit TOGETHER. Before, the intent
+  // was marked terminal first and the grant published afterwards; a crash in between left a paid
+  // intent that every redelivery short-circuited as "already terminal", so the learner never got
+  // the plan. Now a failure rolls the status back and the gateway's redelivery retries the whole
+  // settlement. The conditional update also makes two concurrent duplicate callbacks settle once.
+  const { result: settled, committed } = await runWithDeferredOutbox(() =>
+    db.transaction(async (tx) => {
+      const moved = await tx
+        .update(s.paymentIntents)
+        .set({ status: event.status, updatedAt: new Date() })
+        .where(and(eq(s.paymentIntents.id, intent.id), notInArray(s.paymentIntents.status, ["succeeded", "canceled"])))
+        .returning({ id: s.paymentIntents.id });
+      if (moved.length === 0) return false; // a concurrent delivery already settled it
+      const prior = await tx.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, intent.id));
+      await tx.insert(s.paymentAttempts).values({ tenantId: intent.tenantId, intentId: intent.id, attempt: prior.length + 1, status: event.status, detail: "webhook" });
+      await appendAudit(tx as unknown as Db, { tenantId: intent.tenantId, actorId: "gateway-webhook", actorRole: "system", action: "payment_webhook", resource: `billing/${gatewayName}`, subjectId: intent.id, details: { status: event.status } });
 
-  // Tutor add-on lifecycle (PRD chain #10): a tutor-add-on subscription becoming terminal here
-  // provisions/deprovisions the learner's entitlement via the spine. No-op for base-plan intents.
-  // The webhook itself is already idempotent (terminal intents short-circuit above), so this fires once.
-  await emitTutorAddonLifecycle(db, intent, event.status);
-  // Focus add-on lifecycle: same honest post-rail trigger, independent of the
-  // base plan chain (no-op for non-focus intents).
-  await emitFocusAddonLifecycle(db, intent, event.status, event.attribution);
-  // Base consumer-plan (pro/premium) lifecycle: a self-serve checkout settling
-  // here grants (or, on failure, revokes) the learner's plan via the spine, so
-  // a real payment actually moves the learner off Free. No-op for add-on intents.
-  await emitBasePlanLifecycle(db, intent, event.status, event.attribution);
+      // Tutor add-on lifecycle (PRD chain #10): a tutor-add-on subscription becoming terminal here
+      // provisions/deprovisions the learner's entitlement via the spine. No-op for base-plan intents.
+      await emitTutorAddonLifecycle(tx as unknown as Db, intent, event.status);
+      // Focus add-on lifecycle: same honest post-rail trigger, independent of the
+      // base plan chain (no-op for non-focus intents).
+      await emitFocusAddonLifecycle(tx as unknown as Db, intent, event.status, event.attribution);
+      // Base consumer-plan (pro/premium) lifecycle: a self-serve checkout settling
+      // here grants (or, on failure, revokes) the learner's plan via the spine, so
+      // a real payment actually moves the learner off Free. No-op for add-on intents.
+      await emitBasePlanLifecycle(tx as unknown as Db, intent, event.status, event.attribution);
+      return true;
+    }),
+  );
+  await mirrorCommittedEvents(db, committed);
+  if (!settled) {
+    const [current] = await db.select({ status: s.paymentIntents.status }).from(s.paymentIntents).where(eq(s.paymentIntents.id, intent.id));
+    return { ok: true, status: current?.status ?? event.status };
+  }
 
   return { ok: true, status: event.status };
 }

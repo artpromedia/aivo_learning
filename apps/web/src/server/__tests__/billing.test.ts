@@ -174,9 +174,10 @@ describe("handleWebhook", () => {
       tenantId: T, actorId: admin.id, country: "us", gateway: "stripe", plan: "pro",
       amountCents: 3999, currency: "USD", status: "pending", gatewayRef: sessionId,
     }).returning();
-    // The checkout stamped which learner this was for (real audit row).
+    // The checkout stamped which learner this was for (real audit row, bound to THIS session — an
+    // audit row without the session id is no longer evidence of who paid; BE-05).
     const { appendAudit } = await import("../core/audit");
-    await appendAudit(db, { tenantId: T, actorId: admin.id, actorRole: "district_admin", action: "start_learner_checkout", resource: "billing/stripe", subjectId: "lp-payer" });
+    await appendAudit(db, { tenantId: T, actorId: admin.id, actorRole: "district_admin", action: "start_learner_checkout", resource: "billing/stripe", subjectId: "lp-payer", details: { sessionId } });
 
     // The REAL Stripe event shape — {type, data:{object}} — NOT our custom body.
     const stripeEvent = JSON.stringify({
