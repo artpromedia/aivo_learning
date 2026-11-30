@@ -766,6 +766,7 @@ jobs:
       action: validate # validated but unused — verify_only owns this run
       namespace: aivo-prod
       verify_only: true
+      candidate_sha: ${{ needs.verify-promotion.outputs.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
@@ -785,9 +786,11 @@ jobs:
       action: validate # validated but unused — verify_pending owns this run
       namespace: aivo-prod
       verify_pending: true
+      candidate_sha: ${{ needs.verify-promotion.outputs.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      WEB_DATABASE_URL: ${{ secrets.PRODUCTION_WEB_DATABASE_URL }}
 
   # ---------------------------------------------------------------------------
   # verify-candidate-evidence (P01 — PRE-MUTATION verdict). One canonical

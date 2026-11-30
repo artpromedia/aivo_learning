@@ -860,9 +860,17 @@ describe("every production-reaching workflow is classified and behind its barrie
     assert.ok(step);
     assert.equal(step.env.MIGRATED_SHA, "${{ github.sha }}", "the verdict binds the commit whose migrations are applied");
     assert.match(String(step.run), /--sha "\$\{MIGRATED_SHA\}"/);
-    // The reusable workflow applies the dispatched commit (its default checkout), never another ref.
+    // The reusable workflow checks out inputs.candidate_sha (bound to github.sha
+    // by migrate-production, matching verify-migration-evidence) and fails
+    // closed if a production mutation ever passes a candidate_sha != github.sha.
+    assert.equal(jobs["migrate-production"].with.candidate_sha, "${{ github.sha }}", "migrate-production binds candidate_sha to github.sha");
     const reusable = loadWorkflow(".github/workflows/reusable-db-migrate.yml").jobs.migrate;
-    for (const s of reusable.steps.filter((x) => String(x.uses ?? "").startsWith("actions/checkout"))) assert.equal(s.with?.ref, undefined, "reusable-db-migrate checks out github.sha");
+    for (const s of reusable.steps.filter((x) => String(x.uses ?? "").startsWith("actions/checkout"))) {
+      assert.equal(s.with?.ref, "${{ inputs.candidate_sha }}", "reusable-db-migrate checks out inputs.candidate_sha");
+    }
+    const shaVerify = reusable.steps.find((s) => /Verify checked-out candidate SHA/.test(String(s.name ?? "")));
+    assert.ok(shaVerify, "reusable-db-migrate must verify checked-out candidate SHA");
+    assert.match(String(shaVerify.run), /"\$\{CANDIDATE_SHA\}" != "\$\{GITHUB_SHA\}"/, "reusable-db-migrate refuses production mutation when candidate_sha != github.sha");
     // Self-test: an ungated production migration is caught.
     const mutated = structuredClone(jobs);
     mutated["migrate-production"].needs = "plan";
