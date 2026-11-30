@@ -263,15 +263,16 @@ export async function runWebMigrationsLocked(
 
   const ownsClient = !options.client;
   const postgres = ownsClient ? (await import("postgres")).default : null;
+  // A dedicated max:1 pool guarantees advisory lock, timeouts, and all DDL run
+  // on the same Postgres backend session while preserving `.options` for drizzle.
   const client = options.client ?? postgres!(url!, { max: 1 });
   const { drizzle } = await import("drizzle-orm/postgres-js");
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   const runMigrate = options.migrateFn ?? ((db, cfg) => migrate(db, cfg));
 
-  const reserved = typeof client.reserve === "function" ? await client.reserve() : client;
   let lockHeld = false;
   try {
-    const lockRows = await reserved`SELECT pg_try_advisory_lock(${advisoryLockKey.toString()}::bigint) AS locked`;
+    const lockRows = await client`SELECT pg_try_advisory_lock(${advisoryLockKey.toString()}::bigint) AS locked`;
     if (!Boolean(lockRows?.[0]?.locked)) {
       throw new Error(
         `[web:db:migrate] another web migration runner holds advisory lock ${advisoryLockKey.toString()} — refusing to run concurrently`,
@@ -279,15 +280,15 @@ export async function runWebMigrationsLocked(
     }
     lockHeld = true;
 
-    await reserved.unsafe(`SET lock_timeout = '${lockTimeoutMs}ms'`);
-    await reserved.unsafe(`SET statement_timeout = '${statementTimeoutMs}ms'`);
+    await client.unsafe(`SET lock_timeout = '${lockTimeoutMs}ms'`);
+    await client.unsafe(`SET statement_timeout = '${statementTimeoutMs}ms'`);
 
-    const db = drizzle(reserved);
+    const db = drizzle(client);
     await runMigrate(db, { migrationsFolder });
 
     let verification: WebVerifyResult | null = null;
     if (!options.skipVerify) {
-      verification = await verifyWebSchemaReadOnly(reserved, migrationsFolder);
+      verification = await verifyWebSchemaReadOnly(client, migrationsFolder);
       if (!verification.clean) {
         throw new Error(
           `[web:db:migrate] post-migration verification failed: ${verification.reasons.join("; ")}`,
@@ -298,13 +299,10 @@ export async function runWebMigrationsLocked(
   } finally {
     if (lockHeld) {
       try {
-        await reserved`SELECT pg_advisory_unlock(${advisoryLockKey.toString()}::bigint)`;
+        await client`SELECT pg_advisory_unlock(${advisoryLockKey.toString()}::bigint)`;
       } catch (unlockErr) {
         console.error("[web:db:migrate] warning: failed to release advisory lock:", unlockErr);
       }
-    }
-    if (reserved !== client && typeof reserved.release === "function") {
-      reserved.release();
     }
     if (ownsClient && typeof client.end === "function") {
       await client.end({ timeout: 5 });

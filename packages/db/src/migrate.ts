@@ -91,13 +91,16 @@ export async function runMigrationsLocked(
   const here = path.dirname(fileURLToPath(import.meta.url));
   const migrationsFolder = options.migrationsFolder ?? path.resolve(here, "..", "drizzle");
   const ownsClient = !options.client;
+  // A dedicated single-connection pool (max: 1) guarantees the advisory lock,
+  // lock_timeout, statement_timeout, and every Drizzle migration statement run
+  // on the exact same PostgreSQL backend session while retaining `.options`
+  // required by drizzle-orm/postgres-js.
   const client = options.client ?? postgres(url!, { max: 1 });
   const runMigrate = options.migrateFn ?? ((db, cfg) => migrate(db, cfg));
 
-  const reserved = typeof client.reserve === "function" ? await client.reserve() : client;
   let lockHeld = false;
   try {
-    const lockRows = await reserved`SELECT pg_try_advisory_lock(${advisoryLockKey.toString()}::bigint) AS locked`;
+    const lockRows = await client`SELECT pg_try_advisory_lock(${advisoryLockKey.toString()}::bigint) AS locked`;
     const locked = Boolean(lockRows?.[0]?.locked);
     if (!locked) {
       throw new Error(
@@ -107,10 +110,10 @@ export async function runMigrationsLocked(
     lockHeld = true;
 
     // Bind timeouts to the exact backend session executing the migration DDL.
-    await reserved.unsafe(`SET lock_timeout = '${lockTimeoutMs}ms'`);
-    await reserved.unsafe(`SET statement_timeout = '${statementTimeoutMs}ms'`);
+    await client.unsafe(`SET lock_timeout = '${lockTimeoutMs}ms'`);
+    await client.unsafe(`SET statement_timeout = '${statementTimeoutMs}ms'`);
 
-    const db = drizzle(reserved);
+    const db = drizzle(client);
     await runMigrate(db, { migrationsFolder });
     console.log(
       `[db:migrate] migrations applied (or already up-to-date) under advisory lock ${advisoryLockKey.toString()}.`,
@@ -119,13 +122,10 @@ export async function runMigrationsLocked(
   } finally {
     if (lockHeld) {
       try {
-        await reserved`SELECT pg_advisory_unlock(${advisoryLockKey.toString()}::bigint)`;
+        await client`SELECT pg_advisory_unlock(${advisoryLockKey.toString()}::bigint)`;
       } catch (unlockErr) {
         console.error("[db:migrate] warning: failed to explicitly release advisory lock:", unlockErr);
       }
-    }
-    if (reserved !== client && typeof reserved.release === "function") {
-      reserved.release();
     }
     if (ownsClient && typeof client.end === "function") {
       await client.end({ timeout: 5 });

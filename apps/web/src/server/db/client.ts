@@ -137,7 +137,7 @@ async function connect(): Promise<Db> {
     try {
       if (shouldRunRuntimeMigrations()) {
         await runWebMigrationsLocked({
-          client,
+          url,
           migrationsFolder: migrationsDir(),
         });
       } else {
