@@ -8,7 +8,7 @@
  * `data_catalog` / `retention_policies` tables back it in production.
  */
 import { retentionPolicies } from "@aivo/db";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Disposition, RetentionPolicy } from "../domain/retention-preview.js";
 
 export type Sensitivity = "low" | "moderate" | "high" | "restricted";
@@ -291,6 +291,7 @@ export class PostgresRetentionPolicyStore implements RetentionPolicyStore {
             : eq(retentionPolicies.tenantId, tenantId),
         ),
       )
+      .orderBy(desc(retentionPolicies.updatedAt), desc(retentionPolicies.id))
       .limit(1);
     return rows[0] ? rowToStoredPolicy(rows[0]) : undefined;
   }
@@ -315,19 +316,31 @@ export class PostgresRetentionPolicyStore implements RetentionPolicyStore {
       updatedById: input.updatedById ?? null,
       updatedAt: new Date(),
     };
+    const updateSet = {
+      retentionDays: values.retentionDays,
+      disposition: values.disposition,
+      legalHold: values.legalHold,
+      updatedById: values.updatedById,
+      updatedAt: values.updatedAt,
+    };
+    // PostgreSQL treats NULL tenant_id as distinct in the composite
+    // (data_class, tenant_id) index, so global overrides must target the
+    // partial unique index (data_class) WHERE tenant_id IS NULL (DB-04).
+    const conflictConfig =
+      tenantId === null
+        ? {
+            target: retentionPolicies.dataClass,
+            targetWhere: sql`${retentionPolicies.tenantId} IS NULL`,
+            set: updateSet,
+          }
+        : {
+            target: [retentionPolicies.dataClass, retentionPolicies.tenantId],
+            set: updateSet,
+          };
     const [row] = await this.db
       .insert(retentionPolicies)
       .values(values)
-      .onConflictDoUpdate({
-        target: [retentionPolicies.dataClass, retentionPolicies.tenantId],
-        set: {
-          retentionDays: values.retentionDays,
-          disposition: values.disposition,
-          legalHold: values.legalHold,
-          updatedById: values.updatedById,
-          updatedAt: values.updatedAt,
-        },
-      })
+      .onConflictDoUpdate(conflictConfig)
       .returning();
     return rowToStoredPolicy(row);
   }
