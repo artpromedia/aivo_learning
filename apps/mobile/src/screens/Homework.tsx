@@ -29,7 +29,7 @@ import { useLocale } from "@mobile/i18n";
 import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { useErrorText } from "@mobile/lib/useErrorText";
+import { useErrorText, type ResultError } from "@mobile/lib/useErrorText";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { HomeworkPhaseBar, useHomeworkMsg } from "@mobile/components/homeworkJourney";
 import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
@@ -52,8 +52,61 @@ type Screen =
   | { kind: "ocrError" }
   | { kind: "unavailable" }
   | { kind: "subLock"; detectedSubject: string | null }
-  | { kind: "minutesPaused"; resetAt: string | null }
+  | { kind: "minutesPaused"; resetAt: string | null; typedDraft?: true }
   | { kind: "cancelled" };
+
+function uploadAccessBlock(error: ResultError | undefined): Extract<Screen, { kind: "minutesPaused" | "subLock" }> | null {
+  const details = error?.details;
+  if (
+    error?.code === "HOMEWORK_MINUTES_EXHAUSTED" ||
+    error?.code === "homework_helper_exhausted" ||
+    details?.code === "homework_helper_exhausted" ||
+    details?.reason === "allowance_exhausted" ||
+    details?.reason === "homework_monthly_minutes_exhausted"
+  ) {
+    const resetAt = details?.resetsAt ?? details?.resetAt;
+    return {
+      kind: "minutesPaused",
+      resetAt: typeof resetAt === "string" && Number.isFinite(Date.parse(resetAt)) ? resetAt : null,
+    };
+  }
+  if (error?.code === "SUBSCRIPTION_REQUIRED" || details?.locked === true) {
+    return { kind: "subLock", detectedSubject: typeof details?.detectedSubject === "string" ? details.detectedSubject : null };
+  }
+  return null;
+}
+
+function typedConfirmation(
+  assignment: HomeworkAssignment,
+  confirmation = assignment.confirmation,
+): NonNullable<HomeworkAssignment["confirmation"]> | null {
+  if (
+    confirmation?.contract !== "homework-confirmation/1" ||
+    confirmation.assignmentId !== assignment.id ||
+    confirmation.source?.kind !== "typed" ||
+    !Number.isInteger(confirmation.assignmentVersion) ||
+    confirmation.assignmentVersion < 1 ||
+    !Array.isArray(confirmation.items) ||
+    confirmation.items.length === 0 ||
+    confirmation.items.length !== assignment.problemCount
+  ) return null;
+  const hasQuestionBindings = confirmation.items.every((item) =>
+    item && typeof item.itemNumber === "string" && item.itemNumber.trim() &&
+    Number.isInteger(item.questionIndex) && item.questionIndex >= 0 && item.questionIndex < assignment.problemCount &&
+    typeof item.questionId === "string" && item.questionId.trim() &&
+    Number.isInteger(item.questionRevision) && item.questionRevision > 0 &&
+    (item.status === "confirmed" || item.status === "unconfirmed"),
+  );
+  const distinctQuestions = new Set(confirmation.items.map((item) => item?.questionId));
+  const distinctIndexes = new Set(confirmation.items.map((item) => item?.questionIndex));
+  const distinctNumbers = new Set(confirmation.items.map((item) => item?.itemNumber));
+  return hasQuestionBindings &&
+    distinctQuestions.size === assignment.problemCount &&
+    distinctIndexes.size === assignment.problemCount &&
+    distinctNumbers.size === assignment.problemCount
+    ? confirmation
+    : null;
+}
 
 /** Wire error codes that mean "tutor-svc is absent", rendered truthfully. */
 const SERVICE_ABSENT = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "TUTOR_SERVICE_UNCONFIGURED"]);
@@ -124,6 +177,8 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [screen, setScreen] = React.useState<Screen>({ kind: "capture" });
   const [inlineError, setInlineError] = React.useState<string | null>(null);
   const [text, setText] = React.useState("");
+  const [sendingTyped, setSendingTyped] = React.useState(false);
+  const [typedError, setTypedError] = React.useState<"typedSendError" | "typedNoQuestion" | "continueLoadError" | null>(null);
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
   const [confirmingDetected, setConfirmingDetected] = React.useState(false);
@@ -158,6 +213,12 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     sourceFileUri?: string;
   } | null>(null);
   const busyRef = React.useRef(false);
+  const typedRequest = React.useRef<{ learnerId: string; text: string; key: string; assignment?: HomeworkAssignment } | null>(null);
+  const activeLearner = React.useRef<string | null>(learnerId);
+  React.useEffect(() => {
+    activeLearner.current = learnerId;
+    return () => { activeLearner.current = null; };
+  }, [learnerId]);
   const confirmingDetectedRef = React.useRef(false);
   const correctionBusyRef = React.useRef(false);
   const confirmUploadBusyRef = React.useRef(false);
@@ -337,25 +398,9 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           },
         };
       }
+      const accessBlock = uploadAccessBlock(res.error);
+      if (accessBlock) return accessBlock;
       const code = res.error?.code ?? "";
-      const details = (res.error?.details ?? {}) as {
-        locked?: boolean;
-        detectedSubject?: string;
-        reason?: string;
-        resetAt?: string;
-      };
-      if (
-        code === "HOMEWORK_MINUTES_EXHAUSTED" ||
-        details.reason === "homework_monthly_minutes_exhausted"
-      ) {
-        return {
-          kind: "minutesPaused",
-          resetAt: typeof details.resetAt === "string" ? details.resetAt : null,
-        };
-      }
-      if (code === "SUBSCRIPTION_REQUIRED" || details.locked === true) {
-        return { kind: "subLock", detectedSubject: details.detectedSubject ?? null };
-      }
       if (SERVICE_ABSENT.has(code)) return { kind: "unavailable" };
       if (code === "SVC_502") return { kind: "ocrError" };
       return { kind: "capture" };
@@ -370,7 +415,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       existingKey?: string,
       sourceFile?: { name: string; uri: string },
     ) => {
-      if (!base64 || busyRef.current) return;
+      if (!base64 || busyRef.current || confirmingDetectedRef.current) return;
       const held = {
         base64,
         mimeType: mimeType ?? "image/jpeg",
@@ -379,14 +424,22 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       };
       heldRef.current = held;
       setInlineError(null);
+      setTypedError(null);
       busyRef.current = true;
       setScreen({ kind: "processing" });
-      const next = await upload(held);
-      busyRef.current = false;
+      let next: Screen;
+      try {
+        next = await upload(held);
+      } catch {
+        next = { kind: "capture" };
+      } finally {
+        busyRef.current = false;
+      }
+      if (activeLearner.current !== learnerId) return;
       if (next.kind === "capture") setInlineError(t("uploadError"));
       setScreen(next);
     },
-    [t, upload],
+    [learnerId, t, upload],
   );
 
   const takePhoto = async () => {
@@ -447,29 +500,117 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   /** "Retake" means the camera only while photos can be read; otherwise a PDF. */
   const retakeOrUpload = () => void (photoReadable ? takePhoto() : pickFile());
 
-  /* ---------------- typed / subject chip → local intake ---------------- */
+  /* ---------------- typed text → saved assignment; subject chip → local intake ---------------- */
 
-  const detect = async (subject?: string) => {
-    if (detecting) return;
+  const sendTyped = async () => {
+    const value = text.trim();
+    if (!value || busyRef.current || confirmingDetectedRef.current || activeLearner.current !== learnerId) return;
+    if (typedRequest.current?.learnerId !== learnerId || typedRequest.current.text !== value) {
+      typedRequest.current = { learnerId, text: value, key: nextRequestKey("hw-typed") };
+    }
+    const request = typedRequest.current;
+    busyRef.current = true;
+    setSendingTyped(true);
+    setTypedError(null);
+    setInlineError(null);
+    setDetected(null);
+    try {
+      const result = request.assignment
+        ? { status: "success" as const, data: request.assignment }
+        : await api.uploadHomework(
+            learnerId,
+            { textInput: value, confirmationContract: "homework-confirmation/1" },
+            { idempotencyKey: request.key },
+          );
+      if (activeLearner.current !== learnerId) return;
+      if (result.status !== "success") {
+        const discovery = discoveryFailure(result.error);
+        const accessBlock = uploadAccessBlock(result.error);
+        if (discovery) {
+          discoveryRetryRef.current = () => void sendTyped();
+          setDiscoveryGate(discovery);
+        } else if (accessBlock) {
+          setScreen(accessBlock.kind === "minutesPaused" ? { ...accessBlock, typedDraft: true } : accessBlock);
+        } else {
+          setTypedError("typedSendError");
+        }
+        return;
+      }
+      const assignment = result.data;
+      if (typeof assignment?.id !== "string" || !assignment.id) {
+        setTypedError("typedSendError");
+        return;
+      }
+      if (assignment.status === "FAILED" || assignment.problemCount === 0) {
+        typedRequest.current = null;
+        setTypedError("typedNoQuestion");
+        return;
+      }
+      let confirmation = typedConfirmation(assignment);
+      if (!confirmation) {
+        // The assignment is already saved. Retry its unmetered read if its
+        // question bindings are temporarily unavailable.
+        request.assignment = assignment;
+        const preview = await api.getHomeworkRecognition(assignment.id);
+        if (activeLearner.current !== learnerId) return;
+        if (preview.status === "success" && preview.data?.assignmentId === assignment.id) {
+          if (preview.data.status === "CANCELLED") {
+            typedRequest.current = null;
+            setScreen({ kind: "cancelled" });
+            return;
+          }
+          confirmation = typedConfirmation(assignment, preview.data.confirmation ?? null);
+        }
+      }
+      if (!confirmation) {
+        setTypedError("continueLoadError");
+        return;
+      }
+      typedRequest.current = null;
+      if (confirmation.items.some((item) => item.status === "unconfirmed")) {
+        setRecognizedQuestions(normalizeRecognitionQuestions({ confirmation }));
+        setScreen({ kind: "review", assignment: { ...assignment, confirmation, version: confirmation.assignmentVersion } });
+        return;
+      }
+      const confirmedItems = confirmation.items.map(({ itemNumber, questionIndex, questionId, questionRevision }) => ({
+        itemNumber, questionIndex, questionId, questionRevision,
+      }));
+      openWorkspace(assignment.id, confirmedItems);
+    } catch {
+      if (activeLearner.current === learnerId) {
+        setTypedError(request.assignment ? "continueLoadError" : "typedSendError");
+      }
+    } finally {
+      busyRef.current = false;
+      if (activeLearner.current !== null) setSendingTyped(false);
+    }
+  };
+
+  const detect = async (subject: string) => {
+    if (busyRef.current || confirmingDetectedRef.current) return;
+    busyRef.current = true;
     setDetecting(true);
     setInlineError(null);
-    const result = await lessonShellHomeworkIntake({
-      learnerId,
-      ...(subject ? { subject } : {}),
-      ...(text.trim() ? { text: text.trim() } : {}),
-    });
-    setDetecting(false);
-    const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
-    if (discovery) {
-      discoveryRetryRef.current = () => void detect(subject);
-      setDiscoveryGate(discovery);
-      return;
-    }
-    if (result.status === "success" && result.data) {
-      setDetected(result.data);
-      setScreen({ kind: "capture" });
-    } else {
-      setInlineError(errorText(result.error, t("uploadError")));
+    setTypedError(null);
+    try {
+      const result = await lessonShellHomeworkIntake({ learnerId, subject });
+      const discovery = result.status === "error" ? discoveryFailure(result.error) : null;
+      if (discovery) {
+        discoveryRetryRef.current = () => void detect(subject);
+        setDiscoveryGate(discovery);
+        return;
+      }
+      if (result.status === "success" && result.data) {
+        setDetected(result.data);
+        setScreen({ kind: "capture" });
+      } else {
+        setInlineError(errorText(result.error, t("uploadError")));
+      }
+    } catch {
+      setInlineError(t("uploadError"));
+    } finally {
+      busyRef.current = false;
+      setDetecting(false);
     }
   };
 
@@ -816,7 +957,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   const startShell = async () => {
-    if (!detected || confirmingDetectedRef.current) return;
+    if (!detected || busyRef.current || confirmingDetectedRef.current) return;
     // MHW-02 / D05: NEVER navigate to a bare /learner/stage/<tutor>?mode=homework
     // URL without a confirmed intakeId —TutorStage rejects missing intakeId with 400.
     if (!detected.intakeId) {
@@ -865,6 +1006,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const goCapture = () => {
     setDetected(null);
     setInlineError(null);
+    setTypedError(null);
     setScreen({ kind: "capture" });
   };
   const startTypedNewTask = () => {
@@ -880,7 +1022,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     const serialized = JSON.stringify(confirmedItems);
     navigate("homework-session", {
       intent: navIntent({
-        canonicalPath: `/learner/homework/${assignmentId}${confirmedItems.length ? `?confirmedItems=${encodeURIComponent(serialized)}` : ""}`,
+        canonicalPath: `/learner/homework/${encodeURIComponent(assignmentId)}${confirmedItems.length ? `?confirmedItems=${encodeURIComponent(serialized)}` : ""}`,
         role: "learner",
         screen: "homework-session",
         params: { assignmentId, ...(confirmedItems.length ? { confirmedItems: serialized } : {}) },
@@ -913,31 +1055,36 @@ export function Homework({ tablet }: { tablet?: boolean }) {
       : []),
   ];
   const options = allOptions.slice(0, pres.maxOptions);
+  const captureBusy = sendingTyped || detecting || confirmingDetected;
+  const typedDisabled = captureBusy || !text.trim();
   const typedEntry = pres.showTypedPath || forceTypedAlternative ? (
     <View style={s.typedRow}>
       <View style={s.typedField}>
-      <MobileField
-        label={t("describePlaceholder")}
-        ref={textRef}
-        value={text}
-        onChangeText={setText}
-        editable={!detecting}
-        placeholder=""
-        placeholderTextColor={C.warmInkFaint}
-        accessibilityLabel={t("describePlaceholder")}
-        multiline
-        style={[s.typedInput, { maxHeight: 120 }]}
-        testID="homework-typed-intake"
-      />
+        <MobileField
+          label={t("describePlaceholder")}
+          ref={textRef}
+          value={text}
+          onChangeText={(value) => {
+            setText(value);
+            setTypedError(null);
+          }}
+          editable={!captureBusy}
+          placeholder=""
+          placeholderTextColor={C.warmInkFaint}
+          accessibilityLabel={t("describePlaceholder")}
+          multiline
+          style={[s.typedInput, { maxHeight: 120 }]}
+          testID="homework-typed-intake"
+        />
       </View>
       <Pressable
-        onPress={() => void detect()}
-        disabled={detecting || !text.trim()}
+        onPress={() => void sendTyped()}
+        disabled={typedDisabled}
         accessibilityRole="button"
-        accessibilityLabel={t("looksRight")}
-        accessibilityState={{ disabled: detecting || !text.trim() }}
+        accessibilityLabel={t("typedSend")}
+        accessibilityState={{ disabled: typedDisabled, busy: sendingTyped }}
         testID="homework-typed-send"
-        style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
+        style={[s.typedSend, typedDisabled && s.dim]}
       >
         <Text style={s.typedSendText}>→</Text>
       </Pressable>
@@ -1106,11 +1253,13 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             <Text style={{ fontFamily: FONT.heading, fontSize: 18, fontWeight: "700", color: C.ink }}>
               {offer("homeworkPaused")}
             </Text>
-            <Text style={{ fontFamily: FONT.body, fontSize: 14, color: C.ink2, lineHeight: 20 }}>
-              {screen.resetAt
-                ? offer("homeworkReset", { date: new Date(screen.resetAt).toLocaleDateString(locale) })
-                : offer("homeworkResetUnknown")}
-            </Text>
+            {!screen.typedDraft ? (
+              <Text style={{ fontFamily: FONT.body, fontSize: 14, color: C.ink2, lineHeight: 20 }}>
+                {screen.resetAt
+                  ? offer("homeworkReset", { date: new Date(screen.resetAt).toLocaleDateString(locale) })
+                  : offer("homeworkResetUnknown")}
+              </Text>
+            ) : null}
             <Pressable
               onPress={() => setAppScreen("home")}
               accessibilityRole="button"
@@ -1142,7 +1291,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
               }}
             >
               <Text style={{ fontFamily: FONT.body, fontSize: 14, fontWeight: "700", color: C.ink }}>
-                {offer("savedNotes")}
+                {screen.typedDraft ? t("confirmationBack") : offer("savedNotes")}
               </Text>
             </Pressable>
           </View>
@@ -1196,10 +1345,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                   <Pressable
                     key={option.id}
                     onPress={option.onPress}
-                    disabled={detecting}
+                    disabled={captureBusy}
                     accessibilityRole="button"
                     testID={`homework-opt-${option.id}`}
-                    style={[s.optionCard, detecting && s.dim]}
+                    style={[s.optionCard, captureBusy && s.dim]}
                   >
                     <Icon name={option.icon} size={24} color={C.teal} />
                     <Text style={s.optionLabel}>{option.label}</Text>
@@ -1211,6 +1360,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {photoOff ? typedEntry : null}
             <Pressable
               onPress={() => void pickFile()}
+              disabled={captureBusy}
               accessibilityRole="button"
               testID="homework-opt-file"
               style={[s.softBtn, { minHeight: 48, marginTop: 8 }]}
@@ -1224,10 +1374,10 @@ export function Homework({ tablet }: { tablet?: boolean }) {
                 <Pressable
                   key={chip.key}
                   onPress={() => void detect(chip.key)}
-                  disabled={detecting}
+                  disabled={captureBusy}
                   accessibilityRole="button"
                   testID={`homework-chip-${chip.key}`}
-                  style={[s.subjectChip, detecting && s.dim]}
+                  style={[s.subjectChip, captureBusy && s.dim]}
                 >
                   <Icon name={chip.icon} size={20} color={C.teal} />
                   <Text style={s.subjectChipText}>{chipLabel(chip.key, chip.fallbackLabel, chip.legacyLabelKey)}</Text>
@@ -1238,10 +1388,16 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             {/* LJ-D4: without photo reading, typed entry leads (it moves up, under the choices). */}
             {photoOff ? null : typedEntry}
 
-            {detecting ? (
-              <View style={s.detecting}>
+            {detecting || sendingTyped ? (
+              <View style={s.detecting} accessibilityLiveRegion="polite">
                 <ActivityIndicator color={C.primary} />
-                <Text style={s.cardBody}>{t("detecting")}</Text>
+                <Text style={s.cardBody}>{t(sendingTyped ? "typedSending" : "detecting")}</Text>
+              </View>
+            ) : null}
+
+            {typedError ? (
+              <View style={s.inlineError} accessibilityLiveRegion="polite" testID="homework-typed-error">
+                <Text style={s.inlineErrorText}>{t(typedError)}</Text>
               </View>
             ) : null}
 
