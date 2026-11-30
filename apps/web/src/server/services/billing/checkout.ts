@@ -7,6 +7,15 @@
  */
 import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { authorizeEnrollment } from "@aivo/billing-entitlements/qualification";
+import {
+  displayPriceForOffer,
+  isPlanId,
+  isSelfServePlan,
+  listAmountCentsForOffer,
+  planDefinitionForOffer,
+  resolveAcquisitionOfferVersion,
+  type SelfServePlanId,
+} from "@aivo/billing-entitlements";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -225,15 +234,86 @@ async function emitFocusAddonLifecycle(
   });
 }
 
-/** Per-country pricing (real amounts in minor units + ISO currency). */
-export const PRICING: Record<string, { amountCents: number; currency: string }> = {
-  us: { amountCents: 1900, currency: "USD" }, // $19.00
-  in: { amountCents: 99900, currency: "INR" }, // ₹999.00
-  ke: { amountCents: 150000, currency: "KES" }, // KSh 1,500.00
+/**
+ * BE-08: the generic country checkout quotes ONLY the canonical consumer offer. The old table
+ * hard-coded $19 / ₹999 / KSh 1,500 for every plan, which matched no approved offer (family
+ * Pro/Premium are priced in @aivo/billing-entitlements). There is no approved INR or KES offer in
+ * the catalog and no live Razorpay / M-Pesa order call, so those rails are reported unavailable
+ * rather than priced.
+ */
+export type CheckoutUnavailableCode = "plan_not_offered" | "rail_unavailable" | "learner_checkout_required";
+
+export class CheckoutUnavailableError extends Error {
+  readonly statusCode = 409;
+  constructor(readonly code: CheckoutUnavailableCode, message: string) {
+    super(message);
+    this.name = "CheckoutUnavailableError";
+  }
+}
+
+export interface CheckoutQuote {
+  planId: SelfServePlanId;
+  offerVersion: string;
+  amountCents: number;
+  currency: "USD";
+  displayPrice: string;
+}
+
+export type CheckoutQuoteResult =
+  | { available: true; quote: CheckoutQuote }
+  | { available: false; code: CheckoutUnavailableCode; message: string };
+
+/** The canonical per-learner checkout that binds the learner and collects payment (F-34). */
+export const LEARNER_CHECKOUT_PATH = "/api/billing/checkout/session";
+
+const UNAVAILABLE_RAILS: Record<string, string> = {
+  in: "India (Razorpay)",
+  ke: "Kenya (M-Pesa)",
 };
 
-export function priceFor(country: string): { amountCents: number; currency: string } {
-  return PRICING[country] ?? PRICING.us;
+/** Pure: what the generic checkout may sell for (country, plan) under the offer on sale. */
+export function quoteFor(country: string, plan: string, env: Record<string, string | undefined> = process.env): CheckoutQuoteResult {
+  const railName = UNAVAILABLE_RAILS[country];
+  if (railName) {
+    return {
+      available: false,
+      code: "rail_unavailable",
+      message: `Checkout is not available in ${railName} yet: no approved offer is priced in this currency and no live provider order exists for this rail.`,
+    };
+  }
+  if (!isPlanId(plan) || !isSelfServePlan(plan)) {
+    return { available: false, code: "plan_not_offered", message: `"${plan}" is not a self-serve plan on the current offer.` };
+  }
+  const offerVersion = resolveAcquisitionOfferVersion(env);
+  const amountCents = listAmountCentsForOffer(plan, offerVersion);
+  const currency = planDefinitionForOffer(plan, offerVersion).currency;
+  if (currency !== "USD" || amountCents <= 0) {
+    return { available: false, code: "plan_not_offered", message: `"${plan}" has no USD list price on offer "${offerVersion}".` };
+  }
+  return {
+    available: true,
+    quote: { planId: plan, offerVersion, amountCents, currency, displayPrice: displayPriceForOffer(plan, offerVersion) },
+  };
+}
+
+/**
+ * Whether the generic PaymentIntent path may charge at all. It never binds a learner and never
+ * collects a payment method, so with a live Stripe key it would strand a `requires_payment_method`
+ * intent that no entitlement can follow. Live purchases go through the per-learner Checkout Session;
+ * the generic path remains only as the dev/test sandbox seam.
+ */
+function genericChargeRefusal(env: Record<string, string | undefined> = process.env): CheckoutQuoteResult | null {
+  if ((env.STRIPE_SECRET_KEY ?? "").trim()) {
+    return {
+      available: false,
+      code: "learner_checkout_required",
+      message: `Start checkout for a specific learner at ${LEARNER_CHECKOUT_PATH}; the generic checkout cannot take live payments.`,
+    };
+  }
+  if (env.NODE_ENV === "production") {
+    return { available: false, code: "rail_unavailable", message: "Checkout is unavailable: no payment provider is configured." };
+  }
+  return null;
 }
 
 export interface CheckoutInitiation {
@@ -248,9 +328,14 @@ export interface CheckoutInitiation {
 /** Create + charge a payment intent for a country/plan. Idempotent on (tenant, actor, country, plan,
  *  day) so a double-submit reuses the intent rather than double-charging. */
 export async function initiateCheckout(db: Db, actor: Actor, country: string, plan: string): Promise<CheckoutInitiation> {
+  // BE-08: refuse before any write — an unavailable rail or unapproved price never creates an intent.
+  const quoted = quoteFor(country, plan);
+  if (!quoted.available) throw new CheckoutUnavailableError(quoted.code, quoted.message);
+  const refusal = genericChargeRefusal();
+  if (refusal && !refusal.available) throw new CheckoutUnavailableError(refusal.code, refusal.message);
   await authorizeEnrollment(db, { operation: "checkout", tenantId: actor.tenantId, learnerId: null, planId: plan });
   const gw = gatewayForCountry(country);
-  const { amountCents, currency } = priceFor(country);
+  const { amountCents, currency } = quoted.quote;
   const idempotencyKey = `${actor.tenantId}:${actor.id}:${country}:${plan}:${new Date().toISOString().slice(0, 10)}`;
 
   const existing = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, actor.tenantId), eq(s.paymentIntents.idempotencyKey, idempotencyKey)));
@@ -271,7 +356,7 @@ export async function initiateCheckout(db: Db, actor: Actor, country: string, pl
   await appendAudit(db, {
     tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
     action: "initiate_checkout", resource: `billing/${gw.name}`, subjectId: intent.id,
-    details: { country, plan, amountCents, currency, status: charge.status, sandbox: charge.sandbox },
+    details: { country, plan, offerVersion: quoted.quote.offerVersion, amountCents, currency, status: charge.status, sandbox: charge.sandbox },
   });
 
   return { intentId: intent.id, gateway: gw.name, status: charge.status, reference: charge.gatewayRef, redirectUrl: charge.redirectUrl, sandbox: charge.sandbox };
@@ -364,7 +449,16 @@ export async function runDunning(db: Db, actor: Actor, now: Date = new Date()): 
     if (dueAt.getTime() > now.getTime()) continue; // not due yet
 
     const gw = gatewayByName(intent.gateway);
-    const charge = gw ? await gw.charge({ intentId: intent.id, amountCents: intent.amountCents, currency: intent.currency, plan: intent.plan, idempotencyKey: `${intent.idempotencyKey}:r${lastAttempt + 1}` }) : null;
+    // BE-08: a rail that cannot create a provider order throws; record a failed attempt instead of
+    // aborting dunning for every other intent.
+    let charge: Awaited<ReturnType<NonNullable<typeof gw>["charge"]>> | null = null;
+    if (gw) {
+      try {
+        charge = await gw.charge({ intentId: intent.id, amountCents: intent.amountCents, currency: intent.currency, plan: intent.plan, idempotencyKey: `${intent.idempotencyKey}:r${lastAttempt + 1}` });
+      } catch (err) {
+        console.error(`[billing] dunning charge refused for ${intent.gateway}:`, err instanceof Error ? err.message : String(err));
+      }
+    }
     const status = charge?.status ?? "failed";
     await db.insert(s.paymentAttempts).values({ tenantId: actor.tenantId, intentId: intent.id, attempt: lastAttempt + 1, status, detail: "dunning retry" });
     await db.update(s.paymentIntents).set({ status, gatewayRef: charge?.gatewayRef ?? intent.gatewayRef, updatedAt: now }).where(eq(s.paymentIntents.id, intent.id));

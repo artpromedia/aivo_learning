@@ -1025,6 +1025,14 @@ export interface CheckoutOption {
   country: string; flag: string; countryName: string; price: string;
   gateway: { name: string; mark: string; bg: string; detail: string };
   payLabel: string; trust: string; countries: { code: string; flag: string; name: string }[];
+  /** BE-08: false when this rail/plan cannot take a real payment; clients must hide the pay action. */
+  available: boolean;
+  unavailableReason?: string;
+  /** Plan + offer the quoted price belongs to (canonical @aivo/billing-entitlements offer). */
+  plan?: string;
+  offerVersion?: string;
+  /** Where a live purchase for a specific learner must start. */
+  checkoutPath?: string;
 }
 export interface CheckoutResult { gateway: string; status: string; reference: string; redirectUrl?: string }
 

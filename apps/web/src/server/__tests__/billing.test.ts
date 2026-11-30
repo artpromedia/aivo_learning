@@ -8,8 +8,16 @@ import { createHmac } from "node:crypto";
 import { createTestDb, type Db } from "../db/client";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
+import { listAmountCentsForOffer, resolveAcquisitionOfferVersion } from "@aivo/billing-entitlements";
 import { gatewayForCountry } from "../services/billing/gateways";
-import { priceFor, initiateCheckout, handleWebhook, nextDunningAt, runDunning } from "../services/billing/checkout";
+import {
+  CheckoutUnavailableError,
+  quoteFor,
+  initiateCheckout,
+  handleWebhook,
+  nextDunningAt,
+  runDunning,
+} from "../services/billing/checkout";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
 let db: Db;
@@ -20,6 +28,18 @@ afterEach(() => {
   delete process.env.RAZORPAY_WEBHOOK_SECRET;
 });
 
+/** A sandbox Razorpay intent for webhook mechanics. BE-08: the generic checkout no longer sells on
+ *  the Razorpay rail (no approved INR offer, no live order call), so tests seed the row directly. */
+async function razorpayIntent(gatewayRef = `sbx_razorpay_${Math.random().toString(36).slice(2, 10)}`) {
+  const [intent] = await db
+    .insert(s.paymentIntents)
+    .values({ tenantId: T, actorId: admin.id, country: "in", gateway: "razorpay", plan: "family", amountCents: 0, currency: "INR", status: "pending", gatewayRef })
+    .returning();
+  return { intentId: intent.id, reference: intent.gatewayRef };
+}
+
+const canonicalPro = () => listAmountCentsForOffer("pro", resolveAcquisitionOfferVersion(process.env));
+
 describe("gateway factory + pricing", () => {
   it("maps country → gateway and defaults to Stripe", () => {
     expect(gatewayForCountry("us").name).toBe("stripe");
@@ -27,10 +47,34 @@ describe("gateway factory + pricing", () => {
     expect(gatewayForCountry("ke").name).toBe("mpesa");
     expect(gatewayForCountry("zz").name).toBe("stripe");
   });
-  it("prices each market in its own currency", () => {
-    expect(priceFor("us")).toEqual({ amountCents: 1900, currency: "USD" });
-    expect(priceFor("in").currency).toBe("INR");
-    expect(priceFor("ke").currency).toBe("KES");
+  it("BE-08: quotes the canonical offer, never a hard-coded rail price", () => {
+    const pro = quoteFor("us", "pro");
+    const premium = quoteFor("us", "premium");
+    expect(pro.available && pro.quote.amountCents).toBe(canonicalPro());
+    expect(premium.available && premium.quote.amountCents).toBe(
+      listAmountCentsForOffer("premium", resolveAcquisitionOfferVersion(process.env)),
+    );
+    expect(pro.available && pro.quote.amountCents).not.toBe(1900);
+    expect(pro.available && pro.quote.currency).toBe("USD");
+  });
+  it("BE-08: rails and plans without an approved offer are unavailable", () => {
+    expect(quoteFor("in", "pro")).toMatchObject({ available: false, code: "rail_unavailable" });
+    expect(quoteFor("ke", "premium")).toMatchObject({ available: false, code: "rail_unavailable" });
+    expect(quoteFor("us", "family")).toMatchObject({ available: false, code: "plan_not_offered" });
+    expect(quoteFor("us", "free")).toMatchObject({ available: false, code: "plan_not_offered" });
+  });
+  it("BE-08: Razorpay / M-Pesa with live credentials fail closed instead of faking an order", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    const input = { intentId: "i1", amountCents: 100, currency: "INR", plan: "pro", idempotencyKey: "k1" };
+    try {
+      env.RAZORPAY_KEY_ID = "rzp_live_example";
+      env.MPESA_CONSUMER_KEY = "daraja_live_example";
+      await expect(gatewayForCountry("in").charge(input)).rejects.toThrow(/not implemented/);
+      await expect(gatewayForCountry("ke").charge(input)).rejects.toThrow(/not implemented/);
+    } finally {
+      delete env.RAZORPAY_KEY_ID;
+      delete env.MPESA_CONSUMER_KEY;
+    }
   });
   it("fails closed in production when gateway credentials are missing", async () => {
     const env = process.env as Record<string, string | undefined>;
@@ -58,12 +102,13 @@ describe("gateway factory + pricing", () => {
 
 describe("initiateCheckout", () => {
   it("persists an intent + first attempt + audit; Stripe sandbox succeeds immediately", async () => {
-    const r = await initiateCheckout(db, admin, "us", "family");
+    const r = await initiateCheckout(db, admin, "us", "pro");
     expect(r.gateway).toBe("stripe");
     expect(r.status).toBe("succeeded");
     expect(r.sandbox).toBe(true);
     const [intent] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, r.intentId));
-    expect(intent.amountCents).toBe(1900);
+    expect(intent.amountCents).toBe(canonicalPro());
+    expect(intent.currency).toBe("USD");
     const attempts = await db.select().from(s.paymentAttempts).where(eq(s.paymentAttempts.intentId, r.intentId));
     expect(attempts.length).toBe(1);
     const audit = await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "initiate_checkout")));
@@ -71,18 +116,38 @@ describe("initiateCheckout", () => {
   });
 
   it("is idempotent within the day (no double charge)", async () => {
-    const a = await initiateCheckout(db, admin, "in", "family");
-    const b = await initiateCheckout(db, admin, "in", "family");
+    const a = await initiateCheckout(db, admin, "us", "premium");
+    const b = await initiateCheckout(db, admin, "us", "premium");
     expect(b.intentId).toBe(a.intentId);
-    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "razorpay")));
+    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "stripe")));
     expect(intents.length).toBe(1);
+  });
+
+  it("BE-08: an unavailable rail or plan is refused before any intent is written", async () => {
+    await expect(initiateCheckout(db, admin, "in", "pro")).rejects.toMatchObject({ code: "rail_unavailable" });
+    await expect(initiateCheckout(db, admin, "ke", "pro")).rejects.toBeInstanceOf(CheckoutUnavailableError);
+    await expect(initiateCheckout(db, admin, "us", "family")).rejects.toMatchObject({ code: "plan_not_offered" });
+    expect(await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.tenantId, T))).toHaveLength(0);
+  });
+
+  it("BE-08: with a live Stripe key the generic path refuses and points to the per-learner checkout", async () => {
+    const env = process.env as Record<string, string | undefined>;
+    env.STRIPE_SECRET_KEY = "sk_test_be08_generic";
+    try {
+      await expect(initiateCheckout(db, admin, "us", "pro")).rejects.toMatchObject({
+        code: "learner_checkout_required",
+        message: expect.stringContaining("/api/billing/checkout/session"),
+      });
+      expect(await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.tenantId, T))).toHaveLength(0);
+    } finally {
+      delete env.STRIPE_SECRET_KEY;
+    }
   });
 });
 
 describe("handleWebhook", () => {
   it("moves a pending intent to succeeded, idempotent on replay", async () => {
-    const r = await initiateCheckout(db, admin, "in", "family"); // razorpay → pending
-    expect(r.status).toBe("pending");
+    const r = await razorpayIntent(); // razorpay → pending
     const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
 
     const first = await handleWebhook(db, "razorpay", body, "");
@@ -104,7 +169,7 @@ describe("handleWebhook", () => {
 
   it("verifies a real HMAC signature when the secret is set", async () => {
     process.env.RAZORPAY_WEBHOOK_SECRET = "whsec_test";
-    const r = await initiateCheckout(db, admin, "in", "family");
+    const r = await razorpayIntent();
     const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
     const goodSig = createHmac("sha256", "whsec_test").update(body).digest("hex");
 
@@ -116,7 +181,7 @@ describe("handleWebhook", () => {
     const env = process.env as Record<string, string | undefined>;
     const originalEnv = env.NODE_ENV;
     delete env.RAZORPAY_WEBHOOK_SECRET;
-    const r = await initiateCheckout(db, admin, "in", "family"); // razorpay → pending
+    const r = await razorpayIntent(); // razorpay → pending
     const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
     try {
       // Non-production: an unsigned webhook is trusted (sandbox/dev seam).
@@ -132,7 +197,7 @@ describe("handleWebhook", () => {
 
   it("F-33: verifies a genuine Stripe t=,v1= signature and rejects tampered/stale ones", async () => {
     process.env.STRIPE_WEBHOOK_SECRET = "whsec_stripe";
-    const r = await initiateCheckout(db, admin, "us", "family"); // stripe sandbox → succeeded intent exists
+    const r = await initiateCheckout(db, admin, "us", "pro"); // stripe sandbox → succeeded intent exists
     // Move the intent back to pending so the webhook has work to do.
     await db.update(s.paymentIntents).set({ status: "pending" }).where(eq(s.paymentIntents.id, r.intentId));
     const body = JSON.stringify({ gatewayRef: r.reference, status: "succeeded" });
