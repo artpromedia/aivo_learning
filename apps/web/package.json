@@ -15,6 +15,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/server/db/migrate.ts",
+    "db:migrate:verify": "tsx src/server/db/migrate.ts --verify",
     "i18n:mt": "tsx scripts/i18n-mt.ts",
     "i18n:check": "tsx scripts/i18n-mt.ts --check"
   },

@@ -266,27 +266,26 @@ run_rollback_locked() {
 
 # --- advisory lock + timeouts, then the migration ---------------------------
 run_migration_locked() {
-  echo ">>> acquiring advisory lock (key=${ADVISORY_LOCK_KEY}) and setting timeouts"
-  # Try to grab the lock without blocking; fail closed if another runner holds it.
+  echo ">>> probing advisory lock (key=${ADVISORY_LOCK_KEY})"
+  # Fast fail-closed pre-probe: this psql session exits immediately and releases
+  # its probe lock; the executing MIGRATION_CMD (packages/db/src/migrate.ts or
+  # apps/web/src/server/db/migrate.ts) then acquires and HOLDS ADVISORY_LOCK_KEY
+  # along with LOCK_TIMEOUT_MS and STATEMENT_TIMEOUT_MS on the actual migration
+  # connection for the entire duration of the migration.
   local got
-  got="$("${PSQL[@]}" \
-    -c "SET lock_timeout='${LOCK_TIMEOUT_MS}ms';" \
-    -c "SET statement_timeout='${STATEMENT_TIMEOUT_MS}ms';" \
-    -c "SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY});")" \
+  got="$("${PSQL[@]}" -c "SELECT pg_try_advisory_lock(${ADVISORY_LOCK_KEY});")" \
     || die "failed to query advisory lock"
   if [ "${got}" != "t" ]; then
     die "another migration runner holds advisory lock ${ADVISORY_LOCK_KEY} — refusing to run concurrently"
   fi
-  echo "    advisory lock acquired"
-
-  # Ensure we always release the lock (a fresh session, since the probe session closed).
-  release_lock() {
-    "${PSQL[@]}" -c "SELECT pg_advisory_unlock(${ADVISORY_LOCK_KEY});" >/dev/null 2>&1 || true
-  }
-  trap 'release_lock; on_exit' EXIT
+  echo "    advisory lock available; handing lock & timeout settings to migration runner"
 
   guard_forward_only
-  run_cmd "migrate (forward-only)" "${MIGRATION_CMD:-}"
+  MIGRATE_ENV="${ENVIRONMENT}" \
+  ADVISORY_LOCK_KEY="${ADVISORY_LOCK_KEY}" \
+  STATEMENT_TIMEOUT_MS="${STATEMENT_TIMEOUT_MS}" \
+  LOCK_TIMEOUT_MS="${LOCK_TIMEOUT_MS}" \
+    run_cmd "migrate (forward-only)" "${MIGRATION_CMD:-}"
 
   echo ">>> post-migration verification"
   if [ -n "${POSTMIGRATE_VERIFY_CMD:-}" ]; then
@@ -295,8 +294,6 @@ run_migration_locked() {
     check_connectivity
     echo "    (set POSTMIGRATE_VERIFY_CMD for a deeper post-migration assertion)"
   fi
-  release_lock
-  echo "    advisory lock released"
 }
 
 echo "=== migration-preflight env=${ENVIRONMENT} action=${ACTION} ==="

@@ -8,53 +8,139 @@
  * idempotent (see Task #181), it is also safe against dev DBs that
  * were originally bootstrapped via `db:push`.
  *
- * Journal unification (adaptive-learning E2E follow-up): the journal now
- * covers EVERY SQL file in `drizzle/` — the 16 migrations historically
- * applied out-of-band via `scripts/apply-mig-*.sh` (0024–0029, 0033–0036,
- * 0039–0040, 0063, 0067–0069) are back-journaled in numeric position with
- * `when` timestamps that PREDATE every long-lived environment's migration
- * head. Consequences:
- *   - fresh databases get the complete schema from this one command;
- *   - long-lived environments (which already received those files
- *     out-of-band) skip them, because the migrator only applies entries
- *     newer than the max recorded created_at;
- *   - a dev database migrated journal-only BEFORE the unification will
- *     also skip them and stay incomplete — re-create it (the journey
- *     setup, tests/integration/journey/setup-db.ts, detects and reports
- *     this case loudly).
- * The 0033/0034 files are guarded so their legacy-column statements
- * (plan_id backfill, persona_id constraint relaxation) no-op on fresh
- * databases. New migrations MUST be journaled — never applied out-of-band.
+ * DB-03 locking and timeout guarantees:
+ *   - Reserves ONE dedicated PostgreSQL backend connection for the entire run.
+ *   - Acquires `pg_try_advisory_lock(ADVISORY_LOCK_KEY)` on that executing
+ *     connection and fails closed if another migration or rollback runner
+ *     already holds the lock.
+ *   - Applies `lock_timeout` and `statement_timeout` on that SAME connection
+ *     before running Drizzle `migrate()`, so lock contention or runaway DDL
+ *     cannot wedge production connections.
+ *   - Always releases `pg_advisory_unlock(ADVISORY_LOCK_KEY)` and closes the
+ *     connection in `finally`.
  */
-import { fileURLToPath } from "node:url";
+import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 
-async function main(): Promise<void> {
-  const url = process.env.DATABASE_URL;
-  if (!url) {
+export const DEFAULT_ADVISORY_LOCK_KEY = 4242042042n;
+export const DEFAULT_STATEMENT_TIMEOUT_MS = 300_000;
+export const DEFAULT_LOCK_TIMEOUT_MS = 15_000;
+
+export function parseAdvisoryLockKey(raw: string | undefined): bigint {
+  if (!raw || !raw.trim()) return DEFAULT_ADVISORY_LOCK_KEY;
+  if (!/^-?\d+$/.test(raw.trim())) {
+    throw new Error(`[db:migrate] invalid ADVISORY_LOCK_KEY '${raw}' (must be an integer)`);
+  }
+  return BigInt(raw.trim());
+}
+
+export function parseTimeoutMs(
+  name: string,
+  raw: string | undefined,
+  fallback: number,
+): number {
+  if (!raw || !raw.trim()) return fallback;
+  const parsed = Number(raw.trim());
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new Error(`[db:migrate] invalid ${name} '${raw}' (must be a positive integer in ms)`);
+  }
+  return parsed;
+}
+
+export interface LockedMigrateOptions {
+  url?: string;
+  migrationsFolder?: string;
+  advisoryLockKey?: bigint;
+  statementTimeoutMs?: number;
+  lockTimeoutMs?: number;
+  /** Optional injected postgres-js client (used by unit tests). */
+  client?: any;
+  /** Optional injected migrate runner (used by unit tests). */
+  migrateFn?: (db: any, config: { migrationsFolder: string }) => Promise<void>;
+}
+
+/**
+ * Runs Drizzle migrations on a single reserved PostgreSQL connection while
+ * holding the cluster-wide advisory lock and session timeouts on that exact
+ * executing connection.
+ */
+export async function runMigrationsLocked(
+  options: LockedMigrateOptions = {},
+): Promise<{ skipped: boolean; lockKey: bigint; statementTimeoutMs: number; lockTimeoutMs: number }> {
+  const advisoryLockKey =
+    options.advisoryLockKey ?? parseAdvisoryLockKey(process.env.ADVISORY_LOCK_KEY);
+  const statementTimeoutMs =
+    options.statementTimeoutMs ??
+    parseTimeoutMs("STATEMENT_TIMEOUT_MS", process.env.STATEMENT_TIMEOUT_MS, DEFAULT_STATEMENT_TIMEOUT_MS);
+  const lockTimeoutMs =
+    options.lockTimeoutMs ??
+    parseTimeoutMs("LOCK_TIMEOUT_MS", process.env.LOCK_TIMEOUT_MS, DEFAULT_LOCK_TIMEOUT_MS);
+
+  const url = options.url ?? process.env.DATABASE_URL;
+  if (!options.client && !url) {
     // Don't crash CI/test pipelines that legitimately have no DB; just
     // emit a clear message and exit 0.
     console.warn("[db:migrate] DATABASE_URL is not set; skipping.");
-    return;
+    return { skipped: true, lockKey: advisoryLockKey, statementTimeoutMs, lockTimeoutMs };
   }
-  // A short-lived dedicated client so we can close it on completion and
-  // let the script exit instead of hanging on an open pool.
-  const client = postgres(url, { max: 1 });
-  const db = drizzle(client);
+
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const migrationsFolder = path.resolve(here, "..", "drizzle");
+  const migrationsFolder = options.migrationsFolder ?? path.resolve(here, "..", "drizzle");
+  const ownsClient = !options.client;
+  const client = options.client ?? postgres(url!, { max: 1 });
+  const runMigrate = options.migrateFn ?? ((db, cfg) => migrate(db, cfg));
+
+  const reserved = typeof client.reserve === "function" ? await client.reserve() : client;
+  let lockHeld = false;
   try {
-    await migrate(db, { migrationsFolder });
-    console.log("[db:migrate] migrations applied (or already up-to-date).");
+    const lockRows = await reserved`SELECT pg_try_advisory_lock(${advisoryLockKey.toString()}::bigint) AS locked`;
+    const locked = Boolean(lockRows?.[0]?.locked);
+    if (!locked) {
+      throw new Error(
+        `[db:migrate] another migration runner holds advisory lock ${advisoryLockKey.toString()} — refusing to run concurrently`,
+      );
+    }
+    lockHeld = true;
+
+    // Bind timeouts to the exact backend session executing the migration DDL.
+    await reserved.unsafe(`SET lock_timeout = '${lockTimeoutMs}ms'`);
+    await reserved.unsafe(`SET statement_timeout = '${statementTimeoutMs}ms'`);
+
+    const db = drizzle(reserved);
+    await runMigrate(db, { migrationsFolder });
+    console.log(
+      `[db:migrate] migrations applied (or already up-to-date) under advisory lock ${advisoryLockKey.toString()}.`,
+    );
+    return { skipped: false, lockKey: advisoryLockKey, statementTimeoutMs, lockTimeoutMs };
   } finally {
-    await client.end({ timeout: 5 });
+    if (lockHeld) {
+      try {
+        await reserved`SELECT pg_advisory_unlock(${advisoryLockKey.toString()}::bigint)`;
+      } catch (unlockErr) {
+        console.error("[db:migrate] warning: failed to explicitly release advisory lock:", unlockErr);
+      }
+    }
+    if (reserved !== client && typeof reserved.release === "function") {
+      reserved.release();
+    }
+    if (ownsClient && typeof client.end === "function") {
+      await client.end({ timeout: 5 });
+    }
   }
 }
 
-main().catch((err) => {
-  console.error("[db:migrate] failed:", err);
-  process.exit(1);
-});
+async function main(): Promise<void> {
+  await runMigrationsLocked();
+}
+
+const invokedAs = process.argv[1] ? fs.realpathSync(path.resolve(process.argv[1])) : null;
+if (invokedAs === fs.realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((err) => {
+    console.error("[db:migrate] failed:", err);
+    process.exit(1);
+  });
+}

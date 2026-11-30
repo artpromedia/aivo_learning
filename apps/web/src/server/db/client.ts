@@ -101,16 +101,54 @@ export function assertPgliteAllowed(): void {
   );
 }
 
+/**
+ * Whether `connect()` should apply Drizzle DDL during web process cold start
+ * against managed Postgres (`DATABASE_URL`).
+ *
+ * DB-03: In `production` and `staging`, schema migrations run out-of-band via
+ * the dedicated entry point (`pnpm --filter @aivo/web run db:migrate`) BEFORE
+ * web pods roll, so concurrent cold starts NEVER race competing DDL. Instead,
+ * cold starts run strictly read-only journal + schema verification.
+ *
+ * Operators may explicitly opt into locked startup migration with
+ * `AIVO_WEB_AUTO_MIGRATE=1` (e.g. ephemeral preview environments); setting
+ * `AIVO_WEB_AUTO_MIGRATE=0` disables runtime migration in any environment.
+ */
+export function shouldRunRuntimeMigrations(
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  if (env.AIVO_WEB_AUTO_MIGRATE === "0") return false;
+  if (env.AIVO_WEB_AUTO_MIGRATE === "1") return true;
+  const nodeEnv = env.NODE_ENV;
+  if (env.DATABASE_URL && (nodeEnv === "production" || nodeEnv === "staging")) {
+    return false;
+  }
+  return true;
+}
+
 async function connect(): Promise<Db> {
   const url = process.env.DATABASE_URL;
   if (url) {
     const postgres = (await import("postgres")).default;
     const { drizzle } = await import("drizzle-orm/postgres-js");
-    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
+    const { runWebMigrationsLocked, verifyWebSchemaReadOnly } = await import("./migrate");
     const client = postgres(url, { max: 10 });
     const db = drizzle(client, { schema }) as unknown as Db;
     try {
-      await migrate(db as never, { migrationsFolder: migrationsDir() });
+      if (shouldRunRuntimeMigrations()) {
+        await runWebMigrationsLocked({
+          client,
+          migrationsFolder: migrationsDir(),
+        });
+      } else {
+        const verification = await verifyWebSchemaReadOnly(client, migrationsDir());
+        if (!verification.clean) {
+          throw new Error(
+            `web database schema is not ready (${verification.reasons.join("; ")}). ` +
+              "Run `pnpm --filter @aivo/web run db:migrate` before starting web replicas.",
+          );
+        }
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       throw new Error(
