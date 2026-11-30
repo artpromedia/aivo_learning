@@ -9,6 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dbSuiteSkip } from './helpers/db-gate.js';
+import { assignConsumerPlan } from './helpers/plan.js';
 
 const SKIP = dbSuiteSkip();
 
@@ -102,6 +103,8 @@ test(
       const learnerId = obRes.json().learnerId as string;
       const parentAMembershipId = obRes.json().membershipId as string;
       assert.ok(learnerId && parentAMembershipId);
+      // Premium: caregiver and co-parent seats exist (Free has no caregiver seat).
+      await assignConsumerPlan(db, { learnerId, tenantId: tenant.id, accountOwnerId: parentA.id, planId: 'premium' });
 
       // 3. Personal settings (S1) persist with revision CAS
       const s1 = await app.inject({

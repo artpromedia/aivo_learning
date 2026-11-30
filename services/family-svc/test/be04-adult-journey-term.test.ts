@@ -19,6 +19,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { dbSuiteSkip } from './helpers/db-gate.js';
+import { assignConsumerPlan } from './helpers/plan.js';
 import {
   isMembershipEffective,
   isMembershipExpired,
@@ -113,6 +114,7 @@ test('finite terms end access on the next request; ongoing, revoked and re-invit
     });
     assert.equal(ob.statusCode, 200, ob.body);
     const learnerId = ob.json().learnerId as string;
+    await assignConsumerPlan(db, { learnerId, tenantId: tenant.id, accountOwnerId: parent.id, planId: 'premium' });
 
     const inviteAndAccept = async (flow: string, email: string, auth: string, duration: string, op: string, scopes: string[]) => {
       const inv = await app.inject({
