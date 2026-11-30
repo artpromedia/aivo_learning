@@ -592,3 +592,56 @@ test("on the non-bypassing app_runtime role (learners under RLS) the owner still
     await closeDb(runtimeDb);
   }
 });
+
+test("BE-03: a malformed decision is refused before any write; explicit true/false grant and withdraw with audit", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await seedFamily(db);
+  const token = await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: fam.tenantId });
+
+  const granted = await post(app, token, { learnerId: fam.learnerId, ...GRANT });
+  assert.equal(granted.statusCode, 200, granted.body);
+  const before = await rowsForChild(db, fam.kidUserId);
+  const auditsBefore = (await consentAudits(db, fam.kidUserId)).length;
+  assert.equal(before.length, 1);
+
+  // Missing, null, strings, numbers and objects are never a decision. Each
+  // must leave the active grant untouched and write no row and no audit.
+  const malformed: Array<[string, Record<string, unknown>]> = [
+    ["missing", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL" }],
+    ["null", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: null }],
+    ['string "false"', { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: "false" }],
+    ['string "true"', { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: "true" }],
+    ["empty string", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: "" }],
+    ["number 0", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: 0 }],
+    ["number 1", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: 1 }],
+    ["object", { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: {} }],
+  ];
+  for (const [label, payload] of malformed) {
+    const res = await post(app, token, payload);
+    assert.equal(res.statusCode, 400, `${label}: ${res.body}`);
+    assert.equal(res.json().code, "consent_decision_required", label);
+  }
+  const after = await rowsForChild(db, fam.kidUserId);
+  assert.equal(after.length, 1, "no malformed request inserted a row");
+  assert.equal(after[0].id, before[0].id);
+  assert.equal(after[0].revokedAt, null, "no malformed request revoked the active consent");
+  assert.equal((await consentAudits(db, fam.kidUserId)).length, auditsBefore, "no malformed request was audited");
+
+  // Explicit false withdraws, explicit true re-grants; both are audited with
+  // the decision the parent actually sent.
+  const withdrawn = await post(app, token, { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: false });
+  assert.equal(withdrawn.statusCode, 200, withdrawn.body);
+  assert.equal(withdrawn.json().status, "revoked");
+  let rows = await rowsForChild(db, fam.kidUserId);
+  assert.equal(rows.filter((r: any) => r.revokedAt === null).length, 0);
+
+  const regranted = await post(app, token, { learnerId: fam.kidUserId, consentType: "COPPA_PARENTAL", granted: true });
+  assert.equal(regranted.statusCode, 200, regranted.body);
+  rows = await rowsForChild(db, fam.kidUserId);
+  assert.equal(rows.filter((r: any) => r.revokedAt === null).length, 1);
+
+  const decisions = (await consentAudits(db, fam.kidUserId))
+    .sort((a: any, b: any) => +new Date(a.createdAt) - +new Date(b.createdAt))
+    .map((a: any) => (a.details as any).granted);
+  assert.deepEqual(decisions.slice(-2), [false, true]);
+});

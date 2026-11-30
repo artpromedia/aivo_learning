@@ -77,7 +77,7 @@ export const FAMILY_CONSENT_TYPES: ReadonlySet<string> = new Set([
 interface ConsentBody {
   consentType?: string;
   learnerId?: string | null;
-  granted?: boolean;
+  granted?: unknown;
 }
 
 function rowView(r: typeof consentRecords.$inferSelect) {
@@ -161,6 +161,17 @@ export async function registerConsentRoutes(app: FastifyInstance) {
     if (!FAMILY_CONSENT_TYPES.has(consentType)) {
       return reply.code(400).send({ error: "unsupported consentType" });
     }
+    // BE-03: the decision must be an explicit JSON boolean. A missing,
+    // null, string ("false", "true", "") or numeric decision is refused
+    // BEFORE any row is touched, so a malformed request can neither revoke
+    // the active consent nor record a grant the parent never sent.
+    if (typeof body.granted !== "boolean") {
+      return reply.code(400).send({
+        error: "granted must be an explicit boolean",
+        code: "consent_decision_required",
+      });
+    }
+    const granted: boolean = body.granted;
     let childId: string | null = null;
     // The audit row is stamped with the learner's tenant once ownership is
     // proven; an account-level consent carries the caller's own.
@@ -194,10 +205,12 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       childId ? eq(consentRecords.childId, childId) : isNull(consentRecords.childId),
       isNull(consentRecords.revokedAt),
     );
-    await db.update(consentRecords).set({ revokedAt: new Date() }).where(activeWhere);
-
-    if (body.granted) {
-      const [inserted] = await db
+    // The revoke and the replacement grant commit together: a failed insert
+    // can no longer leave the child with its prior consent silently revoked.
+    const inserted = await db.transaction(async (tx) => {
+      await tx.update(consentRecords).set({ revokedAt: new Date() }).where(activeWhere);
+      if (!granted) return null;
+      const [row] = await tx
         .insert(consentRecords)
         .values({
           parentId: claims.sub,
@@ -206,6 +219,10 @@ export async function registerConsentRoutes(app: FastifyInstance) {
           version: CONSENT_VERSION,
         })
         .returning();
+      return row;
+    });
+
+    if (granted && inserted) {
       await emitFamilyAudit({
         db,
         request,
