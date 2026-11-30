@@ -664,6 +664,7 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
     if (enforceEnvelopeGate || studioEnvelopeGateMeasured()) {
       const gate = await gateServedStudioLesson(db, {
         tenantId: who.tenantId,
+        learnerId: who.learnerId,
         envelopeId: `lesson-studio:${result.stored.generationId}`,
         // The envelope is of what the learner is served: the shuffled choice order.
         deliveries: choiceShuffleEnabled()

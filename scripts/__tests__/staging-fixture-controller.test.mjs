@@ -7746,3 +7746,48 @@ test("teacher curriculum versions (D13) reads the default list, and the archived
   assert.equal(t.sent[1].url, `${BASE}/api/bff/family/api/teacher/curriculum/versions?status=ARCHIVED`);
   assert.deepEqual(archived.map((v) => v.id), ["v1"]);
 });
+
+test("session.completed_alpha converges third_party_ai consent before calling lessonShell.prepare on mobile/shared lanes", async () => {
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const callOrder = [];
+  let consentActive = false;
+  made.api.family.thirdPartyAiConsentActive = async () => {
+    callOrder.push("consent:read");
+    return consentActive;
+  };
+  made.api.family.grantThirdPartyAiConsent = async (_session, _learnerId, evidenceRef) => {
+    callOrder.push(`consent:grant:${evidenceRef}`);
+    consentActive = true;
+  };
+  const origPrepare = made.api.lessonShell.prepare;
+  made.api.lessonShell.prepare = async (session, input) => {
+    callOrder.push(`prepare:consent=${consentActive}`);
+    return origPrepare(session, input);
+  };
+  const res = await runController(
+    ...opts("converge", made.api, {
+      env,
+      platform: "shared",
+    }),
+  );
+  assert.deepEqual(res.blockingFailures, []);
+  const entry = entryOf(res.manifest, "session.completed_alpha");
+  assert.equal(entry.verification.status, "verified");
+  assert.equal(callOrder[0], "consent:read");
+  assert.match(callOrder[1], /^consent:grant:staging-fixture-controller:.*:session-completed-alpha$/);
+  assert.equal(callOrder[2], "prepare:consent=true");
+});
+
+test("live lessonShell.prepare surfaces failedGates on HTTP 503 lesson_gate_failed", async () => {
+  const PARENT_SESSION = { userId: "parent-1", tenantId: "t-1", accessToken: "parent-bearer-SECRET" };
+  const t = fakeTransport([
+    json200({ error: "lesson_gate_failed", code: "lesson_gate_failed", retryable: true, failedGates: ["redteam-review", "readability"] }, 503),
+  ]);
+  const live = buildLiveApi(BASE, {}, t.transport).lessonShell;
+  await assert.rejects(
+    live.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    /lesson-shell prepare failed: HTTP 503 lesson_gate_failed \(failedGates: redteam-review, readability\)/,
+  );
+});
+

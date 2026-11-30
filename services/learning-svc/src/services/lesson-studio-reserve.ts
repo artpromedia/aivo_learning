@@ -332,6 +332,7 @@ async function reserveGateReceipts(
   const rubric = input.assignment.rubric as StudioRubric;
   const gate = await gateServedStudioLesson(tx, {
     tenantId: input.assignment.tenantId,
+    learnerId: input.assignment.learnerId,
     envelopeId: `lesson-studio:${input.stored.generationId}`,
     deliveries: compiled.steps,
     studioInput: {

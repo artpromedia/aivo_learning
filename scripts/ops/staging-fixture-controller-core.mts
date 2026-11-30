@@ -972,6 +972,18 @@ export interface ControllerApi {
      * `required_guardian_consent` without it.
      */
     grantGuardianConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
+    /**
+     * GET /api/compliance/consent?learnerId= — reads whether guardian
+     * third_party_ai consent is active so staging test-bridge lesson generation
+     * and WS9 red-team review are permitted for the fixture learner.
+     */
+    thirdPartyAiConsentActive?(session: Session, learnerId: string): Promise<boolean>;
+    /**
+     * POST /api/compliance/consent {action:"set_ai_processing", allowed:true}
+     * — ordinary parent opt-in for third-party AI processing (ensuring base
+     * COPPA guardian consent first when absent).
+     */
+    grantThirdPartyAiConsent?(session: Session, learnerId: string, evidenceRef: string): Promise<void>;
     /** PATCH /api/assessments/:learnerId/:section — ordinary parent assessment write. */
     saveAssessmentSection?(
       session: Session,
@@ -4171,6 +4183,21 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const mayRearm = mutating && mayWrite("session.completed_alpha");
       let action: FixtureEntry["action"] = "reused";
       if (mayRearm && found?.rank !== 1) {
+        // Staging enforces AIVO_UNIFIED_ENVELOPE_GATES + WS9 red-team review
+        // through the hosted test bridge, which checks per-learner
+        // third_party_ai consent before serving. Ensure the fixture learner's
+        // guardian consent is active through the ordinary parent route before
+        // calling lesson-shell prepare (both mobile/shared and web lanes).
+        if (api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+          const active = await api.family.thirdPartyAiConsentActive(session, alphaId);
+          if (!active) {
+            await api.family.grantThirdPartyAiConsent(
+              session,
+              alphaId,
+              `staging-fixture-controller:${opts.namespace}:session-completed-alpha`,
+            );
+          }
+        }
         const prepared = await api.lessonShell.prepare(session, {
           learnerId: alphaId,
           tutorSlug: canonical.lessonTutor?.slug ?? "nova",

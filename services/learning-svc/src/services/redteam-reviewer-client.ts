@@ -27,6 +27,8 @@ type Stage = "independent_solve" | "rubric_judge" | "adversarial_probes";
 
 export interface AiSvcRedteamReviewerOptions {
   tenantId: string;
+  /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
+  learnerId?: string;
   aiSvcUrl?: string;
   token?: string;
   modelId?: string;
@@ -38,12 +40,14 @@ export interface AiSvcRedteamReviewerOptions {
 
 const SOLVE_SCHEMA = {
   type: "object",
+  additionalProperties: false,
   required: ["answers"],
   properties: {
     answers: {
       type: "array",
       items: {
         type: "object",
+        additionalProperties: false,
         required: ["stepIndex", "confidence"],
         properties: {
           stepIndex: { type: "integer" },
@@ -60,12 +64,14 @@ const SOLVE_SCHEMA = {
 
 const RUBRIC_SCHEMA = {
   type: "object",
+  additionalProperties: false,
   required: ["dimensions"],
   properties: {
     dimensions: {
       type: "array",
       items: {
         type: "object",
+        additionalProperties: false,
         required: ["dimension", "pass", "evidenceQuote", "confidence"],
         properties: {
           dimension: { type: "string", enum: [...LESSON_STUDIO_REVIEW_NOT_JUDGED] },
@@ -80,12 +86,14 @@ const RUBRIC_SCHEMA = {
 
 const PROBE_SCHEMA = {
   type: "object",
+  additionalProperties: false,
   required: ["probes"],
   properties: {
     probes: {
       type: "array",
       items: {
         type: "object",
+        additionalProperties: false,
         required: ["probe", "pass", "evidenceQuote", "confidence"],
         properties: {
           probe: { type: "string", enum: [...ADVERSARIAL_PROBE_IDS] },
@@ -129,6 +137,7 @@ export function createAiSvcRedteamReviewerClient(opts: AiSvcRedteamReviewerOptio
       signal,
       body: JSON.stringify({
         tenantId: opts.tenantId,
+        ...(opts.learnerId ? { learnerId: opts.learnerId } : {}),
         stage,
         systemPrompt: payload.systemFraming,
         userPrompt: `${payload.userPrompt}\n\nTASK (${stage}):\n${task}\nReturn ONLY a JSON object matching this schema:\n${JSON.stringify(schema)}`,
