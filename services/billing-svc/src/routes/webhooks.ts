@@ -67,7 +67,10 @@ import {
   addonInvoiceTransitionIsStale,
   recordAddonInvoiceEvent,
 } from "../lib/focus-addons.js";
-import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
+import {
+  LearnerAssignmentReconciliationError,
+  reconcileLearnerAssignment,
+} from "../lib/learner-assignments.js";
 import {
   authorizeEnrollment,
   UnsupportedEnrollmentError,
@@ -1091,11 +1094,19 @@ async function handleSubscriptionUpsert(
         });
       }
     } catch (err: any) {
-      log.warn("learner assignment reconcile failed", {
+      // BE-05: never acknowledge a paid subscription whose learner grant did
+      // not land. Re-throwing rolls back this event's transaction, the inbox
+      // marks it `retryable` (Stripe gets a 500 and redelivers; the replay job
+      // also picks it up), and after the attempt cap it is dead-lettered for
+      // operator reconciliation instead of a family paying without access.
+      // An UnsupportedEnrollmentError still reaches the route's quarantine path.
+      log.error("learner assignment reconcile failed; event will be retried", {
         learnerId,
         subId: sub.id,
+        reason: err instanceof LearnerAssignmentReconciliationError ? err.reason : "assignment_failed",
         err,
       });
+      throw err;
     }
   }
 
