@@ -14,7 +14,7 @@
 import crypto from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
-import { appendAudit, auditEvents, learners, sessions, users } from "@aivo/db";
+import { appendAudit, auditEvents, districtSettings, learners, sessions, users } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import QRCode from "qrcode";
 import { signAccessToken } from "../lib/jwt.js";
@@ -26,8 +26,19 @@ import {
   resolveRosteredLearnerForSso,
   revokeLearnerBadge,
   verifyLearnerBadgeToken,
-  type LearnerSsoProvider,
 } from "../services/learner-sso.js";
+import {
+  resolveInstantProviderConfig,
+  verifyLearnerProviderIdentity,
+  type InstantProvider,
+} from "../services/learner-instant-sso-verify.js";
+import type { JWTVerifyGetKey } from "jose";
+
+/** Test seam: route tests inject a local JWKS instead of fetching provider keys. */
+let instantSsoJwksOverride: JWTVerifyGetKey | undefined;
+export function _setInstantSsoJwksForTests(jwks: JWTVerifyGetKey | undefined): void {
+  instantSsoJwksOverride = jwks;
+}
 
 const BADGE_ISSUER_ROLES = new Set([
   "TEACHER",
@@ -140,7 +151,7 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
    * NEVER JIT-creates a learner from an external IdP assertion.
    */
   app.post("/api/sso/instant/:provider/login", async (req: any, reply) => {
-    const provider = String(req.params?.provider || "").trim().toLowerCase() as LearnerSsoProvider;
+    const provider = String(req.params?.provider || "").trim().toLowerCase() as InstantProvider;
     if (!INSTANT_LEARNER_SSO_PROVIDERS.has(provider)) {
       return reply.status(400).send({
         error: "unsupported_provider",
@@ -150,8 +161,7 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
 
     const body = (req.body || {}) as {
       tenantId?: string;
-      email?: string;
-      externalId?: string;
+      idToken?: string;
     };
     const tenantId = String(body.tenantId ?? "").trim();
     if (!tenantId) {
@@ -161,10 +171,45 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
       });
     }
 
+    // BE-01: a roster match is not proof of identity. Require a provider
+    // id_token issued for THIS district's configured client, verify it, and
+    // match the roster only on claims from the verified token. Request-body
+    // email/externalId values are ignored entirely.
+    const [settings] = await db
+      .select({ ssoConfig: districtSettings.ssoConfig })
+      .from(districtSettings)
+      .where(eq(districtSettings.tenantId, tenantId))
+      .limit(1);
+    const providerConfig = resolveInstantProviderConfig(settings?.ssoConfig, provider);
+    if (!providerConfig.ok) {
+      return reply.status(403).send({
+        error: providerConfig.code,
+        message: "This school sign-in option is not set up for your district. Ask your district administrator.",
+      });
+    }
+
+    const verification = await verifyLearnerProviderIdentity(body.idToken, providerConfig.config, {
+      jwks: instantSsoJwksOverride,
+    });
+    if (!verification.ok) {
+      // Unauthenticated input: log a non-identifying code only (no token,
+      // claims or learner data) rather than appending to the audit chain.
+      req.log?.warn?.(
+        { event: "learner_instant_sso_refused", provider, code: verification.code, reason: verification.reason },
+        "learner instant sso refused",
+      );
+      const status = verification.code === "identity_proof_required" ? 400 : 401;
+      return reply.status(status).send({
+        error: verification.code,
+        message: "We couldn't confirm this school sign-in. Go back and sign in with your school account again.",
+      });
+    }
+    const identity = verification.identity;
+
     const resolution = await resolveRosteredLearnerForSso(db, {
       tenantId,
-      email: body.email ?? null,
-      externalId: body.externalId ?? null,
+      email: identity.email,
+      externalId: identity.subject,
       provider,
     });
 
@@ -182,7 +227,6 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
         lastLoginAt: new Date(),
         lastLoginIp: clientIp(req),
         provisionedBy: user.provisionedBy || provider,
-        externalId: user.externalId || body.externalId || null,
       } as any)
       .where(eq(users.id, user.id));
 
@@ -192,7 +236,7 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
       eventType: "LEARNER_INSTANT_SSO_LOGIN",
       resourceType: "learner",
       resourceId: learner.id,
-      details: { provider, learnerId: learner.id },
+      details: { provider, learnerId: learner.id, issuer: identity.issuer },
       ipAddress: clientIp(req),
       userAgent: (req.headers["user-agent"] as string) || null,
     });
