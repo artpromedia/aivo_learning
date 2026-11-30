@@ -900,10 +900,11 @@ async def homework_chat(body: HomeworkChatRequest):
 
     injected = detect_prompt_injection(learner_message)
     if injected:
+        # BE-09: log the guard's fixed marker labels only. The learner id
+        # (and the learner's message) never enter application logs.
         logger.warning(
-            "homework_chat: prompt-injection guard tripped (markers=%s, learner=%s)",
+            "homework_chat: prompt-injection guard tripped (markers=%s)",
             injected,
-            body.learner_id,
         )
         redirect = injection_redirect(resolved_locale)
         record_coaching_outcome(OUTCOME_NEUTRAL_CUE, SOURCE_SAFETY_LINE)
