@@ -355,6 +355,12 @@ export async function sendTeamInviteEmail(
     token?: string;
     tenantId?: string | null;
     learnerId?: string | null;
+    /**
+     * BE-06: adult-journey invitation id. Stored in the outbox metadata so a
+     * resend can supersede the earlier, now-invalid link before the comms
+     * drain retries it. Not sent to comms-svc.
+     */
+    invitationId?: string | null;
   },
 ): Promise<TeamInviteEmailDelivery> {
   const base = appUrl();
@@ -369,6 +375,7 @@ export async function sendTeamInviteEmail(
     learnerName: payload.learnerName,
     inviterName: payload.inviterName,
     acceptUrl,
+    ...(payload.invitationId ? { invitationId: payload.invitationId } : {}),
   };
   // Idempotent per (learner, recipient, role, token) so a resend re-enqueues
   // rather than duplicating; the token rotates on resend so a new attempt row
@@ -459,7 +466,16 @@ export async function sendTeamInviteEmail(
     const res = await fetch(`${target}/api/comms/internal/team-invite`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-internal-key": internalKey() },
-      body: JSON.stringify({ ...payload, acceptUrl }),
+      body: JSON.stringify({
+        to: payload.to,
+        role: payload.role,
+        learnerName: payload.learnerName,
+        inviterName: payload.inviterName,
+        token: payload.token,
+        tenantId: payload.tenantId,
+        learnerId: payload.learnerId,
+        acceptUrl,
+      }),
     });
     if (!res.ok) {
       const body = await res.text().catch(() => "");

@@ -107,6 +107,8 @@ const DURATION_CHOICES = [
 
 const ALLOWED_DURATIONS = new Set<string>(DURATION_CHOICES.map((d) => d.id));
 const DEFAULT_INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+/** BE-06: delivery entry state before the mail path has reported an outcome. */
+const AWAITING_DISPATCH = { status: 'failed', outcome: 'awaiting_dispatch', retryable: true } as const;
 
 function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase();
@@ -1002,11 +1004,15 @@ export async function issueFamilyInvitation(
           status: 'pending',
           revision: 1,
           operationId,
+          // BE-06: never a presumptive 'queued'. Until the delivery layer
+          // reports what the messaging service did with the link, this entry
+          // reads as not delivered and retryable, so an issue that never
+          // reached the mail path is visible to the parent as such.
           deliveries: [
             {
               revision: '1',
               versionLabel: 'Version 1',
-              status: 'queued',
+              ...AWAITING_DISPATCH,
               current: true,
             },
           ],
@@ -1240,7 +1246,7 @@ export async function resendFamilyInvitation(
         {
           revision: String(nextRevision),
           versionLabel: `Version ${nextRevision}`,
-          status: 'queued',
+          ...AWAITING_DISPATCH,
           current: true,
         },
       ];
@@ -1265,6 +1271,120 @@ export async function resendFamilyInvitation(
         recordId: inv.id,
         revision: String(nextRevision),
         token: secret.raw,
+      });
+    },
+    { userId: actor.sub },
+  );
+}
+
+// ============================================================================
+// BE-06: invitation link delivery bookkeeping
+// ============================================================================
+
+const DELIVERY_ROLE_LABEL: Record<MemberRoleKind, string> = {
+  second: 'co-parent',
+  teacher: 'teacher',
+  caregiver: 'caregiver',
+  therapist: 'therapist',
+};
+
+export type AdultInvitationDeliveryStatus = 'sent' | 'queued' | 'pending' | 'not_sent' | 'failed';
+
+/**
+ * The parent UI renders delivery entries with the queued | sent | failed
+ * vocabulary. `pending` (durably held in email_outbox for the comms drain)
+ * is queued; `not_sent` (messaging service has no provider) is a failure.
+ * The detailed outcome is kept alongside in `outcome`.
+ */
+export function deliveryDisplayStatus(status: AdultInvitationDeliveryStatus): 'queued' | 'sent' | 'failed' {
+  if (status === 'sent') return 'sent';
+  if (status === 'queued' || status === 'pending') return 'queued';
+  return 'failed';
+}
+
+/** What the delivery layer needs to address the invitation email. Never returned to clients. */
+export async function loadAdultInvitationDelivery(db: Database, actor: AuthUser, invitationId: string) {
+  if (!validActorIds(actor) || !isUuid(invitationId)) return null;
+  return withTenantContext(
+    db,
+    actor.tenantId,
+    async (tx) => {
+      const [inv] = await tx
+        .select({
+          id: adultJourneyInvitations.id,
+          tenantId: adultJourneyInvitations.tenantId,
+          learnerId: adultJourneyInvitations.learnerId,
+          flow: adultJourneyInvitations.flow,
+          recipientEmail: adultJourneyInvitations.recipientEmail,
+          issuerUserId: adultJourneyInvitations.issuerUserId,
+          revision: adultJourneyInvitations.revision,
+          status: adultJourneyInvitations.status,
+        })
+        .from(adultJourneyInvitations)
+        .where(and(eq(adultJourneyInvitations.tenantId, actor.tenantId), eq(adultJourneyInvitations.id, invitationId)))
+        .limit(1);
+      if (!inv) return null;
+      const [learnerRow] = await tx.select({ name: learners.name }).from(learners).where(eq(learners.id, inv.learnerId)).limit(1);
+      const [issuer] = await tx.select({ name: users.name }).from(users).where(eq(users.id, inv.issuerUserId)).limit(1);
+      const role = FLOW_ROLE[inv.flow as InvitationFlowKind];
+      return {
+        invitationId: inv.id,
+        tenantId: inv.tenantId,
+        learnerId: inv.learnerId,
+        revision: inv.revision,
+        status: inv.status,
+        to: inv.recipientEmail,
+        role: (role && DELIVERY_ROLE_LABEL[role]) || 'team member',
+        learnerName: learnerRow?.name?.trim() || 'your learner',
+        inviterName: issuer?.name?.trim() || 'A parent',
+      };
+    },
+    { userId: actor.sub },
+  );
+}
+
+/**
+ * Record the delivery outcome on the invitation's delivery entry for one
+ * revision. `retryable` tells the parent UI to offer a resend; a failed or
+ * unsent link is never presented as on its way.
+ */
+export async function recordAdultInvitationDelivery(
+  db: Database,
+  actor: AuthUser,
+  invitationId: string,
+  revision: number,
+  outcome: { status: AdultInvitationDeliveryStatus; reason?: string },
+) {
+  if (!validActorIds(actor) || !isUuid(invitationId)) return;
+  const retryable = outcome.status === 'failed' || outcome.status === 'not_sent';
+  await withTenantContext(
+    db,
+    actor.tenantId,
+    async (tx) => {
+      const [inv] = await tx
+        .select({ id: adultJourneyInvitations.id, learnerId: adultJourneyInvitations.learnerId, deliveries: adultJourneyInvitations.deliveries })
+        .from(adultJourneyInvitations)
+        .where(and(eq(adultJourneyInvitations.tenantId, actor.tenantId), eq(adultJourneyInvitations.id, invitationId)))
+        .for('update');
+      if (!inv) return;
+      const entries = Array.isArray(inv.deliveries) ? (inv.deliveries as Array<Record<string, unknown>>) : [];
+      const deliveries = entries.map((d) =>
+        String(d.revision) === String(revision)
+          ? {
+              ...d,
+              status: deliveryDisplayStatus(outcome.status),
+              outcome: outcome.status,
+              retryable,
+              attemptedAt: new Date().toISOString(),
+              ...(outcome.reason ? { reason: outcome.reason.slice(0, 300) } : {}),
+            }
+          : d,
+      );
+      await tx.update(adultJourneyInvitations).set({ deliveries }).where(eq(adultJourneyInvitations.id, inv.id));
+      await audit(tx, actor.tenantId, actor.sub, 'adult_journey_invitation', inv.id, 'delivery', inv.learnerId, {
+        revision,
+        status: outcome.status,
+        retryable,
       });
     },
     { userId: actor.sub },
