@@ -386,8 +386,14 @@ class RazorpayGateway implements PaymentGateway {
     if (!process.env.RAZORPAY_KEY_ID && !sandboxAllowed()) {
       throw new Error("RAZORPAY_KEY_ID is required in production");
     }
-    const ref = process.env.RAZORPAY_KEY_ID ? `order_${input.idempotencyKey.slice(0, 18)}` : sandboxRef("razorpay");
-    return { status: "pending", gatewayRef: ref, redirectUrl: `https://checkout.razorpay.com/v1/checkout.js#${ref}`, sandbox: !process.env.RAZORPAY_KEY_ID };
+    if (process.env.RAZORPAY_KEY_ID) {
+      // BE-08: no live Razorpay Orders API call exists. The old code fabricated `order_<key>` and
+      // returned `pending` with a redirect, so a family was sent to pay against an order Razorpay
+      // never created. Fail closed until a real order call is implemented and certified.
+      throw new Error("Razorpay live order creation is not implemented; this rail is unavailable");
+    }
+    const ref = sandboxRef("razorpay");
+    return { status: "pending", gatewayRef: ref, redirectUrl: `https://checkout.razorpay.com/v1/checkout.js#${ref}`, sandbox: true };
   }
   async refund(input: RefundInput): Promise<RefundResult> {
     if (!process.env.RAZORPAY_KEY_ID) {
@@ -415,8 +421,12 @@ class MpesaGateway implements PaymentGateway {
     if (!process.env.MPESA_CONSUMER_KEY && !sandboxAllowed()) {
       throw new Error("MPESA_CONSUMER_KEY is required in production");
     }
-    const ref = process.env.MPESA_CONSUMER_KEY ? `ws_CO_${input.idempotencyKey.slice(0, 16)}` : sandboxRef("mpesa");
-    return { status: "pending", gatewayRef: ref, sandbox: !process.env.MPESA_CONSUMER_KEY };
+    if (process.env.MPESA_CONSUMER_KEY) {
+      // BE-08: no live Daraja STK push call exists. The old code fabricated a `ws_CO_…` checkout id
+      // and returned `pending`, so no prompt ever reached the payer's phone. Fail closed.
+      throw new Error("M-Pesa live STK push is not implemented; this rail is unavailable");
+    }
+    return { status: "pending", gatewayRef: sandboxRef("mpesa"), sandbox: true };
   }
   async refund(input: RefundInput): Promise<RefundResult> {
     if (!process.env.MPESA_CONSUMER_KEY) {

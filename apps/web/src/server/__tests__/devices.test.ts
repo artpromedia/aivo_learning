@@ -4,6 +4,7 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
+import { displayPriceForOffer, resolveAcquisitionOfferVersion } from "@aivo/billing-entitlements";
 import { getFleet, remoteAction, getCheckout, createCheckout } from "../services/devices/service";
 
 const admin: Actor = { id: "ppl-okafor", role: "district_admin", tenantId: T };
@@ -97,13 +98,27 @@ describe("international checkout (country → gateway factory)", () => {
     expect(getCheckout("in").countries.length).toBe(3);
   });
 
+  it("BE-08: quotes the canonical offer and marks rails without one unavailable", () => {
+    const us = getCheckout("us", "pro");
+    expect(us.available).toBe(true);
+    expect(us.price).toBe(displayPriceForOffer("pro", resolveAcquisitionOfferVersion(process.env)));
+    expect(us.price).not.toBe("$19/mo");
+    expect(us.checkoutPath).toBe("/api/billing/checkout/session");
+    for (const country of ["in", "ke"]) {
+      const rail = getCheckout(country, "pro");
+      expect(rail.available).toBe(false);
+      expect(rail.unavailableReason).toMatch(/not available/);
+    }
+    expect(getCheckout("us", "family").available).toBe(false);
+  });
+
   it("initiates a real persisted checkout via the selected gateway + audits", async () => {
-    const r = await createCheckout(db, admin, "ke", "family");
-    expect(r.gateway).toBe("M-Pesa"); // display name preserved for the S6 surface
-    expect(r.status).toBe("pending"); // M-Pesa STK push confirms async via webhook
+    const r = await createCheckout(db, admin, "us", "pro");
+    expect(r.gateway).toBe("Stripe"); // display name preserved for the S6 surface
+    expect(r.status).toBe("succeeded"); // dev sandbox seam
     expect(r.reference.length).toBeGreaterThan(0);
     // a payment intent is now persisted (not display-only) + audited
-    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "mpesa")));
+    const intents = await db.select().from(s.paymentIntents).where(and(eq(s.paymentIntents.tenantId, T), eq(s.paymentIntents.gateway, "stripe")));
     expect(intents.length).toBe(1);
     expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "initiate_checkout")))).length).toBe(1);
   });

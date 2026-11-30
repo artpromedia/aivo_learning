@@ -10,7 +10,7 @@ import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { dispatchCommand } from "./mdm";
-import { initiateCheckout } from "../billing/checkout";
+import { initiateCheckout, LEARNER_CHECKOUT_PATH, quoteFor } from "../billing/checkout";
 import type { CheckoutOption, CheckoutResult } from "@/lib/contracts/types";
 import type {
   DeviceFleetView,
@@ -270,17 +270,37 @@ export async function remoteAction(
 }
 
 // ---- international checkout (country → gateway factory, ported from aivolearning) ----
-const GATEWAYS: Record<string, Omit<CheckoutOption, "countries">> = {
-  us: { country: "us", flag: "🇺🇸", countryName: "USA", price: "$19/mo", gateway: { name: "Stripe", mark: "PAY", bg: "#635BFF", detail: "Card · Apple/Google Pay" }, payLabel: "Pay $19", trust: "PCI-DSS · Stripe-secured" },
-  in: { country: "in", flag: "🇮🇳", countryName: "India", price: "₹999/mo", gateway: { name: "Razorpay", mark: "R", bg: "#0D2366", detail: "UPI · NetBanking · NACH" }, payLabel: "Pay ₹999", trust: "RBI-compliant · Razorpay" },
-  ke: { country: "ke", flag: "🇰🇪", countryName: "Kenya", price: "KSh 1,500", gateway: { name: "M-Pesa", mark: "M", bg: "#46A302", detail: "STK push to your phone" }, payLabel: "Pay with M-Pesa", trust: "Safaricom Daraja · secured" },
+// BE-08: rail metadata only. Prices come from the canonical offer via quoteFor(); the old
+// hard-coded "$19/mo" / "₹999/mo" / "KSh 1,500" strings matched no approved offer.
+const GATEWAYS: Record<string, Omit<CheckoutOption, "countries" | "price" | "payLabel" | "available">> = {
+  us: { country: "us", flag: "🇺🇸", countryName: "USA", gateway: { name: "Stripe", mark: "PAY", bg: "#635BFF", detail: "Card · Apple/Google Pay" }, trust: "PCI-DSS · Stripe-secured" },
+  in: { country: "in", flag: "🇮🇳", countryName: "India", gateway: { name: "Razorpay", mark: "R", bg: "#0D2366", detail: "UPI · NetBanking · NACH" }, trust: "RBI-compliant · Razorpay" },
+  ke: { country: "ke", flag: "🇰🇪", countryName: "Kenya", gateway: { name: "M-Pesa", mark: "M", bg: "#46A302", detail: "STK push to your phone" }, trust: "Safaricom Daraja · secured" },
 };
 const COUNTRIES = [{ code: "us", flag: "🇺🇸", name: "USA" }, { code: "in", flag: "🇮🇳", name: "India" }, { code: "ke", flag: "🇰🇪", name: "Kenya" }];
 
-/** The country→gateway selection (the real ported factory logic). Defaults to Stripe/US. */
-export function getCheckout(country: string): CheckoutOption {
-  const base = GATEWAYS[country] ?? GATEWAYS.us;
-  return { ...base, countries: COUNTRIES };
+/** The country→gateway selection (the real ported factory logic). Defaults to Stripe/US. The
+ *  price is the canonical offer's list price for `plan`; an unavailable rail/plan says so and
+ *  carries no pay action. */
+export function getCheckout(country: string, plan = "pro"): CheckoutOption {
+  const key = GATEWAYS[country] ? country : "us";
+  const base = GATEWAYS[key];
+  const quoted = quoteFor(key, plan);
+  if (!quoted.available) {
+    return { ...base, countries: COUNTRIES, price: "Not available", payLabel: "Not available", available: false, unavailableReason: quoted.message, plan };
+  }
+  const { quote } = quoted;
+  const whole = quote.amountCents % 100 === 0 ? String(quote.amountCents / 100) : (quote.amountCents / 100).toFixed(2);
+  return {
+    ...base,
+    countries: COUNTRIES,
+    price: quote.displayPrice,
+    payLabel: `Pay $${whole}`,
+    available: true,
+    plan: quote.planId,
+    offerVersion: quote.offerVersion,
+    checkoutPath: LEARNER_CHECKOUT_PATH,
+  };
 }
 
 export async function createCheckout(db: Db, actor: Actor, country: string, plan: string): Promise<CheckoutResult> {
