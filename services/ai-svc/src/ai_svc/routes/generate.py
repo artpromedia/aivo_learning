@@ -3320,7 +3320,11 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error("iep draft failed to parse JSON: %s", raw[:300])
+        # BE-09: never log model output. An IEP draft is learner-specific
+        # special-education content; record only its size and parse position.
+        logger.error(
+            "iep draft failed to parse JSON (chars=%d, error_pos=%d)", len(raw), err.pos
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for IEP draft"
         ) from err
@@ -3329,7 +3333,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
 
     payload, errors = validate_iep_draft(parsed)
     if payload is None:
-        logger.warning("iep draft validation failed: %s", errors[:5])
+        # BE-09: validation messages can echo model-written values (an
+        # unknown domain is reported with the value itself); log the count.
+        logger.warning("iep draft validation failed (errors=%d)", len(errors))
         # One repair retry — feed the errors back to the LLM.
         repair = (
             "\n\n## REPAIR REQUEST\nYour previous output failed validation. "
@@ -3346,7 +3352,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             parsed = json.loads(raw)
             payload, errors = validate_iep_draft(parsed)
         except Exception as e:
-            logger.warning("iep draft repair retry failed: %s", e)
+            logger.warning("iep draft repair retry failed (%s)", type(e).__name__)
 
     if payload is None:
         raise HTTPException(
