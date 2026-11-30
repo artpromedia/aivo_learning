@@ -33,7 +33,9 @@ client build fails loudly in CI/staging.
 - The analytics subject is a RANDOM activation-session identifier minted on
   the device (`aivo.analytics.session`). It is never a learner id and is not
   derivable from one.
-- Learner ids are NEVER analytics subjects. Learner PIN sessions emit nothing.
+- Learner ids are NEVER analytics subjects. Learner PIN sessions emit nothing,
+  and the intake enforces it server-side: a batch sent under any resolved
+  learner session is acknowledged and dropped before any write (BE-11).
 - Adult linkage (`user_id`) is attached SERVER-side from the resolved session
   when one exists — the client never transmits identity in the payload — and
   exists only for lifecycle measurement (day-N returns, trial→paid). Access
@@ -44,7 +46,9 @@ client build fails loudly in CI/staging.
 ## Retention and deletion
 
 - Retention: `PRODUCT_ANALYTICS_RETENTION_DAYS` (400 days) — `sweepExpired`
-  deletes older rows.
+  deletes rows whose SERVER intake time (`created_at`) is older. The
+  client-supplied event time (`occurred_at`) is informational, clamped to
+  intake, and never decides expiry (BE-11).
 - Offline client queue: bounded (200 events, drop-oldest) and expires after
   72 h; a queue that cannot deliver drops data, never grows.
 - Account deletion: creating an account-deletion request IMMEDIATELY and
