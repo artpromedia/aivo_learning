@@ -15,12 +15,14 @@ import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { canonicalJson, classifyPath, createPlan, laneMap, sha256Hex } from "../affected-plan.mjs";
+import { ciPlanDigest } from "../candidate-evidence-core.mjs";
 import { loadWorkspace } from "../workspace-shards.mjs";
 
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const CLI = join(ROOT, "scripts", "ci", "affected-plan.mjs");
 const PYTHON = process.platform === "win32" ? "python" : "python3";
 const WORKFLOWS = ["ci", "e2e"];
+const ORCHESTRATION_JOBS = new Set(["plan", "evidence-carry-forward"]);
 const DOC = "docs/affected-plan-example.md";
 const LEARNING_SOURCE = "services/learning-svc/src/index.ts";
 const HIGH_FANOUT_SOURCE = "packages/security/src/index.ts";
@@ -142,7 +144,7 @@ for (const workflow of WORKFLOWS) {
       "-c",
       "import json,sys,yaml; print(json.dumps(list(yaml.safe_load(open(sys.argv[1], encoding='utf-8'))['jobs'])))",
       path,
-    ]));
+    ])).filter((id) => !ORCHESTRATION_JOBS.has(id));
     assert.deepEqual(Object.keys(laneMap.workflows[workflow].lanes).sort(), jobs.sort());
   });
 }
@@ -352,9 +354,13 @@ test("the CLI writes deterministic, digest-verified JSON and appends GitHub outp
   const { cwd, base, head } = gitFixture(t, [DOC]);
   const out = join(cwd, "plan.json");
   const githubOutput = join(cwd, "github-output.txt");
+  const githubSummary = join(cwd, "github-summary.md");
   writeFileSync(githubOutput, "previous=entry\n");
   const args = [CLI, "--workflow", "ci", "--event", "push", "--base", base, "--head", head, "--out", out];
-  command(process.execPath, args, { cwd, env: { ...process.env, GITHUB_OUTPUT: githubOutput } });
+  command(process.execPath, args, {
+    cwd,
+    env: { ...process.env, GITHUB_OUTPUT: githubOutput, GITHUB_STEP_SUMMARY: githubSummary },
+  });
   const first = readFileSync(out, "utf8");
   const plan = JSON.parse(first);
   const { digest, ...unsigned } = plan;
@@ -362,17 +368,23 @@ test("the CLI writes deterministic, digest-verified JSON and appends GitHub outp
   assert.equal(plan.workflow, "ci");
   assert.equal(plan.base, base);
   assert.equal(plan.head, head);
-  assert.match(digest, /^[a-f0-9]{64}$/);
-  assert.equal(digest, sha256Hex(canonicalJson(unsigned)));
+  assert.match(digest, /^sha256:[a-f0-9]{64}$/);
+  assert.equal(digest, `sha256:${sha256Hex(canonicalJson(unsigned))}`);
+  assert.equal(digest, ciPlanDigest(plan));
   assert.equal(first, `${canonicalJson(plan)}\n`);
   const [previous, ...lines] = readFileSync(githubOutput, "utf8").trimEnd().split("\n");
   assert.equal(previous, "previous=entry");
   assert.deepEqual(lines.sort(), [
+    `digest=${digest}`,
     "mode=full",
     ...Object.keys(plan.lanes).map((id) => `${id}=${plan.lanes[id].selected}`),
   ].sort());
+  const summaryText = readFileSync(githubSummary, "utf8");
+  assert.match(summaryText, /## Affected plan \(ci\)/);
+  assert.match(summaryText, new RegExp(digest));
   const env = { ...process.env };
   delete env.GITHUB_OUTPUT;
+  delete env.GITHUB_STEP_SUMMARY;
   command(process.execPath, args, { cwd, env });
   assert.equal(readFileSync(out, "utf8"), first);
 });
@@ -381,13 +393,17 @@ test("the CLI emits false outputs for non-static draft lanes", (t) => {
   const { cwd, base, head } = gitFixture(t, [LEARNING_SOURCE], { workspaces: true });
   const out = join(cwd, "plan.json");
   const githubOutput = join(cwd, "github-output.txt");
+  const githubSummary = join(cwd, "github-summary.md");
   command(process.execPath, [
     CLI, "--workflow", "e2e", "--event", "pull_request", "--base", base, "--head", head,
     "--draft", "true", "--out", out,
-  ], { cwd, env: { ...TURBO_ENV, GITHUB_OUTPUT: githubOutput } });
+  ], { cwd, env: { ...TURBO_ENV, GITHUB_OUTPUT: githubOutput, GITHUB_STEP_SUMMARY: githubSummary } });
+  const plan = JSON.parse(readFileSync(out, "utf8"));
   const outputs = readFileSync(githubOutput, "utf8").trimEnd().split("\n");
   assert.deepEqual(outputs.sort(), [
+    `digest=${plan.digest}`,
     "mode=draft",
     ...Object.entries(laneMap.workflows.e2e.lanes).map(([id, lane]) => `${id}=${lane === "static"}`),
   ].sort());
+  assert.match(readFileSync(githubSummary, "utf8"), /not selected: Draft pull request/);
 });

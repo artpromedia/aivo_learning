@@ -47,8 +47,8 @@ async function auditFixture(t, jobs, { missingArtifact = false } = {}) {
         case `${API}/runs/17/artifacts`:
           return Response.json({
             artifacts: [
-              { id: 12, name: "affected-plan", expired: false, created_at: "2025-01-03T19:00:00Z" },
-              ...(!missingArtifact ? [{ id: 23, name: "affected-plan-2", expired: false }] : []),
+              { id: 12, name: "ci-plan", expired: false, created_at: "2025-01-03T19:00:00Z" },
+              ...(!missingArtifact ? [{ id: 23, name: "ci-plan-2", expired: false }] : []),
             ],
           });
         case `${API}/runs/17/attempts/2/jobs`:
@@ -94,5 +94,5 @@ test("the audit reports an incomplete run when only an earlier attempt has a pla
   const result = await auditFixture(t, [], { missingArtifact: true });
   assert.equal(result.exitCode, 2);
   assert.deepEqual(result.stdout, ["0/1 runs audited, 0 misses"]);
-  assert.match(result.stderr[0], /No downloadable affected-plan artifact for attempt 2/);
+  assert.match(result.stderr[0], /No downloadable ci-plan artifact for attempt 2/);
 });

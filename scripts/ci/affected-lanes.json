@@ -363,7 +363,58 @@
     },
     "e2e": {
       "lanes": {
-        "api-lanes": {
+        "web-build": {
+          "workspaces": [
+            "@aivo/admin-svc",
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/billing-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/family-svc",
+            "@aivo/identity-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/lesson-shell",
+            "@aivo/platform-admin",
+            "@aivo/recommendation-svc",
+            "@aivo/web"
+          ],
+          "paths": [
+            "e2e/discovery-ui/**",
+            "e2e/fullstack/**",
+            "e2e/playwright.{discovery-ui,fullstack,public-enquiry}.config.ts",
+            "e2e/tests/**/*public-enquiry*",
+            "e2e/utils/baseline-stack/**",
+            "e2e/utils/ports.ts",
+            "e2e/utils/public-enquiry-stack*",
+            "pyproject.toml",
+            "scripts/ci/assert-journeys-ran.mjs",
+            "scripts/e2e/fullstack-authority-probe.sh",
+            "services/brain-svc/**"
+          ]
+        },
+        "api-rbac-shards-1-2": {
+          "workspaces": ["@aivo/web"],
+          "paths": [
+            "e2e/playwright.{learner-journeys,lj-discovery,lj-scratchpad-turnin,lj-staging}.config.ts",
+            "e2e/tests/**",
+            "e2e/utils/*.ts",
+            "e2e/{fixtures,learner-journeys}/**",
+            "e2e/{global-setup.ts,playwright.config.ts}",
+            "scripts/ci/assert-journeys-ran.mjs"
+          ]
+        },
+        "api-shards-3-4": {
+          "workspaces": ["@aivo/web"],
+          "paths": [
+            "e2e/tests/**",
+            "e2e/utils/*.ts",
+            "e2e/fixtures/**",
+            "e2e/{global-setup.ts,playwright.config.ts}"
+          ]
+        },
+        "api-iep-golden": {
           "workspaces": [
             "@aivo/assessment-svc",
             "@aivo/audit-svc",
@@ -374,21 +425,26 @@
             "@aivo/iep-svc",
             "@aivo/item-bank",
             "@aivo/learning-svc",
-            "@aivo/recommendation-svc",
-            "@aivo/web"
+            "@aivo/recommendation-svc"
           ],
           "paths": [
-            "e2e/playwright.{learner-journeys,lj-discovery,lj-scratchpad-turnin,lj-staging}.config.ts",
-            "e2e/tests/**",
-            "e2e/utils/*.ts",
             "e2e/utils/baseline-stack/**",
-            "e2e/{fixtures,golden-journey,iep-canonical,learner-journeys}/**",
-            "e2e/{global-setup.ts,playwright.config.ts,playwright.golden.config.ts,playwright.iep-canonical.config.ts}",
+            "e2e/{golden-journey,iep-canonical}/**",
+            "e2e/{playwright.golden.config.ts,playwright.iep-canonical.config.ts}",
             "pyproject.toml",
             "scripts/ci/assert-journeys-ran.mjs",
             "services/brain-svc/**"
           ]
         },
+        "api-district-cert": {
+          "workspaces": ["@aivo/admin-svc", "@aivo/comms-svc", "@aivo/identity-svc", "@aivo/web"],
+          "paths": [
+            "e2e/tests/ui/district-*.ui.spec.ts",
+            "e2e/utils/*.ts",
+            "e2e/{global-setup.ts,playwright.config.ts}"
+          ]
+        },
+        "api-lanes": "static",
         "ui-journeys": {
           "workspaces": ["@aivo/web"],
           "paths": [

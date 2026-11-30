@@ -146,7 +146,7 @@ export async function createPlan(options, {
       return [id, { selected: Boolean(reason), reason: reason ?? "No matching change" }];
     }));
     const plan = { ...record, mode, reasons, lanes };
-    return { ...plan, digest: sha256Hex(canonicalJson(plan)) };
+    return { ...plan, digest: `sha256:${sha256Hex(canonicalJson(plan))}` };
   }
 
   const fullReasons = [];
@@ -267,7 +267,27 @@ async function main(args) {
   await writeFile(out, `${canonicalJson(plan)}\n`);
   if (process.env.GITHUB_OUTPUT) {
     const outputs = Object.keys(plan.lanes).sort().map((id) => `${id}=${plan.lanes[id].selected}`);
-    await appendFile(process.env.GITHUB_OUTPUT, `${outputs.join("\n")}\nmode=${plan.mode}\n`);
+    await appendFile(process.env.GITHUB_OUTPUT, `${outputs.join("\n")}\nmode=${plan.mode}\ndigest=${plan.digest}\n`);
+  }
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    const rows = Object.keys(plan.lanes).sort().map((id) => {
+      const { selected, reason } = plan.lanes[id];
+      return `| \`${id}\` | ${selected ? `selected: ${reason}` : `not selected: ${reason}`} |`;
+    });
+    const summary = [
+      `## Affected plan (${plan.workflow})`,
+      "",
+      `- mode: \`${plan.mode}\``,
+      `- digest: \`${plan.digest}\``,
+      `- changed files: ${plan.changedFileCount}; affected workspaces: ${plan.affectedWorkspaces.length}`,
+      `- reasons: ${plan.reasons.join("; ")}`,
+      "",
+      "| lane | decision |",
+      "| --- | --- |",
+      ...rows,
+      "",
+    ].join("\n");
+    await appendFile(process.env.GITHUB_STEP_SUMMARY, summary);
   }
 }
 

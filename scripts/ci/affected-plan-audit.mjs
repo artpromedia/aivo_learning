@@ -9,7 +9,7 @@ import { githubRest } from "./affected-plan.mjs";
 
 const USAGE = [
   "Usage: node scripts/ci/affected-plan-audit.mjs --workflow ci|e2e",
-  "  --since YYYY-MM-DD --until YYYY-MM-DD [--repo owner/name] [--artifact affected-plan]",
+  "  --since YYYY-MM-DD --until YYYY-MM-DD [--repo owner/name] [--artifact ci-plan]",
   "Audits the latest attempt of each completed run created in the inclusive UTC date range.",
   "Uses GH_TOKEN or GITHUB_TOKEN and requires unzip to read the plan artifact.",
   "Exit status 1 indicates a miss. Exit status 2 indicates an incomplete audit or an error.",
@@ -136,7 +136,7 @@ export async function runAudit(args, {
         since: { type: "string" },
         until: { type: "string" },
         repo: { type: "string", default: env.GITHUB_REPOSITORY ?? "artpromedia/aivo_learning" },
-        artifact: { type: "string", default: "affected-plan" },
+        artifact: { type: "string", default: "ci-plan" },
         help: { type: "boolean", short: "h" },
       },
     });
