@@ -26,6 +26,13 @@
 //   or a failed attempt hidden by a cancelled re-run — while a lane merely
 //   superseded mid-suite (real 34181232340) stays no verdict.
 //
+// Carried merge evidence (policy carryForward) adds: a main push run may
+//   stand on the PR run that tested the merged code only when the verifier
+//   itself resolves that PR run (merged into the candidate, same workflow id,
+//   an allowed event, the tree the candidate has, a full plan, no failed
+//   attempt, unexpired artifacts) and every full-run check passes on it;
+//   in shadow mode no existing verdict changes.
+//
 // Run: node --test scripts/ci/__tests__/verify-candidate-evidence.test.mjs
 // =============================================================================
 
@@ -46,8 +53,10 @@ import {
   ROLLOUT_SECTION_HEADING,
   ROLLOUT_VERIFIED_DECISIONS,
   assessVerdictForSurface,
+  PHASES,
   canonicalJson,
   checkVerdictExpectations,
+  ciPlanDigest,
   evaluateCandidate,
   evidenceSinceMs,
   failedBeforeCancellation,
@@ -3236,4 +3245,349 @@ describe("CLI", () => {
   });
 
   test("cleanup", () => rmSync(scratch, { recursive: true, force: true }));
+});
+
+// ── carried merge evidence (policy carryForward) ─────────────────────────────
+
+describe("carried merge evidence: the verifier resolves the PR run itself and judges it like a full run (carryForward)", () => {
+  const TREE = "a1b2c3d4".repeat(5);
+  const OTHER_TREE = "d4c3b2a1".repeat(5);
+  const PR_HEAD = "5eed5eed".repeat(5);
+  // The synthetic merge commit the PR run checked out (what its P07 attestation names).
+  const PR_MERGE = "4e4e4e4e".repeat(5);
+  const PR_NUMBER = 42;
+  const CARRY_IDS = ["ci", "db-certification", "e2e-api-ui"];
+  const CF = () => F.policy().carryForward;
+
+  const policyIn = (mode) => {
+    const p = F.policy();
+    p.carryForward.mode = mode;
+    return p;
+  };
+  const ciPlan = (mode = "full") => {
+    const body = { schema: "aivo.ci-plan/v1", mode, headSha: PR_HEAD };
+    return { ...body, digest: ciPlanDigest(body) };
+  };
+  const pull = (over = {}) => ({ number: PR_NUMBER, state: "closed", mergedAt: F.iso(1.5), mergeCommitSha: F.SHA, headSha: PR_HEAD, headRepository: F.REPO, baseRef: "main", baseRepository: F.REPO, ...over });
+
+  /** A green, full-mode PR run of `def` for the PR head, with its tested-tree and plan artifacts. */
+  function prRun(def) {
+    const run = F.goodRun(def, { overrides: { event: "pull_request", headBranch: "feature/carry", headSha: PR_HEAD, displayTitle: `PR #${PR_NUMBER}` } });
+    for (const a of run.artifacts) {
+      a.workflowRunHeadSha = PR_HEAD;
+      if (a.name === "db-certification-attestation") a.content = F.dbAttestation({ sha: PR_MERGE });
+    }
+    run.artifacts.push(F.artifact(run, CF().testedTreeArtifact.name, TREE), F.artifact(run, CF().planArtifact.name, ciPlan()));
+    return run;
+  }
+
+  /** The candidate's main push run as the carry job leaves it: suites skipped, marker green, carry.json uploaded. */
+  function carrierRun(def, source) {
+    const run = F.goodRun(def);
+    for (const j of run.jobs) j.conclusion = "skipped";
+    run.jobs.push(F.job(CF().markerJob, { startedHoursAgo: 1.2, completedHoursAgo: 1 }));
+    run.artifacts = [F.artifact(run, CF().carryArtifact.name, { sourceRunId: source.id, sourceAttempt: source.runAttempt, prNumber: PR_NUMBER, testedTree: TREE }, { createdHoursAgo: 1.1 })];
+    return run;
+  }
+  const pointerOf = (parts) => parts.carrier.artifacts[0].content;
+
+  /** A pre-mutation snapshot whose carried evidence ids stand on PR runs; `edit(parts)` adjusts evidence `only`. */
+  function carriedSnapshot({ only = null, edit = null } = {}) {
+    const snapshot = F.completeSnapshot("pre-mutation");
+    for (const id of CARRY_IDS) {
+      const def = F.defOf(id);
+      const source = prRun(def);
+      const parts = { def, source, carrier: carrierRun(def, source) };
+      parts.carry = { carrierRunId: parts.carrier.id, candidateTree: TREE, pulls: [pull()], resolvedRuns: [source], sourceRun: source, commitTrees: { [PR_MERGE]: TREE }, errors: [] };
+      if (edit && id === only) edit(parts);
+      snapshot.evidence[id] = { runs: [parts.carrier], errors: [], ...(parts.carry ? { carry: parts.carry } : {}) };
+    }
+    return snapshot;
+  }
+
+  const evaluateIn = (mode, snapshot, policy = policyIn(mode)) =>
+    evaluateCandidate({
+      policy,
+      policySha256: F.POLICY_SHA,
+      phase: "pre-mutation",
+      candidate: F.candidate(),
+      scope: F.fullScope(),
+      snapshot,
+      context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT },
+      currentRun: F.CURRENT_RUN,
+      evaluator: F.evaluatorFor("pre-mutation"),
+      now: F.NOW,
+    });
+  const carriedCodes = (v, id) => v.evidence.find((e) => e.id === id).carryForward.reasons.map((r) => r.code);
+
+  /** One adverse edit to evidence `id`'s carry: HOLD for `code` when enforced, and recorded (never decided on) in shadow. */
+  function assertCarryHolds(id, edit, code) {
+    const enforced = evaluateIn("enforce", carriedSnapshot({ only: id, edit }));
+    assert.equal(enforced.decision, DECISION.HOLD);
+    const e = enforced.evidence.find((x) => x.id === id);
+    assert.equal(e.carryForward.carry, "HOLD");
+    assert.equal(e.status, "HOLD");
+    assert.ok(carriedCodes(enforced, id).includes(code), `expected carried ${code} in ${JSON.stringify(carriedCodes(enforced, id))}`);
+    has(enforced, `${id}:${code}`);
+    // The other carried evidence stays valid: only the adverse one holds.
+    for (const other of CARRY_IDS.filter((x) => x !== id)) assert.equal(enforced.evidence.find((x) => x.id === other).carryForward.carry, "PASS", other);
+    const shadow = evaluateIn("shadow", carriedSnapshot({ only: id, edit }));
+    assert.equal(shadow.decision, DECISION.HOLD);
+    assert.equal(shadow.carryForward.decidedOn, "normal");
+    assert.equal(shadow.carryForward.carriedDecision, DECISION.HOLD);
+    assert.ok(shadow.carryForward.carriedReasonCodes.includes(`${id}:${code}`));
+    assert.ok(!codes(shadow).some((c) => c.includes(":carry-")), "shadow mode never decides on a carry reason");
+    return enforced;
+  }
+
+  test("the committed policy declares carryForward in shadow mode for ci, db-certification and e2e-api-ui", () => {
+    const cf = CF();
+    assert.equal(cf.mode, "shadow");
+    assert.deepEqual(cf.evidence, ["ci", "db-certification", "e2e-api-ui"]);
+    assert.deepEqual(cf.sourceEvents, ["pull_request", "pull_request_review"]);
+    assert.equal(cf.markerJob, "evidence-carry-forward");
+    for (const key of ["carryArtifact", "testedTreeArtifact", "planArtifact"]) assert.ok(cf[key].name && cf[key].file, key);
+    // The staging-certification branch overrides are untouched.
+    for (const id of ["ci", "db-certification"]) assert.deepEqual(F.policy().evidence.find((e) => e.id === id).phaseOverrides["staging-certification"].branches, ["main", "claude/**"]);
+  });
+
+  test("policy validation refuses a malformed carryForward", () => {
+    const bad = (mutate) => {
+      const p = F.policy();
+      mutate(p.carryForward);
+      return validatePolicy(p).join("\n");
+    };
+    assert.match(bad((cf) => (cf.mode = "on")), /carryForward\.mode must be one of shadow, enforce/);
+    assert.match(bad((cf) => (cf.evidence = [])), /carryForward\.evidence must list distinct evidence ids/);
+    assert.match(bad((cf) => (cf.evidence = ["staging"])), /only head_sha evidence can be carried/);
+    assert.match(bad((cf) => (cf.sourceEvents = ["push"])), /carryForward\.sourceEvents must list distinct events/);
+    assert.match(bad((cf) => (cf.sourceEvents = ["pull_request_target"])), /carryForward\.sourceEvents/);
+    assert.match(bad((cf) => (cf.markerJob = "")), /carryForward\.markerJob/);
+    assert.match(bad((cf) => delete cf.planArtifact), /carryForward\.planArtifact needs \{name, file\}/);
+    assert.match(bad((cf) => (cf.planArtifact.name = cf.carryArtifact.name)), /need distinct names/);
+    assert.match(bad((cf) => (cf.carryArtifact.file = "carry.txt")), /carryArtifact\.file must be a \.json file/);
+    const p = F.policy();
+    p.carryForward = "yes";
+    assert.match(validatePolicy(p).join("\n"), /carryForward must be an object/);
+  });
+
+  test("enforce mode accepts a valid carry", () => {
+    const v = evaluateIn("enforce", carriedSnapshot());
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons));
+    for (const id of CARRY_IDS) {
+      const e = v.evidence.find((x) => x.id === id);
+      assert.equal(e.status, "PASS", id);
+      assert.equal(e.carryForward.carry, "PASS", id);
+      assert.equal(e.carryForward.normalStatus, "HOLD", id);
+      assert.equal(e.carryForward.prNumber, PR_NUMBER);
+      assert.equal(e.carryForward.testedTree, TREE);
+      assert.equal(e.carryForward.source.event, "pull_request");
+      assert.ok(e.carryForward.normalReasons.some((r) => r.code === REASON.JOB_SKIPPED), `${id} records the full-run verdict it replaced`);
+    }
+    // The carried P07 attestation is still judged (counts, floors) against the tested commit.
+    assert.equal(v.evidence.find((x) => x.id === "db-certification").carryForward.source.facts["db-certification-attestation"].verdict, "PASS");
+    assert.equal(v.carryForward.decidedOn, "carried");
+    assert.equal(v.carryForward.normalDecision, DECISION.HOLD);
+    assert.equal(v.carryForward.carriedDecision, DECISION.PHASE_PASS);
+    assert.ok(v.carryForward.normalReasonCodes.includes("ci:job-skipped"));
+    assert.match(renderVerdictMarkdown(v), /carry-forward \(enforce\): decided on the carried verdict — normal HOLD, carried PHASE_PASS \(DISAGREE\)/);
+  });
+
+  test("shadow mode records a valid carry and its disagreement but decides on the full-run verdict", () => {
+    const v = evaluateIn("shadow", carriedSnapshot());
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "ci:job-skipped");
+    assert.deepEqual(v.carryForward, {
+      mode: "shadow",
+      decidedOn: "normal",
+      normalDecision: DECISION.HOLD,
+      carriedDecision: DECISION.PHASE_PASS,
+      disagreement: true,
+      evidence: v.carryForward.evidence,
+      carriedReasonCodes: [],
+    });
+    for (const row of v.carryForward.evidence) {
+      assert.equal(row.carry, "PASS");
+      assert.equal(row.normalStatus, "HOLD");
+      assert.equal(row.carriedStatus, "PASS");
+      assert.equal(row.disagreement, true);
+      assert.equal(v.evidence.find((e) => e.id === row.id).status, "HOLD", "the entry keeps its full-run status");
+    }
+  });
+
+  test("tree mismatch HOLDs: the source run tested a tree the candidate does not have", () => {
+    assertCarryHolds("ci", (p) => (p.carry.candidateTree = OTHER_TREE), REASON.CARRY_TREE_MISMATCH);
+  });
+
+  test("a PR merged into a different SHA HOLDs", () => {
+    assertCarryHolds("ci", (p) => (p.carry.pulls = [pull({ mergeCommitSha: F.OTHER_SHA })]), REASON.CARRY_PR_NOT_MERGED);
+  });
+
+  test("a source plan of mode affected HOLDs", () => {
+    assertCarryHolds("e2e-api-ui", (p) => (p.source.artifacts.find((a) => a.name === CF().planArtifact.name).content = ciPlan("affected")), REASON.CARRY_PLAN_NOT_FULL);
+  });
+
+  test("a required job skipped in the source run HOLDs", () => {
+    assertCarryHolds("ci", (p) => setJob(p.source, "verify-test", { conclusion: "skipped" }), REASON.JOB_SKIPPED);
+  });
+
+  test("an earlier source attempt failed and a re-run went green: HOLDs (a failure turned green is never carried)", () => {
+    const v = assertCarryHolds(
+      "ci",
+      (p) => {
+        Object.assign(p.source, { runAttempt: 2, runStartedAt: F.iso(3.5), previousAttempts: [{ attempt: 1, status: "completed", conclusion: "failure", runStartedAt: F.iso(4), jobs: [] }] });
+        pointerOf(p).sourceAttempt = 2;
+      },
+      REASON.CARRY_SOURCE_ATTEMPT_FAILING,
+    );
+    assert.ok(!carriedCodes(v, "ci").includes(REASON.CARRY_POINTER_DISAGREES), "the pointer names the green attempt");
+  });
+
+  test("expired source artifacts HOLD and report the retention in effect", () => {
+    const v = assertCarryHolds(
+      "ci",
+      (p) => Object.assign(p.source.artifacts.find((a) => a.name === CF().testedTreeArtifact.name), { expired: true, expiresAt: F.iso(0.5) }),
+      REASON.CARRY_ARTIFACT_EXPIRED,
+    );
+    const detail = v.evidence.find((e) => e.id === "ci").carryForward.reasons.find((r) => r.code === REASON.CARRY_ARTIFACT_EXPIRED).detail;
+    assert.match(detail, /tested-tree of run \d+ expired \(retention in effect 0\.08 day\(s\); expired /);
+  });
+
+  test("a pointer to a run of another workflow HOLDs", () => {
+    const v = assertCarryHolds(
+      "ci",
+      (p) => {
+        const other = prRun(F.defOf("security"));
+        p.carry.sourceRun = other;
+        pointerOf(p).sourceRunId = other.id;
+      },
+      REASON.IDENTITY_WORKFLOW_MISMATCH,
+    );
+    assert.ok(carriedCodes(v, "ci").includes(REASON.CARRY_POINTER_DISAGREES));
+  });
+
+  test("a pointer to a push run on a non-main branch HOLDs", () => {
+    assertCarryHolds(
+      "ci",
+      (p) => {
+        const push = prRun(p.def);
+        Object.assign(push, { event: "push", headBranch: "feature/carry" });
+        p.carry.sourceRun = push;
+        pointerOf(p).sourceRunId = push.id;
+      },
+      REASON.CARRY_EVENT_NOT_ALLOWED,
+    );
+  });
+
+  test("a pointer that disagrees with the run the verifier resolves itself HOLDs", () => {
+    assertCarryHolds(
+      "ci",
+      (p) => {
+        const newer = prRun(p.def);
+        newer.createdAt = F.iso(3.5);
+        p.carry.resolvedRuns = [p.source, newer];
+      },
+      REASON.CARRY_POINTER_DISAGREES,
+    );
+  });
+
+  test("enforce mode with no carry still requires the full run: skipped required jobs HOLD", () => {
+    const v = evaluateIn(
+      "enforce",
+      carriedSnapshot({
+        only: "ci",
+        edit: (p) => {
+          p.carrier.jobs = p.carrier.jobs.filter((j) => j.name !== CF().markerJob);
+          p.carrier.artifacts = [];
+          p.carry = null;
+        },
+      }),
+    );
+    assert.equal(v.decision, DECISION.HOLD);
+    has(v, "ci:job-skipped");
+    const e = v.evidence.find((x) => x.id === "ci");
+    assert.equal(e.carryForward.carry, "ABSENT");
+    assert.equal(e.status, "HOLD");
+  });
+
+  test("enforce mode with no carry accepts a green full run exactly as today", () => {
+    const v = evaluateIn("enforce", F.completeSnapshot("pre-mutation"));
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons));
+    assert.ok(v.carryForward.evidence.every((r) => r.carry === "ABSENT" && r.normalStatus === "PASS" && r.carriedStatus === "PASS"));
+    assert.equal(v.carryForward.disagreement, false);
+  });
+
+  test("shadow mode: no existing fixture's verdict changes (decision, reasons and every evidence status equal the policy without carryForward)", () => {
+    const without = F.policy();
+    delete without.carryForward;
+    const scenarios = [];
+    for (const phase of PHASES) scenarios.push([phase, () => F.completeSnapshot(phase)]);
+    scenarios.push(["pre-mutation", () => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("ci", (runs) => (setJob(runs[0], "verify-test", { conclusion: "failure" }), runs)) })]);
+    scenarios.push(["pre-mutation", () => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("db-certification", (runs) => ((runs[0].artifacts = []), runs)) })]);
+    scenarios.push(["pre-mutation", () => F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("e2e-api-ui", (runs) => (Object.assign(runs[0], { status: "in_progress", conclusion: null }), runs)) })]);
+    scenarios.push(["pre-mutation", () => carriedSnapshot()]);
+    scenarios.push(["pre-mutation", () => carriedSnapshot({ only: "ci", edit: (p) => (p.carry.candidateTree = OTHER_TREE) })]);
+    for (const [phase, snap] of scenarios) {
+      const snapshot = snap();
+      const run = (policy) =>
+        evaluateCandidate({ policy, policySha256: F.POLICY_SHA, phase, candidate: F.candidate(), scope: F.fullScope(), snapshot: structuredClone(snapshot), context: { dbCertification: F.DB_CERT, dbCertificationFloor: F.DB_CERT }, currentRun: F.CURRENT_RUN, evaluator: F.evaluatorFor(phase), now: F.NOW });
+      const committed = run(F.policy());
+      const baseline = run(without);
+      assert.equal(committed.decision, baseline.decision, phase);
+      assert.deepEqual(committed.reasonCodes, baseline.reasonCodes, phase);
+      assert.deepEqual(committed.reasons, baseline.reasons, phase);
+      assert.deepEqual(committed.evidence.map((e) => [e.id, e.status, e.reasons]), baseline.evidence.map((e) => [e.id, e.status, e.reasons]), phase);
+      assert.equal(baseline.carryForward, undefined);
+    }
+  });
+
+  test("fetch layer: resolves the carry with GETs only — carry.json, tree(C), the merged PR, the PR head's runs and the source run", async () => {
+    const R = `/repos/${F.REPO}`;
+    const def = F.defOf("e2e-api-ui");
+    const policy = { ...policyIn("enforce"), evidence: F.policy().evidence.filter((e) => e.id === "e2e-api-ui"), postRolloutQuiescence: undefined, releaseCurrency: undefined };
+    const apiRun = (over) => ({ workflow_id: def.workflowId, path: def.workflowPath, repository: { full_name: F.REPO }, head_repository: { full_name: F.REPO }, run_attempt: 1, status: "completed", conclusion: "success", created_at: F.iso(4), updated_at: F.iso(1), ...over });
+    const job = (name, id, conclusion = "success", started = 3, completed = 2) => ({ id, name, status: "completed", conclusion, started_at: F.iso(started), completed_at: F.iso(completed), run_attempt: 1 });
+    const zipOf = (file, text) => makeZip({ [file]: text });
+    const carryZip = zipOf("carry.json", JSON.stringify({ sourceRunId: 702, sourceAttempt: 1, prNumber: PR_NUMBER, testedTree: TREE }));
+    const treeZip = zipOf("tested-tree.txt", `${TREE}\n`);
+    const planZip = zipOf("plan.json", JSON.stringify(ciPlan()));
+    const art = (id, name, runId, headSha, zip, created) => ({ id, name, digest: `sha256:${sha256Hex(zip)}`, expired: false, created_at: F.iso(created), expires_at: F.iso(created - 24 * 14), workflow_run: { id: runId, head_sha: headSha } });
+    const carrier = apiRun({ id: 701, event: "push", head_branch: "main", head_sha: F.SHA });
+    const source = apiRun({ id: 702, event: "pull_request", head_branch: "feature/carry", head_sha: PR_HEAD });
+    const routes = {
+      [`${R}/actions/workflows/${def.workflowId}/runs`]: (u) => {
+        const head = u.searchParams.get("head_sha");
+        const event = u.searchParams.get("event");
+        const runs = head === F.SHA && !event ? [carrier] : head === PR_HEAD && event === "pull_request" ? [source] : [];
+        return { body: { total_count: runs.length, workflow_runs: runs } };
+      },
+      [`${R}/actions/runs/701/jobs`]: { body: { total_count: 7, jobs: [...def.requiredJobs.map((n, i) => job(n, 10 + i, "skipped")), job(CF().markerJob, 30, "success", 1.2, 1)] } },
+      [`${R}/actions/runs/701/artifacts`]: { body: { total_count: 1, artifacts: [art(81, CF().carryArtifact.name, 701, F.SHA, carryZip, 1.1)] } },
+      [`${R}/actions/artifacts/81/zip`]: { buffer: carryZip },
+      [`${R}/git/commits/${F.SHA}`]: { body: { sha: F.SHA, tree: { sha: TREE } } },
+      [`${R}/commits/${F.SHA}/pulls`]: { body: [{ number: PR_NUMBER, state: "closed", merged_at: F.iso(1.5), merge_commit_sha: F.SHA, head: { sha: PR_HEAD, repo: { full_name: F.REPO } }, base: { ref: "main", repo: { full_name: F.REPO } } }] },
+      [`${R}/actions/runs/702`]: { body: source },
+      [`${R}/actions/runs/702/jobs`]: { body: { total_count: 6, jobs: def.requiredJobs.map((n, i) => job(n, 40 + i)) } },
+      [`${R}/actions/runs/702/artifacts`]: { body: { total_count: 2, artifacts: [art(82, CF().testedTreeArtifact.name, 702, PR_HEAD, treeZip, 2.5), art(83, CF().planArtifact.name, 702, PR_HEAD, planZip, 2.5)] } },
+      [`${R}/actions/artifacts/82/zip`]: { buffer: treeZip },
+      [`${R}/actions/artifacts/83/zip`]: { buffer: planZip },
+    };
+    const { impl, calls } = fakeFetch(routes);
+    const snapshot = await collectSnapshot({ client: createGitHubClient({ token: "t", fetchImpl: impl, sleep: async () => {} }), policy, phase: "pre-mutation", candidateSha: F.SHA, now: F.NOW });
+    assert.ok(calls.every((c) => c.method === "GET"), "the verifier must only read");
+    const carry = snapshot.evidence["e2e-api-ui"].carry;
+    assert.deepEqual(carry.errors, []);
+    assert.equal(carry.carrierRunId, 701);
+    assert.equal(carry.candidateTree, TREE);
+    assert.equal(carry.pulls[0].mergeCommitSha, F.SHA);
+    assert.deepEqual(carry.resolvedRuns.map((r) => r.id), [702]);
+    assert.equal(carry.sourceRun.id, 702);
+    assert.equal(carry.sourceRun.artifacts.find((a) => a.name === "tested-tree").content, TREE);
+    assert.equal(carry.sourceRun.artifacts.find((a) => a.name === "tested-tree").expiresAt, F.iso(2.5 - 24 * 14));
+    const v = evaluateIn("enforce", snapshot, policy);
+    const e = v.evidence.find((x) => x.id === "e2e-api-ui");
+    assert.equal(e.carryForward.carry, "PASS", JSON.stringify(e.carryForward.reasons));
+    assert.equal(e.status, "PASS");
+    assert.equal(v.decision, DECISION.PHASE_PASS, JSON.stringify(v.reasons));
+  });
 });
