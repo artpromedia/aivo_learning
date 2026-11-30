@@ -31,6 +31,14 @@ export interface PersonalizedTopic {
 
 export const DEFAULT_BRAIN_TOPICS_TIMEOUT_MS = 5_000;
 export const DEFAULT_AI_GENERATE_TIMEOUT_MS = 15_000;
+/**
+ * A LESSON_SHELL script is a full multi-step lesson (ai-svc budgets it 4096
+ * output tokens, up to two attempts on a readability retry). Under the fresh
+ * deadline modes the request has already moved on to the reserve; this bound
+ * is what lets the late generation land as a cached artifact instead of being
+ * aborted mid-stream every time.
+ */
+export const DEFAULT_AI_LESSON_SHELL_GENERATE_TIMEOUT_MS = 120_000;
 export const DEFAULT_AI_CHAT_TIMEOUT_MS = 15_000;
 
 function resolveTimeoutMs(explicit: number | undefined, envName: string, fallback: number): number {
@@ -159,11 +167,14 @@ export async function generateLessonContent(params: {
   /** What actually served the generation; null from an ai-svc build that predates it. */
   serving: GenerationServing | null;
 }> {
-  const timeoutMs = resolveTimeoutMs(
-    params.timeoutMs,
-    "AI_SVC_GENERATE_TIMEOUT_MS",
-    DEFAULT_AI_GENERATE_TIMEOUT_MS,
-  );
+  const timeoutMs =
+    params.contentType === "LESSON_SHELL"
+      ? resolveTimeoutMs(
+          params.timeoutMs,
+          "AI_SVC_LESSON_SHELL_GENERATE_TIMEOUT_MS",
+          resolveTimeoutMs(undefined, "AI_SVC_GENERATE_TIMEOUT_MS", DEFAULT_AI_LESSON_SHELL_GENERATE_TIMEOUT_MS),
+        )
+      : resolveTimeoutMs(params.timeoutMs, "AI_SVC_GENERATE_TIMEOUT_MS", DEFAULT_AI_GENERATE_TIMEOUT_MS);
   const res = await fetch(`${AI_SVC_URL}/api/ai/generate`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Internal-Auth": INTERNAL_AI_TOKEN },

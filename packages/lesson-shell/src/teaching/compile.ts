@@ -170,6 +170,22 @@ function beatChunks(beats: Beat[], r: TeachingRealization): string[] {
   });
 }
 
+/**
+ * The reduced-choice subset a reduced_choices access plan shows (staging
+ * #1251: the scaffold-rungs gate requires one on every choice step with more
+ * than two choices). It keeps the correct choice and the first listed
+ * distractor, which each program lists first as the misconception the item
+ * targets, so a learner on two choices still meets that misconception.
+ */
+function reducedChoiceSubset(choices: TeachingItem["choices"]): number[] | undefined {
+  if (choices.length <= 2) return undefined;
+  const correct = choices.findIndex((c) => c.correct === true);
+  if (correct < 0) return undefined;
+  const tagged = choices.findIndex((c, i) => i !== correct && Boolean(c.misconceptionId));
+  const distractor = tagged >= 0 ? tagged : choices.findIndex((_, i) => i !== correct);
+  return [correct, distractor].sort((a, b) => a - b);
+}
+
 function itemStep(
   program: TeachingProgram,
   r: TeachingRealization,
@@ -206,6 +222,7 @@ function itemStep(
     // never a missing picture, never a dishonest one.
     visual: visual ?? { type: "scene", emoji: "📏", caption: copy.stimulusText.join(" ") },
     choices: item.choices.map((c) => ({ t: copy.choiceText?.[c.key] ?? c.key, ...(c.correct ? { correct: true } : {}) })),
+    ...(reducedChoiceSubset(item.choices) ? { reduced: reducedChoiceSubset(item.choices) } : {}),
     hints: [...copy.hints],
     anotherWay: copy.anotherWay,
     feedbackRight: copy.feedbackRight,
