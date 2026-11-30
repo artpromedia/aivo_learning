@@ -2,8 +2,9 @@
  * PR2 Staging E2E: District Adoption Basics
  *
  * Verifies the end-to-end district classroom flow against staging:
- *   1. Rostered student signs in on a Chromebook via Clever instant login.
- *   2. Un-rostered IdP identity is refused with 403 (`learner_not_rostered`).
+ *   1. A roster identifier without provider proof is refused (BE-01).
+ *   2. Rostered student signs in via Clever instant login using a
+ *      sandbox-issued id_token (E2E_CLEVER_SANDBOX_ID_TOKEN).
  *   3. Teacher issues a QR/badge; student signs in by badge; revoking the
  *      badge refuses subsequent logins (`401 badge_revoked`).
  *   4. Teacher picks a curriculum skill and creates an adaptive assignment
@@ -37,27 +38,33 @@ test.describe.serial("PR2 District Adoption Basics (Staging E2E)", () => {
   let createdAssignmentId = "";
   let learnerToken = "";
 
-  test("Step 1: Un-rostered IdP identity is refused with a clear message (never JIT-created)", async ({ request }) => {
+  test("Step 1: A roster identifier without provider proof is refused (BE-01)", async ({ request }) => {
     await assertStagingReachable(request);
-    const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, {
-      data: {
-        tenantId: DISTRICT_TENANT_ID,
-        email: `unrostered-${Date.now()}@unknown.school.edu`,
-        externalId: `clever-unrostered-${Date.now()}`,
-      },
-    });
-    expect(res.status()).toBe(403);
-    const body = await res.json();
-    expect(body.error).toBe("learner_not_rostered");
-    expect(String(body.message || "")).toMatch(/rostered/i);
-  });
-
-  test("Step 2: Rostered student signs in via Clever instant login with LEARNER role", async ({ request }) => {
+    // Before BE-01 a body email/externalId alone could mint a learner session.
+    // The route now requires a verified provider id_token for this district.
     const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, {
       data: {
         tenantId: DISTRICT_TENANT_ID,
         email: ROSTERED_LEARNER_EMAIL,
+        externalId: `clever-unverified-${Date.now()}`,
       },
+    });
+    expect([400, 403]).toContain(res.status());
+    const body = await res.json();
+    expect(["identity_proof_required", "provider_not_configured"]).toContain(body.error);
+  });
+
+  test("Step 2: Rostered student signs in via Clever instant login with a sandbox-issued id_token", async ({ request }) => {
+    // The id_token must be minted by the district's Clever sandbox application
+    // for the rostered synthetic student shortly before this run (tokens older
+    // than five minutes are refused, and each token is single-use).
+    const idToken = process.env.E2E_CLEVER_SANDBOX_ID_TOKEN ?? "";
+    expect(
+      idToken,
+      "E2E_CLEVER_SANDBOX_ID_TOKEN is required: instant login no longer accepts a bare roster email (BE-01)",
+    ).not.toBe("");
+    const res = await request.post(`${IDENTITY_URL}/api/sso/instant/clever/login`, {
+      data: { tenantId: DISTRICT_TENANT_ID, idToken },
     });
     expect(res.ok(), `Clever instant login failed: ${res.status()}`).toBe(true);
     const body = await res.json();

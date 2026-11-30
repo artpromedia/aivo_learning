@@ -40,7 +40,7 @@ export type RosteredLearnerResolution =
     }
   | {
       matched: false;
-      code: "learner_not_rostered" | "learner_deactivated";
+      code: "learner_not_rostered" | "learner_deactivated" | "learner_identity_ambiguous";
       message: string;
     };
 
@@ -73,7 +73,9 @@ export async function resolveRosteredLearnerForSso(
     predicates.push(eq(users.externalId, externalId));
   }
 
-  const [matchedUser] = await db
+  // BE-01: fetch up to two rows so an email that belongs to one learner and an
+  // external ID that belongs to another can never resolve to an arbitrary row.
+  const candidates: any[] = await db
     .select()
     .from(users)
     .where(
@@ -83,7 +85,17 @@ export async function resolveRosteredLearnerForSso(
         predicates.length === 1 ? predicates[0]! : or(...predicates),
       ),
     )
-    .limit(1);
+    .limit(2);
+  const distinctIds = new Set((candidates ?? []).map((row) => row?.id).filter(Boolean));
+  if (distinctIds.size > 1) {
+    return {
+      matched: false,
+      code: "learner_identity_ambiguous",
+      message:
+        "This school sign-in matches more than one student account. Ask your teacher or district administrator to correct the roster before signing in.",
+    };
+  }
+  const matchedUser = candidates?.[0];
 
   if (!matchedUser) {
     return {
