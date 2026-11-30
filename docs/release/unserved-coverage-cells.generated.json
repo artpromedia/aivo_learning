@@ -11,11 +11,38 @@
   },
   "effectiveRuntimeConfiguration": {
     "locale": "en",
-    "lessonScriptMode": "authored_only",
-    "generatedLessonsEnabled": false,
+    "lessonScriptMode": "llm_test_bridge",
+    "generatedLessonsEnabled": true,
     "studioPracticeLessonsEnabled": true,
     "draftConceptContentDefaultProduction": "deny",
     "offlinePackagesDefaultEnabled": false,
+    "environments": {
+      "production": {
+        "lessonScriptMode": "llm_test_bridge",
+        "generatedLessonsEnabled": true,
+        "generatedLessonsPolicyEligible": true,
+        "studioPracticeLessonsEnabled": true,
+        "draftConceptContent": "deny",
+        "instructionContractEnforcement": "record",
+        "scoredLessonsEnabled": false,
+        "offlinePackagesEnabled": false
+      },
+      "staging": {
+        "lessonScriptMode": "llm_test_bridge",
+        "generatedLessonsEnabled": true,
+        "generatedLessonsPolicyEligible": true,
+        "studioPracticeLessonsEnabled": true,
+        "draftConceptContent": "deny",
+        "instructionContractEnforcement": "record",
+        "scoredLessonsEnabled": true,
+        "offlinePackagesEnabled": false
+      }
+    },
+    "observedServedProvenance": {
+      "recorded": false,
+      "source": "none",
+      "note": "Static runtime-policy eligibility only; observed served provenance (authored vs generated vs fallback) is recorded separately from executed candidate receipts."
+    },
     "platforms": [
       "web",
       "ios",

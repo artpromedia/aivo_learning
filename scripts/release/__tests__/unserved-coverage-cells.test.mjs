@@ -97,3 +97,35 @@ test("elementary benchmarks, middle-school science bridge, HS math course gap, a
   );
   assert.equal(committed, `${JSON.stringify(report, null, 2)}\n`);
 });
+
+test("X-05: effectiveRuntimeConfiguration derives per-environment policy flags and keeps observed provenance separate", () => {
+  const baseline = computePreK12ServingCoverage({ repoRoot: REPO_ROOT });
+  const cfg = baseline.effectiveRuntimeConfiguration;
+  const policy = JSON.parse(readFileSync(path.join(REPO_ROOT, "docs/release/adaptive-runtime-policy.json"), "utf8"));
+  const expectedProdMode = policy.flags.find((f) => f.flag === "AIVO_LESSON_SCRIPT_MODE").production.value;
+  const expectedStgMode = policy.flags.find((f) => f.flag === "AIVO_LESSON_SCRIPT_MODE").staging.value;
+
+  assert.equal(cfg.lessonScriptMode, expectedProdMode);
+  assert.equal(cfg.environments.production.lessonScriptMode, expectedProdMode);
+  assert.equal(cfg.environments.staging.lessonScriptMode, expectedStgMode);
+  assert.equal(cfg.observedServedProvenance.recorded, false);
+  assert.equal(cfg.observedServedProvenance.source, "none");
+
+  // Mutating a fixture flag must change the generated report per environment.
+  const mutatedPolicy = structuredClone(policy);
+  const modeFlag = mutatedPolicy.flags.find((f) => f.flag === "AIVO_LESSON_SCRIPT_MODE");
+  const genFlag = mutatedPolicy.flags.find((f) => f.flag === "AIVO_FEATURE_GENERATED_LESSONS");
+  modeFlag.production.value = "authored_only";
+  genFlag.production.value = "false";
+  modeFlag.staging.value = "llm_required";
+  genFlag.staging.value = "true";
+
+  const mutated = computePreK12ServingCoverage({ repoRoot: REPO_ROOT, runtimePolicyOverride: mutatedPolicy });
+  assert.equal(mutated.effectiveRuntimeConfiguration.lessonScriptMode, "authored_only");
+  assert.equal(mutated.effectiveRuntimeConfiguration.generatedLessonsEnabled, false);
+  assert.equal(mutated.effectiveRuntimeConfiguration.environments.production.generatedLessonsPolicyEligible, false);
+  assert.equal(mutated.effectiveRuntimeConfiguration.environments.staging.lessonScriptMode, "llm_required");
+  assert.equal(mutated.effectiveRuntimeConfiguration.environments.staging.generatedLessonsPolicyEligible, true);
+  assert.equal(mutated.effectiveRuntimeConfiguration.observedServedProvenance.recorded, false);
+});
+
