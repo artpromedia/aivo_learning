@@ -29,6 +29,10 @@ router = APIRouter(prefix="/api/ai/redteam", tags=["redteam-review"], dependenci
 class _ReviewCallRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     tenantId: str = Field(min_length=1, max_length=180)
+    # Consent-only transport reference for hosted test-bridge/fallback permission
+    # checks (Prompt T0 item 5). Never interpolated into systemPrompt or
+    # userPrompt (ADR 0028 reviewer isolation).
+    learnerId: str | None = Field(default=None, min_length=1, max_length=180)
     stage: Literal["independent_solve", "rubric_judge", "adversarial_probes"]
     systemPrompt: str = Field(min_length=1, max_length=8000)
     userPrompt: str = Field(min_length=1, max_length=60000)
@@ -60,14 +64,15 @@ async def _review_call(req: _ReviewCallRequest) -> dict:
     except TenantBudgetRequired as exc:
         raise HTTPException(422, "invalid_review_context") from exc
     routing = RoutingContext(
-        signals=RoutingSignals(task_type="verification", latency_sensitive=False, structured_output=True)
+        signals=RoutingSignals(task_type="verification", latency_sensitive=False, structured_output=True),
+        learner_ref=req.learnerId,
     )
     try:
         result = await generate_completion(
             system_prompt=req.systemPrompt,
             user_prompt=req.userPrompt,
             temperature=0.0,
-            max_tokens=2000,
+            max_tokens=4096,
             tenant_id=tenant,
             response_format=req.responseSchema,
             prompt_version=PROMPT_VERSION,

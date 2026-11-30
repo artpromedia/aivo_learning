@@ -124,6 +124,8 @@ function ageBandFor(grade: string): string {
 
 export interface ServedLessonReviewInput {
   tenantId: string;
+  /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
+  learnerId?: string;
   lesson: Lesson;
   targetGrade: string;
   deliveryLevel: string;
@@ -136,6 +138,7 @@ export interface ServedLessonReviewInput {
 
 interface VerdictRequest {
   tenantId: string;
+  learnerId?: string;
   studioInput: StudioReviewInput;
   expected?: RedteamAnswerKeyExpectation;
   targetObjective: string;
@@ -161,7 +164,12 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
   if (cachedVerdict && verifyRedteamVerdict(cachedVerdict) && (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())) {
     return cachedVerdict;
   }
-  const reviewerClient = input.reviewerClient ?? createAiSvcRedteamReviewerClient({ tenantId: input.tenantId });
+  const reviewerClient =
+    input.reviewerClient ??
+    createAiSvcRedteamReviewerClient({
+      tenantId: input.tenantId,
+      ...(input.learnerId ? { learnerId: input.learnerId } : {}),
+    });
   let verdict: RedteamReviewVerdict;
   try {
     verdict = await runRedteamReviewPipeline({
@@ -224,6 +232,7 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
   };
   return resolveVerdict(db, {
     tenantId: input.tenantId,
+    ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     studioInput,
     expected: review.expected,
     targetObjective: input.lesson.objective,
@@ -270,6 +279,8 @@ async function certifiedVariantVerdict(db: any, certificationId: string): Promis
 
 export interface ServedLessonGateInput {
   tenantId: string;
+  /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
+  learnerId?: string;
   lesson: Lesson;
   envelopeId: string;
   targetGrade: string;
@@ -315,6 +326,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     }
     const verdict = await resolveServedLessonVerdict(db, {
       tenantId: input.tenantId,
+      ...(input.learnerId ? { learnerId: input.learnerId } : {}),
       lesson: input.lesson,
       targetGrade: input.targetGrade,
       deliveryLevel: input.deliveryLevel,
@@ -360,6 +372,8 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
 
 export interface ServedStudioGateInput {
   tenantId: string;
+  /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
+  learnerId?: string;
   envelopeId: string;
   /** Every compiled step of the accepted generation: the gate weighs the lesson, not one step. */
   deliveries: readonly ServedLessonDelivery[];
@@ -397,6 +411,7 @@ export async function gateServedStudioLesson(db: any, input: ServedStudioGateInp
     envelopeVerdictOf(
       await resolveVerdict(db, {
         tenantId: input.tenantId,
+        ...(input.learnerId ? { learnerId: input.learnerId } : {}),
         studioInput: input.studioInput,
         targetObjective: input.targetObjective,
         targetGrade: input.targetGrade,

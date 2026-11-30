@@ -6365,6 +6365,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
       const gate = await gateServedShellLesson(db, {
         tenantId,
+        learnerId,
         lesson: composed.lesson,
         envelopeId: `lesson-shell:${session.id}`,
         targetGrade: String(gradeTarget),

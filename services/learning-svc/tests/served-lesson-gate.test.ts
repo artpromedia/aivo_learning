@@ -199,14 +199,65 @@ test("the ai-svc reviewer client refuses an answer from a model outside its conf
     bodies.push(JSON.parse(String(init.body)));
     return new Response(JSON.stringify({ output: { probes: [] }, model: "aivo-qwen3-8b", provider: "aivo" }), { status: 200 });
   }) as unknown as typeof fetch;
-  const client = createAiSvcRedteamReviewerClient({ tenantId: "tenant-a", aiSvcUrl: "http://ai", token: "t", fetchImpl, env: {} });
+  const client = createAiSvcRedteamReviewerClient({
+    tenantId: "tenant-a",
+    learnerId: "learner-consent-ref-1",
+    aiSvcUrl: "http://ai",
+    token: "t",
+    fetchImpl,
+    env: {},
+  });
   const payload = { systemFraming: "sys", userPrompt: "lesson", sanitizedEnvelope: { schemaVersion: "aivo.lesson.v1", title: "", steps: [] }, strippedFields: [], context: {} } as any;
   await assert.rejects(
     client.runAdversarialProbes(payload, { gradeTarget: "7", deliveryLevel: "4", ageBand: "11-14" }),
     /reviewer_family_mismatch/,
   );
   assert.equal(bodies[0].tenantId, "tenant-a");
+  assert.equal(bodies[0].learnerId, "learner-consent-ref-1");
   assert.equal(bodies[0].stage, "adversarial_probes");
+  assert.equal(bodies[0].systemPrompt.includes("learner-consent-ref-1"), false);
+  assert.equal(bodies[0].userPrompt.includes("learner-consent-ref-1"), false);
+  assert.equal(bodies[0].responseSchema.additionalProperties, false);
+  assert.equal(bodies[0].responseSchema.properties.probes.items.additionalProperties, false);
+});
+
+test("the ai-svc reviewer client sets additionalProperties: false on every object schema across all stages", async () => {
+  const { createAiSvcRedteamReviewerClient } = await import("../src/services/redteam-reviewer-client.js");
+  const schemas: any[] = [];
+  const fetchImpl = (async (_url: string, init: RequestInit) => {
+    const body = JSON.parse(String(init.body));
+    schemas.push({ stage: body.stage, schema: body.responseSchema, learnerId: body.learnerId });
+    const out =
+      body.stage === "independent_solve"
+        ? { answers: [] }
+        : body.stage === "rubric_judge"
+          ? { dimensions: [] }
+          : { probes: [] };
+    return new Response(JSON.stringify({ output: out, model: "claude-opus-5-5", provider: "anthropic" }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const client = createAiSvcRedteamReviewerClient({
+    tenantId: "tenant-a",
+    learnerId: "learner-consent-ref-2",
+    aiSvcUrl: "http://ai",
+    token: "t",
+    fetchImpl,
+    env: {},
+  });
+  const payload = { systemFraming: "sys", userPrompt: "lesson", sanitizedEnvelope: { schemaVersion: "aivo.lesson.v1", title: "", steps: [] }, strippedFields: [], context: {} } as any;
+  await client.solveIndependent(payload, {});
+  await client.judgeRubric(payload, {} as any, {});
+  await client.runAdversarialProbes(payload, { gradeTarget: "4", deliveryLevel: "4", ageBand: "8-11" });
+  const assertClosedObjects = (node: any, where: string) => {
+    if (!node || typeof node !== "object") return;
+    if (node.type === "object") assert.equal(node.additionalProperties, false, `${where} must set additionalProperties: false`);
+    if (node.properties) for (const [k, v] of Object.entries(node.properties)) assertClosedObjects(v, `${where}.${k}`);
+    if (node.items) assertClosedObjects(node.items, `${where}[]`);
+  };
+  assert.equal(schemas.length, 3);
+  for (const s of schemas) {
+    assert.equal(s.learnerId, "learner-consent-ref-2");
+    assertClosedObjects(s.schema, s.stage);
+  }
 });
 
 test("bridge-generated content clears the family check only under the staging bridge override, and says so", async () => {

@@ -248,6 +248,7 @@ export function registerLessonStudioWorkRoutes(app: FastifyInstance, db: any): v
       const resolved = ctx.resolved!;
       const gate = await gateServedStudioLesson(db, {
         tenantId: ctx.assignment.tenantId,
+        learnerId: ctx.assignment.learnerId,
         envelopeId: `lesson-studio:${ctx.generation.generationId}`,
         deliveries: ctx.compiled!.steps,
         studioInput: {
