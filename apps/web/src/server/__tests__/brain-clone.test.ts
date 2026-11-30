@@ -4,8 +4,10 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
-import { getBrainCloneState, regenerateBrainClone, approveBrainClone } from "../services/brain/clone";
+import { getBrainCloneState, regenerateBrainClone, approveBrainClone, brainReviewRevision } from "../services/brain/clone";
 import { runTutorTurn } from "../brain/orchestrator";
+import { newestBrainState } from "../services/brain/governing";
+import { makeParentBrainDecision } from "@/lib/brain-clone/parent-decision";
 
 let db: Db;
 beforeAll(async () => { db = await createTestDb(); await seed(db); });
@@ -38,24 +40,45 @@ describe("Brain-Clone review gate (PROMPT 3)", () => {
   });
 
   it("approve makes the clone teach-ready again (gate re-opens)", async () => {
-    const a = await approveBrainClone(db, parent, "liam");
-    expect(a.approvalStatus).toBe("approved");
-    expect(a.inReview).toBe(false);
+    const row = await newestBrainState(db, T, "liam");
+    const decision = makeParentBrainDecision(brainReviewRevision(row!), "approved", true, true);
+    const [a, replay] = await Promise.all([
+      approveBrainClone(db, parent, "liam", decision),
+      approveBrainClone(db, parent, "liam", decision),
+    ]);
+    expect(a.decision).toBe("approved");
+    expect(replay).toEqual(a);
+    expect((await getBrainCloneState(db, parent, "liam"))?.inReview).toBe(false);
 
     const snaps = await db.select().from(s.brainStateSnapshots)
       .where(and(eq(s.brainStateSnapshots.learnerId, "liam"), eq(s.brainStateSnapshots.trigger, "parent_approved")));
-    expect(snaps.length).toBeGreaterThan(0);
+    expect(snaps).toHaveLength(1);
 
     // teaching works once approved
     const d = await runTutorTurn(db, { tenantId: T, learnerId: "liam", learnerName: "Liam", goal, observation: obs });
     expect(d.traceId).toBeTruthy();
   });
 
+  it("keeps teaching gated on stale and declined reviews", async () => {
+    await regenerateBrainClone(db, parent, "liam");
+    const row = await newestBrainState(db, T, "liam");
+    const revision = brainReviewRevision(row!);
+    await expect(approveBrainClone(db, parent, "liam",
+      makeParentBrainDecision({ ...revision, brainVersion: revision.brainVersion - 1 }, "approved", true, true),
+    )).rejects.toThrow("stale_brain_review");
+
+    const decline = makeParentBrainDecision(revision, "declined", false, false);
+    const receipt = await approveBrainClone(db, parent, "liam", decline);
+    await expect(approveBrainClone(db, parent, "liam", decline)).resolves.toEqual(receipt);
+    expect(receipt.decision).toBe("declined");
+    await expect(runTutorTurn(db, { tenantId: T, learnerId: "liam", learnerName: "Liam", goal, observation: obs }))
+      .rejects.toThrow(/teach_gate/);
+  });
+
   it("refuses a parent who does not guard the learner (cross-guardian write)", async () => {
     await expect(regenerateBrainClone(db, stranger, "liam")).rejects.toThrow(/forbidden/);
     await expect(approveBrainClone(db, stranger, "liam")).rejects.toThrow(/forbidden/);
     expect(await getBrainCloneState(db, stranger, "liam")).toBeNull();
-    // unchanged: still approved after the refused writes
-    expect((await getBrainCloneState(db, parent, "liam"))?.approvalStatus).toBe("approved");
+    expect((await getBrainCloneState(db, parent, "liam"))?.approvalStatus).toBe("declined");
   });
 });

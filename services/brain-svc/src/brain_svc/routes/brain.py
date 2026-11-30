@@ -31,6 +31,7 @@ from brain_svc.models.schemas import (
     BrainCloneRequest,
     BrainDeclineRequest,
     BrainRollbackRequest,
+    ParentBrainReviewDecision,
 )
 from brain_svc.services.access_control import safe_json_parse, verify_learner_access
 from brain_svc.services.amendments import apply_parent_modifications
@@ -916,12 +917,71 @@ def _init_learning_paths(learner_id: str, mastery: dict, current) -> None:
         logger.warning("learning-path init failed for %s: %s", learner_id, exc)
 
 
+def _parent_decision_receipt(learner_id: str, actor_id: str, decision: ParentBrainReviewDecision) -> dict:
+    reviewed = decision.model_dump()
+    key = json.dumps([learner_id, actor_id, reviewed], sort_keys=True, separators=(",", ":"))
+    return {
+        **reviewed,
+        "id": str(uuid.uuid5(uuid.NAMESPACE_URL, f"aivo:brain-parent-decision:{key}")),
+        "learnerId": learner_id,
+        "version": decision.revision.brainVersion + 1,
+    }
+
+
+def _read_parent_decision(db: Session, tenant_id: str, actor_id: str, receipt: dict) -> bool:
+    row = db.execute(
+        text("""SELECT id FROM brain_profile_approvals
+                WHERE id = :id AND tenant_id = :tid AND learner_id = :lid AND actor_user_id = :actor"""),
+        {"id": receipt["id"], "tid": tenant_id, "lid": receipt["learnerId"], "actor": actor_id},
+    ).first()
+    return row is not None
+
+
+def _record_parent_decision(
+    db: Session, tenant_id: str, actor_id: str, receipt: dict, now: datetime, modifications: list
+) -> None:
+    db.execute(
+        text("""INSERT INTO brain_profile_approvals
+                (id, tenant_id, learner_id, brain_profile_id, profile_revision, actor_user_id,
+                 action, consent_version, rai_version, modifications, created_at)
+                VALUES (:id, :tid, :lid, :bid, :reviewed_version, :actor, :action,
+                        :consent_version, :rai_version, :modifications, :created_at)"""),
+        {"id": receipt["id"], "tid": tenant_id, "lid": receipt["learnerId"],
+         "bid": receipt["revision"]["brainId"], "reviewed_version": receipt["revision"]["brainVersion"],
+         "actor": actor_id, "action": receipt["decision"], "consent_version": receipt["consentVersion"],
+         "rai_version": receipt["raiVersion"], "modifications": json.dumps(modifications),
+         "created_at": now.isoformat()},
+    )
+
+
+def _persist_parent_decline(db: Session, actor_id: str, current, receipt: dict, now: datetime) -> None:
+    explanation = safe_json_parse(current.get("xai_explanation"), {})
+    if not isinstance(explanation, dict):
+        explanation = {}
+    explanation["parent_decision_receipt"] = receipt
+    db.execute(
+        text("""UPDATE brain_states SET approval_status = 'declined', version = :v,
+                        xai_explanation = :xai, updated_at = :now WHERE id = :id"""),
+        {"id": current["id"], "v": receipt["version"], "xai": json.dumps(explanation), "now": now},
+    )
+    _record_parent_decision(db, str(current["tenant_id"]), actor_id, receipt, now, [])
+    db.commit()
+
+
 @router.post("/{learner_id}/approve")
 async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id)
-    _guard_discovery_mutation(db, learner_id)
-
-    if not request.consent_given:
+    parent_review = request.parent_review
+    if auth.role == "PARENT" and parent_review is None:
+        raise HTTPException(status_code=422, detail="A versioned parent decision is required")
+    if parent_review is not None and auth.role != "PARENT":
+        raise HTTPException(status_code=403, detail="Only parents may submit a parent decision")
+    if parent_review is not None and (request.parent_modifications or request.parent_notes is not None):
+        raise HTTPException(status_code=422, detail="Submit profile corrections for a fresh review before deciding")
+    approving = parent_review is None or parent_review.decision == "approved"
+    consent_given = parent_review.consentGiven if parent_review else request.consent_given
+    rai_acknowledged = parent_review.raiAcknowledged if parent_review else request.rai_acknowledged
+    if approving and not consent_given:
         raise HTTPException(status_code=400, detail="COPPA consent is required before approving the brain clone")
 
     # Sprint A4: Responsible-AI disclosures must be explicitly
@@ -929,20 +989,48 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # the Approve button until the parent expands the RAI panel and
     # checks the consent box; this is the server-side defense-in-depth
     # guard so a misbehaving client cannot bypass it.
-    if not request.rai_acknowledged:
+    if approving and not rai_acknowledged:
         raise HTTPException(
             status_code=400,
             detail="Responsible-AI disclosures must be acknowledged before approving the brain clone",
         )
 
+    # Serialize with the approved-profile writer and with decisions on this brain.
+    if parent_review is not None:
+        db.execute(
+            text("SELECT pg_advisory_xact_lock(hashtext('adaptive_profile:' || CAST(CAST(:lid AS uuid) AS text)))"),
+            {"lid": learner_id},
+        )
+    _guard_discovery_mutation(db, learner_id)
     current = db.execute(
-        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
+        text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1 FOR UPDATE"),
         {"lid": learner_id}
     ).mappings().first()
     if not current:
         raise HTTPException(status_code=404, detail="Brain state not found")
+    decision_receipt = None
+    if parent_review is not None:
+        tenant_id = getattr(auth, "tenant_id", None)
+        if not tenant_id or str(current.get("tenant_id")) != str(tenant_id):
+            raise HTTPException(status_code=403, detail="Not authorized for this learner")
+        decision_receipt = _parent_decision_receipt(learner_id, auth.sub, parent_review)
+        if _read_parent_decision(db, str(tenant_id), auth.sub, decision_receipt):
+            return {
+                "status": decision_receipt["decision"],
+                "version": decision_receipt["version"],
+                "decision_receipt": decision_receipt,
+            }
+        revision = parent_review.revision
+        current_profile_id = current.get("learning_profile_revision_id")
+        if (
+            str(current["id"]) != revision.brainId
+            or current["version"] != revision.brainVersion
+            or (str(current_profile_id) if current_profile_id is not None else None) != revision.profileRevisionId
+            or current.get("learning_profile_version") != revision.profileVersion
+        ):
+            raise HTTPException(status_code=409, detail="stale_brain_review")
     if current.get("approval_status") not in ("pending_parent_review", None):
-        raise HTTPException(status_code=400, detail=f"Brain already {current.get('approval_status')}")
+        raise HTTPException(status_code=409 if parent_review else 400, detail=f"Brain already {current.get('approval_status')}")
 
     # WS6 — the approval pins the EXACT canonical profile revision the parent
     # is approving. A brain built from a since-superseded revision cannot be
@@ -966,6 +1054,14 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # Defensive shape check: only a row that actually carries the revision
     # columns counts as a governing revision (test doubles that answer every
     # SELECT with the brain row fall through to the legacy no-revision path).
+    if parent_review and (
+        (governing is not None and (
+            str(governing["id"]) != parent_review.revision.profileRevisionId
+            or governing["profile_version"] != parent_review.revision.profileVersion
+        ))
+        or (governing is None and parent_review.revision.profileRevisionId is not None)
+    ):
+        raise HTTPException(status_code=409, detail="stale_profile_revision")
     if governing and governing.get("profile_version") is not None and governing.get("id") is not None:
         if (
             pinned_revision_id
@@ -988,6 +1084,21 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
 
     now = _utcnow()
     new_version = (current["version"] or 1) + 1
+    snap_id = str(uuid.uuid4())
+    if parent_review and decision_receipt and not approving:
+        _persist_parent_decline(db, auth.sub, current, decision_receipt, now)
+        await emit_brain_audit(
+            event_type="BRAIN_DECLINED",
+            tenant_id=str(current["tenant_id"]),
+            learner_id=learner_id,
+            resource_id=str(current["id"]),
+            actor_user_id=auth.sub,
+            actor_role=auth.role,
+            details={"version": new_version, "receipt_id": decision_receipt["id"]},
+        )
+        return {"status": "declined", "version": new_version, "decision_receipt": decision_receipt}
+    if parent_review and not _has_active_consent(db, learner_id):
+        raise HTTPException(status_code=409, detail="active_guardian_consent_required")
 
     mastery = safe_json_parse(current.get("mastery_levels"), {})
     accommodations = safe_json_parse(current.get("active_accommodations"), [])
@@ -1007,8 +1118,8 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         xai["parent_modifications"] = parent_mods_record
 
     consent_record = {
-        "consent_given": True,
-        "consent_version": request.consent_version,
+        "consent_given": consent_given,
+        "consent_version": parent_review.consentVersion if parent_review else request.consent_version,
         "consent_timestamp": now.isoformat(),
         "parent_id": auth.sub,
     }
@@ -1020,8 +1131,8 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # way a later re-clone (which bumps `version`) means a stale
     # acknowledgement won't satisfy a future approval round.
     rai_acknowledgement: dict[str, Any] = {
-        "rai_acknowledged": True,
-        "rai_version": request.rai_version or str(current.get("version") or 1),
+        "rai_acknowledged": rai_acknowledged,
+        "rai_version": parent_review.raiVersion if parent_review else request.rai_version or str(current.get("version") or 1),
         "rai_timestamp": now.isoformat(),
         "parent_id": auth.sub,
     }
@@ -1050,7 +1161,6 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         }
     )
 
-    snap_id = str(uuid.uuid4())
     snap_data = _snapshot_fields(current, [
         "disability_signals", "functioning_level_profile",
         "iep_profile", "sensory_profile",
@@ -1060,6 +1170,9 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     snap_data["mastery_levels"] = mastery
     snap_data["active_accommodations"] = accommodations
     snap_data["active_tutors"] = tutors
+    if decision_receipt:
+        snap_data["parent_decision_receipt"] = decision_receipt
+        _record_parent_decision(db, str(current["tenant_id"]), auth.sub, decision_receipt, now, parent_mods_record)
 
     db.execute(
         text("""INSERT INTO brain_state_snapshots
@@ -1085,9 +1198,10 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         actor_role=getattr(auth, "role", None),
         details={
             "version": new_version,
-            "consent_version": request.consent_version,
+            "consent_version": consent_record["consent_version"],
             "rai_version": rai_acknowledgement["rai_version"],
             "modifications": len(parent_mods_record),
+            **({"receipt_id": decision_receipt["id"]} if decision_receipt else {}),
         },
     )
 
@@ -1098,14 +1212,14 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
     # from the shared contract is caught here, not downstream. consent/RAI
     # versions are the cross-stack consent anchor.
     approval_record = BrainProfileApprovalRecord(
-        id=str(uuid.uuid4()),
+        id=decision_receipt["id"] if decision_receipt else str(uuid.uuid4()),
         tenantId=str(getattr(auth, "tenant_id", None) or ""),
         learnerId=learner_id,
         brainProfileId=str(current["id"]),
-        profileRevision=new_version,
+        profileRevision=parent_review.revision.brainVersion if parent_review else new_version,
         actorUserId=str(getattr(auth, "user_id", None) or getattr(auth, "sub", None) or ""),
         action="amended" if parent_mods_record else "approved",
-        consentVersion=request.consent_version,
+        consentVersion=consent_record["consent_version"],
         raiVersion=rai_acknowledgement["rai_version"],
         modifications=parent_mods_record,
         ipHash=None,
@@ -1133,6 +1247,7 @@ async def approve_brain(learner_id: str, request: BrainApproveRequest, db: Sessi
         "consent": consent_record,
         "rai_acknowledgement": rai_acknowledgement,
         "approval_record": approval_record.model_dump(),
+        **({"decision_receipt": decision_receipt} if decision_receipt else {}),
     }
 
 @router.post("/{learner_id}/adjust")
@@ -1153,7 +1268,7 @@ async def _adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Sessio
     ).mappings().first()
     if not current:
         raise HTTPException(status_code=404, detail="Brain state not found")
-    if current.get("approval_status") not in ("pending_parent_review", None):
+    if current.get("approval_status") not in ("pending_parent_review", "declined", None):
         raise HTTPException(status_code=409, detail=f"Brain already {current.get('approval_status')}")
     clone_request = BrainCloneRequest(
         learner_id=learner_id,
@@ -1175,6 +1290,8 @@ async def _adjust_brain(learner_id: str, request: BrainAdjustRequest, db: Sessio
 async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
     _verify_parent_access(db, auth, learner_id)
     _guard_discovery_mutation(db, learner_id)
+    if auth.role == "PARENT":
+        raise HTTPException(status_code=422, detail="Submit corrections for a new versioned parent review")
 
     current = db.execute(
         text("SELECT * FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"),
@@ -1304,6 +1421,11 @@ async def amend_brain(learner_id: str, request: BrainAmendRequest, db: Session =
 
 @router.post("/{learner_id}/decline")
 async def decline_brain(learner_id: str, request: BrainDeclineRequest, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
+    if auth.role == "PARENT":
+        if request.parent_review is None or request.parent_review.decision != "declined" or request.reason is not None:
+            raise HTTPException(status_code=422, detail="A versioned parent decline is required")
+        return await approve_brain(learner_id, BrainApproveRequest(parent_review=request.parent_review), db, auth)
+
     _verify_parent_access(db, auth, learner_id)
     _guard_discovery_mutation(db, learner_id)
 

@@ -28,6 +28,13 @@
  * (GET /internal/consolidation/drift) — see ADR 0012.
  */
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import {
+  readBrainReviewRevision,
+  readParentBrainDecision,
+  sameParentBrainDecision,
+  type ParentBrainDecision,
+  type ParentBrainDecisionReceipt,
+} from "@/lib/brain-clone/parent-decision";
 
 /** Same truthy spelling family-svc's retirement lever parses. */
 export function brainCanonicalWritesEnabled(): boolean {
@@ -47,11 +54,8 @@ export class CanonicalBrainWriteError extends Error {
 }
 
 async function bearerToken(op: CanonicalBrainWriteError["operation"]): Promise<string> {
-  // Dynamic imports: session/token modules touch next/headers — load only
-  // when a canonical call is actually being made (keeps unit tests hermetic).
-  const { getSession } = await import("@/lib/auth/session");
-  const { mintServiceToken } = await import("@/lib/services/auth");
-  const session = await getSession().catch(() => null);
+  const { getServiceSession, mintServiceToken } = await import("@/lib/services/auth");
+  const session = await getServiceSession().catch(() => null);
   if (!session) throw new CanonicalBrainWriteError(op, "no_session");
   const token = session.accessToken ?? (await mintServiceToken(session).catch(() => null));
   if (!token) throw new CanonicalBrainWriteError(op, "no_token");
@@ -105,12 +109,10 @@ export interface CanonicalApproveResult {
 }
 
 /**
- * Canonical parental approval. The web review UI collects explicit COPPA
- * consent + RAI acknowledgement before enabling Approve (BrainCloneWatch
- * consent gate), so this call asserts both — brain-svc re-verifies parent
- * access and refuses non-pending brains server-side.
+ * District authorization for a learner who has no parent on file.
+ * The district BFF verifies both staff confirmations before calling this path.
  */
-export async function canonicalApproveBrain(
+export async function canonicalApproveDistrictBrain(
   learnerId: string,
   opts: { parentNotes?: string } = {},
 ): Promise<CanonicalApproveResult> {
@@ -154,6 +156,58 @@ export async function canonicalApproveBrain(
     ((await res.json().catch(() => ({}))) as { detail?: unknown }).detail ?? "",
   );
   throw new CanonicalBrainWriteError("approve", detail || `http_${res.status}`, res.status);
+}
+
+async function parentBrainRequest(
+  learnerId: string, operation: "approve" | "review", decision?: ParentBrainDecision,
+) {
+  const base = brainBase(operation);
+  const token = await bearerToken(operation);
+  let response: Response;
+  try {
+    response = await fetch(buildUpstreamUrl(base, ["api", "brain", learnerId, operation], ""), {
+      cache: "no-store",
+      headers: { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" },
+      ...(decision ? { method: "POST", body: JSON.stringify({ parent_review: decision }) } : {}),
+    });
+  } catch {
+    throw new CanonicalBrainWriteError(operation, "unreachable");
+  }
+  if (!response.ok) {
+    const body = await response.json().catch(() => null) as { detail?: unknown } | null;
+    const reason = body?.detail === "active_guardian_consent_required" ? body.detail : `http_${response.status}`;
+    throw new CanonicalBrainWriteError(operation, reason, response.status);
+  }
+  return await response.json().catch(() => null) as Record<string, unknown> | null;
+}
+
+/** The review and its revision anchor come from the same canonical row. */
+export async function canonicalParentBrainReview(learnerId: string, tenantId: string) {
+  const row = await parentBrainRequest(learnerId, "review");
+  const revision = readBrainReviewRevision({
+    brainId: row?.id,
+    brainVersion: row?.version,
+    profileRevisionId: row?.learning_profile_revision_id,
+    profileVersion: row?.learning_profile_version,
+  });
+  if (row?.learner_id !== learnerId || row.tenant_id !== tenantId || !revision) {
+    throw new CanonicalBrainWriteError("review", "invalid_response");
+  }
+  return { row, revision };
+}
+
+export async function canonicalParentBrainDecision(
+  learnerId: string, decision: ParentBrainDecision,
+): Promise<ParentBrainDecisionReceipt> {
+  const body = await parentBrainRequest(learnerId, "approve", decision);
+  const rawReceipt = body?.decision_receipt as Partial<ParentBrainDecisionReceipt> | undefined;
+  const received = readParentBrainDecision(rawReceipt);
+  if (!received || !sameParentBrainDecision(received, decision) ||
+      rawReceipt?.learnerId !== learnerId || typeof rawReceipt.id !== "string" || !rawReceipt.id ||
+      rawReceipt.version !== decision.revision.brainVersion + 1 || body?.status !== received.decision) {
+    throw new CanonicalBrainWriteError("approve", "invalid_receipt");
+  }
+  return { ...received, id: rawReceipt.id, learnerId, version: rawReceipt.version };
 }
 
 export interface CanonicalCloneResult {

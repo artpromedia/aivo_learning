@@ -37,6 +37,7 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
+import type { ParentBrainDecision, ParentBrainDecisionReceipt, ParentBrainReviewProfile } from "../brain-clone/parent-decision";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
@@ -900,12 +901,17 @@ export const getBrainProfile = async (id: ID): Promise<Result<BrainProfile>> => 
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
 // (never silently applies); approve makes it teach-ready. Real, audited, event-emitting writes.
 export interface BrainCloneState { learnerId: ID; approvalStatus: string; version: number; inReview: boolean; }
+export type { ParentBrainReviewProfile } from "../brain-clone/parent-decision";
+export const getParentBrainReviewProfile = (id: ID) =>
+  call<ParentBrainReviewProfile>(`/api/brain/${encodeURIComponent(id)}/profile?parentReview=1`, undefined, { requireHttpSuccess: true });
 export const getBrainCloneState = (id: ID) =>
   call<BrainCloneState | null>(`/api/brain/${encodeURIComponent(id)}/clone`);
 export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
-export const approveBrainClone = (id: ID) =>
-  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+export const approveBrainClone = (id: ID, decision: ParentBrainDecision) =>
+  call<ParentBrainDecisionReceipt>(`/api/brain/${encodeURIComponent(id)}/approve`, {
+    method: "POST", body: JSON.stringify(decision),
+  }, { requireHttpSuccess: true });
 export type DistrictBrainReview = Pick<BrainCloneState, "learnerId" | "approvalStatus" | "version">;
 export const getDistrictBrainReview = (id: ID) =>
   call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, undefined, { requireHttpSuccess: true });

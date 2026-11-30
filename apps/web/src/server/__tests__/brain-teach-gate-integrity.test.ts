@@ -30,6 +30,7 @@ import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
 import { approveBrainClone } from "../services/brain/clone";
 import { getBrainCloneReadiness } from "../services/brain/readiness";
+import { makeParentBrainDecision } from "@/lib/brain-clone/parent-decision";
 
 // A learner created BY THIS SUITE rather than a seeded one: every seeded
 // learner already carries a brain clone, a baseline and a consent, which is the
@@ -65,7 +66,10 @@ describe("approval cannot conjure a clone", () => {
   it("refuses to approve a learner with no built clone", async () => {
     expect(await cloneRowCount(LEARNER)).toBe(0);
 
-    await expect(approveBrainClone(db, parent, LEARNER)).rejects.toThrow(/brain_clone_not_built/);
+    const decision = makeParentBrainDecision({
+      brainId: "missing-brain", brainVersion: 1, profileRevisionId: null, profileVersion: null,
+    }, "approved", true, true);
+    await expect(approveBrainClone(db, parent, LEARNER, decision)).rejects.toThrow(/brain_clone_not_built/);
 
     // THE regression: the refusal must not leave an approved shell behind.
     expect(await cloneRowCount(LEARNER)).toBe(0);

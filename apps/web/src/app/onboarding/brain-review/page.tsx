@@ -22,6 +22,9 @@ import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
+import { ParentDecisionFields } from "@/components/brain-clone/ParentDecisionFields";
+import { makeParentBrainDecision, profileWithParentDecision, type ParentBrainDecisionReceipt } from "@/lib/brain-clone/parent-decision";
+import { useParentDecision } from "@/lib/brain-clone/use-parent-decision";
 
 function LegacyBrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
@@ -35,7 +38,12 @@ function LegacyBrainReviewPage() {
   const name = givenName || tRoot("yourChild");
   const qs = `learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`;
 
-  const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
+  const brain = useResult(() => api.getParentBrainReviewProfile(learnerId), [learnerId]);
+  const [receipt, setReceipt] = React.useState<ParentBrainDecisionReceipt>();
+  const profile = profileWithParentDecision(brain.data, receipt);
+  const review = profile?.reviewRevision;
+  const canReview = !!review && profile?.reviewStatus === "pending_parent_review";
+  const checks = useParentDecision(learnerId, review);
   // Canonical stage truth for the stepper. A failure only costs the two ✓s
   // this page is entitled to claim; nothing else on the screen depends on it.
   const onboarding = useResult(
@@ -55,8 +63,7 @@ function LegacyBrainReviewPage() {
   const [denySent, setDenySent] = React.useState(false);
   const [denyBusy, setDenyBusy] = React.useState(false);
   const [denyErr, setDenyErr] = React.useState(false);
-  const [consent, setConsent] = React.useState(false);
-  const [approveErr, setApproveErr] = React.useState(false);
+  const [approveErr, setApproveErr] = React.useState<string | null>(null);
   const [removalsSent, setRemovalsSent] = React.useState(false);
   const ctxRef = React.useRef<HTMLTextAreaElement>(null);
   const denyRef = React.useRef<HTMLTextAreaElement>(null);
@@ -88,52 +95,39 @@ function LegacyBrainReviewPage() {
     }
   };
 
-  /**
-   * Consent → record the parent's VERIFIABLE COPPA consent (real, audited) AND flip the
-   * Brain-Clone teach gate, then continue. Recording consent is what lets the tutor run for a
-   * brand-new learner — without it the orchestrator's hasActiveConsent() gate throws
-   * coppa_consent_required (409) on the first turn. Both writes must succeed before we advance;
-   * on any failure we surface an error instead of a fake success.
-   */
-  const approve = async () => {
-    if (approving) return;
+  const decide = async (decision: "approved" | "declined") => {
+    if (!review || !canReview || approving || decision === "approved" && (!checks.consentGiven || !checks.raiAcknowledged)) return;
     setApproving(true);
-    setApproveErr(false);
+    setApproveErr(null);
     // Carry any chips the parent removed as a change request so the clone is revised before it
     // teaches. If it can't be recorded, stop — advancing would silently drop the removals.
     // J4: removals are applied BEFORE approval — the brain is not approved
     // with chips the parent removed; it returns revised for a fresh approval.
-    if (denied.size > 0) {
+    if (decision === "approved" && denied.size > 0) {
       const dropRes = await api.submitChangeRequest(learnerId, `Remove from profile: ${Array.from(denied).join(", ")}`);
       setApproving(false);
       if (dropRes.status !== "success") {
-        setApproveErr(true);
+        setApproveErr(t("approveError"));
         return;
       }
       setRemovalsSent(true);
       return;
     }
-    // M06: consent is collected BEFORE the child's baseline activities (the
-    // adaptive runner's guardian-consent beat; the server gates the run on
-    // it), so normally it already exists here. If it is missing — legacy
-    // session, revocation mid-flow — record it now with the HONEST method:
-    // an authenticated guardian's on-screen attestation, never "signed_form",
-    // with the surface named as evidence.
-    const status = await api.getConsentStatus(learnerId);
-    if (!(status.status === "success" && status.data?.active)) {
-      const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
-        evidenceRef: "web/onboarding/brain-review#approve",
-      });
-      if (consentRes.status !== "success") {
-        setApproving(false);
-        setApproveErr(true);
-        return;
+    const approveRes = await api.approveBrainClone(learnerId,
+      makeParentBrainDecision(review, decision, checks.consentGiven, checks.raiAcknowledged));
+    setApproving(false);
+    if (approveRes.status !== "success" || !approveRes.data) {
+      setApproveErr(approveRes.error?.code === "GUARDIAN_CONSENT_REQUIRED"
+        ? "Guardian consent is required before approval." : t("approveError"));
+      if (approveRes.error?.code === "BRAIN_REVIEW_CHANGED") {
+        checks.clear();
+        brain.reload();
       }
+      return;
     }
-    const approveRes = await api.approveBrainClone(learnerId);
-    if (approveRes.status !== "success") {
-      setApproving(false);
-      setApproveErr(true);
+    checks.clear();
+    if (decision === "declined") {
+      brain.reload();
       return;
     }
     // The explainable build step: the clone now exists (consent + approval
@@ -186,7 +180,7 @@ function LegacyBrainReviewPage() {
       </Shell>
     );
   }
-  if (brain.status === "error" || !brain.data) {
+  if (brain.status === "error" || !profile) {
     return (
       <Shell>
         <div className="mx-auto max-w-md px-6 py-16">
@@ -196,7 +190,7 @@ function LegacyBrainReviewPage() {
     );
   }
 
-  const b = brain.data;
+  const b = profile;
   const superpowers = b.superpowers.filter((s) => !denied.has(s));
   const supports = b.supportAreas.filter((s) => !denied.has(s));
   const deny = (tag: string) => setDenied((d) => new Set(d).add(tag));
@@ -423,18 +417,12 @@ function LegacyBrainReviewPage() {
               <div className="mb-3.5 flex items-center gap-2.5 font-heading text-xl font-bold text-ink">
                 <Lock className="size-[21px] text-action" aria-hidden /> {t("consentTitle")}
               </div>
-              <p className="mb-4.5 text-sm leading-relaxed text-muted">{t("consentBody", { name })}</p>
-              <button
-                type="button"
-                onClick={() => setConsent((c) => !c)}
-                aria-pressed={consent}
-                className="mb-5 flex w-full items-start gap-3.5 text-left"
-              >
-                <span className={cn("mt-0.5 grid size-[26px] shrink-0 place-items-center rounded-lg", consent ? "bg-action" : "border-2 border-default bg-white")}>
-                  {consent && <Check className="size-3.5 text-white" strokeWidth={3.2} aria-hidden />}
-                </span>
-                <span className="flex-1 text-sm leading-relaxed text-muted-strong">{t("consentLabel", { name })}</span>
-              </button>
+              {canReview ? <ParentDecisionFields {...checks} disabled={approving} /> : (
+                <p role="status">
+                  {b.reviewStatus === "declined" ? "Profile declined."
+                    : b.status === "approved" ? "Profile approved." : "The profile is still being prepared for review."}
+                </p>
+              )}
               {removalsSent && (
                 <p role="status" className="mb-3.5 rounded-md border border-subtle bg-white px-4 py-3 text-sm font-bold text-ink">
                   {t("removalsSent")}
@@ -442,8 +430,11 @@ function LegacyBrainReviewPage() {
               )}
               {approveErr && (
                 <p role="alert" className="mb-3.5 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
-                  <AlertTriangle className="size-4" aria-hidden /> {t("approveError")}
+                  <AlertTriangle className="size-4" aria-hidden /> {approveErr}
                 </p>
+              )}
+              {approveErr === "Guardian consent is required before approval." && (
+                <Link href="/parent/privacy/consent" className="text-sm font-bold text-action">Review guardian consent</Link>
               )}
               <div className="flex items-center justify-between gap-3.5">
                 {/* Back to the ADAPTIVE baseline — the forward flow (assessment page)
@@ -452,19 +443,22 @@ function LegacyBrainReviewPage() {
                 <Link href={`/onboarding/baseline-adaptive?${qs}`} className="px-2 py-3 text-base font-bold text-muted">
                   {tRoot("back")}
                 </Link>
-                {consent ? (
-                  <button
-                    type="button"
-                    onClick={approve}
-                    disabled={approving}
-                    className="flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-[26px] py-3.5 text-base font-bold text-white  disabled:opacity-70"
-                  >
-                    {approving ? t("approving") : t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
-                  </button>
-                ) : (
-                  <span aria-disabled className="flex cursor-not-allowed items-center gap-2 rounded-sm bg-[#C9C2DC] px-[26px] py-3.5 text-base font-bold text-white">
-                    {t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
-                  </span>
+                {canReview && (
+                  <>
+                    <button type="button" disabled={approving} onClick={() => decide("declined")}>Decline profile</button>
+                    <button
+                      type="button"
+                      onClick={() => decide("approved")}
+                      disabled={approving || !checks.consentGiven || !checks.raiAcknowledged}
+                      className="flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-[26px] py-3.5 text-base font-bold text-white disabled:opacity-70"
+                    >
+                      {approving ? t("approving") : t("approve")} <ArrowRight className="size-[19px]" aria-hidden />
+                    </button>
+                  </>
+                )}
+                {b.status === "approved" && <Link href={`/onboarding/brain-build?${qs}`}>Continue</Link>}
+                {!b.reviewRevision && (
+                  <button type="button" onClick={brain.reload} disabled={brain.isFetching}>Check for profile</button>
                 )}
               </div>
             </div>

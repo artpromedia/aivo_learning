@@ -37227,6 +37227,10 @@
     "submit": "Compartilhe minha recontagem"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Autorizo a Aivo a usar este perfil de aprendizagem para personalizar as aulas do meu filho ou da minha filha.",
+      "responsibleAi": "Entendo que as sugestões da IA podem estar incompletas ou incorretas. Posso revisar o perfil e solicitar correções."
+    },
     "learner": "seu aluno",
     "stage": "Etapa {index} de 7. {title}.",
     "pending": "Ainda não comecei.",

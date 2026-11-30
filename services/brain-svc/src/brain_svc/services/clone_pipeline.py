@@ -1038,7 +1038,7 @@ def rebuild_brain_from_new_evidence(db: Session, request: BrainCloneRequest) -> 
                VALUES (:id, :bsid, :lid, :v, :trigger, :snap, :now)"""
         ),
         {
-            "trigger": "parent_adjustment" if request.parent_adjustment_note else "rebuild_new_evidence",
+            "trigger": "rebaseline",
             "id": snapshot_id,
             "bsid": existing["id"],
             "lid": request.learner_id,
