@@ -23,6 +23,9 @@ envFrom:
 
 env:
   WEB_APP_URL: "https://app.aivolearning.com"
+  # X-06: lockstep with infra/k8s/web/overlays/production/kustomization.yaml so
+  # email-first adult entry and optional post-sign-in recovery phone routes work.
+  AIVO_AUTH_ENTRY_V2: "true"
 
 readinessProbe:
   httpGet:
