@@ -20,6 +20,7 @@ import {
   type TenantTransaction,
 } from '@aivo/db';
 import { isUuid, type AuthUser } from '../auth.js';
+import { isMembershipEffective, isMembershipExpired, membershipExpiresAt } from './adult-journey-term.js';
 
 export type JourneySource = 'family' | 'district';
 export type InvitationFlowKind =
@@ -339,6 +340,8 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
           status: adultJourneyMemberships.status,
           revision: adultJourneyMemberships.revision,
           coParentProof: adultJourneyMemberships.coParentProof,
+          durationId: adultJourneyMemberships.durationId,
+          createdAt: adultJourneyMemberships.createdAt,
         })
         .from(adultJourneyMemberships)
         .innerJoin(learners, eq(adultJourneyMemberships.learnerId, learners.id))
@@ -383,8 +386,13 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
         });
       }
 
+      // BE-04: one clock for the whole read, so a term ending mid-request
+      // cannot surface a learner in one list and hide it in another.
+      const now = new Date();
       for (const row of memberRows) {
-        if (row.status !== 'active') continue;
+        // A finite term that has ended grants nothing: no learner name, no
+        // permission context, even for a session opened before it ended.
+        if (!isMembershipEffective(row, now)) continue;
         const src = row.source as JourneySource;
         const role = row.role as MemberRoleKind;
         // If already a verified parent in this exact (learner, source), keep the verified parent row authoritative.
@@ -406,7 +414,7 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
 
       const endedCount =
         parentRows.filter((r) => r.status === 'removed').length +
-        memberRows.filter((r) => r.status === 'removed').length;
+        memberRows.filter((r) => r.status === 'removed' || (r.status === 'active' && isMembershipExpired(r, now))).length;
 
       return ok({
         principalId: actor.sub,
@@ -719,7 +727,7 @@ export async function readLearnerFamilyTeam(
           ),
         );
 
-      const activeMembers = await tx
+      const activeMemberRows = await tx
         .select({
           id: adultJourneyMemberships.id,
           userId: adultJourneyMemberships.userId,
@@ -727,6 +735,8 @@ export async function readLearnerFamilyTeam(
           originLabel: adultJourneyMemberships.originLabel,
           scopes: adultJourneyMemberships.scopes,
           durationId: adultJourneyMemberships.durationId,
+          createdAt: adultJourneyMemberships.createdAt,
+          status: adultJourneyMemberships.status,
           revision: adultJourneyMemberships.revision,
           coParentProof: adultJourneyMemberships.coParentProof,
           stopRequestedAt: adultJourneyMemberships.stopRequestedAt,
@@ -742,6 +752,9 @@ export async function readLearnerFamilyTeam(
             eq(adultJourneyMemberships.status, 'active'),
           ),
         );
+      // BE-04: a member whose finite term has ended is no longer on the team.
+      const teamNow = new Date();
+      const activeMembers = activeMemberRows.filter((m) => isMembershipEffective(m, teamNow));
 
       const inviteRows = await tx
         .select()
@@ -848,6 +861,7 @@ export async function readLearnerFamilyTeam(
             })),
             durations: DURATION_CHOICES.map((d) => ({ id: d.id, label: d.label })),
             duration: m.durationId,
+            expiresAt: membershipExpiresAt(m)?.toISOString() ?? null,
             coParentProof: m.coParentProof ?? undefined,
             otherProfileSources: [],
           };
@@ -1354,6 +1368,11 @@ export async function updateTeamMembership(
       if (!member || member.status !== 'active') {
         return fail(404, 'membership_not_found', 'Active membership not found in this source.');
       }
+      // BE-04: an ended term is not silently renewed by a scope or duration
+      // edit; the parent issues a fresh invitation instead.
+      if (isMembershipExpired(member)) {
+        return fail(409, 'membership_expired', 'This access ended at the end of its term. Send a new invitation to restore it.');
+      }
       if (member.revision !== expectedRevision) {
         return fail(409, 'stale_revision', 'Membership changed. Reload before saving.');
       }
@@ -1542,7 +1561,9 @@ export async function requestStopOwnAccess(
           ),
         )
         .for('update');
-      if (!member) return fail(404, 'membership_not_found', 'No active non-managing membership found.');
+      if (!member || isMembershipExpired(member)) {
+        return fail(404, 'membership_not_found', 'No active non-managing membership found.');
+      }
       const nextRevision = member.revision + 1;
       await tx
         .update(adultJourneyMemberships)
@@ -1598,7 +1619,9 @@ export async function promoteSecondParentAuthority(
           ),
         )
         .for('update');
-      if (!member) return fail(404, 'membership_not_found', 'Active co-parent membership not found.');
+      if (!member || isMembershipExpired(member)) {
+        return fail(404, 'membership_not_found', 'Active co-parent membership not found.');
+      }
       if (member.revision !== expectedRevision) {
         return fail(409, 'stale_revision', 'Membership changed. Reload and retry.');
       }
@@ -1763,7 +1786,7 @@ export async function resolveAdultInvitation(
           ),
         )
         .limit(1);
-      if (live) {
+      if (live && isMembershipEffective(live)) {
         activeMembership = {
           principalId: actor.sub,
           role: live.role as MemberRoleKind,
@@ -1954,7 +1977,7 @@ export async function acceptAdultInvitation(
       }
 
       const role = FLOW_ROLE[inv.flow as InvitationFlowKind];
-      const [existingActive] = await tx
+      const [activeRow] = await tx
         .select()
         .from(adultJourneyMemberships)
         .where(
@@ -1967,7 +1990,30 @@ export async function acceptAdultInvitation(
             eq(adultJourneyMemberships.status, 'active'),
           ),
         )
-        .limit(1);
+        .limit(1)
+        .for('update');
+
+      // BE-04: an active row whose finite term has ended is not reused (that
+      // would hand the new invitation an already-expired grant). Retire it as
+      // ended at its term boundary so the fresh grant starts its own term.
+      let existingActive: typeof activeRow | undefined = activeRow;
+      if (activeRow && isMembershipExpired(activeRow)) {
+        await tx
+          .update(adultJourneyMemberships)
+          .set({
+            status: 'removed',
+            removedAt: membershipExpiresAt(activeRow) ?? new Date(),
+            revision: activeRow.revision + 1,
+            updatedAt: new Date(),
+          })
+          .where(eq(adultJourneyMemberships.id, activeRow.id));
+        await audit(tx, inv.tenantId, actor.sub, 'adult_journey_membership', activeRow.id, 'term_expired', inv.learnerId, {
+          source: inv.source,
+          role,
+          durationId: activeRow.durationId,
+        });
+        existingActive = undefined;
+      }
 
       const membership =
         existingActive ??
