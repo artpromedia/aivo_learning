@@ -1,0 +1,680 @@
+{
+  "$comment": [
+    "Job IDs match the workflow YAML, with one lane per job including matrix jobs.",
+    "Static lanes run in all modes. Always lanes run for ready PRs and full plans.",
+    "Workspace triggers use Turbo affected workspaces. The * workspace trigger covers the entire build or test matrix.",
+    "Path triggers cover non-workspace inputs and cross-workspace runtime references.",
+    "Baseline paths and workspaces have no additional lane of their own. Unmapped paths require a full plan.",
+    "The shared-package limit is strictly more than 20 transitive workspace dependents. The nine packages above that limit on main have 24–47 dependents out of 104 workspaces."
+  ],
+  "schema": 1,
+  "full": {
+    "paths": [
+      {
+        "pattern": "pnpm-lock.yaml",
+        "reason": "Workspace dependency resolutions and the Turbo package graph changed"
+      },
+      {
+        "pattern": "package.json",
+        "reason": "Root dependencies, overrides, or shared task commands changed"
+      },
+      {
+        "pattern": "pnpm-workspace.yaml",
+        "reason": "Workspace membership or dependency overrides changed"
+      },
+      {
+        "pattern": "turbo.json",
+        "reason": "The Turbo pipeline, inputs, or task graph changed"
+      },
+      {
+        "pattern": "tsconfig.base.json",
+        "reason": "Shared TypeScript compiler settings changed"
+      },
+      {
+        "pattern": "tsconfig.json",
+        "reason": "Root TypeScript compiler settings or build inputs changed"
+      },
+      {
+        "pattern": ".npmrc",
+        "reason": "Shared pnpm install behavior changed"
+      },
+      {
+        "pattern": ".nvmrc",
+        "reason": "The shared Node.js version changed"
+      },
+      {
+        "pattern": "packages/db/{drizzle,migrations}/**",
+        "reason": "The platform database migration chain or its metadata changed"
+      },
+      {
+        "pattern": "apps/*/**/db/migrations/**",
+        "reason": "An application database migration chain or its metadata changed"
+      },
+      {
+        "pattern": "services/*/**/migrations/**",
+        "reason": "A service database migration chain or its metadata changed"
+      },
+      {
+        "pattern": "scripts/migrations/**",
+        "reason": "Shared migration execution or rollback tooling changed"
+      },
+      {
+        "pattern": "scripts/ci/affected-{plan,lanes}.*",
+        "reason": "The affected planner or its lane map changed"
+      },
+      {
+        "pattern": "apps/mobile/scripts/e2e-test-plan.mjs",
+        "reason": "The planner canonical JSON and digest implementation changed"
+      }
+    ],
+    "sharedDependentThreshold": 20
+  },
+  "workflows": {
+    "ci": {
+      "lanes": {
+        "migration-cycle": "always",
+        "verify-static": "static",
+        "verify-web-test": {
+          "workspaces": ["@aivo/web"]
+        },
+        "verify-test-shard": {
+          "workspaces": ["*"],
+          "paths": ["scripts/ci/test-shards.json", "scripts/ci/workspace-shards.mjs"]
+        },
+        "verify-test": "always",
+        "verify-build-target": {
+          "workspaces": ["*"],
+          "paths": ["scripts/ci/workspace-shards.mjs"]
+        },
+        "verify-build": "static",
+        "db-certification-family": {
+          "workspaces": ["@aivo/family-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-iep": {
+          "workspaces": ["@aivo/iep-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-web": {
+          "workspaces": ["@aivo/web"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-learning-shards": {
+          "workspaces": ["@aivo/learning-svc", "@aivo/problem-session-svc", "@aivo/web"],
+          "paths": ["scripts/ci/*db-certification*", "scripts/ci/*reused-db-twice*"]
+        },
+        "db-certification-learning": {
+          "workspaces": ["@aivo/learning-svc", "@aivo/problem-session-svc", "@aivo/web"],
+          "paths": ["scripts/ci/*db-certification*", "scripts/ci/*reused-db-twice*"]
+        },
+        "coverage-matrix": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/content-pack",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/serving-coverage",
+            "@aivo/skill-graphs"
+          ],
+          "paths": ["scripts/ci/check-serving-coverage-sync.mjs"]
+        },
+        "db-certification-integration": {
+          "workspaces": ["@aivo/integration-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-assessment": {
+          "workspaces": ["@aivo/assessment-svc", "@aivo/problem-session-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-tutor": {
+          "workspaces": ["@aivo/problem-session-svc", "@aivo/tutor-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification-recommendation": {
+          "workspaces": ["@aivo/recommendation-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "db-certification": "always",
+        "verify": "static",
+        "explainer-render-worker-image": {
+          "workspaces": ["@aivo/audit-svc", "@aivo/learning-svc", "@aivo/lesson-media-render"],
+          "paths": [
+            ".dockerignore",
+            "ci/components.json",
+            "docker/Dockerfile.explainer-render-worker"
+          ]
+        },
+        "release-gate": "always",
+        "python-validate": {
+          "paths": [
+            ".github/actions/setup-python-service/**",
+            ".github/workflows/reusable-python-validate.yml",
+            "pyproject.toml",
+            "services/*/pyproject.toml",
+            "services/ai-svc/**",
+            "services/ai-svc/{.env.example,.gitignore}",
+            "services/brain-svc/**",
+            "services/brain-svc/.workspace-extras/**",
+            "services/curriculum-svc/**",
+            "services/mastery-svc/**",
+            "services/model-serving-svc/**"
+          ]
+        },
+        "ml-validate": {
+          "paths": [
+            ".github/actions/setup-python-service/**",
+            ".github/workflows/reusable-python-validate.yml",
+            "ml/**",
+            "ml/**/.gitignore",
+            "pyproject.toml",
+            "scripts/ml/**"
+          ]
+        },
+        "k12-curriculum-gates": {
+          "workspaces": [
+            "@aivo/adaptive-baseline",
+            "@aivo/assessment-svc",
+            "@aivo/content-pack",
+            "@aivo/content-variants",
+            "@aivo/curriculum-sync",
+            "@aivo/grade-placement",
+            "@aivo/identity-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/lesson-shell",
+            "@aivo/scoring",
+            "@aivo/serving-coverage",
+            "@aivo/skill-graphs",
+            "@aivo/tutor-svc"
+          ],
+          "paths": [
+            "docs/curriculum*/**",
+            "scripts/curriculum/**",
+            "scripts/evals/homework-heldout/**",
+            "scripts/import-assessment-bank.mjs",
+            "scripts/release/lesson-coverage-report.mjs",
+            "scripts/review/**",
+            "services/curriculum-svc/**"
+          ]
+        },
+        "model-program-integration": {
+          "workspaces": [
+            "@aivo/aivo-intelligence-contracts",
+            "@aivo/curriculum-source-contract",
+            "@aivo/db",
+            "@aivo/recommendation-svc"
+          ],
+          "paths": [
+            "docs/aivo-model-program/**",
+            "docs/aivo-model-program/**/.gitkeep",
+            "infra/**",
+            "infra/**/{.env.example,.gitignore,.terraform.lock.hcl}",
+            "load-tests/**",
+            "ml/**",
+            "ml/**/.gitignore",
+            "scripts/check-mastery-write-authority.mjs",
+            "scripts/ci/*model*",
+            "scripts/ml/**",
+            "scripts/reconcile-mastery-authority.mjs",
+            "services/brain-svc/**",
+            "services/mastery-svc/**",
+            "services/model-serving-svc/**"
+          ]
+        },
+        "model-plane-network-policy": {
+          "workspaces": ["@aivo/aivo-intelligence-contracts", "@aivo/db"],
+          "paths": [
+            "docs/aivo-model-program/deployable-hold-register.json",
+            "infra/**",
+            "infra/**/{.env.example,.gitignore,.terraform.lock.hcl}",
+            "scripts/ci/*deployable-hold*",
+            "scripts/ci/*model-serving-manifests*",
+            "scripts/ci/*network-policy-render*",
+            "scripts/ci/k8s-validate.sh",
+            "services/model-serving-svc/**"
+          ]
+        },
+        "python-validate-complete": "static",
+        "billing-integration-suites": {
+          "workspaces": [
+            "@aivo/audit-svc",
+            "@aivo/billing-svc",
+            "@aivo/comms-svc",
+            "@aivo/curriculum-sync",
+            "@aivo/data-governance-svc",
+            "@aivo/identity-svc",
+            "@aivo/integration-svc",
+            "@aivo/learning-svc",
+            "@aivo/research-svc",
+            "@aivo/tenant-svc",
+            "@aivo/tutor-svc"
+          ],
+          "paths": ["services/{ai,curriculum}-svc/**"]
+        },
+        "billing-integration": "always",
+        "agent-eval": {
+          "paths": [
+            "ml/evals/**",
+            "scripts/agent-eval.mjs",
+            "scripts/ci/check-hosted-vendor-window.mjs",
+            "scripts/evals/**",
+            "services/ai-svc/**"
+          ]
+        },
+        "infra-integration": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/db",
+            "@aivo/family-svc",
+            "@aivo/integration-svc",
+            "@aivo/web"
+          ],
+          "paths": [
+            "docker-compose.e2e.yml",
+            "e2e/playwright{,.infra}.config.ts",
+            "e2e/tests/realinfra/**",
+            "e2e/utils/baseline-stack/**",
+            "e2e/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml}",
+            "infra/**",
+            "infra/**/{.env.example,.gitignore,.terraform.lock.hcl}"
+          ]
+        },
+        "admin-svc-district-certification": {
+          "workspaces": ["@aivo/admin-svc"],
+          "paths": ["scripts/ci/*db-certification*"]
+        },
+        "real-service-journeys": {
+          "workspaces": ["@aivo/admin-svc", "@aivo/comms-svc", "@aivo/platform-admin", "@aivo/web"],
+          "paths": [
+            "docker-compose.e2e.yml",
+            "e2e/tests/**/*public-enquiry*",
+            "e2e/utils/public-enquiry-stack*",
+            "e2e/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml,playwright.public-enquiry.config.ts}",
+            "scripts/ci/assert-journeys-ran.mjs",
+            "scripts/release/production-certificate.mjs"
+          ]
+        },
+        "cross-platform-status": "always"
+      },
+      "fullPaths": [
+        {
+          "pattern": ".github/workflows/ci{.yml,.yaml}",
+          "reason": "The CI workflow definition changed"
+        },
+        {
+          "prefix": ".github/workflows/ci/",
+          "reason": "The CI workflow definition changed"
+        },
+        {
+          "pattern": ".github/workflows/{migrations,reusable-db-migrate}.yml",
+          "reason": "A reusable migration workflow called by CI changed"
+        }
+      ],
+      "baselinePaths": [
+        ".cosign.yaml",
+        ".dockerignore",
+        ".env*.example",
+        ".gitattributes",
+        ".github/**",
+        ".github/workflows/**/.*{,/**}",
+        ".gitignore",
+        ".gitleaks-history-baseline.json",
+        ".gitleaks.toml",
+        ".hadolint.yaml",
+        ".husky/**",
+        ".kube-linter.yaml",
+        ".lintstagedrc.json",
+        ".prettierignore",
+        ".syft.yaml",
+        ".yamllint.yml",
+        "C\uf03a\uf05cUsers\uf05cofema\uf05cAppData\uf05cLocal\uf05cTemp\uf05cp03-runner-iQBnbn\uf05cgh-calls",
+        "README.md",
+        "SECURITY_MODEL.md",
+        "app.json",
+        "apps/mobile/**",
+        "apps/mobile/modules/lesson-lock/android/.gradle/**",
+        "apps/mobile/{.easignore,.env.example,.gitignore,.maestro/**}",
+        "audit/**",
+        "ci/**",
+        "commitlint.config.cjs",
+        "crowdin.yml",
+        "design/**",
+        "design_handoff_*/**",
+        "docker-compose.e2e.yml",
+        "docker/**",
+        "docs/**",
+        "docs/**/.gitkeep",
+        "e2e/**",
+        "e2e/**/.gitignore",
+        "infra/**",
+        "infra/**/{.env.example,.gitignore,.terraform.lock.hcl}",
+        "load-tests/**",
+        "ops/**",
+        "os/**",
+        "os/**/.gitignore",
+        "renovate.json",
+        "scripts/**",
+        "zizmor.yml"
+      ],
+      "baselineWorkspaces": []
+    },
+    "e2e": {
+      "lanes": {
+        "api-lanes": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/family-svc",
+            "@aivo/identity-svc",
+            "@aivo/iep-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/recommendation-svc",
+            "@aivo/web"
+          ],
+          "paths": [
+            "e2e/playwright.{learner-journeys,lj-discovery,lj-scratchpad-turnin,lj-staging}.config.ts",
+            "e2e/tests/**",
+            "e2e/utils/*.ts",
+            "e2e/utils/baseline-stack/**",
+            "e2e/{fixtures,golden-journey,iep-canonical,learner-journeys}/**",
+            "e2e/{global-setup.ts,playwright.config.ts,playwright.golden.config.ts,playwright.iep-canonical.config.ts}",
+            "pyproject.toml",
+            "scripts/ci/assert-journeys-ran.mjs",
+            "services/brain-svc/**"
+          ]
+        },
+        "ui-journeys": {
+          "workspaces": ["@aivo/web"],
+          "paths": [
+            "e2e/tests/ui/**",
+            "e2e/utils/*.ts",
+            "e2e/{fixtures,visual-references}/**",
+            "e2e/{global-setup.ts,playwright.config.ts}",
+            "scripts/ci/ensure-swap.sh"
+          ]
+        },
+        "api-e2e": "static",
+        "learning-loop": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/engagement-svc",
+            "@aivo/family-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/lesson-shell",
+            "@aivo/recommendation-svc",
+            "@aivo/web"
+          ],
+          "paths": [
+            "e2e/learning-loop/**",
+            "e2e/playwright.learning-loop.config.ts",
+            "e2e/utils/baseline-stack/**",
+            "e2e/utils/ports.ts",
+            "pyproject.toml",
+            "scripts/ci/ensure-swap.sh",
+            "services/brain-svc/**"
+          ]
+        },
+        "baseline-readiness": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/family-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/recommendation-svc"
+          ],
+          "paths": [
+            "e2e/baseline-readiness/**",
+            "e2e/playwright.baseline.config.ts",
+            "e2e/utils/baseline-stack/**",
+            "e2e/utils/ports.ts",
+            "pyproject.toml",
+            "services/brain-svc/**"
+          ]
+        },
+        "lms-passback": {
+          "workspaces": [
+            "@aivo/identity-svc",
+            "@aivo/integration-svc",
+            "@aivo/learning-svc",
+            "@aivo/tenant-svc"
+          ],
+          "paths": [
+            "e2e/lms-passback/**",
+            "e2e/playwright.lms-passback.config.ts",
+            "e2e/utils/lms-stack/**",
+            "e2e/utils/ports.ts"
+          ]
+        },
+        "ix03-journeys": {
+          "workspaces": [
+            "@aivo/family-svc",
+            "@aivo/integration-svc",
+            "@aivo/learning-svc",
+            "@aivo/lesson-shell",
+            "@aivo/tutor-svc"
+          ],
+          "paths": [
+            "e2e/ix03/**",
+            "e2e/playwright.ix03.config.ts",
+            "e2e/utils/ix03-stack/**",
+            "e2e/utils/ports.ts",
+            "pyproject.toml",
+            "services/{ai,brain}-svc/**"
+          ]
+        },
+        "discovery-ui": {
+          "workspaces": [
+            "@aivo/assessment-svc",
+            "@aivo/audit-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/family-svc",
+            "@aivo/item-bank",
+            "@aivo/learning-svc",
+            "@aivo/lesson-shell",
+            "@aivo/recommendation-svc",
+            "@aivo/web"
+          ],
+          "paths": [
+            "e2e/discovery-ui/**",
+            "e2e/playwright.discovery-ui.config.ts",
+            "e2e/utils/baseline-stack/**",
+            "e2e/utils/ports.ts",
+            "pyproject.toml",
+            "services/brain-svc/**"
+          ]
+        },
+        "authority-stacks": {
+          "workspaces": [
+            "@aivo/admin-svc",
+            "@aivo/audit-svc",
+            "@aivo/billing-svc",
+            "@aivo/comms-svc",
+            "@aivo/data-governance-svc",
+            "@aivo/identity-svc",
+            "@aivo/lesson-shell",
+            "@aivo/platform-admin",
+            "@aivo/web"
+          ],
+          "paths": [
+            "e2e/fullstack/**",
+            "e2e/playwright.{fullstack,public-enquiry}.config.ts",
+            "e2e/tests/**/*public-enquiry*",
+            "e2e/utils/public-enquiry-stack*",
+            "scripts/ci/assert-journeys-ran.mjs",
+            "scripts/e2e/fullstack-authority-probe.sh"
+          ]
+        }
+      },
+      "fullPaths": [
+        {
+          "pattern": ".github/workflows/e2e{.yml,.yaml}",
+          "reason": "The E2E workflow definition changed"
+        },
+        {
+          "prefix": ".github/workflows/e2e/",
+          "reason": "The E2E workflow definition changed"
+        },
+        {
+          "pattern": "e2e/{package.json,pnpm-lock.yaml,pnpm-workspace.yaml,tsconfig.json}",
+          "reason": "Shared E2E runner dependencies or compiler settings changed"
+        }
+      ],
+      "baselinePaths": [
+        ".cosign.yaml",
+        ".dockerignore",
+        ".env*.example",
+        ".gitattributes",
+        ".github/**",
+        ".github/workflows/**/.*{,/**}",
+        ".gitignore",
+        ".gitleaks-history-baseline.json",
+        ".gitleaks.toml",
+        ".hadolint.yaml",
+        ".husky/**",
+        ".kube-linter.yaml",
+        ".lintstagedrc.json",
+        ".prettierignore",
+        ".syft.yaml",
+        ".yamllint.yml",
+        "C\uf03a\uf05cUsers\uf05cofema\uf05cAppData\uf05cLocal\uf05cTemp\uf05cp03-runner-iQBnbn\uf05cgh-calls",
+        "README.md",
+        "SECURITY_MODEL.md",
+        "app.json",
+        "apps/mobile/**",
+        "apps/mobile/modules/lesson-lock/android/.gradle/**",
+        "apps/mobile/{.easignore,.env.example,.gitignore,.maestro/**}",
+        "audit/**",
+        "ci/**",
+        "commitlint.config.cjs",
+        "crowdin.yml",
+        "design/**",
+        "design_handoff_*/**",
+        "docker-compose.e2e.yml",
+        "docker/**",
+        "docs/**",
+        "docs/**/.gitkeep",
+        "e2e/**",
+        "e2e/**/.gitignore",
+        "infra/**",
+        "infra/**/{.env.example,.gitignore,.terraform.lock.hcl}",
+        "load-tests/**",
+        "ml/**",
+        "ml/**/.gitignore",
+        "ops/**",
+        "os/**",
+        "os/**/.gitignore",
+        "renovate.json",
+        "scripts/**",
+        "services/ai-svc/**",
+        "services/ai-svc/{.env.example,.gitignore}",
+        "services/brain-svc/**",
+        "services/brain-svc/.workspace-extras/**",
+        "services/curriculum-svc/**",
+        "services/mastery-svc/**",
+        "services/model-serving-svc/**",
+        "zizmor.yml"
+      ],
+      "baselineWorkspaces": [
+        "@aivo/aac-bridge",
+        "@aivo/accessibility-contract",
+        "@aivo/accessibility-evidence",
+        "@aivo/adaptive-baseline",
+        "@aivo/adaptive-states",
+        "@aivo/admin-contracts",
+        "@aivo/adult-journeys",
+        "@aivo/aivo-intelligence-contracts",
+        "@aivo/alerts-proxy-svc",
+        "@aivo/analytics-case-study",
+        "@aivo/answer-withholding",
+        "@aivo/api-client",
+        "@aivo/audit-client",
+        "@aivo/billing-entitlements",
+        "@aivo/brand",
+        "@aivo/case-study-kit",
+        "@aivo/content-pack",
+        "@aivo/content-variants",
+        "@aivo/curriculum-source-contract",
+        "@aivo/curriculum-sync",
+        "@aivo/db",
+        "@aivo/design-tokens",
+        "@aivo/enterprise-core",
+        "@aivo/entitlement-runtime",
+        "@aivo/events",
+        "@aivo/executive-function",
+        "@aivo/feature-flags",
+        "@aivo/focus-contract",
+        "@aivo/grade-placement",
+        "@aivo/help-center",
+        "@aivo/homework-svc",
+        "@aivo/i18n-contract",
+        "@aivo/i18n-svc",
+        "@aivo/identity-display",
+        "@aivo/iep-contracts",
+        "@aivo/language-picker",
+        "@aivo/learner-import",
+        "@aivo/learner-ui",
+        "@aivo/learning-analytics",
+        "@aivo/lesson-media",
+        "@aivo/lesson-media-render",
+        "@aivo/lesson-studio",
+        "@aivo/level-transforms",
+        "@aivo/math-recognizer-svc",
+        "@aivo/mobile-store-contract",
+        "@aivo/nav-registry",
+        "@aivo/observability",
+        "@aivo/ops-alerts",
+        "@aivo/otel-bootstrap",
+        "@aivo/overlay-kit",
+        "@aivo/pedagogy",
+        "@aivo/prelearner",
+        "@aivo/problem-session-svc",
+        "@aivo/public-claims-contract",
+        "@aivo/public-claims-registry",
+        "@aivo/public-terminology",
+        "@aivo/rate-limit",
+        "@aivo/reports-svc",
+        "@aivo/research-svc",
+        "@aivo/responsible-ai-svc",
+        "@aivo/role-tasks",
+        "@aivo/scheduling",
+        "@aivo/science-solver-svc",
+        "@aivo/scoring",
+        "@aivo/scratch-pad",
+        "@aivo/security",
+        "@aivo/serving-coverage",
+        "@aivo/shop",
+        "@aivo/skill-graphs",
+        "@aivo/special-interest-engine",
+        "@aivo/speech-eval-svc",
+        "@aivo/sso",
+        "@aivo/stage-engine",
+        "@aivo/stage-runtime",
+        "@aivo/stage-ui",
+        "@aivo/state-contract",
+        "@aivo/status-page-svc",
+        "@aivo/studio-slices",
+        "@aivo/subject-brain-svc",
+        "@aivo/subprocessor-registry",
+        "@aivo/tutor-capability-packs",
+        "@aivo/tutor-runtime",
+        "@aivo/tutor-sdk",
+        "@aivo/tutor-surface-protocol",
+        "@aivo/ui-state-contracts"
+      ]
+    }
+  }
+}
