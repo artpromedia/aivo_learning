@@ -4141,7 +4141,7 @@
   },
   "mobileStudio": {
     "backToToday": "Volver a Hoy",
-    "offlineReserveBanner": "Lección de reserva sin conexión: tus respuestas se guardan cifradas en este dispositivo y se sincronizarán cuando vuelvas a conectarte."
+    "offlineReserveBanner": "Lección de reserva sin conexión"
   },
   "discoveryHold": {
     "loadingTitle": "Revisando tu configuración de aprendizaje…",

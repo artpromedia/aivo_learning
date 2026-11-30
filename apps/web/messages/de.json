@@ -4034,6 +4034,8 @@
       "scratchpadHint": "zeichne mit Maus, Finger oder Stift",
       "scratchpadDone": "Fertig",
       "scratchpadNote": "Bleibt auf diesem Gerät · wird nie benotet",
+      "scratchpadSaveFailed": "Auf diesem Gerät konnte nicht gespeichert werden. Deine Arbeit bleibt hier, solange der Arbeitsbereich geöffnet ist.",
+      "scratchpadRetry": "Speichern erneut versuchen",
       "visual": {
         "showNumberLine": "Einen Zahlenstrahl zeigen",
         "showBars": "Die Balken zeigen",

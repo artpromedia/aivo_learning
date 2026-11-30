@@ -8043,6 +8043,8 @@
       "scratchpadHint": "draw with mouse, finger, or stylus",
       "scratchpadDone": "Done",
       "scratchpadNote": "Saves on this device · never graded",
+      "scratchpadSaveFailed": "Couldn’t save on this device. Your work stays here while this workspace is open.",
+      "scratchpadRetry": "Try saving again",
       "visual": {
         "showNumberLine": "Show a number line",
         "showBars": "Show the bars",

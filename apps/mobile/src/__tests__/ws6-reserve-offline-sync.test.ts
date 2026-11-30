@@ -209,6 +209,150 @@ test("mobile reserve sync downloads 3 envelopes, encrypts at rest with per-learn
   assert.deepEqual(uploaded.sort(), ["lesson-1", "lesson-2", "lesson-3"]);
 });
 
+const queueScope = { accountId: "offline-account", learnerId: "offline-learner" };
+const offlineResponse = {
+  ...queueScope,
+  envelopeId: "offline-envelope",
+  reserveItemId: "offline-reserve",
+  tutorSlug: "nova",
+  stepId: "try-it",
+  response: { answer: "synthetic answer" },
+};
+
+function deferred() {
+  let resolve!: () => void;
+  const promise = new Promise<void>((done) => { resolve = done; });
+  return { promise, resolve };
+}
+
+test("concurrent answers and a completion survive local append, key creation, and restart", async () => {
+  const keyStore = createInMemoryReserveStore();
+  const dataStore = createInMemoryReserveStore();
+  const manager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  const otherManager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+
+  await Promise.all([
+    manager.queueOfflineResponse({ ...offlineResponse, id: "answer-1" }),
+    otherManager.queueOfflineResponse({ ...offlineResponse, id: "answer-2", stepId: "reflect" }),
+    manager.queueOfflineResponse({ ...offlineResponse, id: "finish", stepId: "complete", completed: true }),
+  ]);
+
+  const restored = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  const entries = await restored.getQueuedOfflineResponses(queueScope);
+  assert.deepEqual(entries.map(({ id, completed }) => [id, completed]), [
+    ["answer-1", false], ["answer-2", false], ["finish", true],
+  ]);
+  assert.deepEqual(await restored.getAccountReserveLearnerIds(queueScope.accountId), [queueScope.accountId, queueScope.learnerId]);
+  assert.deepEqual(await restored.getAccountReserveLearnerIds("different-account"), ["different-account"]);
+});
+
+test("overlapping flushes leave new answers and completion queued and retain only unacknowledged work", async () => {
+  const keyStore = createInMemoryReserveStore();
+  const dataStore = createInMemoryReserveStore();
+  const manager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "synced" });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "retry" });
+
+  const uploading = deferred();
+  const reconnect = deferred();
+  const flush = manager.flushOfflineResponses({
+    ...queueScope,
+    uploadResponse: async (entry) => {
+      if (entry.id === "retry") return false;
+      uploading.resolve();
+      await reconnect.promise;
+      return true;
+    },
+  });
+  await uploading.promise;
+  await Promise.all([
+    manager.queueOfflineResponse({ ...offlineResponse, id: "next-answer" }),
+    manager.queueOfflineResponse({ ...offlineResponse, id: "finish", completed: true }),
+  ]);
+
+  const recovered = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  const uploaded: Array<[string, number]> = [];
+  const secondFlush = recovered.flushOfflineResponses({
+    ...queueScope,
+    uploadResponse: async ({ id, attempts }) => {
+      uploaded.push([id, attempts]);
+      return true;
+    },
+  });
+  reconnect.resolve();
+  assert.deepEqual(await flush, { uploaded: 1, remaining: 3, failed: 1 });
+  assert.deepEqual(await secondFlush, { uploaded: 3, remaining: 0, failed: 0 });
+  assert.deepEqual(uploaded, [["retry", 1], ["next-answer", 0], ["finish", 0]]);
+});
+
+test("a failed storage write leaves the previous snapshot intact and prevents a local save receipt", async () => {
+  const keyStore = createInMemoryReserveStore();
+  const stored = createInMemoryReserveStore();
+  const queueKey = _reserveStorageKeys.learnerQueueStorageKey(queueScope.accountId, queueScope.learnerId);
+  let full = false;
+  const dataStore = {
+    ...stored,
+    async setItem(key: string, value: string) {
+      if (full && key === queueKey) throw new Error("Storage is full");
+      await stored.setItem(key, value);
+    },
+  };
+  const manager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "first" });
+  full = true;
+  await assert.rejects(manager.queueOfflineResponse({ ...offlineResponse, id: "retry" }), /Storage is full/);
+  const restored = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  assert.deepEqual((await restored.getQueuedOfflineResponses(queueScope)).map(({ id }) => id), ["first"]);
+
+  full = false;
+  await restored.queueOfflineResponse({ ...offlineResponse, id: "retry" });
+  await restored.queueOfflineResponse({ ...offlineResponse, id: "retry" });
+  assert.deepEqual((await restored.getQueuedOfflineResponses(queueScope)).map(({ id }) => id), ["first", "retry"]);
+});
+
+test("replay keeps completion behind a failed answer to the same lesson across restart", async () => {
+  const keyStore = createInMemoryReserveStore();
+  const dataStore = createInMemoryReserveStore();
+  const manager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "answer" });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "finish", completed: true });
+  const calls: string[] = [];
+  assert.deepEqual(await manager.flushOfflineResponses({
+    ...queueScope,
+    uploadResponse: async ({ id }) => {
+      calls.push(id);
+      return false;
+    },
+  }), { uploaded: 0, remaining: 2, failed: 1 });
+  assert.deepEqual(calls, ["answer"]);
+
+  const restored = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  assert.deepEqual(await restored.flushOfflineResponses({
+    ...queueScope,
+    uploadResponse: async ({ id }) => {
+      calls.push(id);
+      return true;
+    },
+  }), { uploaded: 2, remaining: 0, failed: 0 });
+  assert.deepEqual(calls, ["answer", "answer", "finish"]);
+});
+
+test("opening a known legacy learner reindexes a v1 queue under a distinct account ID", async () => {
+  const keyStore = createInMemoryReserveStore();
+  const dataStore = createInMemoryReserveStore();
+  const manager = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  const nowMs = Date.parse("2026-11-27T12:00:00Z");
+  await manager.syncAfterSession({ ...queueScope, nowMs, fetchReserve: async () => [makeEnvelope({ learnerId: queueScope.learnerId })] });
+  await manager.queueOfflineResponse({ ...offlineResponse, id: "legacy-answer" });
+  await dataStore.removeItem(_reserveStorageKeys.accountLearnersIndexKey(queueScope.accountId));
+
+  const restored = new ReserveOfflineSyncManager({ keyStore, dataStore });
+  assert.deepEqual(await restored.getAccountReserveLearnerIds(queueScope.accountId), [queueScope.accountId]);
+  assert.equal((await restored.openNextOfflineEnvelope({ ...queueScope, nowMs })).ok, true);
+  assert.deepEqual(await restored.getAccountReserveLearnerIds(queueScope.accountId), [queueScope.accountId, queueScope.learnerId]);
+  assert.equal((await restored.getQueuedOfflineResponses(queueScope))[0]?.id, "legacy-answer");
+});
+
 test("rejects expired envelopes, envelopes missing passing gateReceipts, and stale learnerContextDigest", async () => {
   const nowMs = Date.parse("2026-11-27T12:00:00Z");
   const keyStore = createInMemoryReserveStore();

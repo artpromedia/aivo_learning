@@ -4034,6 +4034,8 @@
       "scratchpadHint": "마우스, 손가락, 펜으로 그려요",
       "scratchpadDone": "다 했어요",
       "scratchpadNote": "이 기기에만 저장돼요 · 점수와는 상관없어요",
+      "scratchpadSaveFailed": "이 기기에 저장하지 못했어요. 작업 공간이 열려 있는 동안에는 작업이 여기에 남아요.",
+      "scratchpadRetry": "다시 저장하기",
       "visual": {
         "showNumberLine": "수직선 보기",
         "showBars": "막대 보기",

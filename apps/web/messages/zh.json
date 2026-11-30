@@ -4034,6 +4034,8 @@
       "scratchpadHint": "用鼠标、手指或触控笔画",
       "scratchpadDone": "完成",
       "scratchpadNote": "只保存在这台设备上 · 不打分",
+      "scratchpadSaveFailed": "无法保存到此设备。只要这个工作区保持打开，你的内容就会留在这里。",
+      "scratchpadRetry": "重新尝试保存",
       "visual": {
         "showNumberLine": "显示数轴",
         "showBars": "显示条形",

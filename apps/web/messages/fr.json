@@ -4034,6 +4034,8 @@
       "scratchpadHint": "dessine avec la souris, le doigt ou un stylet",
       "scratchpadDone": "Terminé",
       "scratchpadNote": "Enregistré sur cet appareil · jamais noté",
+      "scratchpadSaveFailed": "Impossible d’enregistrer sur cet appareil. Ton travail reste ici tant que cet espace est ouvert.",
+      "scratchpadRetry": "Réessayer d’enregistrer",
       "visual": {
         "showNumberLine": "Afficher une droite numérique",
         "showBars": "Afficher les barres",

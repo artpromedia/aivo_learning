@@ -33,6 +33,11 @@ export function StudioSequence() {
   const assignmentId = intent?.query.assignmentId;
   const expectedGenerationId = intent?.query.expectedGenerationId;
   const scope = JSON.stringify([learnerId, tenantId, occurrenceId, assignmentId]);
+  const activeScope = React.useRef<string | null>(scope);
+  React.useEffect(() => {
+    activeScope.current = scope;
+    return () => { activeScope.current = null; };
+  }, [scope]);
   const scopedApi = React.useMemo(() => ({ scope, api: createLessonStudioApi() }), [scope]);
   const api = scopedApi.api;
   const [attempt, setAttempt] = React.useState(0);
@@ -123,6 +128,17 @@ export function StudioSequence() {
   if (offlineReserve?.learnerId === currentUser.userId && offlineReserve.tenantId === currentUser.tenantId
       && (!offlineEntry || offlineReserve.envelopeId === offlineEnvelopeId)) {
     const studioEnvelope = reserveEnvelopeToLessonEnvelope(offlineReserve);
+    const queueResponse = (stepId: string, response: unknown, completed = false) =>
+      queueOfflineMobileReserveResponse({
+        ...(completed ? { id: `reserve-completion:${offlineReserve.reserveItemId}` } : {}),
+        learnerId: currentUser.userId,
+        envelopeId: offlineReserve.envelopeId,
+        reserveItemId: offlineReserve.reserveItemId,
+        tutorSlug: offlineReserve.tutorSlug,
+        stepId,
+        response,
+        completed,
+      });
     return (
       <StudioAccess learnerId={currentUser.userId}>
         <View
@@ -135,30 +151,14 @@ export function StudioSequence() {
           </Text>
         </View>
         <LearningStudioHost
+          key={studioEnvelope.envelopeId}
           enabled
           envelope={studioEnvelope}
-          onStepSubmit={(stepId, submission) => {
-            void queueOfflineMobileReserveResponse({
-              learnerId: currentUser.userId,
-              envelopeId: offlineReserve.envelopeId,
-              reserveItemId: offlineReserve.reserveItemId,
-              tutorSlug: offlineReserve.tutorSlug,
-              stepId,
-              response: submission,
-              completed: false,
-            });
-          }}
-          onComplete={() => {
-            void queueOfflineMobileReserveResponse({
-              learnerId: currentUser.userId,
-              envelopeId: offlineReserve.envelopeId,
-              reserveItemId: offlineReserve.reserveItemId,
-              tutorSlug: offlineReserve.tutorSlug,
-              stepId: "complete",
-              response: { completedOffline: true },
-              completed: true,
-            });
-            back();
+          onStepSubmit={queueResponse}
+          onSkipStep={(stepId, reason) => queueResponse(stepId, { kind: "skip", reason })}
+          onComplete={async () => {
+            await queueResponse("complete", { completedOffline: true }, true);
+            if (activeScope.current === scope) back();
           }}
           onBack={back}
         />

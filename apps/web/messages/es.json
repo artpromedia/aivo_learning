@@ -4088,6 +4088,8 @@
       "scratchpadHint": "dibuja con el ratón, el dedo o un lápiz",
       "scratchpadDone": "Hecho",
       "scratchpadNote": "Se guarda en este dispositivo · nunca se califica",
+      "scratchpadSaveFailed": "No se pudo guardar en este dispositivo. Tu trabajo sigue aquí mientras este espacio esté abierto.",
+      "scratchpadRetry": "Intentar guardar de nuevo",
       "visual": {
         "showNumberLine": "Mostrar una recta numérica",
         "showBars": "Mostrar las barras",

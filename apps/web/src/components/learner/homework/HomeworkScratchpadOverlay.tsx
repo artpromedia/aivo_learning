@@ -11,11 +11,10 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { CanvasInk, type CanvasInkValue } from "@aivo/learner-ui";
+import { CanvasInk } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
-
-const EMPTY: CanvasInkValue = { strokes: [], answerBox: null };
+import { useScratchpadDraft } from "../useScratchpadDraft";
 
 export function scratchpadStorageKey(args: {
   learnerId?: string;
@@ -34,6 +33,7 @@ export function HomeworkScratchpadOverlay({
   assignmentId,
   assignmentVersion = 1,
   questionNumber = 1,
+  open = true,
   reducedMotion,
   onClose,
 }: {
@@ -41,34 +41,20 @@ export function HomeworkScratchpadOverlay({
   assignmentId: string;
   assignmentVersion?: number;
   questionNumber?: number;
+  open?: boolean;
   reducedMotion: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("homeworkHelper.scratch");
+  const tSave = useTranslations("learner.lesson");
   const dialogRef = React.useRef<HTMLDivElement | null>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement | null>(null);
   const key = scratchpadStorageKey({ learnerId, assignmentId, assignmentVersion, questionNumber });
-
-  const [value, setValue] = React.useState<CanvasInkValue>(() => {
-    try {
-      const raw = window.localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as CanvasInkValue) : EMPTY;
-    } catch {
-      return EMPTY;
-    }
-  });
-
-  React.useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(key);
-      setValue(raw ? (JSON.parse(raw) as CanvasInkValue) : EMPTY);
-    } catch {
-      setValue(EMPTY);
-    }
-  }, [key]);
+  const draft = useScratchpadDraft(key, open);
 
   // HWF-06: trap Tab focus, handle Escape, and restore focus to opener on close.
   React.useEffect(() => {
+    if (!open) return;
     const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeBtnRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
@@ -100,16 +86,9 @@ export function HomeworkScratchpadOverlay({
       document.removeEventListener("keydown", onKeyDown);
       previousActive?.focus?.();
     };
-  }, [onClose]);
+  }, [onClose, open]);
 
-  const handleChange = (next: CanvasInkValue) => {
-    setValue(next);
-    try {
-      window.localStorage.setItem(key, JSON.stringify(next));
-    } catch {
-      // Storage full/blocked — the pad still works for this visit.
-    }
-  };
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
@@ -142,10 +121,20 @@ export function HomeworkScratchpadOverlay({
         <p className="mb-2 text-xs font-bold text-teal-900" data-testid="homework-ink-device-only">
           {t("deviceOnly")}
         </p>
-        <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
+        <CanvasInk
+          key={key}
+          value={draft.value}
+          onChange={draft.save}
+          saved={draft.status === "saved"}
+          onSaveRequest={draft.status === "unsaved" ? draft.retry : undefined}
+          labels={{ save: tSave("scratchpadRetry") }}
+          reducedMotion={reducedMotion}
+          height={420}
+        />
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-            {t("note")}
+            <span role="status">{draft.status === "unsaved" ? tSave("scratchpadSaveFailed") : null}</span>
+            {draft.status === "saved" ? t("note") : null}
           </span>
           <button
             type="button"

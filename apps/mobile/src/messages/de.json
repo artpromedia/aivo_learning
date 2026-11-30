@@ -4141,7 +4141,7 @@
   },
   "mobileStudio": {
     "backToToday": "Zurück zu Heute",
-    "offlineReserveBanner": "Offline-Reservelektion — deine Antworten werden verschlüsselt auf diesem Gerät gespeichert und synchronisiert, sobald du wieder verbunden bist."
+    "offlineReserveBanner": "Offline-Reservelektion"
   },
   "discoveryHold": {
     "loadingTitle": "Deine Lerneinrichtung wird geprüft…",
