@@ -123,6 +123,30 @@ export function getMarketingCollectorMetrics(): MarketingCollectorMetrics {
   };
 }
 
+/**
+ * BE-02: outcomes of the adult escalation hand-off for safety-routed service
+ * chat turns (services/safety/service-safety-route.ts). Constant labels only;
+ * `not_recorded` / `unresolved_learner` mean no durable store holds the case
+ * and are paired with a `safety_escalation_handoff_failed` (alert: "page")
+ * log line. Per process, reset on restart; surfaced on /api/health.
+ */
+export type SafetyEscalationHandoffOutcome = "recorded" | "duplicate" | "handed_to_spine" | "not_recorded" | "unresolved_learner";
+const safetyEscalationHandoff: Record<SafetyEscalationHandoffOutcome, number> = {
+  recorded: 0, duplicate: 0, handed_to_spine: 0, not_recorded: 0, unresolved_learner: 0,
+};
+
+export function recordSafetyEscalationHandoff(outcome: SafetyEscalationHandoffOutcome): void {
+  safetyEscalationHandoff[outcome] += 1;
+}
+
+export function getSafetyEscalationHandoffMetrics(): Record<SafetyEscalationHandoffOutcome, number> & { undurable: number } {
+  return { ...safetyEscalationHandoff, undurable: safetyEscalationHandoff.not_recorded + safetyEscalationHandoff.unresolved_learner };
+}
+
+export function _resetSafetyEscalationHandoffMetrics(): void {
+  for (const k of Object.keys(safetyEscalationHandoff) as SafetyEscalationHandoffOutcome[]) safetyEscalationHandoff[k] = 0;
+}
+
 export function _resetMarketingCollectorMetrics(): void {
   collectorMetrics.accepted = 0; collectorMetrics.rejected = 0; collectorMetrics.acceptedByEvent = {}; collectorMetrics.rejectedByReason = {};
 }

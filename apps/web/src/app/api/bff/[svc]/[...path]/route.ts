@@ -249,8 +249,11 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   const safetyGate = req.method === "POST" ? learnerMessageGate(svc, segments) : null;
   const learnerMessage = safetyGate ? learnerMessageOf(init.body as ArrayBuffer | undefined) : null;
   const safetyScreened = learnerMessage !== null && screenLearnerMessage(learnerMessage).route === "safety_route";
+  // BE-02: the turn's identity for de-duplicating its escalation — the proxied
+  // session segment (…/session/:id/message) and a client idempotency key, if any.
+  const safetyTurn = { sessionRef: segments.length >= 2 ? segments[segments.length - 2] : null, idempotencyKey: req.headers.get("idempotency-key") };
   const serveSafetyLine = async () => {
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null);
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null, safetyTurn);
     return NextResponse.json({ response: CHAT_SAFETY_REPLY, safetyRoute: true }, { status: 200 });
   };
 
@@ -284,7 +287,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     } catch {
       learnerId = null;
     }
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId, safetyTurn);
   }
   // O36: an invitation this user just accepted can add a learner to their
   // family roster. Forget this instance's guardian-sync throttle for them so
@@ -310,16 +313,30 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   return new NextResponse(body, { status: upstream.status, headers: resHeaders });
 }
 
-/** Record the escalation through the web safety owner; never fails the learner's reply. */
-async function escalateSafetyRoute(channel: "homework_helper" | "tutor_chat", message: string, learnerId: string | null): Promise<void> {
+/**
+ * Record the escalation through the web safety owner; never fails the learner's reply.
+ * The owner makes it durable and de-duplicated (BE-02) and pages an operator when no
+ * durable store holds it; anything that escapes it here pages too. No learner text or
+ * identifiers in the log line — the error's class only.
+ */
+async function escalateSafetyRoute(
+  channel: "homework_helper" | "tutor_chat",
+  message: string,
+  learnerId: string | null,
+  turn: { sessionRef: string | null; idempotencyKey: string | null },
+): Promise<void> {
   try {
     const { getActor } = await import("@/server/core/http");
     const actor = await getActor();
-    if (!actor) return;
+    if (!actor) {
+      console.error(JSON.stringify({ level: "error", msg: "safety_escalation_handoff_failed", alert: "page", reason: "unresolved_actor", channel }));
+      return;
+    }
     const { recordServiceSafetyRoute } = await import("@/server/services/safety/service-safety-route");
-    await recordServiceSafetyRoute({ actor, learnerId, message, channel });
+    await recordServiceSafetyRoute({ actor, learnerId, message, channel, sessionRef: turn.sessionRef, idempotencyKey: turn.idempotencyKey });
   } catch (err) {
-    console.error(JSON.stringify({ level: "error", msg: "bff_safety_route_escalation_error", channel, err: String(err) }));
+    const errName = err instanceof Error ? err.name : typeof err;
+    console.error(JSON.stringify({ level: "error", msg: "safety_escalation_handoff_failed", alert: "page", reason: "escalation_error", channel, errName }));
   }
 }
 

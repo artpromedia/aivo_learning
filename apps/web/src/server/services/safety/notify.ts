@@ -36,7 +36,12 @@ import { appendAudit } from "../../core/audit";
 import { subscribeDurable } from "../../events/durable";
 import { EVENTS } from "../../events/types";
 import { listCurrentResponsibleAdults, type ResponsibleAdult } from "./authority";
-import { isServiceSafetyEvent, recordServiceSafetyEscalation, recordServiceSafetyEvent } from "./service-safety-route";
+import {
+  isServiceSafetyEvent,
+  recordServiceSafetyEscalation,
+  recordServiceSafetyEvent,
+  serviceSafetyEventAlreadyRecorded,
+} from "./service-safety-route";
 
 export type { ResponsibleAdult } from "./authority";
 
@@ -321,7 +326,12 @@ export function registerSafetyNotifier(): void {
   subscribeDurable(EVENTS.SAFETY_CRISIS_DETECTED, "safety-notifier", async (db, event) => {
     const payload = (event.payload ?? {}) as { reason?: string; reviewId?: string };
     const reason = String(payload.reason ?? "crisis language detected");
-    const bridged = isServiceSafetyEvent(event) ? await recordServiceSafetyEvent(db, event) : null;
+    const service = isServiceSafetyEvent(event);
+    // BE-02: a BFF frame handed to the spine while the web database was down
+    // carries the turn's escalation key; a case already recorded under it
+    // (the web write committed after all, or an earlier frame) is not reopened.
+    if (service && (await serviceSafetyEventAlreadyRecorded(db, event))) return;
+    const bridged = service ? await recordServiceSafetyEvent(db, event) : null;
     const rows = await notifyCrisis(db, {
       tenantId: event.tenantId,
       learnerId: event.subjectId,
