@@ -11,7 +11,15 @@
  *    row survives as an anonymous aggregate — "removes or irreversibly
  *    aggregates" per the deletion policy);
  *  - retention is bounded: rows older than PRODUCT_ANALYTICS_RETENTION_DAYS
- *    are deleted by the retention sweep.
+ *    are deleted by the retention sweep. Age is measured from the SERVER
+ *    intake time (`created_at`), never the client-supplied event time, so a
+ *    wrong or hostile device clock cannot extend (or cut short) retention
+ *    (BE-11). The client time is kept as `occurred_at` for funnel ordering
+ *    only, clamped so it can never be later than intake;
+ *  - this is ADULT analytics: a batch sent under a learner session is
+ *    dropped whole before any write, so no learner id (or learner activity)
+ *    lands here (BE-11). Learner telemetry has its own governed pipeline
+ *    (learnerAnalytics.ts).
  */
 import { and, eq, gte, inArray, isNotNull, lt, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -32,17 +40,41 @@ export interface IngestResult {
   accepted: number;
   deduplicated: number;
   rejected: string[] | null; // validation problems (whole batch refused)
+  /** True when the batch came from a learner session and was dropped unwritten. */
+  excludedLearnerSession?: boolean;
 }
 
-/** Ingest one validated batch. `userId` comes from the RESOLVED session (or null). */
+export interface IngestOptions {
+  /** Role of the RESOLVED session (never the payload). */
+  actorRole?: string | null;
+  /** Trusted server intake time; defaults to now. */
+  receivedAt?: Date;
+}
+
+/** Roles whose sessions must never land in adult product analytics. */
+export function isLearnerSessionRole(role: string | null | undefined): boolean {
+  return typeof role === "string" && role.trim().toLowerCase() === "learner";
+}
+
+/**
+ * Ingest one validated batch. `userId` and `opts.actorRole` come from the
+ * RESOLVED session (or null for anonymous).
+ */
 export async function ingestBatch(
   db: Db,
   input: unknown,
   userId: string | null,
+  opts: IngestOptions = {},
 ): Promise<IngestResult> {
+  // BE-11: learner sessions are excluded at ingress, before validation or any
+  // write, so neither the learner id nor learner activity is stored here.
+  if (isLearnerSessionRole(opts.actorRole)) {
+    return { accepted: 0, deduplicated: 0, rejected: null, excludedLearnerSession: true };
+  }
   const v = validateBatch(input);
   if (!v.ok) return { accepted: 0, deduplicated: 0, rejected: v.problems };
   const b = input as ProductAnalyticsBatch;
+  const receivedAt = opts.receivedAt ?? new Date();
 
   let accepted = 0;
   let deduplicated = 0;
@@ -60,9 +92,12 @@ export async function ingestBatch(
         appVersion: b.appVersion,
         buildNumber: b.buildNumber,
         locale: b.locale,
-        occurredAt: new Date(e.at),
+        // Informational only; a future-dated device clock is clamped to intake.
+        occurredAt: clampToIntake(new Date(e.at), receivedAt),
         props: JSON.stringify(e.props ?? {}),
         idempotencyKey: e.idempotencyKey,
+        // Trusted intake time — the retention anchor.
+        createdAt: receivedAt,
       })
       .onConflictDoNothing({ target: productAnalyticsEvents.idempotencyKey })
       .returning({ id: productAnalyticsEvents.id });
@@ -87,12 +122,19 @@ export async function purgeUserLinkage(db: Db, userId: string): Promise<{ deLink
   return { deLinked: rows.length };
 }
 
-/** Retention sweep: delete rows past the bounded window. */
+function clampToIntake(clientTime: Date, receivedAt: Date): Date {
+  return clientTime.getTime() > receivedAt.getTime() ? receivedAt : clientTime;
+}
+
+/**
+ * Retention sweep: delete rows whose SERVER intake time is past the bounded
+ * window. The client event time is deliberately not consulted (BE-11).
+ */
 export async function sweepExpired(db: Db, now = new Date()): Promise<{ deleted: number }> {
   const cutoff = new Date(now.getTime() - PRODUCT_ANALYTICS_RETENTION_DAYS * 86_400_000);
   const rows = await db
     .delete(productAnalyticsEvents)
-    .where(lt(productAnalyticsEvents.occurredAt, cutoff))
+    .where(lt(productAnalyticsEvents.createdAt, cutoff))
     .returning({ id: productAnalyticsEvents.id });
   return { deleted: rows.length };
 }
