@@ -103,7 +103,7 @@ const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0))
 
 describe("FX10 onboarding ZIP", () => {
   it("explains why and requires a valid US ZIP before the learner can be created", async () => {
-    expect(host.textContent).toContain("Your ZIP code helps us find nearby school districts and state standards.");
+    expect(host.textContent).toContain("Your ZIP code helps us find nearby school districts and local learning frameworks.");
     await type(q("#ln-name") as HTMLInputElement, "Ada");
     await enterDobAndConfirmGrade();
     expect(submitButton().disabled).toBe(true);

@@ -2,7 +2,7 @@
  * DB-05: Pre-write target isolation guard for manual fixture seeders
  * (`seed-demo.ts`, `seed-enterprise-qa.ts`, `seed-release-certification.ts`).
  */
-import test from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -140,4 +140,4 @@ test("DB-05: all three manual seed scripts refuse production and unknown targets
     assert.notEqual(remoteRes.status, 0, `${script} must refuse unknown remote host`);
     assert.match(remoteRes.stderr, /unknown_or_remote_database_host/);
   }
-});
+}, 60_000);

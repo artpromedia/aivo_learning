@@ -369,6 +369,7 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "LearnerSurfaces:api.getLearnerSurfaces",
   "BrainCloneWatch:api.getBrainProfile",
   "BrainCloneWatch:api.getBrainCloneReadiness",
+  "BrainCloneWatch:api.getParentBrainReviewProfile",
   "TeacherHome:api.getTeacherKpis",
   "TherapistHome:api.getTherapistKpis",
   // The TherapistHome dashboard component also renders the today-sessions card.

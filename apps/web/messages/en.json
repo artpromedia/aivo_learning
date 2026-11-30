@@ -1899,7 +1899,7 @@
       "iepHelp": "Optional — you can upload it later. We only use it to apply the right supports.",
       "zipLabel": "ZIP code",
       "zipPlaceholder": "e.g. 94110",
-      "zipWhy": "Your ZIP code helps us find nearby school districts and state standards.",
+      "zipWhy": "Your ZIP code helps us find nearby school districts and local learning frameworks.",
       "regionOptional": "State, province or region (optional)",
       "regionWhy": "We use your country and region to look up curriculum standards.",
       "countryOnlyNotice": "Curriculum alignment uses national standards for this country.",

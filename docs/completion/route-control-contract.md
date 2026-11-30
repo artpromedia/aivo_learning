@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 400 | 308 | 777 |
+| apps/web | 400 | 308 | 773 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 305 |
-| **Repo** | **499 + 119 screens** | **338** | **1859** |
+| **Repo** | **499 + 119 screens** | **338** | **1855** |
 
 ## apps/web
 
@@ -240,8 +240,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/assessment` | parent | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/onboarding/baseline` | parent | — |
 | `/onboarding/baseline-adaptive` | parent | — |
-| `/onboarding/brain-build` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
-| `/onboarding/brain-review` | parent | approveBrainClone (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>sendContextToAivo (service → services/family-svc)<br>submitChangeRequest (service → services/family-svc) |
+| `/onboarding/brain-build` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getParentBrainReviewProfile (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
+| `/onboarding/brain-review` | parent | approveBrainClone (next-local → web-bff)<br>getParentBrainReviewProfile (next-local → web-bff)<br>sendContextToAivo (service → services/family-svc)<br>submitChangeRequest (service → services/family-svc) |
 | `/onboarding/contributors` | parent | inviteBaselineContributor (next-local → web-bff)<br>listTeamMembers (service → services/family-svc) |
 | `/onboarding/create-pin` | parent | addDeviceLearnerProfile (next-local → web-bff)<br>setLearnerPin (next-local → web-bff) |
 | `/onboarding/learner/new` | parent | createLearner (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
@@ -263,7 +263,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners` | parent | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | `/parent/learners/[learnerId]` | parent | getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerMeasurementParticipation (service → services/research-svc)<br>getLearnerSupportCases (service → services/recommendations-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>withdrawLearnerMeasurementParticipation (service → services/research-svc) |
 | `/parent/learners/[learnerId]/brain` | parent | — |
-| `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
+| `/parent/learners/[learnerId]/brain-clone-watch` | parent | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getParentBrainReviewProfile (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile` | parent | ackBrainProfileChange (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | `/parent/learners/[learnerId]/brain-profile/[domain]` | parent | — |
 | `/parent/learners/[learnerId]/classwork` | parent | — |
@@ -581,7 +581,7 @@ this contract — drift means an unreviewed surface shipped.
 | Baseline | yes | — |
 | BaselineReadiness | yes | getBaselineReadiness (service → services/assessment-svc)<br>getBaselineReadinessHistory (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>reinstateBaselineRequirement (service → services/assessment-svc)<br>remindBaselineContributor (next-local → web-bff)<br>waiveBaselineRequirement (service → services/assessment-svc) |
 | Billing | yes | changePlan (service → services/billing-svc)<br>getBilling (service → services/billing-svc)<br>getLearnerPlan (service → services/billing-svc)<br>getLearnerSubjects (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>openBillingPortal (service → services/billing-svc)<br>restoreApplePurchases (service → services/billing-svc)<br>restoreGooglePurchases (service → services/billing-svc)<br>reviewLearnerDowngrade (service → services/billing-svc)<br>setLearnerSubjects (service → services/billing-svc)<br>startLearnerCheckout (service → services/billing-svc)<br>verifyApplePurchase (service → services/billing-svc)<br>verifyGooglePurchase (service → services/billing-svc) |
-| BrainCloneWatch | yes | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>regenerateBrainClone (next-local → web-bff) |
+| BrainCloneWatch | yes | approveBrainClone (next-local → web-bff)<br>buildBrainClone (next-local → web-bff)<br>getBrainCloneReadiness (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>getParentBrainReviewProfile (next-local → web-bff)<br>regenerateBrainClone (next-local → web-bff) |
 | BrainInsights | yes | listFindings (service → services/recommendations-svc)<br>listMasteryEvidence (service → services/learning-svc) |
 | Calm | yes | getLearner (service → services/family-svc)<br>logBreak (service → services/engagement-svc) |
 | CareTeam | yes | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getTeamEntitlements (service → services/family-svc)<br>inviteBaselineContributor (next-local → web-bff)<br>listContributions (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>remindTeamMember (service → services/family-svc)<br>revokeTeamMember (service → services/family-svc)<br>updateBaselineContributorRequirement (next-local → web-bff) |
