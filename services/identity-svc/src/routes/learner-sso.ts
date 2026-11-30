@@ -18,6 +18,7 @@ import { appendAudit, auditEvents, districtSettings, learners, sessions, users }
 import { verifyJWT } from "@aivo/security";
 import QRCode from "qrcode";
 import { signAccessToken } from "../lib/jwt.js";
+import { identityRouteLog } from "../lib/route-log.js";
 import { refreshTtlMs } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import {
@@ -194,7 +195,7 @@ export async function registerLearnerSsoRoutes(app: FastifyInstance) {
     if (!verification.ok) {
       // Unauthenticated input: log a non-identifying code only (no token,
       // claims or learner data) rather than appending to the audit chain.
-      req.log?.warn?.(
+      identityRouteLog.logger.warn(
         { event: "learner_instant_sso_refused", provider, code: verification.code, reason: verification.reason },
         "learner instant sso refused",
       );
