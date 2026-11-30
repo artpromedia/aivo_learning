@@ -340,9 +340,14 @@ jobs:
           persist-credentials: false # no git operations after checkout
 
       - name: Generate + validate SBOM is non-empty (blocking)
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          bash scripts/ci/install-pinned-syft.sh \
+            --provenance-out sbom-tool-provenance.json \
+            --candidate-sha "${CANDIDATE_SHA}" \
+            --target "monorepo"
           syft version
           cfg=""
           [ -f .syft.yaml ] && cfg="--config .syft.yaml"
