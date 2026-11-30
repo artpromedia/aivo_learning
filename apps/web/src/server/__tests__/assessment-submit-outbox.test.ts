@@ -22,6 +22,7 @@ import {
   clientAssessmentIdFor,
   enqueueAssessmentSync,
   processAssessmentOutbox,
+  recoverStalledOutboxRows,
   requeueFailedAssessmentSyncs,
   visibleSyncStatus,
 } from "../services/assessment/outbox";
@@ -275,6 +276,89 @@ describe("outbox worker", () => {
     expect(["sync_failed", "sync_pending", "synced"]).toContain(after.syncStatus);
     // Whatever the outcome, it is VISIBLE — never a silent success claim.
     expect(after.syncStatus === "synced" || after.syncError !== null).toBe(true);
+  });
+
+  it("DB-02: requeuing an older failed submission leaves a newer synced submission intact", async () => {
+    vi.stubEnv("ASSESSMENT_SVC_URL", "");
+    await saveSection(db, teacher, "liam", "strengths", { "STR-01": { v: ["Version 1"] } });
+    const v1 = await submitFor(teacher, "liam");
+    await processAssessmentOutbox(db, { limit: 10 });
+
+    // v1 failed and parked. Now a newer submission (v2) arrives and is already synced.
+    await saveSection(db, teacher, "liam", "strengths", { "STR-01": { v: ["Version 2"] } });
+    const v2 = await submitFor(teacher, "liam");
+    expect(v2.submissionVersion).toBeGreaterThan(v1.submissionVersion);
+    const syncedAt = new Date();
+    await db
+      .update(learnerAssessments)
+      .set({ syncStatus: "synced", syncedAt, syncError: null, updatedAt: syncedAt })
+      .where(eq(learnerAssessments.id, v2.id));
+
+    // Requeue failed outbox rows (only v1 is in status='failed').
+    const requeued = await requeueFailedAssessmentSyncs(db, { learnerId: "liam" });
+    expect(requeued).toBeGreaterThanOrEqual(1);
+
+    // v2 is current and MUST stay "synced" — older v1 requeue never regresses v2!
+    const [after] = await db
+      .select()
+      .from(learnerAssessments)
+      .where(eq(learnerAssessments.id, v2.id));
+    expect(after.submissionVersion).toBe(v2.submissionVersion);
+    expect(after.syncStatus).toBe("synced");
+  });
+
+  it("DB-02: interrupted delivery transaction rolls back both outbox and sync status so retry succeeds atomically", async () => {
+    vi.stubEnv("ASSESSMENT_SVC_URL", "");
+    await processAssessmentOutbox(db, { limit: 50 });
+    await saveSection(db, therapist, "maya-db02", "service", { "SVC-01": { v: "OT" } });
+    const row = await submitFor(therapist, "maya-db02");
+
+    // Simulate a DB interruption inside the delivery/status transaction (between outbox update and assessment update).
+    const realTx = db.transaction.bind(db);
+    let interrupted = false;
+    const txSpy = vi.spyOn(db, "transaction").mockImplementationOnce(async (cb: any) => {
+      return realTx(async (tx: any) => {
+        const realUpdate = tx.update.bind(tx);
+        let calls = 0;
+        tx.update = (table: any) => {
+          calls += 1;
+          if (calls === 2) {
+            interrupted = true;
+            throw new Error("simulated_db_interrupt_mid_tx");
+          }
+          return realUpdate(table);
+        };
+        return cb(tx);
+      });
+    });
+
+    await expect(processAssessmentOutbox(db, { limit: 10 })).rejects.toThrow("simulated_db_interrupt_mid_tx");
+    expect(interrupted).toBe(true);
+    txSpy.mockRestore();
+
+    // Neither table may have drifted: outbox rolled back to in_flight (NOT failed/delivered) while assessment stayed sync_pending.
+    const outboxAfterInterrupt = await db
+      .select()
+      .from(assessmentSyncOutbox)
+      .where(eq(assessmentSyncOutbox.assessmentId, row.id));
+    expect(outboxAfterInterrupt[0].status).toBe("in_flight");
+    const [assessmentAfterInterrupt] = await db
+      .select()
+      .from(learnerAssessments)
+      .where(eq(learnerAssessments.id, row.id));
+    expect(assessmentAfterInterrupt.syncStatus).toBe("sync_pending");
+
+    // Recover orphaned in_flight row and retry cleanly.
+    const futureNow = new Date(Date.now() + 10 * 60_000);
+    const recovered = await recoverStalledOutboxRows(db, futureNow);
+    expect(recovered).toBeGreaterThanOrEqual(1);
+    const retrySummary = await processAssessmentOutbox(db, { limit: 10, now: futureNow });
+    expect(retrySummary.processed).toBeGreaterThanOrEqual(1);
+    const [afterRetry] = await db
+      .select()
+      .from(learnerAssessments)
+      .where(eq(learnerAssessments.id, row.id));
+    expect(afterRetry.syncStatus).toBe("sync_failed");
   });
 
   it("backoff grows exponentially and caps", () => {
