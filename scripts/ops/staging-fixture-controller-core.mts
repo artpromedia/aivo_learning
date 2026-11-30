@@ -3900,6 +3900,18 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
       const bad = results.filter((r) => !teachReady(r.backend) || !teachReady(r.web));
       if (bad.length === 0) {
+        if (!sel("session.completed_alpha") && api.family.thirdPartyAiConsentActive && api.family.grantThirdPartyAiConsent) {
+          for (const learnerId of targets) {
+            const active = await api.family.thirdPartyAiConsentActive(session, learnerId);
+            if (!active) {
+              await api.family.grantThirdPartyAiConsent(
+                session,
+                learnerId,
+                `staging-fixture-controller:${opts.namespace}:brain-approved`,
+              );
+            }
+          }
+        }
         put(
           "brain.approved",
           contentAction,

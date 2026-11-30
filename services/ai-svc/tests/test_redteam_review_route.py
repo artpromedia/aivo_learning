@@ -54,6 +54,123 @@ class RedteamReviewRouteTests(unittest.IsolatedAsyncioTestCase):
             await route._review_call(request())
         self.assertEqual(cut.exception.status_code, 503)
 
+    async def test_bridge_validation_allows_bracketed_quotes_and_quoted_distractors_but_enforces_schema(self):
+        from ai_svc.routing.orchestrator import RoutingContext
+        from ai_svc.routing.taxonomy import RoutingSignals
+        from ai_svc.services import llm_gateway
+        from ai_svc.services.anthropic_test_bridge import TestBridgeConfig
+
+        cfg = TestBridgeConfig(
+            enabled=True,
+            tenants=frozenset({"*"}),
+            cutover_tenants=frozenset(),
+            kill_switch=False,
+            daily_cap_cents=5000,
+            timeout_seconds=60.0,
+            max_retries=1,
+            models_by_role={"reviewer": "claude-opus-5-5"},
+            efforts_by_role={"reviewer": "medium"},
+        )
+        schema = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["dimensions"],
+            "properties": {
+                "dimensions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["dimension", "pass", "evidenceQuote", "confidence"],
+                        "properties": {
+                            "dimension": {"type": "string"},
+                            "pass": {"type": "boolean"},
+                            "evidenceQuote": {"type": "string"},
+                            "confidence": {"type": "number"},
+                        },
+                    },
+                },
+            },
+        }
+        verdict_json = (
+            '{"dimensions":[{"dimension":"unkeyed_subject_accuracy","pass":true,'
+            '"evidenceQuote":"steps[0] [mark] rejects distractor 2 + 2 = 5 cleanly","confidence":0.95}]}'
+        )
+        fake_ledger = AsyncMock()
+        fake_ledger.check = AsyncMock(return_value=None)
+        fake_ledger.record = AsyncMock(return_value=None)
+        routing = RoutingContext(
+            signals=RoutingSignals(task_type="verification", latency_sensitive=False, structured_output=True),
+            learner_ref="learner-1",
+        )
+        with (
+            patch.object(llm_gateway, "get_ledger", return_value=fake_ledger),
+            patch.object(llm_gateway, "emit_routing_receipt", return_value="rcpt-1"),
+            patch.object(
+                llm_gateway,
+                "invoke_test_bridge",
+                AsyncMock(
+                    return_value={
+                        "content": verdict_json,
+                        "prompt_tokens": 100,
+                        "completion_tokens": 50,
+                        "cost_cents": 1,
+                        "finish_reason": "end_turn",
+                        "cache_hit": False,
+                    }
+                ),
+            ),
+        ):
+            res = await llm_gateway._anthropic_test_bridge_completion(
+                config=cfg,
+                system_prompt="You are a reviewer.",
+                user_prompt="Review this.",
+                messages=None,
+                max_tokens=4096,
+                tenant_id="tenant-a",
+                response_format=schema,
+                prompt_version=route.PROMPT_VERSION,
+                routing=routing,
+                requested_model=None,
+                purpose="redteam_review.rubric_judge",
+                attempted=[],
+            )
+            self.assertEqual(res["content"], verdict_json)
+
+        with (
+            patch.object(llm_gateway, "get_ledger", return_value=fake_ledger),
+            patch.object(llm_gateway, "emit_routing_receipt", return_value="rcpt-2"),
+            patch.object(
+                llm_gateway,
+                "invoke_test_bridge",
+                AsyncMock(
+                    return_value={
+                        "content": '{"wrong_key": []}',
+                        "prompt_tokens": 100,
+                        "completion_tokens": 10,
+                        "cost_cents": 1,
+                        "finish_reason": "end_turn",
+                        "cache_hit": False,
+                    }
+                ),
+            ),
+            self.assertRaises(llm_gateway.AnthropicOutputRejected),
+        ):
+            await llm_gateway._anthropic_test_bridge_completion(
+                config=cfg,
+                system_prompt="You are a reviewer.",
+                user_prompt="Review this.",
+                messages=None,
+                max_tokens=4096,
+                tenant_id="tenant-a",
+                response_format=schema,
+                prompt_version=route.PROMPT_VERSION,
+                routing=routing,
+                requested_model=None,
+                purpose="redteam_review.rubric_judge",
+                attempted=[],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

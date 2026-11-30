@@ -1834,18 +1834,25 @@ async def _anthropic_test_bridge_completion(
     cost_cents = int(bridge_res["cost_cents"])
     await get_ledger().record(tenant_id, cost_cents)
 
+    is_redteam_review = bool(purpose and purpose.startswith("redteam_review."))
     ctx = ValidationContext(
         task_type=routing.signals.task_type if routing else "tutor_conversation",
-        requirements=validation_requirements(routing.signals)
-        if routing
-        else [
-            "schema",
-            "policy",
-            "age_appropriateness",
-            "hallucination_indicators",
-            "safety_escalation",
-            "pii",
-        ],
+        requirements=(
+            ("schema", "policy", "safety_escalation", "pii")
+            if is_redteam_review
+            else (
+                validation_requirements(routing.signals)
+                if routing
+                else [
+                    "schema",
+                    "policy",
+                    "age_appropriateness",
+                    "hallucination_indicators",
+                    "safety_escalation",
+                    "pii",
+                ]
+            )
+        ),
         tenant_id=tenant_id,
         model_used=model,
     )
@@ -1892,6 +1899,8 @@ async def _anthropic_test_bridge_completion(
                 )
                 if schema_obj:
                     jsonschema.validate(parsed, schema_obj)
+            elif "properties" in response_format or "$schema" in response_format:
+                jsonschema.validate(parsed, response_format)
         except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
             schema_ok = False
 

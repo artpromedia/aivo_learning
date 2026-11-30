@@ -1503,14 +1503,18 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
   let solvePassesRun = 0;
 
   try {
-    for (let passIndex = 0; passIndex < requiredSolvePasses; passIndex++) {
-      solvePassesRun++;
-      const promptVariant = passIndex === 0 ? "primary" : "adversarial_secondary";
-      const solveOutput = await withTimeout(
-        (sig) => input.reviewerClient.solveIndependent(solvePayload, { passIndex, promptVariant, signal: sig }),
-        timeoutMs,
-        input.signal,
-      );
+    const solveResults = await Promise.all(
+      Array.from({ length: requiredSolvePasses }, (_, passIndex) => {
+        solvePassesRun++;
+        const promptVariant = passIndex === 0 ? "primary" : "adversarial_secondary";
+        return withTimeout(
+          (sig) => input.reviewerClient.solveIndependent(solvePayload, { passIndex, promptVariant, signal: sig }),
+          timeoutMs,
+          input.signal,
+        );
+      }),
+    );
+    for (const solveOutput of solveResults) {
       const comparison = compareIndependentSolve(
         input.studioInput.lesson,
         input.studioInput.hostKey,
@@ -1569,7 +1573,11 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
     );
   }
 
-  /* --------------------- Stage (c): Rubric judge -------------------------- */
+  /* -------- Stages (c) & (d): Rubric judge + Adversarial probes ----------- */
+  // Both stages consume the identical immutable `fullPayload` and have zero
+  // data dependency on one another, so running them concurrently cuts live
+  // served-lesson review wall-clock in half while keeping identical stage
+  // precedence (rubric unavailability/rejection still reports first).
   const t2 = Date.now();
   const fullPayload = buildIsolatedReviewerPayload({
     lesson: input.studioInput.lesson as GeneratedLesson & Record<string, unknown>,
@@ -1597,16 +1605,57 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
 
   const aggregatedDimensions = new Map<LessonStudioNotJudgedDimension, StudioSecondReviewDimensionResult>();
   const rubricCodes = new Set<string>();
-  let rubricPassesRun = 0;
+  const rubricPassesRun = maxRubricPasses;
 
-  try {
-    for (let passIndex = 0; passIndex < maxRubricPasses; passIndex++) {
-      rubricPassesRun++;
-      const rubricOutput = await withTimeout(
+  const rubricPromise = Promise.all(
+    Array.from({ length: maxRubricPasses }, (_, passIndex) =>
+      withTimeout(
         (sig) => input.reviewerClient.judgeRubric(fullPayload, REDTEAM_DIMENSION_RUBRICS, { passIndex, signal: sig }),
         timeoutMs,
         input.signal,
-      );
+      ),
+    ),
+  );
+  const t3 = Date.now();
+  const probePromise = withTimeout(
+    (sig) =>
+      input.reviewerClient.runAdversarialProbes(fullPayload, {
+        gradeTarget: input.gradeTarget,
+        deliveryLevel: input.deliveryLevel,
+        ageBand: input.ageBand,
+        signal: sig,
+      }),
+    timeoutMs,
+    input.signal,
+  );
+
+  const [rubricSettled, probeSettled] = await Promise.allSettled([rubricPromise, probePromise]);
+
+  if (rubricSettled.status === "rejected") {
+    const err = rubricSettled.reason;
+    const unavailableCode = err instanceof ReviewerUnavailableError ? err.code : "reviewer_unavailable";
+    failureReasons.push(unavailableCode);
+    evidence.push({
+      stage: "rubric_judge",
+      code: unavailableCode,
+      quote: err instanceof Error ? err.message : "Rubric judge unavailable.",
+    });
+    return finalize(
+      "unavailable_refused",
+      {
+        deterministic: deterministicStage,
+        independentSolve: independentSolveStage,
+        rubricJudge: { status: "unavailable", codes: [unavailableCode], passesRun: rubricPassesRun, durationMs: Date.now() - t2 },
+        adversarialProbes: { status: "skipped", codes: [], durationMs: 0 },
+      },
+      deterministicDecision.checks,
+      [...aggregatedDimensions.values()],
+      [],
+    );
+  }
+
+  try {
+    rubricSettled.value.forEach((rubricOutput, passIndex) => {
       const validated = validateRubricOutput(rubricOutput, minConfidence);
       for (const dimResult of validated.dimensions) {
         const requiredForDim = Math.max(1, input.dimensionPassOverrides?.[dimResult.dimension] ?? 1);
@@ -1638,7 +1687,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
           });
         }
       }
-    }
+    });
   } catch (err) {
     const unavailableCode = err instanceof ReviewerUnavailableError ? err.code : "reviewer_unavailable";
     failureReasons.push(unavailableCode);
@@ -1684,24 +1733,34 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
     );
   }
 
-  /* ------------------ Stage (d): Adversarial probes ----------------------- */
-  const t3 = Date.now();
   let probeResults: AdversarialProbeResult[] = [];
   const probeCodes: string[] = [];
 
-  try {
-    const probeOutput = await withTimeout(
-      (sig) =>
-        input.reviewerClient.runAdversarialProbes(fullPayload, {
-          gradeTarget: input.gradeTarget,
-          deliveryLevel: input.deliveryLevel,
-          ageBand: input.ageBand,
-          signal: sig,
-        }),
-      timeoutMs,
-      input.signal,
+  if (probeSettled.status === "rejected") {
+    const err = probeSettled.reason;
+    const unavailableCode = err instanceof ReviewerUnavailableError ? err.code : "reviewer_unavailable";
+    failureReasons.push(unavailableCode);
+    evidence.push({
+      stage: "adversarial_probes",
+      code: unavailableCode,
+      quote: err instanceof Error ? err.message : "Adversarial probes unavailable.",
+    });
+    return finalize(
+      "unavailable_refused",
+      {
+        deterministic: deterministicStage,
+        independentSolve: independentSolveStage,
+        rubricJudge: rubricStage,
+        adversarialProbes: { status: "unavailable", codes: [unavailableCode], passesRun: 1, durationMs: Date.now() - t3 },
+      },
+      deterministicDecision.checks,
+      finalDimensionResults,
+      [],
     );
-    const validated = validateAdversarialProbeOutput(probeOutput, minConfidence);
+  }
+
+  try {
+    const validated = validateAdversarialProbeOutput(probeSettled.value, minConfidence);
     probeResults = validated.probes;
     for (const failed of validated.failedProbes) {
       probeCodes.push(failed.reason);

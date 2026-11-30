@@ -7791,3 +7791,25 @@ test("live lessonShell.prepare surfaces failedGates on HTTP 503 lesson_gate_fail
   );
 });
 
+test("brain.approved converges third_party_ai consent on mobile/shared --only lanes that omit session.completed_alpha", async () => {
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const granted = [];
+  made.api.family.thirdPartyAiConsentActive = async () => false;
+  made.api.family.grantThirdPartyAiConsent = async (_session, learnerId, evidenceRef) => {
+    granted.push({ learnerId, evidenceRef });
+  };
+  const res = await runController(
+    ...opts("converge", made.api, {
+      env,
+      platform: "shared",
+      only: ["parent.primary", "learner.alpha", "learner.beta", "brain.approved", "billing.pro_upgrade_subject"],
+    }),
+  );
+  assert.deepEqual(res.blockingFailures, []);
+  assert.equal(entryOf(res.manifest, "brain.approved").verification.status, "verified");
+  assert.equal(granted.length, 2);
+  assert.match(granted[0].evidenceRef, /^staging-fixture-controller:.*:brain-approved$/);
+});
+
+

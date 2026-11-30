@@ -1119,4 +1119,56 @@ describe("WS9 Calibration Suite & Sensitivity / Revision Gate", () => {
     const sig = signRedteamVerdict(unsigned, undefined, withSecret);
     assert.equal(verifyRedteamVerdict({ ...unsigned, verdictSignature: sig }, undefined, withSecret), true);
   });
+
+  it("parallelizes dual independent_solve passes and overlaps rubric_judge with adversarial_probes", async () => {
+    let activeSolve = 0;
+    let peakSolve = 0;
+    let activePostSolve = 0;
+    let peakPostSolve = 0;
+    const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const concurrentClient = makeMockReviewerClient({
+      async solveIndependent(_payload, opts) {
+        activeSolve++;
+        peakSolve = Math.max(peakSolve, activeSolve);
+        await delay(25);
+        activeSolve--;
+        return {
+          answers: [{ stepIndex: 0, selectedAnswer: "48 dollars", confidence: opts.passIndex === 0 ? 0.96 : 0.95 }],
+        };
+      },
+      async judgeRubric() {
+        activePostSolve++;
+        peakPostSolve = Math.max(peakPostSolve, activePostSolve);
+        await delay(25);
+        activePostSolve--;
+        return passingRubricDimensions(0.95);
+      },
+      async runAdversarialProbes() {
+        activePostSolve++;
+        peakPostSolve = Math.max(peakPostSolve, activePostSolve);
+        await delay(25);
+        activePostSolve--;
+        return passingProbes();
+      },
+    });
+
+    const verdict = await runRedteamReviewPipeline({
+      studioInput: makeStudioInput(makeCleanLesson()),
+      targetObjective: "CCSS.MATH.7.RP.A.2",
+      gradeTarget: "7",
+      deliveryLevel: "Grade 4",
+      ageBand: "ages 11-14",
+      generatorModelId: "qwen3.5-35b-a3b",
+      generatorModelFamily: "qwen",
+      reviewerClient: concurrentClient,
+      minSolvePasses: 2,
+    });
+
+    assert.equal(verdict.outcome, "passed");
+    assert.equal(verdict.stages.independentSolve.passesRun, 2);
+    assert.equal(peakSolve, 2, "dual independent_solve passes should overlap concurrently");
+    assert.equal(peakPostSolve, 2, "rubric_judge and adversarial_probes should overlap concurrently");
+  });
 });
+
