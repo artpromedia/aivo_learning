@@ -4034,6 +4034,8 @@
       "scratchpadHint": "マウス・指・ペンでかけるよ",
       "scratchpadDone": "できた",
       "scratchpadNote": "この端末に保存されるよ · 採点はないよ",
+      "scratchpadSaveFailed": "この端末に保存できませんでした。この作業画面を開いている間は、作業内容がここに残ります。",
+      "scratchpadRetry": "もう一度保存する",
       "visual": {
         "showNumberLine": "数直線を出す",
         "showBars": "バーを出す",

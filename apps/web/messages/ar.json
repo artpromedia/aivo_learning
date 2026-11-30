@@ -4034,6 +4034,8 @@
       "scratchpadHint": "ارسم بالفأرة أو الإصبع أو القلم",
       "scratchpadDone": "تم",
       "scratchpadNote": "يُحفظ على هذا الجهاز · لا يُقيَّم أبدًا",
+      "scratchpadSaveFailed": "تعذّر الحفظ على هذا الجهاز. يبقى عملك هنا ما دامت مساحة العمل مفتوحة.",
+      "scratchpadRetry": "حاول الحفظ مرة أخرى",
       "visual": {
         "showNumberLine": "أظهر خط الأعداد",
         "showBars": "أظهر الأشرطة",

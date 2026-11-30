@@ -1,9 +1,11 @@
 import * as React from "react";
-import { render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { StudioSequence } from "@mobile/screens/StudioSequence";
 
 const mockPrepare = jest.fn();
 const mockOpenOffline = jest.fn();
+const mockQueueResponse = jest.fn();
+const mockGoBack = jest.fn(() => true);
 const mockRoute = { current: { params: { occurrenceId: "today-occurrence" }, query: {} as Record<string, string> } as {
   params: { occurrenceId: string };
   query: Record<string, string>;
@@ -12,7 +14,7 @@ const mockRoute = { current: { params: { occurrenceId: "today-occurrence" }, que
 jest.mock("@mobile/lib/offline", () => ({
   MOBILE_OFFLINE_RESERVE_PREFIX: "offline-reserve:",
   openOfflineMobileReserveEnvelope: (...args: unknown[]) => mockOpenOffline(...args),
-  queueOfflineMobileReserveResponse: jest.fn(),
+  queueOfflineMobileReserveResponse: (...args: unknown[]) => mockQueueResponse(...args),
 }));
 jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
 jest.mock("@mobile/screens/useStudioAudio", () => ({ useStudioAudio: () => ({}) }));
@@ -23,7 +25,7 @@ jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     currentUser: { userId: "authenticated-learner", tenantId: "tenant" },
     role: "learner",
-    goBack: jest.fn(() => true),
+    goBack: mockGoBack,
     navigate: jest.fn(),
   }),
   useRouteIntent: () => mockRoute.current,
@@ -54,6 +56,8 @@ describe("native served Studio launch", () => {
   beforeEach(() => {
     mockPrepare.mockReset();
     mockOpenOffline.mockReset();
+    mockQueueResponse.mockReset();
+    mockGoBack.mockClear();
   });
 
   it("shows the Discovery hold screen instead of starting a blocked sequence", async () => {
@@ -109,5 +113,44 @@ describe("native served Studio launch", () => {
     expect(await view.findByTestId("studio-status-error")).toBeTruthy();
     expect(mockOpenOffline).not.toHaveBeenCalled();
     expect(mockPrepare).not.toHaveBeenCalled();
+  });
+
+  it("keeps an answer and the completion screen available to retry until local storage confirms each", async () => {
+    mockRoute.current = { params: { occurrenceId: "offline-reserve:reserve-2" }, query: {}, source: "internal_link" };
+    mockOpenOffline.mockResolvedValue({
+      learnerId: "authenticated-learner", tenantId: "tenant", envelopeId: "reserve-2", reserveItemId: "item-2",
+      tutorSlug: "nova", title: "Offline ratios", objectiveId: "ratios", deliveryLevel: "4", gradeTarget: "4",
+      steps: [{ id: "reserve-practice", stage: "practice", kind: "compose", prompt: "Describe a ratio." }],
+      accommodationsApplied: [], gateReceipts: { allPassed: true }, createdAt: "2026-11-27T12:00:00.000Z",
+    });
+    mockQueueResponse
+      .mockRejectedValueOnce(new Error("Storage full"))
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error("Storage full"))
+      .mockResolvedValueOnce(undefined);
+    const view = render(<StudioSequence />);
+    await act(async () => {});
+    const input = view.getByTestId("studio-compose-input-0");
+    const answer = "Two parts to three parts";
+    fireEvent.changeText(input, answer);
+    const submit = () => act(async () => fireEvent.press(view.getByTestId("studio-submit-step-button")));
+    const finish = () => act(async () => fireEvent.press(view.getByTestId("studio-next-step-button")));
+    const finishDisabled = () => view.getByTestId("studio-next-step-button").props.accessibilityState.disabled;
+
+    await submit();
+    expect(view.getByTestId("studio-device-save-failure")).toBeTruthy();
+    expect(view.getByTestId("studio-compose-input-0").props.value).toBe(answer);
+    expect(finishDisabled()).toBe(true);
+    await submit();
+    expect(finishDisabled()).toBe(false);
+    expect(mockQueueResponse.mock.calls[0]).toEqual(mockQueueResponse.mock.calls[1]);
+
+    await finish();
+    expect(view.getByTestId("studio-device-save-failure")).toBeTruthy();
+    expect(mockGoBack).not.toHaveBeenCalled();
+    await finish();
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(mockQueueResponse.mock.calls[2]).toEqual(mockQueueResponse.mock.calls[3]);
+    expect(mockQueueResponse.mock.calls[3]?.[0]).toMatchObject({ completed: true, stepId: "complete" });
   });
 });

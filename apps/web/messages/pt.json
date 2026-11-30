@@ -4034,6 +4034,8 @@
       "scratchpadHint": "desenhe com o mouse, o dedo ou uma caneta",
       "scratchpadDone": "Pronto",
       "scratchpadNote": "Fica salvo neste aparelho · nunca vale nota",
+      "scratchpadSaveFailed": "Não foi possível salvar neste aparelho. Seu trabalho fica aqui enquanto este espaço estiver aberto.",
+      "scratchpadRetry": "Tentar salvar novamente",
       "visual": {
         "showNumberLine": "Mostrar uma reta numérica",
         "showBars": "Mostrar as barras",

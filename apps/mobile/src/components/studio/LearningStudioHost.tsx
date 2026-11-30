@@ -83,13 +83,13 @@ export interface LearningStudioHostProps {
   /** Called when the learner selects a choice on a step. */
   onSelectChoice?: (stepId: string, choiceId: string) => void;
   /** Called when the learner submits work on a step. */
-  onStepSubmit?: (stepId: string, submission: Record<string, unknown>) => void;
+  onStepSubmit?: (stepId: string, submission: Record<string, unknown>) => void | Promise<void>;
   /** Called when the learner skips an allowed step with a recorded reason. */
-  onSkipStep?: (stepId: string, reason: string) => void;
+  onSkipStep?: (stepId: string, reason: string) => void | Promise<void>;
   /** Called when the learner completes a step. */
   onStepComplete?: (stepId: string, stepIndex: number) => void;
   /** Called when the learner finishes the last step in the envelope. */
-  onComplete?: (envelope: LessonEnvelope) => void;
+  onComplete?: (envelope: LessonEnvelope) => void | Promise<void>;
   /** Called when the learner triggers read-aloud. */
   onReadAloud?: (text: string, audioSrc?: string) => void;
   /** Called when the learner exits back to Today/Home. */
@@ -170,11 +170,10 @@ function DefaultNativeWorkspace({
   const tool = resolveEffectiveTool(step);
   const meta = (step.metadata ?? {}) as Record<string, unknown>;
 
-  const initialOrderItems = React.useMemo(() => {
+  const [orderedItems, setOrderedItems] = React.useState<string[]>(() => {
     const fromMeta = stringArray(meta.tiles ?? meta.items ?? meta.options);
     return fromMeta.length > 0 ? fromMeta : choices.map((c) => c.label);
-  }, [meta.tiles, meta.items, meta.options, choices]);
-  const [orderedItems, setOrderedItems] = React.useState<string[]>(initialOrderItems);
+  });
 
   const counterLabels = React.useMemo(() => {
     const fromMeta = stringArray(meta.counters ?? meta.options);
@@ -203,17 +202,6 @@ function DefaultNativeWorkspace({
   const [selectedTokens, setSelectedTokens] = React.useState<string[]>([]);
   const [measurement, setMeasurement] = React.useState("");
   const [gameAttempts, setGameAttempts] = React.useState(0);
-
-  React.useEffect(() => {
-    setOrderedItems(initialOrderItems);
-    setCounters(Object.fromEntries(counterLabels.map((label) => [label, 0])));
-    setActivePiece(boardPieces[0] ?? defaultMarkerLabel);
-    setBoardCells({});
-    setFieldValues({});
-    setSelectedTokens([]);
-    setMeasurement("");
-    setGameAttempts(0);
-  }, [step.id, initialOrderItems, counterLabels, boardPieces, defaultMarkerLabel]);
 
   if (tool === "welcome" || tool === "teach") {
     return (
@@ -724,7 +712,9 @@ export function LearningStudioHost({
   onRefused,
 }: LearningStudioHostProps) {
   const t = useTranslations("mobile.learningStudio");
+  const tDeviceSave = useTranslations("mobileDiscovery.player");
   const validation = React.useMemo(() => validateEnvelopeForRendering(envelope), [envelope]);
+  const envelopeId = validation.ok ? validation.envelope.envelopeId : null;
 
   React.useEffect(() => {
     if (enabled && !validation.ok) {
@@ -741,6 +731,9 @@ export function LearningStudioHost({
   const [skippedSteps, setSkippedSteps] = React.useState<Record<string, string>>({});
   const [skipOpen, setSkipOpen] = React.useState(false);
   const [skipReason, setSkipReason] = React.useState("");
+  const waitingForSave = React.useRef(false);
+  const [saving, setSaving] = React.useState(false);
+  const [saveFailure, setSaveFailure] = React.useState<"step" | "completion" | null>(null);
 
   React.useEffect(() => {
     setStepIndex(initialStepIndex);
@@ -749,7 +742,8 @@ export function LearningStudioHost({
     setSkippedSteps({});
     setSkipOpen(false);
     setSkipReason("");
-  }, [initialStepIndex, validation.ok ? validation.envelope.envelopeId : "refused"]);
+    setSaveFailure(null);
+  }, [initialStepIndex, envelopeId]);
 
   if (!enabled) {
     return <>{fallback}</>;
@@ -800,7 +794,7 @@ export function LearningStudioHost({
     }
   }
 
-  const canAdvance = isStepResolved(activeStep.id);
+  const canAdvance = isStepResolved(activeStep.id) && !saving && saveFailure !== "step";
   const stepAllowsSkip = allowSkip || activeStep.metadata?.allowSkip === true;
 
   const promptFontSize = profile.largeText ? 22 : 16;
@@ -827,30 +821,55 @@ export function LearningStudioHost({
     onSelectChoice?.(activeStep.id, choiceId);
   };
 
+  const confirmWrite = (
+    kind: "step" | "completion",
+    write: () => void | Promise<void>,
+    onSaved?: () => void,
+  ) => {
+    if (waitingForSave.current) return;
+    setSaveFailure(null);
+    const pending = write();
+    if (!pending) {
+      onSaved?.();
+      return;
+    }
+    waitingForSave.current = true;
+    setSaving(true);
+    void pending.then(onSaved, () => setSaveFailure(kind)).finally(() => {
+      waitingForSave.current = false;
+      setSaving(false);
+    });
+  };
+
   const handleSubmitStep = (submission: Record<string, unknown>) => {
-    setSubmittedSteps((prev) => ({ ...prev, [activeStep.id]: submission }));
-    setSkipOpen(false);
-    onStepSubmit?.(activeStep.id, submission);
+    confirmWrite("step", () => onStepSubmit?.(activeStep.id, submission), () => {
+      setSubmittedSteps((prev) => ({ ...prev, [activeStep.id]: submission }));
+      setSkipOpen(false);
+    });
   };
 
   const handleConfirmSkip = () => {
     const cleaned = skipReason.trim();
     if (cleaned.length < 3) return;
-    setSkippedSteps((prev) => ({ ...prev, [activeStep.id]: cleaned }));
-    setSkipOpen(false);
-    setSkipReason("");
-    onSkipStep?.(activeStep.id, cleaned);
+    confirmWrite("step", () => onSkipStep?.(activeStep.id, cleaned), () => {
+      setSkippedSteps((prev) => ({ ...prev, [activeStep.id]: cleaned }));
+      setSkipOpen(false);
+      setSkipReason("");
+    });
   };
 
   const handleAdvance = () => {
-    if (!canAdvance) return;
-    onStepComplete?.(activeStep.id, safeIndex);
-    setSkipOpen(false);
-    setSkipReason("");
+    if (!canAdvance || waitingForSave.current) return;
+    const markComplete = () => {
+      onStepComplete?.(activeStep.id, safeIndex);
+      setSkipOpen(false);
+      setSkipReason("");
+    };
     if (safeIndex + 1 < sequence.length) {
+      markComplete();
       setStepIndex(safeIndex + 1);
     } else {
-      onComplete?.(validEnvelope);
+      confirmWrite("completion", () => onComplete?.(validEnvelope), markComplete);
     }
   };
 
@@ -940,7 +959,7 @@ export function LearningStudioHost({
             {themeConfig.progressLabel(safeIndex + 1, sequence.length)}
           </Text>
           {onBack ? (
-            <EnvelopeButton accessibilityRole="button" accessibilityLabel={t("back")} onPress={onBack} style={styles.backButton}>
+            <EnvelopeButton accessibilityRole="button" accessibilityLabel={t("back")} disabled={saving} onPress={onBack} style={styles.backButton}>
               <Text style={styles.backButtonText}>{t("back")}</Text>
             </EnvelopeButton>
           ) : null}
@@ -951,7 +970,7 @@ export function LearningStudioHost({
         <View testID="studio-step-sequence" style={styles.stepPillRow}>
           {sequence.map((item, idx) => {
             const isActive = idx === safeIndex;
-            const isReachable = idx <= maxUnlockedIndex;
+            const isReachable = idx <= maxUnlockedIndex && !saving && saveFailure !== "step";
             return (
               <EnvelopeButton
                 key={item.id}
@@ -1026,6 +1045,7 @@ export function LearningStudioHost({
             ) : null}
 
             <DefaultNativeWorkspace
+              key={JSON.stringify([validEnvelope.envelopeId, activeStep.id])}
               step={activeStep}
               theme={validEnvelope.theme}
               choices={activeChoices}
@@ -1086,12 +1106,19 @@ export function LearningStudioHost({
         )}
       </View>
 
+      {saving ? <Text accessibilityLiveRegion="polite">{tDeviceSave("saving")}</Text> : null}
+      {saveFailure ? (
+        <Text testID="studio-device-save-failure" accessibilityRole="alert" style={styles.refusedReason}>
+          {tDeviceSave("saveNotConfirmed")}
+        </Text>
+      ) : null}
+
       {!delegateNavigation ? (
         <View style={styles.footerRow}>
           <EnvelopeButton
             accessibilityRole="button"
             accessibilityLabel={t("previous")}
-            disabled={safeIndex === 0}
+            disabled={safeIndex === 0 || saving || saveFailure === "step"}
             onPress={handleBackStep}
             style={[styles.secondaryButton, safeIndex === 0 && styles.buttonDisabled]}
           >

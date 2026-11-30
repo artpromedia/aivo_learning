@@ -4141,7 +4141,7 @@
   },
   "mobileStudio": {
     "backToToday": "Retour à Aujourd’hui",
-    "offlineReserveBanner": "Leçon de réserve hors ligne — vos réponses sont enregistrées de manière chiffrée sur cet appareil et seront synchronisées dès la reconnexion."
+    "offlineReserveBanner": "Leçon de réserve hors ligne"
   },
   "discoveryHold": {
     "loadingTitle": "Vérification de ta configuration d’apprentissage…",

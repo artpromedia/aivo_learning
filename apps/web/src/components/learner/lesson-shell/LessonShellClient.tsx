@@ -1890,9 +1890,11 @@ export function LessonShellClient({
       />
 
       {stageEnabled && view.sessionId && <StageScratchpad key={JSON.stringify([scoringActor?.actorId, scoringActor?.actorRole, scoringActor?.tenantId, learnerId, view.sessionId, step.id])} open={scratchOpen} onClose={() => setScratchOpen(false)} preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, dir: locale === "ar" ? "rtl" : "ltr" }} />}
-      {!stageEnabled && scratchOpen && view.sessionId && (
+      {!stageEnabled && view.sessionId && (
         <ScratchpadOverlay
+          key={JSON.stringify([scoringActor?.actorId, scoringActor?.tenantId, learnerId, view.sessionId])}
           sessionId={view.sessionId}
+          open={scratchOpen}
           reducedMotion={reducedMotion}
           onClose={() => setScratchOpen(false)}
         />
