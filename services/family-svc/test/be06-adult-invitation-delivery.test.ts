@@ -23,6 +23,7 @@
 import { test, after, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { dbSuiteSkip } from './helpers/db-gate.js';
+import { assignConsumerPlan } from './helpers/plan.js';
 
 const SKIP = dbSuiteSkip();
 const realFetch = globalThis.fetch;
@@ -115,7 +116,9 @@ async function seed(app: any, db: any) {
     payload: { learnerName: 'Delivery Kid', declared: true },
   });
   assert.equal(ob.statusCode, 200, ob.body);
-  return { stamp, parent, caregiver, authP, authC, learnerId: ob.json().learnerId as string };
+  const learnerId = ob.json().learnerId as string;
+  await assignConsumerPlan(db, { learnerId, tenantId: tenant.id, accountOwnerId: parent.id, planId: 'premium' });
+  return { stamp, parent, caregiver, authP, authC, learnerId };
 }
 
 function issue(app: any, s: Awaited<ReturnType<typeof seed>>, op: string) {

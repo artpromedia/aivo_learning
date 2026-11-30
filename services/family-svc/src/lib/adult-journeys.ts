@@ -21,6 +21,8 @@ import {
 } from '@aivo/db';
 import { isUuid, type AuthUser } from '../auth.js';
 import { isMembershipEffective, isMembershipExpired, membershipExpiresAt } from './adult-journey-term.js';
+import { collaborationRoleForAdultJourneyFlow, resolveEntitlementForLearner } from './collaboration-seats.js';
+import type { CollaborationAction } from '@aivo/billing-entitlements';
 
 export type JourneySource = 'family' | 'district';
 export type InvitationFlowKind =
@@ -287,6 +289,49 @@ function offerTemplatesFor(source: JourneySource) {
     durations: DURATION_CHOICES.map((d) => ({ id: d.id, label: d.label })),
     defaultDuration: 'ongoing',
   }));
+}
+
+/**
+ * BE-07: the adult-journey workspace reserves care-team seats through the
+ * SAME contract as every other family invitation path: the per-(learner,
+ * role) advisory lock and `resolveEntitlementForLearner`, whose counts now
+ * include adult-journey memberships and pending invitations. Concurrent
+ * requests for the last seat serialize on the lock; the loser sees the
+ * winner's pending row and is refused. District-sourced relationships are
+ * school-provided and never consume a family seat.
+ *
+ * Returns a refusal, or null when the seat is available. Must run inside the
+ * transaction that writes the reserving row.
+ */
+async function reserveAdultJourneySeat(
+  tx: TenantTransaction,
+  learnerId: string,
+  source: JourneySource,
+  flow: string,
+  action: CollaborationAction,
+  exclude: { id?: string | null; userId?: string | null; email?: string | null } = {},
+): Promise<AuthorityError | null> {
+  if (source !== 'family') return null;
+  const role = collaborationRoleForAdultJourneyFlow(flow);
+  if (!role) return fail(400, 'invalid_flow', 'Unsupported invitation flow.');
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${learnerId}), hashtext(${role}))`);
+  const { entitlement } = await resolveEntitlementForLearner(tx, learnerId, {
+    role,
+    source: 'family_invitation',
+    action,
+    excludeId: exclude.id ?? null,
+    excludeIdentity: exclude.userId || exclude.email ? { userId: exclude.userId ?? null, email: exclude.email ?? null } : null,
+  });
+  if (!entitlement.allowed) {
+    return fail(
+      409,
+      'policy.denied_seat_limit',
+      entitlement.denialReason === 'role_not_included'
+        ? "This learner's plan does not include this team role."
+        : "This learner's plan has no open seat for this team role.",
+    );
+  }
+  return null;
 }
 
 function scopeEntries(ids: readonly string[]) {
@@ -986,6 +1031,9 @@ export async function issueFamilyInvitation(
         });
       }
 
+      const seatRefusal = await reserveAdultJourneySeat(tx, learnerId, source, input.flow, 'invite', { email });
+      if (seatRefusal) return seatRefusal;
+
       const secret = mintSecret();
       const label = input.recipientLabel?.trim().slice(0, 160) || maskEmail(email);
       const [created] = await tx
@@ -1235,6 +1283,17 @@ export async function resendFamilyInvitation(
       if (inv.status !== 'pending') {
         return fail(409, 'invitation_not_pending', 'Only pending invitations can be resent.');
       }
+      // BE-07: a resend extends the reservation. A lapsed invitation released
+      // its seat, so the seat is re-checked (excluding this invitation).
+      const seatRefusal = await reserveAdultJourneySeat(
+        tx,
+        inv.learnerId,
+        inv.source as JourneySource,
+        inv.flow,
+        'invite',
+        { id: inv.id, email: inv.recipientEmail },
+      );
+      if (seatRefusal) return seatRefusal;
 
       const nextRevision = inv.revision + 1;
       const secret = mintSecret();
@@ -2095,6 +2154,19 @@ export async function acceptAdultInvitation(
           'The inviting parent no longer holds verified authority for this learner and source.',
         );
       }
+
+      // BE-07: acceptance converts this invitation's own reservation (and any
+      // other row of the same person), so it needs no second seat, but a plan
+      // that lost the seat since the invitation was issued refuses.
+      const seatRefusal = await reserveAdultJourneySeat(
+        tx,
+        inv.learnerId,
+        inv.source as JourneySource,
+        inv.flow,
+        'accept',
+        { id: inv.id, userId: actor.sub, email: inv.recipientEmail },
+      );
+      if (seatRefusal) return seatRefusal;
 
       const role = FLOW_ROLE[inv.flow as InvitationFlowKind];
       const [activeRow] = await tx
