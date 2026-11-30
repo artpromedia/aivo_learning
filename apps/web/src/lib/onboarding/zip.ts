@@ -3,6 +3,7 @@
  * mobile parent onboarding (mobile imports via the `@/` alias).
  */
 import type { AffiliationCandidate, AffiliationResolveResult } from "@/lib/api";
+import type { Learner } from "@/lib/contracts/types";
 
 /** US five-digit ZIP (ZIP+4 accepted, normalized to the five digits). */
 export function normalizeUsZip(raw: string): string | null {
@@ -14,6 +15,19 @@ export function normalizeUsZip(raw: string): string | null {
 export function normalizeCountry(raw: string): string | null {
   const c = raw.trim().toUpperCase();
   return /^[A-Z]{2}$/.test(c) && c !== "US" ? c : null;
+}
+
+export const CURRICULUM_REGION_MAX_LENGTH = 64;
+
+/** The acknowledgement describes the canonical save, including a skipped district. */
+export function curriculumNoticeKey(scope?: Learner["curriculumScope"]):
+  "countryOnlyNotice" | "regionalStandardsNotice" | "curriculumPendingNotice" | null {
+  switch (scope) {
+    case "country": return "countryOnlyNotice";
+    case "region": return "regionalStandardsNotice";
+    case "unresolved": return "curriculumPendingNotice";
+    default: return null;
+  }
 }
 
 export type DistrictChoice =

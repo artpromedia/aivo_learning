@@ -140,6 +140,8 @@ export interface Learner {
   needsDateOfBirth?: boolean;
   /** Under 13 on the date of birth, or no date on file (safe default). */
   requiresParentConsent?: boolean;
+  /** Governing standards recorded by canonical enrollment. */
+  curriculumScope?: "country" | "region" | "unresolved";
   /**
    * Parent roster only: this learner's grade and age could not be read. The
    * learner is known only to family-svc (no local row) and identity-svc gave

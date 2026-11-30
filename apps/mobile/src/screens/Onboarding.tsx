@@ -38,7 +38,9 @@ import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learne
 import { parsePendingLearnerCreate, serializePendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
-import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { CURRICULUM_REGION_MAX_LENGTH, curriculumNoticeKey, districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
+import type { Learner } from "@/lib/contracts/types";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
@@ -83,11 +85,14 @@ export function Onboarding({
   startAt?: "consent";
 }) {
   const t = useTranslations("mobile.pages.onboarding");
-  // FX10 (web parity): the ZIP sets the curriculum; outside the US, the country.
+  // US ZIPs can suggest districts. International regions resolve standards where available.
   const tz = useTranslations("onboarding.addLearner");
   const [zip, setZip] = React.useState("");
   const [outsideUs, setOutsideUs] = React.useState(false);
   const [country, setCountry] = React.useState("");
+  const [region, setRegion] = React.useState("");
+  const [curriculumScope, setCurriculumScope] = React.useState<Learner["curriculumScope"]>();
+  const curriculumNotice = curriculumNoticeKey(curriculumScope);
   const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
   const [picked, setPicked] = React.useState<string | null>(null);
   const [districtErr, setDistrictErr] = React.useState(false);
@@ -254,10 +259,13 @@ export function Onboarding({
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
-      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+      ...(outsideUs && countryCode
+        ? { country: countryCode, ...(region.trim() ? { region: region.trim() } : {}) }
+        : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
     void savePendingLearnerCreate(secureKeyValueStore, userId, pending ? serializePendingLearnerCreate(pending) : null);
+    if (res.status === "success") setCurriculumScope(res.data?.curriculumScope);
     if (res.status === "success" && res.data && unappliedCorrections?.length) {
       setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
     }
@@ -310,6 +318,9 @@ export function Onboarding({
                 <Text style={s.correctionLinkText}>{tz("correctionsFix", { name: correctionNotice })}</Text>
               </Pressable>
             </View>
+          ) : null}
+          {curriculumNotice ? (
+            <Text style={s.sub} accessibilityLiveRegion="polite" testID="onboarding-curriculum-scope">{tz(curriculumNotice)}</Text>
           ) : null}
           <View style={s.card}>
             <PlanStep
@@ -439,17 +450,13 @@ export function Onboarding({
               if (!chosen || !learnerId) return;
               setBusy(true);
               setDistrictErr(false);
-              const current = await api.getAffiliation(learnerId);
-              const saved = await api.confirmAffiliation(learnerId, {
-                schoolingMode: current.data?.affiliation.schoolingMode ?? "in_school",
-                districtId: chosen.districtId,
-                districtName: chosen.districtName,
+              const saved = await confirmDistrictChoice(learnerId, chosen, {
                 ...(grade ? { gradeLevel: grade } : {}),
-                confirmed: true,
-                evidence: { source: "onboarding_zip", postalCode: zip5, candidates: choice.kind === "pick" ? choice.candidates.length : 1 },
+                postalCode: zip5 ?? "",
+                candidateCount: choice.kind === "pick" ? choice.candidates.length : 1,
               });
               setBusy(false);
-              if (saved.status === "success" && saved.data) advance("plan", learnerId);
+              if (saved) { setCurriculumScope(undefined); advance("plan", learnerId); }
               else setDistrictErr(true);
             }}
           />
@@ -469,13 +476,17 @@ export function Onboarding({
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
-          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+          <>
+            <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            <Text style={s.label}>{tz("regionOptional")}</Text>
+            <TextInput testID="onboarding-region-input" accessibilityLabel={tz("regionOptional")} value={region} onChangeText={setRegion} maxLength={CURRICULUM_REGION_MAX_LENGTH} autoComplete="postal-address-region" style={s.input} />
+          </>
         ) : (
           <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
         )}
         {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
-        <Text style={s.sub}>{tz("zipWhy")}</Text>
-        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Text style={s.sub}>{tz(outsideUs ? "regionWhy" : "zipWhy")}</Text>
+        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); setRegion(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 

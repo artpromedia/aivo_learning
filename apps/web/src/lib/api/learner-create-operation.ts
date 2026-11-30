@@ -35,6 +35,7 @@ export type LearnerCreateCorrection =
   | "iep"
   | "zipCode"
   | "country"
+  | "region"
   | "lastName";
 
 export interface LearnerCreateSubmission {
@@ -47,7 +48,7 @@ export interface LearnerCreateSubmission {
 const UPDATABLE: readonly LearnerCreateCorrection[] = ["firstName", "grade", "dateOfBirth", "zipCode", "country"];
 
 function changedFields(before: CreateLearnerBody, after: CreateLearnerBody): LearnerCreateCorrection[] {
-  const keys: LearnerCreateCorrection[] = ["firstName", "lastName", "grade", "dateOfBirth", "iep", "zipCode", "country"];
+  const keys: LearnerCreateCorrection[] = ["firstName", "lastName", "grade", "dateOfBirth", "iep", "zipCode", "country", "region"];
   return keys.filter((k) => (before[k] ?? "") !== (after[k] ?? ""));
 }
 

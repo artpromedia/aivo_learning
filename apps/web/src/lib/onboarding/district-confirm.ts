@@ -14,10 +14,12 @@ export async function confirmDistrictChoice(
   opts: { gradeLevel?: string; postalCode: string; candidateCount: number },
 ): Promise<boolean> {
   const current = await getAffiliation(learnerId);
+  if (current.status !== "success" || !current.data) return false;
   const res = await confirmAffiliation(learnerId, {
-    schoolingMode: current.data?.affiliation.schoolingMode ?? "in_school",
+    schoolingMode: current.data.affiliation.schoolingMode ?? "unknown",
     districtId: chosen.districtId,
     districtName: chosen.districtName,
+    postalCode: opts.postalCode,
     ...(opts.gradeLevel ? { gradeLevel: opts.gradeLevel } : {}),
     confirmed: true,
     evidence: {

@@ -25,6 +25,7 @@ import {
   learnerSubjectPrograms,
   learners,
   schools,
+  tenants,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import {
@@ -33,7 +34,7 @@ import {
   searchDistrictsByCity,
   normalizeZip,
 } from "../services/zip-district-resolver.js";
-import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
+import { curriculumForConfirmedUsDistrict, frameworkScopeOf, lookupCurriculumAsync } from "../services/curriculum-lookup.js";
 import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
 import { identityRouteLog } from "../lib/route-log.js";
@@ -83,7 +84,10 @@ const AFFILIATION_ADMIN_ROLES = [
 ];
 
 const COUNTRY_RE = /^[A-Za-z]{2,8}$/;
-const REGION_RE = /^[A-Za-z0-9 .'-]{0,100}$/;
+const REGION_RE = /^[\p{L}\p{M}\p{N} .'’_-]{0,64}$/u;
+const ONBOARDING_DISTRICT_FIELDS = new Set([
+  "schoolingMode", "districtId", "districtName", "postalCode", "gradeLevel", "confirmed", "evidence",
+]);
 
 function ipHashOf(req: any): string {
   const ip =
@@ -216,7 +220,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
   const db = (app as any).db;
 
   /**
-   * Candidate resolution. Accepts ZIP/postal code OR city (+region) and
+   * Candidate resolution. Accepts a US ZIP or city and international jurisdiction hints and
    * returns confidence-ranked district candidates plus the honest
    * standards-framework fallback for the location. Public (it powers
    * pre-signup onboarding) but rate-limited per IP hash, and it only ever
@@ -272,7 +276,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
       }
       const city = (body.city || "").trim();
       const postal = (body.postalCode || "").trim();
-      if (!postal && !city) {
+      if (country === "US" && !postal && !city) {
         return reply.code(400).send({ error: "postal_code_or_city_required" });
       }
       if (country === "US" && postal && !normalizeZip(postal)) {
@@ -280,7 +284,9 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
       }
 
       const candidates: Candidate[] = [];
-      let queryKind: "zip" | "city" | "name" = postal ? "zip" : "city";
+      let queryKind: "zip" | "city" | "name" | "region" | "country" = country === "US"
+        ? (postal ? "zip" : "city")
+        : (region ? "region" : "country");
       let zipResolution: Record<string, unknown> | null = null;
 
       if (country === "US" && postal) {
@@ -338,10 +344,12 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         country,
         region: region || undefined,
       });
+      const scope = frameworkScopeOf(lookup);
       const frameworkFallback = {
-        framework: lookup.pending ? null : lookup.curriculumFramework || null,
-        status: lookup.pending ? "unresolved" : "standards_aligned",
+        framework: scope === "unresolved" ? null : lookup.curriculumFramework,
+        status: scope === "unresolved" ? "unresolved" : "standards_aligned",
         jurisdiction: lookup.jurisdiction ?? null,
+        scope,
       };
 
       return {
@@ -512,6 +520,12 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             properties: { error: { type: "string" } },
             required: ["error"],
           },
+          409: {
+            type: "object",
+            additionalProperties: false,
+            properties: { error: { type: "string" } },
+            required: ["error"],
+          },
           500: {
             type: "object",
             additionalProperties: true,
@@ -612,11 +626,19 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
       // saved for every schooling mode; a US ZIP resolves to its NCES
       // LEAID(s) — directly, or through the ZIP→ZCTA crosswalk for PO-box
       // ZIPs — and any supplied district id is canonicalized to its LEAID.
+      const isOnboardingPick = user.role === "PARENT" && body.evidence?.source === "onboarding_zip";
+      if (isOnboardingPick && Object.keys(body).some((field) => !ONBOARDING_DISTRICT_FIELDS.has(field))) {
+        return reply.status(400).send({ error: "invalid_onboarding_district_fields" });
+      }
+      // Older approved native builds sent this ZIP in their evidence payload.
+      const requestedPostal = body.postalCode === undefined && isOnboardingPick
+        ? body.evidence.postalCode
+        : body.postalCode;
       const postalRaw =
-        body.postalCode === undefined
+        requestedPostal === undefined
           ? undefined
-          : typeof body.postalCode === "string"
-            ? body.postalCode.trim()
+          : typeof requestedPostal === "string"
+            ? requestedPostal.trim()
             : null;
       const postalZip = postalRaw ? normalizeZip(postalRaw) : null;
       const postalFingerprint = postalRaw ? (postalZip ?? postalRaw.toUpperCase()) : null;
@@ -660,7 +682,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         confirmed,
         dispute,
         ...(body.districtId !== undefined ? { districtId: body.districtId || null } : {}),
-        ...(body.postalCode !== undefined ? { postalCode: postalFingerprint } : {}),
+        ...(requestedPostal !== undefined ? { postalCode: postalFingerprint } : {}),
         ...(body.schoolId !== undefined ? { schoolId: body.schoolId || null } : {}),
         ...(body.externalSchool !== undefined ? { externalSchool: body.externalSchool ?? null } : {}),
         ...(body.academicYear !== undefined ? { academicYear: body.academicYear || null } : {}),
@@ -688,6 +710,8 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         | { kind: "invalid_school" }
         | { kind: "unbound" }
         | { kind: "invalid_postal_code" }
+        | { kind: "onboarding_location_changed" }
+        | { kind: "ineligible_onboarding_affiliation" }
         | { kind: "district_not_in_postal_code" }
         | { kind: "idempotent"; learner: Record<string, any> }
         | { kind: "written"; updated: Record<string, any> };
@@ -761,11 +785,49 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           const usZip = postalRaw !== undefined && learnerIsUs && postalZip ? zipResolution : null;
           const candidateById = (id: string | null | undefined) =>
             id ? usZip?.candidates.find((c) => c.ncesId === id) ?? null : null;
+          if (isOnboardingPick) {
+            if (!learnerIsUs || !postalZip || normalizeZip(learner.zipCode ?? "") !== postalZip) {
+              return { kind: "onboarding_location_changed" };
+            }
+            const candidate = candidateById(requestedLeaid);
+            if (!candidate || !confirmed || dispute) return { kind: "district_not_in_postal_code" };
+
+            const [tenant] = await tx.select({ type: tenants.type }).from(tenants).where(eq(tenants.id, learner.tenantId));
+            if (tenant?.type !== "B2C_FAMILY" || learner.schoolId || learner.externalSchool || learner.districtReleasedAt ||
+              (learner.districtId && learner.districtId !== candidate.ncesId) ||
+              (learner.confirmationSource && learner.confirmationSource !== "parent_selection")) {
+              return { kind: "ineligible_onboarding_affiliation" };
+            }
+            if (learner.affiliationStatus === "confirmed" && learner.districtId === candidate.ncesId &&
+              learner.affiliationConfirmedBy === user.sub && learner.affiliationEvidence?.source === "onboarding_zip") {
+              return { kind: "idempotent", learner };
+            }
+            if (learner.affiliationStatus && learner.affiliationStatus !== "unconfirmed") {
+              return { kind: "ineligible_onboarding_affiliation" };
+            }
+            update.schoolingMode = learner.schoolingMode;
+
+            // Use NCES's candidate state/name, not the display values echoed by the form.
+            const curriculum = curriculumForConfirmedUsDistrict(candidate.state);
+            if (curriculum) {
+              update.region = candidate.state;
+              update.curriculumFramework = curriculum.curriculumFramework;
+              update.curriculumSource = curriculum.curriculumAlignment.source;
+              update.curriculumAlignment = {
+                ...(learner.curriculumAlignment ?? {}),
+                ...curriculum.curriculumAlignment,
+                districtId: candidate.ncesId,
+                districtName: candidate.name,
+              };
+            }
+            update.districtId = candidate.ncesId;
+            update.districtName = candidate.name;
+          }
           let districtIdSource: string | null = null;
           // Why a school-bound learner's ZIP district was NOT applied (null
           // when it was, or when there was nothing to apply).
           let zipDistrictNotApplied: string | null = null;
-          if (schoolBoundMode) {
+          if (schoolBoundMode && !isOnboardingPick) {
             // A school-bound child's district comes from the school they
             // attend, not from where the family lives: a transfer/charter
             // school or an address change must never silently move them to
@@ -799,7 +861,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             if (schoolId !== undefined) update.schoolId = schoolId;
             if (externalSchool !== undefined) update.externalSchool = externalSchool;
             if (body.classroomHint !== undefined) update.classroomHint = body.classroomHint || null;
-          } else {
+          } else if (!isOnboardingPick) {
             // Leaving school-bound modes clears the school linkage; the district
             // hint is kept for jurisdiction/standards context only, and the
             // resolver's home precedence never reads school sources anyway.
@@ -840,7 +902,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
               zcta: usZip.zcta,
               candidates: usZip.candidates.map((c) => ({ districtId: c.ncesId, weight: c.weight })),
               districtId: finalDistrictId,
-              districtIdSource,
+              districtIdSource: isOnboardingPick ? "family_pick" : districtIdSource,
               ...(zipDistrictNotApplied ? { zipDistrictNotApplied } : {}),
               districtInPostalCode: finalDistrictId ? zipCandidateIds.has(finalDistrictId) : null,
               dataSource: "nces_database",
@@ -859,7 +921,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
             };
           }
           if (body.academicYear !== undefined) update.academicYear = body.academicYear || null;
-          if (body.gradeLevel !== undefined && body.gradeLevel) update.gradeLevel = body.gradeLevel;
+          if (body.gradeLevel !== undefined && body.gradeLevel && !isOnboardingPick) update.gradeLevel = body.gradeLevel;
           if (body.subjectSourcePolicies !== undefined) {
             update.subjectSourcePolicies =
               body.subjectSourcePolicies && typeof body.subjectSourcePolicies === "object"
@@ -868,7 +930,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           }
           // Education-context CTX delta fields — same undefined-skip
           // semantics as every other field of this command.
-          if (body.curriculumFramework !== undefined) {
+          if (body.curriculumFramework !== undefined && !isOnboardingPick) {
             update.curriculumFramework = body.curriculumFramework || null;
           }
           if (body.jurisdiction !== undefined) update.jurisdiction = body.jurisdiction || null;
@@ -1169,6 +1231,10 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           return reply.status(422).send({ error: "district_or_external_school_required" });
         case "invalid_postal_code":
           return reply.status(400).send({ error: "invalid_postal_code" });
+        case "onboarding_location_changed":
+          return reply.status(409).send({ error: "onboarding_location_changed" });
+        case "ineligible_onboarding_affiliation":
+          return reply.status(409).send({ error: "ineligible_onboarding_affiliation" });
         case "district_not_in_postal_code":
           return reply.status(400).send({
             error: "district_not_in_postal_code",
