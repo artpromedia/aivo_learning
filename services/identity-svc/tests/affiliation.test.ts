@@ -24,10 +24,12 @@ async function buildSetup() {
   const { createDb } = await import("@aivo/db");
   const db = createDb(process.env.DATABASE_URL!);
   const { registerAffiliationRoutes } = await import("../src/routes/affiliation.js");
+  const { registerUserRoutes } = await import("../src/routes/users.js");
   const app = Fastify();
   await app.register(cookie);
   (app as any).db = db;
   await registerAffiliationRoutes(app);
+  await registerUserRoutes(app);
   await app.ready();
   return { app, db };
 }
@@ -151,6 +153,143 @@ test("a real zip yields district candidates even when the NCES tables are unseed
   // Framework fallback stays honest and resolvable for a known state.
   assert.equal(body.frameworkFallback.status, "standards_aligned");
   assert.ok(body.frameworkFallback.framework);
+});
+
+for (const scenario of [
+  { zip: "77002", status: "single_candidate", via: "zcta", candidates: ["4823640"], chosen: "4823640" },
+  { zip: "77036", status: "multiple_candidates", via: "zcta", candidates: ["4823640", "4807830"], chosen: "4807830" },
+  { zip: "00000", status: "no_match", via: null, candidates: [], chosen: null },
+  { zip: "77001", status: "single_candidate", via: "zip_zcta_crosswalk", candidates: ["4823640"], chosen: "4823640" },
+]) {
+  test(`family enrollment waits for confirmation for ${scenario.status} ZIP ${scenario.zip}`, { skip: SKIP }, async () => {
+    const { app, db } = await setup();
+    const { parentToken } = await seed(db);
+    const headers = { authorization: `Bearer ${parentToken}`, "idempotency-key": globalThis.crypto.randomUUID() };
+    const created = await app.inject({
+      method: "POST", url: "/api/users/learners", headers,
+      payload: { name: "Enrollment learner", country: "US", zipCode: scenario.zip, gradeLevel: "4" },
+    });
+    assert.equal(created.statusCode, 200, created.body);
+    const { learner } = created.json();
+    assert.equal(learner.districtId, null);
+    assert.equal(learner.curriculumAlignment.districtId, undefined);
+    assert.equal(learner.curriculumAlignment.grade_band, "4");
+
+    const resolution = await app.inject({
+      method: "POST", url: "/api/curriculum/affiliations/resolve",
+      payload: { country: "US", postalCode: scenario.zip },
+    });
+    assert.equal(resolution.statusCode, 200, resolution.body);
+    const resolved = resolution.json();
+    assert.equal(resolved.requiresConfirmation, true);
+    assert.equal(resolved.zipResolution.status, scenario.status);
+    assert.equal(resolved.zipResolution.resolvedVia, scenario.via);
+    assert.deepEqual(resolved.candidates.map((c: { districtId: string }) => c.districtId), scenario.candidates);
+    if (!scenario.chosen) {
+      assert.equal(created.json().curriculumScope, "unresolved");
+      assert.equal(learner.curriculumFramework, null);
+      return;
+    }
+    assert.equal(created.json().curriculumScope, "region");
+    const confirm = (districtId: string) => app.inject({
+      method: "PATCH", url: `/api/users/learners/${learner.id}/affiliation`, headers,
+      payload: {
+        schoolingMode: "in_school", districtId, districtName: "Untrusted display name",
+        postalCode: scenario.zip, confirmed: true, evidence: { source: "onboarding_zip" },
+      },
+    });
+    const outside = await confirm("2733840");
+    assert.equal(outside.statusCode, 400, outside.body);
+    const confirmed = await confirm(scenario.chosen);
+    assert.equal(confirmed.statusCode, 200, confirmed.body);
+    assert.equal(confirmed.json().affiliation.schoolingMode, null, "parent assessment still owns schooling mode");
+    assert.equal(confirmed.json().affiliation.districtId, scenario.chosen);
+    assert.notEqual(confirmed.json().affiliation.districtName, "Untrusted display name");
+    const replay = await confirm(scenario.chosen);
+    assert.equal(replay.statusCode, 200, replay.body);
+    assert.equal(replay.json().idempotent, true);
+
+    const { learners } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [stored] = await db.select().from(learners).where(eq(learners.id, learner.id));
+    assert.equal(stored.region, "TX");
+    assert.equal(stored.districtId, scenario.chosen);
+    assert.equal(stored.curriculumAlignment.districtId, scenario.chosen);
+    assert.equal(stored.curriculumAlignment.grade_band, "4");
+    assert.ok(stored.curriculumFramework);
+
+    const stale = await app.inject({
+      method: "PATCH", url: `/api/users/learners/${learner.id}/affiliation`, headers,
+      payload: {
+        schoolingMode: "in_school", districtId: scenario.chosen, postalCode: "55104",
+        confirmed: true, evidence: { source: "onboarding_zip" },
+      },
+    });
+    assert.equal(stale.statusCode, 409, stale.body);
+    assert.equal(stale.json().error, "onboarding_location_changed");
+
+    await db.update(learners).set({ externalSchool: { name: "Synthetic Charter School" } }).where(eq(learners.id, learner.id));
+    const schoolBound = await confirm(scenario.chosen);
+    assert.equal(schoolBound.statusCode, 409, schoolBound.body);
+    assert.equal(schoolBound.json().error, "ineligible_onboarding_affiliation");
+
+    await db.update(learners).set({ confirmationSource: "roster_import", externalSchool: null }).where(eq(learners.id, learner.id));
+    const imported = await confirm(scenario.chosen);
+    assert.equal(imported.statusCode, 409, imported.body);
+    assert.equal(imported.json().error, "ineligible_onboarding_affiliation");
+  });
+}
+
+test("international enrollment distinguishes regional, national, and unresolved authority without fabricating a district", { skip: SKIP }, async (t) => {
+  const { app, db } = await setup();
+  const fetchOriginal = globalThis.fetch;
+  const fetchAuthority = t.mock.method(globalThis, "fetch", async (input: Parameters<typeof fetch>[0], options?: RequestInit) => {
+    const url = new URL(String(input));
+    if (url.pathname !== "/api/curriculum/jurisdictions/resolve") return fetchOriginal(input, options);
+    const country = url.searchParams.get("country");
+    const region = url.searchParams.get("region");
+    assert.equal(url.searchParams.get("postalCode"), null, "foreign postal codes are not sent to US ZIP resolution");
+    if (country === "GB" && region === "England") return Response.json({
+      country, region, districtId: "gb-england", districtName: "England curriculum catalogue",
+      frameworkCode: "UKNC", frameworkName: "National Curriculum in England",
+      authority: { jurisdictionPath: ["GB", "GB-ENG"] },
+    });
+    if (country === "NG") return Response.json({
+      country, region, districtId: "ng-lagos", districtName: "Lagos curriculum catalogue",
+      frameworkCode: "NERDC", frameworkName: "Nigeria NERDC Curriculum",
+      authority: { jurisdictionPath: ["NG"] },
+    });
+    return Response.json({ status: "unresolved", reason: "selection_required" }, { status: 409 });
+  });
+
+  for (const entry of [
+    { country: "GB", region: "England", scope: "region", framework: "National Curriculum in England" },
+    { country: "NG", region: "Lagos", scope: "country", framework: "Nigeria NERDC Curriculum" },
+    { country: "GB", region: undefined, scope: "unresolved", framework: null },
+  ] as const) {
+    const { parentToken } = await seed(db);
+    const location = { country: entry.country, ...(entry.region ? { region: entry.region } : {}) };
+    const preview = await app.inject({ method: "POST", url: "/api/curriculum/affiliations/resolve", payload: location });
+    assert.equal(preview.statusCode, 200, preview.body);
+    assert.deepEqual(preview.json().candidates, []);
+    assert.equal(preview.json().queryKind, entry.region ? "region" : "country");
+    assert.equal(preview.json().frameworkFallback.scope, entry.scope);
+
+    const response = await app.inject({
+      method: "POST", url: "/api/users/learners",
+      headers: { authorization: `Bearer ${parentToken}`, "idempotency-key": globalThis.crypto.randomUUID() },
+      payload: { name: "Enrollment learner", ...location, zipCode: "77002", gradeLevel: "4" },
+    });
+    assert.equal(response.statusCode, 200, response.body);
+    const { learner, curriculumScope } = response.json();
+    assert.equal(curriculumScope, entry.scope);
+    assert.equal(learner.region, entry.region ?? null);
+    assert.equal(learner.curriculumFramework, entry.framework);
+    assert.equal(learner.districtId, null);
+    assert.equal(learner.zipCode, null);
+    assert.equal(learner.curriculumAlignment.districtId, undefined);
+  }
+  assert.equal(fetchAuthority.mock.callCount(), 6);
 });
 
 test("parent confirms in_school affiliation with evidence; history + audit recorded", { skip: SKIP }, async () => {

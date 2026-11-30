@@ -26,9 +26,11 @@ import {
   INVITE_TTL_HOURS,
 } from "../lib/district-onboarding.js";
 import {
+  frameworkScopeOf,
   lookupCurriculumAsync,
   lookupCurriculumByCountry,
   resolveJurisdictionViaCurriculumSvc,
+  withoutDistrictAffiliation,
   type CurriculumResult,
 } from "../services/curriculum-lookup.js";
 import {
@@ -447,7 +449,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             } },
             zipCode: { type: "string" },
             country: { type: "string" },
-            region: { type: "string" },
+            region: { type: "string", maxLength: 64 },
             preferredLanguage: { type: "string" },
             // §24/§12 — org provisioning (district/school/NGO admin actor only).
             // The guardian is invited into the parent assessment + learner
@@ -516,11 +518,15 @@ export async function registerUserRoutes(app: FastifyInstance) {
         // legacy zipCode / country fields are absent; the legacy fields keep
         // driving it exactly as before otherwise.
         const explicit = body.location != null ? loc.location : null;
-        const zipCode: string | undefined =
+        const requestedZip: string | undefined =
           (typeof body.zipCode === "string" && body.zipCode) || explicit?.zip || undefined;
         const country: string | undefined =
           (typeof body.country === "string" && body.country) ||
           (explicit?.country ? explicit.country.toUpperCase() : explicit?.zip ? "US" : undefined);
+        // This family enrollment field is a US ZIP, not an international postcode.
+        const zipCode = !isAdminActor && country && country.trim().toUpperCase() !== "US"
+          ? undefined
+          : requestedZip;
 
         let parentUserId: string | undefined;
         let tenantId: string | undefined;
@@ -725,11 +731,17 @@ export async function registerUserRoutes(app: FastifyInstance) {
           })
           .returning();
 
-        const curriculum = await lookupCurriculumAsync({
+        const region = typeof body.region === "string" ? body.region.trim() || undefined : undefined;
+        const resolvedCurriculum = await lookupCurriculumAsync({
           zipCode,
           country,
-          region: body.region,
+          region,
         });
+        const homeMode = mode.value === "homeschool" || mode.value === "not_in_school";
+        const curriculum = isAdminActor || (homeMode && resolvedCurriculum.country === "US")
+          ? resolvedCurriculum
+          : withoutDistrictAffiliation(resolvedCurriculum);
+        const curriculumScope = frameworkScopeOf(curriculum);
 
         // F-43: when the jurisdiction can't be resolved to a real framework the
         // resolver returns a pending placeholder. The learner is still created,
@@ -758,7 +770,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               supportPreferences: body.supportPreferences ?? {},
               zipCode,
               country: country || "US",
-              region: body.region,
+              region: isAdminActor ? body.region : curriculum.region ?? curriculum.state ?? region,
               schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
               districtName: curriculum.districtName,
@@ -1038,6 +1050,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
           learner: presentLearner(learner, {
             includeDateOfBirth: !isAdminActor && !user.act && !user.imp_sid,
           }),
+          curriculumScope,
           requiresParentConsent,
           // F-43: signal that the learner's curriculum could not be resolved and
           // was routed to the district manual-review queue (framework left NULL).

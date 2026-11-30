@@ -13,8 +13,9 @@ import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { readSessionPendingLearnerCreate, writeSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
-import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { CURRICULUM_REGION_MAX_LENGTH, curriculumNoticeKey, districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
+import type { Learner } from "@/lib/contracts/types";
 import type { ExactGrade } from "@/lib/onboarding/exact-grade";
 import { readDob, type DobFields } from "@/lib/onboarding/dob";
 import { DobGradeFields, EMPTY_DOB, type SuggestionPlace } from "@/components/onboarding/DobGradeFields";
@@ -44,10 +45,13 @@ export default function AddLearnerPage() {
   const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
   const [grade, setGrade] = React.useState<ExactGrade | "">("");
   const [iep, setIep] = React.useState<string>("");
-  // FX10: the ZIP sets the curriculum; families outside the US give the country instead.
+  // US ZIPs can suggest districts. International regions resolve standards where available.
   const [zip, setZip] = React.useState("");
   const [outsideUs, setOutsideUs] = React.useState(false);
   const [country, setCountry] = React.useState("");
+  const [region, setRegion] = React.useState("");
+  const [curriculumScope, setCurriculumScope] = React.useState<Learner["curriculumScope"]>();
+  const curriculumNotice = curriculumNoticeKey(curriculumScope);
   const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
   const [picked, setPicked] = React.useState<string | null>(null);
   const [districtBusy, setDistrictBusy] = React.useState(false);
@@ -106,11 +110,14 @@ export default function AddLearnerPage() {
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade,
       iep,
-      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+      ...(outsideUs && countryCode
+        ? { country: countryCode, ...(region.trim() ? { region: region.trim() } : {}) }
+        : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, (input) => api.createLearner(input));
     keepPendingCreate(pending);
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
+      setCurriculumScope(res.data.curriculumScope);
       setUnapplied(unappliedCorrections ?? []);
       setSavedName(unappliedCorrections?.includes("firstName") ? res.data.firstName : null);
       // FX10: a ZIP that spans districts (or a PO-box ZIP) asks the parent;
@@ -229,6 +236,18 @@ export default function AddLearnerPage() {
                     )}
                   />
                   {placeError && <FieldError>{ta("countryInvalid")}</FieldError>}
+                  <label htmlFor="ln-region" className="mb-1.5 mt-3 block text-sm font-extrabold text-ink">
+                    {ta("regionOptional")}
+                  </label>
+                  <input
+                    id="ln-region"
+                    value={region}
+                    maxLength={CURRICULUM_REGION_MAX_LENGTH}
+                    autoComplete="address-level1"
+                    onChange={(e) => setRegion(e.target.value)}
+                    aria-describedby="ln-place-why"
+                    className="h-[50px] w-full rounded-lg border-[1.5px] border-border bg-white px-[15px] text-base text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+                  />
                 </>
               ) : (
                 <>
@@ -255,10 +274,10 @@ export default function AddLearnerPage() {
                   {placeError && <FieldError>{ta("zipInvalid")}</FieldError>}
                 </>
               )}
-              <p id="ln-place-why" className="mt-2 text-xs text-muted-faint">{ta("zipWhy")}</p>
+              <p id="ln-place-why" className="mt-2 text-xs text-muted-faint">{ta(outsideUs ? "regionWhy" : "zipWhy")}</p>
               <button
                 type="button"
-                onClick={() => setOutsideUs((v) => !v)}
+                onClick={() => { setOutsideUs((v) => !v); setRegion(""); }}
                 data-testid="onboarding-outside-us"
                 className="mt-1.5 min-h-[44px] text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
@@ -407,7 +426,7 @@ export default function AddLearnerPage() {
                   candidateCount: choice.kind === "pick" ? choice.candidates.length : 1,
                 });
                 setDistrictBusy(false);
-                if (saved) setPhase("done");
+                if (saved) { setCurriculumScope(undefined); setPhase("done"); }
                 else setDistrictError(true);
               }}
             >
@@ -442,6 +461,11 @@ export default function AddLearnerPage() {
             <p className="mx-auto mb-6 mt-2 max-w-sm text-sm leading-relaxed text-muted">
               {ta("doneBody")}
             </p>
+            {curriculumNotice && (
+              <p data-testid="onboarding-curriculum-scope" role="status" className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-muted">
+                {ta(curriculumNotice)}
+              </p>
+            )}
             {iep === "yes" && (
               <p className="mx-auto -mt-3 mb-6 max-w-sm text-sm leading-relaxed text-muted">{ta("iepYesNext")}</p>
             )}

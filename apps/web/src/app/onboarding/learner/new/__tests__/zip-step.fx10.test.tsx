@@ -103,7 +103,7 @@ const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0))
 
 describe("FX10 onboarding ZIP", () => {
   it("explains why and requires a valid US ZIP before the learner can be created", async () => {
-    expect(host.textContent).toContain("So lessons follow what schools near you teach");
+    expect(host.textContent).toContain("Your ZIP code helps us find nearby school districts and state standards.");
     await type(q("#ln-name") as HTMLInputElement, "Ada");
     await enterDobAndConfirmGrade();
     expect(submitButton().disabled).toBe(true);
@@ -116,8 +116,8 @@ describe("FX10 onboarding ZIP", () => {
     expect(submitButton().disabled).toBe(false);
   });
 
-  it("outside the US records the country instead of a ZIP", async () => {
-    resolveAffiliation.mockResolvedValue({ status: "success", data: null });
+  it("shows a national standards fallback only when canonical enrollment records it", async () => {
+    createLearner.mockResolvedValue({ status: "success", data: { id: "L1", curriculumScope: "country" } });
     await type(q("#ln-name") as HTMLInputElement, "Ada");
     await act(async () => q('[data-testid="onboarding-outside-us"]')!.click());
     expect(q("#ln-zip")).toBeNull();
@@ -134,6 +134,22 @@ describe("FX10 onboarding ZIP", () => {
     );
     expect(createLearner.mock.calls[0]![0]).not.toHaveProperty("zipCode");
     expect(resolveAffiliation).not.toHaveBeenCalled();
+    expect(q('[data-testid="onboarding-curriculum-scope"]')?.textContent).toContain("national standards");
+  });
+
+  it.each(["region", "unresolved"] as const)("forwards an international region and renders the %s receipt", async (curriculumScope) => {
+    createLearner.mockResolvedValue({ status: "success", data: { id: "L1", curriculumScope } });
+    await type(q("#ln-name") as HTMLInputElement, "Ada");
+    await act(async () => q('[data-testid="onboarding-outside-us"]')!.click());
+    await type(q("#ln-country") as HTMLInputElement, "gb");
+    await type(q("#ln-region") as HTMLInputElement, " England ");
+    await enterDobAndConfirmGrade();
+    await act(async () => submitButton().click());
+    expect(createLearner).toHaveBeenCalledWith(expect.objectContaining({ country: "GB", region: "England" }));
+    expect(resolveAffiliation).not.toHaveBeenCalled();
+    expect(q('[data-testid="onboarding-curriculum-scope"]')?.textContent).toContain(
+      curriculumScope === "region" ? "regional standards" : "pending review",
+    );
   });
 
   it("a ZIP spanning districts shows ranked candidates and saves the parent's pick", async () => {

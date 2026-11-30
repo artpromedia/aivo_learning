@@ -542,9 +542,10 @@ export const createLearner = (input: {
   lastName?: string;
   grade?: string;
   iep?: string;
-  /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
+  /** US five-digit ZIP, or the international country and optional region. */
   zipCode?: string;
   country?: string;
+  region?: string;
   /**
    * `YYYY-MM-DD`. With no grade, the server chooses the grade from it
    * (docs/onboarding/dob-grade-wire-contract.md); grade or date is required.
@@ -7441,9 +7442,14 @@ export interface AffiliationCandidate {
 
 export interface AffiliationResolveResult {
   requiresConfirmation: boolean;
-  queryKind: "zip" | "city" | "name";
+  queryKind: "zip" | "city" | "name" | "region" | "country";
   candidates: AffiliationCandidate[];
-  frameworkFallback: { framework: string | null; status: string; jurisdiction: string | null };
+  frameworkFallback: {
+    framework: string | null;
+    status: string;
+    jurisdiction: string | null;
+    scope?: "country" | "region" | "unresolved";
+  };
 }
 
 export const resolveAffiliation = (input: {
@@ -7485,6 +7491,7 @@ export const confirmAffiliation = (
     schoolingMode: string;
     districtId?: string | null;
     districtName?: string | null;
+    postalCode?: string | null;
     schoolId?: string | null;
     externalSchool?: { name: string; type?: string; city?: string; state?: string } | null;
     academicYear?: string;

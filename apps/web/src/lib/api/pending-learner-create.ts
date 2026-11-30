@@ -43,7 +43,7 @@ export const PENDING_LEARNER_CREATE_SESSION_KEY = "aivo.onboarding.pending-learn
 /** The shape the BFF and identity-svc accept for an operation key. */
 const OPERATION_KEY = /^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/;
 /** Every field a create body can carry, in the order createLearner declares them. */
-const BODY_FIELDS = ["firstName", "lastName", "grade", "iep", "zipCode", "country", "dateOfBirth", "schoolingMode"] as const;
+const BODY_FIELDS = ["firstName", "lastName", "grade", "iep", "zipCode", "country", "region", "dateOfBirth", "schoolingMode"] as const;
 /** A record stamped later than this past "now" comes from a clock that has since been set back. */
 const CLOCK_SKEW_MS = 60_000;
 

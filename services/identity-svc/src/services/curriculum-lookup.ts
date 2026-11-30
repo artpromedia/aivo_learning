@@ -1060,6 +1060,8 @@ export interface CurriculumResult {
   authorityId?: string;
   authorityVersionId?: string;
   coverageState?: string;
+  /** Scope of the governing standards, independent of any catalogue content scope. */
+  frameworkScope?: "country" | "region";
   /**
    * Set on a pending result when curriculum-svc answered with an explicit
    * unresolved body: the closed reason (`selection_required`,
@@ -1075,6 +1077,32 @@ export interface CurriculumResult {
    * area weight. No `districtId` is set alongside it: nothing was picked.
    */
   districtCandidates?: Array<{ districtId: string; districtName: string; state: string; weight: number }>;
+}
+
+/** A school location lookup may supply standards without confirming a district. */
+export function frameworkScopeOf(result: CurriculumResult): "country" | "region" | "unresolved" {
+  if (result.pending || !result.curriculumFramework) return "unresolved";
+  return result.frameworkScope ?? (result.state || result.region ? "region" : "country");
+}
+
+/** Residential ZIP evidence can select state standards while district affiliation awaits the parent. */
+export function withoutDistrictAffiliation(result: CurriculumResult): CurriculumResult {
+  const { districtId, districtName, curriculumAlignment, ...rest } = result;
+  const { districtId: _id, districtName: _name, catalogueDistrictId, ...alignment } = curriculumAlignment;
+  if (alignment.source === "nces_zip_district") alignment.source = "state_match";
+  return { ...rest, curriculumAlignment: alignment };
+}
+
+/** State standards for an NCES candidate state. The lesson resolver handles governed content. */
+export function curriculumForConfirmedUsDistrict(state: string): CurriculumResult | null {
+  const fw = US_STATE_FRAMEWORKS[state];
+  return fw ? {
+    country: "US",
+    state,
+    curriculumFramework: fw.framework,
+    standards: fw.standards,
+    curriculumAlignment: { framework: fw.framework, standards: fw.standards, state, source: "nces_zip_district" },
+  } : null;
 }
 
 /**
@@ -1346,7 +1374,11 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
       districtName: string | null;
       frameworkCode: string;
       frameworkName: string;
-      authority?: { authorityId?: string; authorityVersionId?: string } | null;
+      authority?: {
+        authorityId?: string;
+        authorityVersionId?: string;
+        jurisdictionPath?: string[];
+      } | null;
       coverage?: { state?: string } | null;
     };
     const country = (body.country ?? opts.country).toUpperCase();
@@ -1361,6 +1393,7 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
     const canonical = canonicalizeDistrictIdSync(catalogueDistrictId);
     const districtId = canonical?.canonicalNcesId ?? catalogueDistrictId;
     const districtName = body.districtName ?? undefined;
+    const jurisdictionPath = body.authority?.jurisdictionPath;
     return {
       country,
       region: body.region ?? undefined,
@@ -1372,6 +1405,9 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
       authorityId: body.authority?.authorityId,
       authorityVersionId: body.authority?.authorityVersionId,
       coverageState: body.coverage?.state,
+      ...(jurisdictionPath?.length
+        ? { frameworkScope: jurisdictionPath.length === 1 ? "country" : "region" }
+        : {}),
       curriculumAlignment: {
         framework: body.frameworkName,
         standards: body.frameworkCode,
@@ -1427,19 +1463,20 @@ export async function lookupCurriculumAsync(opts: {
   country?: string;
   region?: string;
 }): Promise<CurriculumResult> {
-  if (opts.zipCode) {
+  const country = opts.country?.trim().toUpperCase();
+  if (opts.zipCode && (!country || country === "US")) {
     const result = await lookupCurriculumByZipAsync(opts.zipCode);
     if (result) return result;
   }
-  if (opts.country) {
+  if (country) {
     // Authoritative source first (ADR 0040); static map is warm-start cache.
     const svc = await resolveJurisdictionViaCurriculumSvc({
-      country: opts.country,
+      country,
       region: opts.region,
-      postalCode: opts.zipCode,
+      postalCode: country === "US" ? opts.zipCode : undefined,
     });
     if (svc) return svc;
-    const result = lookupCurriculumByCountry(opts.country);
+    const result = lookupCurriculumByCountry(country);
     // F-43: `country_match` is a real, jurisdiction-specific framework for a
     // GENUINELY NATIONAL system (Nigeria → NERDC) — keep it. But
     // `country_default` (US → CCSS with NO location specificity) and
@@ -1457,7 +1494,7 @@ export async function lookupCurriculumAsync(opts: {
     const guessed =
       !result ||
       UNRESOLVED_SOURCES.has(source ?? "") ||
-      (source === "country_match" && SUBNATIONAL_AUTHORITY_COUNTRIES.has(opts.country.toUpperCase()));
+      (source === "country_match" && SUBNATIONAL_AUTHORITY_COUNTRIES.has(country));
     if (result && !guessed) {
       return result;
     }
@@ -1466,7 +1503,7 @@ export async function lookupCurriculumAsync(opts: {
   // silently assign a possibly-wrong default — return a manual-review
   // placeholder so the persisting caller leaves the framework NULL and the
   // learner lands in the district unmapped/review queue.
-  return pendingReviewCurriculum(opts);
+  return pendingReviewCurriculum({ ...opts, country });
 }
 
 /**
