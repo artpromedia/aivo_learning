@@ -283,3 +283,12 @@ test("bridge-generated content clears the family check only under the staging br
     }
   }
 });
+
+test("servedRedteamReviewTimeoutMs defaults to 45s and honours bounded AIVO_REDTEAM_REVIEW_TIMEOUT_MS", async () => {
+  const { servedRedteamReviewTimeoutMs } = await import("../src/services/served-lesson-gate.js");
+  assert.equal(servedRedteamReviewTimeoutMs({}), 45_000);
+  assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "60000" }), 60_000);
+  assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "500" }), 45_000);
+  assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "999999" }), 45_000);
+  assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "nope" }), 45_000);
+});

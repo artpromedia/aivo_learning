@@ -36,12 +36,32 @@ import {
 } from "./redteam-review-agent.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
+const REDTEAM_REVIEW_TIMEOUT_ENV = "AIVO_REDTEAM_REVIEW_TIMEOUT_MS";
+const DEFAULT_SERVED_REDTEAM_REVIEW_TIMEOUT_MS = 45_000;
+const MIN_REDTEAM_REVIEW_TIMEOUT_MS = 1_000;
+const MAX_REDTEAM_REVIEW_TIMEOUT_MS = 120_000;
 const HUMAN_AUTHORED_GENERATOR_FAMILY = "human_authored";
 
 export function unifiedEnvelopeGatesEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "true", "on"].includes((env[UNIFIED_ENVELOPE_GATES_ENV] ?? "").trim().toLowerCase());
+}
+
+/**
+ * Per-stage timeout for live served-lesson WS9 red-team review calls.
+ * Defaults to 45s (above hosted test-bridge adaptive-thinking latency ~20s,
+ * below ai-svc's 60s bridge timeout); overridable via AIVO_REDTEAM_REVIEW_TIMEOUT_MS.
+ */
+export function servedRedteamReviewTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env[REDTEAM_REVIEW_TIMEOUT_ENV]?.trim();
+  if (!raw) return DEFAULT_SERVED_REDTEAM_REVIEW_TIMEOUT_MS;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < MIN_REDTEAM_REVIEW_TIMEOUT_MS || parsed > MAX_REDTEAM_REVIEW_TIMEOUT_MS) {
+    return DEFAULT_SERVED_REDTEAM_REVIEW_TIMEOUT_MS;
+  }
+  return parsed;
 }
 
 /**
@@ -183,12 +203,26 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
       generatorModelId: input.generatorModelId,
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
+      timeoutMs: servedRedteamReviewTimeoutMs(),
       ...(input.expected ? { expectedAnswerKey: input.expected } : {}),
       allowBridgeSameFamily: true,
     });
   } catch (error) {
     // Independence violations throw before any review: no verdict exists.
     throw new Error(`redteam_review_refused: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  if (verdict.outcome !== "passed") {
+    learningRouteLog.logger.warn(
+      {
+        event: "redteam_review_verdict_not_passed",
+        tenantId: input.tenantId,
+        lessonDigest,
+        outcome: verdict.outcome,
+        failureReasons: verdict.failureReasons.slice(0, 8),
+        reviewerModelId: verdict.reviewerModelId,
+      },
+      "WS9 red-team review did not pass; served lesson will fail closed",
+    );
   }
   if (verdict.outcome !== "unavailable_refused") {
     await db
