@@ -11,22 +11,28 @@ import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 const mockIntake = jest.fn();
+const mockConfirmIntake = jest.fn();
+const mockNavigate = jest.fn();
+const mockUpload = jest.fn();
+const mockRecognition = jest.fn();
 
 jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({ navigate: jest.fn(), setScreen: jest.fn(), scenario: "populated", intent: null }),
+  useApp: () => ({ navigate: mockNavigate, setScreen: jest.fn(), scenario: "populated", intent: null }),
   useSessionUserId: () => "learner-1",
 }));
 // The new lines come from the real English mobile catalog; other keys render as
 // their key (the intake's chip labels probe keys that are not in the catalog).
 jest.mock("@mobile/i18n", () => {
   const en = jest.requireActual("../../messages/en.json") as Record<string, unknown>;
-  const lookup = (path: string): unknown =>
-    path.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), en);
+  const sharedEn = jest.requireActual("@messages/en.json") as Record<string, unknown>;
+  const lookup = (catalog: Record<string, unknown>, path: string): unknown =>
+    path.split(".").reduce<unknown>((node, part) => (node && typeof node === "object" ? (node as Record<string, unknown>)[part] : undefined), catalog);
   return {
     useLocale: () => ({ locale: "en" }),
     useTranslations: (ns?: string) => {
       const t = (key: string) => {
-        const hit = lookup(ns ? `${ns}.${key}` : key);
+        const path = ns ? `${ns}.${key}` : key;
+        const hit = lookup(en, path) ?? lookup(sharedEn, path);
         return typeof hit === "string" ? hit : key;
       };
       t.raw = () => undefined;
@@ -49,14 +55,14 @@ jest.mock("@mobile/shared", () => ({
     getLearner: jest.fn(async () => ({ status: "success", data: { id: "learner-1" } })),
     listLessonRuns: jest.fn(async () => ({ status: "success", data: [] })),
     getLearnerEngagement: jest.fn(async () => ({ status: "success", data: undefined })),
-    uploadHomework: jest.fn(),
-    getHomeworkRecognition: jest.fn(),
+    uploadHomework: (...args: unknown[]) => mockUpload(...args),
+    getHomeworkRecognition: (...args: unknown[]) => mockRecognition(...args),
     getHomeworkArtifact: jest.fn(),
   },
   useResult: jest.requireActual("@/lib/api/useResult").useResult,
 }));
 jest.mock("@/lib/api/lesson-shell", () => ({
-  confirmHomeworkIntake: jest.fn(),
+  confirmHomeworkIntake: (...args: unknown[]) => mockConfirmIntake(...args),
   lessonShellHomeworkIntake: (...args: unknown[]) => mockIntake(...args),
   rejectHomeworkIntake: jest.fn(),
 }));
@@ -107,9 +113,34 @@ const realFetch = global.fetch;
 let fetchMock: jest.Mock;
 const capabilityCalls = () =>
   fetchMock.mock.calls.map(([url]) => String(url)).filter((url) => url.includes("/api/tutors/homework/capabilities"));
+const uploadCalls = () =>
+  fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/api/bff/tutor/api/tutors/homework/upload"));
+
+const question = { itemNumber: "2", questionIndex: 0, questionId: "q-canonical", questionRevision: 1 };
+const typedAssignment = {
+  id: "hw-1",
+  subject: "math",
+  status: "READY",
+  problemCount: 1,
+  confirmation: {
+    contract: "homework-confirmation/1",
+    assignmentId: "hw-1",
+    assignmentVersion: 1,
+    source: { kind: "typed", artifactId: null },
+    items: [{ ...question, status: "confirmed", basis: "typed_source" }],
+  },
+};
+const typeAndSend = (text = "What is 3 x 4?") => {
+  fireEvent.changeText(screen.getByTestId("homework-typed-intake"), text);
+  fireEvent.press(screen.getByTestId("homework-typed-send"));
+};
 
 beforeEach(() => {
   mockIntake.mockReset();
+  mockConfirmIntake.mockReset();
+  mockNavigate.mockClear();
+  mockUpload.mockReset().mockImplementation(jest.requireActual("@/lib/api").uploadHomework);
+  mockRecognition.mockReset().mockResolvedValue({ status: "error" });
   documentPicker.getDocumentAsync.mockClear();
   fetchMock = jest.fn();
   global.fetch = fetchMock as unknown as typeof fetch;
@@ -119,7 +150,9 @@ afterAll(() => {
 });
 
 test("photo reading unavailable: no camera or gallery, one plain line, typed entry and PDF upload lead", async () => {
-  fetchMock.mockResolvedValue(response(200, capabilities("unavailable")));
+  fetchMock.mockImplementation(async (url: string) => String(url).endsWith("/homework/upload")
+    ? response(200, { assignment: typedAssignment })
+    : response(200, capabilities("unavailable")));
   render(<Homework />);
 
   const line = await screen.findByTestId("homework-photo-unavailable");
@@ -132,16 +165,19 @@ test("photo reading unavailable: no camera or gallery, one plain line, typed ent
   // The capabilities read was for this learner, through the tutor BFF.
   expect(capabilityCalls()).toEqual([expect.stringContaining("/api/bff/tutor/api/tutors/homework/capabilities?learnerId=learner-1")]);
 
-  // Typed entry is there and works through the existing intake.
-  expect(screen.getByTestId("homework-typed-intake")).toBeTruthy();
-  mockIntake.mockResolvedValue({
-    status: "success",
-    data: { intakeId: "intake-1", tutorSlug: "nova", detectedSubject: "MATH", confidence: "high", banner: "Math", taskText: "What is 3 x 4?", objectiveGuess: null },
+  typeAndSend("  What is 3 x 4? ");
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("homework-session", {
+    intent: expect.objectContaining({
+      params: { assignmentId: "hw-1", confirmedItems: JSON.stringify([question]) },
+    }),
+  }));
+  expect(uploadCalls()).toHaveLength(1);
+  const [, request] = uploadCalls()[0];
+  expect(JSON.parse(request.body)).toEqual({
+    learnerId: "learner-1", textInput: "What is 3 x 4?", confirmationContract: "homework-confirmation/1",
   });
-  fireEvent.changeText(screen.getByTestId("homework-typed-intake"), "What is 3 x 4?");
-  fireEvent.press(screen.getByTestId("homework-typed-send"));
-  expect(await screen.findByTestId("homework-detected")).toBeTruthy();
-  expect(mockIntake).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", text: "What is 3 x 4?" }));
+  expect(request.headers["Idempotency-Key"]).toEqual(expect.stringMatching(/^hw-typed-/));
+  expect(mockIntake).not.toHaveBeenCalled();
   expect(screen.queryByTestId("homework-ocr-error")).toBeNull();
   expect(screen.queryByTestId("homework-unavailable")).toBeNull();
 
@@ -151,6 +187,94 @@ test("photo reading unavailable: no camera or gallery, one plain line, typed ent
   expect(screen.getByText("Upload a PDF")).toBeTruthy();
   fireEvent.press(file);
   await waitFor(() => expect(documentPicker.getDocumentAsync).toHaveBeenCalledWith(expect.objectContaining({ type: ["application/pdf"] })));
+});
+
+test("a failed typed submission preserves the draft and retries the same request once", async () => {
+  fetchMock.mockResolvedValue(response(200, capabilities("available")));
+  let rejectUpload!: (error: Error) => void;
+  mockUpload.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectUpload = reject; }))
+    .mockResolvedValueOnce({ status: "success", data: typedAssignment });
+  render(<Homework />);
+  typeAndSend();
+  fireEvent.press(screen.getByTestId("homework-typed-send"));
+  expect(mockUpload).toHaveBeenCalledTimes(1);
+  rejectUpload(new Error("connection lost"));
+  expect(await screen.findByTestId("homework-typed-error")).toBeTruthy();
+  expect(screen.getByTestId("homework-typed-intake").props.value).toBe("What is 3 x 4?");
+  expect(mockNavigate).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId("homework-typed-send"));
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(1));
+  expect(mockUpload.mock.calls[1]).toEqual(mockUpload.mock.calls[0]);
+});
+
+test("an incomplete typed receipt is retried until the same assignment has confirmed question IDs", async () => {
+  fetchMock.mockResolvedValue(response(200, capabilities("available")));
+  mockUpload.mockResolvedValue({ status: "success", data: {
+    ...typedAssignment,
+    confirmation: { ...typedAssignment.confirmation, items: [{ ...question, questionId: "", status: "confirmed" }] },
+  } });
+  mockRecognition.mockResolvedValueOnce({ status: "success", data: { assignmentId: "other-assignment", confirmation: typedAssignment.confirmation } })
+    .mockResolvedValueOnce({ status: "success", data: { assignmentId: "hw-1", confirmation: typedAssignment.confirmation } });
+  render(<Homework />);
+  typeAndSend();
+  expect(await screen.findByTestId("homework-typed-error")).toBeTruthy();
+  expect(mockNavigate).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId("homework-typed-send"));
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("homework-session", {
+    intent: expect.objectContaining({
+      params: { assignmentId: "hw-1", confirmedItems: JSON.stringify([question]) },
+    }),
+  }));
+  expect(mockUpload).toHaveBeenCalledTimes(1);
+  expect(mockRecognition.mock.calls).toEqual([["hw-1"], ["hw-1"]]);
+});
+
+test("a typed receipt with an unresolved question opens review before coaching", async () => {
+  fetchMock.mockResolvedValue(response(200, capabilities("available")));
+  mockUpload.mockResolvedValue({ status: "success", data: {
+    ...typedAssignment,
+    confirmation: {
+      ...typedAssignment.confirmation,
+      items: [{
+        ...question, status: "unconfirmed", question: { text: "What is 3 x 4?", choices: [], visualSupports: [] },
+      }],
+    },
+  } });
+  render(<Homework />);
+  typeAndSend();
+  expect(await screen.findByTestId("homework-review")).toBeTruthy();
+  expect(screen.getByTestId("homework-review-start").props.accessibilityState.disabled).toBe(true);
+  expect(mockNavigate).not.toHaveBeenCalled();
+});
+
+test("the canonical monthly quota refusal pauses typed entry and keeps the draft", async () => {
+  fetchMock.mockImplementation(async (url: string) => String(url).endsWith("/homework/upload")
+    ? response(402, { error: "Allowance used", code: "homework_helper_exhausted", locked: true, resetsAt: "2026-12-01T00:00:00Z" })
+    : response(200, capabilities("available")));
+  render(<Homework />);
+  typeAndSend();
+  expect(await screen.findByTestId("homework-minutes-paused-card")).toBeTruthy();
+  expect(mockNavigate).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByText("Back to Homework"));
+  expect(screen.getByTestId("homework-typed-intake").props.value).toBe("What is 3 x 4?");
+});
+
+test("a subject chip still creates and confirms a subject-only tutor intake", async () => {
+  fetchMock.mockResolvedValue(response(200, capabilities("available")));
+  mockIntake.mockResolvedValue({ status: "success", data: {
+    intakeId: "intake-1", tutorSlug: "nova", detectedSubject: "MATH", confidence: "chip", banner: "Math", taskText: null, objectiveGuess: null,
+  } });
+  mockConfirmIntake.mockResolvedValue({ status: "success", data: { status: "confirmed" } });
+  render(<Homework />);
+  fireEvent.changeText(screen.getByTestId("homework-typed-intake"), "Unsubmitted draft");
+  fireEvent.press(screen.getByTestId("homework-chip-math"));
+  fireEvent.press(await screen.findByTestId("homework-detected-start"));
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith("stage", expect.objectContaining({
+    intent: expect.objectContaining({ params: { tutorId: "nova", intakeId: "intake-1" } }),
+  })));
+  expect(mockIntake).toHaveBeenCalledWith({ learnerId: "learner-1", subject: "math" });
+  expect(mockConfirmIntake).toHaveBeenCalledWith("intake-1");
+  expect(mockUpload).not.toHaveBeenCalled();
 });
 
 test("while capabilities load, no photo capture is offered and nothing claims either way", async () => {

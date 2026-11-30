@@ -183,6 +183,7 @@ function HomeworkSessionBody({ tablet }: { tablet?: boolean }) {
         }
         return (
           <WorkspaceBody
+            key={`${learnerId}:${assignment.id}`}
             assignment={assignment}
             learnerId={learnerId}
             locale={locale}
@@ -445,9 +446,20 @@ function WorkspaceBody({
     const r = await api.startHomeworkSession(learnerId, assignment.id);
     setStarting(false);
     if (r.status === "success" && r.data) {
-      const applyIdentities = (items: typeof r.data.adaptedProblems) =>
+      const { recognition } = r.data;
+      // Refresh the canonical question bindings on resume. Older servers may
+      // omit recognition; only those sessions need the intake receipt hints.
+      const currentItems = recognition?.assignmentId === assignment.id && Array.isArray(recognition.items)
+        ? recognition.items.filter((item) => item?.status === "confirmed")
+        : [];
+      const applyIdentities = (items: HomeworkProblem[]) =>
         items?.map((problem, index) => {
-          const identity = confirmedItems.find((item) => item.questionIndex === index);
+          const itemNumber = problem && typeof problem === "object" ? problem.problem_number ?? problem.number : undefined;
+          const identity = recognition === undefined
+            ? confirmedItems.find((item) => item.questionIndex === index)
+            : currentItems.find((item) => itemNumber === undefined
+              ? item.questionIndex === index
+              : item.itemNumber === String(itemNumber));
           if (!identity) return problem;
           return typeof problem === "string"
             ? { text: problem, questionId: identity.questionId, questionRevision: identity.questionRevision }

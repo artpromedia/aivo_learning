@@ -1794,6 +1794,7 @@ export interface HomeworkSessionStart {
   runtimeState?: HomeworkSessionRuntimeState;
   work?: HomeworkWorkView | null;
   solutionReveal?: HomeworkSolutionRevealBlock;
+  recognition?: HomeworkConfirmationState | null;
   exampleCards?: HomeworkExampleCardReleasePayload;
 }
 export interface HomeworkChatMessage {
