@@ -27,7 +27,7 @@
 
 import { createHash } from "node:crypto";
 import zlib from "node:zlib";
-import { SNAPSHOT_SCHEMA, executedAtMs, getPath, isInconclusiveConclusion, isNegativeConclusion, negativeEvidenceTitleRe, requiredEvidence } from "./candidate-evidence-core.mjs";
+import { CONTENT_SUBJECT_PATH, SNAPSHOT_SCHEMA, executedAtMs, getPath, globMatch, isInconclusiveConclusion, isNegativeConclusion, negativeEvidenceTitleRe, requiredEvidence } from "./candidate-evidence-core.mjs";
 
 export const MAX_ARTIFACT_BYTES = 25 * 1024 * 1024;
 const sha256Hex = (data) => createHash("sha256").update(data).digest("hex");
@@ -173,14 +173,17 @@ export function createGitHubClient({
     return res.json();
   }
 
-  /** Paginate a list endpoint; `complete` is false when the page cap cut it short. */
+  /**
+   * Paginate a list endpoint; `complete` is false when the page cap cut it
+   * short. `key` null: the endpoint returns a bare array (e.g. commits/{sha}/pulls).
+   */
   async function listAll(path, key, { maxPages = 5 } = {}) {
     const items = [];
     let total = null;
     for (let page = 1; page <= maxPages; page++) {
       const sep = path.includes("?") ? "&" : "?";
       const data = await getJson(`${path}${sep}per_page=100&page=${page}`);
-      const batch = Array.isArray(data?.[key]) ? data[key] : [];
+      const batch = key === null ? (Array.isArray(data) ? data : []) : Array.isArray(data?.[key]) ? data[key] : [];
       if (Number.isInteger(data?.total_count)) total = data.total_count;
       items.push(...batch);
       if (batch.length < 100) return { items, complete: total === null || items.length >= total };
@@ -255,6 +258,7 @@ export function normalizeArtifact(a) {
     sizeInBytes: a.size_in_bytes ?? null,
     expired: a.expired === true,
     createdAt: a.created_at,
+    expiresAt: a.expires_at ?? null,
     workflowRunId: a.workflow_run?.id ?? null,
     workflowRunHeadSha: a.workflow_run?.head_sha ?? null,
   };
@@ -277,7 +281,8 @@ async function observeArtifactContent({ client, repository, artifact, spec, cach
     const zipDigest = `sha256:${sha256Hex(zip)}`;
     if (artifact.digest && artifact.digest !== zipDigest) throw new Error(`downloaded archive digest ${zipDigest} != API digest ${artifact.digest}`);
     const bytes = pickZipEntry(readZipEntries(zip), spec.file);
-    out = { content: JSON.parse(bytes.toString("utf8")), contentSha256: sha256Hex(bytes), contentError: null };
+    const text = bytes.toString("utf8");
+    out = { content: spec.format === "text" ? text.trim() : JSON.parse(text), contentSha256: sha256Hex(bytes), contentError: null };
   } catch (err) {
     out = { content: null, contentSha256: null, contentError: sanitizeError(err) };
   }
@@ -387,6 +392,127 @@ async function listRuns({ client, repository, def, candidateSha, currentRun, max
     throw new Error(`${def.workflowPath}: ${tail.size} failed, cancelled or unfinished runs for ${candidateSha} beyond the newest ${maxRuns * 2} — negative evidence would be truncated`);
   }
   return [...kept, ...[...tail.values()].sort(byExecutionDescRaw)];
+}
+
+/** A pull request as GET commits/{sha}/pulls reports it (what the core binds). */
+export function normalizePull(p) {
+  return {
+    number: p.number,
+    state: p.state ?? null,
+    mergedAt: p.merged_at ?? null,
+    mergeCommitSha: typeof p.merge_commit_sha === "string" ? p.merge_commit_sha.toLowerCase() : null,
+    headSha: p.head?.sha ?? null,
+    headRepository: p.head?.repo?.full_name ?? null,
+    baseRef: p.base?.ref ?? null,
+    baseRepository: p.base?.repo?.full_name ?? null,
+  };
+}
+
+const carrySpec = (a) => ({ name: a.name, file: a.file, format: /\.json$/i.test(a.file) ? "json" : "text" });
+
+/**
+ * The run carry.json points at, observed as evidence: latest-attempt jobs,
+ * artifacts, EVERY earlier attempt when it is a re-run (a failure turned
+ * green by a re-run is never carried), and the content of the evidence's
+ * bound artifacts plus its tested-tree and plan artifacts.
+ */
+async function observeSourceRun({ client, repository, runId, def, cf, cache }) {
+  const run = normalizeRun(await client.getJson(`/repos/${repository}/actions/runs/${runId}`));
+  const jobs = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/jobs?filter=latest`, "jobs", { maxPages: 5 });
+  run.jobs = jobs.items.map(normalizeJob);
+  run.jobsComplete = jobs.complete;
+  const artifacts = await client.listAll(`/repos/${repository}/actions/runs/${run.id}/artifacts`, "artifacts", { maxPages: 3 });
+  run.artifacts = artifacts.items.map(normalizeArtifact);
+  run.artifactsComplete = artifacts.complete;
+  if (Number.isInteger(run.runAttempt) && run.runAttempt > 1) await observeEarlierAttempts({ client, repository, run });
+  const specs = [...contentSpecs(def).map((sp) => ({ ...sp, name: sp.name.replaceAll("{runId}", String(run.id)) })), carrySpec(cf.testedTreeArtifact), carrySpec(cf.planArtifact)];
+  for (const spec of specs) {
+    for (const a of run.artifacts) {
+      if (a.name !== spec.name || a.expired || a.workflowRunId !== run.id) continue;
+      Object.assign(a, await observeArtifactContent({ client, repository, artifact: a, spec, cache }));
+    }
+  }
+  return run;
+}
+
+/**
+ * Carried-evidence observation (policy carryForward) for one evidence id:
+ * only when the newest identity-matching run for the candidate has the
+ * carry-forward marker job. Reads carry.json, tree(C) (git/commits), the PRs
+ * GitHub associates with C (commits/{C}/pulls), the runs of the SAME
+ * workflow id for each merged PR's head (the verifier's own resolution of
+ * the source run), the run carry.json names, and the trees of the commits
+ * its attestations name. Nothing here decides; any read failure is recorded
+ * (the core HOLDs on it). Returns null when there is no carrier.
+ */
+async function collectCarry({ client, repository, policy, def, runs, candidateSha, cache }) {
+  const cf = policy.carryForward;
+  const carrier = runs
+    .filter(
+      (r) =>
+        r.headSha === candidateSha &&
+        r.repository === repository &&
+        r.path === def.workflowPath &&
+        r.workflowId === def.workflowId &&
+        def.events.includes(r.event) &&
+        def.branches.some((b) => globMatch(b, String(r.headBranch ?? ""))) &&
+        !(r.status === "completed" && r.conclusion === "skipped"),
+    )
+    .sort((a, b) => {
+      const ea = executedAtMs(a);
+      const eb = executedAtMs(b);
+      if (ea !== eb) return eb > ea ? 1 : -1;
+      return (b.id ?? 0) - (a.id ?? 0);
+    })[0];
+  if (!carrier || !(carrier.jobs ?? []).some((j) => j.name === cf.markerJob)) return null;
+  const carry = { carrierRunId: carrier.id, candidateTree: null, pulls: [], resolvedRuns: [], sourceRun: null, commitTrees: {}, errors: [] };
+  try {
+    const pointerSpec = carrySpec(cf.carryArtifact);
+    for (const a of carrier.artifacts ?? []) {
+      if (a.name !== pointerSpec.name || a.expired || a.workflowRunId !== carrier.id) continue;
+      Object.assign(a, await observeArtifactContent({ client, repository, artifact: a, spec: pointerSpec, cache }));
+    }
+    const commit = await client.getJson(`/repos/${repository}/git/commits/${candidateSha}`);
+    carry.candidateTree = typeof commit?.tree?.sha === "string" ? commit.tree.sha.toLowerCase() : null;
+    const pulls = await client.listAll(`/repos/${repository}/commits/${candidateSha}/pulls`, null, { maxPages: 1 });
+    if (!pulls.complete) throw new Error(`commits/${candidateSha}/pulls is truncated`);
+    carry.pulls = pulls.items.map(normalizePull);
+    const seen = new Set();
+    for (const pr of carry.pulls.filter((p) => p.mergedAt && p.mergeCommitSha === candidateSha && /^[0-9a-f]{40}$/.test(String(p.headSha)))) {
+      for (const event of cf.sourceEvents) {
+        const { items, complete } = await client.listAll(`/repos/${repository}/actions/workflows/${def.workflowId}/runs?head_sha=${pr.headSha}&event=${encodeURIComponent(event)}`, "workflow_runs", { maxPages: 2 });
+        if (!complete) throw new Error(`${def.workflowPath}: ${event} run list for PR #${pr.number} head ${pr.headSha} truncated`);
+        for (const r of items) {
+          if (seen.has(r.id)) continue;
+          seen.add(r.id);
+          carry.resolvedRuns.push(normalizeRun(r));
+        }
+      }
+    }
+    const ids = new Set(
+      (carrier.artifacts ?? [])
+        .filter((a) => a.name === pointerSpec.name && a.content && typeof a.content === "object")
+        .map((a) => Number(a.content.sourceRunId))
+        .filter((n) => Number.isSafeInteger(n) && n > 0),
+    );
+    if (ids.size === 1) {
+      const [runId] = ids;
+      carry.sourceRun = await observeSourceRun({ client, repository, runId, def, cf, cache });
+      for (const spec of contentSpecs(def)) {
+        const path = CONTENT_SUBJECT_PATH[spec.content];
+        if (!path) continue;
+        for (const a of carry.sourceRun.artifacts) {
+          const sha = String(getPath(a.content, path) ?? "").toLowerCase();
+          if (a.name !== spec.name.replaceAll("{runId}", String(carry.sourceRun.id)) || !/^[0-9a-f]{40}$/.test(sha) || carry.commitTrees[sha]) continue;
+          const c = await client.getJson(`/repos/${repository}/git/commits/${sha}`);
+          if (typeof c?.tree?.sha === "string") carry.commitTrees[sha] = c.tree.sha.toLowerCase();
+        }
+      }
+    }
+  } catch (err) {
+    carry.errors.push(sanitizeError(err));
+  }
+  return carry;
 }
 
 /** Raw API runs, newest latest-attempt start first (the core's ordering). */
@@ -510,6 +636,7 @@ export async function fetchRunVerdict({ client, policy, runId, phase }) {
 export async function collectSnapshot({ client, policy, phase, candidateSha, currentRun = null, skipComponents = new Set(), now = Date.now(), cache = new Map(), log = () => {} }) {
   const repository = policy.repository;
   const maxRuns = policy.defaults?.maxRunsPerEvidence ?? 10;
+  const carryIds = new Set(Array.isArray(policy.carryForward?.evidence) ? policy.carryForward.evidence : []);
   const snapshot = { schema: SNAPSHOT_SCHEMA, repository, candidateSha, phase, collectedAt: new Date(now).toISOString(), evidence: {} };
   for (const def of requiredEvidence(policy, phase)) {
     if (skipComponents.has(def.component) && policy.components?.[def.component]?.waivable) continue;
@@ -519,6 +646,13 @@ export async function collectSnapshot({ client, policy, phase, candidateSha, cur
       const raws = await listRuns({ client, repository, def, candidateSha, currentRun, maxRuns });
       for (const raw of raws) obs.runs.push(await observeRun({ client, repository, raw, def, cache }));
       log(`[candidate-evidence] ${def.id}: observed ${obs.runs.length} run(s) of ${def.workflowPath}`);
+      if (carryIds.has(def.id)) {
+        const carry = await collectCarry({ client, repository, policy, def, runs: obs.runs, candidateSha, cache });
+        if (carry) {
+          obs.carry = carry;
+          log(`[candidate-evidence] ${def.id}: run ${carry.carrierRunId} carries evidence${carry.sourceRun ? ` from run ${carry.sourceRun.id}` : ""}${carry.errors.length ? ` (observation failed — ${carry.errors[0]})` : ""}`);
+        }
+      }
     } catch (err) {
       obs.errors.push(sanitizeError(err));
       log(`[candidate-evidence] ${def.id}: observation failed — ${sanitizeError(err)}`);
