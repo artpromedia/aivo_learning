@@ -312,7 +312,11 @@ it("refuses to record an unrecorded data-only entry below later schema evidence 
     expect(result.stderr).toContain("0405_weekly_plan_objective_ids");
   }
   expect(JSON.parse(readFileSync(reportPath, "utf8")).plan.unproven).toEqual(["0405_weekly_plan_objective_ids"]);
-  expect((await client`SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations`)[0].count).toBe(0);
+  const [{ exists }] = await client`SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS exists`;
+  const recordedCount = exists
+    ? (await client`SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations`)[0].count
+    : 0;
+  expect(recordedCount).toBe(0);
   // Only the operator's explicit boundary places it.
   const placed = backfill("--assume-applied-through", "0405_weekly_plan_objective_ids");
   expect(placed).toContain("assumed applied on the operator's --assume-applied-through: 0405_weekly_plan_objective_ids");

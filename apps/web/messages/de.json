@@ -1641,7 +1641,12 @@
       "iepHelp": "Optional — du kannst ihn später hochladen. Wir nutzen ihn nur, um die richtige Unterstützung anzuwenden.",
       "zipLabel": "Postleitzahl (ZIP)",
       "zipPlaceholder": "z. B. 94110",
-      "zipWhy": "Damit die Lektionen dem folgen, was Schulen in Ihrer Nähe unterrichten",
+      "zipWhy": "Mit der Postleitzahl finden wir nahe Schulbezirke und die Bildungsstandards des Bundesstaats.",
+      "regionOptional": "Bundesstaat, Provinz oder Region (optional)",
+      "regionWhy": "Anhand von Land und Region suchen wir nach Lehrplanstandards.",
+      "countryOnlyNotice": "Die Lehrplanausrichtung folgt den nationalen Bildungsstandards dieses Landes.",
+      "regionalStandardsNotice": "Die Lehrplanausrichtung folgt regionalen Bildungsstandards. Es wurde kein Schulbezirk bestätigt.",
+      "curriculumPendingNotice": "Die Lehrplanausrichtung wird noch geprüft.",
       "zipInvalid": "Geben Sie eine 5-stellige US-Postleitzahl ein",
       "outsideUs": "Wir leben außerhalb der USA",
       "useUsZip": "Stattdessen eine US-Postleitzahl verwenden",
@@ -4034,6 +4039,8 @@
       "scratchpadHint": "zeichne mit Maus, Finger oder Stift",
       "scratchpadDone": "Fertig",
       "scratchpadNote": "Bleibt auf diesem Gerät · wird nie benotet",
+      "scratchpadSaveFailed": "Auf diesem Gerät konnte nicht gespeichert werden. Deine Arbeit bleibt hier, solange der Arbeitsbereich geöffnet ist.",
+      "scratchpadRetry": "Speichern erneut versuchen",
       "visual": {
         "showNumberLine": "Einen Zahlenstrahl zeigen",
         "showBars": "Die Balken zeigen",
@@ -37220,6 +37227,10 @@
     "submit": "Teile meine Nacherzählung"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Ich erlaube Aivo, dieses Lernprofil zu verwenden, um die Lerneinheiten meines Kindes individuell anzupassen.",
+      "responsibleAi": "Ich verstehe, dass KI-Vorschläge unvollständig oder fehlerhaft sein können. Ich kann das Profil überprüfen und um Korrekturen bitten."
+    },
     "learner": "Ihr Lernender",
     "stage": "Schritt {index} von 7. {title}.",
     "pending": "Noch nicht begonnen.",

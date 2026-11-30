@@ -397,6 +397,7 @@ jobs:
       action: validate # validated but unused — verify_only owns this run
       namespace: aivo-staging
       verify_only: true
+      candidate_sha: ${{ needs.resolve.outputs.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
@@ -423,9 +424,11 @@ jobs:
       action: validate # validated but unused — verify_pending owns this run
       namespace: aivo-staging
       verify_pending: true
+      candidate_sha: ${{ needs.resolve.outputs.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      WEB_DATABASE_URL: ${{ secrets.STAGING_WEB_DATABASE_URL }}
 
   publish-scorecard-secret:
     needs: [resolve, preflight, verify-certification]
@@ -1241,8 +1244,20 @@ jobs:
     # verify-candidate-ci (P01): no marker without green CI for this SHA —
     # the verdict job must have succeeded (implicit success()) AND, defence in
     # depth, its decision output must read PHASE_PASS.
-    needs: [resolve, deploy, journey-evidence, verify-candidate-ci]
-    if: ${{ needs.verify-candidate-ci.outputs.decision == 'PHASE_PASS' }}
+    # X-04: staging certification must also wait for backend rollout/smoke AND
+    # real (non-waived) passes of district-fixture-probe and platform-login-gate.
+    needs:
+      [
+        resolve,
+        deploy,
+        deploy-backend,
+        smoke-backend,
+        journey-evidence,
+        district-fixture-probe,
+        platform-login-gate,
+        verify-candidate-ci,
+      ]
+    if: ${{ needs.verify-candidate-ci.outputs.decision == 'PHASE_PASS' && needs.district-fixture-probe.outputs.probe_outcome == 'passed' && needs.platform-login-gate.outputs.gate_outcome == 'passed' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -1268,8 +1283,20 @@ jobs:
           SHOP: ${{ needs.resolve.outputs.shop }}
           ADMIN: ${{ needs.resolve.outputs.admin }}
           CLERK_WAIVED: ${{ needs.journey-evidence.outputs.clerk_waived }}
+          DISTRICT_PROBE_OUTCOME: ${{ needs.district-fixture-probe.outputs.probe_outcome }}
+          PLATFORM_LOGIN_OUTCOME: ${{ needs.platform-login-gate.outputs.gate_outcome }}
         run: |
           set -euo pipefail
+          # X-04 defence in depth: neither a waived nor an empty probe/gate
+          # outcome may ever mint a staging-certified marker.
+          if [ "${DISTRICT_PROBE_OUTCOME}" != "passed" ]; then
+            echo "::error title=District fixture probe did not pass::district-fixture-probe outcome was '${DISTRICT_PROBE_OUTCOME}' (must be 'passed'; waived or failed probes cannot mint a staging certification marker)."
+            exit 1
+          fi
+          if [ "${PLATFORM_LOGIN_OUTCOME}" != "passed" ]; then
+            echo "::error title=Platform login gate did not pass::platform-login-gate outcome was '${PLATFORM_LOGIN_OUTCOME}' (must be 'passed'; waived or failed gates cannot mint a staging certification marker)."
+            exit 1
+          fi
           # Red-team round 3: a run whose Clerk matrix was WAIVED mints a
           # DISTINCT marker — never the clean one — so production can tell a
           # proven release from a waived one by tag alone. deploy-production
@@ -1390,6 +1417,8 @@ jobs:
     needs: smoke-backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      probe_outcome: ${{ steps.probe.outputs.outcome }}
     env:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       PROBE_NAMESPACE: aivo-staging
@@ -1414,9 +1443,11 @@ jobs:
       - name: Write kubeconfig
         run: bash scripts/ci/write-kubeconfig.sh
       - name: Authenticated district overview probe (run-time bearer, contract-valid 200)
+        id: probe
         run: |
           if [ -z "${PLATFORM_GATE_DISTRICT_EMAIL}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_TOTP_SECRET}" ]; then
             if [ "${PROBE_WAIVER}" = "pending-fixture-provisioning" ]; then
+              if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "outcome=waived" >> "$GITHUB_OUTPUT"; fi
               echo "::warning title=District staging probe WAIVED::the district-admin fixture credentials are not provisioned; the authenticated overview probe did NOT run. Provision the fixture and remove the DISTRICT_STAGING_PROBE_WAIVER repo variable."
               {
                 echo "## District staging probe: WAIVED (loud)"
@@ -1429,6 +1460,7 @@ jobs:
             exit 1
           fi
           node scripts/smoke/district-staging-probe.mjs
+          if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "outcome=passed" >> "$GITHUB_OUTPUT"; fi
 
   # ---------------------------------------------------------------------------
   # platform-login-gate (admin sign-in outage, 2026-09): an operator can
@@ -1447,6 +1479,8 @@ jobs:
     needs: smoke-backend
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      gate_outcome: ${{ steps.gate.outputs.outcome }}
     env:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       PROBE_NAMESPACE: aivo-staging
@@ -1470,9 +1504,11 @@ jobs:
       - name: Write kubeconfig
         run: bash scripts/ci/write-kubeconfig.sh
       - name: Operator password + MFA + session gate (deployed image)
+        id: gate
         run: |
           if [ -z "${PLATFORM_GATE_ADMIN_PASSWORD}" ] || [ -z "${PLATFORM_GATE_SUPPORT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ]; then
             if [ "${GATE_WAIVER}" = "pending-fixture-provisioning" ]; then
+              if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "outcome=waived" >> "$GITHUB_OUTPUT"; fi
               echo "::warning title=Platform login gate WAIVED::staging operator fixtures are not provisioned; password/MFA/session sign-in was NOT verified. Provision them and delete the PLATFORM_LOGIN_GATE_WAIVER variable."
               {
                 echo "## Platform login gate (staging): WAIVED (loud)"
@@ -1484,6 +1520,7 @@ jobs:
             exit 1
           fi
           node scripts/smoke/platform-login-gate.mjs
+          if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "outcome=passed" >> "$GITHUB_OUTPUT"; fi
 
   # ---------------------------------------------------------------------------
   # dispatch-mobile-e2e (mobile E2E final delta, gap D): after EVERY

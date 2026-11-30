@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DEFAULT_LESSON_ENVELOPE_RENDER_PROFILE, type LessonEnvelope } from '@aivo/lesson-studio/client';
 import { LearningStudioHost, type LearningStudioStepRenderContext } from './LearningStudioHost';
 import { speakThroughStageOwner } from '../stage/webMediaPort';
@@ -99,6 +100,76 @@ it('limits custom renderers to the permitted directions and hides a prohibited r
   view.rerender(<LearningStudioHost envelope={muted} onReadAloud={read} />);
   expect(screen.queryByTestId('studio-read-aloud-button')).toBeNull();
 });
+
+function choiceEnvelope(kind: 'story' | 'game' | 'mark'): LessonEnvelope {
+  const item = envelope();
+  item.steps[0] = {
+    ...item.steps[0]!,
+    kind,
+    choices: [
+      { id: 'first', label: 'First move' },
+      { id: 'second', label: 'Second move' },
+      { id: 'third', label: 'Third move' },
+    ],
+  };
+  return item;
+}
+
+it.each(['story', 'game', 'mark'] as const)('supports keyboard and pointer selection in the %s choice group', async (kind) => {
+  const user = userEvent.setup();
+  const onSelectChoice = vi.fn();
+  const onStepSubmit = vi.fn();
+  render(<LearningStudioHost envelope={choiceEnvelope(kind)} onSelectChoice={onSelectChoice} onStepSubmit={onStepSubmit} />);
+  const [first, second, third] = screen.getAllByRole('radio') as HTMLButtonElement[];
+  const submit = screen.getByTestId('studio-submit-step-button');
+  expect([first!.tabIndex, second!.tabIndex, third!.tabIndex]).toEqual([0, -1, -1]);
+  expect(screen.queryByRole('radio', { checked: true })).toBeNull();
+
+  first!.focus();
+  await user.keyboard(' ');
+  expect(screen.getByRole('radio', { checked: true })).toBe(first);
+  await user.keyboard('{ArrowLeft}');
+  expect(document.activeElement).toBe(third);
+  expect(screen.getByRole('radio', { checked: true })).toBe(third);
+  await user.keyboard('{ArrowDown}{ArrowRight}');
+  expect(document.activeElement).toBe(second);
+  expect(screen.getByRole('radio', { checked: true })).toBe(second);
+  expect(onSelectChoice.mock.calls).toEqual([
+    ['request', 'first'], ['request', 'third'], ['request', 'first'], ['request', 'second'],
+  ]);
+  expect(onStepSubmit).not.toHaveBeenCalled();
+
+  await user.tab();
+  expect(document.activeElement).toBe(submit);
+  await user.tab({ shift: true });
+  expect(document.activeElement).toBe(second);
+  await user.keyboard('{ArrowUp}');
+  expect(document.activeElement).toBe(first);
+  await user.click(third!);
+  expect(screen.getByRole('radio', { checked: true })).toBe(third);
+  expect([first!.tabIndex, second!.tabIndex, third!.tabIndex]).toEqual([-1, -1, 0]);
+});
+
+it('lets one-switch scanning reach and select a radio outside the group tab stop', async () => {
+  vi.useFakeTimers();
+  const item = choiceEnvelope('mark');
+  item.accommodationsApplied.push({ token: 'single_switch', verified: true, propertyChecked: 'inputModes' });
+  const onSelectChoice = vi.fn();
+  render(<LearningStudioHost envelope={item} onSelectChoice={onSelectChoice} />);
+
+  const radio = screen.getByRole('radio', { name: 'Second move' });
+  expect(radio.tabIndex).toBe(-1);
+  await act(async () => {});
+  for (let index = 0; index < 100 && !radio.dataset.scanHighlighted; index++) {
+    act(() => vi.advanceTimersByTime(1000));
+  }
+  expect(document.activeElement).toBe(radio);
+  expect(radio.dataset.scanHighlighted).toBe('true');
+  fireEvent.keyDown(radio, { key: ' ' });
+  expect(screen.getByRole('radio', { checked: true })).toBe(radio);
+  expect(onSelectChoice.mock.calls).toEqual([['request', 'second']]);
+});
+
 it('records a skip using only the one-switch scanner and a preset reason', async () => {
   vi.useFakeTimers();
   const item = envelope();

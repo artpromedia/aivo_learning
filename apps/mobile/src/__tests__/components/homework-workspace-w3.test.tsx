@@ -336,6 +336,43 @@ test("help requests one server-served hint instead of rendering a local ladder",
   expect(screen.queryByText(/HELP STEP/)).toBeNull();
 });
 
+test.each([null, "stale-question-id"])(
+  "saved typed homework uses the session's question binding when a link carries %s",
+  async (routeQuestionId) => {
+    if (routeQuestionId) {
+      mockIntent = {
+        ...intentFor("as-9"),
+        query: { confirmedItems: JSON.stringify([{ questionIndex: 0, questionId: routeQuestionId, questionRevision: 1 }]) },
+      };
+    }
+    mockSessionExtras = {
+      resumed: true,
+      recognition: {
+        contract: "homework-confirmation/1",
+        assignmentId: "as-9",
+        source: { kind: "typed", artifactId: null },
+        // Item numbers are authoritative, even when adapted rows use another order.
+        items: [{ itemNumber: "1", questionIndex: 1, questionId: "current-question-id", questionRevision: 2, status: "confirmed" }],
+      },
+    };
+    await renderWorkspace();
+    expect(api.listHomework).toHaveBeenCalledWith("l-alpha");
+    expect(api.startHomeworkSession).toHaveBeenCalledWith("l-alpha", "as-9");
+    api.sendHomeworkMessage.mockResolvedValueOnce({
+      status: "success",
+      data: { response: "Start by naming what you know.", rung: "prompt" },
+    });
+    fireEvent.press(screen.getByTestId("homework-help"));
+    await waitFor(() => expect(api.sendHomeworkMessage).toHaveBeenCalledWith(
+      "hs-9",
+      "Can you help me think through this problem?",
+      expect.any(String),
+      expect.objectContaining({ currentProblemNumber: 1, questionId: "current-question-id", questionRevision: 2 }),
+    ), WAIT);
+    expect(await screen.findByText("Start by naming what you know.")).toBeTruthy();
+  },
+);
+
 test.each(["unconfirmed_question", "work_interpretation_unconfirmed"])(
   "returns the learner to the current homework question when chat reports %s",
   async (code) => {

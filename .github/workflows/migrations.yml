@@ -297,9 +297,11 @@ jobs:
       action: ${{ inputs.action }}
       namespace: ${{ needs.plan.outputs.namespace }}
       allow_unmerged_journal: ${{ inputs.allow_unmerged_journal }}
+      candidate_sha: ${{ github.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+      WEB_DATABASE_URL: ${{ secrets.STAGING_WEB_DATABASE_URL }}
 
   # ---------------------------------------------------------------------------
   # Production path (P01). Schema changes are a PRODUCTION MUTATION: they must
@@ -372,6 +374,7 @@ jobs:
       # Structurally read-only: can only evaluate to status | validate | dry-run.
       action: ${{ contains(fromJSON('["status","validate","dry-run"]'), inputs.action) && inputs.action || 'status' }}
       namespace: ${{ needs.plan.outputs.namespace }}
+      candidate_sha: ${{ github.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
@@ -390,6 +393,8 @@ jobs:
       environment: production
       action: ${{ inputs.action }}
       namespace: ${{ needs.plan.outputs.namespace }}
+      candidate_sha: ${{ github.sha }}
     secrets:
       KUBE_CONFIG: ${{ secrets.PRODUCTION_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+      WEB_DATABASE_URL: ${{ secrets.PRODUCTION_WEB_DATABASE_URL }}

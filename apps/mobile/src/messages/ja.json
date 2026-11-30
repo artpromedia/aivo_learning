@@ -4141,7 +4141,7 @@
   },
   "mobileStudio": {
     "backToToday": "今日の画面に戻る",
-    "offlineReserveBanner": "オフライン予備レッスン — 回答はこの端末に暗号化して保存され、再接続時に同期されます。"
+    "offlineReserveBanner": "オフライン予備レッスン"
   },
   "discoveryHold": {
     "loadingTitle": "学習の設定を確認しているよ…",

@@ -7,15 +7,13 @@
  * device per session (localStorage) and are never graded — the footer says
  * exactly that (no fabricated "synced" claim).
  */
-import * as React from "react";
 import { useFocusTrap } from "@aivo/overlay-kit";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
-import { CanvasInk, type CanvasInkValue } from "@aivo/learner-ui";
+import { CanvasInk } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
+import { useScratchpadDraft } from "../useScratchpadDraft";
 import { FOCUS_RING } from "./identity";
-
-const EMPTY: CanvasInkValue = { strokes: [], answerBox: null };
 
 function storageKey(sessionId: string): string {
   return `aivo.lesson-scratchpad.v1.${sessionId}`;
@@ -23,32 +21,19 @@ function storageKey(sessionId: string): string {
 
 export function ScratchpadOverlay({
   sessionId,
+  open = true,
   reducedMotion,
   onClose,
 }: {
   sessionId: string;
+  open?: boolean;
   reducedMotion: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations("learner.lesson");
-  const dialogRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
-  const [value, setValue] = React.useState<CanvasInkValue>(() => {
-    try {
-      const raw = window.localStorage.getItem(storageKey(sessionId));
-      return raw ? (JSON.parse(raw) as CanvasInkValue) : EMPTY;
-    } catch {
-      return EMPTY;
-    }
-  });
-
-  const handleChange = (next: CanvasInkValue) => {
-    setValue(next);
-    try {
-      window.localStorage.setItem(storageKey(sessionId), JSON.stringify(next));
-    } catch {
-      // Storage full/blocked — the pad still works for this visit.
-    }
-  };
+  const dialogRef = useFocusTrap<HTMLDivElement>({ active: open, onClose });
+  const draft = useScratchpadDraft(storageKey(sessionId), open);
+  if (!open) return null;
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
@@ -75,10 +60,19 @@ export function ScratchpadOverlay({
             <X className="size-4" aria-hidden />
           </button>
         </div>
-        <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
+        <CanvasInk
+          value={draft.value}
+          onChange={draft.save}
+          saved={draft.status === "saved"}
+          onSaveRequest={draft.status === "unsaved" ? draft.retry : undefined}
+          labels={{ save: t("scratchpadRetry") }}
+          reducedMotion={reducedMotion}
+          height={420}
+        />
         <div className="mt-2 flex items-center justify-between gap-3">
           <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-            {t("scratchpadNote")}
+            <span role="status">{draft.status === "unsaved" ? t("scratchpadSaveFailed") : null}</span>
+            {draft.status === "saved" ? t("scratchpadNote") : null}
           </span>
           <button
             type="button"

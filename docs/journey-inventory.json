@@ -17,16 +17,16 @@
       "teacher": 32,
       "therapist": 13
     },
-    "controls": 777,
-    "serviceWired": 551,
-    "nextLocal": 226,
+    "controls": 773,
+    "serviceWired": 548,
+    "nextLocal": 225,
     "unwired": 0,
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
         "routes": 400,
         "apis": 308,
-        "controls": 777
+        "controls": 773
       },
       "platform-admin": {
         "routes": 84,
@@ -48,7 +48,7 @@
       "routes": 499,
       "apis": 338,
       "screens": 119,
-      "controls": 1859
+      "controls": 1855
     }
   },
   "routes": [
@@ -4151,24 +4151,17 @@
           "auditWired": false
         },
         {
-          "name": "getBrainCloneState",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/brain/${encodeURIComponent(id)}/clone",
-          "auditWired": false
-        },
-        {
-          "name": "getBrainProfile",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
-          "auditWired": null
-        },
-        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getParentBrainReviewProfile",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/profile?parentReview=1",
           "auditWired": null
         },
         {
@@ -4193,25 +4186,11 @@
           "auditWired": false
         },
         {
-          "name": "getBrainProfile",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
-          "auditWired": null
-        },
-        {
-          "name": "getConsentStatus",
+          "name": "getParentBrainReviewProfile",
           "wire": "next-local",
           "store": "web-bff",
-          "path": "/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}",
+          "path": "/api/brain/${encodeURIComponent(id)}/profile?parentReview=1",
           "auditWired": null
-        },
-        {
-          "name": "grantConsent",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/compliance/consent",
-          "auditWired": false
         },
         {
           "name": "sendContextToAivo",
@@ -5001,24 +4980,17 @@
           "auditWired": false
         },
         {
-          "name": "getBrainCloneState",
-          "wire": "next-local",
-          "store": "web-bff",
-          "path": "/api/brain/${encodeURIComponent(id)}/clone",
-          "auditWired": false
-        },
-        {
-          "name": "getBrainProfile",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/brain",
-          "auditWired": null
-        },
-        {
           "name": "getLearner",
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getParentBrainReviewProfile",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/brain/${encodeURIComponent(id)}/profile?parentReview=1",
           "auditWired": null
         },
         {
@@ -15350,16 +15322,16 @@
             "path": "/api/brain/${encodeURIComponent(id)}/readiness"
           },
           {
-            "name": "getBrainProfile",
-            "wire": "service",
-            "store": "services/family-svc",
-            "path": "/api/family/learners/${encodeURIComponent(id)}/brain"
-          },
-          {
             "name": "getLearner",
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+          },
+          {
+            "name": "getParentBrainReviewProfile",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/brain/${encodeURIComponent(id)}/profile?parentReview=1"
           },
           {
             "name": "regenerateBrainClone",

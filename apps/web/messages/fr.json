@@ -1641,7 +1641,12 @@
       "iepHelp": "Facultatif — vous pourrez le téléverser plus tard. Nous l'utilisons uniquement pour appliquer les bons soutiens.",
       "zipLabel": "Code postal (ZIP)",
       "zipPlaceholder": "ex. 94110",
-      "zipWhy": "Pour que les leçons suivent ce qu'enseignent les écoles près de chez vous",
+      "zipWhy": "Votre code postal nous aide à trouver les districts scolaires proches et les normes de l’État.",
+      "regionOptional": "État, province ou région (facultatif)",
+      "regionWhy": "Nous utilisons votre pays et votre région pour rechercher les normes des programmes scolaires.",
+      "countryOnlyNotice": "L’alignement du programme s’appuie sur les normes nationales de ce pays.",
+      "regionalStandardsNotice": "L’alignement du programme s’appuie sur les normes régionales. Aucun district scolaire n’a été confirmé.",
+      "curriculumPendingNotice": "L’alignement du programme est en attente de vérification.",
       "zipInvalid": "Saisissez un code ZIP américain à 5 chiffres",
       "outsideUs": "Nous vivons hors des États-Unis",
       "useUsZip": "Utiliser plutôt un code ZIP américain",
@@ -4034,6 +4039,8 @@
       "scratchpadHint": "dessine avec la souris, le doigt ou un stylet",
       "scratchpadDone": "Terminé",
       "scratchpadNote": "Enregistré sur cet appareil · jamais noté",
+      "scratchpadSaveFailed": "Impossible d’enregistrer sur cet appareil. Ton travail reste ici tant que cet espace est ouvert.",
+      "scratchpadRetry": "Réessayer d’enregistrer",
       "visual": {
         "showNumberLine": "Afficher une droite numérique",
         "showBars": "Afficher les barres",
@@ -37220,6 +37227,10 @@
     "submit": "Partagez mon récit"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "J’autorise Aivo à utiliser ce profil d’apprentissage pour personnaliser les leçons de mon enfant.",
+      "responsibleAi": "Je comprends que les suggestions de l’IA peuvent être incomplètes ou erronées. Je peux consulter le profil et demander des corrections."
+    },
     "learner": "votre apprenant",
     "stage": "Étape {index} de 7. {title}.",
     "pending": "Pas encore commencé.",

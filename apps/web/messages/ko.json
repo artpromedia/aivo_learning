@@ -1641,7 +1641,12 @@
       "iepHelp": "선택 사항이에요 — 나중에 업로드할 수 있어요. 적절한 지원을 적용하기 위해서만 사용합니다.",
       "zipLabel": "우편번호(ZIP)",
       "zipPlaceholder": "예: 94110",
-      "zipWhy": "가까운 학교에서 가르치는 내용을 수업이 따르도록 하기 위해서예요",
+      "zipWhy": "우편번호를 사용해 가까운 학군과 주 교육 기준을 찾습니다.",
+      "regionOptional": "주, 도 또는 지역(선택 사항)",
+      "regionWhy": "국가와 지역을 기준으로 교육과정 기준을 찾습니다.",
+      "countryOnlyNotice": "교육과정은 해당 국가의 교육 기준을 따릅니다.",
+      "regionalStandardsNotice": "교육과정은 지역 교육 기준을 따릅니다. 확인된 학군은 없습니다.",
+      "curriculumPendingNotice": "교육과정 기준을 검토하고 있습니다.",
       "zipInvalid": "5자리 미국 우편번호를 입력하세요",
       "outsideUs": "미국 밖에 살아요",
       "useUsZip": "대신 미국 우편번호 사용",
@@ -4034,6 +4039,8 @@
       "scratchpadHint": "마우스, 손가락, 펜으로 그려요",
       "scratchpadDone": "다 했어요",
       "scratchpadNote": "이 기기에만 저장돼요 · 점수와는 상관없어요",
+      "scratchpadSaveFailed": "이 기기에 저장하지 못했어요. 작업 공간이 열려 있는 동안에는 작업이 여기에 남아요.",
+      "scratchpadRetry": "다시 저장하기",
       "visual": {
         "showNumberLine": "수직선 보기",
         "showBars": "막대 보기",
@@ -37220,6 +37227,10 @@
     "submit": "내 이야기를 공유하세요"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Aivo가 이 학습 프로필을 사용하여 제 자녀의 수업을 맞춤화하는 데 동의합니다.",
+      "responsibleAi": "AI의 제안이 불완전하거나 잘못되었을 수 있음을 이해합니다. 프로필을 검토하고 수정을 요청할 수 있습니다."
+    },
     "learner": "당신의 학습자",
     "stage": "7. {title}의 {index} 단계.",
     "pending": "아직 시작되지 않았습니다.",

@@ -26,6 +26,7 @@
  * startOutboxAutoFlush() really is armed before the promise is shown.
  */
 import { AppState } from "react-native";
+import { addNetworkStateListener } from "expo-network";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
@@ -55,7 +56,6 @@ import { todayHintCache } from "./todayCache";
 import {
   MOBILE_RESERVE_TARGET_LESSONS,
   ReserveOfflineSyncManager,
-  purgeLearnerReserveOfflineData,
   type OfflineReserveEnvelope,
 } from "./reserveOfflineSync";
 
@@ -83,11 +83,7 @@ export function setDurableAccount(accountId: string | null): void {
     void purgeLearningExperienceDurableStores(previousAccountId).catch(() => undefined);
     void purgeMobileHomeworkScratchpads(previousAccountId).catch(() => undefined);
     void purgeTeachingStudioState(previousAccountId).catch(() => undefined);
-    void purgeLearnerReserveOfflineData(previousAccountId, {
-      accountId: previousAccountId,
-      keyStore: secureKeyValueStore,
-      dataStore: chunkedSecureKeyValueStore,
-    }).catch(() => undefined);
+    void mobileReserveSync.purgeAccountReserveOfflineData(previousAccountId).catch(() => undefined);
   }
   durableAccount = accountId;
   setTeachingStudioAccount(accountId);
@@ -266,7 +262,6 @@ const mobileReserveSync = new ReserveOfflineSyncManager({
   dataStore: chunkedSecureKeyValueStore,
 });
 const reserveWrites = new Map<string, Promise<void>>();
-const trackedReserveLearnerIds = new Set<string>();
 
 async function writeMobileReserve<T>(accountId: string, learnerId: string, write: () => Promise<T>): Promise<T> {
   const key = JSON.stringify([accountId, learnerId]);
@@ -292,7 +287,6 @@ export async function syncMobileReserveEnvelopes(
 ): Promise<void> {
   const accountId = durableAccount;
   if (!accountId || !learnerId) return;
-  trackedReserveLearnerIds.add(learnerId);
   try {
     const auth = authHeaders() as Record<string, string>;
     if (!auth.Authorization) return;
@@ -342,7 +336,6 @@ export async function openOfflineMobileReserveEnvelope(
 ): Promise<OfflineReserveEnvelope | null> {
   const accountId = durableAccount;
   if (!accountId || !learnerId || !tenantId) return null;
-  trackedReserveLearnerIds.add(learnerId);
   try {
     return await writeMobileReserve(accountId, learnerId, async () => {
       if (durableAccount !== accountId || signal?.aborted) return null;
@@ -359,6 +352,7 @@ export async function openOfflineMobileReserveEnvelope(
  * lesson (encrypted at rest) for automatic replay when connectivity returns.
  */
 export async function queueOfflineMobileReserveResponse(input: {
+  id?: string;
   learnerId: string;
   envelopeId: string;
   reserveItemId: string;
@@ -368,39 +362,30 @@ export async function queueOfflineMobileReserveResponse(input: {
   completed?: boolean;
 }): Promise<void> {
   const accountId = durableAccount;
-  if (!accountId || !input.learnerId) return;
-  trackedReserveLearnerIds.add(input.learnerId);
-  try {
-    await mobileReserveSync.queueOfflineResponse({
-      accountId,
-      learnerId: input.learnerId,
-      envelopeId: input.envelopeId,
-      reserveItemId: input.reserveItemId,
-      tutorSlug: input.tutorSlug,
-      stepId: input.stepId,
-      response: input.response,
-      completed: input.completed,
-    });
-  } catch {
-    /* best-effort encrypted response queueing */
-  }
+  if (!accountId || !input.learnerId) throw new Error("Offline response has no active account");
+  await writeMobileReserve(accountId, input.learnerId, async () => {
+    if (durableAccount !== accountId) throw new Error("Offline response account changed");
+    await mobileReserveSync.queueOfflineResponse({ ...input, accountId });
+    if (durableAccount !== accountId) throw new Error("Offline response account changed");
+  });
 }
 
 async function flushMobileReserveResponses(
   accountId: string | null = durableAccount,
   authHeaderOverride?: string,
+  signal?: AbortSignal,
 ): Promise<void> {
   if (!accountId) return;
   try {
     const authHeader = authHeaderOverride ?? (authHeaders() as Record<string, string>).Authorization;
     if (!authHeader) return;
-    const learnerIds =
-      trackedReserveLearnerIds.size > 0 ? Array.from(trackedReserveLearnerIds) : [accountId];
-    for (const learnerId of learnerIds) {
-      await mobileReserveSync.flushOfflineResponses({
+    const learnerIds = await mobileReserveSync.getAccountReserveLearnerIds(accountId);
+    await Promise.allSettled(learnerIds.map((learnerId) =>
+      mobileReserveSync.flushOfflineResponses({
         accountId,
         learnerId,
         uploadResponse: async (entry) => {
+          if (signal?.aborted || (!authHeaderOverride && durableAccount !== accountId)) return false;
           const res = await boundFetch(
             `${apiUrl("")}/api/bff/learning/api/learning/lesson-reserve/responses`,
             {
@@ -409,6 +394,7 @@ async function flushMobileReserveResponses(
                 Authorization: authHeader,
                 "Content-Type": "application/json",
               },
+              signal,
               body: JSON.stringify({
                 learnerId: entry.learnerId,
                 id: entry.id,
@@ -422,17 +408,18 @@ async function flushMobileReserveResponses(
               }),
             },
           );
-          return res.ok;
+          if (!res.ok) return false;
+          const receipt = await res.json() as { accepted?: boolean; reserveItemId?: string };
+          return receipt.accepted === true && receipt.reserveItemId === entry.reserveItemId;
         },
-      });
-    }
+      }),
+    ));
   } catch {
     /* flush must never throw into UI code — entries stay queued */
   }
 }
 
 export async function purgeLearnerDurableStores(accountId: string | null): Promise<void> {
-  trackedReserveLearnerIds.clear();
   clearLessonRewards(accountId);
   await Promise.all(
     [
@@ -458,13 +445,7 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       purgeMobileHomeworkScratchpads(accountId),
       purgeTeachingStudioState(accountId),
       purgeRecognitionMarkers(accountId),
-      accountId
-        ? purgeLearnerReserveOfflineData(accountId, {
-            accountId,
-            keyStore: secureKeyValueStore,
-            dataStore: chunkedSecureKeyValueStore,
-          })
-        : Promise.resolve(),
+      accountId ? mobileReserveSync.purgeAccountReserveOfflineData(accountId) : Promise.resolve(),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );
 }
@@ -482,15 +463,17 @@ export function beginSignOutTeardown(timeoutMs = 3_000): Promise<void> {
   return (async () => {
     if (accountId && authHeader) {
       const deps = { fetchFn: boundFetch, apiBase: apiUrl(""), authHeader, accountId };
+      const reserveReplay = new AbortController();
       const replay = Promise.all([
         outbox.flush(deps).catch(() => undefined),
         assessmentSubmitOutbox.flush(deps).catch(() => undefined),
         brainCorrectionOutbox.flush(deps).catch(() => undefined),
         learningProfileAckOutbox.flush(deps).catch(() => undefined),
-        flushMobileReserveResponses(accountId, authHeader).catch(() => undefined),
+        flushMobileReserveResponses(accountId, authHeader, reserveReplay.signal).catch(() => undefined),
         notifyOfflineGrantRemovalsForSignOut(deps),
       ]);
       await Promise.race([replay, new Promise((r) => setTimeout(r, timeoutMs))]);
+      reserveReplay.abort();
     }
     await purgeLearnerDurableStores(accountId);
   })();
@@ -512,9 +495,8 @@ export async function flushAccountDurableQueues(): Promise<void> {
 
 let autoFlushArmed = false;
 
-/** Arm the foreground auto-flush once (idempotent). Every AppState 'active'
- *  transition drains the queue — the natural "connectivity is likely back"
- *  signal that requires no extra native dependency. */
+/** Arm replay once. The foreground and network events cover both app resume
+ *  and reconnect while a learner stays in the app. */
 export function startOutboxAutoFlush(): void {
   if (autoFlushArmed) return;
   autoFlushArmed = true;
@@ -525,6 +507,9 @@ export function startOutboxAutoFlush(): void {
   void flushLearningProfileAcks();
   void flushLearningExperienceOfflineOperations(durableAccount);
   void flushMobileReserveResponses(durableAccount);
+  addNetworkStateListener(({ isConnected, isInternetReachable }) => {
+    if (isConnected && isInternetReachable !== false) void flushMobileReserveResponses(durableAccount);
+  });
   AppState.addEventListener("change", (state) => {
     if (state === "active") {
       void flushOutbox();

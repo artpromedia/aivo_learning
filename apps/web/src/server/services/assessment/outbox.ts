@@ -23,7 +23,7 @@
  * it used to mark it synced with version N+1 still queued.
  */
 import { createHash } from "node:crypto";
-import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
+import { and, asc, eq, isNull, lte, or } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { assessmentSyncOutbox, learnerAssessments } from "@/server/db/schema";
 import { appendAudit } from "@/server/core/audit";
@@ -200,16 +200,18 @@ export async function processAssessmentOutbox(
 
     if (result.delivered) {
       const deliveredAt = new Date();
-      await db
-        .update(assessmentSyncOutbox)
-        .set({ status: "delivered", deliveredAt, lastError: null, updatedAt: deliveredAt })
-        .where(eq(assessmentSyncOutbox.id, row.id));
-      // Acknowledge THIS version only: with a newer submission queued the
-      // assessment is not "synced" yet, and stays sync_pending.
-      await db
-        .update(learnerAssessments)
-        .set({ syncStatus: "synced", syncedAt: deliveredAt, syncError: null, updatedAt: deliveredAt })
-        .where(currentVersion);
+      await db.transaction(async (tx) => {
+        await tx
+          .update(assessmentSyncOutbox)
+          .set({ status: "delivered", deliveredAt, lastError: null, updatedAt: deliveredAt })
+          .where(eq(assessmentSyncOutbox.id, row.id));
+        // Acknowledge THIS version only: with a newer submission queued the
+        // assessment is not "synced" yet, and stays sync_pending.
+        await tx
+          .update(learnerAssessments)
+          .set({ syncStatus: "synced", syncedAt: deliveredAt, syncError: null, updatedAt: deliveredAt })
+          .where(currentVersion);
+      });
       summary.delivered += 1;
       continue;
     }
@@ -217,30 +219,33 @@ export async function processAssessmentOutbox(
     const attempts = row.attempts + 1;
     const exhausted = attempts >= MAX_OUTBOX_ATTEMPTS || !result.retryable;
     const reason = result.reason ?? "unknown_error";
-    await db
-      .update(assessmentSyncOutbox)
-      .set(
-        exhausted
-          ? { status: "failed", attempts, lastError: reason, updatedAt: new Date() }
-          : {
-              status: "pending",
-              attempts,
-              lastError: reason,
-              nextAttemptAt: new Date(now.getTime() + backoffMs(attempts)),
-              updatedAt: new Date(),
-            },
-      )
-      .where(eq(assessmentSyncOutbox.id, row.id));
-    // A failure of an OLDER version never overwrites the status of the
-    // submission that replaced it.
-    await db
-      .update(learnerAssessments)
-      .set({
-        syncStatus: exhausted ? "sync_failed" : "sync_pending",
-        syncError: reason,
-        updatedAt: new Date(),
-      })
-      .where(currentVersion);
+    const updatedAt = new Date();
+    await db.transaction(async (tx) => {
+      await tx
+        .update(assessmentSyncOutbox)
+        .set(
+          exhausted
+            ? { status: "failed", attempts, lastError: reason, updatedAt }
+            : {
+                status: "pending",
+                attempts,
+                lastError: reason,
+                nextAttemptAt: new Date(now.getTime() + backoffMs(attempts)),
+                updatedAt,
+              },
+        )
+        .where(eq(assessmentSyncOutbox.id, row.id));
+      // A failure of an OLDER version never overwrites the status of the
+      // submission that replaced it.
+      await tx
+        .update(learnerAssessments)
+        .set({
+          syncStatus: exhausted ? "sync_failed" : "sync_pending",
+          syncError: reason,
+          updatedAt,
+        })
+        .where(currentVersion);
+    });
 
     if (exhausted) {
       summary.failed += 1;
@@ -269,6 +274,10 @@ export async function processAssessmentOutbox(
 /**
  * Repair tool: requeue parked (`failed`) rows — e.g. after a service outage
  * or an authorization fix. Optionally scoped to one learner.
+ *
+ * DB-02: Transactional and version-matched — requeuing a failed older
+ * submission NEVER resets `learnerAssessments.syncStatus` when a newer
+ * submission version is already current/synced.
  */
 export async function requeueFailedAssessmentSyncs(
   db: Db,
@@ -277,18 +286,34 @@ export async function requeueFailedAssessmentSyncs(
   const where = args.learnerId
     ? and(eq(assessmentSyncOutbox.status, "failed"), eq(assessmentSyncOutbox.learnerId, args.learnerId))
     : eq(assessmentSyncOutbox.status, "failed");
-  const rows = await db
-    .update(assessmentSyncOutbox)
-    .set({ status: "pending", attempts: 0, nextAttemptAt: new Date(), updatedAt: new Date() })
-    .where(where)
-    .returning({ id: assessmentSyncOutbox.id, assessmentId: assessmentSyncOutbox.assessmentId });
-  if (rows.length) {
-    await db
-      .update(learnerAssessments)
-      .set({ syncStatus: "sync_pending", updatedAt: new Date() })
-      .where(inArray(learnerAssessments.id, rows.map((r) => r.assessmentId)));
-  }
-  return rows.length;
+  const requeuedAt = new Date();
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(assessmentSyncOutbox)
+      .set({ status: "pending", attempts: 0, nextAttemptAt: requeuedAt, updatedAt: requeuedAt })
+      .where(where)
+      .returning({
+        id: assessmentSyncOutbox.id,
+        assessmentId: assessmentSyncOutbox.assessmentId,
+        submissionVersion: assessmentSyncOutbox.submissionVersion,
+        clientAssessmentId: assessmentSyncOutbox.clientAssessmentId,
+      });
+    for (const row of rows) {
+      const version =
+        row.submissionVersion ?? Number(row.clientAssessmentId.split(":").pop());
+      if (!Number.isInteger(version) || version < 1) continue;
+      await tx
+        .update(learnerAssessments)
+        .set({ syncStatus: "sync_pending", updatedAt: requeuedAt })
+        .where(
+          and(
+            eq(learnerAssessments.id, row.assessmentId),
+            eq(learnerAssessments.submissionVersion, version),
+          ),
+        );
+    }
+    return rows.length;
+  });
 }
 
 /** Recover in_flight rows orphaned by a crashed drainer (visible > 5 min). */

@@ -1641,7 +1641,12 @@
       "iepHelp": "Opcional — você pode enviá-lo depois. Usamos apenas para aplicar os apoios certos.",
       "zipLabel": "CEP (ZIP)",
       "zipPlaceholder": "ex.: 94110",
-      "zipWhy": "Para que as aulas sigam o que as escolas perto de você ensinam",
+      "zipWhy": "O código postal ajuda a encontrar distritos escolares próximos e padrões estaduais.",
+      "regionOptional": "Estado, província ou região (opcional)",
+      "regionWhy": "Usamos seu país e sua região para pesquisar os padrões curriculares.",
+      "countryOnlyNotice": "O currículo segue os padrões nacionais deste país.",
+      "regionalStandardsNotice": "O currículo segue os padrões regionais. Nenhum distrito escolar foi confirmado.",
+      "curriculumPendingNotice": "O alinhamento curricular está aguardando revisão.",
       "zipInvalid": "Digite um CEP dos EUA de 5 dígitos",
       "outsideUs": "Moramos fora dos EUA",
       "useUsZip": "Usar um CEP dos EUA",
@@ -4034,6 +4039,8 @@
       "scratchpadHint": "desenhe com o mouse, o dedo ou uma caneta",
       "scratchpadDone": "Pronto",
       "scratchpadNote": "Fica salvo neste aparelho · nunca vale nota",
+      "scratchpadSaveFailed": "Não foi possível salvar neste aparelho. Seu trabalho fica aqui enquanto este espaço estiver aberto.",
+      "scratchpadRetry": "Tentar salvar novamente",
       "visual": {
         "showNumberLine": "Mostrar uma reta numérica",
         "showBars": "Mostrar as barras",
@@ -37220,6 +37227,10 @@
     "submit": "Compartilhe minha recontagem"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Autorizo a Aivo a usar este perfil de aprendizagem para personalizar as aulas do meu filho ou da minha filha.",
+      "responsibleAi": "Entendo que as sugestões da IA podem estar incompletas ou incorretas. Posso revisar o perfil e solicitar correções."
+    },
     "learner": "seu aluno",
     "stage": "Etapa {index} de 7. {title}.",
     "pending": "Ainda não comecei.",

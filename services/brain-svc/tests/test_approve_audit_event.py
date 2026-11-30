@@ -20,6 +20,7 @@ from brain_svc.models.schemas import (
     BrainAmendRequest,
     BrainApproveRequest,
     BrainDeclineRequest,
+    ParentBrainReviewDecision,
 )
 from brain_svc.routes.brain import amend_brain, approve_brain, decline_brain
 
@@ -28,12 +29,24 @@ def _fake_auth(sub: str = "parent_123", role: str = "PARENT"):
     return SimpleNamespace(sub=sub, role=role, user_id=sub, tenant_id="t_1")
 
 
+def _parent_review(version: int, decision: str = "approved") -> ParentBrainReviewDecision:
+    return ParentBrainReviewDecision.model_validate({
+        "revision": {"brainId": "bs_1", "brainVersion": version, "profileRevisionId": None, "profileVersion": None},
+        "decision": decision,
+        "consentGiven": decision == "approved",
+        "raiAcknowledged": decision == "approved",
+        "consentVersion": "brain-review-consent-v1",
+        "raiVersion": "brain-review-rai-v1",
+    })
+
+
 def _fake_db_with_brain(version: int = 1):
     """MagicMock Session returning one pending brain row from SELECT; the
     PARENT-scope SELECT is satisfied by returning a parent_id matching auth."""
     db = MagicMock()
     brain_row = {
         "id": "bs_1",
+        "tenant_id": "t_1",
         "version": version,
         "approval_status": "pending_parent_review",
         "mastery_levels": {"math": 0.5},
@@ -56,7 +69,17 @@ def _fake_db_with_brain(version: int = 1):
     # _verify_parent_access uses .first() (not .mappings().first()) on the
     # learners SELECT — return a tuple whose [0] is the matching parent id.
     select_result.first.return_value = ("parent_123",)
-    db.execute.return_value = select_result
+    not_found = MagicMock()
+    not_found.first.return_value = None
+    not_found.mappings.return_value.first.return_value = None
+
+    def execute(statement, _params=None):
+        sql = " ".join(str(statement).split())
+        if sql.startswith("SELECT id FROM brain_profile_approvals") or "FROM learner_adaptive_profiles" in sql:
+            return not_found
+        return select_result
+
+    db.execute.side_effect = execute
     return db
 
 
@@ -73,19 +96,16 @@ class _AuditSpy:
 def audit_spy(monkeypatch):
     spy = _AuditSpy()
     monkeypatch.setattr(brain_module, "emit_brain_audit", spy, raising=False)
+    monkeypatch.setattr(brain_module, "_signal_contribution_acknowledgement", lambda *_args: None)
+    monkeypatch.setattr(brain_module, "_init_learning_paths", lambda *_args: None)
     return spy
 
 
 class TestApproveAuditEvent:
     @pytest.mark.asyncio
     async def test_approve_emits_brain_approved(self, audit_spy):
-        request = BrainApproveRequest(
-            consent_given=True,
-            consent_version="2.0",
-            rai_acknowledged=True,
-            rai_version="5",
-        )
-        await approve_brain(
+        request = BrainApproveRequest(parent_review=_parent_review(4))
+        result = await approve_brain(
             learner_id="lr_1",
             request=request,
             db=_fake_db_with_brain(version=4),
@@ -96,31 +116,34 @@ class TestApproveAuditEvent:
         ev = events[0]
         assert ev["learner_id"] == "lr_1"
         assert ev["actor_user_id"] == "parent_123"
-        assert ev["details"]["consent_version"] == "2.0"
-        assert ev["details"]["rai_version"] == "5"
+        assert ev["details"]["consent_version"] == "brain-review-consent-v1"
+        assert ev["details"]["rai_version"] == "brain-review-rai-v1"
+        assert ev["details"]["receipt_id"] == result["decision_receipt"]["id"]
         # New version is the reviewed version + 1.
         assert ev["details"]["version"] == 5
 
     @pytest.mark.asyncio
-    async def test_amend_emits_brain_amended(self, audit_spy):
+    async def test_service_amend_emits_brain_amended(self, audit_spy):
         await amend_brain(
             learner_id="lr_1",
             request=BrainAmendRequest(parent_notes="Add context: loves dinosaurs."),
             db=_fake_db_with_brain(version=2),
-            auth=_fake_auth(),
+            auth=_fake_auth(sub="service", role="service"),
         )
         events = [c for c in audit_spy.calls if c.get("event_type") == "BRAIN_AMENDED"]
         assert len(events) == 1
         assert events[0]["details"]["version"] == 3
+        assert events[0]["actor_role"] == "service"
 
     @pytest.mark.asyncio
     async def test_decline_emits_brain_declined(self, audit_spy):
-        await decline_brain(
+        result = await decline_brain(
             learner_id="lr_1",
-            request=BrainDeclineRequest(reason="Too low."),
+            request=BrainDeclineRequest(parent_review=_parent_review(1, decision="declined")),
             db=_fake_db_with_brain(version=1),
             auth=_fake_auth(),
         )
         events = [c for c in audit_spy.calls if c.get("event_type") == "BRAIN_DECLINED"]
         assert len(events) == 1
-        assert events[0]["details"]["reason"] == "Too low."
+        assert events[0]["details"]["receipt_id"] == result["decision_receipt"]["id"]
+        assert events[0]["details"]["version"] == 2

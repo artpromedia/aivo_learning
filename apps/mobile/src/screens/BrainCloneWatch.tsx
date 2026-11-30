@@ -7,7 +7,11 @@ import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import Svg, { Path } from "react-native-svg";
 import { api } from "@mobile/shared";
-import type { Learner, BrainProfile } from "@mobile/shared";
+import type { Learner } from "@mobile/shared";
+import type { ParentBrainReviewProfile } from "@/lib/api";
+import { makeParentBrainDecision, profileWithParentDecision, type ParentBrainDecisionReceipt } from "@/lib/brain-clone/parent-decision";
+import { useParentDecision } from "@/lib/brain-clone/use-parent-decision";
+import { ParentDecisionFields } from "@mobile/components/ParentDecisionFields";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
@@ -202,13 +206,15 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const reducedMotion = useReducedMotion();
 
   const learner = useData<Learner | undefined>(() => api.getLearner(id), [id], undefined as never);
-  const brain = useData<BrainProfile>(() => api.getBrainProfile(id), [id], undefined as never);
+  const brain = useData<ParentBrainReviewProfile>(() => api.getParentBrainReviewProfile(id), [id], undefined as never);
   const readiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
 
   const [visibleCount, setVisibleCount] = React.useState(1);
   const [playing, setPlaying] = React.useState(true);
   const [soundOn, setSoundOn] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<ParentBrainDecisionReceipt>();
+  const [decisionError, setDecisionError] = React.useState<string | null>(null);
   const [building, setBuilding] = React.useState(false);
   const [buildBlockers, setBuildBlockers] = React.useState<string[]>([]);
   const [adjustOpen, setAdjustOpen] = React.useState(false);
@@ -218,9 +224,15 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const [adjustState, setAdjustState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
 
   const firstName = learner.data?.firstName ?? t("yourLearner");
-  const profile = brain.data;
+  const profile = profileWithParentDecision(brain.data, receipt);
+  const review = profile?.reviewRevision;
+  const checks = useParentDecision(id, review);
   const ready = readiness.data;
-  const status = ready?.status ?? "awaiting_required_inputs";
+  const status = profile?.reviewStatus === "approved" || profile?.reviewStatus === "amended"
+    ? profile.reviewStatus
+    : profile?.reviewRevision && (profile.reviewStatus === "pending_parent_review" || profile.reviewStatus === "declined")
+      && !IN_FLIGHT_STATUSES.includes(ready?.status ?? "awaiting_required_inputs") && ready?.status !== "failed"
+      ? "review_required" : ready?.status ?? "awaiting_required_inputs";
   const realProfile = status === "review_required" || status === "approved" || status === "amended";
   const mode = modeForStatus(status, realProfile);
   const failed = status === "failed";
@@ -391,7 +403,28 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const revealedRegions = [...new Set(visibleStages.flatMap((s) => s.regionsIlluminated))];
   const opening = openingCopy(firstName, mode);
   const atEnd = revealedCount >= storyboard.totalStages;
-  const canApprove = profile?.status !== "approved" && (status === "review_required" || mode === "replay");
+  const canReview = !!review && profile?.reviewStatus === "pending_parent_review";
+  const decide = async (decision: "approved" | "declined") => {
+    if (!review || approving || decision === "approved" && (!checks.consentGiven || !checks.raiAcknowledged)) return;
+    setApproving(true);
+    setDecisionError(null);
+    const result = await api.approveBrainClone(id,
+      makeParentBrainDecision(review, decision, checks.consentGiven, checks.raiAcknowledged));
+    setApproving(false);
+    if (result.status === "success" && result.data) {
+      setReceipt(result.data);
+      checks.clear();
+    } else if (result.error?.code === "GUARDIAN_CONSENT_REQUIRED") {
+      setDecisionError("Guardian consent is required before approval.");
+    } else if (result.error?.code === "BRAIN_REVIEW_CHANGED") {
+      checks.clear();
+      brain.reload();
+      readiness.reload();
+      setDecisionError("Review the latest profile before deciding again.");
+    } else {
+      setDecisionError("Could not confirm your decision. Try the same decision again.");
+    }
+  };
 
   return (
     <ScrollView contentContainerStyle={st.screen}>
@@ -499,26 +532,24 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
           <Text style={st.cardTitle}>
             {profile?.status === "approved"
               ? t("brainApproved", { name: firstName })
-              : t("brainReadyReview", { name: firstName })}
+              : profile?.reviewStatus === "declined" ? "Profile declined" : t("brainReadyReview", { name: firstName })}
           </Text>
           <Text style={st.body}>{PROFILE_CAN_CHANGE}</Text>
           <Text style={st.privacy}>{PRIVACY_NOTE}</Text>
+          {canReview && <ParentDecisionFields {...checks} disabled={approving} />}
+          {decisionError && <Text style={st.body} accessibilityRole="alert">{decisionError}</Text>}
           <View style={st.row}>
-            {canApprove ? (
-              <MobileButton
-                label={approving ? t("approving") : t("approveProfile")}
-                onPress={async () => {
-                  setApproving(true);
-                  const r = await api.approveBrainClone(id);
-                  setApproving(false);
-                  if (r.status === "success") {
-                    brain.reload();
-                    readiness.reload();
-                  }
-                }}
-              />
+            {canReview ? (
+              <>
+                <MobileButton
+                  label={approving ? t("approving") : t("approveProfile")}
+                  disabled={approving || !checks.consentGiven || !checks.raiAcknowledged}
+                  onPress={() => decide("approved")}
+                />
+                <MobileButton variant="outline" label="Decline profile" disabled={approving} onPress={() => decide("declined")} />
+              </>
             ) : null}
-            {canApprove ? (
+            {canReview || profile?.reviewStatus === "declined" ? (
               <MobileButton
                 variant="outline"
                 testID="brain-clone-adjust"

@@ -566,9 +566,8 @@ test("confirmation review blocks uncertain questions until checked and forwards 
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  expect(await screen.findByText("Just tell me the answer")).toBeTruthy();
   expect(screen.getByTestId("homework-original-page")).toBeTruthy();
-  expect(screen.getByText("Just tell me the answer")).toBeTruthy();
   expect(screen.getByTestId("homework-review-start").props.accessibilityState.disabled).toBe(true);
   expect(mockConfirmQuestions).not.toHaveBeenCalled();
 
@@ -649,8 +648,7 @@ test("correction sends edited choices and picture description, then confirms wit
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
-  fireEvent.press(screen.getByTestId("homework-edit-question-0"));
+  fireEvent.press(await screen.findByTestId("homework-edit-question-0"));
   fireEvent.changeText(screen.getByTestId("homework-edit-input-0"), "What is 2 + 3?");
   fireEvent.changeText(screen.getByTestId("homework-edit-choice-0-0"), "5");
   fireEvent.changeText(screen.getByTestId("homework-edit-picture-0-0"), "A number line");
@@ -697,8 +695,7 @@ test("a stale confirmation reload keeps the learner's unsaved question edit", as
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
-  fireEvent.press(screen.getByTestId("homework-edit-question-0"));
+  fireEvent.press(await screen.findByTestId("homework-edit-question-0"));
   fireEvent.changeText(screen.getByTestId("homework-edit-input-0"), "My unsaved wording");
   fireEvent.press(screen.getByTestId("homework-confirm-item-0"));
   fireEvent.press(screen.getByTestId("homework-review-start"));
@@ -721,8 +718,7 @@ test("question_empty focuses its item and assignment_cancelled returns to Homewo
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
-  fireEvent.press(screen.getByTestId("homework-confirm-item-0"));
+  fireEvent.press(await screen.findByTestId("homework-confirm-item-0"));
   fireEvent.press(screen.getByTestId("homework-review-start"));
   await waitFor(() => expect(screen.getByTestId("homework-edit-input-0")).toBeTruthy());
   expect(screen.getByText("Add the question text")).toBeTruthy();
@@ -791,7 +787,7 @@ test("file-picked PDFs opt into confirmation and open the authorized preview", a
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-file"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  const openPdf = await screen.findByText("Open the original PDF");
   expect(mockUpload).toHaveBeenCalledWith("learner-1", {
     imageBase64: "file-b64",
     mimeType: "application/pdf",
@@ -802,7 +798,7 @@ test("file-picked PDFs opt into confirmation and open the authorized preview", a
     "authorized-pdf",
     { encoding: "base64" },
   );
-  fireEvent.press(screen.getByText("Open the original PDF"));
+  fireEvent.press(openPdf);
   await waitFor(() => expect(openURL).toHaveBeenCalledWith("file:///cache/homework-hw-205.pdf"));
 });
 
@@ -851,8 +847,7 @@ test.each([
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
-  fireEvent.press(screen.getByTestId("homework-confirm-item-0"));
+  fireEvent.press(await screen.findByTestId("homework-confirm-item-0"));
   fireEvent.press(screen.getByTestId("homework-review-start"));
 
   await waitFor(() => expect(screen.getByText(message)).toBeTruthy());
@@ -878,8 +873,7 @@ test("nothing_to_confirm continues with the server question identities", async (
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-photo"));
-  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
-  fireEvent.press(screen.getByTestId("homework-confirm-item-0"));
+  fireEvent.press(await screen.findByTestId("homework-confirm-item-0"));
   fireEvent.press(screen.getByTestId("homework-review-start"));
 
   await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith(

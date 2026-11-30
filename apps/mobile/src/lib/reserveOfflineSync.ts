@@ -133,6 +133,7 @@ const KEY_PREFIX = "aivo.reserve.key.v1";
 const DATA_PREFIX = "aivo.reserve.envelopes.v1";
 const QUEUE_PREFIX = "aivo.reserve.responses.v1";
 const INDEX_PREFIX = "aivo.reserve.learner_accounts.v1";
+const ACCOUNT_INDEX_PREFIX = "aivo.reserve.account_learners.v1";
 
 function safePart(raw: string): string {
   return encodeURIComponent(raw.trim()).replace(/%/g, "_");
@@ -152,6 +153,10 @@ function learnerQueueStorageKey(accountId: string, learnerId: string): string {
 
 function learnerAccountsIndexKey(learnerId: string): string {
   return `${INDEX_PREFIX}.${safePart(learnerId)}`;
+}
+
+function accountLearnersIndexKey(accountId: string): string {
+  return `${ACCOUNT_INDEX_PREFIX}.${safePart(accountId)}`;
 }
 
 /* --------------------------- Base64 / bytes ------------------------------- */
@@ -470,23 +475,49 @@ export function isReserveEnvelopeExpired(envelope: Pick<OfflineReserveEnvelope, 
 
 const defaultKeyStore = createInMemoryReserveStore();
 const defaultDataStore = createInMemoryReserveStore();
+const storeOperations = new WeakMap<ReserveKeyValueStore, Map<string, Promise<void>>>();
 
-async function trackLearnerAccount(indexStore: ReserveKeyValueStore, learnerId: string, accountId: string): Promise<void> {
-  const key = learnerAccountsIndexKey(learnerId);
-  const raw = await indexStore.getItem(key);
-  let list: string[] = [];
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) list = parsed.map(String);
-    } catch {
-      list = [];
-    }
+/** Serialize mutations of the same storage record across manager instances. */
+async function withStoreOperation<T>(
+  store: ReserveKeyValueStore,
+  key: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  let operations = storeOperations.get(store);
+  if (!operations) {
+    operations = new Map();
+    storeOperations.set(store, operations);
   }
-  if (!list.includes(accountId)) {
-    list.push(accountId);
-    await indexStore.setItem(key, JSON.stringify(list));
+  const result = (operations.get(key) ?? Promise.resolve()).then(operation);
+  const settled = result.then(() => undefined, () => undefined);
+  operations.set(key, settled);
+  try {
+    return await result;
+  } finally {
+    if (operations.get(key) === settled) operations.delete(key);
   }
+}
+
+async function readIndex(store: ReserveKeyValueStore, key: string): Promise<string[]> {
+  const raw = await store.getItem(key);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((entry): entry is string => typeof entry === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+async function trackIndexEntry(store: ReserveKeyValueStore, key: string, entry: string): Promise<void> {
+  const entries = await readIndex(store, key);
+  if (!entries.includes(entry)) await store.setItem(key, JSON.stringify([...entries, entry]));
+}
+
+async function trackReserveLearner(store: ReserveKeyValueStore, accountId: string, learnerId: string): Promise<void> {
+  await trackIndexEntry(store, learnerAccountsIndexKey(learnerId), accountId);
+  const key = accountLearnersIndexKey(accountId);
+  await withStoreOperation(store, key, () => trackIndexEntry(store, key, learnerId));
 }
 
 async function getOrCreateLearnerKey(
@@ -501,8 +532,8 @@ async function getOrCreateLearnerKey(
     if (bytes.length === 32) return bytes;
   }
   const fresh = randomBytes(32);
+  await trackIndexEntry(keyStore, learnerAccountsIndexKey(learnerId), accountId);
   await keyStore.setItem(key, bytesToBase64(fresh));
-  await trackLearnerAccount(keyStore, learnerId, accountId);
   return fresh;
 }
 
@@ -562,6 +593,21 @@ export type OpenOfflineEnvelopeResult =
         | "key_missing_or_corrupt";
     };
 
+interface ReserveScope {
+  accountId: string;
+  learnerId: string;
+}
+
+interface OpenOfflineEnvelopeInput extends ReserveScope {
+  tutorSlug?: string;
+  tenantId?: string;
+  envelopeId?: string;
+  signal?: AbortSignal;
+  expectedContextDigest?: string | null;
+  nowMs?: number;
+  markConsumed?: boolean;
+}
+
 export interface QueueOfflineResponseInput {
   accountId: string;
   learnerId: string;
@@ -601,12 +647,22 @@ export class ReserveOfflineSyncManager {
    */
   async syncAfterSession(input: SyncAfterSessionInput): Promise<SyncAfterSessionResult> {
     const nowMs = input.nowMs ?? Date.now();
-    const maxExpiresAtMs = nowMs + this.ttlMs;
     const fetched = await input.fetchReserve({
       learnerId: input.learnerId,
       tutorSlug: input.tutorSlug,
       limit: MOBILE_RESERVE_TARGET_LESSONS,
     });
+    return withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), () =>
+      this.storeReserveEnvelopes(input, fetched, nowMs),
+    );
+  }
+
+  private async storeReserveEnvelopes(
+    input: SyncAfterSessionInput,
+    fetched: OfflineReserveEnvelope[],
+    nowMs: number,
+  ): Promise<SyncAfterSessionResult> {
+    const maxExpiresAtMs = nowMs + this.ttlMs;
     const keyBytes = await getOrCreateLearnerKey(this.keyStore, input.accountId, input.learnerId);
     const storageKey = learnerDataStorageKey(input.accountId, input.learnerId);
     const consumedItems = new Map<string, string>();
@@ -662,7 +718,7 @@ export class ReserveOfflineSyncManager {
     }
 
     const bundleExpiresAt = new Date(maxExpiresAtMs).toISOString();
-    await trackLearnerAccount(this.dataStore, input.learnerId, input.accountId);
+    await trackReserveLearner(this.dataStore, input.accountId, input.learnerId);
 
     const bundle: StoredReserveBundle = {
       v: 1,
@@ -699,17 +755,13 @@ export class ReserveOfflineSyncManager {
    * When offline or the backend is unreachable, decrypt and open the next
    * unexpired, gate-certified local envelope for the learner.
    */
-  async openNextOfflineEnvelope(input: {
-    accountId: string;
-    learnerId: string;
-    tutorSlug?: string;
-    tenantId?: string;
-    envelopeId?: string;
-    signal?: AbortSignal;
-    expectedContextDigest?: string | null;
-    nowMs?: number;
-    markConsumed?: boolean;
-  }): Promise<OpenOfflineEnvelopeResult> {
+  async openNextOfflineEnvelope(input: OpenOfflineEnvelopeInput): Promise<OpenOfflineEnvelopeResult> {
+    return withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), () =>
+      this.readOfflineEnvelope(input),
+    );
+  }
+
+  private async readOfflineEnvelope(input: OpenOfflineEnvelopeInput): Promise<OpenOfflineEnvelopeResult> {
     const nowMs = input.nowMs ?? Date.now();
     const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
     const rawBlob = await this.dataStore.getItem(learnerDataStorageKey(input.accountId, input.learnerId));
@@ -782,6 +834,7 @@ export class ReserveOfflineSyncManager {
 
     if (input.signal?.aborted) return { ok: false, reason: "empty" };
     if (input.markConsumed !== false) {
+      await trackReserveLearner(this.dataStore, input.accountId, input.learnerId);
       chosen.consumed = true;
       chosen.consumedAt = new Date(nowMs).toISOString();
       const updated = await encryptPayload(keyBytes, JSON.stringify(bundle), {
@@ -810,12 +863,16 @@ export class ReserveOfflineSyncManager {
   }
 
   /** Inspect how many valid, unexpired, unconsumed envelopes remain locally. */
-  async localReserveDepth(input: {
-    accountId: string;
-    learnerId: string;
+  async localReserveDepth(input: ReserveScope & {
     tutorSlug?: string;
     nowMs?: number;
   }): Promise<number> {
+    return withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), () =>
+      this.readLocalReserveDepth(input),
+    );
+  }
+
+  private async readLocalReserveDepth(input: ReserveScope & { tutorSlug?: string; nowMs?: number }): Promise<number> {
     const nowMs = input.nowMs ?? Date.now();
     const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
     const rawBlob = await this.dataStore.getItem(learnerDataStorageKey(input.accountId, input.learnerId));
@@ -843,13 +900,19 @@ export class ReserveOfflineSyncManager {
 
   /** Queue a learner response recorded during an offline reserve lesson. */
   async queueOfflineResponse(input: QueueOfflineResponseInput): Promise<QueuedOfflineLessonResponse> {
+    return withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), () =>
+      this.appendOfflineResponse(input),
+    );
+  }
+
+  private async appendOfflineResponse(input: QueueOfflineResponseInput): Promise<QueuedOfflineLessonResponse> {
     const nowMs = input.nowMs ?? Date.now();
+    const existing = await this.readResponseQueue(input);
+    const duplicate = input.id && existing.find((entry) => entry.id === input.id);
+    if (duplicate) return duplicate;
+
     const keyBytes = await getOrCreateLearnerKey(this.keyStore, input.accountId, input.learnerId);
-    await trackLearnerAccount(this.dataStore, input.learnerId, input.accountId);
-    const existing = await this.getQueuedOfflineResponses({
-      accountId: input.accountId,
-      learnerId: input.learnerId,
-    });
+    await trackReserveLearner(this.dataStore, input.accountId, input.learnerId);
     const entry: QueuedOfflineLessonResponse = {
       id: input.id ?? `resp_${nowMs}_${Math.random().toString(36).slice(2, 10)}`,
       accountId: input.accountId,
@@ -863,104 +926,120 @@ export class ReserveOfflineSyncManager {
       recordedAt: new Date(nowMs).toISOString(),
       attempts: 0,
     };
+    await this.writeResponseQueue(input, [...existing, entry], keyBytes, nowMs);
+    return entry;
+  }
+
+  private async writeResponseQueue(
+    scope: ReserveScope,
+    items: QueuedOfflineLessonResponse[],
+    keyBytes: Uint8Array,
+    nowMs: number,
+  ): Promise<void> {
     const queue: StoredResponseQueue = {
       v: 1,
-      accountId: input.accountId,
-      learnerId: input.learnerId,
-      items: [...existing, entry],
+      accountId: scope.accountId,
+      learnerId: scope.learnerId,
+      items,
     };
     const encrypted = await encryptPayload(keyBytes, JSON.stringify(queue), {
-      accountId: input.accountId,
-      learnerId: input.learnerId,
-      savedAt: entry.recordedAt,
+      accountId: scope.accountId,
+      learnerId: scope.learnerId,
+      savedAt: new Date(nowMs).toISOString(),
       expiresAt: new Date(nowMs + this.ttlMs).toISOString(),
       preferFallbackCrypto: this.preferFallbackCrypto,
     });
     await this.dataStore.setItem(
-      learnerQueueStorageKey(input.accountId, input.learnerId),
+      learnerQueueStorageKey(scope.accountId, scope.learnerId),
       JSON.stringify(encrypted),
     );
-    return entry;
   }
 
   /** Read decrypted queued offline responses for this learner+account. */
-  async getQueuedOfflineResponses(input: {
-    accountId: string;
-    learnerId: string;
-  }): Promise<QueuedOfflineLessonResponse[]> {
-    const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
+  async getQueuedOfflineResponses(input: ReserveScope): Promise<QueuedOfflineLessonResponse[]> {
+    return withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), () =>
+      this.readResponseQueue(input),
+    );
+  }
+
+  private async readResponseQueue(input: ReserveScope): Promise<QueuedOfflineLessonResponse[]> {
     const raw = await this.dataStore.getItem(learnerQueueStorageKey(input.accountId, input.learnerId));
-    if (!keyBytes || !raw) return [];
-    try {
-      const blob = JSON.parse(raw) as EncryptedBlob;
-      const decrypted = await decryptPayload(keyBytes, blob, {
-        accountId: input.accountId,
-        learnerId: input.learnerId,
-      });
-      if (!decrypted) return [];
-      const parsed = JSON.parse(decrypted) as StoredResponseQueue;
-      return Array.isArray(parsed.items) ? parsed.items : [];
-    } catch {
-      return [];
+    if (raw === null) return [];
+    const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
+    if (!keyBytes) throw new Error("Offline response queue key is unavailable");
+
+    const decrypted = await decryptPayload(keyBytes, JSON.parse(raw) as EncryptedBlob, input);
+    if (!decrypted) throw new Error("Offline response queue could not be opened");
+    const parsed = JSON.parse(decrypted) as StoredResponseQueue;
+    if (parsed.v !== 1 || parsed.accountId !== input.accountId ||
+        parsed.learnerId !== input.learnerId || !Array.isArray(parsed.items)) {
+      throw new Error("Offline response queue is invalid");
     }
+    return parsed.items;
+  }
+
+  /** Locate the account's reserve data after a process restart. */
+  async getAccountReserveLearnerIds(accountId: string): Promise<string[]> {
+    const key = accountLearnersIndexKey(accountId);
+    const learnerIds = await withStoreOperation(this.dataStore, key, () => readIndex(this.dataStore, key));
+    // Before the index existed, native reserve lessons used the learner's account ID.
+    return [...new Set([accountId, ...learnerIds])];
   }
 
   /** Flush queued offline responses to the backend when connectivity returns. */
-  async flushOfflineResponses(input: {
-    accountId: string;
-    learnerId: string;
+  async flushOfflineResponses(input: ReserveScope & {
+    uploadResponse: (entry: QueuedOfflineLessonResponse) => Promise<boolean>;
+    nowMs?: number;
+  }): Promise<FlushOfflineResponsesResult> {
+    const queueKey = learnerQueueStorageKey(input.accountId, input.learnerId);
+    return withStoreOperation(this.dataStore, queueKey, () => this.uploadQueuedResponses(input));
+  }
+
+  private async uploadQueuedResponses(input: ReserveScope & {
     uploadResponse: (entry: QueuedOfflineLessonResponse) => Promise<boolean>;
     nowMs?: number;
   }): Promise<FlushOfflineResponsesResult> {
     const nowMs = input.nowMs ?? Date.now();
-    const items = await this.getQueuedOfflineResponses({
-      accountId: input.accountId,
-      learnerId: input.learnerId,
-    });
+    const items = await this.getQueuedOfflineResponses(input);
     if (items.length === 0) return { uploaded: 0, remaining: 0, failed: 0 };
 
     let uploaded = 0;
-    let failed = 0;
-    const retained: QueuedOfflineLessonResponse[] = [];
+    const outcomes = new Map<string, boolean>();
+    const blockedEnvelopes = new Set<string>();
     for (const entry of items) {
+      if (outcomes.has(entry.id) || blockedEnvelopes.has(entry.envelopeId)) continue;
+      let acknowledged = false;
       try {
-        const ok = await input.uploadResponse(entry);
-        if (ok) {
-          uploaded += 1;
-        } else {
-          failed += 1;
-          retained.push({ ...entry, attempts: entry.attempts + 1 });
-        }
+        acknowledged = await input.uploadResponse(entry);
       } catch {
-        failed += 1;
-        retained.push({ ...entry, attempts: entry.attempts + 1 });
+        // Leave an unacknowledged response in the encrypted queue for replay.
       }
+      outcomes.set(entry.id, acknowledged);
+      if (acknowledged) uploaded += 1;
+      else blockedEnvelopes.add(entry.envelopeId);
     }
 
-    const storageKey = learnerQueueStorageKey(input.accountId, input.learnerId);
-    if (retained.length === 0) {
-      await this.dataStore.removeItem(storageKey);
-    } else {
-      const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
-      if (keyBytes) {
-        const queue: StoredResponseQueue = {
-          v: 1,
-          accountId: input.accountId,
-          learnerId: input.learnerId,
-          items: retained,
-        };
-        const encrypted = await encryptPayload(keyBytes, JSON.stringify(queue), {
-          accountId: input.accountId,
-          learnerId: input.learnerId,
-          savedAt: new Date(nowMs).toISOString(),
-          expiresAt: new Date(nowMs + this.ttlMs).toISOString(),
-          preferFallbackCrypto: this.preferFallbackCrypto,
-        });
-        await this.dataStore.setItem(storageKey, JSON.stringify(encrypted));
+    // Uploads run outside the storage transaction, so offline work can still be
+    // saved while a request is hanging. Reconcile only IDs from this upload.
+    const remaining = await withStoreOperation(this.dataStore, learnerAccountsIndexKey(input.learnerId), async () => {
+      const current = await this.readResponseQueue(input);
+      if (!current.length) return 0;
+      const retained = current.flatMap((entry) => {
+        const outcome = outcomes.get(entry.id);
+        if (outcome === true) return [];
+        return [outcome === false ? { ...entry, attempts: entry.attempts + 1 } : entry];
+      });
+      if (!retained.length) {
+        await this.dataStore.removeItem(learnerQueueStorageKey(input.accountId, input.learnerId));
+      } else {
+        const keyBytes = await loadExistingLearnerKey(this.keyStore, input.accountId, input.learnerId);
+        if (!keyBytes) throw new Error("Offline response queue key is unavailable");
+        await this.writeResponseQueue(input, retained, keyBytes, nowMs);
       }
-    }
+      return retained.length;
+    });
 
-    return { uploaded, remaining: retained.length, failed };
+    return { uploaded, remaining, failed: outcomes.size - uploaded };
   }
 
   /**
@@ -974,6 +1053,11 @@ export class ReserveOfflineSyncManager {
       keyStore: this.keyStore,
       dataStore: this.dataStore,
     });
+  }
+
+  async purgeAccountReserveOfflineData(accountId: string): Promise<void> {
+    const learnerIds = await this.getAccountReserveLearnerIds(accountId);
+    await Promise.all(learnerIds.map((learnerId) => this.purgeLearnerReserveOfflineData(learnerId, { accountId })));
   }
 }
 
@@ -992,50 +1076,33 @@ export async function purgeLearnerReserveOfflineData(
 ): Promise<{ purgedAccounts: string[] }> {
   const keyStore = opts.keyStore ?? defaultKeyStore;
   const dataStore = opts.dataStore ?? defaultDataStore;
-  const accounts = new Set<string>();
-
-  if (opts.accountId) accounts.add(opts.accountId);
-
-  for (const store of [keyStore, dataStore]) {
-    const raw = await store.getItem(learnerAccountsIndexKey(learnerId));
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          for (const a of parsed) accounts.add(String(a));
-        }
-      } catch {
-        /* ignore corrupt index */
-      }
+  const learnerKey = learnerAccountsIndexKey(learnerId);
+  return withStoreOperation(dataStore, learnerKey, async () => {
+    const stores = new Set([keyStore, dataStore]);
+    const registered = await Promise.all([...stores].map((store) => readIndex(store, learnerKey)));
+    const accounts = new Set(registered.flat());
+    const targetAccounts = opts.accountId ? [opts.accountId] : [...accounts];
+    for (const accountId of targetAccounts) {
+      await Promise.all([
+        keyStore.removeItem(learnerKeyStorageKey(accountId, learnerId)),
+        dataStore.removeItem(learnerDataStorageKey(accountId, learnerId)),
+        dataStore.removeItem(learnerQueueStorageKey(accountId, learnerId)),
+      ]);
+      accounts.delete(accountId);
+      const accountKey = accountLearnersIndexKey(accountId);
+      await withStoreOperation(dataStore, accountKey, async () => {
+        const entries = await readIndex(dataStore, accountKey);
+        const remaining = entries.filter((entry) => entry !== learnerId);
+        if (remaining.length) await dataStore.setItem(accountKey, JSON.stringify(remaining));
+        else if (entries.length) await dataStore.removeItem(accountKey);
+      });
     }
-  }
 
-  const targetAccounts = opts.accountId ? [opts.accountId] : [...accounts];
-  for (const accountId of targetAccounts) {
-    await Promise.all([
-      keyStore.removeItem(learnerKeyStorageKey(accountId, learnerId)),
-      dataStore.removeItem(learnerDataStorageKey(accountId, learnerId)),
-      dataStore.removeItem(learnerQueueStorageKey(accountId, learnerId)),
-    ]);
-  }
-
-  if (!opts.accountId) {
-    await Promise.all([
-      keyStore.removeItem(learnerAccountsIndexKey(learnerId)),
-      dataStore.removeItem(learnerAccountsIndexKey(learnerId)),
-    ]);
-  } else {
-    const remaining = [...accounts].filter((a) => a !== opts.accountId);
-    for (const store of [keyStore, dataStore]) {
-      if (remaining.length === 0) {
-        await store.removeItem(learnerAccountsIndexKey(learnerId));
-      } else {
-        await store.setItem(learnerAccountsIndexKey(learnerId), JSON.stringify(remaining));
-      }
-    }
-  }
-
-  return { purgedAccounts: targetAccounts };
+    await Promise.all([...stores].map((store) => accounts.size
+      ? store.setItem(learnerKey, JSON.stringify([...accounts]))
+      : store.removeItem(learnerKey)));
+    return { purgedAccounts: targetAccounts };
+  });
 }
 
 /** Storage key helpers exported for verification in security/encryption tests. */
@@ -1043,4 +1110,5 @@ export const _reserveStorageKeys = {
   learnerKeyStorageKey,
   learnerDataStorageKey,
   learnerQueueStorageKey,
+  accountLearnersIndexKey,
 };

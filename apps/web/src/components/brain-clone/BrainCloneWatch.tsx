@@ -58,6 +58,9 @@ import { BrainInputSourcesPanel } from "./BrainInputSourcesPanel";
 import { BrainGovernanceNotice } from "./BrainGovernanceNotice";
 import { BrainErrorState } from "./BrainErrorState";
 import { BrainReviewStatus } from "./BrainReviewStatus";
+import { ParentDecisionFields } from "./ParentDecisionFields";
+import { makeParentBrainDecision, profileWithParentDecision, type ParentBrainDecisionReceipt } from "@/lib/brain-clone/parent-decision";
+import { useParentDecision } from "@/lib/brain-clone/use-parent-decision";
 import { LearnerBrainVisual } from "./LearnerBrainVisual";
 import type { StreamChip } from "./BrainTransferStream";
 
@@ -193,9 +196,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
   // Kept data flow — readiness is authoritative for the durable status.
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
-  const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
+  const brain = useResult(() => api.getParentBrainReviewProfile(learnerId), [learnerId]);
   const readiness = useResult(() => api.getBrainCloneReadiness(learnerId), [learnerId]);
-  const cloneState = useResult(() => api.getBrainCloneState(learnerId), [learnerId]);
   // Referral-safe parent-assessment insights (doc 07 row 13 — the audited
   // insights route, reused). Quiet surface: loading/error/none renders nothing.
   const parentInsights = useResult(() => getParentInsightSummary(learnerId), [learnerId]);
@@ -204,6 +206,7 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const [playing, setPlaying] = React.useState(true);
   const [showText, setShowText] = React.useState(false);
   const [approving, setApproving] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<ParentBrainDecisionReceipt>();
   const [retrying, setRetrying] = React.useState(false);
   const [retryCount, setRetryCount] = React.useState(0);
   // AIVO-P1-12 — parent-initiated build state (the pre-build recovery path).
@@ -215,9 +218,15 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
   const firstName = learner.data?.firstName ?? narration("learner");
   const label = learnerLabel(firstName);
-  const profile = brain.data;
+  const profile = profileWithParentDecision(brain.data, receipt);
+  const review = profile?.reviewRevision;
+  const checks = useParentDecision(learnerId, review);
   const ready = readiness.data;
-  const status = ready?.status ?? "awaiting_required_inputs";
+  const status = profile?.reviewStatus === "approved" || profile?.reviewStatus === "amended"
+    ? profile.reviewStatus
+    : profile?.reviewRevision && (profile.reviewStatus === "pending_parent_review" || profile.reviewStatus === "declined")
+      && !IN_FLIGHT_STATUSES.includes(ready?.status ?? "awaiting_required_inputs") && ready?.status !== "failed"
+      ? "review_required" : ready?.status ?? "awaiting_required_inputs";
   // A DURABLE profile revision exists only in these states (status is the source of truth, not the
   // mere presence of a derived BrainProfile object, which getBrainProfile can synthesize pre-build).
   const realProfile = status === "review_required" || status === "approved" || status === "amended";
@@ -449,8 +458,8 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
   const revealedRegions: ProfileCategory[] = [...new Set(visibleStages.flatMap((s) => s.regionsIlluminated))];
   const currentStage = visibleStages[visibleStages.length - 1] ?? storyboard.stages[0];
   const atEnd = revealedCount >= storyboard.totalStages;
-  const canApprove = profile?.status !== "approved" && (status === "review_required" || mode === "replay");
-  const version = cloneState.data?.version;
+  const canReview = !!review && profile?.reviewStatus === "pending_parent_review";
+  const version = review?.brainVersion;
 
   const allDecisions = orderDecisions(storyboard.stages.flatMap((s) => s.decisions));
   const evidencedCategories = new Set(allDecisions.filter((d) => !d.provenance.needsMoreEvidence).map((d) => d.category));
@@ -465,17 +474,25 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
 
   const fullText = textAlternative({ learnerFirstName: firstName, mode, stages: storyboard.stages, localization: { locale, translate: narration } });
 
-  const approve = async () => {
+  const decide = async (decision: "approved" | "declined") => {
+    if (!review || approving || decision === "approved" && (!checks.consentGiven || !checks.raiAcknowledged)) return;
     setApproving(true);
-    const r = await api.approveBrainClone(learnerId);
+    const r = await api.approveBrainClone(learnerId,
+      makeParentBrainDecision(review, decision, checks.consentGiven, checks.raiAcknowledged));
     setApproving(false);
-    if (r.status === "success") {
-      toast("Profile approved", { tone: "success" });
+    if (r.status === "success" && r.data) {
+      setReceipt(r.data);
+      toast(r.data.decision === "approved" ? "Profile approved" : "Profile declined", { tone: "success" });
+      checks.clear();
+    } else if (r.error?.code === "GUARDIAN_CONSENT_REQUIRED") {
+      toast("Guardian consent is required before approval", { tone: "error" });
+    } else if (r.error?.code === "BRAIN_REVIEW_CHANGED") {
+      checks.clear();
       brain.reload();
       readiness.reload();
-      cloneState.reload();
+      toast("Review the latest profile before deciding again", { tone: "error" });
     } else {
-      toast("Could not approve — please try again", { tone: "error" });
+      toast("Could not confirm your decision. Try the same decision again.", { tone: "error" });
     }
   };
 
@@ -490,7 +507,6 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
       toast("Thanks — AIVO will re-review with your note", { tone: "success" });
       brain.reload();
       readiness.reload();
-      cloneState.reload();
     } else {
       toast("Could not save — please try again", { tone: "error" });
     }
@@ -660,17 +676,20 @@ export function BrainCloneWatch({ learnerId }: { learnerId: string }) {
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="size-5 text-emerald-700" aria-hidden />
                   <div className="font-heading  font-bold text-ink">
-                    {profile?.status === "approved" ? `${label} is approved` : "Review & approve the profile"}
+                    {profile?.status === "approved" ? `${label} is approved`
+                      : profile?.reviewStatus === "declined" ? "Profile declined" : "Review & approve the profile"}
                   </div>
                 </div>
                 <p className="mt-1 text-xs text-muted">
                   Lessons only change after you do. {PROFILE_CAN_CHANGE}
                 </p>
-                {canApprove && (
-                  <div className="mt-2.5">
-                    <Button disabled={approving} onClick={approve}>
+                {canReview && (
+                  <div className="mt-2.5 space-y-3">
+                    <ParentDecisionFields {...checks} disabled={approving} />
+                    <Button disabled={approving || !checks.consentGiven || !checks.raiAcknowledged} onClick={() => decide("approved")}>
                       <Check className="size-4" aria-hidden /> <span className="ml-1">Approve profile</span>
                     </Button>
+                    <Button variant="ghost" disabled={approving} onClick={() => decide("declined")}>Decline profile</Button>
                   </div>
                 )}
               </Card>

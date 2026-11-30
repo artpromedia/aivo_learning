@@ -879,16 +879,16 @@ export function HomeworkWorkspace({
       {subview === "break" && (
         <HomeworkBreakOverlay onResume={() => setSubview(null)} onStop={() => void handleSaveAndExit()} />
       )}
-      {scratchOpen && (
-        <HomeworkScratchpadOverlay
-          learnerId={learnerId}
-          assignmentId={assignmentId}
-          assignmentVersion={assignmentVersion}
-          questionNumber={typeof canonicalProblemNumber === "number" ? canonicalProblemNumber : questionNumber}
-          reducedMotion={reducedMotion}
-          onClose={() => setScratchOpen(false)}
-        />
-      )}
+      <HomeworkScratchpadOverlay
+        key={JSON.stringify([learnerId, assignmentId, assignmentVersion])}
+        learnerId={learnerId}
+        assignmentId={assignmentId}
+        assignmentVersion={assignmentVersion}
+        questionNumber={typeof canonicalProblemNumber === "number" ? canonicalProblemNumber : questionNumber}
+        open={scratchOpen}
+        reducedMotion={reducedMotion}
+        onClose={() => setScratchOpen(false)}
+      />
 
       {store.hadPriorWork && (
         <StateBanner variant="resumed" icon={<LearnerUiIcon name="hand" />} className="mb-4">

@@ -1899,7 +1899,12 @@
       "iepHelp": "Optional — you can upload it later. We only use it to apply the right supports.",
       "zipLabel": "ZIP code",
       "zipPlaceholder": "e.g. 94110",
-      "zipWhy": "So lessons follow what schools near you teach",
+      "zipWhy": "Your ZIP code helps us find nearby school districts and local learning frameworks.",
+      "regionOptional": "State, province or region (optional)",
+      "regionWhy": "We use your country and region to look up curriculum standards.",
+      "countryOnlyNotice": "Curriculum alignment uses national standards for this country.",
+      "regionalStandardsNotice": "Curriculum alignment uses regional standards. No school district was confirmed.",
+      "curriculumPendingNotice": "Curriculum alignment is pending review.",
       "zipInvalid": "Enter a 5-digit US ZIP code",
       "outsideUs": "We live outside the US",
       "useUsZip": "Use a US ZIP code instead",
@@ -8043,6 +8048,8 @@
       "scratchpadHint": "draw with mouse, finger, or stylus",
       "scratchpadDone": "Done",
       "scratchpadNote": "Saves on this device · never graded",
+      "scratchpadSaveFailed": "Couldn’t save on this device. Your work stays here while this workspace is open.",
+      "scratchpadRetry": "Try saving again",
       "visual": {
         "showNumberLine": "Show a number line",
         "showBars": "Show the bars",
@@ -37218,6 +37225,10 @@
     "submit": "Share my retell"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "I give Aivo permission to use this learning profile to personalize my child's lessons.",
+      "responsibleAi": "I understand that AI suggestions can be incomplete or mistaken. I can review the profile and ask for corrections."
+    },
     "learner": "your learner",
     "stage": "Step {index} of 7. {title}.",
     "pending": "Not started yet.",

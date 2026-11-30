@@ -199,7 +199,76 @@ function normalizeSkillGrade(raw) {
 }
 const GR_SET = new Set(GRADES);
 
-export function computePreK12ServingCoverage({ repoRoot = DEFAULT_REPO_ROOT } = {}) {
+function parsePolicyBoolean(raw, fallback = false) {
+  if (typeof raw === "boolean") return raw;
+  if (typeof raw !== "string") return fallback;
+  const norm = raw.trim().toLowerCase();
+  if (norm === "true" || norm === "1" || norm === "yes" || norm === "on") return true;
+  if (norm === "false" || norm === "0" || norm === "no" || norm === "off") return false;
+  if (norm.startsWith("true ")) return true;
+  if (norm.startsWith("false ")) return false;
+  return fallback;
+}
+
+function parsePolicyToken(raw, fallback) {
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  return raw.trim().split(/\s+/)[0];
+}
+
+function resolveEnvRuntimePolicy(runtimePolicy, envName) {
+  const flags = Array.isArray(runtimePolicy?.flags) ? runtimePolicy.flags : [];
+  const valueOf = (flagName, service = "learning-svc") => {
+    const entry = flags.find((f) => f.flag === flagName && (!service || f.service === service))
+      ?? flags.find((f) => f.flag === flagName);
+    return entry?.[envName]?.value ?? null;
+  };
+  const lessonScriptMode = parsePolicyToken(valueOf("AIVO_LESSON_SCRIPT_MODE"), "authored_only");
+  const generatedLessonsEnabled = parsePolicyBoolean(valueOf("AIVO_FEATURE_GENERATED_LESSONS"), false);
+  const studioPracticeLessonsEnabled = parsePolicyBoolean(valueOf("AIVO_FEATURE_STUDIO_PRACTICE_LESSONS"), true);
+  const draftConceptContent = parsePolicyToken(valueOf("AIVO_DRAFT_CONCEPT_CONTENT"), "deny");
+  const instructionContractEnforcement = parsePolicyToken(valueOf("AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT"), "record");
+  const scoredLessonsEnabled = parsePolicyBoolean(valueOf("AIVO_FEATURE_SCORED_LESSONS"), false);
+  const offlinePackagesEnabled = parsePolicyBoolean(valueOf("AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES", null), false);
+  return {
+    lessonScriptMode,
+    generatedLessonsEnabled,
+    generatedLessonsPolicyEligible: lessonScriptMode !== "authored_only" && generatedLessonsEnabled,
+    studioPracticeLessonsEnabled,
+    draftConceptContent,
+    instructionContractEnforcement,
+    scoredLessonsEnabled,
+    offlinePackagesEnabled,
+  };
+}
+
+/**
+ * X-05: Derive effective per-environment runtime configuration directly from
+ * the resolved `adaptive-runtime-policy.json` (never hard-coded literals) and
+ * keep static policy eligibility distinct from observed served provenance.
+ */
+export function deriveEffectiveRuntimeConfiguration(runtimePolicy, { policyDigest } = {}) {
+  const production = resolveEnvRuntimePolicy(runtimePolicy, "production");
+  const staging = resolveEnvRuntimePolicy(runtimePolicy, "staging");
+  return {
+    locale: "en",
+    lessonScriptMode: production.lessonScriptMode,
+    generatedLessonsEnabled: production.generatedLessonsEnabled,
+    studioPracticeLessonsEnabled: production.studioPracticeLessonsEnabled,
+    draftConceptContentDefaultProduction: production.draftConceptContent,
+    offlinePackagesDefaultEnabled: production.offlinePackagesEnabled,
+    environments: { production, staging },
+    observedServedProvenance: {
+      recorded: false,
+      source: "none",
+      note: "Static runtime-policy eligibility only; observed served provenance (authored vs generated vs fallback) is recorded separately from executed candidate receipts.",
+    },
+    platforms: PLATFORMS,
+    policyDigest: policyDigest ?? createHash("sha256").update(JSON.stringify(runtimePolicy)).digest("hex").slice(0, 16),
+    declaredRoutesCount: Array.isArray(runtimePolicy?.routes) ? runtimePolicy.routes.length : 4,
+  };
+}
+
+export function computePreK12ServingCoverage({ repoRoot = DEFAULT_REPO_ROOT, runtimePolicyOverride = null } = {}) {
   const workOrderPath = path.join(repoRoot, "docs/curriculum/k12-7/work-order.json");
   const bandSequencePath = path.join(repoRoot, "docs/curriculum/k12-7/band-sequence.json");
   const hsMathPath = path.join(repoRoot, "docs/curriculum/k12-7/hs-math-course-inventory.json");
@@ -212,7 +281,10 @@ export function computePreK12ServingCoverage({ repoRoot = DEFAULT_REPO_ROOT } = 
   const hsMath = readJson(hsMathPath);
   const register = readJson(registerPath);
   const studioChecklist = readJson(studioChecklistPath);
-  const runtimePolicy = readJson(runtimePolicyPath);
+  const runtimePolicy = runtimePolicyOverride ?? readJson(runtimePolicyPath);
+  const runtimePolicySha256 = runtimePolicyOverride
+    ? createHash("sha256").update(JSON.stringify(runtimePolicyOverride)).digest("hex")
+    : sha256File(runtimePolicyPath);
 
   // Load all 16 subject work-order shards to verify exact objective counts & taught-grade crosswalks.
   const shardRows = [];
@@ -437,19 +509,11 @@ export function computePreK12ServingCoverage({ repoRoot = DEFAULT_REPO_ROOT } = 
       hsMathCourseInventorySha256: sha256File(hsMathPath),
       lessonCoverageRegisterSha256: sha256File(registerPath),
       studioKindChecklistSha256: sha256File(studioChecklistPath),
-      adaptiveRuntimePolicySha256: sha256File(runtimePolicyPath),
+      adaptiveRuntimePolicySha256: runtimePolicySha256,
     },
-    effectiveRuntimeConfiguration: {
-      locale: "en",
-      lessonScriptMode: "authored_only",
-      generatedLessonsEnabled: false,
-      studioPracticeLessonsEnabled: true,
-      draftConceptContentDefaultProduction: "deny",
-      offlinePackagesDefaultEnabled: false,
-      platforms: PLATFORMS,
-      policyDigest: sha256File(runtimePolicyPath).slice(0, 16),
-      declaredRoutesCount: Array.isArray(runtimePolicy.routes) ? runtimePolicy.routes.length : 4,
-    },
+    effectiveRuntimeConfiguration: deriveEffectiveRuntimeConfiguration(runtimePolicy, {
+      policyDigest: runtimePolicySha256.slice(0, 16),
+    }),
     denominators: {
       grades: GRADES.length,
       developmentalBands: Object.keys(DEVELOPMENTAL_BANDS).length,

@@ -11,7 +11,8 @@
  * Auth is OPTIONAL by design: the funnel starts on the signed-out welcome
  * screen. When a session IS resolvable the adult linkage is attached
  * SERVER-side (the payload never carries identity); otherwise rows land
- * anonymous. Analytics failures must never block product use — the client
+ * anonymous. A LEARNER session is excluded at ingress (BE-11): the batch is
+ * acknowledged so the client does not requeue it, and nothing is stored. Analytics failures must never block product use — the client
  * treats every non-2xx as a silent requeue/drop, and this route never 500s
  * over malformed telemetry.
  */
@@ -21,7 +22,7 @@ import { getActor } from "@/server/core/http";
 import { checkRateLimitPolicy } from "@/server/core/ratelimit";
 import { newCorrelationId, recordRequest } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
-import { ingestBatch } from "@/server/services/analytics/productAnalytics";
+import { ingestBatch, isLearnerSessionRole } from "@/server/services/analytics/productAnalytics";
 import { PRODUCT_ANALYTICS_LIMITS } from "@/lib/product-analytics";
 
 export const runtime = "nodejs";
@@ -75,17 +76,28 @@ export async function POST(req: Request) {
       return respond(fail("BAD_JSON", "Body must be JSON", 400));
     }
 
+    // Trusted intake time, taken before any further await (BE-11).
+    const receivedAt = new Date();
+
     // Optional adult linkage — resolved server-side, never from the payload.
     let userId: string | null = null;
+    let actorRole: string | null = null;
     try {
       const actor = await getActor();
       userId = actor?.id ?? null;
+      actorRole = actor?.role ?? null;
     } catch {
       userId = null; // anonymous is a first-class state, not an error
     }
 
+    // BE-11: a learner session never reaches adult analytics storage. 200 so
+    // the client drops the batch instead of retrying it.
+    if (isLearnerSessionRole(actorRole)) {
+      return respond(ok({ accepted: 0, deduplicated: 0, excluded: true }));
+    }
+
     const db = await getDb();
-    const result = await ingestBatch(db, parsed, userId);
+    const result = await ingestBatch(db, parsed, userId, { actorRole, receivedAt });
     if (result.rejected) {
       // Reasons are structural codes only — free of payload content.
       return respond(fail("BAD_BATCH", `rejected: ${result.rejected.slice(0, 10).join(",")}`, 400));

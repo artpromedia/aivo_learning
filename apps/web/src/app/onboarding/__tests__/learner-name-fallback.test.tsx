@@ -28,12 +28,9 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(search),
 }));
 vi.mock("@/lib/auth/actions", () => ({ signInLearner: vi.fn() }));
-vi.mock("@/lib/api", () => ({
-  listLearnersForParent: vi.fn(async () => ({ status: "success", data: [] })),
-  requestPinHelp: vi.fn(async () => ({ status: "success" })),
-  setLearnerPin: vi.fn(async () => ({ status: "success" })),
-  getBrainProfile: vi.fn(async () => ({
-    status: "success",
+vi.mock("@/lib/api", () => {
+  const brainProfileResult = {
+    status: "success" as const,
     data: {
       superpowers: [],
       supportAreas: [],
@@ -42,8 +39,15 @@ vi.mock("@/lib/api", () => ({
       sensory: { pattern: "typical", sensitivities: [] },
       tutorPersona: "calm",
     },
-  })),
-}));
+  };
+  return {
+    listLearnersForParent: vi.fn(async () => ({ status: "success", data: [] })),
+    requestPinHelp: vi.fn(async () => ({ status: "success" })),
+    setLearnerPin: vi.fn(async () => ({ status: "success" })),
+    getBrainProfile: vi.fn(async () => brainProfileResult),
+    getParentBrainReviewProfile: vi.fn(async () => brainProfileResult),
+  };
+});
 vi.mock("@/lib/api/onboarding-projection", () => ({
   getAdaptiveOnboardingProjection: vi.fn(async () => ({ status: "success", data: null })),
 }));

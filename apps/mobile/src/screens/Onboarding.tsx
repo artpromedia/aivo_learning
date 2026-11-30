@@ -11,6 +11,9 @@ import { LinearGradient } from "expo-linear-gradient";
 import { C, FONT, GRADIENT_CTA, JOURNEY, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { PinPad } from "@mobile/components/PinPad";
+import { ParentDecisionFields } from "@mobile/components/ParentDecisionFields";
+import { makeParentBrainDecision, profileWithParentDecision, type ParentBrainDecisionReceipt } from "@/lib/brain-clone/parent-decision";
+import { useParentDecision } from "@/lib/brain-clone/use-parent-decision";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { AssessmentForm } from "@mobile/components/AssessmentForm";
 import { Baseline } from "@mobile/screens/Baseline";
@@ -38,7 +41,9 @@ import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learne
 import { parsePendingLearnerCreate, serializePendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
-import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { CURRICULUM_REGION_MAX_LENGTH, curriculumNoticeKey, districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
+import type { Learner } from "@/lib/contracts/types";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
@@ -83,11 +88,14 @@ export function Onboarding({
   startAt?: "consent";
 }) {
   const t = useTranslations("mobile.pages.onboarding");
-  // FX10 (web parity): the ZIP sets the curriculum; outside the US, the country.
+  // US ZIPs can suggest districts. International regions resolve standards where available.
   const tz = useTranslations("onboarding.addLearner");
   const [zip, setZip] = React.useState("");
   const [outsideUs, setOutsideUs] = React.useState(false);
   const [country, setCountry] = React.useState("");
+  const [region, setRegion] = React.useState("");
+  const [curriculumScope, setCurriculumScope] = React.useState<Learner["curriculumScope"]>();
+  const curriculumNotice = curriculumNoticeKey(curriculumScope);
   const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
   const [picked, setPicked] = React.useState<string | null>(null);
   const [districtErr, setDistrictErr] = React.useState(false);
@@ -254,10 +262,13 @@ export function Onboarding({
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
-      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+      ...(outsideUs && countryCode
+        ? { country: countryCode, ...(region.trim() ? { region: region.trim() } : {}) }
+        : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
     void savePendingLearnerCreate(secureKeyValueStore, userId, pending ? serializePendingLearnerCreate(pending) : null);
+    if (res.status === "success") setCurriculumScope(res.data?.curriculumScope);
     if (res.status === "success" && res.data && unappliedCorrections?.length) {
       setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
     }
@@ -310,6 +321,9 @@ export function Onboarding({
                 <Text style={s.correctionLinkText}>{tz("correctionsFix", { name: correctionNotice })}</Text>
               </Pressable>
             </View>
+          ) : null}
+          {curriculumNotice ? (
+            <Text style={s.sub} accessibilityLiveRegion="polite" testID="onboarding-curriculum-scope">{tz(curriculumNotice)}</Text>
           ) : null}
           <View style={s.card}>
             <PlanStep
@@ -393,6 +407,7 @@ export function Onboarding({
         stationStages={stationStages}
         who={who}
         onBack={() => setPhase("assessment")}
+        onReviewConsent={() => navigate("privacy")}
         onApproved={() => advance("pin", learnerId)}
       />
     );
@@ -439,17 +454,13 @@ export function Onboarding({
               if (!chosen || !learnerId) return;
               setBusy(true);
               setDistrictErr(false);
-              const current = await api.getAffiliation(learnerId);
-              const saved = await api.confirmAffiliation(learnerId, {
-                schoolingMode: current.data?.affiliation.schoolingMode ?? "in_school",
-                districtId: chosen.districtId,
-                districtName: chosen.districtName,
+              const saved = await confirmDistrictChoice(learnerId, chosen, {
                 ...(grade ? { gradeLevel: grade } : {}),
-                confirmed: true,
-                evidence: { source: "onboarding_zip", postalCode: zip5, candidates: choice.kind === "pick" ? choice.candidates.length : 1 },
+                postalCode: zip5 ?? "",
+                candidateCount: choice.kind === "pick" ? choice.candidates.length : 1,
               });
               setBusy(false);
-              if (saved.status === "success" && saved.data) advance("plan", learnerId);
+              if (saved) { setCurriculumScope(undefined); advance("plan", learnerId); }
               else setDistrictErr(true);
             }}
           />
@@ -469,13 +480,17 @@ export function Onboarding({
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
-          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+          <>
+            <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            <Text style={s.label}>{tz("regionOptional")}</Text>
+            <TextInput testID="onboarding-region-input" accessibilityLabel={tz("regionOptional")} value={region} onChangeText={setRegion} maxLength={CURRICULUM_REGION_MAX_LENGTH} autoComplete="postal-address-region" style={s.input} />
+          </>
         ) : (
           <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
         )}
         {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
-        <Text style={s.sub}>{tz("zipWhy")}</Text>
-        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Text style={s.sub}>{tz(outsideUs ? "regionWhy" : "zipWhy")}</Text>
+        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); setRegion(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 
@@ -505,38 +520,47 @@ export function Onboarding({
   );
 }
 
-/** Brain review — loads the REAL derived profile, records verifiable COPPA
- *  consent, then flips the Brain-Clone teach gate (web brain-review parity). */
-function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { learnerId: string; stationStages: OnboardingStage[] | null; who: string; onBack: () => void; onApproved: () => void }) {
+/** Review and decide on the versioned Brain profile after the baseline consent step. */
+function ReviewStep({ learnerId, stationStages, who, onBack, onReviewConsent, onApproved }: {
+  learnerId: string;
+  stationStages: OnboardingStage[] | null;
+  who: string;
+  onBack: () => void;
+  onReviewConsent: () => void;
+  onApproved: () => void;
+}) {
   const t = useTranslations("mobile.pages.onboarding");
-  const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
-  const [consent, setConsent] = React.useState(false);
+  const brain = useResult(() => api.getParentBrainReviewProfile(learnerId), [learnerId]);
+  const [receipt, setReceipt] = React.useState<ParentBrainDecisionReceipt>();
+  const profile = profileWithParentDecision(brain.data, receipt);
+  const review = profile?.reviewRevision;
+  const canReview = !!review && profile?.reviewStatus === "pending_parent_review";
+  const checks = useParentDecision(learnerId, review);
   const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
 
-  const approve = async () => {
-    if (!consent || busy) return;
+  const decide = async (decision: "approved" | "declined") => {
+    if (!review || !canReview || busy || decision === "approved" && (!checks.consentGiven || !checks.raiAcknowledged)) return;
     setBusy(true);
-    setErr(false);
-    // Record the guardian's on-screen check with its HONEST method: an
-    // authenticated in-app attestation, never a signed form (M06). Without a
-    // persisted consent row the orchestrator rejects every tutor turn with
-    // coppa_consent_required (409), so both writes must succeed before advancing.
-    const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
-      evidenceRef: "mobile/onboarding#consent",
-    });
-    if (consentRes.status !== "success") {
-      setBusy(false);
-      setErr(true);
-      return;
-    }
-    const res = await api.approveBrainClone(learnerId);
+    setErr(null);
+    const res = await api.approveBrainClone(learnerId,
+      makeParentBrainDecision(review, decision, checks.consentGiven, checks.raiAcknowledged));
     setBusy(false);
-    if (res.status === "success") onApproved();
-    else setErr(true);
+    if (res.status === "success" && res.data) {
+      setReceipt(res.data);
+      checks.clear();
+      if (res.data.decision === "approved") onApproved();
+    } else {
+      setErr(res.error?.code === "GUARDIAN_CONSENT_REQUIRED"
+        ? "Guardian consent is required before approval." : t("approvalError"));
+      if (res.error?.code === "BRAIN_REVIEW_CHANGED") {
+        checks.clear();
+        brain.reload();
+      }
+    }
   };
 
-  const b: BrainProfile | undefined = brain.status === "success" ? brain.data : undefined;
+  const b: BrainProfile | undefined = brain.status === "success" ? profile : undefined;
   const superpowers = b?.superpowers?.length ? b.superpowers : b?.motivators ?? [];
   const supportAreas = b?.supportAreas ?? [];
 
@@ -565,12 +589,25 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
           </View>
         )}
 
-        <Pressable onPress={() => setConsent((c) => !c)} style={s.consent}>
-          <View style={[s.check, consent && { backgroundColor: C.primary, borderColor: C.primary }]}>{consent ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View>
-          <Text style={s.consentText}>{t("consentText", { who })}</Text>
-        </Pressable>
-        {err ? <Text style={s.error}>{t("approvalError")}</Text> : null}
-        <Cta label={busy ? t("creating") : t("approveCreate")} disabled={!consent || busy} onPress={approve} />
+        {canReview && <ParentDecisionFields {...checks} disabled={busy} />}
+        {err ? <Text style={s.error} accessibilityRole="alert">{err}</Text> : null}
+        {err === "Guardian consent is required before approval." && (
+          <Cta label="Review guardian consent" onPress={onReviewConsent} />
+        )}
+        {canReview && (
+          <>
+            <Cta label={busy ? t("creating") : t("approveCreate")}
+              disabled={!checks.consentGiven || !checks.raiAcknowledged || busy} onPress={() => decide("approved")} />
+            <Pressable disabled={busy} accessibilityRole="button" onPress={() => decide("declined")}>
+              <Text style={s.later}>Decline profile</Text>
+            </Pressable>
+          </>
+        )}
+        {profile?.reviewStatus === "declined" && <Text style={s.sub}>Profile declined.</Text>}
+        {b?.status === "approved" && <Cta label="Continue" onPress={onApproved} />}
+        {brain.status === "success" && !review && (
+          <Cta label="Check for profile" disabled={brain.isFetching} onPress={brain.reload} />
+        )}
         <Back onPress={onBack} />
       </View>
     </ScrollView>
@@ -728,9 +765,6 @@ const s = StyleSheet.create({
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
   brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 3 },
-  consent: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18 },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
-  consentText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "600" },
   // resume gate + 8-station progress bar
   restoreWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, backgroundColor: C.card, padding: 24 },
   restoreText: { fontSize: 13.5, color: C.muted, fontWeight: "700" },

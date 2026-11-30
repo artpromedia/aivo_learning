@@ -121,7 +121,8 @@ def test_hand_off_failure_falls_back_to_the_local_directory(_queue_dir):
         safety_queue_handoff=hand_off,
     )
     _raise(emitter, "x13-local")
-    assert len(hand_off.entries) == 1
+    # BE-02: the failed hand-off is retried once within the turn's budget.
+    assert len(hand_off.entries) == 2
     assert sorted(p.name for p in _queue_dir.iterdir()) == ["x13-local.json"]
 
 

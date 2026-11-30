@@ -126,6 +126,77 @@ const SKIP_REASON_PRESETS = ["another_way", "need_a_break", "activity_inaccessib
 type SkipReasonPreset = typeof SKIP_REASON_PRESETS[number];
 type SkipReason = { kind: "preset"; value: SkipReasonPreset } | { kind: "text"; value: string };
 
+function StudioChoiceGroup({
+  label,
+  choices,
+  selectedChoiceId,
+  onSelectChoice,
+  className,
+  choiceClassName,
+  selectedClassName,
+  unselectedClassName = "border-slate-300 bg-white",
+}: {
+  label: string;
+  choices: LessonEnvelopeChoice[];
+  selectedChoiceId: string | null;
+  onSelectChoice: (choiceId: string) => void;
+  className: string;
+  choiceClassName: string;
+  selectedClassName: string;
+  unselectedClassName?: string;
+}) {
+  const selectedIndex = choices.findIndex((choice) => choice.id === selectedChoiceId);
+
+  function moveSelection(event: React.KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const forward = event.key === "ArrowRight" || event.key === "ArrowDown";
+    const backward = event.key === "ArrowLeft" || event.key === "ArrowUp";
+    if (!forward && !backward) return;
+
+    const radios = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]'));
+    const currentIndex = radios.findIndex((radio) => radio === event.target);
+    if (currentIndex < 0) return;
+
+    event.preventDefault();
+    const nextIndex = (currentIndex + (forward ? 1 : -1) + radios.length) % radios.length;
+    const nextRadio = radios[nextIndex];
+    const nextChoice = choices[nextIndex];
+    if (!nextRadio || !nextChoice) return;
+    nextRadio.focus();
+    if (nextIndex !== selectedIndex) onSelectChoice(nextChoice.id);
+  }
+
+  return (
+    <div
+      role="radiogroup"
+      aria-label={label}
+      data-testid="studio-step-choices"
+      className={className}
+      onKeyDown={moveSelection}
+    >
+      {choices.map((choice, index) => {
+        const selected = index === selectedIndex;
+        return (
+          <button
+            key={choice.id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            tabIndex={index === Math.max(0, selectedIndex) ? 0 : -1}
+            data-testid={`studio-choice-${choice.id}`}
+            onClick={() => onSelectChoice(choice.id)}
+            className={`rounded-xl border px-4 py-3 text-left font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 ${choiceClassName} ${selected ? selectedClassName : unselectedClassName}`}
+          >
+            {choice.emoji ? <span aria-hidden="true" className="mr-2">{choice.emoji}</span> : null}
+            {choice.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const THEME_CONFIG: Record<LessonEnvelopeTheme, ThemeCopy> = {
   standard: {
     containerClass: "bg-slate-50 text-slate-900",
@@ -337,27 +408,15 @@ function DefaultStepWorkspace({
         {storyBeat.choicePrompt ? <p className="text-sm font-semibold">{storyBeat.choicePrompt}</p> : null}
         {choices.length > 0 ? (
           <div className="space-y-2">
-            <div role="radiogroup" aria-label={t("storyChoices")} data-testid="studio-step-choices" className="space-y-2">
-              {choices.map((choice) => {
-                const selected = selectedChoiceId === choice.id;
-                return (
-                  <button
-                    key={choice.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    data-testid={`studio-choice-${choice.id}`}
-                    onClick={() => onSelectChoice(choice.id)}
-                    className={`w-full rounded-xl border px-4 py-3 text-left font-medium ${textSizeClass} ${
-                      selected ? "border-indigo-600 bg-indigo-50 text-indigo-950" : "border-slate-300 bg-white"
-                    }`}
-                  >
-                    {choice.emoji ? <span aria-hidden="true" className="mr-2">{choice.emoji}</span> : null}
-                    {choice.label}
-                  </button>
-                );
-              })}
-            </div>
+            <StudioChoiceGroup
+              label={t("storyChoices")}
+              choices={choices}
+              selectedChoiceId={selectedChoiceId}
+              onSelectChoice={onSelectChoice}
+              className="space-y-2"
+              choiceClassName={`w-full ${textSizeClass}`}
+              selectedClassName="border-indigo-600 bg-indigo-50 text-indigo-950"
+            />
             <button
               type="button"
               data-testid="studio-submit-step-button"
@@ -422,27 +481,15 @@ function DefaultStepWorkspace({
             ))}
           </ul>
         ) : null}
-        <div role="radiogroup" aria-label={t("gameMoves")} data-testid="studio-step-choices" className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          {choices.map((choice) => {
-            const selected = selectedChoiceId === choice.id;
-            return (
-              <button
-                key={choice.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                data-testid={`studio-choice-${choice.id}`}
-                onClick={() => onSelectChoice(choice.id)}
-                className={`rounded-xl border px-4 py-3 text-left font-medium ${textSizeClass} ${
-                  selected ? "border-emerald-700 bg-emerald-100 text-emerald-950" : "border-slate-300 bg-white"
-                }`}
-              >
-                {choice.emoji ? <span aria-hidden="true" className="mr-2">{choice.emoji}</span> : null}
-                {choice.label}
-              </button>
-            );
-          })}
-        </div>
+        <StudioChoiceGroup
+          label={t("gameMoves")}
+          choices={choices}
+          selectedChoiceId={selectedChoiceId}
+          onSelectChoice={onSelectChoice}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+          choiceClassName={textSizeClass}
+          selectedClassName="border-emerald-700 bg-emerald-100 text-emerald-950"
+        />
         <button
           type="button"
           data-testid="studio-submit-step-button"
@@ -786,34 +833,16 @@ function DefaultStepWorkspace({
   // Choice-based tools (`mark`, `mcq`, `guided`, `exit`, `reflect`, `checkin`)
   return (
     <div data-testid="studio-workspace-mark" className="space-y-3">
-      <div
-        role="radiogroup"
-        aria-label={t("choices")}
-        data-testid="studio-step-choices"
+      <StudioChoiceGroup
+        label={t("choices")}
+        choices={choices}
+        selectedChoiceId={selectedChoiceId}
+        onSelectChoice={onSelectChoice}
         className={theme === "kindergarten" ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "space-y-2"}
-      >
-        {choices.map((choice) => {
-          const selected = selectedChoiceId === choice.id;
-          return (
-            <button
-              key={choice.id}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              data-testid={`studio-choice-${choice.id}`}
-              onClick={() => onSelectChoice(choice.id)}
-              className={`w-full rounded-xl border px-4 py-3 text-left font-medium ${textSizeClass} ${
-                selected
-                  ? "border-indigo-600 bg-indigo-50 text-indigo-950"
-                  : "border-slate-300 bg-white hover:bg-slate-50"
-              }`}
-            >
-              {choice.emoji ? <span aria-hidden="true" className="mr-2">{choice.emoji}</span> : null}
-              {choice.label}
-            </button>
-          );
-        })}
-      </div>
+        choiceClassName={`w-full ${textSizeClass}`}
+        selectedClassName="border-indigo-600 bg-indigo-50 text-indigo-950"
+        unselectedClassName="border-slate-300 bg-white hover:bg-slate-50"
+      />
       <button
         type="button"
         data-testid="studio-submit-step-button"

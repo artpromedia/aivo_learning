@@ -4141,7 +4141,7 @@
   },
   "mobileStudio": {
     "backToToday": "العودة إلى اليوم",
-    "offlineReserveBanner": "درس احتياطي دون اتصال — تُحفظ إجاباتك مشفّرة على هذا الجهاز وستتم مزامنتها عند إعادة الاتصال."
+    "offlineReserveBanner": "درس احتياطي دون اتصال"
   },
   "discoveryHold": {
     "loadingTitle": "نتحقق من إعداد تعلّمك…",

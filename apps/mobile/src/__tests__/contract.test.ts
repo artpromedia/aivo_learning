@@ -243,17 +243,13 @@ test("app shell refreshes on foreground and drops to Login on terminal expiry", 
   assert.match(ctx, /setAuthRole\(null\)/);
 });
 
-test("mobile onboarding records verifiable COPPA consent before approving the clone", () => {
+test("mobile onboarding collects guardian consent in baseline and submits a versioned clone decision", () => {
   const onb = read("apps/mobile/src/screens/Onboarding.tsx");
-  const consentIdx = onb.indexOf("api.grantConsent");
-  const approveIdx = onb.indexOf("api.approveBrainClone");
-  assert.ok(consentIdx > -1, "Onboarding must call api.grantConsent (in_app_attestation)");
-  assert.ok(approveIdx > -1, "Onboarding must call api.approveBrainClone");
-  assert.ok(consentIdx < approveIdx, "consent must be recorded before clone approval");
-  // M06: the on-screen check is recorded with its HONEST method — an
-  // authenticated in-app attestation, never mislabeled as a signed form.
-  assert.match(onb, /in_app_attestation/);
-  assert.doesNotMatch(onb, /"signed_form"/);
+  const baseline = read("apps/mobile/src/screens/Baseline.tsx");
+  assert.match(onb, /opensProfileReview\(outcome, learnerId\)/);
+  assert.match(baseline, /grantConsent\(learnerId, undefined, "in_app_attestation"/);
+  assert.match(onb, /api\.approveBrainClone\(learnerId,\s*makeParentBrainDecision\(review, decision, checks\.consentGiven, checks\.raiAcknowledged\)\)/);
+  assert.doesNotMatch(onb, /api\.grantConsent/);
 });
 
 test("signup / forgot-password / reset-password hit the real identity endpoints", () => {

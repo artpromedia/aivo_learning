@@ -21,16 +21,21 @@ jobs:
         with:
           persist-credentials: false # no git operations after checkout
 
-      - name: Install Syft
+      - name: Install Syft (pinned release tarball, SHA-256 verified)
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | sh -s -- -b /usr/local/bin
+          bash scripts/ci/install-pinned-syft.sh \
+            --provenance-out sbom-tool-provenance.json \
+            --candidate-sha "${CANDIDATE_SHA}" \
+            --target "monorepo"
           syft version
 
       - name: Generate SBOMs (SPDX + CycloneDX)
         run: syft dir:. --config .syft.yaml -o spdx-json=sbom.spdx.json -o cyclonedx-json=sbom.cdx.json
 
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3.7.0
+        uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
 
       - name: Keyless-sign the SBOMs
         env:
@@ -39,7 +44,7 @@ jobs:
           cosign sign-blob --yes --output-signature sbom.spdx.sig sbom.spdx.json
           cosign sign-blob --yes --output-signature sbom.cdx.sig sbom.cdx.json
 
-      - name: Upload SBOMs + signatures
+      - name: Upload SBOMs + signatures + tool provenance
         uses: actions/upload-artifact@v4
         with:
           name: sbom-and-signatures
@@ -48,4 +53,5 @@ jobs:
             sbom.cdx.json
             sbom.spdx.sig
             sbom.cdx.sig
+            sbom-tool-provenance.json
           retention-days: 90

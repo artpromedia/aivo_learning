@@ -264,3 +264,123 @@ describe("paid checkout → entitlement (billing.plan.activated chain)", () => {
     expect(tenant?.plan).toBe("free"); // no other active assignments remain
   });
 });
+
+describe("BE-05: a payment is bound to exactly one learner and settles durably", () => {
+  async function reconciliationAudits() {
+    return db
+      .select()
+      .from(s.auditEvents)
+      .where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "payment_learner_reconciliation_required")));
+  }
+
+  it("two interleaved checkouts in one household each grant only their own child", async () => {
+    await insertIntent({ gatewayRef: "cs_two_A", idempotencyKey: "k-two-a" });
+    await insertIntent({ gatewayRef: "cs_two_B", idempotencyKey: "k-two-b", plan: "premium" });
+    await appendAudit(db, {
+      tenantId: T, actorId: "parent-1", actorRole: "parent", action: "start_learner_checkout",
+      resource: "billing/stripe", subjectId: "child-A", details: { sessionId: "cs_two_A" },
+    });
+    await appendAudit(db, {
+      tenantId: T, actorId: "parent-1", actorRole: "parent", action: "start_learner_checkout",
+      resource: "billing/stripe", subjectId: "child-B", details: { sessionId: "cs_two_B" },
+    });
+
+    // B settles first, then A — neither may borrow the other's checkout.
+    await handleWebhook(db, "stripe", stripeCheckoutCompleted("cs_two_B"), "");
+    await handleWebhook(db, "stripe", stripeCheckoutCompleted("cs_two_A"), "");
+
+    const a = await assignments("child-A");
+    const b = await assignments("child-B");
+    expect(a).toHaveLength(1);
+    expect(b).toHaveLength(1);
+    expect(a[0].planId).toBe("pro");
+    expect(b[0].planId).toBe("premium");
+    expect(a[0].gatewayRef).toBe("cs_two_A");
+    expect(b[0].gatewayRef).toBe("cs_two_B");
+  });
+
+  it("never grants the tenant's most recent unrelated checkout; opens a reconciliation case instead", async () => {
+    await insertIntent({ gatewayRef: "cs_orphan", idempotencyKey: "k-orphan" });
+    // The only checkout audit belongs to a DIFFERENT session (the sibling's).
+    await appendAudit(db, {
+      tenantId: T, actorId: "parent-1", actorRole: "parent", action: "start_learner_checkout",
+      resource: "billing/stripe", subjectId: "sibling", details: { sessionId: "cs_sibling" },
+    });
+
+    const res = await handleWebhook(db, "stripe", stripeCheckoutCompleted("cs_orphan"), "");
+    expect(res).toEqual({ ok: true, status: "succeeded" });
+    expect(await assignments("sibling")).toHaveLength(0);
+    expect(await assignments()).toHaveLength(0);
+    const cases = await reconciliationAudits();
+    expect(cases).toHaveLength(1);
+    expect((cases[0].details as { reason?: string }).reason).toBe("no_bound_checkout");
+  });
+
+  it("metadata that contradicts the session's own checkout record is reconciled, not granted", async () => {
+    await insertIntent({ gatewayRef: "cs_conflict", idempotencyKey: "k-conflict" });
+    await appendAudit(db, {
+      tenantId: T, actorId: "parent-1", actorRole: "parent", action: "start_learner_checkout",
+      resource: "billing/stripe", subjectId: "child-X", details: { sessionId: "cs_conflict" },
+    });
+
+    await handleWebhook(
+      db,
+      "stripe",
+      stripeCheckoutCompleted("cs_conflict", { aivo_learner_id: "child-Y", aivo_plan_id: "pro" }),
+      "",
+    );
+    expect(await assignments("child-X")).toHaveLength(0);
+    expect(await assignments("child-Y")).toHaveLength(0);
+    const cases = await reconciliationAudits();
+    expect(cases).toHaveLength(1);
+    expect((cases[0].details as { reason?: string }).reason).toBe("metadata_audit_conflict");
+  });
+
+  it("an interrupted settlement rolls back and the redelivery grants exactly once", async () => {
+    const intent = await insertIntent({ gatewayRef: "cs_crash", idempotencyKey: "k-crash" });
+    const body = stripeCheckoutCompleted("cs_crash", { aivo_learner_id: "learner-Z", aivo_plan_id: "pro" });
+
+    // Crash after the intent status moved but before the activation event was written.
+    const passThrough = (target: object) => (t: object, p: string | symbol, r: unknown) => {
+      const v = Reflect.get(t, p, r);
+      return typeof v === "function" ? v.bind(target) : v;
+    };
+    const crashing = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "transaction") {
+          return (cb: (tx: unknown) => Promise<unknown>) =>
+            target.transaction((tx) =>
+              cb(
+                new Proxy(tx, {
+                  get(t, p, r) {
+                    if (p === "insert") {
+                      return (table: unknown) => {
+                        if (table === s.eventLog) throw new Error("simulated crash before publish");
+                        return t.insert(table as typeof s.eventLog);
+                      };
+                    }
+                    return passThrough(t)(t, p, r);
+                  },
+                }),
+              ),
+            );
+        }
+        return passThrough(target)(target, prop, receiver);
+      },
+    }) as Db;
+
+    await expect(handleWebhook(crashing, "stripe", body, "")).rejects.toThrow(/simulated crash/);
+    const [stillPending] = await db.select().from(s.paymentIntents).where(eq(s.paymentIntents.id, intent.id));
+    expect(stillPending.status).toBe("pending"); // NOT stranded as a paid-but-ungranted terminal intent
+    expect(await assignments("learner-Z")).toHaveLength(0);
+
+    // The gateway redelivers: the settlement now completes and grants once.
+    expect(await handleWebhook(db, "stripe", body, "")).toEqual({ ok: true, status: "succeeded" });
+    expect(await assignments("learner-Z")).toHaveLength(1);
+
+    // A duplicate redelivery is a no-op.
+    expect(await handleWebhook(db, "stripe", body, "")).toEqual({ ok: true, status: "succeeded" });
+    expect(await assignments("learner-Z")).toHaveLength(1);
+    expect(await activationAudits()).toHaveLength(1);
+  });
+});

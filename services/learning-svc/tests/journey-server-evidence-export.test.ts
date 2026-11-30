@@ -598,9 +598,9 @@ test("the commands: export, then the strict importer over the 672-journey ledger
     assert.equal(report.totals.resolved.untested, 672);
     const reasons: string[] = report.rejected[0].reasons;
     assert.ok(reasons.includes("synthetic:candidate"), reasons.join(", "));
-    // Nothing the server issued is disputed. The one other finding is recorded in docs/release, not hidden here:
-    // the completion names its objective by standard code, and the ledger's cell pools hold universe objective IDs.
-    assert.deepEqual(reasons.filter((reason) => !reason.startsWith("synthetic:")), ["objective_not_in_cell_pool"]);
+    // Nothing the server issued is disputed: X-07 persists the canonical universe objective ID
+    // (which belongs to the ledger's cell pool), leaving ONLY the synthetic-candidate refusal.
+    assert.deepEqual(reasons.filter((reason) => !reason.startsWith("synthetic:")), []);
     assert.match(readFileSync(join(evidenceOut, "journey-evidence.md"), "utf8"), /SYNTHETIC CANDIDATE[^\n]*\n[^\n]*Server evidence: verified\. The export is a TEST OR SAMPLE export: it supports no live pass\./);
   } finally {
     rmSync(dir, { recursive: true, force: true });

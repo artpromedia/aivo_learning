@@ -26,12 +26,14 @@ import logging
 import os
 import pathlib
 import re
+import time
 import uuid
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 import httpx
 
+from .._observability import inc_counter
 from ..auth import LOOKUP_CONNECT_TIMEOUT_S, _lookup_engine_url
 from ..internal_secret import is_deployed_environment
 from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
@@ -146,6 +148,20 @@ _engine_state: dict[str, Any] = {"engine": None, "url": None}
 #: Upper bound on one hand-off, connect + insert, as awaited from a learner
 #: turn (the blocking insert runs in a worker thread, never on the loop).
 SAFETY_HANDOFF_TIMEOUT_S = 6.0
+
+#: BE-02: a failed hand-off is retried once more while the turn's total
+#: hand-off budget leaves room for a useful attempt.
+SAFETY_HANDOFF_ATTEMPTS = 2
+SAFETY_HANDOFF_BUDGET_S = 8.0
+SAFETY_HANDOFF_BACKOFF_S = 0.25
+SAFETY_HANDOFF_RETRY_MIN_S = 1.0
+
+#: BE-02: counter of hard-flag hand-off outcomes (``/metrics``). The outcomes
+#: ``local_only`` and ``lost`` mean no durable store holds the flag and are
+#: paired with a CRITICAL ``speech_buddy.safety.hard_flag_not_durable`` line.
+SAFETY_HANDOFF_METRIC = "aivo_speech_buddy_safety_handoff_total"
+
+SafetyDispatchStatus = Literal["delivered", "queued_durable", "local_only", "lost", "not_hard"]
 
 
 def _platform_db_engine(url: str):
@@ -542,7 +558,16 @@ class EventEmitter:
         learner_id: str | None = None,
         tenant_id: str | None = None,
         guardian_email: str | None = None,
-    ) -> None:
+    ) -> SafetyDispatchStatus:
+        """Raise a safety flag; for a hard flag, hand it to the adults' durable path.
+
+        Returns where a hard flag ended up (BE-02) so callers and tests can
+        tell a durable hand-off from a pod-local one: ``"delivered"`` (comms-svc
+        answered 2xx: delivered or durably queued there), ``"queued_durable"``
+        (comms-svc's ``safety_hard_flag_queue``), ``"local_only"`` (only the
+        pod-local fallback holds it, NOT durable: an operator is paged),
+        ``"lost"`` (nothing holds it: an operator is paged), or
+        ``"not_hard"``. The learner's crisis reply never depends on it."""
         payload = {
             "sessionId": session_id,
             "correlationId": flag.correlation_id,
@@ -552,7 +577,7 @@ class EventEmitter:
         }
         self._emit(EVT_SAFETY_FLAG, payload)
         if flag.severity != "hard":
-            return
+            return "not_hard"
         # Resolve guardian contact when one wasn't passed in. The resolver
         # can call family-svc; on failure we still dispatch — comms-svc
         # always pages the on-call safety moderator for hard flags.
@@ -564,10 +589,9 @@ class EventEmitter:
             except Exception:
                 logger.exception("speech_buddy.safety.guardian_lookup_failed")
         if self._http is None:
-            # Even without an HTTP client (e.g. tests) we persist a local
-            # marker so a hard flag is never silently lost.
-            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
-            return
+            # Even without an HTTP client (e.g. tests) the flag goes to the
+            # durable queue (or, failing that, the paged local fallback).
+            return await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         url = f"{self._comms_url.rstrip('/')}/api/comms/internal/speech-buddy-safety"
         body = {
             "to": guardian_email,
@@ -593,10 +617,16 @@ class EventEmitter:
                 logger.error(
                     "speech_buddy.safety.comms_non_2xx_queueing", extra={"status": r.status_code}
                 )
-                await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
-        except Exception:
-            logger.exception("speech_buddy.safety.comms_dispatch_failed")
-            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+                return await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+        except Exception as err:
+            # The exception's type only: its message can echo request data.
+            logger.error(
+                "speech_buddy.safety.comms_dispatch_failed",
+                extra={"error_type": type(err).__name__},
+            )
+            return await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+        inc_counter(SAFETY_HANDOFF_METRIC, {"outcome": "delivered"})
+        return "delivered"
 
     async def _hand_off_off_loop(self, entry: dict[str, Any]) -> bool:
         """Run the (blocking) hand-off in a worker thread, bounded by
@@ -610,16 +640,37 @@ class EventEmitter:
             logger.exception("speech_buddy.safety.comms_queue_handoff_unavailable")
             return False
 
+    async def _hand_off_with_retry(self, entry: dict[str, Any]) -> bool:
+        """BE-02: hand a flag to comms-svc's durable queue, retrying a failed
+        attempt while the turn's hand-off budget allows. The insert is
+        idempotent on the correlation id (``ON CONFLICT DO NOTHING``), so a
+        retry after an ambiguous failure never queues a second row and the
+        moderator is paged once."""
+        deadline = time.monotonic() + SAFETY_HANDOFF_BUDGET_S
+        for attempt in range(1, SAFETY_HANDOFF_ATTEMPTS + 1):
+            if await self._hand_off_off_loop(entry):
+                return True
+            remaining = deadline - time.monotonic()
+            if attempt == SAFETY_HANDOFF_ATTEMPTS or remaining < SAFETY_HANDOFF_RETRY_MIN_S:
+                break
+            await asyncio.sleep(min(SAFETY_HANDOFF_BACKOFF_S, remaining))
+        return False
+
     async def _queue_unsent_hard_flag(
         self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str
-    ) -> None:
+    ) -> SafetyDispatchStatus:
         """Durable fallback for a hard flag that did NOT reach comms-svc.
 
         X13: first hand it to comms-svc's own durable queue (the shared
         ``safety_hard_flag_queue`` table, which comms-svc's resend job reads
-        and pages the moderator from). Only when that is impossible too does
-        the flag land in the local fallback directory, which every
-        ``flush_events`` drains back to comms-svc. We never silently drop."""
+        and pages the moderator from), retried within the turn's budget
+        (BE-02). Only when that is impossible too does the flag land in the
+        local fallback directory, which every ``flush_events`` drains back to
+        comms-svc. That directory lives on the pod and dies with it, so it is
+        NOT authoritative (BE-02): landing there, or nowhere, pages an
+        operator (``speech_buddy.safety.hard_flag_not_durable`` at CRITICAL
+        with ``enforcement="page_operator"``, and the ``outcome`` label of
+        ``aivo_speech_buddy_safety_handoff_total``). We never silently drop."""
         entry = {
             "category": flag.category,
             "severity": flag.severity,
@@ -628,22 +679,44 @@ class EventEmitter:
             "raisedAt": flag.raised_at,
             "learnerIdHash": learner_id_hash,
         }
-        if await self._hand_off_off_loop(entry):
+        correlation = redact_correlation_id(flag.correlation_id)
+        if await self._hand_off_with_retry(entry):
             logger.error(
                 "speech_buddy.safety.hard_flag_handed_to_comms_queue",
-                extra={"correlation": redact_correlation_id(flag.correlation_id)},
+                extra={"correlation": correlation},
             )
-            return
+            inc_counter(SAFETY_HANDOFF_METRIC, {"outcome": "queued_durable"})
+            return "queued_durable"
+        status: SafetyDispatchStatus = "lost"
         try:
             qdir = safety_queue_dir()
             qdir.mkdir(parents=True, exist_ok=True)
             (qdir / safety_queue_file_name(flag.correlation_id)).write_text(json.dumps(entry))
+            status = "local_only"
             logger.error(
                 "speech_buddy.safety.hard_flag_queued_locally",
-                extra={"correlation": redact_correlation_id(flag.correlation_id)},
+                extra={"correlation": correlation},
             )
-        except Exception:
-            logger.exception("speech_buddy.safety.local_queue_write_failed")
+        except Exception as err:
+            logger.error(
+                "speech_buddy.safety.local_queue_write_failed",
+                extra={"error_type": type(err).__name__},
+            )
+        # Operator alert: neither comms-svc nor its durable queue holds the flag.
+        # Keys are all on the CC-10 log allowlist (log_redaction.ALLOWED_KEYS),
+        # so they survive redaction; the correlation id is already redacted.
+        logger.critical(
+            "speech_buddy.safety.hard_flag_not_durable",
+            extra={
+                "reason": "no_durable_store",
+                "enforcement": "page_operator",
+                "outcome": status,
+                "category": flag.category,
+                "correlation": correlation,
+            },
+        )
+        inc_counter(SAFETY_HANDOFF_METRIC, {"outcome": status})
+        return status
 
     async def drain_local_safety_queue(self) -> int:
         """Hand every locally queued hard flag on to comms-svc (X13).
@@ -683,6 +756,7 @@ class EventEmitter:
                 with contextlib.suppress(OSError):
                     f.unlink()
                 handed += 1
+                inc_counter(SAFETY_HANDOFF_METRIC, {"outcome": "recovered_from_local"})
                 logger.warning(
                     "speech_buddy.safety.local_hard_flag_handed_off",
                     extra={"correlation": redact_correlation_id(entry.get("correlationId"))},
@@ -698,7 +772,9 @@ __all__ = [
     "EVT_SESSION_STARTED",
     "EVT_SKILL_EVIDENCE",
     "EVT_TURN_RECORDED",
+    "SAFETY_HANDOFF_METRIC",
     "EventEmitter",
+    "SafetyDispatchStatus",
     "assert_safety_fallback_queue_writable",
     "assert_safety_queue_insert_privilege",
     "hand_off_to_comms_queue",

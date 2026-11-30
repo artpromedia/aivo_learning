@@ -15,7 +15,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { classifyEntries, planEntries, unmatchedRows } from "../backfill-drizzle-journal.mjs";
+import {
+  classifyEntries,
+  evaluateExpectClean,
+  planEntries,
+  readJournalTableReadOnly,
+  unmatchedRows,
+} from "../backfill-drizzle-journal.mjs";
 import { assertThrowawayDbName, dbNameOf } from "../lib/cycle-lib.mjs";
 
 const HEAD = 1794499200000; // 0394_baseline_finalization_state recorded
@@ -138,6 +144,90 @@ test("unmatched bookkeeping rows are reported by when and by hash", () => {
     { createdAt: 1792526404499, hash: "cc", reason: "no journal entry has this when" },
   ]);
   assert.deepEqual(unmatchedRows([{ created_at: 10, hash: "aa" }], entries), []);
+});
+
+test("DB-03: readJournalTableReadOnly never emits DDL when drizzle.__drizzle_migrations is missing", async () => {
+  const queries = [];
+  const fakeSql = async (strings) => {
+    const text = strings.join("?").trim();
+    queries.push(text);
+    if (text.includes("to_regclass")) return [{ exists: false }];
+    throw new Error("should not query missing table");
+  };
+
+  const result = await readJournalTableReadOnly(fakeSql);
+  assert.deepEqual(result, { tableExists: false, rows: [], maxDb: null });
+  assert.equal(queries.length, 1);
+  assert.ok(queries.every((q) => !/\b(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\b/i.test(q)));
+});
+
+test("DB-03: evaluateExpectClean catches missing table, pending entries, hash drift, and missing schema objects", () => {
+  const entries = [
+    { tag: "0001_init", when: 100, hash: "hash-a" },
+    { tag: "0002_next", when: 200, hash: "hash-b" },
+  ];
+
+  const clean = evaluateExpectClean({
+    tableExists: true,
+    entries,
+    maxDb: 200,
+    unmatched: unmatchedRows(
+      [
+        { created_at: "100", hash: "hash-a" },
+        { created_at: "200", hash: "hash-b" },
+      ],
+      entries,
+    ),
+    classified: [
+      { tag: "0001_init", missing: [] },
+      { tag: "0002_next", missing: [] },
+    ],
+  });
+  assert.equal(clean.clean, true);
+
+  const hashDrift = evaluateExpectClean({
+    tableExists: true,
+    entries,
+    maxDb: 200,
+    unmatched: unmatchedRows(
+      [
+        { created_at: "100", hash: "hash-a" },
+        { created_at: "200", hash: "tampered-hash" },
+      ],
+      entries,
+    ),
+    classified: [
+      { tag: "0001_init", missing: [] },
+      { tag: "0002_next", missing: [] },
+    ],
+  });
+  assert.equal(hashDrift.clean, false);
+  assert.equal(hashDrift.hashMismatches.length, 1);
+  assert.match(hashDrift.reasons.join(" "), /hash/i);
+
+  const objectDrift = evaluateExpectClean({
+    tableExists: true,
+    entries,
+    maxDb: 200,
+    unmatched: [],
+    classified: [
+      { tag: "0001_init", missing: [] },
+      { tag: "0002_next", missing: ["index idx_retention_policies_global_class"] },
+    ],
+  });
+  assert.equal(objectDrift.clean, false);
+  assert.equal(objectDrift.missingObjects.length, 1);
+  assert.match(objectDrift.reasons.join(" "), /missing schema objects/i);
+
+  const missingTable = evaluateExpectClean({
+    tableExists: false,
+    entries,
+    maxDb: null,
+    unmatched: [],
+    classified: [],
+  });
+  assert.equal(missingTable.clean, false);
+  assert.match(missingTable.reasons.join(" "), /does not exist/i);
 });
 
 const cycleUrl = process.env.CYCLE_DB_URL;

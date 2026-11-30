@@ -144,7 +144,7 @@ interface IdentityLearnerWire {
 }
 
 type ProvisionOutcome =
-  | { kind: "created"; learner: IdentityLearnerWire & { id: string }; requiresParentConsent: boolean | null }
+  | { kind: "created"; learner: IdentityLearnerWire & { id: string }; requiresParentConsent: boolean | null; curriculumScope?: Learner["curriculumScope"] }
   | { kind: "unconfigured" }
   | { kind: "unavailable" }
   | { kind: "limit" }
@@ -201,7 +201,7 @@ async function provisionLearnerInIdentitySvc(
     },
   });
   if (call.kind !== "response") return call;
-  const body = (call.json ?? {}) as { error?: unknown; code?: unknown; existingLearnerId?: unknown; learner?: IdentityLearnerWire; requiresParentConsent?: unknown };
+  const body = (call.json ?? {}) as { error?: unknown; code?: unknown; existingLearnerId?: unknown; learner?: IdentityLearnerWire; requiresParentConsent?: unknown; curriculumScope?: unknown };
   if (call.status === 409) {
     if (body.code === "duplicate_learner" && typeof body.existingLearnerId === "string" && body.existingLearnerId) {
       return { kind: "duplicate", learnerId: body.existingLearnerId };
@@ -217,10 +217,12 @@ async function provisionLearnerInIdentitySvc(
   // unknown, so it is the retryable 503 (same key dedupes upstream).
   const l = body.learner;
   if (!l || typeof l.id !== "string" || !l.id) return { kind: "unavailable" };
+  const scope = body.curriculumScope;
   return {
     kind: "created",
     learner: l as IdentityLearnerWire & { id: string },
     requiresParentConsent: typeof body.requiresParentConsent === "boolean" ? body.requiresParentConsent : null,
+    ...(scope === "country" || scope === "region" || scope === "unresolved" ? { curriculumScope: scope } : {}),
   };
 }
 
@@ -548,6 +550,7 @@ export async function POST(req: Request) {
         needsDateOfBirth: typeof l.needsDateOfBirth === "boolean" ? l.needsDateOfBirth : facts.needsDateOfBirth,
         // Either side saying "under 13" (or "unknown age") keeps the consent rule on.
         requiresParentConsent: facts.requiresParentConsent || provisioned.requiresParentConsent === true,
+        ...(provisioned.curriculumScope ? { curriculumScope: provisioned.curriculumScope } : {}),
       };
       return ok(dto);
     }

@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   boolean,
   index,
@@ -152,6 +153,9 @@ export const retentionPolicies = pgTable(
   },
   (table) => [
     uniqueIndex("idx_retention_policies_class_tenant").on(table.dataClass, table.tenantId),
+    uniqueIndex("idx_retention_policies_global_class")
+      .on(table.dataClass)
+      .where(sql`${table.tenantId} IS NULL`),
   ],
 );
 

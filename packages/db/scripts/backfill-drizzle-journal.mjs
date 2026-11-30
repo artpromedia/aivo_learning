@@ -659,6 +659,64 @@ export function unmatchedRows(rows, entries) {
   return out;
 }
 
+/**
+ * Strictly read-only probe of `drizzle.__drizzle_migrations` (DB-03).
+ * Never runs CREATE SCHEMA or CREATE TABLE so plan, --gate, and --expect-clean
+ * modes are genuinely read-only and can run safely with a read-only role or
+ * without competing DDL.
+ */
+export async function readJournalTableReadOnly(sql) {
+  const existsRows = await sql`
+    SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS exists
+  `;
+  const tableExists = Boolean(existsRows?.[0]?.exists);
+  if (!tableExists) {
+    return { tableExists: false, rows: [], maxDb: null };
+  }
+  const rows = await sql`SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at`;
+  const maxDb = rows.length ? Number(rows[rows.length - 1].created_at) : null;
+  return { tableExists: true, rows, maxDb };
+}
+
+/**
+ * Pure verification evaluator for `--expect-clean` (DB-03):
+ * fails closed when the journal table is missing, any journal entry is pending,
+ * any bookkeeping row has a mismatched hash or unknown `when`, or any
+ * non-superseded schema object from the journal is absent from the catalog.
+ */
+export function evaluateExpectClean({ tableExists, entries, maxDb, unmatched, classified }) {
+  const pending = entries.filter((e) => maxDb === null || e.when > maxDb);
+  const missingObjects = classified
+    .filter((c) => Array.isArray(c.missing) && c.missing.length > 0)
+    .map((c) => ({ tag: c.tag, missing: [...c.missing] }));
+  const hashMismatches = [...unmatched];
+  const reasons = [];
+  if (!tableExists) reasons.push("drizzle.__drizzle_migrations table does not exist");
+  if (pending.length) {
+    reasons.push(
+      `${pending.length} journal entr${pending.length === 1 ? "y is" : "ies are"} newer than the DB head: ${pending.map((e) => e.tag).join(", ")}`,
+    );
+  }
+  if (hashMismatches.length) {
+    reasons.push(
+      `${hashMismatches.length} journal hash/bookkeeping mismatch(es): ${hashMismatches.map((u) => `created_at=${u.createdAt} (${u.reason})`).join(", ")}`,
+    );
+  }
+  if (missingObjects.length) {
+    reasons.push(
+      `${missingObjects.length} journal entr${missingObjects.length === 1 ? "y has" : "ies have"} missing schema objects: ${missingObjects.map((m) => `${m.tag} [${m.missing.join("; ")}]`).join(", ")}`,
+    );
+  }
+  return {
+    clean: reasons.length === 0,
+    tableExists,
+    pending: pending.map((e) => e.tag),
+    hashMismatches,
+    missingObjects,
+    reasons,
+  };
+}
+
 // ---------------------------------------------------------------------------
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -677,20 +735,13 @@ async function main() {
   };
 
   try {
-    await sql`CREATE SCHEMA IF NOT EXISTS drizzle`;
-    await sql`CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
-      id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint
-    )`;
-    const rows = await sql`SELECT hash, created_at FROM drizzle.__drizzle_migrations ORDER BY created_at`;
-    const maxDb = rows.length ? Number(rows[rows.length - 1].created_at) : null;
-    report.db = { rowCount: rows.length, maxCreatedAt: maxDb };
+    // Strictly read-only inspection: never emit CREATE SCHEMA / CREATE TABLE
+    // here; only --apply creates the bookkeeping table inside its locked txn.
+    const { tableExists, rows, maxDb } = await readJournalTableReadOnly(sql);
+    report.db = { tableExists, rowCount: rows.length, maxCreatedAt: maxDb };
     console.log(
-      `journal: ${entries.length} entries in repo; DB has ${rows.length} rows (head created_at=${maxDb ?? "none"})`,
+      `journal: ${entries.length} entries in repo; DB has ${rows.length} rows (table=${tableExists ? "present" : "missing"}, head created_at=${maxDb ?? "none"})`,
     );
-    // Bookkeeping rows no journal entry accounts for (an old tag's `when`, or
-    // a `when` whose file text changed since it was recorded). Reported, not
-    // fatal: the migrator only compares `when` with the head, but these rows
-    // are why db:migrate:down refuses and must be re-tagged by a reviewed change.
     const unmatched = unmatchedRows(rows, entries);
     report.db.unmatchedRows = unmatched;
     if (unmatched.length)
@@ -699,14 +750,23 @@ async function main() {
       );
 
     if (args.mode === "expect-clean") {
-      const pending = entries.filter((e) => maxDb === null || e.when > maxDb);
-      if (pending.length) {
-        console.error(
-          `NOT CLEAN: ${pending.length} journal entr${pending.length === 1 ? "y is" : "ies are"} newer than the DB head: ${pending.map((e) => e.tag).join(", ")}`,
-        );
-        process.exit(1);
+      const { classified } = await classifyEntries(sql, entries, maxDb);
+      report.entries = classified.map((rec) => ({
+        ...rec,
+        unitStates: rec.unitStates.map(({ i, state }) => ({ i, state })),
+      }));
+      const result = evaluateExpectClean({ tableExists, entries, maxDb, unmatched, classified });
+      report.expectClean = result;
+      if (!result.clean) {
+        for (const reason of result.reasons) {
+          console.error(`NOT CLEAN: ${reason}`);
+        }
+        process.exitCode = 1;
+        return;
       }
-      console.log("clean: every journal entry is at or below the DB head — nothing pending.");
+      console.log(
+        "clean: every journal entry is recorded with matching hashes and verified schema objects — nothing pending.",
+      );
       return;
     }
 
@@ -821,6 +881,10 @@ async function main() {
         throw new Error(
           `another migration runner holds advisory lock ${ADVISORY_LOCK_KEY} — refusing to run concurrently`,
         );
+      await tx`CREATE SCHEMA IF NOT EXISTS drizzle`;
+      await tx`CREATE TABLE IF NOT EXISTS drizzle.__drizzle_migrations (
+        id SERIAL PRIMARY KEY, hash text NOT NULL, created_at bigint
+      )`;
       const check = await tx`SELECT COALESCE(MAX(created_at), 0)::bigint AS m FROM drizzle.__drizzle_migrations`;
       if (Number(check[0].m) !== (maxDb ?? 0)) throw new Error("journal changed while planning — re-run");
 

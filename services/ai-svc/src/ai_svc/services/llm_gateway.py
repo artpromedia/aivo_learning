@@ -1411,12 +1411,14 @@ async def generate_completion(
     if denial is not None:
         raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": denial}])
 
+    hosted_user_prompt = _minimize_prompt_for_hosted_egress(user_prompt)
+
     if bridge_eligible:
         assert bridge_cfg is not None
         return await _anthropic_test_bridge_completion(
             config=bridge_cfg,
             system_prompt=system_prompt,
-            user_prompt=user_prompt,
+            user_prompt=hosted_user_prompt,
             messages=_fallback_messages,
             max_tokens=max_tokens,
             tenant_id=tenant_id,
@@ -1434,7 +1436,7 @@ async def generate_completion(
     return await _anthropic_fallback_completion(
         config=config,
         system_prompt=system_prompt,
-        user_prompt=user_prompt,
+        user_prompt=hosted_user_prompt,
         messages=_fallback_messages,
         max_tokens=max_tokens,
         tenant_id=tenant_id,
@@ -1446,6 +1448,36 @@ async def generate_completion(
         requested_model=preferred_model,
         attempted=attempted,
     )
+
+
+def _minimize_prompt_for_hosted_egress(user_prompt: str) -> str:
+    """BE-12: Remove free-text adult-written IEP goal statements before a prompt
+    leaves AIVO's owned boundary to a hosted vendor (Anthropic test bridge or
+    legacy fallback). Structured supports, reading load, accommodations, goal
+    domains, and aligned-goal counts remain intact; owned self-hosted inference
+    still receives the full de-identified goal summary."""
+    from .lesson_shell_activities import GOAL_DATA_CLOSE, GOAL_DATA_OPEN
+
+    if GOAL_DATA_OPEN not in user_prompt and GOAL_DATA_CLOSE not in user_prompt:
+        return user_prompt
+
+    lines = user_prompt.splitlines()
+    out: list[str] = []
+    skipping_block = False
+    for line in lines:
+        stripped = line.strip()
+        if not skipping_block and stripped.startswith("- Individual goal context ("):
+            skipping_block = True
+            continue
+        if not skipping_block and GOAL_DATA_OPEN in line:
+            skipping_block = True
+            continue
+        if skipping_block:
+            if GOAL_DATA_CLOSE in line:
+                skipping_block = False
+            continue
+        out.append(line)
+    return "\n".join(out)
 
 
 def _provider_string(value: Any) -> str | None:

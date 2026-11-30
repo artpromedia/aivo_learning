@@ -337,11 +337,25 @@ def test_p4_worker_pass_builds_a_non_verbal_brain_that_teaches_only_after_parent
     # Teach gate: an unapproved brain is not served as the teaching revision.
     assert client.get(f"/api/brain/{p4.learner_id}/approved", headers=p4.bearer).status_code == 404
 
-    refused = client.post(f"/api/brain/{p4.learner_id}/approve", json={"consent_given": True}, headers=p4.bearer)
+    decision = {
+        "revision": {
+            "brainId": brain["id"], "brainVersion": brain["version"],
+            "profileRevisionId": brain["learningProfileRevisionId"],
+            "profileVersion": brain["learningProfileVersion"],
+        },
+        "decision": "approved",
+        "consentGiven": True,
+        "raiAcknowledged": False,
+        "consentVersion": "brain-review-consent-v1",
+        "raiVersion": "brain-review-rai-v1",
+    }
+    refused = client.post(
+        f"/api/brain/{p4.learner_id}/approve", json={"parent_review": decision}, headers=p4.bearer
+    )
     assert refused.status_code == 400, "Responsible-AI acknowledgement is required"
     approved = client.post(
         f"/api/brain/{p4.learner_id}/approve",
-        json={"consent_given": True, "rai_acknowledged": True, "rai_version": "1"},
+        json={"parent_review": {**decision, "raiAcknowledged": True}},
         headers=p4.bearer,
     )
     assert approved.status_code == 200, approved.text

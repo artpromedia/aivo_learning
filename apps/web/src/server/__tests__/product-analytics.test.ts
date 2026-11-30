@@ -116,9 +116,10 @@ describe("deletion propagation + retention", () => {
 
   it("sweepExpired deletes rows past the retention window only", async () => {
     await ingestBatch(db, batch([{ name: "app_opened" }]), null);
+    // Retention is anchored to the server intake time (BE-11).
     await db
       .update(productAnalyticsEvents)
-      .set({ occurredAt: new Date("2020-01-01T00:00:00Z") })
+      .set({ createdAt: new Date("2020-01-01T00:00:00Z") })
       .where(eq(productAnalyticsEvents.sessionId, SESSION));
     await ingestBatch(db, batch([{ name: "welcome_viewed" }], "sess_fresh_0123456789"), null);
     const { deleted } = await sweepExpired(db, new Date("2026-08-26T00:00:00Z"));

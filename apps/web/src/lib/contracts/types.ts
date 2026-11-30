@@ -140,6 +140,8 @@ export interface Learner {
   needsDateOfBirth?: boolean;
   /** Under 13 on the date of birth, or no date on file (safe default). */
   requiresParentConsent?: boolean;
+  /** Governing standards recorded by canonical enrollment. */
+  curriculumScope?: "country" | "region" | "unresolved";
   /**
    * Parent roster only: this learner's grade and age could not be read. The
    * learner is known only to family-svc (no local row) and identity-svc gave
@@ -1025,6 +1027,14 @@ export interface CheckoutOption {
   country: string; flag: string; countryName: string; price: string;
   gateway: { name: string; mark: string; bg: string; detail: string };
   payLabel: string; trust: string; countries: { code: string; flag: string; name: string }[];
+  /** BE-08: false when this rail/plan cannot take a real payment; clients must hide the pay action. */
+  available: boolean;
+  unavailableReason?: string;
+  /** Plan + offer the quoted price belongs to (canonical @aivo/billing-entitlements offer). */
+  plan?: string;
+  offerVersion?: string;
+  /** Where a live purchase for a specific learner must start. */
+  checkoutPath?: string;
 }
 export interface CheckoutResult { gateway: string; status: string; reference: string; redirectUrl?: string }
 
@@ -1794,6 +1804,7 @@ export interface HomeworkSessionStart {
   runtimeState?: HomeworkSessionRuntimeState;
   work?: HomeworkWorkView | null;
   solutionReveal?: HomeworkSolutionRevealBlock;
+  recognition?: HomeworkConfirmationState | null;
   exampleCards?: HomeworkExampleCardReleasePayload;
 }
 export interface HomeworkChatMessage {

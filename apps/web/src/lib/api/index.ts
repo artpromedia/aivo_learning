@@ -37,6 +37,7 @@ import type {
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
 import { mintOperationKey } from "./operation-key";
+import type { ParentBrainDecision, ParentBrainDecisionReceipt, ParentBrainReviewProfile } from "../brain-clone/parent-decision";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type { WebHandoffReceipt } from "./web-handoffs";
 export type {
@@ -542,9 +543,10 @@ export const createLearner = (input: {
   lastName?: string;
   grade?: string;
   iep?: string;
-  /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
+  /** US five-digit ZIP, or the international country and optional region. */
   zipCode?: string;
   country?: string;
+  region?: string;
   /**
    * `YYYY-MM-DD`. With no grade, the server chooses the grade from it
    * (docs/onboarding/dob-grade-wire-contract.md); grade or date is required.
@@ -899,12 +901,17 @@ export const getBrainProfile = async (id: ID): Promise<Result<BrainProfile>> => 
 // The teach gate: only an approved|amended clone may teach. Regenerate RETURNS the clone to review
 // (never silently applies); approve makes it teach-ready. Real, audited, event-emitting writes.
 export interface BrainCloneState { learnerId: ID; approvalStatus: string; version: number; inReview: boolean; }
+export type { ParentBrainReviewProfile } from "../brain-clone/parent-decision";
+export const getParentBrainReviewProfile = (id: ID) =>
+  call<ParentBrainReviewProfile>(`/api/brain/${encodeURIComponent(id)}/profile?parentReview=1`, undefined, { requireHttpSuccess: true });
 export const getBrainCloneState = (id: ID) =>
   call<BrainCloneState | null>(`/api/brain/${encodeURIComponent(id)}/clone`);
 export const regenerateBrainClone = (id: ID, note?: string) =>
   call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/regenerate`, { method: "POST", body: JSON.stringify(note ? { note } : {}) });
-export const approveBrainClone = (id: ID) =>
-  call<BrainCloneState>(`/api/brain/${encodeURIComponent(id)}/approve`, { method: "POST", body: "{}" });
+export const approveBrainClone = (id: ID, decision: ParentBrainDecision) =>
+  call<ParentBrainDecisionReceipt>(`/api/brain/${encodeURIComponent(id)}/approve`, {
+    method: "POST", body: JSON.stringify(decision),
+  }, { requireHttpSuccess: true });
 export type DistrictBrainReview = Pick<BrainCloneState, "learnerId" | "approvalStatus" | "version">;
 export const getDistrictBrainReview = (id: ID) =>
   call<DistrictBrainReview>(`/api/brain/${encodeURIComponent(id)}/district-review`, undefined, { requireHttpSuccess: true });
@@ -7441,9 +7448,14 @@ export interface AffiliationCandidate {
 
 export interface AffiliationResolveResult {
   requiresConfirmation: boolean;
-  queryKind: "zip" | "city" | "name";
+  queryKind: "zip" | "city" | "name" | "region" | "country";
   candidates: AffiliationCandidate[];
-  frameworkFallback: { framework: string | null; status: string; jurisdiction: string | null };
+  frameworkFallback: {
+    framework: string | null;
+    status: string;
+    jurisdiction: string | null;
+    scope?: "country" | "region" | "unresolved";
+  };
 }
 
 export const resolveAffiliation = (input: {
@@ -7485,6 +7497,7 @@ export const confirmAffiliation = (
     schoolingMode: string;
     districtId?: string | null;
     districtName?: string | null;
+    postalCode?: string | null;
     schoolId?: string | null;
     externalSchool?: { name: string; type?: string; city?: string; state?: string } | null;
     academicYear?: string;

@@ -20,6 +20,9 @@ import {
   type TenantTransaction,
 } from '@aivo/db';
 import { isUuid, type AuthUser } from '../auth.js';
+import { isMembershipEffective, isMembershipExpired, membershipExpiresAt } from './adult-journey-term.js';
+import { collaborationRoleForAdultJourneyFlow, resolveEntitlementForLearner } from './collaboration-seats.js';
+import type { CollaborationAction } from '@aivo/billing-entitlements';
 
 export type JourneySource = 'family' | 'district';
 export type InvitationFlowKind =
@@ -106,6 +109,8 @@ const DURATION_CHOICES = [
 
 const ALLOWED_DURATIONS = new Set<string>(DURATION_CHOICES.map((d) => d.id));
 const DEFAULT_INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+/** BE-06: delivery entry state before the mail path has reported an outcome. */
+const AWAITING_DISPATCH = { status: 'failed', outcome: 'awaiting_dispatch', retryable: true } as const;
 
 function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase();
@@ -286,6 +291,49 @@ function offerTemplatesFor(source: JourneySource) {
   }));
 }
 
+/**
+ * BE-07: the adult-journey workspace reserves care-team seats through the
+ * SAME contract as every other family invitation path: the per-(learner,
+ * role) advisory lock and `resolveEntitlementForLearner`, whose counts now
+ * include adult-journey memberships and pending invitations. Concurrent
+ * requests for the last seat serialize on the lock; the loser sees the
+ * winner's pending row and is refused. District-sourced relationships are
+ * school-provided and never consume a family seat.
+ *
+ * Returns a refusal, or null when the seat is available. Must run inside the
+ * transaction that writes the reserving row.
+ */
+async function reserveAdultJourneySeat(
+  tx: TenantTransaction,
+  learnerId: string,
+  source: JourneySource,
+  flow: string,
+  action: CollaborationAction,
+  exclude: { id?: string | null; userId?: string | null; email?: string | null } = {},
+): Promise<AuthorityError | null> {
+  if (source !== 'family') return null;
+  const role = collaborationRoleForAdultJourneyFlow(flow);
+  if (!role) return fail(400, 'invalid_flow', 'Unsupported invitation flow.');
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${learnerId}), hashtext(${role}))`);
+  const { entitlement } = await resolveEntitlementForLearner(tx, learnerId, {
+    role,
+    source: 'family_invitation',
+    action,
+    excludeId: exclude.id ?? null,
+    excludeIdentity: exclude.userId || exclude.email ? { userId: exclude.userId ?? null, email: exclude.email ?? null } : null,
+  });
+  if (!entitlement.allowed) {
+    return fail(
+      409,
+      'policy.denied_seat_limit',
+      entitlement.denialReason === 'role_not_included'
+        ? "This learner's plan does not include this team role."
+        : "This learner's plan has no open seat for this team role.",
+    );
+  }
+  return null;
+}
+
 function scopeEntries(ids: readonly string[]) {
   return ids.map((id) => ({ id, label: SCOPE_LABELS.get(id) || id }));
 }
@@ -339,6 +387,8 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
           status: adultJourneyMemberships.status,
           revision: adultJourneyMemberships.revision,
           coParentProof: adultJourneyMemberships.coParentProof,
+          durationId: adultJourneyMemberships.durationId,
+          createdAt: adultJourneyMemberships.createdAt,
         })
         .from(adultJourneyMemberships)
         .innerJoin(learners, eq(adultJourneyMemberships.learnerId, learners.id))
@@ -383,8 +433,13 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
         });
       }
 
+      // BE-04: one clock for the whole read, so a term ending mid-request
+      // cannot surface a learner in one list and hide it in another.
+      const now = new Date();
       for (const row of memberRows) {
-        if (row.status !== 'active') continue;
+        // A finite term that has ended grants nothing: no learner name, no
+        // permission context, even for a session opened before it ended.
+        if (!isMembershipEffective(row, now)) continue;
         const src = row.source as JourneySource;
         const role = row.role as MemberRoleKind;
         // If already a verified parent in this exact (learner, source), keep the verified parent row authoritative.
@@ -406,7 +461,7 @@ export async function listAdultJourneyContexts(db: Database, actor: AuthUser) {
 
       const endedCount =
         parentRows.filter((r) => r.status === 'removed').length +
-        memberRows.filter((r) => r.status === 'removed').length;
+        memberRows.filter((r) => r.status === 'removed' || (r.status === 'active' && isMembershipExpired(r, now))).length;
 
       return ok({
         principalId: actor.sub,
@@ -719,7 +774,7 @@ export async function readLearnerFamilyTeam(
           ),
         );
 
-      const activeMembers = await tx
+      const activeMemberRows = await tx
         .select({
           id: adultJourneyMemberships.id,
           userId: adultJourneyMemberships.userId,
@@ -727,6 +782,8 @@ export async function readLearnerFamilyTeam(
           originLabel: adultJourneyMemberships.originLabel,
           scopes: adultJourneyMemberships.scopes,
           durationId: adultJourneyMemberships.durationId,
+          createdAt: adultJourneyMemberships.createdAt,
+          status: adultJourneyMemberships.status,
           revision: adultJourneyMemberships.revision,
           coParentProof: adultJourneyMemberships.coParentProof,
           stopRequestedAt: adultJourneyMemberships.stopRequestedAt,
@@ -742,6 +799,9 @@ export async function readLearnerFamilyTeam(
             eq(adultJourneyMemberships.status, 'active'),
           ),
         );
+      // BE-04: a member whose finite term has ended is no longer on the team.
+      const teamNow = new Date();
+      const activeMembers = activeMemberRows.filter((m) => isMembershipEffective(m, teamNow));
 
       const inviteRows = await tx
         .select()
@@ -848,6 +908,7 @@ export async function readLearnerFamilyTeam(
             })),
             durations: DURATION_CHOICES.map((d) => ({ id: d.id, label: d.label })),
             duration: m.durationId,
+            expiresAt: membershipExpiresAt(m)?.toISOString() ?? null,
             coParentProof: m.coParentProof ?? undefined,
             otherProfileSources: [],
           };
@@ -970,6 +1031,9 @@ export async function issueFamilyInvitation(
         });
       }
 
+      const seatRefusal = await reserveAdultJourneySeat(tx, learnerId, source, input.flow, 'invite', { email });
+      if (seatRefusal) return seatRefusal;
+
       const secret = mintSecret();
       const label = input.recipientLabel?.trim().slice(0, 160) || maskEmail(email);
       const [created] = await tx
@@ -988,11 +1052,15 @@ export async function issueFamilyInvitation(
           status: 'pending',
           revision: 1,
           operationId,
+          // BE-06: never a presumptive 'queued'. Until the delivery layer
+          // reports what the messaging service did with the link, this entry
+          // reads as not delivered and retryable, so an issue that never
+          // reached the mail path is visible to the parent as such.
           deliveries: [
             {
               revision: '1',
               versionLabel: 'Version 1',
-              status: 'queued',
+              ...AWAITING_DISPATCH,
               current: true,
             },
           ],
@@ -1215,6 +1283,17 @@ export async function resendFamilyInvitation(
       if (inv.status !== 'pending') {
         return fail(409, 'invitation_not_pending', 'Only pending invitations can be resent.');
       }
+      // BE-07: a resend extends the reservation. A lapsed invitation released
+      // its seat, so the seat is re-checked (excluding this invitation).
+      const seatRefusal = await reserveAdultJourneySeat(
+        tx,
+        inv.learnerId,
+        inv.source as JourneySource,
+        inv.flow,
+        'invite',
+        { id: inv.id, email: inv.recipientEmail },
+      );
+      if (seatRefusal) return seatRefusal;
 
       const nextRevision = inv.revision + 1;
       const secret = mintSecret();
@@ -1226,7 +1305,7 @@ export async function resendFamilyInvitation(
         {
           revision: String(nextRevision),
           versionLabel: `Version ${nextRevision}`,
-          status: 'queued',
+          ...AWAITING_DISPATCH,
           current: true,
         },
       ];
@@ -1251,6 +1330,120 @@ export async function resendFamilyInvitation(
         recordId: inv.id,
         revision: String(nextRevision),
         token: secret.raw,
+      });
+    },
+    { userId: actor.sub },
+  );
+}
+
+// ============================================================================
+// BE-06: invitation link delivery bookkeeping
+// ============================================================================
+
+const DELIVERY_ROLE_LABEL: Record<MemberRoleKind, string> = {
+  second: 'co-parent',
+  teacher: 'teacher',
+  caregiver: 'caregiver',
+  therapist: 'therapist',
+};
+
+export type AdultInvitationDeliveryStatus = 'sent' | 'queued' | 'pending' | 'not_sent' | 'failed';
+
+/**
+ * The parent UI renders delivery entries with the queued | sent | failed
+ * vocabulary. `pending` (durably held in email_outbox for the comms drain)
+ * is queued; `not_sent` (messaging service has no provider) is a failure.
+ * The detailed outcome is kept alongside in `outcome`.
+ */
+export function deliveryDisplayStatus(status: AdultInvitationDeliveryStatus): 'queued' | 'sent' | 'failed' {
+  if (status === 'sent') return 'sent';
+  if (status === 'queued' || status === 'pending') return 'queued';
+  return 'failed';
+}
+
+/** What the delivery layer needs to address the invitation email. Never returned to clients. */
+export async function loadAdultInvitationDelivery(db: Database, actor: AuthUser, invitationId: string) {
+  if (!validActorIds(actor) || !isUuid(invitationId)) return null;
+  return withTenantContext(
+    db,
+    actor.tenantId,
+    async (tx) => {
+      const [inv] = await tx
+        .select({
+          id: adultJourneyInvitations.id,
+          tenantId: adultJourneyInvitations.tenantId,
+          learnerId: adultJourneyInvitations.learnerId,
+          flow: adultJourneyInvitations.flow,
+          recipientEmail: adultJourneyInvitations.recipientEmail,
+          issuerUserId: adultJourneyInvitations.issuerUserId,
+          revision: adultJourneyInvitations.revision,
+          status: adultJourneyInvitations.status,
+        })
+        .from(adultJourneyInvitations)
+        .where(and(eq(adultJourneyInvitations.tenantId, actor.tenantId), eq(adultJourneyInvitations.id, invitationId)))
+        .limit(1);
+      if (!inv) return null;
+      const [learnerRow] = await tx.select({ name: learners.name }).from(learners).where(eq(learners.id, inv.learnerId)).limit(1);
+      const [issuer] = await tx.select({ name: users.name }).from(users).where(eq(users.id, inv.issuerUserId)).limit(1);
+      const role = FLOW_ROLE[inv.flow as InvitationFlowKind];
+      return {
+        invitationId: inv.id,
+        tenantId: inv.tenantId,
+        learnerId: inv.learnerId,
+        revision: inv.revision,
+        status: inv.status,
+        to: inv.recipientEmail,
+        role: (role && DELIVERY_ROLE_LABEL[role]) || 'team member',
+        learnerName: learnerRow?.name?.trim() || 'your learner',
+        inviterName: issuer?.name?.trim() || 'A parent',
+      };
+    },
+    { userId: actor.sub },
+  );
+}
+
+/**
+ * Record the delivery outcome on the invitation's delivery entry for one
+ * revision. `retryable` tells the parent UI to offer a resend; a failed or
+ * unsent link is never presented as on its way.
+ */
+export async function recordAdultInvitationDelivery(
+  db: Database,
+  actor: AuthUser,
+  invitationId: string,
+  revision: number,
+  outcome: { status: AdultInvitationDeliveryStatus; reason?: string },
+) {
+  if (!validActorIds(actor) || !isUuid(invitationId)) return;
+  const retryable = outcome.status === 'failed' || outcome.status === 'not_sent';
+  await withTenantContext(
+    db,
+    actor.tenantId,
+    async (tx) => {
+      const [inv] = await tx
+        .select({ id: adultJourneyInvitations.id, learnerId: adultJourneyInvitations.learnerId, deliveries: adultJourneyInvitations.deliveries })
+        .from(adultJourneyInvitations)
+        .where(and(eq(adultJourneyInvitations.tenantId, actor.tenantId), eq(adultJourneyInvitations.id, invitationId)))
+        .for('update');
+      if (!inv) return;
+      const entries = Array.isArray(inv.deliveries) ? (inv.deliveries as Array<Record<string, unknown>>) : [];
+      const deliveries = entries.map((d) =>
+        String(d.revision) === String(revision)
+          ? {
+              ...d,
+              status: deliveryDisplayStatus(outcome.status),
+              outcome: outcome.status,
+              retryable,
+              attemptedAt: new Date().toISOString(),
+              ...(outcome.reason ? { reason: outcome.reason.slice(0, 300) } : {}),
+            }
+          : d,
+      );
+      await tx.update(adultJourneyInvitations).set({ deliveries }).where(eq(adultJourneyInvitations.id, inv.id));
+      await audit(tx, actor.tenantId, actor.sub, 'adult_journey_invitation', inv.id, 'delivery', inv.learnerId, {
+        revision,
+        status: outcome.status,
+        retryable,
       });
     },
     { userId: actor.sub },
@@ -1353,6 +1546,11 @@ export async function updateTeamMembership(
         .for('update');
       if (!member || member.status !== 'active') {
         return fail(404, 'membership_not_found', 'Active membership not found in this source.');
+      }
+      // BE-04: an ended term is not silently renewed by a scope or duration
+      // edit; the parent issues a fresh invitation instead.
+      if (isMembershipExpired(member)) {
+        return fail(409, 'membership_expired', 'This access ended at the end of its term. Send a new invitation to restore it.');
       }
       if (member.revision !== expectedRevision) {
         return fail(409, 'stale_revision', 'Membership changed. Reload before saving.');
@@ -1542,7 +1740,9 @@ export async function requestStopOwnAccess(
           ),
         )
         .for('update');
-      if (!member) return fail(404, 'membership_not_found', 'No active non-managing membership found.');
+      if (!member || isMembershipExpired(member)) {
+        return fail(404, 'membership_not_found', 'No active non-managing membership found.');
+      }
       const nextRevision = member.revision + 1;
       await tx
         .update(adultJourneyMemberships)
@@ -1598,7 +1798,9 @@ export async function promoteSecondParentAuthority(
           ),
         )
         .for('update');
-      if (!member) return fail(404, 'membership_not_found', 'Active co-parent membership not found.');
+      if (!member || isMembershipExpired(member)) {
+        return fail(404, 'membership_not_found', 'Active co-parent membership not found.');
+      }
       if (member.revision !== expectedRevision) {
         return fail(409, 'stale_revision', 'Membership changed. Reload and retry.');
       }
@@ -1763,7 +1965,7 @@ export async function resolveAdultInvitation(
           ),
         )
         .limit(1);
-      if (live) {
+      if (live && isMembershipEffective(live)) {
         activeMembership = {
           principalId: actor.sub,
           role: live.role as MemberRoleKind,
@@ -1953,8 +2155,21 @@ export async function acceptAdultInvitation(
         );
       }
 
+      // BE-07: acceptance converts this invitation's own reservation (and any
+      // other row of the same person), so it needs no second seat, but a plan
+      // that lost the seat since the invitation was issued refuses.
+      const seatRefusal = await reserveAdultJourneySeat(
+        tx,
+        inv.learnerId,
+        inv.source as JourneySource,
+        inv.flow,
+        'accept',
+        { id: inv.id, userId: actor.sub, email: inv.recipientEmail },
+      );
+      if (seatRefusal) return seatRefusal;
+
       const role = FLOW_ROLE[inv.flow as InvitationFlowKind];
-      const [existingActive] = await tx
+      const [activeRow] = await tx
         .select()
         .from(adultJourneyMemberships)
         .where(
@@ -1967,7 +2182,30 @@ export async function acceptAdultInvitation(
             eq(adultJourneyMemberships.status, 'active'),
           ),
         )
-        .limit(1);
+        .limit(1)
+        .for('update');
+
+      // BE-04: an active row whose finite term has ended is not reused (that
+      // would hand the new invitation an already-expired grant). Retire it as
+      // ended at its term boundary so the fresh grant starts its own term.
+      let existingActive: typeof activeRow | undefined = activeRow;
+      if (activeRow && isMembershipExpired(activeRow)) {
+        await tx
+          .update(adultJourneyMemberships)
+          .set({
+            status: 'removed',
+            removedAt: membershipExpiresAt(activeRow) ?? new Date(),
+            revision: activeRow.revision + 1,
+            updatedAt: new Date(),
+          })
+          .where(eq(adultJourneyMemberships.id, activeRow.id));
+        await audit(tx, inv.tenantId, actor.sub, 'adult_journey_membership', activeRow.id, 'term_expired', inv.learnerId, {
+          source: inv.source,
+          role,
+          durationId: activeRow.durationId,
+        });
+        existingActive = undefined;
+      }
 
       const membership =
         existingActive ??

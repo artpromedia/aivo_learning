@@ -79,6 +79,25 @@ export function assignmentStatusFromStripe(stripeStatus: string | null | undefin
   }
 }
 
+/**
+ * BE-05: a provider payment that cannot be bound to exactly one learner of
+ * the paying tenant. Thrown (never swallowed) so the provider event stays
+ * retryable and, once retries are exhausted, dead-letters for an operator to
+ * reconcile. `reason` is safe to log; it carries no learner content.
+ */
+export class LearnerAssignmentReconciliationError extends Error {
+  constructor(
+    readonly reason:
+      | "learner_not_found"
+      | "learner_tenant_mismatch"
+      | "subscription_item_conflict",
+    message: string,
+  ) {
+    super(message);
+    this.name = "LearnerAssignmentReconciliationError";
+  }
+}
+
 export interface ReconcileAssignmentInput {
   learnerId: string;
   tenantId: string | null;
@@ -195,7 +214,8 @@ async function reconcileLearnerAssignmentInTransaction(
       )
       .limit(1);
     if (holder && holder.learnerId !== input.learnerId) {
-      throw new Error(
+      throw new LearnerAssignmentReconciliationError(
+        "subscription_item_conflict",
         `subscription item ${input.subscriptionItemId} is already assigned to learner ` +
           `${holder.learnerId}; refusing to assign it to ${input.learnerId} — ` +
           `one subscription covers exactly one learner`,
@@ -203,8 +223,34 @@ async function reconcileLearnerAssignmentInTransaction(
     }
   }
 
-  // Resolve our subscription row id by exact Stripe subscription id first so
+  // BE-05: a GRANT must name a learner of the paying tenant. The learner id
+  // comes from server-stamped checkout metadata, but a stale or mis-stamped
+  // id must never hand one family's payment to another tenant's child.
+  if (ACTIVE_ASSIGNMENT_STATUSES.includes(status) && input.tenantId) {
+    const [learnerRow] = await db
+      .select({ id: learners.id, tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, input.learnerId))
+      .limit(1);
+    if (!learnerRow) {
+      throw new LearnerAssignmentReconciliationError(
+        "learner_not_found",
+        `payment names learner ${input.learnerId}, which does not exist; refusing to grant`,
+      );
+    }
+    if (learnerRow.tenantId !== input.tenantId) {
+      throw new LearnerAssignmentReconciliationError(
+        "learner_tenant_mismatch",
+        `payment for tenant ${input.tenantId} names learner ${input.learnerId} of another tenant; refusing to grant`,
+      );
+    }
+  }
+
+  // Resolve our subscription row id by exact Stripe subscription id so
   // multi-learner households never cross-link a sibling's subscription row.
+  // BE-05: when the provider names a subscription, only THAT row may be
+  // linked. The old fallback picked the tenant's most recently updated
+  // subscription, which in a two-child household can be the other child's.
   let subscriptionId: string | null = null;
   if (input.stripeSubscriptionId) {
     const [byStripeSub] = await db
@@ -213,15 +259,16 @@ async function reconcileLearnerAssignmentInTransaction(
       .where(eq(subscriptions.stripeSubscriptionId, input.stripeSubscriptionId))
       .limit(1);
     subscriptionId = byStripeSub?.id ?? null;
-  }
-  if (!subscriptionId && input.subscriptionItemId) {
-    const [row] = await db
+  } else if (input.subscriptionItemId && input.tenantId) {
+    // Store rails (Apple / Google) carry no Stripe subscription id. Link the
+    // tenant's subscription row only when it is unambiguous: exactly one.
+    const rows = await db
       .select({ id: subscriptions.id })
       .from(subscriptions)
-      .where(eq(subscriptions.tenantId, input.tenantId ?? ""))
+      .where(eq(subscriptions.tenantId, input.tenantId))
       .orderBy(desc(subscriptions.updatedAt))
-      .limit(1);
-    subscriptionId = row?.id ?? null;
+      .limit(2);
+    subscriptionId = rows.length === 1 ? (rows[0]?.id ?? null) : null;
   }
 
   const existing = await db

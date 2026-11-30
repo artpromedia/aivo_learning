@@ -12,6 +12,6 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
     const { learnerId } = await params;
-    return ok(await getBrainCloneState(db, auth.actor, learnerId));
+    return ok(await getBrainCloneState(db, auth.actor, learnerId, true));
   });
 }

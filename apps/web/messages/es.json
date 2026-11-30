@@ -1695,7 +1695,12 @@
       "iepHelp": "Opcional — puedes subirlo más tarde. Solo lo usamos para aplicar los apoyos adecuados.",
       "zipLabel": "Código postal",
       "zipPlaceholder": "p. ej., 94110",
-      "zipWhy": "Para que las lecciones sigan lo que enseñan las escuelas cercanas",
+      "zipWhy": "Tu código postal nos ayuda a encontrar distritos escolares cercanos y normas estatales.",
+      "regionOptional": "Estado, provincia o región (opcional)",
+      "regionWhy": "Usamos tu país y región para buscar las normas curriculares.",
+      "countryOnlyNotice": "La alineación curricular se basa en las normas nacionales de este país.",
+      "regionalStandardsNotice": "La alineación curricular se basa en las normas regionales. No se confirmó ningún distrito escolar.",
+      "curriculumPendingNotice": "La alineación curricular está pendiente de revisión.",
       "zipInvalid": "Escribe un código postal de EE. UU. de 5 dígitos",
       "outsideUs": "Vivimos fuera de EE. UU.",
       "useUsZip": "Usar un código postal de EE. UU.",
@@ -4088,6 +4093,8 @@
       "scratchpadHint": "dibuja con el ratón, el dedo o un lápiz",
       "scratchpadDone": "Hecho",
       "scratchpadNote": "Se guarda en este dispositivo · nunca se califica",
+      "scratchpadSaveFailed": "No se pudo guardar en este dispositivo. Tu trabajo sigue aquí mientras este espacio esté abierto.",
+      "scratchpadRetry": "Intentar guardar de nuevo",
       "visual": {
         "showNumberLine": "Mostrar una recta numérica",
         "showBars": "Mostrar las barras",
@@ -37220,6 +37227,10 @@
     "submit": "Compartir mi resumen"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Doy permiso a Aivo para usar este perfil de aprendizaje con el fin de personalizar las lecciones de mi hijo o hija.",
+      "responsibleAi": "Entiendo que las sugerencias de la IA pueden ser incompletas o erróneas. Puedo revisar el perfil y pedir correcciones."
+    },
     "learner": "tu estudiante",
     "stage": "Paso {index} de 7. {title}.",
     "pending": "Aún no ha comenzado.",

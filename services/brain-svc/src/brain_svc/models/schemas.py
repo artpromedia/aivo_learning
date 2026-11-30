@@ -1,6 +1,7 @@
 from datetime import datetime
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, StrictBool, StrictInt, StringConstraints, model_validator
 
 
 class DiscoveryChapterResult(BaseModel):
@@ -120,9 +121,35 @@ class BrainAdjustRequest(BaseModel):
     note: str
 
 
+ReviewIdentifier = Annotated[str, StringConstraints(strip_whitespace=False, min_length=1, max_length=128)]
+ReviewVersion = Annotated[StrictInt, Field(ge=1, le=9007199254740991)]
+
+
+class ParentBrainReviewRevision(BaseModel):
+    brainId: ReviewIdentifier
+    brainVersion: ReviewVersion
+    profileRevisionId: ReviewIdentifier | None
+    profileVersion: ReviewVersion | None
+
+    @model_validator(mode="after")
+    def complete_profile_revision(self):
+        if (self.profileRevisionId is None) != (self.profileVersion is None):
+            raise ValueError("Profile revision and version must be supplied together")
+        return self
+
+
+class ParentBrainReviewDecision(BaseModel):
+    revision: ParentBrainReviewRevision
+    decision: Literal["approved", "declined"]
+    consentGiven: StrictBool
+    raiAcknowledged: StrictBool
+    consentVersion: Literal["brain-review-consent-v1"]
+    raiVersion: Literal["brain-review-rai-v1"]
+
+
 class BrainApproveRequest(BaseModel):
     parent_notes: str | None = None
-    consent_given: bool = False
+    consent_given: StrictBool = False
     consent_version: str = "1.0"
     parent_modifications: list[ParentModification] = []
     # Sprint A4 (Brain Clone Process Animation): the parent must
@@ -130,8 +157,9 @@ class BrainApproveRequest(BaseModel):
     # the brain-clone review page before approval is accepted. The
     # `rai_version` pins the disclosures to the clone version they
     # reviewed so a later re-clone forces a fresh acknowledgement.
-    rai_acknowledged: bool = False
+    rai_acknowledged: StrictBool = False
     rai_version: str | None = None
+    parent_review: ParentBrainReviewDecision | None = None
 
 class BrainAmendRequest(BaseModel):
     parent_notes: str
@@ -142,6 +170,7 @@ class BrainAmendRequest(BaseModel):
 
 class BrainDeclineRequest(BaseModel):
     reason: str | None = None
+    parent_review: ParentBrainReviewDecision | None = None
 
 class BrainRollbackRequest(BaseModel):
     snapshot_id: str

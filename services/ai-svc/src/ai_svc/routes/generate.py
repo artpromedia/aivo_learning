@@ -58,8 +58,9 @@ from ..services.iep_drafter import (
     IepDraftAccommodation,
     IepDraftGoal,
     IepDraftPayload,
-    build_iep_draft_prompt,
+    build_iep_draft_prompt_from_minimized,
     build_iep_draft_prompt_from_snapshot,
+    minimize_iep_draft_inputs,
     validate_iep_draft,
 )
 from ..services.injection_guard import detect_prompt_injection
@@ -3210,9 +3211,24 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             promptVersion=req.prompt_version or prompt_version("iep_draft"),
         )
 
+    # BE-10: the legacy path builds ONE minimized, allow-listed payload; that
+    # exact object is what gets screened and what the prompt is rendered from.
+    # (Before, only parent_assessment was screened while learning_profile, iep
+    # and domain_scores text also reached the prompt.)
+    minimized_inputs: dict[str, Any] | None = None
+    if not req.snapshot:
+        minimized_inputs = minimize_iep_draft_inputs(
+            parent_assessment=req.parent_assessment,
+            learning_profile=req.learning_profile,
+            domain_scores=req.domain_scores,
+            iep_context=req.iep,
+        )
+
     # Prompt-injection screen over caller-supplied free text (parent-reported
     # strings and snapshot narratives are interpolated into the prompt).
-    free_text = json.dumps(req.snapshot or req.parent_assessment or {}, ensure_ascii=False)
+    free_text = json.dumps(
+        req.snapshot if req.snapshot else minimized_inputs, ensure_ascii=False
+    )
     injection_hits = detect_prompt_injection(free_text[:20000])
     if injection_hits:
         raise HTTPException(
@@ -3224,15 +3240,10 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
         )
 
     pv = req.prompt_version or prompt_version("iep_draft")
-    if req.snapshot:
-        system_prompt, user_prompt = build_iep_draft_prompt_from_snapshot(req.snapshot)
+    if minimized_inputs is None:
+        system_prompt, user_prompt = build_iep_draft_prompt_from_snapshot(req.snapshot or {})
     else:
-        system_prompt, user_prompt = build_iep_draft_prompt(
-            parent_assessment=req.parent_assessment or {},
-            learning_profile=req.learning_profile,
-            domain_scores=req.domain_scores,
-            iep_context=req.iep,
-        )
+        system_prompt, user_prompt = build_iep_draft_prompt_from_minimized(minimized_inputs)
 
     timeout_s = max(5.0, float(os.environ.get("AI_IEP_DRAFT_TIMEOUT_MS", "60000")) / 1000.0)
 
@@ -3320,7 +3331,11 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error("iep draft failed to parse JSON: %s", raw[:300])
+        # BE-09: never log model output. An IEP draft is learner-specific
+        # special-education content; record only its size and parse position.
+        logger.error(
+            "iep draft failed to parse JSON (chars=%d, error_pos=%d)", len(raw), err.pos
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for IEP draft"
         ) from err
@@ -3329,7 +3344,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
 
     payload, errors = validate_iep_draft(parsed)
     if payload is None:
-        logger.warning("iep draft validation failed: %s", errors[:5])
+        # BE-09: validation messages can echo model-written values (an
+        # unknown domain is reported with the value itself); log the count.
+        logger.warning("iep draft validation failed (errors=%d)", len(errors))
         # One repair retry — feed the errors back to the LLM.
         repair = (
             "\n\n## REPAIR REQUEST\nYour previous output failed validation. "
@@ -3346,7 +3363,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             parsed = json.loads(raw)
             payload, errors = validate_iep_draft(parsed)
         except Exception as e:
-            logger.warning("iep draft repair retry failed: %s", e)
+            logger.warning("iep draft repair retry failed (%s)", type(e).__name__)
 
     if payload is None:
         raise HTTPException(
@@ -3364,7 +3381,11 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
         input_summary="baseline → IEP draft",
         output=payload.model_dump(exclude_none=True),
         learner_profile_summary={
-            "functioningLevel": (req.parent_assessment or {}).get("functioningLevel"),
+            "functioningLevel": (
+                minimized_inputs["parentAssessment"]["functioningLevel"]
+                if minimized_inputs is not None
+                else (req.parent_assessment or {}).get("functioningLevel")
+            ),
             "accommodations": [],
         },
         policy_mode="block",

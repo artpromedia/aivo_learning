@@ -93,7 +93,7 @@ def _format_profile(profile: dict[str, Any] | None) -> str:
                 continue
             mod_lines.append(
                 f"  - {m.get('modality', '?')}: accuracy {m.get('accuracy', 0):.0%} "
-                f"(n={m.get('n', '?')})"
+                f"(n={m.get('n') if m.get('n') is not None else '?'})"
             )
     mod_block = "\n".join(mod_lines) if mod_lines else "  - (no modality breakdown)"
     return f"""## Learner Profile (from completed baseline)
@@ -115,10 +115,10 @@ def _format_domain_scores(scores: dict[str, Any] | None) -> str:
         row = scores.get(subj)
         if not isinstance(row, dict):
             continue
-        correct = row.get("correct", "?")
-        total = row.get("total", "?")
-        diff = row.get("difficulty", "?")
-        lat = row.get("avgLatencyMs", "?")
+        correct, total, diff, lat = (
+            "?" if row.get(key) is None else row.get(key)
+            for key in ("correct", "total", "difficulty", "avgLatencyMs")
+        )
         lines.append(
             f"  - {subj}: {correct}/{total} correct (avg difficulty {diff}, "
             f"avg latency {lat} ms)"
@@ -126,6 +126,120 @@ def _format_domain_scores(scores: dict[str, Any] | None) -> str:
     if not lines:
         return "## Baseline Domain Scores\n(no per-subject scores recorded)"
     return "## Baseline Domain Scores\n" + "\n".join(lines)
+
+
+# ── BE-10: one minimized, allow-listed legacy payload ────────────────
+#
+# The legacy route used to screen only ``parent_assessment`` for prompt
+# injection while the prompt builder ALSO interpolated free text from
+# ``learning_profile`` (modality names, frustration tolerance), ``iep``
+# (disability categories, grade level) and ``domain_scores``. Every field the
+# prompt can carry is now copied, type-checked and length-capped into ONE
+# object here; the route screens exactly that object and the builder reads
+# nothing else. Anything not listed below (names, ids, notes, contact data,
+# free-form extra keys) never reaches the model.
+
+_MAX_LIST_ITEMS = 12
+_MAX_ITEM_CHARS = 120
+_MAX_LABEL_CHARS = 32
+
+
+def _num(value: Any) -> float | int | None:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return value
+
+
+def _label(value: Any, cap: int = _MAX_LABEL_CHARS) -> str | None:
+    if not isinstance(value, str):
+        return None
+    text = " ".join(value.split())[:cap]
+    return text or None
+
+
+def _labels(value: Any, *, items: int = _MAX_LIST_ITEMS, cap: int = _MAX_ITEM_CHARS) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    out: list[str] = []
+    for item in value[:items]:
+        text = _label(item, cap)
+        if text:
+            out.append(text)
+    return out
+
+
+def minimize_iep_draft_inputs(
+    *,
+    parent_assessment: dict[str, Any] | None,
+    learning_profile: dict[str, Any] | None,
+    domain_scores: dict[str, Any] | None,
+    iep_context: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Return the ONLY data the legacy IEP prompt may carry (BE-10).
+
+    The result is what the route screens and what
+    :func:`build_iep_draft_prompt_from_minimized` renders — nothing else from
+    the request is read for the prompt.
+    """
+    pa: dict[str, Any] = parent_assessment if isinstance(parent_assessment, dict) else {}
+    raw_responses = pa.get("responses")
+    responses: dict[str, Any] = raw_responses if isinstance(raw_responses, dict) else {}
+    minimized: dict[str, Any] = {
+        "parentAssessment": {
+            "functioningLevel": _label(pa.get("functioningLevel")) or "STANDARD",
+            "diagnoses": _labels(pa.get("diagnoses")),
+            "strengths": _labels(responses.get("str-1")),
+            "challenges": _labels(responses.get("ch-1")),
+            "interests": _labels(responses.get("pref-1")),
+        },
+        "learningProfile": None,
+        "domainScores": None,
+        "iepContext": None,
+    }
+
+    if isinstance(learning_profile, dict) and learning_profile:
+        modality: list[dict[str, Any]] = []
+        raw_modality = learning_profile.get("modalityFit")
+        if isinstance(raw_modality, list):
+            for m in raw_modality[:6]:
+                if not isinstance(m, dict):
+                    continue
+                modality.append(
+                    {
+                        "modality": _label(m.get("modality")) or "?",
+                        "accuracy": _num(m.get("accuracy")) or 0,
+                        "n": _num(m.get("n")),
+                    }
+                )
+        minimized["learningProfile"] = {
+            "thetaPlacement": _num(learning_profile.get("thetaPlacement")),
+            "processingSpeedMs": _num(learning_profile.get("processingSpeedMs")),
+            "frustrationRate": _num(learning_profile.get("frustrationRate")),
+            "frustrationTolerance": _label(learning_profile.get("frustrationTolerance")),
+            "attentionRunLength": _num(learning_profile.get("attentionRunLength")),
+            "modalityFit": modality,
+        }
+
+    if isinstance(domain_scores, dict) and domain_scores:
+        scores: dict[str, dict[str, Any]] = {}
+        for subj in REQUIRED_SUBJECTS:
+            row = domain_scores.get(subj)
+            if not isinstance(row, dict):
+                continue
+            scores[subj] = {
+                key: _num(row.get(key)) for key in ("correct", "total", "difficulty", "avgLatencyMs")
+            }
+        minimized["domainScores"] = scores or None
+
+    if isinstance(iep_context, dict) and iep_context:
+        accom = iep_context.get("accommodations")
+        minimized["iepContext"] = {
+            "disabilityCategories": _labels(iep_context.get("disabilityCategories"), cap=64),
+            "accommodationsOnFile": len(accom) if isinstance(accom, list) else 0,
+            "gradeLevel": _label(iep_context.get("gradeLevel"), 16),
+        }
+
+    return minimized
 
 
 def build_iep_draft_prompt(
@@ -137,34 +251,46 @@ def build_iep_draft_prompt(
 ) -> tuple[str, str]:
     """Return ``(system_prompt, user_prompt)`` for the IEP drafter.
 
+    Kept for existing callers: it minimizes first (BE-10), so no caller can
+    reach the prompt with un-minimized fields.
+    """
+    return build_iep_draft_prompt_from_minimized(
+        minimize_iep_draft_inputs(
+            parent_assessment=parent_assessment,
+            learning_profile=learning_profile,
+            domain_scores=domain_scores,
+            iep_context=iep_context,
+        )
+    )
+
+
+def build_iep_draft_prompt_from_minimized(minimized: dict[str, Any]) -> tuple[str, str]:
+    """Render the prompt pair from :func:`minimize_iep_draft_inputs` output.
+
     The system prompt orients the model around its role (decision
     SUPPORT, not decision-making). The user prompt embeds the
-    structured inputs + the strict JSON output contract.
+    strict JSON output contract.
     """
 
-    functioning_level = parent_assessment.get("functioningLevel", "STANDARD")
-    diagnoses = parent_assessment.get("diagnoses") or []
-    responses = parent_assessment.get("responses") or {}
-    strengths = responses.get("str-1") or []
-    challenges = responses.get("ch-1") or []
-    interests = responses.get("pref-1") or []
-    if not isinstance(strengths, list):
-        strengths = []
-    if not isinstance(challenges, list):
-        challenges = []
-    if not isinstance(interests, list):
-        interests = []
+    pa = minimized.get("parentAssessment") or {}
+    functioning_level = pa.get("functioningLevel") or "STANDARD"
+    diagnoses = pa.get("diagnoses") or []
+    strengths = pa.get("strengths") or []
+    challenges = pa.get("challenges") or []
+    interests = pa.get("interests") or []
 
     iep_block = ""
+    iep_context = minimized.get("iepContext")
     if isinstance(iep_context, dict) and iep_context:
         disability = iep_context.get("disabilityCategories") or []
-        accom = iep_context.get("accommodations") or []
         iep_block = f"""
 ## Existing IEP Context
 - Disability categories: {', '.join(disability) if disability else 'none recorded'}
-- Existing accommodations on file: {len(accom) if isinstance(accom, list) else 0}
+- Existing accommodations on file: {iep_context.get('accommodationsOnFile') or 0}
 - Grade level (IEP): {iep_context.get('gradeLevel') or 'unspecified'}
 """
+    learning_profile = minimized.get("learningProfile")
+    domain_scores = minimized.get("domainScores")
 
     system_prompt = f"""You are AIVO's IEP drafter. Your job is to synthesize a learner's
 parent intake, completed adaptive baseline, and (when present) existing
@@ -378,7 +504,9 @@ You are decision-SUPPORT, not the decision. Hard rules:
 Return ONE JSON object exactly matching the schema in the user prompt. No code fences."""
 
     # The output schema is identical to the legacy path — reuse its user prompt.
-    _, user_prompt = build_iep_draft_prompt(
-        parent_assessment={}, learning_profile=None, domain_scores=None, iep_context=None
+    _, user_prompt = build_iep_draft_prompt_from_minimized(
+        minimize_iep_draft_inputs(
+            parent_assessment=None, learning_profile=None, domain_scores=None, iep_context=None
+        )
     )
     return system_prompt, user_prompt

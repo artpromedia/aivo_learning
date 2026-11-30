@@ -2641,7 +2641,8 @@
                     "type": "string"
                   },
                   "region": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 64
                   },
                   "preferredLanguage": {
                     "type": "string"
@@ -3722,6 +3723,25 @@
                 "schema": {
                   "type": "object",
                   "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
                   "properties": {
                     "error": {
                       "type": "string"

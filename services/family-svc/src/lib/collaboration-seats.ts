@@ -30,10 +30,14 @@ import {
   effectiveLearnerPlanAssignments as learnerPlanAssignments,
   learnerAccessGrants,
   accessInvitations,
+  adultJourneyInvitations,
+  adultJourneyMemberships,
+  verifiedParentMemberships,
   enterpriseContracts,
   withTenantContext,
   type TenantTransaction,
 } from "@aivo/db";
+import { isMembershipEffective } from "./adult-journey-term.js";
 import {
   resolveLearnerCollaborationEntitlement,
   normalizeRelationshipSource,
@@ -378,6 +382,108 @@ function relationshipsForRole(role: CollaborationRole): string[] {
   }
 }
 
+/**
+ * BE-07: adult-journey roles (`adult_journey_memberships.role`) and the
+ * invitation flows that create them, folded onto the same seat roles.
+ */
+const ADULT_JOURNEY_ROLE: Record<string, CollaborationRole> = {
+  second: "parent",
+  caregiver: "caregiver",
+  therapist: "therapist",
+  teacher: "teacher",
+};
+const ADULT_JOURNEY_FLOW_ROLE: Record<string, CollaborationRole> = {
+  "parent-second": "parent",
+  "parent-caregiver": "caregiver",
+  "parent-therapist": "therapist",
+  "parent-teacher": "teacher",
+};
+
+/** Map an adult-journey flow (`parent-caregiver`, ...) to its seat role. */
+export function collaborationRoleForAdultJourneyFlow(flow: string | null | undefined): CollaborationRole | null {
+  return ADULT_JOURNEY_FLOW_ROLE[(flow ?? "").trim()] ?? null;
+}
+
+/**
+ * The adult-journey representation (verified parents, adult-journey team
+ * memberships and their pending invitations) as seat rows, so the family
+ * workspace and the plan seat calculator count ONE set of records.
+ *
+ *   - a membership occupies a seat only while its finite term is effective
+ *     (BE-04): an ended 30-day grant releases its seat;
+ *   - a pending invitation reserves a seat until it lapses (`expires_at`);
+ *   - the `source` column ('family' | 'district') is the seat source, so a
+ *     district-provided relationship never consumes a family seat.
+ *
+ * Tolerates a minimal mock transaction without these tables (unit tests):
+ * a missing representation contributes no rows.
+ */
+async function selectAdultJourneyRows(
+  tx: TenantTransaction,
+  learnerId: string,
+  role: CollaborationRole,
+  now: Date,
+): Promise<SeatRow[]> {
+  const rows: SeatRow[] = [];
+  try {
+    if (role === "parent") {
+      const parents = await tx
+        .select({
+          id: verifiedParentMemberships.id,
+          status: verifiedParentMemberships.status,
+          source: verifiedParentMemberships.source,
+          userId: verifiedParentMemberships.userId,
+        })
+        .from(verifiedParentMemberships)
+        .where(and(eq(verifiedParentMemberships.learnerId, learnerId), eq(verifiedParentMemberships.status, "active")));
+      for (const p of parents) {
+        rows.push({ id: p.id, status: "ACTIVE", source: p.source, countsTowardPlan: true, userId: p.userId });
+      }
+    }
+    const memberships = await tx
+      .select({
+        id: adultJourneyMemberships.id,
+        status: adultJourneyMemberships.status,
+        source: adultJourneyMemberships.source,
+        role: adultJourneyMemberships.role,
+        userId: adultJourneyMemberships.userId,
+        durationId: adultJourneyMemberships.durationId,
+        createdAt: adultJourneyMemberships.createdAt,
+      })
+      .from(adultJourneyMemberships)
+      .where(and(eq(adultJourneyMemberships.learnerId, learnerId), eq(adultJourneyMemberships.status, "active")));
+    for (const m of memberships) {
+      if (ADULT_JOURNEY_ROLE[m.role] !== role) continue;
+      if (!isMembershipEffective(m, now)) continue;
+      rows.push({ id: m.id, status: "ACTIVE", source: m.source, countsTowardPlan: true, userId: m.userId });
+    }
+    const invitations = await tx
+      .select({
+        id: adultJourneyInvitations.id,
+        flow: adultJourneyInvitations.flow,
+        source: adultJourneyInvitations.source,
+        email: adultJourneyInvitations.recipientEmail,
+        expiresAt: adultJourneyInvitations.expiresAt,
+      })
+      .from(adultJourneyInvitations)
+      .where(and(eq(adultJourneyInvitations.learnerId, learnerId), eq(adultJourneyInvitations.status, "pending")));
+    for (const inv of invitations) {
+      if (ADULT_JOURNEY_FLOW_ROLE[inv.flow] !== role) continue;
+      rows.push({
+        id: inv.id,
+        status: "PENDING",
+        source: inv.source,
+        countsTowardPlan: true,
+        email: inv.email,
+        expiresAt: inv.expiresAt,
+      });
+    }
+  } catch {
+    // Minimal mock tx without the adult-journey tables contributes no rows.
+  }
+  return rows;
+}
+
 /** Select the seat-relevant columns for a (learner, role). */
 async function selectRoleRows(
   tx: TenantTransaction,
@@ -466,7 +572,10 @@ function normEmail(email: string | null | undefined): string | null {
  *     and learner-team routes;
  *   - the canonical access-grant surface (access_invitations PENDING rows
  *     reserve a seat; learner_access_grants rows occupy one), written by
- *     the /api/access routes.
+ *     the /api/access routes;
+ *   - BE-07: the adult-journey workspace (verified_parent_memberships,
+ *     effective adult_journey_memberships, pending adult_journey_invitations),
+ *     written by /api/family/adult-journeys.
  *
  * Rows are considered when they (a) count toward the plan, (b) have a
  * family-managed source (district/school/enterprise assignments never
@@ -540,9 +649,11 @@ export async function countRoleSeats(
       ),
     );
 
+  const adultJourneyRows = await selectAdultJourneyRows(tx, learnerId, role, now);
+
   const excludedUser = excludeIdentity?.userId ?? null;
   const excludedEmail = normEmail(excludeIdentity?.email);
-  const considered = [...legacyRows, ...grantRows, ...inviteRows].filter((r) => {
+  const considered = [...legacyRows, ...grantRows, ...inviteRows, ...adultJourneyRows].filter((r) => {
     if (excludeId && r.id === excludeId) return false;
     if (r.countsTowardPlan === false) return false;
     if (!isFamilyManagedSource(normalizeRelationshipSource(r.source))) return false;

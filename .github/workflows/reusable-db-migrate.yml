@@ -55,6 +55,11 @@ on:
         type: boolean
         required: false
         default: false
+      candidate_sha:
+        description: "Exact 40-hex commit SHA to check out and verify migrations/schemas against (X-04). When set, checkout is pinned to this SHA and verified fail-closed."
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -62,6 +67,9 @@ on:
       DATABASE_URL:
         description: "Database connection string for the target environment"
         required: true
+      WEB_DATABASE_URL:
+        description: "Optional web BFF database connection string (DB-03 / X-04)"
+        required: false
 
 permissions:
   contents: read
@@ -75,7 +83,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.candidate_sha }}
           persist-credentials: false # no git operations after checkout
+
+      - name: Verify checked-out candidate SHA (fail closed)
+        if: ${{ inputs.candidate_sha != '' }}
+        env:
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          VERIFY_ONLY: ${{ inputs.verify_only }}
+          VERIFY_PENDING: ${{ inputs.verify_pending }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "${CANDIDATE_SHA}" | grep -qE '^[0-9a-f]{40}$'; then
+            echo "::error title=Invalid candidate_sha::candidate_sha '${CANDIDATE_SHA}' must be a 40-character lowercase hex commit SHA."
+            exit 1
+          fi
+          # Production mutations are bound by verify-migration-evidence to github.sha;
+          # only read-only deploy verification gates may check out another candidate_sha.
+          if [ "${ENVIRONMENT}" = "production" ] && [ "${VERIFY_ONLY}" != "true" ] && [ "${VERIFY_PENDING}" != "true" ] && [ "${CANDIDATE_SHA}" != "${GITHUB_SHA}" ]; then
+            echo "::error title=Production mutation SHA mismatch::candidate_sha (${CANDIDATE_SHA}) must equal github.sha (${GITHUB_SHA}) for production mutation runs."
+            exit 1
+          fi
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ "${ACTUAL_SHA}" != "${CANDIDATE_SHA}" ]; then
+            echo "::error title=Candidate SHA mismatch::checked out ${ACTUAL_SHA}, expected ${CANDIDATE_SHA}. Refusing to verify or mutate against a mismatched commit."
+            exit 1
+          fi
+          echo "Verified checkout HEAD=${ACTUAL_SHA} matches candidate_sha."
 
       - name: Validate action + guard production force-push (fail closed)
         env:
@@ -357,6 +392,20 @@ jobs:
           # DATABASE_URL arrives via GITHUB_ENV from the tunnel step above.
           bash scripts/migrations/migration-preflight.sh --env "${ENVIRONMENT}" --action "${ACTION}"
 
+      - name: Migrate web database (advisory-locked, fail closed)
+        if: ${{ !inputs.verify_only && !inputs.verify_pending && inputs.action == 'migrate' }}
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          WEB_DATABASE_URL: ${{ secrets.WEB_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEB_DATABASE_URL}" ]; then
+            echo "WEB_DATABASE_URL not configured for ${ENVIRONMENT}; skipping standalone web DB migration."
+            exit 0
+          fi
+          pnpm install --frozen-lockfile --filter @aivo/web...
+          pnpm --filter @aivo/web run db:migrate
+
       # Pre-deploy PENDING-MIGRATION gate (verify_pending path). The
       # schema-agnostic successor to the per-migration G5 gate: instead of
       # naming one migration, it proves the target database's head is at or
@@ -392,6 +441,20 @@ jobs:
             exit 1
           fi
           echo "### Pending-migration gate: OK — ${ENVIRONMENT} is at or above every journal entry in this release." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify web database schema (read-only gate — fail closed)
+        if: ${{ inputs.verify_pending }}
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          WEB_DATABASE_URL: ${{ secrets.WEB_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEB_DATABASE_URL}" ]; then
+            echo "WEB_DATABASE_URL not configured for ${ENVIRONMENT}; skipping optional web schema read-only check."
+            exit 0
+          fi
+          pnpm install --frozen-lockfile --filter @aivo/web...
+          pnpm --filter @aivo/web exec tsx src/server/db/migrate.ts --verify
 
       - name: Tunnel diagnostics (relay pod state, connect log, namespace services)
         if: failure()

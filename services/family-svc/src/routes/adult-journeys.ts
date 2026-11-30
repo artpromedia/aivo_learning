@@ -1,7 +1,10 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import type { Database } from '@aivo/db';
+import { emailOutbox, type Database } from '@aivo/db';
+import { and, inArray, sql } from 'drizzle-orm';
 import { authenticateRequest, type AuthUser } from '../auth.js';
 import { emitFamilyAudit, type FamilyAuditEventType } from '../lib/audit.js';
+import { familyRouteLog } from '../lib/route-log.js';
+import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from './learner-team.js';
 import {
   acceptAdultInvitation,
   cancelHouseholdOwnershipCase,
@@ -16,6 +19,8 @@ import {
   importDistrictGuardianRosterContact,
   issueFamilyInvitation,
   listAdultJourneyContexts,
+  loadAdultInvitationDelivery,
+  recordAdultInvitationDelivery,
   promoteSecondParentAuthority,
   readHouseholdOwnershipState,
   readInvitationActivity,
@@ -79,6 +84,80 @@ async function emitAudited(
     actor: { userId: actor.sub, role: actor.role },
     details,
   });
+}
+
+/**
+ * BE-06 — hand a freshly minted family-team invitation link to the durable
+ * team-invite mail path (email_outbox + comms-svc, fail-loud) and record the
+ * real outcome on the invitation's delivery entry.
+ *
+ * On a resend, earlier outbox rows for the same invitation that comms-svc has
+ * not yet accepted (pending / failed / not_sent) are superseded first: their
+ * links were invalidated by the token rotation, and the comms drain must not
+ * retry a dead link after the new one goes out.
+ *
+ * A failed send is returned as `emailDelivery.status = "failed"` with
+ * `retryable: true` (the invitation stays pending and the comms drain retries
+ * the failed outbox row; the parent can also resend). Never thrown: the
+ * invitation itself committed and must be reported as such.
+ */
+export async function deliverAdultInvitationLink(
+  app: FastifyInstance,
+  db: Database,
+  actor: AuthUser,
+  invitationId: string,
+  revision: number,
+  token: string,
+  opts: { supersedePrevious: boolean },
+): Promise<TeamInviteEmailDelivery & { retryable: boolean }> {
+  let delivery: TeamInviteEmailDelivery;
+  try {
+    const ctx = await loadAdultInvitationDelivery(db, actor, invitationId);
+    if (!ctx || ctx.status !== 'pending') {
+      delivery = { status: 'not_sent', reason: 'invitation_not_pending' };
+    } else {
+      if (opts.supersedePrevious) {
+        await db
+          .update(emailOutbox)
+          .set({ status: 'superseded', lastError: 'superseded_by_resend', updatedAt: new Date() } as any)
+          .where(
+            and(
+              sql`${emailOutbox.metadata}->>'invitationId' = ${invitationId}`,
+              inArray(emailOutbox.status, ['pending', 'failed', 'not_sent']),
+            ),
+          );
+      }
+      delivery = await sendTeamInviteEmail(db as any, app, {
+        to: ctx.to,
+        role: ctx.role,
+        learnerName: ctx.learnerName,
+        inviterName: ctx.inviterName,
+        token,
+        tenantId: ctx.tenantId,
+        learnerId: ctx.learnerId,
+        invitationId,
+      });
+    }
+  } catch (err) {
+    delivery = {
+      status: 'failed',
+      reason: err instanceof TeamInviteEmailError ? err.reason : 'delivery_error',
+    };
+    familyRouteLog.logger.error(
+      { invitationId, revision, reason: delivery.reason },
+      'adult-journey invitation email was not delivered',
+    );
+  }
+  const retryable = delivery.status === 'failed' || delivery.status === 'not_sent';
+  try {
+    await recordAdultInvitationDelivery(db, actor, invitationId, revision, delivery);
+  } catch (err) {
+    familyRouteLog.logger.error(
+      { invitationId, revision, err: err instanceof Error ? err.message : String(err) },
+      'adult-journey invitation delivery outcome could not be recorded',
+    );
+  }
+  return { ...delivery, retryable };
 }
 
 export async function registerAdultJourneyRoutes(app: FastifyInstance) {
@@ -239,6 +318,20 @@ async function installRoutes(app: FastifyInstance) {
           source,
           flow: rest.flow,
         });
+        // BE-06: only a newly minted link is delivered; an idempotent replay
+        // of the same operation carries no token and sends nothing twice.
+        if (result.value.receipt === 'created' && 'token' in result.value && result.value.token) {
+          const emailDelivery = await deliverAdultInvitationLink(
+            app,
+            db,
+            actor,
+            result.value.recordId,
+            Number(result.value.revision),
+            result.value.token,
+            { supersedePrevious: false },
+          );
+          return reply.send({ ...result.value, emailDelivery });
+        }
       }
       return sendResult(reply, result);
     },
@@ -445,6 +538,16 @@ async function installRoutes(app: FastifyInstance) {
         await emitAudited(db, request, actor, 'ACCESS_INVITATION_RESENT', actor.sub, request.params.invitationId, {
           revision: result.value.revision,
         });
+        const emailDelivery = await deliverAdultInvitationLink(
+          app,
+          db,
+          actor,
+          result.value.recordId,
+          Number(result.value.revision),
+          result.value.token,
+          { supersedePrevious: true },
+        );
+        return reply.send({ ...result.value, emailDelivery });
       }
       return sendResult(reply, result);
     },
