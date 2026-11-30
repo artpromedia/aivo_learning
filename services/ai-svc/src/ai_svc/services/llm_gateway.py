@@ -1838,7 +1838,7 @@ async def _anthropic_test_bridge_completion(
     ctx = ValidationContext(
         task_type=routing.signals.task_type if routing else "tutor_conversation",
         requirements=(
-            ("schema", "policy", "safety_escalation", "pii")
+            ["schema", "policy", "safety_escalation", "pii"]
             if is_redteam_review
             else (
                 validation_requirements(routing.signals)
