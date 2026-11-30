@@ -644,8 +644,8 @@ describeIfRealDb("DB-01 (real Postgres): two districts sharing externalId + lega
     await app.ready();
 
     await db.insert(tenants).values([
-      { id: tenantA, name: "DB01 Tenant A", slug: `db01-a-${tenantA.slice(0, 8)}`, type: "DISTRICT" } as any,
-      { id: tenantB, name: "DB01 Tenant B", slug: `db01-b-${tenantB.slice(0, 8)}`, type: "DISTRICT" } as any,
+      { id: tenantA, name: "DB01 Tenant A", type: "B2B_DISTRICT" },
+      { id: tenantB, name: "DB01 Tenant B", type: "B2B_DISTRICT" },
     ]);
     await db.insert(tenantServiceDistricts).values([
       { id: districtA, tenantId: tenantA, name: "DB01 District A", externalId: `EXT-A-${districtA.slice(0, 8)}` },

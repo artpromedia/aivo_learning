@@ -6,12 +6,12 @@
  *   1. Rendered production kustomization + identity-svc Helm values both set
  *      `AIVO_AUTH_ENTRY_V2="true"` alongside `AUTH_PROVIDER="dual"` and
  *      `CLERK_SMS_ENABLED="true"`.
- *   2. Under both SMS-available (`phone_code: "ok"`) and SMS-unavailable
+ *   2. Under both SMS-available (`phone_code: "available"`) and SMS-unavailable
  *      (`phone_code: "disabled_by_policy"`), fresh family signup, returning
  *      adults, invited adults, and district SSO never expose primary phone
  *      sign-in (`/signin/phone` or `auth-clerk-phone-method`).
  *   3. `RecoveryScreen` under `emailOnly={true}` omits primary SMS `/signin/phone`
- *      even when `phone_code` is `"ok"`.
+ *      even when `phone_code` is `"available"`.
  */
 import * as React from "react";
 import { act } from "react";
@@ -67,10 +67,10 @@ function capabilitiesWithSms(smsAvailable: boolean): AuthCapabilities {
     ...caps,
     methods: {
       ...caps.methods,
-      phone_code: smsAvailable ? "ok" : "disabled_by_policy",
-      email_code: "ok",
-      password: "ok",
-      sso: "ok",
+      phone_code: smsAvailable ? "available" : "disabled_by_policy",
+      email_code: "available",
+      password: "available",
+      enterprise_sso: "available",
     },
   };
 }
