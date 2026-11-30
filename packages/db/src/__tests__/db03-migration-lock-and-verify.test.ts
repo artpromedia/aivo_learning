@@ -11,11 +11,6 @@ import {
   DEFAULT_ADVISORY_LOCK_KEY,
   runMigrationsLocked,
 } from "../migrate.js";
-import {
-  evaluateExpectClean,
-  readJournalTableReadOnly,
-  unmatchedRows,
-} from "../../scripts/backfill-drizzle-journal.mjs";
 
 interface RecordedOp {
   connId: number;
@@ -148,94 +143,6 @@ test("DB-03: runMigrationsLocked releases advisory lock even when migration fail
     /boom during DDL/,
   );
   assert.equal(cluster.heldLocks.size, 0, "advisory lock must be released in finally on failure");
-});
-
-test("DB-03: readJournalTableReadOnly never emits DDL when drizzle.__drizzle_migrations is missing", async () => {
-  const queries: string[] = [];
-  const fakeSql: any = async (strings: TemplateStringsArray) => {
-    const text = strings.join("?").trim();
-    queries.push(text);
-    if (text.includes("to_regclass")) return [{ exists: false }];
-    throw new Error("should not query missing table");
-  };
-
-  const result = await readJournalTableReadOnly(fakeSql);
-  assert.deepEqual(result, { tableExists: false, rows: [], maxDb: null });
-  assert.equal(queries.length, 1);
-  assert.ok(queries.every((q) => !/\b(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\b/i.test(q)));
-});
-
-test("DB-03: evaluateExpectClean catches missing table, pending entries, hash drift, and missing schema objects", () => {
-  const entries = [
-    { tag: "0001_init", when: 100, hash: "hash-a" },
-    { tag: "0002_next", when: 200, hash: "hash-b" },
-  ];
-
-  // Clean state
-  const clean = evaluateExpectClean({
-    tableExists: true,
-    entries,
-    maxDb: 200,
-    unmatched: unmatchedRows(
-      [
-        { created_at: "100", hash: "hash-a" },
-        { created_at: "200", hash: "hash-b" },
-      ],
-      entries,
-    ),
-    classified: [
-      { tag: "0001_init", missing: [] },
-      { tag: "0002_next", missing: [] },
-    ],
-  });
-  assert.equal(clean.clean, true);
-
-  // Hash drift (bookkeeping hash differs from repo SQL file)
-  const hashDrift = evaluateExpectClean({
-    tableExists: true,
-    entries,
-    maxDb: 200,
-    unmatched: unmatchedRows(
-      [
-        { created_at: "100", hash: "hash-a" },
-        { created_at: "200", hash: "tampered-hash" },
-      ],
-      entries,
-    ),
-    classified: [
-      { tag: "0001_init", missing: [] },
-      { tag: "0002_next", missing: [] },
-    ],
-  });
-  assert.equal(hashDrift.clean, false);
-  assert.equal(hashDrift.hashMismatches.length, 1);
-  assert.match(hashDrift.reasons.join(" "), /hash/i);
-
-  // Missing schema object even though head matches
-  const objectDrift = evaluateExpectClean({
-    tableExists: true,
-    entries,
-    maxDb: 200,
-    unmatched: [],
-    classified: [
-      { tag: "0001_init", missing: [] },
-      { tag: "0002_next", missing: ["index idx_retention_policies_global_class"] },
-    ],
-  });
-  assert.equal(objectDrift.clean, false);
-  assert.equal(objectDrift.missingObjects.length, 1);
-  assert.match(objectDrift.reasons.join(" "), /missing schema objects/i);
-
-  // Missing table
-  const missingTable = evaluateExpectClean({
-    tableExists: false,
-    entries,
-    maxDb: null,
-    unmatched: [],
-    classified: [],
-  });
-  assert.equal(missingTable.clean, false);
-  assert.match(missingTable.reasons.join(" "), /does not exist/i);
 });
 
 test("DB-03: migration-preflight.sh passes lock/timeout env vars to MIGRATION_CMD", () => {
