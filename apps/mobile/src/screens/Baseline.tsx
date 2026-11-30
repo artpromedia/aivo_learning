@@ -36,7 +36,7 @@ import { committedProfileVersion, type BaselineOutcome } from "@mobile/lib/basel
 import { Icon } from "@mobile/icons";
 import { GeneratedPlayer } from "@mobile/discovery/Player";
 import { useApp } from "@mobile/AppContext";
-import { speak } from "@mobile/speak";
+import { speak, stopSpeaking } from "@mobile/speak";
 
 type Phase =
   | "intro" | "loading" | "item" | "finalizing" | "result" | "done" | "error" | "finalizeError" | "waiting"
@@ -117,7 +117,7 @@ function BaselineRunner({
   // Access check (B14): how the learner wants to answer and whether to read
   // aloud, chosen from the SERVER's typed state per mode (BaselineAccessCheck).
   // PRESENTATION only — never an ability signal (ADR 0009 §4).
-  const [access, setAccess] = React.useState<BaselineAccessSelection>({ responseMode: null, readAloud: "onRequest", readAloudRestricted: false });
+  const [access, setAccess] = React.useState<BaselineAccessSelection>({ responseMode: null, readAloud: "onRequest" });
   // A typed start refusal for the chosen mode (409 mode_not_available): shown
   // on the access check, never a generic "try again".
   const [modeNotice, setModeNotice] = React.useState<string | null>(null);
@@ -290,9 +290,6 @@ function BaselineRunner({
       accessPreferences: {
         ...(access.responseMode ? { responseMode: access.responseMode } : {}),
         readAloud: access.readAloud,
-        // Speech is admitted only with the device's grant attested; the
-        // server records the attestation as provenance and refuses otherwise.
-        ...(access.responseMode === "speech" && access.microphonePermission ? { microphonePermission: access.microphonePermission } : {}),
       },
     });
     if (r.status === "success" && r.data) {
@@ -320,11 +317,8 @@ function BaselineRunner({
       // and no unexpired authorized snapshot is available. Retryable; nothing started or scored.
       setPhase("accessContextUnavailable");
     } else if (r.status === "error" && r.error?.code === BASELINE_MODE_NOT_AVAILABLE) {
-      // The chosen way to answer is not available by server truth (pending an
-      // adult's confirmation, the speech service down, the microphone not
-      // granted). No session opened; back to the access check with the typed
-      // reason so another way can be picked — never a run labelled with a
-      // mode it did not have.
+      // No session opened. Return to the access check with the typed reason
+      // so the learner can choose another way to answer.
       setModeNotice(tas("modeNotAvailable"));
       setPhase("intro");
     } else if (r.status === "error" && classifyRunWriteFailure(r.error) === "consent_required") {
@@ -352,26 +346,21 @@ function BaselineRunner({
     }
   }, [learnerId, finish, access, tas, openConsentStep, preparation]);
 
-  // Construct guard: a letter-sounds (decoding) item measures reading the
-  // print itself, so read-aloud would silently turn it into a listening test.
-  // The prompt is never spoken for it; the learner is told why instead.
-  // F06 (web parity) + B14: read-aloud follows the learner's access choice and
-  // is never applied to a decoding item — the server's `readAloudSuppressed`
-  // flag on the served item, or the local construct guard.
+  // Both prompt and choice narration follow the served construct restriction.
   const { responseMode, readAloud } = access;
   const reducedMotion = accessContext?.sensory?.reducedMotion === true;
   const reducedAudio = accessContext?.sensory?.reducedAudio === true;
   const readAloudBlocked = item?.readAloudSuppressed === "construct_restricted" || isDecodingConstruct(item);
-  const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
-  // Held while a break is offered or reducedAudio is enabled (independent of reducedMotion);
-  // the prompt is spoken automatically only when readAloud === "always" and reducedAudio is off.
+  const canReadAloud = readAloud !== "off" && !readAloudBlocked && phase === "item" && !showBreak;
   React.useEffect(() => {
-    if (item?.readAloudSuppressed === "construct_restricted") return;
-    if (reducedAudio) return;
-    if (readAloud === "always" && !showBreak && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
-  }, [item, readAloud, showBreak, reducedAudio]);
+    if (!canReadAloud || !item) return;
+    // Reduced audio leaves requested narration available and suppresses autoplay.
+    if (readAloud === "always" && !reducedAudio) speak(item.prompt);
+    return stopSpeaking;
+  }, [item, canReadAloud, readAloud, reducedAudio]);
   const pick = async (choiceId: string) => {
     if (busy || !item || !sessionId) return;
+    if (canReadAloud) stopSpeaking();
     setBusy(true);
     const committedAtMs = Date.now();
     const foregroundExposureMs = Math.max(
@@ -379,7 +368,7 @@ function BaselineRunner({
       committedAtMs - shownAt.current - explicitPauseMs.current,
     );
     const supportRendered = Boolean(inRetest.current && item?.support);
-    const actualResponseMode = responseMode === "speech" ? "touch" : (responseMode ?? "touch");
+    const actualResponseMode = responseMode ?? "touch";
     const r = await respondAdaptiveBaseline(
       learnerId,
       sessionId,
@@ -775,32 +764,39 @@ function BaselineRunner({
               <Text style={s.warmupText}>{item.support.hint}</Text>
             </View>
           ) : null}
-          {canReadAloud ? (
-            <MobileButton label={tae("readToMe")} variant="outline" onPress={() => item?.prompt && speak(item.prompt)} testID="baseline-read-aloud" />
+          {canReadAloud && item?.prompt ? (
+            <MobileButton label={tae("readToMe")} variant="outline" disabled={busy} onPress={() => speak(item.prompt)} testID="baseline-read-aloud" />
           ) : null}
           {readAloud !== "off" && readAloudBlocked ? (
-            // B14 / F06: this item's construct refuses read-aloud (the server
-            // marked the serving, or it decodes print) — say so instead of
-            // silently reading or silently not.
             <Text style={s.sub} testID="baseline-read-aloud-suppressed" accessibilityLiveRegion="polite">{tas("readAloudSuppressed")}</Text>
-          ) : null}
-          {responseMode === "speech" ? (
-            // Speech capture is not available on this device yet: the chosen
-            // mode is honoured as a preference, and the learner is told to tap.
-            <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
           ) : null}
           <View style={s.choices}>
             {(item?.choices ?? []).map((c) => (
-              <Pressable
-                key={c.id}
-                onPress={() => pick(c.id)}
-                disabled={busy}
-                accessibilityRole="button"
-                accessibilityLabel={c.label}
-                style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && { opacity: 0.6 }]}
-              >
-                <Text style={s.choiceText}>{c.label}</Text>
-              </Pressable>
+              <View key={c.id} style={s.choiceRow}>
+                <Pressable
+                  onPress={() => pick(c.id)}
+                  disabled={busy}
+                  accessibilityRole="button"
+                  accessibilityLabel={c.label}
+                  accessibilityState={{ disabled: busy }}
+                  style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && s.choiceDisabled]}
+                >
+                  <Text style={s.choiceText}>{c.label}</Text>
+                </Pressable>
+                {canReadAloud && c.label.trim() ? (
+                  <Pressable
+                    onPress={() => speak(c.label)}
+                    disabled={busy}
+                    accessibilityRole="button"
+                    accessibilityLabel={tae("speakChoice", { label: c.label })}
+                    accessibilityState={{ disabled: busy }}
+                    testID={`baseline-read-choice-${c.id}`}
+                    style={({ pressed }) => [s.choiceAudio, pressed && !reducedMotion && s.choicePressed, busy && s.choiceDisabled]}
+                  >
+                    <Icon name="volume" size={22} color={C.primaryDeep} />
+                  </Pressable>
+                ) : null}
+              </View>
             ))}
           </View>
         </MobileCard>
@@ -866,8 +862,11 @@ const s = StyleSheet.create({
   sub: { fontFamily: FONT.bodyMd, fontSize: 16, color: C.ink2, lineHeight: 24 },
   prompt: { fontFamily: FONT.heading, fontSize: 28, color: C.ink, lineHeight: 34 },
   choices: { gap: SPACE.sm, marginTop: SPACE.md },
-  choice: { minHeight: TARGET.tabLearner, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md, justifyContent: "center" },
+  choiceRow: { flexDirection: "row", gap: SPACE.sm, alignItems: "center" },
+  choice: { flex: 1, minWidth: 0, minHeight: TARGET.tabLearner, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md, justifyContent: "center" },
+  choiceAudio: { width: TARGET.min, height: TARGET.min, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.row, alignItems: "center", justifyContent: "center" },
   choicePressed: { borderColor: C.primary, backgroundColor: C.primaryWash },
+  choiceDisabled: { opacity: 0.6 },
   choiceText: { fontFamily: FONT.bodyBold, fontSize: 18, color: C.ink },
   itemTop: { width: "100%", maxWidth: 560, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
   warmup: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "flex-start", gap: SPACE.xs, backgroundColor: C.primaryWash, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs },
