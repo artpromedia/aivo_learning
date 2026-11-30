@@ -37227,6 +37227,10 @@
     "submit": "分享我的复述"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "我同意 Aivo 使用此学习档案为我的孩子定制课程。",
+      "responsibleAi": "我了解 AI 的建议可能不完整或有误。我可以查看学习档案并要求更正。"
+    },
     "learner": "你的学习者",
     "stage": "7. {title} 的步骤 {index}。",
     "pending": "还没开始。",

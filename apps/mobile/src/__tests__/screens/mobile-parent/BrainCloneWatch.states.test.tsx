@@ -40,6 +40,7 @@ jest.mock("@mobile/i18n", () => ({
 import { BrainCloneWatch, STALL_OBSERVATION_MS } from "@mobile/screens/BrainCloneWatch";
 
 const learner = { id: "learner-mira", firstName: "Mira", lastName: "Sample", age: 9, gradeBand: "3-5" };
+const revision = { brainId: "brain-mira", brainVersion: 2, profileRevisionId: null, profileVersion: null };
 const brainProfile = {
   learnerId: "learner-mira",
   tutorPersona: "nova",
@@ -72,7 +73,15 @@ const readiness = (status: string) => ({
 
 function seed(status: string, readinessSlot?: Partial<Slot>) {
   mockSlots.learner = { status: "success", data: learner, reload: jest.fn() };
-  mockSlots.brain = { status: "success", data: brainProfile, reload: jest.fn() };
+  mockSlots.brain = {
+    status: "success",
+    data: {
+      ...brainProfile,
+      reviewRevision: status === "review_required" ? revision : null,
+      reviewStatus: status === "review_required" ? "pending_parent_review" : null,
+    },
+    reload: jest.fn(),
+  };
   mockSlots.readiness = { status: "success", data: readiness(status), reload: jest.fn(), ...readinessSlot };
 }
 
@@ -204,14 +213,26 @@ test("failure is a recovery state, never success", async () => {
 });
 
 test("review state offers approval and calls the approve API", async () => {
-  mockApprove.mockResolvedValue({ status: "success", data: { approvalStatus: "approved" } });
+  const decision = {
+    revision, decision: "approved", consentGiven: true, raiAcknowledged: true,
+    consentVersion: "brain-review-consent-v1", raiVersion: "brain-review-rai-v1",
+  };
+  mockApprove.mockResolvedValue({
+    status: "success", data: { ...decision, id: "receipt-1", learnerId: "learner-mira", version: 3 },
+  });
   seed("review_required");
   await renderWatch();
   fireEvent.press(screen.getByTestId("brain-clone-skip"));
   const approve = screen.getByText(/mobile\.pages\.brainCloneWatch\.approveProfile/);
+  fireEvent.press(approve);
+  expect(mockApprove).not.toHaveBeenCalled();
+  const checks = screen.getAllByRole("checkbox");
+  fireEvent.press(checks[0]);
+  fireEvent.press(checks[1]);
   await act(async () => {
     fireEvent.press(approve);
   });
-  expect(mockApprove).toHaveBeenCalledWith("learner-mira");
+  expect(mockApprove).toHaveBeenCalledWith("learner-mira", decision);
+  expect(mockSlots.brain.reload).not.toHaveBeenCalled();
   expect(allText()).not.toMatch(/\d\s*%/);
 });

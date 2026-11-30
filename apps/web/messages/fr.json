@@ -37227,6 +37227,10 @@
     "submit": "Partagez mon récit"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "J’autorise Aivo à utiliser ce profil d’apprentissage pour personnaliser les leçons de mon enfant.",
+      "responsibleAi": "Je comprends que les suggestions de l’IA peuvent être incomplètes ou erronées. Je peux consulter le profil et demander des corrections."
+    },
     "learner": "votre apprenant",
     "stage": "Étape {index} de 7. {title}.",
     "pending": "Pas encore commencé.",

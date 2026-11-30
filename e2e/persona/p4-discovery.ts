@@ -120,12 +120,24 @@ export async function guardianApprovesBrain(parent: Page, cfg: P4Discovery) {
   await parent.goto(`/onboarding/brain-review?learnerId=${learner}`);
   const main = parent.locator("main");
   for (const fact of cfg.brainFacts) await expect(main).toContainText(pattern(fact));
-  await parent.getByRole("button", { pressed: false }).filter({ hasText: /consent|agree|consiento|acepto/i }).first().click();
+  const approveButton = button(main, /^(approve|aprobar)/i);
+  await expect(approveButton).toBeDisabled();
+  await main.getByRole("checkbox", { name: /permission to use this learning profile|permiso a Aivo para usar este perfil de aprendizaje/i }).check();
+  await expect(approveButton).toBeDisabled();
+  await main.getByRole("checkbox", { name: /AI suggestions can be incomplete or mistaken|las sugerencias de la IA pueden ser incompletas o erróneas/i }).check();
   const [approved] = await Promise.all([
     parent.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === `/api/brain/${learner}/approve`),
-    button(parent, /^(approve|aprobar)/i).click(),
+    approveButton.click(),
   ]);
   expect(approved.ok(), `brain approval returned HTTP ${approved.status()}`).toBe(true);
+  const receipt = (await approved.json()).data;
+  expect(receipt).toMatchObject({
+    learnerId: cfg.learnerId,
+    decision: "approved",
+    consentGiven: true,
+    raiAcknowledged: true,
+  });
+  expect(receipt.version).toBe(receipt.revision.brainVersion + 1);
 }
 
 /**

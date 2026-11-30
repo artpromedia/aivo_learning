@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { appendAudit } from "@/server/core/audit";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { canonicalApproveBrain, canonicalDistrictBrainReview, CanonicalBrainWriteError } from "@/server/services/brain/canonicalWrites";
+import { canonicalApproveDistrictBrain, canonicalDistrictBrainReview, CanonicalBrainWriteError } from "@/server/services/brain/canonicalWrites";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -56,7 +56,7 @@ export function POST(request: Request, { params }: Route) {
       if (before.version !== body.version || before.approvalStatus !== "pending_parent_review") {
         return fail("DISTRICT_REVIEW_CHANGED", "Reload the brain review before trying again", 409);
       }
-      await canonicalApproveBrain(learnerId);
+      await canonicalApproveDistrictBrain(learnerId);
       const after = await canonicalDistrictBrainReview(learnerId, tenantId);
       if (after.approvalStatus !== "approved" || after.version <= before.version) {
         return fail("DISTRICT_REVIEW_NOT_CONFIRMED", "Brain approval could not be confirmed", 503);

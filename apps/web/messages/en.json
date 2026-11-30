@@ -37225,6 +37225,10 @@
     "submit": "Share my retell"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "I give Aivo permission to use this learning profile to personalize my child's lessons.",
+      "responsibleAi": "I understand that AI suggestions can be incomplete or mistaken. I can review the profile and ask for corrections."
+    },
     "learner": "your learner",
     "stage": "Step {index} of 7. {title}.",
     "pending": "Not started yet.",

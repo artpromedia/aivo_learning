@@ -28,9 +28,8 @@ vi.mock("next/navigation", () => ({
 
 const mocks = vi.hoisted(() => ({
   getLearner: vi.fn(),
-  getBrainProfile: vi.fn(),
+  getParentBrainReviewProfile: vi.fn(),
   getBrainCloneReadiness: vi.fn(),
-  getBrainCloneState: vi.fn(),
   approveBrainClone: vi.fn(),
   regenerateBrainClone: vi.fn(),
   buildBrainClone: vi.fn(),
@@ -40,6 +39,7 @@ vi.mock("@/lib/api", () => mocks);
 import { BrainCloneWatch } from "./BrainCloneWatch";
 import { ToastProvider } from "@/components/primitives/Toast";
 
+const REVISION = { brainId: "brain-1", brainVersion: 2, profileRevisionId: "profile-1", profileVersion: 1 };
 const PROFILE = {
   learnerId: "learner-1",
   tutorPersona: "encouraging guide",
@@ -74,15 +74,15 @@ function readiness(status: CloneStatus, blockers: string[] = []): ReadinessRepor
 
 function arm(status: CloneStatus, opts: { blockers?: string[]; profileStatus?: "pending_review" | "approved" } = {}) {
   mocks.getLearner.mockResolvedValue({ status: "success", data: { id: "learner-1", firstName: "Amara" } });
-  mocks.getBrainProfile.mockResolvedValue({
+  mocks.getParentBrainReviewProfile.mockResolvedValue({
     status: "success",
-    data: { ...PROFILE, status: opts.profileStatus ?? "pending_review" },
+    data: {
+      ...PROFILE, status: opts.profileStatus ?? "pending_review",
+      reviewRevision: status === "review_required" || status === "approved" ? REVISION : null,
+      reviewStatus: status === "approved" ? "approved" : status === "review_required" ? "pending_parent_review" : null,
+    },
   });
   mocks.getBrainCloneReadiness.mockResolvedValue({ status: "success", data: readiness(status, opts.blockers ?? []) });
-  mocks.getBrainCloneState.mockResolvedValue({
-    status: "success",
-    data: { learnerId: "learner-1", approvalStatus: "pending_parent_review", version: 2, inReview: true },
-  });
 }
 
 let container: HTMLDivElement;
@@ -216,17 +216,29 @@ describe("state-fixture matrix", () => {
     expect(articles.length).toBeGreaterThan(0);
   });
 
-  it("approving calls approveBrainClone and refreshes to the approved state", async () => {
+  it("shows the approved receipt without needing another profile read", async () => {
     arm("review_required");
-    mocks.approveBrainClone.mockResolvedValue({ status: "success", data: {} });
+    const decision = {
+      revision: REVISION, decision: "approved", consentGiven: true, raiAcknowledged: true,
+      consentVersion: "brain-review-consent-v1", raiVersion: "brain-review-rai-v1",
+    };
+    mocks.approveBrainClone.mockResolvedValue({
+      status: "success", data: { ...decision, id: "receipt-1", learnerId: "learner-1", version: 3 },
+    });
     await render();
     const btn = Array.from(container.querySelectorAll("button")).find((b) =>
       b.textContent?.includes("Approve profile"),
     )!;
-    mocks.getBrainCloneReadiness.mockResolvedValue({ status: "success", data: readiness("approved") });
-    mocks.getBrainProfile.mockResolvedValue({ status: "success", data: { ...PROFILE, status: "approved" } });
+    expect(btn.disabled).toBe(true);
+    const checks = Array.from(container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    expect(checks).toHaveLength(2);
+    await act(async () => checks[0].click());
+    expect(btn.disabled).toBe(true);
+    await act(async () => checks[1].click());
+    expect(btn.disabled).toBe(false);
     await act(async () => btn.click());
-    expect(mocks.approveBrainClone).toHaveBeenCalledWith("learner-1");
+    expect(mocks.approveBrainClone).toHaveBeenCalledWith("learner-1", decision);
+    expect(mocks.getParentBrainReviewProfile).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain("Amara's Learning Brain is approved");
   });
 

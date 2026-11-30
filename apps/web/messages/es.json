@@ -37227,6 +37227,10 @@
     "submit": "Compartir mi resumen"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Doy permiso a Aivo para usar este perfil de aprendizaje con el fin de personalizar las lecciones de mi hijo o hija.",
+      "responsibleAi": "Entiendo que las sugerencias de la IA pueden ser incompletas o erróneas. Puedo revisar el perfil y pedir correcciones."
+    },
     "learner": "tu estudiante",
     "stage": "Paso {index} de 7. {title}.",
     "pending": "Aún no ha comenzado.",

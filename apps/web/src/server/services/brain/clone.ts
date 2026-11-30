@@ -14,18 +14,28 @@
  * Parent/caregiver are scoped to learners they guard (assertCanReadLearner); cross-guardian writes are
  * refused. Every read/write is audit-logged (FERPA).
  */
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
-import { publish } from "../../events/bus";
+import { mirrorCommittedEvents, publish, runWithDeferredOutbox } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { syncBrainApprovalToFamilySvc } from "./approvalSync";
+import { hasActiveConsent } from "../compliance/consent";
+import {
+  readParentBrainDecision,
+  sameParentBrainDecision,
+  type BrainReviewRevision,
+  type ParentBrainDecision,
+  type ParentBrainDecisionReceipt,
+} from "@/lib/brain-clone/parent-decision";
 import {
   brainCanonicalWritesEnabled,
-  canonicalApproveBrain,
+  CanonicalBrainWriteError,
+  canonicalParentBrainDecision,
+  canonicalParentBrainReview,
   canonicalRequestRebuild,
 } from "./canonicalWrites";
 import {
@@ -50,17 +60,31 @@ function toState(learnerId: string, row: s.BrainState): BrainCloneState {
   return { learnerId, approvalStatus: row.approvalStatus, version: row.version, inReview: !TEACH_READY.has(row.approvalStatus) };
 }
 
-async function loadClone(db: Db, actor: Actor, learnerId: string): Promise<s.BrainState | undefined> {
-  const [row] = await db
+async function loadClone(db: Db, actor: Actor, learnerId: string, lock = false): Promise<s.BrainState | undefined> {
+  const rows = db
     .select()
     .from(s.brainStates)
-    .where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
+    .where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)))
+    .orderBy(desc(s.brainStates.version), desc(s.brainStates.updatedAt), desc(s.brainStates.id))
+    .limit(1);
+  const [row] = lock ? await rows.for("update") : await rows;
   return row;
 }
 
 /** Read the current review state of a learner's Brain Clone (drives the real approval badge). */
-export async function getBrainCloneState(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState | null> {
+export async function getBrainCloneState(db: Db, actor: Actor, learnerId: string, canonicalRead = false): Promise<BrainCloneState | null> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
+  if (canonicalRead && actor.role === "parent" && brainCanonicalWritesEnabled()) {
+    try {
+      const { row, revision } = await canonicalParentBrainReview(learnerId, actor.tenantId);
+      const approvalStatus = row.approval_status;
+      if (typeof approvalStatus !== "string") throw new CanonicalBrainWriteError("review", "invalid_response");
+      return { learnerId, approvalStatus, version: revision.brainVersion, inReview: !TEACH_READY.has(approvalStatus) };
+    } catch (error) {
+      if (error instanceof CanonicalBrainWriteError && error.status === 404) return null;
+      throw error;
+    }
+  }
   const row = await loadClone(db, actor, learnerId);
   if (!row) return null;
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_brain_clone", resource: `brain/${learnerId}`, subjectId: learnerId });
@@ -162,91 +186,122 @@ async function propagateApprovalToServices(learnerId: string, row: s.BrainState)
   }
 }
 
-/**
- * Approve the clone → teach-ready (the parental-consent gate).
- *
- * REFUSES when no clone has been built (P0 — AIVO-P0-04). This used to insert a
- * brand-new row with `approvalStatus: "approved"` and an empty profile, on the
- * reasoning that a new learner has no row yet and the profile is "filled in
- * later". That opened the teach gate with no proof any valid clone revision was
- * ever generated: no functioning level, no mastery, no accommodations, no
- * source baseline, no profile revision — an approved empty shell. Worse, it was
- * indistinguishable downstream from a real approved clone, and readiness then
- * reported every prerequisite satisfied purely because the row existed.
- *
- * A clone is built by cloneEvents.buildCloneIfReady (born pending_parent_review,
- * with provenance), triggered by baseline completion and by the consent grant —
- * and the brain-review flow grants consent immediately BEFORE calling approve,
- * so the row exists by then in the normal path. When it genuinely does not, the
- * honest answer is an explicit error the UI can act on, not a fabricated clone.
- */
-export async function approveBrainClone(db: Db, actor: Actor, learnerId: string): Promise<BrainCloneState> {
-  if (!(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
-  const row = await loadClone(db, actor, learnerId);
-  if (!row) {
-    await appendAudit(db, {
-      tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
-      action: "approve_brain_clone_refused", resource: `brain/${learnerId}`, subjectId: learnerId,
-      details: { reason: "no_clone_built" },
+export function brainReviewRevision(row: s.BrainState): BrainReviewRevision {
+  return {
+    brainId: row.id,
+    brainVersion: row.version,
+    profileRevisionId: row.learningProfileRevisionId,
+    profileVersion: row.learningProfileVersion,
+  };
+}
+
+export class BrainDecisionConflict extends Error {}
+
+/** Record one versioned decision and return its durable receipt. */
+export async function approveBrainClone(
+  db: Db, actor: Actor, learnerId: string, input?: ParentBrainDecision,
+): Promise<ParentBrainDecisionReceipt> {
+  if (actor.role !== "parent" || !(await assertCanReadLearner(db, actor, learnerId))) throw new Error("forbidden");
+  const decision = readParentBrainDecision(input);
+  if (!decision) throw new BrainDecisionConflict("invalid_brain_decision");
+
+  if (brainCanonicalWritesEnabled()) {
+    // The canonical receipt is the write result and the only confirmation.
+    const receipt = await canonicalParentBrainDecision(learnerId, decision);
+    try {
+      // Only reconcile an equivalent, still-pending mirror. A rebuild may
+      // already have changed the local row while the canonical request ran.
+      const newest = db.select({ id: s.brainStates.id }).from(s.brainStates)
+        .where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)))
+        .orderBy(desc(s.brainStates.version), desc(s.brainStates.updatedAt), desc(s.brainStates.id)).limit(1);
+      await db.update(s.brainStates)
+        .set({ approvalStatus: receipt.decision, version: receipt.version, updatedAt: new Date() })
+        .where(and(
+          sql`${s.brainStates.id} = (${newest})`,
+          eq(s.brainStates.approvalStatus, "pending_parent_review"),
+          eq(s.brainStates.version, receipt.revision.brainVersion),
+          sql`${s.brainStates.learningProfileRevisionId} IS NOT DISTINCT FROM ${receipt.revision.profileRevisionId}`,
+          sql`${s.brainStates.learningProfileVersion} IS NOT DISTINCT FROM ${receipt.revision.profileVersion}`,
+        ));
+    } catch {
+      console.warn("[brain] Canonical decision committed before local reconciliation");
+    }
+    return receipt;
+  }
+
+  const { result, committed } = await runWithDeferredOutbox(() => db.transaction(async (transaction) => {
+    const tx = transaction as unknown as Db;
+    const row = await loadClone(tx, actor, learnerId, true);
+    if (!row) {
+      await appendAudit(tx, {
+        tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
+        action: "approve_brain_clone_refused", resource: `brain/${learnerId}`, subjectId: learnerId,
+        details: { reason: "no_clone_built" },
+      });
+      return null;
+    }
+    const [prior] = await tx.select({ snapshot: s.brainStateSnapshots.snapshot })
+      .from(s.brainStateSnapshots)
+      .where(and(
+        eq(s.brainStateSnapshots.tenantId, actor.tenantId),
+        eq(s.brainStateSnapshots.learnerId, learnerId),
+        sql`${s.brainStateSnapshots.snapshot} ->> 'decisionActorId' = ${actor.id}`,
+        sql`${s.brainStateSnapshots.snapshot} -> 'decisionReceipt' -> 'revision' ->> 'brainId' = ${decision.revision.brainId}`,
+        sql`${s.brainStateSnapshots.snapshot} -> 'decisionReceipt' -> 'revision' ->> 'brainVersion' = ${String(decision.revision.brainVersion)}`,
+      )).limit(1);
+    const saved = (prior?.snapshot as { decisionReceipt?: ParentBrainDecisionReceipt } | undefined)?.decisionReceipt;
+    if (saved && sameParentBrainDecision(saved, decision)) {
+      return { receipt: saved, row, sync: row.approvalStatus === "approved" && row.version === saved.version };
+    }
+
+    const reviewed = decision.revision;
+    if (row.approvalStatus !== "pending_parent_review" ||
+        row.id !== reviewed.brainId || row.version !== reviewed.brainVersion ||
+        row.learningProfileRevisionId !== reviewed.profileRevisionId ||
+        row.learningProfileVersion !== reviewed.profileVersion) {
+      throw new BrainDecisionConflict("stale_brain_review");
+    }
+    const fetched = await fetchApprovedProfileRevisionStrict(learnerId);
+    if (!fetched.ok && canonicalProfileRequiredInEnv()) throw new CanonicalProfileUnavailableError(fetched.reason);
+    if (fetched.ok && ((fetched.revision?.id ?? null) !== reviewed.profileRevisionId ||
+        (fetched.revision?.profileVersion ?? null) !== reviewed.profileVersion)) {
+      throw new BrainDecisionConflict("stale_profile_revision");
+    }
+    if (decision.decision === "approved" && !(await hasActiveConsent(tx, actor.tenantId, learnerId))) {
+      throw new BrainDecisionConflict("active_guardian_consent_required");
+    }
+
+    const receipt: ParentBrainDecisionReceipt = {
+      ...decision, id: crypto.randomUUID(), learnerId, version: row.version + 1,
+    };
+    const approvalStatus = decision.decision;
+    await tx.update(s.brainStates)
+      .set({ approvalStatus, version: receipt.version, updatedAt: new Date() })
+      .where(eq(s.brainStates.id, row.id));
+    await tx.insert(s.brainStateSnapshots).values({
+      tenantId: actor.tenantId, learnerId, trigger: approvalStatus === "approved" ? "parent_approved" : "parent_declined",
+      snapshot: { ...row, approvalStatus, version: receipt.version, decisionReceipt: receipt, decisionActorId: actor.id },
     });
-    throw new Error("brain_clone_not_built");
-  }
+    await appendAudit(tx, {
+      tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role,
+      action: approvalStatus === "approved" ? "approve_brain_clone" : "decline_brain_clone",
+      resource: `brain/${learnerId}`, subjectId: learnerId, details: { decisionReceipt: receipt },
+    });
+    if (approvalStatus === "approved") {
+      await publish(tx, {
+        type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain",
+        payload: { learnerId, approvalStatus, version: receipt.version,
+          learningProfileRevisionId: reviewed.profileRevisionId, learningProfileVersion: reviewed.profileVersion },
+      });
+    }
+    return { receipt, row, sync: approvalStatus === "approved" };
+  }));
 
-  // Canonical-writes cutover (GL-A1-5, ADR 0012 step 3): the approval is
-  // recorded in brain-svc FIRST and is authoritative — consent + RAI are
-  // asserted on the canonical contract, brain-svc re-verifies parent access,
-  // snapshots, and emits the hash-chained BRAIN_APPROVED audit event. A
-  // canonical failure fails the web approval (fail-closed: the local row
-  // never flips ahead of the canonical store, so the two cannot diverge).
-  // The retired family-svc approval-sync is NOT called on this path — that
-  // route answers 410 under the same flag (GL-A1-6's retirement lever).
-  const canonical = brainCanonicalWritesEnabled();
-  if (canonical) {
-    await canonicalApproveBrain(learnerId);
+  if (!result) throw new Error("brain_clone_not_built");
+  // The web-only topology retains its existing shared-service compatibility sync.
+  await mirrorCommittedEvents(db, committed);
+  if (result.sync) {
+    await propagateApprovalToServices(learnerId, result.row);
   }
-
-  // PIN THE EXACT PROFILE REVISION AT APPROVAL (WS6). The parent is
-  // approving instruction governed by a specific canonical revision — the
-  // approval row must say WHICH one, so a later revision closes the teach
-  // gate until re-review instead of inheriting a stale approval. An
-  // unavailable canonical store is a typed refusal in production (the gate
-  // stays closed rather than approving against unknown state); dev keeps
-  // the legacy no-revision path for the self-contained topology.
-  const fetched = await fetchApprovedProfileRevisionStrict(learnerId);
-  if (!fetched.ok && canonicalProfileRequiredInEnv()) {
-    throw new CanonicalProfileUnavailableError(fetched.reason);
-  }
-  const approvedRevision = fetched.ok ? fetched.revision : null;
-  const pin = approvedRevision
-    ? {
-        learningProfileRevisionId: approvedRevision.id,
-        learningProfileVersion: approvedRevision.profileVersion,
-        ...(approvedRevision.bundleSnapshotId ? { bundleSnapshotId: approvedRevision.bundleSnapshotId } : {}),
-      }
-    : {};
-
-  await db
-    .update(s.brainStates)
-    .set({ approvalStatus: "approved", ...pin, updatedAt: new Date() })
-    .where(eq(s.brainStates.id, row.id));
-  await db.insert(s.brainStateSnapshots).values({
-    tenantId: actor.tenantId, learnerId, trigger: "parent_approved",
-    snapshot: { ...row, approvalStatus: "approved", ...pin },
-  });
-  await appendAudit(db, {
-    tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "approve_brain_clone",
-    resource: `brain/${learnerId}`, subjectId: learnerId,
-    details: {
-      ...(canonical ? { canonicalWriter: "brain-svc" } : {}),
-      ...(approvedRevision
-        ? { learningProfileRevisionId: approvedRevision.id, learningProfileVersion: approvedRevision.profileVersion }
-        : { canonicalRevision: fetched.ok ? "none" : `unavailable:${(fetched as { reason: string }).reason}` }),
-    },
-  });
-  await publish(db, { type: EVENTS.CLONE_APPROVED, tenantId: actor.tenantId, subjectId: learnerId, source: "brain", payload: { learnerId, approvalStatus: "approved", version: row.version, ...(approvedRevision ? { learningProfileRevisionId: approvedRevision.id, learningProfileVersion: approvedRevision.profileVersion } : {}) } });
-  if (!canonical) {
-    await propagateApprovalToServices(learnerId, row);
-  }
-
-  return { learnerId, approvalStatus: "approved", version: row.version, inReview: false };
+  return result.receipt;
 }

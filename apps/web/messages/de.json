@@ -37227,6 +37227,10 @@
     "submit": "Teile meine Nacherzählung"
   },
   "brainNarration": {
+    "parentDecision": {
+      "consent": "Ich erlaube Aivo, dieses Lernprofil zu verwenden, um die Lerneinheiten meines Kindes individuell anzupassen.",
+      "responsibleAi": "Ich verstehe, dass KI-Vorschläge unvollständig oder fehlerhaft sein können. Ich kann das Profil überprüfen und um Korrekturen bitten."
+    },
     "learner": "Ihr Lernender",
     "stage": "Schritt {index} von 7. {title}.",
     "pending": "Noch nicht begonnen.",

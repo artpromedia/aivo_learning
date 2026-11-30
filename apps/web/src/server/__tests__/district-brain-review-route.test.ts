@@ -16,7 +16,7 @@ vi.mock("@/lib/auth/cookie-crypto", () => ({ openSession: session }));
 vi.mock("@/server/services/brain/canonicalWrites", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/server/services/brain/canonicalWrites")>(),
   canonicalDistrictBrainReview: readReview,
-  canonicalApproveBrain: approve,
+  canonicalApproveDistrictBrain: approve,
 }));
 
 const learnerId = "district-learner";

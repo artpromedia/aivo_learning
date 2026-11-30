@@ -26,7 +26,11 @@ from brain_svc.contracts.approval_contract import (
     assert_can_teach,
     can_teach,
 )
-from brain_svc.models.schemas import BrainAmendRequest, BrainApproveRequest
+from brain_svc.models.schemas import (
+    BrainAmendRequest,
+    BrainApproveRequest,
+    ParentBrainReviewDecision,
+)
 from brain_svc.routes.brain import amend_brain, approve_brain, get_brain_state
 
 
@@ -38,6 +42,7 @@ def _fake_db_with_brain(version=1, approval_status="pending_parent_review"):
     db = MagicMock()
     brain_row = {
         "id": "bs_1",
+        "tenant_id": "t_1",
         "version": version,
         "approval_status": approval_status,
         "mastery_levels": {"math": 0.5},
@@ -62,10 +67,16 @@ def _fake_db_with_brain(version=1, approval_status="pending_parent_review"):
     # so the relationship checks below stay the behavior under test.
     tenant_result = MagicMock()
     tenant_result.first.return_value = ("t_1",)
+    not_found = MagicMock()
+    not_found.first.return_value = None
+    not_found.mappings.return_value.first.return_value = None
 
     def _dispatch(stmt, params=None):
-        if "SELECT tenant_id FROM learners" in " ".join(str(stmt).split()):
+        sql = " ".join(str(stmt).split())
+        if "SELECT tenant_id FROM learners" in sql:
             return tenant_result
+        if sql.startswith("SELECT id FROM brain_profile_approvals") or "FROM learner_adaptive_profiles" in sql:
+            return not_found
         return select_result
 
     db.execute.side_effect = _dispatch
@@ -79,6 +90,8 @@ def no_audit(monkeypatch):
         return None
 
     monkeypatch.setattr(brain_module, "emit_brain_audit", _noop, raising=False)
+    monkeypatch.setattr(brain_module, "_signal_contribution_acknowledgement", lambda *_args: None)
+    monkeypatch.setattr(brain_module, "_init_learning_paths", lambda *_args: None)
     return _noop
 
 
@@ -98,12 +111,17 @@ def disclosure_spy(monkeypatch):
 class TestApproveWritesSharedRecordAndGates:
     @pytest.mark.asyncio
     async def test_approve_returns_shared_shape_approval_record(self, no_audit):
-        request = BrainApproveRequest(
-            consent_given=True, consent_version="2.0", rai_acknowledged=True, rai_version="5"
-        )
+        review = ParentBrainReviewDecision.model_validate({
+            "revision": {"brainId": "bs_1", "brainVersion": 4, "profileRevisionId": None, "profileVersion": None},
+            "decision": "approved",
+            "consentGiven": True,
+            "raiAcknowledged": True,
+            "consentVersion": "brain-review-consent-v1",
+            "raiVersion": "brain-review-rai-v1",
+        })
         result = await approve_brain(
             learner_id="lr_1",
-            request=request,
+            request=BrainApproveRequest(parent_review=review),
             db=_fake_db_with_brain(version=4),
             auth=_fake_auth(),
         )
@@ -113,19 +131,21 @@ class TestApproveWritesSharedRecordAndGates:
             assert field in rec, f"approval_record missing {field}"
         assert rec["action"] == "approved"
         assert rec["learnerId"] == "lr_1"
-        assert rec["consentVersion"] == "2.0"
-        assert rec["raiVersion"] == "5"
-        assert rec["profileRevision"] == 5  # reviewed version + 1
+        assert rec["consentVersion"] == "brain-review-consent-v1"
+        assert rec["raiVersion"] == "brain-review-rai-v1"
+        assert rec["profileRevision"] == 4
+        assert result["decision_receipt"]["version"] == 5
+        assert result["decision_receipt"]["id"] == rec["id"]
         # The status it wrote can teach.
         assert can_teach("approved")
 
     @pytest.mark.asyncio
-    async def test_amend_returns_shared_shape_record_action_amended(self, no_audit):
+    async def test_service_amend_returns_shared_shape_record_action_amended(self, no_audit):
         result = await amend_brain(
             learner_id="lr_1",
             request=BrainAmendRequest(parent_notes="Add context: loves trains."),
             db=_fake_db_with_brain(version=2),
-            auth=_fake_auth(),
+            auth=_fake_auth(sub="service", role="service"),
         )
         rec = result["approval_record"]
         assert rec["action"] == "amended"
