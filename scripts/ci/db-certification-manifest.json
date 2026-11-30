@@ -127,6 +127,18 @@
           "minCases": 2
         },
         {
+          "file": "test/be04-adult-journey-term.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/be06-adult-invitation-delivery.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/be07-unified-seat-accounting.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/bk-f2-mastery-catalogue-fields.test.ts",
           "minCases": 2
         },
