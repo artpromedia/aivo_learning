@@ -126,36 +126,50 @@ async function main(): Promise<void> {
     webDatabaseUrl.pathname = `/${WEB_DB}`;
     const port = await availablePort();
     const webUrl = `http://127.0.0.1:${port}`;
-    const standaloneRoot = prepareStandaloneWeb();
-    web = spawn(process.execPath, ["apps/web/server.js"], {
-      cwd: standaloneRoot,
-      stdio: "inherit",
-      detached: true,
-      env: {
-        ...process.env,
-        NODE_ENV: "production",
-        PORT: String(port),
-        HOSTNAME: "127.0.0.1",
-        COOKIE_SECRET,
-        AUTH_SECRET: COOKIE_SECRET,
-        JWT_PRIVATE_KEY: privateKeyFrom(JWT_KEY_DIR),
-        DATABASE_URL: webDatabaseUrl.toString(),
-        INTERNAL_SERVICE_TOKEN: stack.internalToken,
-        ASSESSMENT_SVC_URL: stack.assessmentUrl,
-        FAMILY_SVC_URL: stack.familyUrl,
-        DATA_GOVERNANCE_SVC_URL: stack.dgovUrl,
-        COMMS_SVC_URL: stack.commsUrl,
-        BRAIN_SVC_URL: stack.brainUrl,
-        ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
-        ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
-        ...(stack.identityUrl ? { IDENTITY_SVC_URL: stack.identityUrl } : {}),
-        NEXT_TELEMETRY_DISABLED: "1",
-        // The web app's own worker retries a held adult-instrument delivery.
-        // Its shortest interval keeps the "syncing, then counted" journey
-        // inside a minute; the retry backoff itself is the production 30 s.
-        IEP_WORKER_INTERVAL_MS: "10000",
-      },
-    });
+    const distDir = process.env.NEXT_DIST_DIR?.trim();
+    const webEnv: NodeJS.ProcessEnv = {
+      ...process.env,
+      NODE_ENV: "production",
+      PORT: String(port),
+      HOSTNAME: "127.0.0.1",
+      COOKIE_SECRET,
+      AUTH_SECRET: COOKIE_SECRET,
+      JWT_PRIVATE_KEY: privateKeyFrom(JWT_KEY_DIR),
+      DATABASE_URL: webDatabaseUrl.toString(),
+      INTERNAL_SERVICE_TOKEN: stack.internalToken,
+      ASSESSMENT_SVC_URL: stack.assessmentUrl,
+      FAMILY_SVC_URL: stack.familyUrl,
+      DATA_GOVERNANCE_SVC_URL: stack.dgovUrl,
+      COMMS_SVC_URL: stack.commsUrl,
+      BRAIN_SVC_URL: stack.brainUrl,
+      ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
+      ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
+      ...(stack.identityUrl ? { IDENTITY_SVC_URL: stack.identityUrl } : {}),
+      NEXT_TELEMETRY_DISABLED: "1",
+      // The web app's own worker retries a held adult-instrument delivery.
+      // Its shortest interval keeps the "syncing, then counted" journey
+      // inside a minute; the retry backoff itself is the production 30 s.
+      IEP_WORKER_INTERVAL_MS: "10000",
+    };
+    if (distDir && existsSync(path.join(WEB_DIR, distDir, "BUILD_ID"))) {
+      const { createRequire } = await import("node:module");
+      const webRequire = createRequire(path.join(WEB_DIR, "package.json"));
+      const nextBin = webRequire.resolve("next/dist/bin/next");
+      web = spawn(process.execPath, [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)], {
+        cwd: WEB_DIR,
+        stdio: "inherit",
+        detached: true,
+        env: { ...webEnv, NEXT_DIST_DIR: distDir },
+      });
+    } else {
+      const standaloneRoot = prepareStandaloneWeb();
+      web = spawn(process.execPath, ["apps/web/server.js"], {
+        cwd: standaloneRoot,
+        stdio: "inherit",
+        detached: true,
+        env: webEnv,
+      });
+    }
     await waitForHealth(webUrl, web);
     console.log("[discovery-ui] production web healthy; its own migrations applied by /api/health");
     const testProcess = spawn(

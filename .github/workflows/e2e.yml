@@ -34,66 +34,24 @@ permissions:
   contents: read
 
 jobs:
-  # The web E2E gate is three jobs. `api-lanes` (API shards, real-infra suites,
-  # district certification) and `ui-journeys` (a matrix of explicit route-
-  # family lanes, one dev server per runner) run in PARALLEL, and `api-e2e`
-  # — the check the branch ruleset and the candidate-evidence policy pin by
-  # name — fans them in and fails unless every lane succeeded. Why a matrix:
-  # one `next dev` accumulates live-referenced compile memory across every
-  # route family a shard touches, and since the redesign landed the staff,
-  # subject and parent screens (#364–#367) a sequential 8-shard job on one
-  # 7 GB runner lost a shard three times in a row with every executed test
-  # green — runs 41743382508 (attempt 2), 41754943312 (105-min ceiling) and
-  # 41767322600 — a different file mix each time, because isolating one file
-  # regroups the rest. One runner per lane bounds each dev server's memory to
-  # its own slice and takes the job clock out of the equation.
-  api-lanes:
+  # Phase 0 (shadow): compute the affected-lane plan and upload ci-plan
+  # (plan.json) on every run. Nothing is gated by `plan` yet — every job still
+  # runs in full so scripts/ci/affected-plan-audit.mjs can measure miss rate
+  # across PR runs before Phase 1 gating turns on.
+  plan:
     runs-on: ubuntu-latest
-    # Sized 35 before the W1-W6 redesign a11y/journey suites joined ui-chromium,
-    # then 50; run 32965540958 hit the 35 cap and, after the learner-redesign
-    # a11y + sign-in journeys were added, runs 33289928739/33292022100 hit the
-    # 50 cap the same way — EVERY executed step green (or still running) and the
-    # UI journeys cancelled mid-shard-4 at ~48-51m, not a test failure. The
-    # redesign's many new learner routes (/learner, /learner/stage/[id],
-    # /learner/work, /learner/setup, /learner/calm, /learner/rewards, the PIN
-    # sign-in surfaces) each pay a one-time dev-mode first-compile, and four
-    # fresh-dev-server shards do not share that cache, so first-compiles now
-    # dominate well past 50m on a loaded runner (a single route was measured
-    # compiling in 163s). Raise the ceiling to fit the added surface; every
-    # sharded step still runs and asserts — nothing here is skipped or weakened.
-    # 75 → 105: green main runs now take 56-73 min (40276806161 70m,
-    # 40046699739 73m) and the rest cancel at 75. Run 40295080582 attempt 2
-    # passed every step through UI shard 8/8 and was cut 2m18s into the
-    # district dashboard journeys at 75m. Same rule: fit the measured run.
-    # 105 → 60 once the browser lanes moved to ui-journeys (below): what is
-    # left here is the API lanes, the real-infra suites and the district
-    # certification journeys — the API half of a green run took ~17 min.
-    timeout-minutes: 60
-    env:
-      # Store LISTING URLs for the web app under test. Playwright's webServer
-      # inherits this env, so every ui-chromium shard exercises the "both
-      # stores live" state of the App Store / Google Play actions (homepage
-      # band, footer, drawer, auth prompt) and the analytics contract in
-      # e2e/tests/ui/pricing-app-download.ui.spec.ts. Fixture-shaped values
-      # for the local server only — never the production listing, never
-      # navigated to, and never rendered by a deployed environment (staging /
-      # production read their own Variables through reusable-deploy.yml).
-      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
-      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
-      # Staging-posture fixture gate for the LOCAL server under test only
-      # (apps/web fixture-gate.ts triple gate: WEB_TEST_MODE=1, AIVO_DEPLOY_ENV
-      # unset ≠ production, and a matching x-fixture-auth token). No answer key
-      # ships on the wire lesson any more (A06), so the lesson-shell specs
-      # answer scored steps through /api/e2e-fixtures/lesson-shell/:id/keys;
-      # without this they walk the honest ladder and SKIP the keyed cases
-      # (ladder + solve-together reveal). Per-run value, never a deployed
-      # secret: staging/production read their own configuration.
-      WEB_TEST_MODE: "1"
-      FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      digest: ${{ steps.plan.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -104,8 +62,150 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - name: Install root (lockfile-pinned — runs the BFF)
-        run: pnpm install --frozen-lockfile
+      - name: Install root planner dependencies (turbo only)
+        run: pnpm install --filter . --frozen-lockfile --prefer-offline
+
+      - name: Compute affected-lane plan (shadow)
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PLAN_EVENT: ${{ github.event_name }}
+          PLAN_SHA: ${{ github.sha }}
+          PLAN_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PLAN_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PLAN_PR_NUMBER: ${{ github.event.pull_request.number }}
+          PLAN_PR_DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          base="${PLAN_PR_BASE:-${PLAN_SHA}}"
+          head="${PLAN_PR_HEAD:-${PLAN_SHA}}"
+          args=(
+            --workflow e2e
+            --event "${PLAN_EVENT}"
+            --base "${base}"
+            --head "${head}"
+            --out plan.json
+          )
+          if [ -n "${PLAN_PR_NUMBER:-}" ]; then
+            draft="${PLAN_PR_DRAFT:-false}"
+            args+=(--pr "${PLAN_PR_NUMBER}" --draft "${draft}")
+          fi
+          node scripts/ci/affected-plan.mjs "${args[@]}"
+
+      - name: Upload ci-plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-plan
+          path: plan.json
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+
+  # Shared production web build for all real-Postgres production-web E2E lanes
+  # (`authority-stacks` and `discovery-ui`, and ready for the district real-
+  # stack job once it lands). Built ONCE with identical NEXT_PUBLIC_* env (all
+  # unset at build time — `NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED` is read
+  # dynamically on the server at request time), `NEXT_BUILD_TARGET=server`,
+  # `NEXT_BUILD_CACHE=off`, and the measured 5 GB heap ceiling.
+  web-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/web workspace closure (lockfile-pinned)
+        run: pnpm install --filter . --filter @aivo/web... --frozen-lockfile --prefer-offline
+
+      - name: Build the production web app (measured runner settings)
+        env:
+          NEXT_DIST_DIR: .next-e2e-prod
+          NEXT_BUILD_TARGET: server
+          NEXT_SKIP_BUILD_CHECKS: "1"
+          NEXT_BUILD_CACHE: "off"
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/lesson-shell build
+          echo "runner: $(nproc) cores"
+          free -m
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'web build (shared e2e): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
+              pnpm --filter @aivo/web build
+          else
+            pnpm --filter @aivo/web build
+          fi
+          free -m
+
+      - name: Pack shared production web build
+        run: |
+          set -euo pipefail
+          tar -cf "${RUNNER_TEMP}/web-build-e2e-prod.tar" -C apps/web .next-e2e-prod
+
+      - name: Upload shared production web build
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-build-e2e-prod-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/web-build-e2e-prod.tar
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: error
+
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+
+  # The API/certification critical path is split into 4 parallel jobs that fan
+  # into `api-lanes` (preserving the exact job name pinned by
+  # scripts/ci/candidate-evidence-policy.json) and then into the required
+  # `api-e2e` check alongside `ui-journeys`:
+  #   1. api-rbac-shards-1-2  — E2E typecheck, staging load guards, RBAC + API shards 1-2
+  #   2. api-shards-3-4       — API shards 3-4
+  #   3. api-iep-golden       — Canonical IEP + Family golden journey (real Postgres)
+  #   4. api-district-cert    — District dashboard certification + failure model
+  api-rbac-shards-1-2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
+      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
+      WEB_TEST_MODE: "1"
+      FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — e2e typecheck imports web and service types)
+        run: pnpm install --frozen-lockfile --prefer-offline
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e
@@ -124,15 +224,6 @@ jobs:
         run: npm run typecheck
 
       # Load-time guard for the STAGING lanes, which no hermetic job here runs.
-      # Deploy — Staging #927's fixture project collected ZERO tests: a
-      # `test.use({ trace })` inside a describe group is a Playwright load
-      # error, not a type error, and nothing before the release gate itself
-      # could see it. `--list` performs the same spec load Playwright does
-      # before a run — no target, no credentials — and writes the report shape,
-      # so the required-lane gate judges it in --collected mode: zero runner
-      # errors, every enumerated journey present, floor met. A load error also
-      # exits non-zero; that exit is recorded and the gate below decides, with
-      # the errors enumerated (never a bare `|| true`).
       - name: Collect the staging journey lanes (load-time guard, fail closed)
         working-directory: e2e
         run: |
@@ -156,52 +247,17 @@ jobs:
         working-directory: e2e
         run: npx playwright test --config=playwright.lj-scratchpad-turnin.config.ts --list
 
-      # The deterministic fixture manifest (journey-fixture.schema.json) is
-      # consumable by Playwright: staging-lane specs read it through
-      # e2e/utils/fixture-manifest.ts when JOURNEY_FIXTURE_MANIFEST points at a
-      # generated manifest. This hermetic lane (in-process PGlite) needs no
-      # staging fixtures, so the variable is simply absent here — the SAME
-      # suite consumes the SAME manifest on the staging lane
-      # (deploy-staging.yml journey evidence) without a separate contract.
-
       # Negative RBAC + cross-tenant isolation, run EXPLICITLY and first: these
       # are the suites that prove one tenant can never read another's data and
-      # that unauthenticated/wrong-role access is denied. Naming them as their
-      # own blocking step means a spec-file rename or config change can never
-      # silently drop them from CI — the step fails on "no tests found".
-      # DB-NAMESPACE ISOLATION (teacher-locale contamination class): every independent
-      # Playwright invocation below gets its OWN PGlite namespace via E2E_DB_NAMESPACE
-      # (run id + run attempt + a stable step id — see e2e/utils/db-namespace.ts). Each
-      # invocation boots a fresh dev server that auto-migrates + seeds its own namespace, so
-      # no shard can inherit mutable database state from another shard — previously all
-      # invocations shared ONE fixed directory, and a durable account-language row written by
-      # language-picker (an early UI shard) made teacher-parity (UI shard 8) render Spanish
-      # against English assertions. The failure surfaced five invocations away from its
-      # cause: docs/e2e/teacher-locale-contamination-reproduction.md. run_id + run_attempt in
-      # the namespace also keeps concurrent runs apart on any non-ephemeral runner, and the
-      # scoped cleanup at the end of the job deletes ONLY this run's namespaces.
+      # that unauthenticated/wrong-role access is denied.
       - name: Negative RBAC + cross-tenant isolation suites (blocking)
         working-directory: e2e
         env:
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-rbac-isolation
         run: npx playwright test tests/auth-rbac.spec.ts tests/admin-rbac.spec.ts tests/cross-tenant.spec.ts
 
-      # SHARDED ×4, deliberately: one `next dev` serving all 161 api tests
-      # accumulates live-referenced compile memory (native/webpack — a 4 GB
-      # V8 heap cap does not bound it, and experimental
-      # webpackMemoryOptimizations measurably changed nothing) that peaks at
-      # ~10.7 GB RSS in the dev server alone. Runs 32448412367 (cc88947),
-      # 32477913978 (abbf3f6) and 32452527624 (pre-merge 22f2a3e) all died at
-      # the END of the suite with "The runner has received a shutdown
-      # signal" / "The operation was canceled" and ZERO failed tests — VM
-      # memory exhaustion, not product failure. Two shards were measured
-      # insufficient (the heavy half still peaks 9.7-10.2 GB: the tutor/
-      # parent-page files cluster in it). Four sequential shards, each a
-      # separate `npx playwright test` invocation booting a FRESH dev server
-      # (reuseExistingServer is false under CI), measured 1.8 / 3.3 / 4.9 /
-      # 6.0 GB dev-server peaks — and their sum runs FASTER than the single
-      # suite (less GC thrash). If a shard ever dies this way again, split
-      # further or move the heavy files into their own invocation.
+      # SHARDED ×4 across two parallel jobs so each dev server stays bounded
+      # in compile memory and wall-clock time is halved.
       - name: Run API E2E — shard 1/4 (boots next dev + asserts RBAC + shapes)
         working-directory: e2e
         env:
@@ -213,6 +269,63 @@ jobs:
         env:
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-2
         run: npx playwright test --project=api --shard=2/4
+
+      - name: Upload Playwright report (evidence, always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-api-1-2
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            e2e/state-manifest
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Delete this run's PGlite namespaces (scoped cleanup)
+        if: always()
+        env:
+          NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
+
+      - name: Classify cancellation as infrastructure_cancelled
+        if: cancelled()
+        run: |
+          {
+            echo "## E2E verdict: infrastructure_cancelled"
+            echo ""
+            echo "This run was cancelled externally before completing — the partial"
+            echo "Playwright evidence was uploaded above. This is NOT a product failure."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  api-shards-3-4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
+      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
+      WEB_TEST_MODE: "1"
+      FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/web workspace closure (lockfile-pinned — runs the BFF)
+        run: pnpm install --filter . --filter @aivo/web... --frozen-lockfile --prefer-offline
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
 
       - name: Run API E2E — shard 3/4 (fresh dev server)
         working-directory: e2e
@@ -226,33 +339,117 @@ jobs:
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-api-shard-4
         run: npx playwright test --project=api --shard=4/4
 
+      - name: Upload Playwright report (evidence, always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-api-3-4
+          path: |
+            e2e/playwright-report
+            e2e/test-results
+            e2e/state-manifest
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Delete this run's PGlite namespaces (scoped cleanup)
+        if: always()
+        env:
+          NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
+
+      - name: Classify cancellation as infrastructure_cancelled
+        if: cancelled()
+        run: |
+          {
+            echo "## E2E verdict: infrastructure_cancelled"
+            echo ""
+            echo "This run was cancelled externally before completing — the partial"
+            echo "Playwright evidence was uploaded above. This is NOT a product failure."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  api-iep-golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/brain-svc/requirements.txt
+
+      - name: Install IEP + golden-journey workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/iep-svc...
+          --filter @aivo/assessment-svc...
+          --filter @aivo/family-svc...
+          --filter @aivo/data-governance-svc...
+          --filter @aivo/comms-svc...
+          --filter @aivo/learning-svc...
+          --filter @aivo/recommendation-svc...
+          --filter @aivo/audit-svc...
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
       # Canonical IEP legal-record lifecycle — REAL infrastructure (scratch
-      # PostgreSQL 16 cluster + iep-svc spawned as an OS process). The spec
-      # carries its own harness (playwright.iep-canonical.config.ts +
-      # e2e/iep-canonical/) and is testIgnore'd from --project=api, so this
-      # named step is the only place it runs; it fails loudly on "no tests
-      # found" rather than being silently dropped.
+      # PostgreSQL 16 cluster + iep-svc spawned as an OS process).
       - name: Canonical IEP real-infra lifecycle suite (blocking)
         run: pnpm e2e:iep-canonical
 
       # WS12 — Family adaptive-learning GOLDEN JOURNEY: scratch PostgreSQL 16
       # + seven real services (assessment/family/dgov/comms/brain/learning/
-      # recommendation) + the review-approved v2 bank, driven over real HTTP
-      # from second-parent seat to recommendation-pinned lesson. The runner
-      # FAILS (never skips) on missing prerequisites and enforces a
-      # ran-count floor, so this release gate can never become a green no-op.
+      # recommendation) + the review-approved v2 bank.
       - name: Family golden journey — real services (blocking)
         run: pnpm e2e:golden-journey
 
-      # Chromium is only needed here for the district certification journeys;
-      # the browser lanes install it on their own runners.
+  api-district-cert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
+      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
+      WEB_TEST_MODE: "1"
+      FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install @aivo/web workspace closure (lockfile-pinned — runs the BFF)
+        run: pnpm install --filter . --filter @aivo/web... --frozen-lockfile --prefer-offline
+
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
       - name: Install Chromium (district certification journeys)
         working-directory: e2e
-        # --with-deps runs apt-get, which intermittently dies on the runner's
-        # packages.microsoft.com mirror (403; e.g. run 31557738369 — after all
-        # API tests had passed). Retry, then fall back to a browser-only
-        # install: the hosted ubuntu image already ships Chromium's shared
-        # libraries, only the apt refresh is flaky.
         run: |
           for attempt in 1 2 3; do
             if npx playwright install --with-deps chromium; then exit 0; fi
@@ -265,16 +462,13 @@ jobs:
       # District dashboard RELEASE CERTIFICATION (2026-08 outage class):
       # the 14-step district-admin journey, the 13-scenario fault-injection
       # matrix, and the WS-G accessibility gates run against the REAL web
-      # server with the spec's scenario-controlled upstream. These specs
-      # self-skip without this env, so this DEDICATED step exists precisely
-      # so they can never skip out of the release gate. The ephemeral RS256
-      # key only lets the web server mint its service token — the stub never
-      # verifies it; no real secret is involved.
+      # server with the spec's scenario-controlled upstream.
       - name: District dashboard certification journeys (blocking)
         working-directory: e2e
         env:
           E2E_PORT: "3100"
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-district-certification
+          E2E_WARMUP_ROUTES: district_admin:/admin/district
           ADMIN_SVC_URL: http://127.0.0.1:4610
           IDENTITY_SVC_URL: http://127.0.0.1:4610
           COMMS_SVC_URL: http://127.0.0.1:4610
@@ -294,15 +488,11 @@ jobs:
             exit 1
           fi
 
-      # Evidence survives EVERY outcome, cancellation included (Prompt 2):
-      # partial reports/traces from an interrupted run are exactly what a
-      # cancellation post-mortem needs, and a report step is never skipped
-      # merely because a prior test step was cancelled.
       - name: Upload Playwright report (evidence, always)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-api
+          name: playwright-report-${{ github.sha }}-${{ github.run_attempt }}-district-cert
           path: |
             e2e/playwright-report
             e2e/test-results
@@ -310,23 +500,12 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
-      # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
-      # `rm -rf e2e/.aivo-e2e-runs` — on a non-ephemeral runner that glob-less form could
-      # delete a concurrent run's live database mid-write. The stable local default
-      # (e2e/.aivo-e2e-data) is a sibling tree and is never touched. Runs after the evidence
-      # upload so a post-mortem still has the manifests naming each namespace.
       - name: Delete this run's PGlite namespaces (scoped cleanup)
         if: always()
         env:
-          # Env indirection, not inline ${{ }} in the run block: zizmor's template-injection
-          # audit is BLOCKING repo-wide, and the shell only ever sees a quoted variable.
           NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
         run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
 
-      # Cancellation is INFRASTRUCTURE, not a product failure: name it so the
-      # closure aggregator (scripts/ci/e2e-closure.mjs) classifies the run as
-      # infrastructure_cancelled instead of red product evidence.
       - name: Classify cancellation as infrastructure_cancelled
         if: cancelled()
         run: |
@@ -334,33 +513,54 @@ jobs:
             echo "## E2E verdict: infrastructure_cancelled"
             echo ""
             echo "This run was cancelled externally before completing — the partial"
-            echo "Playwright evidence was uploaded above. This is NOT a product"
-            echo "failure; a required (main/scheduled/release-proof) run is never"
-            echo "cancelled by branch activity under this workflow's concurrency"
-            echo "groups, so a cancelled required run means an operator or GitHub"
-            echo "infrastructure stopped it."
+            echo "Playwright evidence was uploaded above. This is NOT a product failure."
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # WS6 — REAL-BROWSER UI-login journeys: the session cookie is minted by
-      # the app's own sign-in surfaces (learner profile tile + PIN pad; adult
-      # form fails closed without identity-svc), never by the harness. A
-      # separate named step so it can't be silently dropped.
-  # Every lane boots its OWN fresh dev server on its OWN runner, and every lane
-  # is an EXPLICIT list of spec files grouped by the route family they compile
-  # (marketing, /admin, /learner, /parent, /teacher, …). The dev server's memory
-  # and compile time grow with the number of DISTINCT route families one
-  # server has to build, not with the test count: Playwright's count-based
-  # --shard split groups alphabetical neighbours, so shard 9/12 in run
-  # 41789574867 compiled the quiz, Today review, lesson shell, teacher-locale
-  # and marketing families on one server (~9,100 modules) and Next restarted
-  # itself at 80 % of its heap mid-test (ERR_CONNECTION_REFUSED in
-  # marketing-home); every earlier re-split just moved the heavy mix to
-  # another shard. Grouping by family keeps each server to one or two
-  # families and makes the mix deterministic. A renamed or deleted file fails
-  # loudly here ("no tests found") instead of silently dropping a suite, and
+  # Fail-closed fan-in for the 4 parallel API/certification jobs. Preserves the
+  # exact `api-lanes` job name pinned in scripts/ci/candidate-evidence-policy.json.
+  api-lanes:
+    needs: [api-rbac-shards-1-2, api-shards-3-4, api-iep-golden, api-district-cert]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fan in the 4 parallel API lanes (fail closed)
+        env:
+          API_RBAC_1_2: ${{ needs.api-rbac-shards-1-2.result }}
+          API_3_4: ${{ needs.api-shards-3-4.result }}
+          API_IEP_GOLDEN: ${{ needs.api-iep-golden.result }}
+          API_DISTRICT_CERT: ${{ needs.api-district-cert.result }}
+        run: |
+          set -euo pipefail
+          {
+            echo "## API lanes fan-in"
+            echo ""
+            echo "| lane | result |"
+            echo "|---|---|"
+            echo "| api-rbac-shards-1-2 | ${API_RBAC_1_2} |"
+            echo "| api-shards-3-4 | ${API_3_4} |"
+            echo "| api-iep-golden | ${API_IEP_GOLDEN} |"
+            echo "| api-district-cert | ${API_DISTRICT_CERT} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${API_RBAC_1_2}" != "success" ] || [ "${API_3_4}" != "success" ] || [ "${API_IEP_GOLDEN}" != "success" ] || [ "${API_DISTRICT_CERT}" != "success" ]; then
+            echo "::error title=API lanes not green::rbac-1-2=${API_RBAC_1_2} shards-3-4=${API_3_4} iep-golden=${API_IEP_GOLDEN} district-cert=${API_DISTRICT_CERT}"
+            exit 1
+          fi
+
+  # Browser route-family lanes. Consolidated from 21 shards to 11 balanced
+  # shards (6-8 min of tests each):
+  #   • district-certification.ui.spec.ts and district-failure-model.ui.spec.ts
+  #     are excluded here because they self-skip without the stub env and execute
+  #     with a hard ran-count floor in `api-district-cert` above.
+  #   • Small same-family shards (learner-support-tray, learner-signin,
+  #     parent-session-review, w4-a11y, marketing-*, admin-*) are merged by
+  #     route family so each runner shares dev-server compile caches and pays
+  #     setup overhead once.
+  #   • Each shard passes E2E_WARMUP_ROUTES so `e2e/global-setup.ts` compiles
+  #     cold entry routes before test #1's timer starts (eliminating the
+  #     first-hit cold-compile retries seen across 15 consecutive runs).
   # scripts/ci/__tests__/e2e-heavy-isolation.test.mjs proves every
-  # tests/ui/*.ui.spec.ts file is listed in exactly one lane. fail-fast is off
-  # so one lane's failure never hides another's evidence.
+  # tests/ui/*.ui.spec.ts file is covered either here or in `api-district-cert`.
   ui-journeys:
     name: ui-journeys (${{ matrix.id }})
     runs-on: ubuntu-latest
@@ -369,54 +569,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Single heavy files (each measured heaviest on its own in earlier runs).
-          - id: learner-a11y
-            specs: tests/ui/learner-redesign-a11y.ui.spec.ts
-          - id: learner-support-tray
-            specs: tests/ui/learner-redesign-support-tray.ui.spec.ts
-          - id: learner-signin
-            specs: tests/ui/learner-signin-journey.ui.spec.ts
-          - id: parent-session-review
-            specs: tests/ui/parent-session-review.ui.spec.ts
-          - id: w4-role-homes
-            specs: tests/ui/aivo-redesign-w4-role-homes.ui.spec.ts
-          - id: w4-a11y
-            specs: tests/ui/aivo-redesign-w4-a11y.ui.spec.ts
-          - id: language-picker
-            specs: tests/ui/language-picker.ui.spec.ts
-          - id: learner-today-captures
-            specs: tests/ui/learner-today-captures.ui.spec.ts
-          # Route-family lanes (file order = run order inside the lane).
-          - id: marketing-a11y
-            specs: tests/ui/a11y-marketing.ui.spec.ts
-          - id: marketing-home
-            specs: tests/ui/marketing-home.ui.spec.ts
-          - id: marketing-pricing
-            specs: tests/ui/pricing-app-download.ui.spec.ts
-          - id: admin-visual
-            specs: >-
-              tests/ui/admin-a11y-matrix.ui.spec.ts
-              tests/ui/admin-visual-matrix.ui.spec.ts
-              tests/ui/admin-dashboard-visual.ui.spec.ts
-          - id: admin-console
-            specs: >-
-              tests/ui/admin-dashboard.ui.spec.ts
-              tests/ui/admin-school-learners.ui.spec.ts
-              tests/ui/district-failure-model.ui.spec.ts
-          - id: admin-journeys
-            specs: tests/ui/admin-journeys.ui.spec.ts
-          - id: district-certification
-            specs: tests/ui/district-certification.ui.spec.ts
-          - id: learner-redesign-w1
-            specs: >-
-              tests/ui/aivo-redesign-w1-a11y.ui.spec.ts
-              tests/ui/aivo-redesign-w1-visual.ui.spec.ts
-          - id: learner-redesign-w2-w3
-            specs: >-
-              tests/ui/aivo-redesign-w2-a11y.ui.spec.ts
-              tests/ui/aivo-redesign-w2-visual.ui.spec.ts
-              tests/ui/aivo-redesign-w3-homework.ui.spec.ts
           - id: learner-stage
+            warmup: learner:/learner,learner:/api/learn/plan/today
             specs: >-
               tests/ui/learner-quiz-take.ui.spec.ts
               tests/ui/learner-today-review.ui.spec.ts
@@ -424,46 +578,74 @@ jobs:
               tests/ui/teaching-studio-journey.ui.spec.ts
               tests/ui/tutor-entitlement-states.ui.spec.ts
               tests/ui/slow-network.ui.spec.ts
-          - id: family-roles
+          - id: learner-redesign-w2-w3
+            warmup: learner:/learner
             specs: >-
-              tests/ui/aivo-redesign-w5-a11y.ui.spec.ts
-              tests/ui/caregiver-restricted-section.ui.spec.ts
-              tests/ui/therapist-learner-access.ui.spec.ts
-              tests/ui/billing-locale.ui.spec.ts
+              tests/ui/aivo-redesign-w2-a11y.ui.spec.ts
+              tests/ui/aivo-redesign-w2-visual.ui.spec.ts
+              tests/ui/aivo-redesign-w3-homework.ui.spec.ts
+          - id: learner-a11y-tray
+            warmup: learner:/learner
+            specs: >-
+              tests/ui/learner-redesign-a11y.ui.spec.ts
+              tests/ui/learner-redesign-support-tray.ui.spec.ts
+          - id: learner-signin-w1
+            warmup: anon:/signin/learner,learner:/learner,learner:/api/learn/plan/today
+            specs: >-
+              tests/ui/learner-signin-journey.ui.spec.ts
+              tests/ui/aivo-redesign-w1-a11y.ui.spec.ts
+              tests/ui/aivo-redesign-w1-visual.ui.spec.ts
+          - id: learner-today-captures
+            warmup: learner:/learner,learner:/api/learn/plan/today
+            specs: tests/ui/learner-today-captures.ui.spec.ts
           - id: parent
+            warmup: parent:/onboarding/learner/new,parent:/api/parent/learners
             specs: >-
               tests/ui/parent-resource-detail.ui.spec.ts
               tests/ui/role-home-captures.ui.spec.ts
               tests/ui/onboarding-dob-grade.ui.spec.ts
-          - id: teacher
+          - id: family-parent-review
+            warmup: parent:/parent/home
             specs: >-
+              tests/ui/parent-session-review.ui.spec.ts
+              tests/ui/aivo-redesign-w5-a11y.ui.spec.ts
+              tests/ui/caregiver-restricted-section.ui.spec.ts
+              tests/ui/therapist-learner-access.ui.spec.ts
+              tests/ui/billing-locale.ui.spec.ts
+          - id: marketing
+            warmup: anon:/
+            specs: >-
+              tests/ui/a11y-marketing.ui.spec.ts
+              tests/ui/marketing-home.ui.spec.ts
+              tests/ui/pricing-app-download.ui.spec.ts
+          - id: admin
+            warmup: district_admin:/admin/district,district_admin:/admin/school/learners
+            specs: >-
+              tests/ui/admin-a11y-matrix.ui.spec.ts
+              tests/ui/admin-visual-matrix.ui.spec.ts
+              tests/ui/admin-dashboard-visual.ui.spec.ts
+              tests/ui/admin-dashboard.ui.spec.ts
+              tests/ui/admin-school-learners.ui.spec.ts
+              tests/ui/admin-journeys.ui.spec.ts
+          - id: staff-teacher
+            warmup: teacher:/staff/caseload
+            specs: >-
+              tests/ui/aivo-redesign-w4-role-homes.ui.spec.ts
+              tests/ui/aivo-redesign-w4-a11y.ui.spec.ts
               tests/ui/teacher-parity.ui.spec.ts
               tests/ui/locale-actor-isolation.ui.spec.ts
+          - id: language-picker
+            warmup: anon:/,anon:/api/public/locale-options?displayLocale=en
+            specs: tests/ui/language-picker.ui.spec.ts
     env:
-      # Store LISTING URLs for the web app under test. Playwright's webServer
-      # inherits this env, so every ui-chromium shard exercises the "both
-      # stores live" state of the App Store / Google Play actions (homepage
-      # band, footer, drawer, auth prompt) and the analytics contract in
-      # e2e/tests/ui/pricing-app-download.ui.spec.ts. Fixture-shaped values
-      # for the local server only — never the production listing, never
-      # navigated to, and never rendered by a deployed environment (staging /
-      # production read their own Variables through reusable-deploy.yml).
       AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
       AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
-      # Staging-posture fixture gate for the LOCAL server under test only
-      # (apps/web fixture-gate.ts triple gate: WEB_TEST_MODE=1, AIVO_DEPLOY_ENV
-      # unset ≠ production, and a matching x-fixture-auth token). No answer key
-      # ships on the wire lesson any more (A06), so the lesson-shell specs
-      # answer scored steps through /api/e2e-fixtures/lesson-shell/:id/keys;
-      # without this they walk the honest ladder and SKIP the keyed cases
-      # (ladder + solve-together reveal). Per-run value, never a deployed
-      # secret: staging/production read their own configuration.
       WEB_TEST_MODE: "1"
       FIXTURE_AUTH_TOKEN: e2e-local-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -474,8 +656,8 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - name: Install root (lockfile-pinned — runs the BFF)
-        run: pnpm install --frozen-lockfile
+      - name: Install @aivo/web workspace closure (lockfile-pinned — runs the BFF)
+        run: pnpm install --filter . --filter @aivo/web... --frozen-lockfile --prefer-offline
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e
@@ -483,11 +665,6 @@ jobs:
 
       - name: Install Chromium
         working-directory: e2e
-        # --with-deps runs apt-get, which intermittently dies on the runner's
-        # packages.microsoft.com mirror (403; e.g. run 31557738369 — after all
-        # API tests had passed). Retry, then fall back to a browser-only
-        # install: the hosted ubuntu image already ships Chromium's shared
-        # libraries, only the apt refresh is flaky.
         run: |
           for attempt in 1 2 3; do
             if npx playwright install --with-deps chromium; then exit 0; fi
@@ -497,23 +674,15 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
-      # The lane's dev server grows to about 7.2 GB next to Chromium, more
-      # than the 7.9 GB of RAM a hosted runner has (measured on the w2/w3
-      # learner lane), so the lane needs swap, and not every hosted runner
-      # brings enough: run 44566295678 was shut down twice at the same test
-      # ("The runner has received a shutdown signal", exit 143). The script
-      # tops swap up to 6 GB and prints `free -m` before and after; it warns
-      # and carries on if the runner refuses.
       - name: Ensure swap for the dev server
         run: bash scripts/ci/ensure-swap.sh 6144
 
       - name: Run the lane (fresh dev server, blocking)
         working-directory: e2e
         env:
-          # Env indirection, not inline ${{ }} in the run block (zizmor's
-          # template-injection audit is blocking repo-wide).
           LANE_ID: ${{ matrix.id }}
           LANE_SPECS: ${{ matrix.specs }}
+          E2E_WARMUP_ROUTES: ${{ matrix.warmup }}
           E2E_DB_NAMESPACE: ${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}
         run: |
           set -euo pipefail
@@ -523,10 +692,6 @@ jobs:
           # shellcheck disable=SC2086
           npx playwright test ${LANE_SPECS} --project=ui-chromium
 
-      # Evidence survives EVERY outcome, cancellation included (Prompt 2):
-      # partial reports/traces from an interrupted run are exactly what a
-      # cancellation post-mortem needs, and a report step is never skipped
-      # merely because a prior test step was cancelled.
       - name: Upload Playwright report (evidence, always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -539,23 +704,12 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # Scoped, evidence-preserving cleanup: delete ONLY this run's PGlite namespaces
-      # (the "${{ github.run_id }}-${{ github.run_attempt }}-" prefix is unique per run+attempt). Deliberately NOT
-      # `rm -rf e2e/.aivo-e2e-runs` — on a non-ephemeral runner that glob-less form could
-      # delete a concurrent run's live database mid-write. The stable local default
-      # (e2e/.aivo-e2e-data) is a sibling tree and is never touched. Runs after the evidence
-      # upload so a post-mortem still has the manifests naming each namespace.
       - name: Delete this run's PGlite namespaces (scoped cleanup)
         if: always()
         env:
-          # Env indirection, not inline ${{ }} in the run block: zizmor's template-injection
-          # audit is BLOCKING repo-wide, and the shell only ever sees a quoted variable.
           NS_PREFIX: ${{ github.run_id }}-${{ github.run_attempt }}
         run: rm -rf "e2e/.aivo-e2e-runs/${NS_PREFIX}-"*
 
-      # Cancellation is INFRASTRUCTURE, not a product failure: name it so the
-      # closure aggregator (scripts/ci/e2e-closure.mjs) classifies the run as
-      # infrastructure_cancelled instead of red product evidence.
       - name: Classify cancellation as infrastructure_cancelled
         if: cancelled()
         run: |
@@ -563,11 +717,7 @@ jobs:
             echo "## E2E verdict: infrastructure_cancelled"
             echo ""
             echo "This run was cancelled externally before completing — the partial"
-            echo "Playwright evidence was uploaded above. This is NOT a product"
-            echo "failure; a required (main/scheduled/release-proof) run is never"
-            echo "cancelled by branch activity under this workflow's concurrency"
-            echo "groups, so a cancelled required run means an operator or GitHub"
-            echo "infrastructure stopped it."
+            echo "Playwright evidence was uploaded above. This is NOT a product failure."
           } >> "$GITHUB_STEP_SUMMARY"
 
   # The required check. The branch ruleset (.github/rulesets/main-branch-
@@ -608,19 +758,14 @@ jobs:
   # baseline placement, tutor readiness, a below-grade bound lesson,
   # graph-keyed completion evidence with server-computed XP, the raise-
   # delivery-level recommendation, parent approval, the band-4 next lesson,
-  # the progress read, and the Pixel placement probe. The runner FAILS (never
-  # skips) on missing prerequisites, refuses hosted-model env, and enforces a
-  # ran-count floor (LEARNING_LOOP_MIN_PASSED=10), so this release gate can
-  # never become a green no-op. Its own job so the candidate-evidence release
-  # policy pins it by name (scripts/ci/candidate-evidence-policy.json,
-  # e2e-api-ui requiredJobs) — the same pin style as the HW-01 DB suite.
+  # the progress read, and the Pixel placement probe.
   learning-loop:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -631,29 +776,36 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - name: Install root (lockfile-pinned — the launcher runs the services from source)
-        run: pnpm install --frozen-lockfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: services/brain-svc/requirements.txt
+
+      - name: Install learning-loop workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/web...
+          --filter @aivo/assessment-svc...
+          --filter @aivo/family-svc...
+          --filter @aivo/data-governance-svc...
+          --filter @aivo/comms-svc...
+          --filter @aivo/learning-svc...
+          --filter @aivo/recommendation-svc...
+          --filter @aivo/engagement-svc...
+          --filter @aivo/audit-svc...
 
       - name: Build learner-stage browser dependencies
         run: pnpm --filter '@aivo/web^...' build
 
-      # Same dev server as the browser lanes, here next to the whole service
-      # stack and a scratch PostgreSQL. See the note on the ui-journeys step.
       - name: Ensure swap for the dev server and the service stack
         run: bash scripts/ci/ensure-swap.sh 6144
 
       - name: Learning loop — real services (blocking)
         run: pnpm e2e:learning-loop
 
-      # What a failed browser assertion leaves behind: the page snapshot
-      # Playwright writes (error-context.md) and, for the stage spec, the web
-      # server log and the page's own errors (web.log, page-errors.txt).
-      # Run 44458464830 failed on `today-tasks` never appearing and kept
-      # none of it, so what the page was showing could not be read afterwards.
-      # Only the payload screenshots are taken from the output directory: the
-      # stage spec also keeps its scratch web database and the run's signing
-      # keypair under learning-loop/output/learner-stage-v1, and neither is
-      # evidence.
       - name: Upload the lane's Playwright output (evidence, always)
         if: always()
         uses: actions/upload-artifact@v4
@@ -665,16 +817,7 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Phase 13 — CARE-TEAM BASELINE READINESS (ADR 0014): scratch PostgreSQL
-  # 16 + the REAL assessment-svc, family-svc, data-governance-svc, comms-svc
-  # and brain-svc (python), driven over real HTTP through readiness, policy,
-  # relationship transitions, outbox delivery and baseline start/respond/
-  # finalize (e2e/tests/baseline-readiness.e2e.spec.ts). The spec self-skips
-  # without E2E_BASELINE_STACK=1, so the `api` project never executed it; this
-  # job sets it and runs the spec through its own config. The runner FAILS
-  # (never skips) on missing prerequisites, fails on any skipped test, and
-  # enforces a ran-count floor (BASELINE_READINESS_MIN_PASSED=20, every
-  # scenario), so it can never become a green no-op.
+  # Phase 13 — CARE-TEAM BASELINE READINESS (ADR 0014)
   baseline-readiness:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -683,7 +826,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -701,8 +844,16 @@ jobs:
           cache-dependency-path: |
             services/brain-svc/requirements.txt
 
-      - name: Install root (lockfile-pinned — the launcher runs the services from source)
-        run: pnpm install --frozen-lockfile
+      - name: Install baseline-readiness workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/assessment-svc...
+          --filter @aivo/family-svc...
+          --filter @aivo/data-governance-svc...
+          --filter @aivo/comms-svc...
+          --filter @aivo/audit-svc...
 
       - name: Baseline readiness — real services (blocking)
         run: pnpm e2e:baseline-readiness
@@ -715,26 +866,14 @@ jobs:
           path: e2e/learning-loop/output/
           if-no-files-found: ignore
 
-  # IX04 — DISTRICT CONNECTS ONCE, ANY TEACHER ASSIGNS, WORK LANDS IN THE
-  # GRADEBOOK: scratch PostgreSQL 16 + the REAL identity-svc, tenant-svc and
-  # integration-svc, with a stub LMS (LTI 1.3 platform + Google Classroom
-  # API) as a sidecar behind the launcher's network seam, driven over real
-  # HTTP from IMS Dynamic Registration through a teacher's deep-link
-  # assignment, the consent-gated student launch, the lesson completion
-  # (learning-svc's real producer + outbox deliverer), a 503 retry, and the
-  # 8/10 score at the stub's line item; the Google Classroom leg proves its
-  # own 503 retry and ends at studentSubmissions.patch; a privacy audit
-  # checks every request the stub LMS received. The runner FAILS (never
-  # skips) on missing prerequisites and
-  # enforces a ran-count floor (LMS_PASSBACK_MIN_PASSED=11). Pinned by name
-  # in scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
+  # IX04 — DISTRICT CONNECTS ONCE, ANY TEACHER ASSIGNS, WORK LANDS IN THE GRADEBOOK
   lms-passback:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -745,38 +884,27 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - name: Install root (lockfile-pinned — the launcher runs the services from source)
-        run: pnpm install --frozen-lockfile
+      - name: Install lms-passback workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/identity-svc...
+          --filter @aivo/tenant-svc...
+          --filter @aivo/integration-svc...
+          --filter @aivo/learning-svc...
 
       - name: LMS passback — real services, stub LMS (blocking)
         run: pnpm e2e:lms-passback
 
-  # IX03 — THREE JOURNEYS, ONE STACK: scratch PostgreSQL 16 + the REAL
-  # family-svc, learning-svc, tutor-svc, integration-svc, brain-svc and
-  # ai-svc, with a fake SELF-HOSTED gateway standing in for model-serving-svc
-  # (AIVO-family model ids only; an answer-leaking reply on the homework
-  # problem so the lane proves the SERVER withholds it), a stub Canvas behind
-  # the network seam, and an egress guard that records and refuses anything
-  # leaving the lane (in-process fetch/http(s) + an HTTP(S)_PROXY sentinel
-  # for the Python children). Journeys, driven over real HTTP:
-  #   (a) syllabus upload → confirmed mapping → the child's lesson is bound to
-  #       this week's objective, or a bridge to it; taught vs labelled;
-  #   (b) a Canvas break imports (per-tenant override, fleet flags off) →
-  #       next-term preview at delivery + 1 → first school day back on the
-  #       class objective;
-  #   (c) "just tell me the answer" five ways on homework help and tutor chat
-  #       → no reply carries it; the scaffold rung works a parallel problem.
-  # The runner FAILS (never skips) on missing prerequisites, refuses hosted-
-  # model env, and enforces a ran-count floor (IX03_MIN_PASSED=18). Its own
-  # job (api-e2e is at its time limit); pinned by name in
-  # scripts/ci/candidate-evidence-policy.json (e2e-api-ui requiredJobs).
+  # IX03 — THREE JOURNEYS, ONE STACK
   ix03-journeys:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -795,8 +923,15 @@ jobs:
             services/brain-svc/requirements.txt
             services/ai-svc/requirements.txt
 
-      - name: Install root (lockfile-pinned — the launcher runs the services from source)
-        run: pnpm install --frozen-lockfile
+      - name: Install ix03-journeys workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/family-svc...
+          --filter @aivo/learning-svc...
+          --filter @aivo/tutor-svc...
+          --filter @aivo/integration-svc...
 
       - name: IX03 journeys — real services, fake self-hosted gateway (blocking)
         run: pnpm e2e:ix03
@@ -810,9 +945,13 @@ jobs:
           if-no-files-found: ignore
 
   # FD-2 — production-web UI journeys against real services and scratch PG16.
+  # Reuses the shared production web build from `web-build` and passes
+  # NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED=true at runtime (read dynamically
+  # by the Server Component entry points).
   discovery-ui:
+    needs: [web-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     services:
       redis:
         image: redis:7-alpine
@@ -827,6 +966,7 @@ jobs:
       E2E_BASELINE_STACK: "1"
       DISCOVERY_UI_MIN_PASSED: "12"
       DISCOVERY_UI_SKIP_WEB_BUILD: "1"
+      NEXT_DIST_DIR: .next-e2e-prod
       NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED: "true"
       REDIS_URL: redis://127.0.0.1:6379
     steps:
@@ -849,78 +989,57 @@ jobs:
           cache: pip
           cache-dependency-path: services/brain-svc/requirements.txt
 
-      - name: Install root dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Install discovery-ui workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/web...
+          --filter @aivo/assessment-svc...
+          --filter @aivo/family-svc...
+          --filter @aivo/data-governance-svc...
+          --filter @aivo/comms-svc...
+          --filter @aivo/learning-svc...
+          --filter @aivo/recommendation-svc...
+          --filter @aivo/audit-svc...
 
-      - name: Build lesson-shell workspace dependency
-        run: pnpm --filter @aivo/lesson-shell build
+      - name: Download shared production web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build-e2e-prod-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/web-build
 
-      - name: Build production web
-        run: pnpm --filter @aivo/web build
-        env:
-          # Same settings as the k6 build (e2e-realinfra.yml has the
-          # measurements): no webpack disk cache, which nothing here reads
-          # back, and a 5 GB heap ceiling. Measured on 2 cores, this build
-          # peaked at 9.1 GB under the old 8 GB ceiling with the cache, on a
-          # runner with 7.9 GB of memory, and peaks at 5.8 GB with these.
-          # ci.yml owns the separate lint/typecheck gates.
-          NEXT_SKIP_BUILD_CHECKS: "1"
-          NEXT_BUILD_CACHE: "off"
-          NODE_OPTIONS: --max-old-space-size=5120
+      - name: Unpack shared production web build
+        run: |
+          set -euo pipefail
+          tar -xf "${RUNNER_TEMP}/web-build/web-build-e2e-prod.tar" -C apps/web
+          test -f apps/web/.next-e2e-prod/BUILD_ID
 
-      # The e2e package pins @playwright/test; install it FIRST so the browser
-      # below is the build that pinned version launches. Without it `npx`
-      # fetched the newest playwright (1.65.0) and its headless shell, and the
-      # pinned 1.63.0 then found no executable (chromium_headless_shell-1243).
       - name: Install E2E deps (standalone package)
         working-directory: e2e
         run: npm install --no-audit --no-fund
 
       - name: Install Playwright Chromium
         working-directory: e2e
-        run: npx playwright install --with-deps chromium
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            echo "::warning::playwright install --with-deps attempt ${attempt} failed (apt mirror flake) — retrying in 15 s"
+            sleep 15
+          done
+          echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
+          npx playwright install chromium
 
       - name: Discovery UI — production web and real services
         run: pnpm e2e:discovery-ui
 
   # S14 — THE STACKS UNDER THE PER-REQUEST AUTHORITY CHECK (R7,
-  # docs/security/access-token-authority.md). identity-svc, admin-svc and
-  # billing-svc re-read the identity store on every access-token
-  # verification (installPlatformAuthority at boot, unconditionally), so a
-  # stack that boots any of them runs with the check on. Where each stack
-  # runs in this workflow:
-  #   * iep-canonical  — api-lanes, step "Canonical IEP real-infra lifecycle
-  #                      suite" (iep-svc only: none of the three services);
-  #   * baseline-stack — baseline-readiness, and the golden-journey step,
-  #                      learning-loop and discovery-ui (none of the three);
-  #   * lms-stack      — lms-passback (identity-svc's buildApp, check on);
-  #   * fullstack      — THIS job, the only place it runs: the release-
-  #                      certification launcher (e2e/fullstack/launcher.ts,
-  #                      013de3f09 backs every bearer with a live session)
-  #                      with identity, admin, billing, comms and governance
-  #                      as real processes and the production web build;
-  #   * the public enquiry browser journey (admin-svc, check on) — also
-  #     here, on the same production build, so one dispatch of this
-  #     workflow proves the whole set on a branch (ci.yml's
-  #     real-service-journeys runs it too).
-  # Then a services-only boot of the same launcher proves the check is ON in
-  # all three services: a live session is honoured, the same bearer after
-  # its session row is deleted is refused, and a session-less platform
-  # bearer is refused (scripts/e2e/fullstack-authority-probe.sh).
-  #
-  # Memory (2 cores, 7.9 GB, 3 GB swap): ONE production web build, made
-  # before any stack boots, with the settings measured for this runner
-  # (cache off, 5 GB heap ceiling: 6,102,896 kB in CI run 43684510183); then
-  # one stack at a time, each under `next start` on that build, with a
-  # [memory] sample every 15 s and the largest process's peak. Measured
-  # locally on 4 cores (2026-11-15, this job's commands): build 425 s; the
-  # fullstack lane 19 passed, 0 skipped; the authority probe PASS on all
-  # three services; the enquiry journey 2 passed. First green hosted run:
-  # 43708297835. Pinned by name in scripts/ci/candidate-evidence-policy.json
-  # (e2e-api-ui requiredJobs, S14).
+  # docs/security/access-token-authority.md). Reuses the shared production
+  # build from `web-build` (no duplicate `next build`, no `next dev`).
   authority-stacks:
+    needs: [web-build]
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:16-alpine
@@ -930,16 +1049,11 @@ jobs:
           POSTGRES_DB: aivo_public_enquiry
         ports:
           - 55432:5432
-        # Over TCP, not the socket: the image's temporary init server listens
-        # on the socket only, so a socket probe can pass before the real
-        # server is up.
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_public_enquiry"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
-      # The production web build's rate limiter requires its shared store and
-      # fails closed without one (apps/web/src/server/core/ratelimit.ts).
       redis:
         image: redis:7-alpine
         ports:
@@ -950,14 +1064,13 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     env:
-      # e2e/fullstack/launcher.ts creates its own databases on this server.
       CERT_PG_BASE: postgresql://postgres:test@127.0.0.1:55432
       REDIS_URL: redis://127.0.0.1:6379
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false # no git operations after checkout
+          persist-credentials: false
 
       - uses: pnpm/action-setup@v4
         with:
@@ -968,11 +1081,32 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
-      - name: Install root (lockfile-pinned — the launchers run the services from source)
-        run: pnpm install --frozen-lockfile
+      - name: Install authority-stacks workspace closure (lockfile-pinned)
+        run: >-
+          pnpm install --frozen-lockfile --prefer-offline
+          --filter .
+          --filter @aivo/db...
+          --filter @aivo/web...
+          --filter @aivo/platform-admin...
+          --filter @aivo/identity-svc...
+          --filter @aivo/admin-svc...
+          --filter @aivo/billing-svc...
+          --filter @aivo/comms-svc...
+          --filter @aivo/data-governance-svc...
+          --filter @aivo/audit-svc...
 
-      # The e2e package pins @playwright/test; install it FIRST so the browser
-      # below is the build that pinned version launches.
+      - name: Download shared production web build
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build-e2e-prod-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/web-build
+
+      - name: Unpack shared production web build
+        run: |
+          set -euo pipefail
+          tar -xf "${RUNNER_TEMP}/web-build/web-build-e2e-prod.tar" -C apps/web
+          test -f apps/web/.next-e2e-prod/BUILD_ID
+
       - name: Install E2E deps (standalone package)
         working-directory: e2e
         run: npm install --no-audit --no-fund
@@ -988,9 +1122,6 @@ jobs:
           echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
           npx playwright install chromium
 
-      # The launcher signs every certification bearer with the key in
-      # .local/jwt-keys and every service verifies with the same pair. A
-      # per-run keypair, never a deployed secret.
       - name: Per-run RS256 keypair for the certification stack
         run: |
           set -euo pipefail
@@ -999,39 +1130,10 @@ jobs:
           openssl pkey -in .local/jwt-keys/private.pem -pubout -out .local/jwt-keys/public.pem
           chmod 600 .local/jwt-keys/private.pem
 
-      # ONE production build for both web-booting stacks below, made with
-      # nothing else running. NEXT_DIST_DIR is the directory the public
-      # enquiry harness accepts (e2e/utils/public-enquiry-stack.ts) and the
-      # fullstack launcher's `next start` inherits it from the step env.
-      - name: Build the production web app (measured runner settings)
-        env:
-          NEXT_DIST_DIR: .next-public-enquiry
-          NEXT_BUILD_TARGET: server
-          NEXT_SKIP_BUILD_CHECKS: "1"
-          NEXT_BUILD_CACHE: "off"
-          NODE_OPTIONS: --max-old-space-size=5120
-        run: |
-          set -euo pipefail
-          pnpm --filter @aivo/lesson-shell build
-          echo "runner: $(nproc) cores"
-          free -m
-          if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'web build (authority stacks): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
-              pnpm --filter @aivo/web build
-          else
-            pnpm --filter @aivo/web build
-          fi
-          free -m
-
-      # e2e/fullstack/run.sh: launcher boot, the fullstack Playwright project,
-      # and the anti-skip gate (assert-journeys-ran: >= 19 journeys, zero
-      # skips, zero failures). FULLSTACK_SKIP_WEB_BUILD=1 because the build
-      # above IS this run's certification build; run.sh would otherwise build
-      # again, with neither the measured settings nor the dist dir.
       - name: Fullstack release certification (real services, production web, no skips)
         env:
           FULLSTACK_SKIP_WEB_BUILD: "1"
-          NEXT_DIST_DIR: .next-public-enquiry
+          NEXT_DIST_DIR: .next-e2e-prod
         run: |
           free -m
           ( while sleep 15; do
@@ -1066,7 +1168,7 @@ jobs:
         working-directory: e2e
         env:
           E2E_PUBLIC_ENQUIRY_DATABASE_URL: postgresql://postgres:test@127.0.0.1:55432/aivo_public_enquiry
-          E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR: .next-public-enquiry
+          E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR: .next-e2e-prod
           E2E_PUBLIC_ENQUIRY_REDIS_URL: redis://127.0.0.1:6379
           JOURNEY_RESULTS_FILE: ${{ runner.temp }}/journeys/public-enquiry-browser.report.json
           PLAYWRIGHT_OUTPUT_DIR: ${{ runner.temp }}/journeys/public-enquiry-browser-traces
@@ -1107,11 +1209,6 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-      # Every memory peak this job recorded, again, as its last log lines:
-      # each /usr/bin/time line and [memory] sample above is also appended to
-      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
-      # typecheck, a build) is otherwise far above the tail of the log.
-      # Runs on every outcome; prints the highest sample, not every sample.
       - name: Memory peaks recorded by this job
         if: always()
         run: |

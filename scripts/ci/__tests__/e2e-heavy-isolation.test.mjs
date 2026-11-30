@@ -7,18 +7,12 @@ const workflow = new URL("../../../.github/workflows/e2e.yml", import.meta.url);
 const config = readFileSync(new URL("../../../e2e/playwright.config.ts", import.meta.url), "utf8");
 const uiDir = new URL("../../../e2e/tests/ui/", import.meta.url);
 
-// The single heavy files that measured heaviest on their own (each still runs
-// alone on its own dev server); the remaining lanes group the other files by
-// the route family they compile.
-const ALONE = [
-  "learner-redesign-a11y",
-  "learner-redesign-support-tray",
-  "learner-signin-journey",
-  "parent-session-review",
-  "aivo-redesign-w4-role-homes",
-  "aivo-redesign-w4-a11y",
-  "language-picker",
-  "learner-today-captures",
+// Dedicated district-certification specs self-skip without ADMIN_SVC_URL /
+// IDENTITY_SVC_URL / COMMS_SVC_URL; they execute in `api-district-cert` with
+// a hard ran-count floor instead of running as zero-executed `ui-journeys` skips.
+const DEDICATED_DISTRICT_SPECS = [
+  "tests/ui/district-certification.ui.spec.ts",
+  "tests/ui/district-failure-model.ui.spec.ts",
 ];
 
 function loadWorkflow() {
@@ -31,36 +25,45 @@ function loadWorkflow() {
   return JSON.parse(parsed.stdout);
 }
 
-test("every browser spec file runs in exactly one explicit ui-journeys lane, heavy files alone, no shard filter", () => {
+test("every browser spec file runs in exactly one explicit lane (ui-journeys or api-district-cert), no shard filter", () => {
   const jobs = loadWorkflow().jobs;
   const ui = jobs["ui-journeys"];
   assert.ok(ui, "the browser lanes run as the ui-journeys matrix job");
   assert.equal(ui["continue-on-error"], undefined);
   assert.equal(ui.strategy["fail-fast"], false, "one lane's failure must not cancel the others' evidence");
   const lanes = ui.strategy.matrix.include;
-  assert.ok(lanes.length >= 16, `the browser suite stays split across at least 16 lanes (got ${lanes.length})`);
+  assert.ok(lanes.length >= 10, `the browser suite stays split across at least 10 balanced route-family lanes (got ${lanes.length})`);
   assert.equal(new Set(lanes.map((lane) => lane.id)).size, lanes.length, "lane ids are unique (they key the PGlite namespace and the report artifact)");
 
   const seen = new Map();
   for (const lane of lanes) {
     assert.equal(lane.shard, undefined, `${lane.id}: lanes are explicit spec lists, never a count-based shard`);
     assert.equal(typeof lane.specs, "string", `${lane.id} lists its spec files`);
+    assert.equal(typeof lane.warmup, "string", `${lane.id} declares its cold-compile warmup routes`);
+    assert.ok(lane.warmup.trim().length > 0, `${lane.id} warmup route list is non-empty`);
     const specs = lane.specs.split(/\s+/).filter(Boolean);
     assert.ok(specs.length >= 1, `${lane.id} lists at least one spec file`);
     for (const spec of specs) {
       assert.match(spec, /^tests\/ui\/[a-z0-9-]+\.ui\.spec\.ts$/, `${lane.id}: ${spec} is a repo-relative ui spec path`);
       assert.ok(existsSync(new URL(`../../../e2e/${spec}`, import.meta.url)), `${lane.id}: ${spec} exists (a rename must update the lane)`);
+      assert.ok(!DEDICATED_DISTRICT_SPECS.includes(spec), `${spec} runs in api-district-cert, not ui-journeys where it self-skips`);
       assert.equal(seen.get(spec), undefined, `${spec} runs in exactly one lane (also in ${seen.get(spec)})`);
       seen.set(spec, lane.id);
     }
   }
-  const onDisk = readdirSync(uiDir).filter((name) => name.endsWith(".ui.spec.ts")).map((name) => `tests/ui/${name}`).sort();
-  assert.deepEqual([...seen.keys()].sort(), onDisk, "the lanes cover every tests/ui/*.ui.spec.ts file and nothing else");
 
-  for (const file of ALONE) {
-    const lane = lanes.find((item) => item.specs.trim() === `tests/ui/${file}.ui.spec.ts`);
-    assert.ok(lane, `${file} runs alone on its own dev server`);
+  const districtJob = jobs["api-district-cert"];
+  assert.ok(districtJob, "dedicated api-district-cert job runs district certification specs");
+  const districtStep = districtJob.steps.find((step) => step.name === "District dashboard certification journeys (blocking)");
+  assert.ok(districtStep, "api-district-cert runs the blocking district certification step");
+  for (const spec of DEDICATED_DISTRICT_SPECS) {
+    assert.ok(districtStep.run.includes(spec), `api-district-cert executes ${spec}`);
+    seen.set(spec, "api-district-cert");
   }
+
+  const onDisk = readdirSync(uiDir).filter((name) => name.endsWith(".ui.spec.ts")).map((name) => `tests/ui/${name}`).sort();
+  assert.deepEqual([...seen.keys()].sort(), onDisk, "ui-journeys + api-district-cert cover every tests/ui/*.ui.spec.ts file and nothing else");
+
   assert.ok(!config.includes("E2E_UI_ISOLATE_HEAVY"), "the config no longer carries a shard exclusion flag");
   assert.ok(!/testIgnore:\s*process\.env/.test(config), "the ui project collects the full suite outside CI");
 
@@ -69,13 +72,14 @@ test("every browser spec file runs in exactly one explicit ui-journeys lane, hea
   assert.equal(run["continue-on-error"], undefined);
   assert.equal(run.if, undefined);
   assert.equal(run.env.LANE_SPECS, "${{ matrix.specs }}");
+  assert.equal(run.env.E2E_WARMUP_ROUTES, "${{ matrix.warmup }}");
   assert.match(run.run, /npx playwright test \$\{LANE_SPECS\} --project=ui-chromium/);
   assert.ok(!/--shard/.test(run.run), "no shard filter on the browser lanes");
   assert.match(run.run, /\[ -n "\$\{LANE_SPECS:-\}" \] \|\|[^\n]*exit 1/, "an empty lane fails loudly instead of running nothing");
   assert.equal(run.env.E2E_DB_NAMESPACE, "${{ github.run_id }}-${{ github.run_attempt }}-ui-${{ matrix.id }}");
 });
 
-test("the api-e2e check fans in the API lanes and every browser lane, fail closed", () => {
+test("api-lanes fans in the 4 parallel API jobs and api-e2e fans in api-lanes + ui-journeys, fail closed", () => {
   const jobs = loadWorkflow().jobs;
   const gate = jobs["api-e2e"];
   assert.ok(gate, "the required check keeps its pinned name");
@@ -88,11 +92,23 @@ test("the api-e2e check fans in the API lanes and every browser lane, fail close
   assert.match(fanIn.run, /"\$\{API_LANES\}" != "success" \] \|\| \[ "\$\{UI_JOURNEYS\}" != "success"/);
   assert.match(fanIn.run, /exit 1/);
 
-  const api = jobs["api-lanes"];
-  assert.ok(api, "the API lanes keep their own job");
-  const names = api.steps.map((step) => step.name ?? "");
-  assert.ok(names.some((name) => name.startsWith("Run API E2E — shard 1/4")));
-  assert.ok(names.includes("District dashboard certification journeys (blocking)"));
-  assert.ok(!names.some((name) => /Real-browser UI-login journeys/.test(name)), "no UI shard runs in the API job any more");
-  assert.ok(!api.steps.some((step) => /--project=ui-chromium --shard=/.test(step.run ?? "")));
+  const apiFanIn = jobs["api-lanes"];
+  assert.ok(apiFanIn, "api-lanes keeps its pinned job name as a fail-closed fan-in");
+  assert.deepEqual(
+    [...apiFanIn.needs].sort(),
+    ["api-district-cert", "api-iep-golden", "api-rbac-shards-1-2", "api-shards-3-4"],
+  );
+  assert.equal(apiFanIn.if, "${{ !cancelled() }}");
+
+  const apiRuns = (id) => (jobs[id]?.steps ?? []).map((s) => `${s.name ?? ""}\n${s.run ?? ""}`).join("\n");
+  assert.match(apiRuns("api-rbac-shards-1-2"), /Run API E2E — shard 1\/4/);
+  assert.match(apiRuns("api-rbac-shards-1-2"), /Run API E2E — shard 2\/4/);
+  assert.match(apiRuns("api-shards-3-4"), /Run API E2E — shard 3\/4/);
+  assert.match(apiRuns("api-shards-3-4"), /Run API E2E — shard 4\/4/);
+  assert.match(apiRuns("api-iep-golden"), /pnpm e2e:iep-canonical/);
+  assert.match(apiRuns("api-iep-golden"), /pnpm e2e:golden-journey/);
+  assert.match(apiRuns("api-district-cert"), /District dashboard certification journeys \(blocking\)/);
+  for (const id of ["api-rbac-shards-1-2", "api-shards-3-4", "api-iep-golden", "api-district-cert"]) {
+    assert.ok(!jobs[id].steps.some((step) => /--project=ui-chromium --shard=/.test(step.run ?? "")));
+  }
 });

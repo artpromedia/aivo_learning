@@ -32,8 +32,9 @@ export default async function LearnerBaselinePage({
   if (learnerId !== user.id || !name) {
     redirect("/learner/baseline?" + new URLSearchParams({ learnerId: user.id, name: firstName }).toString());
   }
+  const discoveryPlayerEnabled = process.env.NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED === "true";
   return <>
     <p><a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(user.id)}`}>My discovery readiness</a></p>
-    <LearnerBaselineClient />
+    <LearnerBaselineClient discoveryPlayerEnabled={discoveryPlayerEnabled} />
   </>;
 }

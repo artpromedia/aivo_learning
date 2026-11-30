@@ -13,6 +13,9 @@ import AdaptiveBaselineRunner from "./AdaptiveBaselineRunner";
  *
  * This route keeps the default parent context, so its copy is unchanged.
  */
+export const dynamic = "force-dynamic";
+
 export default function AdaptiveBaselinePage() {
-  return <AdaptiveBaselineRunner />;
+  const discoveryPlayerEnabled = process.env.NEXT_PUBLIC_AIVO_DISCOVERY_PLAYER_ENABLED === "true";
+  return <AdaptiveBaselineRunner discoveryPlayerEnabled={discoveryPlayerEnabled} />;
 }

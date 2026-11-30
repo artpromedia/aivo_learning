@@ -38,6 +38,74 @@ permissions:
   contents: read
 
 jobs:
+  # Phase 0 (shadow): compute the affected-lane plan and upload ci-plan
+  # (plan.json) on every run. Nothing is gated by `plan` yet — every job still
+  # runs in full so scripts/ci/affected-plan-audit.mjs can audit miss rate
+  # across PR runs before Phase 1 gating turns on.
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      digest: ${{ steps.plan.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root planner dependencies (turbo only)
+        run: pnpm install --filter . --frozen-lockfile --prefer-offline
+
+      - name: Compute affected-lane plan (shadow)
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          PLAN_EVENT: ${{ github.event_name }}
+          PLAN_SHA: ${{ github.sha }}
+          PLAN_PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PLAN_PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PLAN_PR_NUMBER: ${{ github.event.pull_request.number }}
+          PLAN_PR_DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          set -euo pipefail
+          base="${PLAN_PR_BASE:-${PLAN_SHA}}"
+          head="${PLAN_PR_HEAD:-${PLAN_SHA}}"
+          args=(
+            --workflow ci
+            --event "${PLAN_EVENT}"
+            --base "${base}"
+            --head "${head}"
+            --out plan.json
+          )
+          if [ -n "${PLAN_PR_NUMBER:-}" ]; then
+            draft="${PLAN_PR_DRAFT:-false}"
+            args+=(--pr "${PLAN_PR_NUMBER}" --draft "${draft}")
+          fi
+          node scripts/ci/affected-plan.mjs "${args[@]}"
+
+      - name: Upload ci-plan artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-plan
+          path: plan.json
+          retention-days: 14
+          overwrite: true
+          if-no-files-found: error
+
   # BLOCKING migration exercise: sanitized production-shaped snapshot →
   # upgrade → data/constraint verification → rollback through reviewed down
   # migrations → restored-schema verification → upgrade again → DB-backed

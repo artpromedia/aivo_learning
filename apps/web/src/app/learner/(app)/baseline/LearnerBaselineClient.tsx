@@ -62,7 +62,11 @@ export function learnerDestination(href: string): string {
   return href;
 }
 
-export function LearnerBaselineClient() {
+export function LearnerBaselineClient({
+  discoveryPlayerEnabled,
+}: {
+  discoveryPlayerEnabled?: boolean;
+} = {}) {
   const appRouter = useRouter();
   const scopedRouter = React.useMemo<AppRouterInstance>(
     () => ({
@@ -74,7 +78,7 @@ export function LearnerBaselineClient() {
   );
   return (
     <AppRouterContext.Provider value={scopedRouter}>
-      <AdaptiveBaselineRunner context="learner" />
+      <AdaptiveBaselineRunner context="learner" discoveryPlayerEnabled={discoveryPlayerEnabled} />
     </AppRouterContext.Provider>
   );
 }
