@@ -16,9 +16,13 @@
  *      `ready` without ever serving an unreviewed lesson.
  *   4. Rejected review (`lesson_gate_failed`) and unavailable reviewer
  *      (`unavailable_refused`) commit ZERO `lesson_sessions` rows and persist
- *      `operationState: "refused"`, never yielding a ready lesson.
- *   5. An `ABANDONED` session row NEVER replays as `ready` on GET or POST.
- *   6. An expired pending operation surfaces `expired` and refuses silent replay.
+ *      `operationState: "refused"` for GET, never yielding a ready lesson; a
+ *      retry POST under the same key re-runs the review and serves once the
+ *      transient cause clears.
+ *   5. An `ABANDONED` session row NEVER replays as `ready` on GET or POST; the
+ *      next POST under the same key prepares a NEW session instead.
+ *   6. An expired pending operation surfaces `expired` on GET and is reclaimed
+ *      by the next POST (never a silent replay, never a locked key).
  *   7. Same-key intent mismatch returns 409 `idempotency_key_conflict`;
  *      distinct authorized keys produce independent sessions; cross-tenant
  *      `GET /prepare` fails closed.
@@ -521,13 +525,19 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(getRej.body.operationState, "refused");
   assert.equal(getRej.body.sessionId, undefined);
 
+  // A retry under the SAME key while the reviewer still rejects re-runs the
+  // review (a fresh refusal, never a silent ready) …
   const retryRej = await injectJson(replicaB, famReject.parentToken, "POST", "/api/learning/lesson-shell/prepare", {
     payload: { learnerId: famReject.learnerId, tutorSlug: "nova", mode: "lesson", startFresh: true },
-    headers: { "idempotency-key": keyReject },
+    headers: { "idempotency-key": keyReject, "x-request-id": "req-reject-2" },
   });
   assert.equal(retryRej.status, 503);
   assert.equal(retryRej.body.operationState, "refused");
   assert.equal(retryRej.body.sessionId, undefined);
+  assert.equal(retryRej.body.requestId, "req-reject-2", "a retryable refusal is re-attempted, not replayed");
+  // (A rejected content digest stays rejected — WS9 caches that verdict per
+  // digest — so recovery under a reused key is proven on the UNAVAILABLE
+  // reviewer below, the transient the staging incident actually hit.)
 
   // Case B: unavailable WS9 reviewer
   reviewerMode = "unavailable";
@@ -545,6 +555,28 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
     .from(dbm.lessonSessions)
     .where(orm.eq(dbm.lessonSessions.learnerId, famUnavail.learnerId));
   assert.equal(unavailSessions.length, 0, "unavailable reviewer must NEVER commit a session");
+
+  // Once the reviewer is back, the SAME key (the Today-plan client reuses one
+  // activation command id per task) serves a lesson instead of pinning the
+  // task to its first refusal for the operation TTL.
+  reviewerMode = "pass";
+  const recovered = await injectJson(replicaB, famUnavail.parentToken, "POST", "/api/learning/lesson-shell/prepare", {
+    payload: { learnerId: famUnavail.learnerId, tutorSlug: "nova", mode: "lesson", startFresh: true },
+    headers: { "idempotency-key": keyUnavail },
+  });
+  assert.equal(recovered.status, 200, JSON.stringify(recovered.body));
+  assert.equal(recovered.body.operationState, "ready");
+  assert.ok(recovered.body.sessionId);
+  const recoveredGet = await injectJson(
+    replicaA,
+    famUnavail.parentToken,
+    "GET",
+    `/api/learning/lesson-shell/prepare?learnerId=${famUnavail.learnerId}&tutorSlug=nova`,
+    { headers: { "idempotency-key": keyUnavail } },
+  );
+  assert.equal(recoveredGet.status, 200);
+  assert.equal(recoveredGet.body.operationState, "ready");
+  assert.equal(recoveredGet.body.sessionId, recovered.body.sessionId);
 });
 
 test("an ABANDONED session row and an expired pending operation NEVER replay as ready", { skip: SKIP }, async () => {
@@ -574,15 +606,19 @@ test("an ABANDONED session row and an expired pending operation NEVER replay as 
     assert.equal(getAb.body.operationState, "expired");
     assert.equal(getAb.body.sessionId, undefined);
 
+    // A POST under the same key never replays the abandoned row: the key
+    // names nothing deliverable, so the attempt takes it over and prepares a
+    // NEW session.
     const postAb = await injectJson(replicaB, fam.parentToken, "POST", "/api/learning/lesson-shell/prepare", {
       payload: body,
       headers: { "idempotency-key": opKey },
     });
-    assert.equal(postAb.status, 409);
-    assert.equal(postAb.body.operationState, "expired");
-    assert.equal(postAb.body.sessionId, undefined);
+    assert.equal(postAb.status, 200, JSON.stringify(postAb.body));
+    assert.equal(postAb.body.operationState, "ready");
+    assert.ok(postAb.body.sessionId);
+    assert.notEqual(postAb.body.sessionId, sid, "an ABANDONED session is never re-served");
 
-    // Expired pending reservation row.
+    // Expired pending reservation row (stale lease, e.g. the owning pod died).
     const expiredKey = `s1260-expired-${randomUUID()}`;
     await db.insert(dbm.idempotencyKeys).values({
       tenantId: fam.tenantId,
@@ -609,6 +645,15 @@ test("an ABANDONED session row and an expired pending operation NEVER replay as 
     );
     assert.equal(getExp.status, 200);
     assert.equal(getExp.body.operationState, "expired");
+
+    // The dead lease is reclaimed by the next POST instead of blocking the key.
+    const postExp = await injectJson(replicaA, fam.parentToken, "POST", "/api/learning/lesson-shell/prepare", {
+      payload: body,
+      headers: { "idempotency-key": expiredKey },
+    });
+    assert.equal(postExp.status, 200, JSON.stringify(postExp.body));
+    assert.equal(postExp.body.operationState, "ready");
+    assert.ok(postExp.body.sessionId);
   } finally {
     process.env.AIVO_UNIFIED_ENVELOPE_GATES = "true";
   }

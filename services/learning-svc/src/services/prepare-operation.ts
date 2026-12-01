@@ -11,7 +11,12 @@
  *     session NEVER publishes or replays as `"ready"`;
  *   - an ambiguous write (client disconnect, timeout, or cold-path 202
  *     `preparing`) reconciles through `GET /api/learning/lesson-shell/prepare`
- *     across any replica, surfacing `pending`, `ready`, `refused`, or `expired`.
+ *     across any replica, surfacing `pending`, `ready`, `refused`, or `expired`;
+ *   - a key reused by a later attempt (the Today-plan client keys every Retry
+ *     of a task by its activation command id) takes over a dead or
+ *     transiently-refused operation instead of replaying that outcome for the
+ *     whole TTL; only a live `pending`, a replayable `ready`, a NON-retryable
+ *     refusal and an intent mismatch are terminal for the key.
  */
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
@@ -223,6 +228,14 @@ export function classifyPrepareOperationRow(
   }
   const body = row.responseBody;
   if (isV2Record(body)) {
+    // A stale pending lease is a dead operation whatever it intended: it must
+    // be reclaimable, never a conflict.
+    if (body.state === "pending") {
+      const leaseMs = Date.parse(body.leaseExpiresAt);
+      if (Number.isFinite(leaseMs) && leaseMs <= nowMs) {
+        return { state: "expired", record: body };
+      }
+    }
     if (opts.expectedIntentHash && body.intentHash && body.intentHash !== opts.expectedIntentHash) {
       return { state: "intent_mismatch", record: body };
     }
@@ -248,10 +261,6 @@ export function classifyPrepareOperationRow(
       return { state: "expired", record: body };
     }
     if (body.state === "pending") {
-      const leaseMs = Date.parse(body.leaseExpiresAt);
-      if (Number.isFinite(leaseMs) && leaseMs <= nowMs) {
-        return { state: "expired", record: body };
-      }
       return { state: "pending", record: body };
     }
     return { state: "expired", record: body };
@@ -280,6 +289,77 @@ export function prepareIdempotencyRoute(
   release: { managed: boolean; active_revision_id?: string | null },
 ): string {
   return `lesson-shell-prepare:${learnerId}:${tutorSlug}${release.managed ? ":" + release.active_revision_id : ""}`;
+}
+
+/**
+ * Whether a stored operation may be taken over by a NEW attempt under the same
+ * Idempotency-Key. The web client keys Today-plan launches by the deterministic
+ * task activation command id, so a key is reused on every Retry of that task:
+ * a transient refusal (`retryable: true` — reviewer slow/unavailable, hard
+ * deadline, generation paused) or a dead operation (TTL passed, stale pending
+ * lease, unknown record) must not pin the task to its first outcome for the
+ * whole TTL. Only a live `pending`, a `ready` whose session still replays
+ * (decided by the route), a NON-retryable refusal and an intent mismatch stay
+ * terminal.
+ */
+export function isReclaimablePrepareOperation(classified: ClassifiedPrepareOperation): boolean {
+  if (classified.state === "expired") return true;
+  if (classified.state === "refused") return classified.body.retryable !== false;
+  return false;
+}
+
+/**
+ * Atomically take over a reclaimable row for a new attempt: a compare-and-swap
+ * on the exact row the caller observed (`responseBody` + `responseStatus`), so
+ * two concurrent retries can never both win and a publish that landed in
+ * between is never clobbered. Returns the new pending record, or null when the
+ * row changed underneath (the caller re-reads and re-classifies).
+ */
+export async function reclaimPrepareOperation(
+  db: any,
+  params: {
+    tenantId: string;
+    route: string;
+    idempotencyKey: string;
+    intentHash: string;
+    requestId: string;
+    observed: StoredIdempotencyRow;
+    leaseMs?: number;
+    ttlMs?: number;
+    now?: Date;
+  },
+): Promise<PrepareOperationRecord | null> {
+  const now = params.now ?? new Date();
+  const leaseMs = params.leaseMs ?? preparePendingLeaseMs();
+  const ttlMs = params.ttlMs ?? DEFAULT_OPERATION_TTL_MS;
+  const record: PrepareOperationRecord = {
+    version: 2,
+    state: "pending",
+    operationKey: params.idempotencyKey,
+    intentHash: params.intentHash,
+    requestId: params.requestId,
+    startedAt: now.toISOString(),
+    leaseExpiresAt: new Date(now.getTime() + leaseMs).toISOString(),
+  };
+  const updated = await db
+    .update(idempotencyKeys)
+    .set({
+      responseBody: record,
+      responseStatus: 202,
+      expiresAt: new Date(now.getTime() + ttlMs),
+    })
+    .where(
+      and(
+        eq(idempotencyKeys.tenantId, params.tenantId),
+        eq(idempotencyKeys.route, params.route),
+        eq(idempotencyKeys.idempotencyKey, params.idempotencyKey),
+        eq(idempotencyKeys.responseStatus, params.observed.responseStatus),
+        // jsonb equality: the row is taken over only if nobody published since.
+        eq(idempotencyKeys.responseBody, params.observed.responseBody as Record<string, unknown>),
+      ),
+    )
+    .returning({ idempotencyKey: idempotencyKeys.idempotencyKey });
+  return Array.isArray(updated) && updated.length > 0 ? record : null;
 }
 
 export async function readPrepareOperationRow(
@@ -325,38 +405,32 @@ export async function reservePrepareOperation(
     startedAt: now.toISOString(),
     leaseExpiresAt: new Date(now.getTime() + leaseMs).toISOString(),
   };
-  const inserted = await db
-    .insert(idempotencyKeys)
-    .values({
-      tenantId: params.tenantId,
-      route: params.route,
-      idempotencyKey: params.idempotencyKey,
-      responseBody: record,
-      responseStatus: 202,
-      expiresAt: new Date(now.getTime() + ttlMs),
-    })
-    .onConflictDoNothing()
-    .returning();
-  if (Array.isArray(inserted) && inserted.length > 0) {
-    return { kind: "acquired", record };
-  }
-  const existing = await readPrepareOperationRow(db, params);
-  if (existing) return { kind: "existing", row: existing };
-  // Rare race: row was deleted between conflict and read; try once more.
-  const retryInserted = await db
-    .insert(idempotencyKeys)
-    .values({
-      tenantId: params.tenantId,
-      route: params.route,
-      idempotencyKey: params.idempotencyKey,
-      responseBody: record,
-      responseStatus: 202,
-      expiresAt: new Date(now.getTime() + ttlMs),
-    })
-    .onConflictDoNothing()
-    .returning();
-  if (Array.isArray(retryInserted) && retryInserted.length > 0) {
-    return { kind: "acquired", record };
+  const insertPending = async () => {
+    const inserted = await db
+      .insert(idempotencyKeys)
+      .values({
+        tenantId: params.tenantId,
+        route: params.route,
+        idempotencyKey: params.idempotencyKey,
+        responseBody: record,
+        responseStatus: 202,
+        expiresAt: new Date(now.getTime() + ttlMs),
+      })
+      .onConflictDoNothing()
+      .returning();
+    return Array.isArray(inserted) && inserted.length > 0;
+  };
+  // Insert, else take over a reclaimable row, else report the live one. Bounded
+  // retries cover the rare races (row deleted between conflict and read; a
+  // concurrent retry winning the compare-and-swap first).
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (await insertPending()) return { kind: "acquired", record };
+    const existing = await readPrepareOperationRow(db, params);
+    if (!existing) continue;
+    const classified = classifyPrepareOperationRow(existing, { expectedIntentHash: params.intentHash, nowMs: now.getTime() });
+    if (!isReclaimablePrepareOperation(classified)) return { kind: "existing", row: existing };
+    const reclaimed = await reclaimPrepareOperation(db, { ...params, observed: existing, leaseMs, ttlMs, now });
+    if (reclaimed) return { kind: "acquired", record: reclaimed };
   }
   const existingAfter = await readPrepareOperationRow(db, params);
   if (existingAfter) return { kind: "existing", row: existingAfter };

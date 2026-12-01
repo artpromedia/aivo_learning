@@ -38,10 +38,12 @@ import {
   publishPrepareReady,
   publishPrepareRefused,
   readPrepareOperationRow,
+  reclaimPrepareOperation,
   releasePendingPrepareOperation,
   reservePrepareOperation,
   waitForPrepareOperation,
   type PrepareOperationRecord,
+  type StoredIdempotencyRow,
 } from "../services/prepare-operation.js";
 import {
   adaptiveLessonPlans,
@@ -2456,6 +2458,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         requestId: prepareRequestId,
       });
       if (reservation.kind === "existing") {
+        // A dead operation under a reused key (the Today-plan client keys every
+        // Retry of a task by the same activation command id) is taken over by
+        // this attempt instead of answering its stale outcome for the TTL.
+        const reclaimOrExpired = async (observed: StoredIdempotencyRow) => {
+          const reclaimed = await reclaimPrepareOperation(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+            intentHash: prepareIntentHash,
+            requestId: prepareRequestId,
+            observed,
+          });
+          if (reclaimed) {
+            activeReservation = reclaimed;
+            return null;
+          }
+          return reply.code(409).send({
+            error: "prepare_operation_expired",
+            code: "prepare_operation_expired",
+            operationState: "expired",
+            operationKey: prepareIdempotencyKey,
+            retryable: true,
+            requestId: prepareRequestId,
+          });
+        };
         let classified = classifyPrepareOperationRow(reservation.row, { expectedIntentHash: prepareIntentHash });
         if (classified.state === "intent_mismatch") {
           return reply.code(409).send({
@@ -2481,36 +2508,77 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             requireEnvelopeGate: classified.envelopeGatePassed === true,
           });
           if (replayed) return replayed;
-          return reply.code(409).send({
-            error: "prepare_operation_expired",
-            code: "prepare_operation_expired",
-            operationState: "expired",
-            operationKey: prepareIdempotencyKey,
-            retryable: true,
-            requestId: prepareRequestId,
+          // The published session no longer replays (abandoned, release
+          // moved): the key names nothing deliverable, so this attempt
+          // takes the row over and prepares afresh.
+          const observed = await readPrepareOperationRow(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
           });
-        }
-        if (classified.state === "refused") {
+          const refused = observed ? await reclaimOrExpired(observed) : null;
+          if (refused) return refused;
+        } else if (classified.state === "refused") {
+          // Only a NON-retryable refusal reaches here (reservePrepareOperation
+          // takes retryable ones over), or one a concurrent owner just
+          // published while this request waited on it — replay that verdict
+          // rather than immediately re-running the same review.
           return reply.code(classified.statusCode as 409 | 503).send({
             ...classified.body,
             operationState: "refused",
             operationKey: prepareIdempotencyKey,
             requestId: prepareRequestId,
           });
+        } else if (classified.state === "pending") {
+          if (acceptsPreparing) {
+            return reply.code(202).send(buildPreparingPayload(prepareIdempotencyKey, classified.record));
+          }
+          // A client that did not opt into `preparing` must never receive a
+          // 202 it would read as a malformed success.
+          return reply.code(503).send({
+            error: "prepare_in_progress",
+            code: "prepare_in_progress",
+            operationState: "pending",
+            operationKey: prepareIdempotencyKey,
+            retryable: true,
+            retryAfterMs: 2000,
+            requestId: prepareRequestId,
+          });
+        } else {
+          const observed = await readPrepareOperationRow(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+          });
+          if (!observed) {
+            // Released underneath us (owner cleaned up): a plain retry wins the insert.
+            const again = await reservePrepareOperation(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+            });
+            if (again.kind === "acquired") activeReservation = again.record;
+            else {
+              return reply.code(503).send({
+                error: "prepare_in_progress",
+                code: "prepare_in_progress",
+                operationState: "pending",
+                operationKey: prepareIdempotencyKey,
+                retryable: true,
+                retryAfterMs: 2000,
+                requestId: prepareRequestId,
+              });
+            }
+          } else {
+            const refused = await reclaimOrExpired(observed);
+            if (refused) return refused;
+          }
         }
-        if (classified.state === "pending") {
-          return reply.code(202).send(buildPreparingPayload(prepareIdempotencyKey, classified.record));
-        }
-        return reply.code(409).send({
-          error: "prepare_operation_expired",
-          code: "prepare_operation_expired",
-          operationState: "expired",
-          operationKey: prepareIdempotencyKey,
-          retryable: true,
-          requestId: prepareRequestId,
-        });
+      } else {
+        activeReservation = reservation.record;
       }
-      activeReservation = reservation.record;
     }
 
     const CAPTURED_REPLY = Symbol("captured_prepare_reply");
@@ -6808,6 +6876,34 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               statusCode: result.statusCode,
               payload: { ...payloadObj, operationState: "refused", operationKey: prepareIdempotencyKey },
             };
+          }
+          const served = result.payload as { status?: unknown; sessionId?: unknown } | null;
+          const servedStatus =
+            result.statusCode === 200 && served && (served.status === "ready" || served.status === "placement_deferred")
+              ? served.status
+              : null;
+          const servedSessionId =
+            servedStatus && typeof served?.sessionId === "string" && served.sessionId ? served.sessionId : null;
+          if (servedStatus && servedSessionId) {
+            // A session delivered outside the create transaction (a reserve
+            // join replayed through replayStoredSession) is still this
+            // operation's outcome: publish it so a GET after a 202 finds
+            // `ready`, never `not_found`.
+            await publishPrepareReady(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+              startedAt: activeReservation.startedAt,
+              leaseExpiresAt: activeReservation.leaseExpiresAt,
+              sessionId: servedSessionId,
+              servedStatus,
+              // Not asserted here; replayStoredSession already refused any
+              // row whose envelope gate recorded a failure.
+              envelopeGatePassed: false,
+            }).catch(() => undefined);
+            publishedOperationTerminal = true;
           } else {
             await releasePendingPrepareOperation(db, {
               tenantId,
