@@ -1182,7 +1182,18 @@ export const PREPARE_STATUSES = [
 
 /** Prepare statuses and refusal codes a client opts into via `acceptsStatuses`. */
 export const RESUME_UNAVAILABLE_CODE = "resume_unavailable" as const;
-export type PrepareAcceptStatus = PrepareStatus | typeof RESUME_UNAVAILABLE_CODE;
+/**
+ * Additive async cold-path opt-in: when a client sends an Idempotency-Key AND
+ * includes `"preparing"` in `acceptsStatuses`, a cold prepare that exceeds the
+ * server's interactive budget answers HTTP 202 with `{ status: "preparing",
+ * operationState: "pending", operationKey, retryAfterMs }` while preparation
+ * finishes durably in the background. The client then reconciles via
+ * `GET /api/learning/lesson-shell/prepare` with the same `Idempotency-Key`.
+ * Kept out of `PREPARE_STATUSES` so existing exhaustive switches stay unchanged.
+ */
+export const PREPARING_OPERATION_STATUS = "preparing" as const;
+export type PrepareOperationState = "pending" | "ready" | "refused" | "expired";
+export type PrepareAcceptStatus = PrepareStatus | typeof RESUME_UNAVAILABLE_CODE | typeof PREPARING_OPERATION_STATUS;
 export const OPT_IN_PREPARE_STATUSES = ["placement_deferred", RESUME_UNAVAILABLE_CODE] as const satisfies readonly PrepareAcceptStatus[];
 
 /**
@@ -1374,6 +1385,12 @@ export interface PrepareLessonResponse {
   etag?: string;
   /** B01: true when an Idempotency-Key replayed an already-prepared session. */
   replayed?: boolean;
+  /** Durable prepare operation state for idempotent reconciliation (`GET /prepare` and 202 `preparing`). */
+  operationState?: PrepareOperationState;
+  /** Opaque client-supplied operation identity bound to this prepare attempt. */
+  operationKey?: string;
+  /** Suggested poll interval (ms) when `operationState === "pending"`. */
+  retryAfterMs?: number;
   /**
    * Server-assembled "Same goal, different path" decision payload
    * (syllabus-sync WS3). Clients render it VERBATIM, no client-side

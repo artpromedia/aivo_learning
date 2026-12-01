@@ -2115,9 +2115,18 @@ export function useLessonSession(options: {
       return;
     }
 
+    const prepareAbort = new AbortController();
+    const freshOperationKey = () => {
+      if (activationCommandId) return activationCommandId;
+      const rand =
+        typeof globalThis.crypto?.randomUUID === "function"
+          ? globalThis.crypto.randomUUID()
+          : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      return `lesson-prep-${rand}`;
+    };
     const prepare = (input: Parameters<typeof prepareLessonShell>[0]) =>
-      !input.resumeSessionId && activationCommandId
-        ? prepareLessonShell(input, activationCommandId)
+      !input.resumeSessionId
+        ? prepareLessonShell(input, freshOperationKey(), { signal: prepareAbort.signal })
         : prepareLessonShell(input);
     const prepareFresh = (resumeSessionId = startOptsRef.current.resumeSessionId ?? (hasTodayTarget ? initialResumeSessionId : undefined)) => prepare({
       learnerId,
@@ -2168,7 +2177,8 @@ export function useLessonSession(options: {
           codeCandidates.find((c) => typeof c === "string" && PREPARE_RESOLVER_ERROR_CODES.includes(c as PrepareResolverErrorCode)) ??
           d?.code ??
           nestedErr?.code ??
-          (typeof d?.error === "string" ? d.error : undefined);
+          (typeof d?.error === "string" ? d.error : undefined) ??
+          result.error?.code;
         if (code === "lesson_generation_paused") {
           const pausedResume = d?.resume;
           setLessonGenerationPausedResume(
@@ -2196,10 +2206,14 @@ export function useLessonSession(options: {
             return;
           }
         }
+        const normalizedCode =
+          code === "lesson_gate_failed" || code === "prepare_operation_expired"
+            ? "lesson_generation_unavailable"
+            : code;
         setStatus("error");
         setErrorCode(
-          PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode)
-            ? (code as PrepareResolverErrorCode)
+          PREPARE_RESOLVER_ERROR_CODES.includes(normalizedCode as PrepareResolverErrorCode)
+            ? (normalizedCode as PrepareResolverErrorCode)
             : "prepare",
         );
         if (code === "assignment_changed" || code === "assignment_withdrawn") {
@@ -2461,6 +2475,7 @@ export function useLessonSession(options: {
     }
     return () => {
       cancelled = true;
+      prepareAbort.abort();
     };
   }, [closeAgentIfOpen, enabled, learnerId, mode, reloadKey, tutorSlug, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId, openTopic, initialResumeSessionId, hasTodayTarget, targetInvalid, requestedLessonId, requestedObjectiveId, requestedGraphSkillId, taskOccurrenceId, activationCommandId]);
 

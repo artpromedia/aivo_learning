@@ -218,6 +218,22 @@ export interface ServedLessonReviewInput {
   generatorModelId: string;
   generatorModelFamily: string;
   reviewerClient?: RedteamReviewerModelClient;
+  signal?: AbortSignal;
+  requestId?: string;
+}
+
+export interface ServedLessonGateTelemetry {
+  lessonDigest: string | null;
+  verdictSource: "certified" | "cache_hit" | "fresh_review" | "not_invoked";
+  verdictOutcome: string | null;
+  verdictFailureReasons: string[];
+  durationMs: number;
+  stageTimingsMs: {
+    deterministic?: number;
+    independentSolve?: number;
+    rubricJudge?: number;
+    adversarialProbes?: number;
+  } | null;
 }
 
 interface VerdictRequest {
@@ -233,10 +249,18 @@ interface VerdictRequest {
   generatorModelId: string;
   generatorModelFamily: string;
   reviewerClient?: RedteamReviewerModelClient;
+  signal?: AbortSignal;
+  requestId?: string;
+}
+
+interface ResolvedVerdictWithMeta {
+  verdict: RedteamReviewVerdict;
+  cacheHit: boolean;
+  lessonDigest: string;
 }
 
 /** The signed WS9 verdict for reviewed content: the cached one, else a fresh review (cached unless the reviewer was unavailable). */
-async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamReviewVerdict> {
+async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<ResolvedVerdictWithMeta> {
   const lessonDigest = computeLessonDigest(input.studioInput.lesson);
   const [cached] = await db
     .select()
@@ -246,7 +270,7 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
   const cachedVerdict = cached?.verdict as RedteamReviewVerdict | undefined;
   // A bridge-override verdict is reusable only while the override still holds here.
   if (cachedVerdict && verifyRedteamVerdict(cachedVerdict) && (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())) {
-    return cachedVerdict;
+    return { verdict: cachedVerdict, cacheHit: true, lessonDigest };
   }
   const reviewerClient =
     input.reviewerClient ??
@@ -268,6 +292,7 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
       timeoutMs: servedRedteamReviewTimeoutMs(),
+      ...(input.signal ? { signal: input.signal } : {}),
       ...(input.expected ? { expectedAnswerKey: input.expected } : {}),
       allowBridgeSameFamily: true,
     });
@@ -279,11 +304,18 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
     learningRouteLog.logger.warn(
       {
         event: "redteam_review_verdict_not_passed",
+        ...(input.requestId ? { requestId: input.requestId } : {}),
         tenantId: input.tenantId,
         lessonDigest,
         outcome: verdict.outcome,
         failureReasons: verdict.failureReasons.slice(0, 8),
         reviewerModelId: verdict.reviewerModelId,
+        stageTimingsMs: {
+          deterministic: verdict.stages.deterministic.durationMs,
+          independentSolve: verdict.stages.independentSolve.durationMs,
+          rubricJudge: verdict.stages.rubricJudge.durationMs,
+          adversarialProbes: verdict.stages.adversarialProbes.durationMs,
+        },
       },
       "WS9 red-team review did not pass; served lesson will fail closed",
     );
@@ -303,11 +335,15 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
       })
       .onConflictDoNothing();
   }
-  return verdict;
+  return { verdict, cacheHit: false, lessonDigest };
+}
+
+async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamReviewVerdict> {
+  return (await resolveVerdictWithMeta(db, input)).verdict;
 }
 
 /** The signed WS9 verdict for this served lesson-shell content. */
-async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInput): Promise<RedteamReviewVerdict> {
+async function resolveServedLessonVerdictWithMeta(db: any, input: ServedLessonReviewInput): Promise<ResolvedVerdictWithMeta> {
   const review = shellLessonForRedteamReview(input.lesson);
   const studioInput: StudioReviewInput = {
     plan: {
@@ -328,7 +364,7 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
     siblings: [],
     practiceStepIndexes: [],
   };
-  return resolveVerdict(db, {
+  return resolveVerdictWithMeta(db, {
     tenantId: input.tenantId,
     ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     studioInput,
@@ -341,6 +377,8 @@ async function resolveServedLessonVerdict(db: any, input: ServedLessonReviewInpu
     generatorModelId: input.generatorModelId,
     generatorModelFamily: input.generatorModelFamily,
     reviewerClient: input.reviewerClient,
+    ...(input.signal ? { signal: input.signal } : {}),
+    ...(input.requestId ? { requestId: input.requestId } : {}),
   });
 }
 
@@ -397,6 +435,10 @@ export interface ServedLessonGateInput {
   switchAccess?: boolean;
   /** The served content source; legacy authored content gets the advisory participation ratio. */
   contentSource?: string | null;
+  /** Optional abort signal from the outer prepare deadline. */
+  signal?: AbortSignal;
+  /** Safe request correlation id for structured tracing. */
+  requestId?: string;
 }
 
 const AAC_FIRST_LEVELS: ReadonlySet<string> = new Set(["NON_VERBAL", "PRE_SYMBOLIC"]);
@@ -410,19 +452,38 @@ function aacFirstLearner(input: ServedLessonGateInput): boolean {
 }
 
 export type ServedLessonGateResult =
-  | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string }
-  | { ok: false; envelope: LessonEnvelope | null; failedGates: string[] };
+  | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string; telemetry?: ServedLessonGateTelemetry }
+  | { ok: false; envelope: LessonEnvelope | null; failedGates: string[]; telemetry?: ServedLessonGateTelemetry };
 
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
+  const startedAt = Date.now();
+  let lessonDigest: string | null = null;
+  let verdictSource: ServedLessonGateTelemetry["verdictSource"] = "not_invoked";
+  let verdictOutcome: string | null = null;
+  let verdictFailureReasons: string[] = [];
+  let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
+  const buildTelemetry = (): ServedLessonGateTelemetry => ({
+    lessonDigest,
+    verdictSource,
+    verdictOutcome,
+    verdictFailureReasons,
+    durationMs: Date.now() - startedAt,
+    stageTimingsMs,
+  });
+
   const generatorModelFamily = input.contentModel
     ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown")
     : HUMAN_AUTHORED_GENERATOR_FAMILY;
   const reviewEnvelope: EnvelopeReviewAgent = async () => {
     if (input.certificationId) {
       const recorded = await certifiedVariantVerdict(db, input.certificationId);
-      if (recorded) return recorded;
+      if (recorded) {
+        verdictSource = "certified";
+        verdictOutcome = recorded.passed ? "passed" : "rejected";
+        return recorded;
+      }
     }
-    const verdict = await resolveServedLessonVerdict(db, {
+    const resolved = await resolveServedLessonVerdictWithMeta(db, {
       tenantId: input.tenantId,
       ...(input.learnerId ? { learnerId: input.learnerId } : {}),
       lesson: input.lesson,
@@ -433,8 +494,20 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       generatorModelId: input.contentModel ?? HUMAN_AUTHORED_GENERATOR_FAMILY,
       generatorModelFamily,
       reviewerClient: input.reviewerClient,
+      ...(input.signal ? { signal: input.signal } : {}),
+      ...(input.requestId ? { requestId: input.requestId } : {}),
     });
-    return envelopeVerdictOf(verdict);
+    lessonDigest = resolved.lessonDigest;
+    verdictSource = resolved.cacheHit ? "cache_hit" : "fresh_review";
+    verdictOutcome = resolved.verdict.outcome;
+    verdictFailureReasons = resolved.verdict.failureReasons.slice(0, 8);
+    stageTimingsMs = {
+      deterministic: resolved.verdict.stages.deterministic.durationMs,
+      independentSolve: resolved.verdict.stages.independentSolve.durationMs,
+      rubricJudge: resolved.verdict.stages.rubricJudge.durationMs,
+      adversarialProbes: resolved.verdict.stages.adversarialProbes.durationMs,
+    };
+    return envelopeVerdictOf(resolved.verdict);
   };
   const participation = participationGateCheck(input.lesson, {
     reducedChoices: input.renderProfile?.reducedChoices === true,
@@ -464,11 +537,12 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       // generated rules.
       authoredContent: !input.contentModel && (input.contentSource === "authored" || input.contentSource === "authored_fallback"),
     });
+    const telemetry = buildTelemetry();
     return result.ok
-      ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}) }
-      : { ok: false, envelope: result.envelope, failedGates: result.failedGates };
+      ? { ok: true, envelope: result.envelope, ...(advisory ? { participationAdvisory: advisory } : {}), telemetry }
+      : { ok: false, envelope: result.envelope, failedGates: result.failedGates, telemetry };
   } catch {
-    return { ok: false, envelope: null, failedGates: ["envelope_projection"] };
+    return { ok: false, envelope: null, failedGates: ["envelope_projection"], telemetry: buildTelemetry() };
   }
 }
 

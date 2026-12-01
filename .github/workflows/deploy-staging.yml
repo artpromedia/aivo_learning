@@ -789,6 +789,8 @@ jobs:
           RELEASE_SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set -euo pipefail
+          # Always remove the leased secrets env file even if converge fails.
+          trap 'rm -f "$RUNNER_TEMP/journey-fixture-secrets.env"' EXIT
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::error title=FIXTURE_AUTH_TOKEN required::the fixture-manifest journeys converge their fixtures through the staging fixture routes (docs/ops/staging-fixture-routes.md)."
             exit 1
@@ -801,10 +803,9 @@ jobs:
             --release-sha "$RELEASE_SHA" \
             --lease-wait-seconds 1200 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
+            --diagnostics-out "e2e/journey-fixture-diagnostics.json" \
             --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
-          # The specs lease their own invitation tokens; nothing here consumes these.
-          rm -f "$RUNNER_TEMP/journey-fixture-secrets.env"
 
       - name: Run the fixture-manifest journeys against staging
         working-directory: e2e
@@ -834,6 +835,7 @@ jobs:
         run: |
           node ../scripts/ci/assert-journeys-ran.mjs journey-results.fixture.json \
             --expect fixtures/staging-journeys.expected.json --lane fixture \
+            --fixture-diagnostics journey-fixture-diagnostics.json \
             --summary-out journey-summary.fixture.json
 
       # Provider-independent contract lane: canonical-host apex 308 discipline
@@ -1126,6 +1128,9 @@ jobs:
           if [ -f journey-summary.clerk-exchange-fault.json ]; then
             extra_lanes+=(--lane clerk-exchange-fault=journey-summary.clerk-exchange-fault.json)
           fi
+          if [ -f journey-fixture-diagnostics.json ]; then
+            extra_lanes+=(--fixture-diagnostics journey-fixture-diagnostics.json)
+          fi
           node ../scripts/ci/journey-evidence-summary.mjs \
             --lane core=journey-summary.core.json \
             --lane fixture=journey-summary.fixture.json \
@@ -1151,6 +1156,7 @@ jobs:
             e2e/journey-summary.*.json
             e2e/journey-evidence-summary.json
             e2e/journey-evidence-summary.md
+            e2e/journey-fixture-diagnostics.json
             e2e/capability-preflight.staging.json
           retention-days: 14
           if-no-files-found: ignore

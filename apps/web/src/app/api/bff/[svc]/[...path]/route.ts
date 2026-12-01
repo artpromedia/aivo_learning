@@ -31,8 +31,8 @@ import { clientIpFromHeaders } from "@/lib/client-ip";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** Upstream response headers every relayed response keeps (the caching contract). */
-const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"];
+/** Upstream response headers every relayed response keeps (caching + request correlation). */
+const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires", "x-request-id"];
 
 /**
  * The upstream rate-limit contract, relayed ONLY on 429 and 503 so a caller can
