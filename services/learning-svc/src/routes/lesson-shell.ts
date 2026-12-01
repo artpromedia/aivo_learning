@@ -6391,8 +6391,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         recordParticipationAdvisory(tutorSlug, provenance.contentSource);
       }
       if (!gate.ok) {
+        const failedChecks = (gate.envelope?.gateReceipts?.checks ?? [])
+          .filter((c) => c.status === "failed")
+          .map((c) => ({ gateId: c.gateId, ...(c.note ? { note: c.note } : {}) }));
         learningRouteLog.logger.warn(
-          { event: "lesson_envelope_gate_failed", learnerId, tutorSlug, failedGates: gate.failedGates },
+          {
+            event: "lesson_envelope_gate_failed",
+            learnerId,
+            tutorSlug,
+            contentSource: provenance.contentSource,
+            failedGates: gate.failedGates,
+            failedChecks,
+          },
           "served lesson failed the unified envelope gate; refusing to serve",
         );
         await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, session.id));

@@ -292,3 +292,64 @@ test("servedRedteamReviewTimeoutMs defaults to 45s and honours bounded AIVO_REDT
   assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "999999" }), 45_000);
   assert.equal(servedRedteamReviewTimeoutMs({ AIVO_REDTEAM_REVIEW_TIMEOUT_MS: "nope" }), 45_000);
 });
+
+test("generated LESSON_SHELL lesson with adult objective and sort-into-groups steps clears participation and redteam-review Stage (a)", async () => {
+  const { planLessonActivities, realizeGeneratedLesson } = await import("@aivo/lesson-shell");
+  const { FRACTIONS_PACK, stubLessonForPlan } = await import("../evals/stub-activity-lesson.js");
+
+  const plan = planLessonActivities({
+    tutorSlug: "nova",
+    gradeTarget: "3",
+    deliveryLevel: "3",
+    accessClass: "standard",
+    objectiveTexts: ["Compare unit fractions"],
+    seed: 0,
+  });
+  const raw = stubLessonForPlan(plan, {
+    skillCode: "CCSS.MATH.3.NF.A.1",
+    gradeTarget: "3",
+    pack: FRACTIONS_PACK,
+  });
+  // Adult-facing objective wording (passes envelope readability once, but blew FK > 4.5 when repeated 7x as step.goal).
+  raw.objective =
+    "Compare two unit fractions with different denominators using visual models and equal parts.";
+  const realized = realizeGeneratedLesson(raw, plan, {
+    tutorSlug: "nova",
+    skillCode: "CCSS.MATH.3.NF.A.1",
+    subject: "Mathematics",
+  });
+  assert.deepEqual(realized.problems, []);
+  const generatedLesson = realized.lesson as unknown as Lesson;
+
+  let seenPayload: any = null;
+  const reviewed = generatedLesson.steps.filter((s) => s.kind !== "welcome");
+  const client = reviewer({
+    async solveIndependent(payload) {
+      seenPayload = payload;
+      const answers = reviewed.flatMap((step, stepIndex) => {
+        const correct = (step.choices ?? []).filter((c) => c.correct === true).map((c) => c.t);
+        if (correct.length === 1) return [{ stepIndex, selectedAnswer: correct[0]!, confidence: 0.97 }];
+        return [];
+      });
+      return { answers };
+    },
+  });
+  const result = await gateServedShellLesson(fakeDb(), {
+    ...base,
+    targetGrade: "3",
+    deliveryLevel: "3",
+    lesson: generatedLesson,
+    contentModel: "aivo-tutor",
+    contentSource: "generated",
+    reviewerClient: client,
+  });
+  assert.equal(result.ok, true, JSON.stringify(!result.ok ? result.failedGates : null));
+  assert.ok(seenPayload, "Stage (a) passed and reached independent_solve");
+  const reviewSteps = seenPayload.sanitizedEnvelope.steps as Array<{ goal: string; materials: string[] }>;
+  assert.equal(reviewSteps[0]!.goal, generatedLesson.byEnd);
+  assert.equal(reviewSteps[1]!.goal, "");
+  assert.ok(reviewSteps[3]!.materials.some((m) => m.includes("A half is bigger because")), "explain frames reach the reviewer");
+  assert.ok(reviewSteps[4]!.materials.some((m) => m.includes("Two equal parts")), "sort groups reach the reviewer");
+  assert.ok(reviewSteps[4]!.materials.some((m) => m.includes("a sandwich cut in two")), "sort items reach the reviewer");
+});
+

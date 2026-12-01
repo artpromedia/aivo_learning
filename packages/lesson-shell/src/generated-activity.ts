@@ -1131,7 +1131,11 @@ function templateProblems(step: Step, slot: ActivitySlot, template: ActivityTemp
   if (step.prompt.trim().length > 400) at("prompt is longer than 400 characters");
 
   if (capability.requires === "choices") {
-    if (choices.length < 2) at(`${choices.length} choice(s); at least 2 are needed`);
+    const minChoices =
+      template.scoring === "keyed" && plan.accessClass === "standard" && plan.limits.maxChoices >= 3
+        ? 3
+        : 2;
+    if (choices.length < minChoices) at(`${choices.length} choice(s); at least ${minChoices} are needed`);
     if (choices.length > plan.limits.maxChoices) at(`${choices.length} choices; the plan allows at most ${plan.limits.maxChoices}`);
     if (!distinct(choices.map((c) => c.t))) at("choice labels repeat or are empty");
     const keyed = choices.filter((c) => c.correct === true).length;

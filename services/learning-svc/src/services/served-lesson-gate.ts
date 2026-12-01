@@ -83,12 +83,75 @@ const TOOL_BY_KIND: Readonly<Record<string, GeneratedTool>> = {
   speak: "compose",
 };
 
+/** Extract learner-facing task materials from a shell step (chunks, generated-activity content, and text visuals). */
+function shellStepReviewMaterials(step: Lesson["steps"][number]): string[] {
+  const materials: string[] = [...(step.chunks ?? [])];
+  const activity = step.activity as
+    | {
+        content?: {
+          groups?: ReadonlyArray<{ label?: string }>;
+          items?: ReadonlyArray<{ label?: string }>;
+          parts?: ReadonlyArray<{ label?: string; role?: string }>;
+          claim?: string;
+          frames?: ReadonlyArray<string>;
+          describeInstead?: string;
+        };
+      }
+    | undefined;
+  const content = activity?.content;
+  if (content) {
+    if (Array.isArray(content.groups) && content.groups.length > 0) {
+      const labels = content.groups.map((g) => g.label?.trim()).filter((v): v is string => Boolean(v));
+      if (labels.length > 0) materials.push(`Groups: ${labels.join(", ")}`);
+    }
+    if (Array.isArray(content.items) && content.items.length > 0) {
+      const labels = content.items.map((item) => item.label?.trim()).filter((v): v is string => Boolean(v));
+      if (labels.length > 0) materials.push(`Items: ${labels.join(", ")}`);
+    }
+    if (Array.isArray(content.parts) && content.parts.length > 0) {
+      for (const part of content.parts) {
+        const label = part.label?.trim();
+        const role = part.role?.trim();
+        if (label) materials.push(role ? `${label}: ${role}` : label);
+      }
+    }
+    if (typeof content.claim === "string" && content.claim.trim()) {
+      materials.push(`Claim: ${content.claim.trim()}`);
+    }
+    if (Array.isArray(content.frames) && content.frames.length > 0) {
+      for (const frame of content.frames) {
+        if (typeof frame === "string" && frame.trim()) materials.push(frame.trim());
+      }
+    }
+    if (typeof content.describeInstead === "string" && content.describeInstead.trim()) {
+      materials.push(content.describeInstead.trim());
+    }
+  }
+  const visual = step.visual as
+    | { type?: string; sentences?: ReadonlyArray<string>; bars?: ReadonlyArray<{ label?: string }> }
+    | undefined;
+  if (visual?.type === "passage" && Array.isArray(visual.sentences)) {
+    for (const sentence of visual.sentences) {
+      if (typeof sentence === "string" && sentence.trim()) materials.push(sentence.trim());
+    }
+  } else if (visual?.type === "bars" && Array.isArray(visual.bars)) {
+    for (const bar of visual.bars) {
+      if (typeof bar.label === "string" && bar.label.trim()) materials.push(bar.label.trim());
+    }
+  }
+  return materials;
+}
+
 /**
  * The served lesson in the reviewer's lesson shape, plus its answer key for
- * the independent solve. Welcome steps (composed from the lesson header,
- * which every step's goal carries) are not review items. Choice options are
+ * the independent solve. Welcome steps are not review items. Choice options are
  * sorted so a per-serve choice shuffle reviews — and caches — as one content
  * version; order tiles keep their served order (sorted tiles could read solved).
+ *
+ * The adult-facing `lesson.objective` rides separately as `targetObjective` on
+ * the review request; learner-facing fields (`byEnd`, `nextUp`, and untitled
+ * steps) are not repeated on every step so the Stage (a) readability measure
+ * weighs what the learner actually reads instead of 7 copies of adult prose.
  */
 function shellLessonForRedteamReview(lesson: Lesson): {
   lesson: GeneratedLesson;
@@ -98,9 +161,10 @@ function shellLessonForRedteamReview(lesson: Lesson): {
   const stepAnswers: Record<number, string | readonly string[]> = {};
   const orderSequences: Record<number, readonly string[]> = {};
   let maxChoices = 0;
+  const nonWelcome = lesson.steps.filter((step) => step.kind !== "welcome");
   const steps: GeneratedStep[] = [];
-  for (const step of lesson.steps) {
-    if (step.kind === "welcome") continue;
+  for (let i = 0; i < nonWelcome.length; i++) {
+    const step = nonWelcome[i]!;
     const index = steps.length;
     const tool = TOOL_BY_KIND[step.kind] ?? "observe";
     const items = step.items ?? [];
@@ -112,18 +176,18 @@ function shellLessonForRedteamReview(lesson: Lesson): {
     if (correct.length === 1) stepAnswers[index] = correct[0]!;
     else if (correct.length > 1) stepAnswers[index] = correct;
     if (tool === "order" && step.answer?.length) {
-      orderSequences[index] = step.answer.map((i) => items[i]?.t ?? "").filter(Boolean);
+      orderSequences[index] = step.answer.map((idx) => items[idx]?.t ?? "").filter(Boolean);
     }
     steps.push({
-      title: step.title ?? lesson.title,
-      goal: `Goal: ${lesson.objective}`,
-      materials: [...(step.chunks ?? [])],
+      title: step.title ?? "",
+      goal: index === 0 ? (lesson.byEnd || "") : "",
+      materials: shellStepReviewMaterials(step),
       tool,
-      prompt: step.prompt || step.title || lesson.objective,
+      prompt: step.prompt || step.title || lesson.byEnd || lesson.objective,
       options,
       hint: step.hints?.[0] ?? "",
       feedback: "",
-      transfer: lesson.nextUp,
+      transfer: i === nonWelcome.length - 1 ? lesson.nextUp : "",
       access: "",
     });
   }

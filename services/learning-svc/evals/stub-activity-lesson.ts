@@ -65,7 +65,7 @@ export interface StubContentPack {
   already: [string, string];
   /** warm-up, two practice stand-ins, and the fresh check. */
   questions: [StubQuestion, StubQuestion, StubQuestion, StubQuestion];
-  guided: { prompt: string; simple: string; correct: string; wrong: string; hints: [string, string]; anotherWay: string };
+  guided: { prompt: string; simple: string; correct: string; wrong: [string, string]; hints: [string, string]; anotherWay: string };
   /** [practice, fresh check]. */
   sort: [StubSort, StubSort];
   order: [StubOrder, StubOrder];
@@ -92,7 +92,7 @@ export const GENERAL_PACK: StubContentPack = {
     prompt: "Let us check one together. A puppy eats, grows and moves. What can we say about it?",
     simple: "A puppy eats and grows. What can we say?",
     correct: "It is alive",
-    wrong: "It is not alive",
+    wrong: ["It is not alive", "It is made of stone"],
     hints: ["Ask what the puppy does every day.", "Things that eat and grow belong together."],
     anotherWay: "Think of a kitten and a toy car. Only one of them eats and grows.",
   },
@@ -202,7 +202,7 @@ export const FRACTIONS_PACK: StubContentPack = {
     prompt: "Let us compare two parts of the same bar. Which part is bigger?",
     simple: "Which part is bigger?",
     correct: "one half",
-    wrong: "one fourth",
+    wrong: ["one fourth", "one eighth"],
     hints: ["Look at the size of each piece.", "Fewer cuts make bigger pieces."],
     anotherWay: "Fold one paper strip once and another strip twice. Compare the pieces.",
   },
@@ -275,7 +275,7 @@ export const WHOLE_NUMBERS_PACK: StubContentPack = {
     prompt: "Let us solve one together. Sam has 12 apples. He buys 9 more. How many apples does Sam have in all?",
     simple: "12 and 9 more. How many in all?",
     correct: "21",
-    wrong: "3",
+    wrong: ["3", "129"],
     hints: ["Find the two numbers in the story.", "Put the groups together."],
     anotherWay: "Draw 12 dots, then draw 9 more dots. Count every dot.",
   },
@@ -321,7 +321,8 @@ function activityStep(slot: ActivitySlot, plan: LessonActivityPlan, pack: StubCo
     }
     case "work-it-together": {
       const g = pack.guided;
-      return { ...base, prompt: g.prompt, simplePrompt: g.simple, choices: choices([g.correct, g.wrong], 2, true), hints: [...g.hints], anotherWay: g.anotherWay, ...delta, ...marks, activity: { template: tag } };
+      const list = choices([g.correct, ...g.wrong], cap, true);
+      return { ...base, prompt: g.prompt, simplePrompt: g.simple, choices: list, ...reducedFor(list.length), hints: [...g.hints], anotherWay: g.anotherWay, ...delta, ...marks, activity: { template: tag } };
     }
     case "sort-into-groups": {
       const s = pack.sort[variant];

@@ -30,11 +30,13 @@ import {
   activityTemplateTag,
   carrierAvailable,
   carrierRenderProblem,
+  checkGeneratedActivities,
   getActivityTemplate,
   inferObjectiveEvidence,
   parseActivityTemplateTag,
   planLessonActivities,
   portfolioDemandCoverage,
+  realizeGeneratedLesson,
   type ActivityAccessClass,
   type ActivityProfileInput,
   type ActivitySlot,
@@ -383,5 +385,37 @@ describe("shared fixture (packages/lesson-shell/fixtures/generated-activity-cont
     expect([...reachable].filter((key) => !covered.has(key))).toEqual([]);
     // Every registered template appears.
     for (const template of ACTIVITY_TEMPLATES) expect([...covered].some((key) => key.startsWith(`${activityTemplateTag(template)}|`)), template.id).toBe(true);
+  });
+
+  it("enforces at least 3 choices on keyed choice steps for standard plans while allowing 2 for reduced_choices", () => {
+    const fixture = loadFixture();
+    const standardCase = fixture.cases.find((c) => c.plan.accessClass === "standard" && c.input.tutorSlug === "nova" && c.example);
+    const reducedCase = fixture.cases.find((c) => c.plan.accessClass === "reduced_choices" && c.input.tutorSlug === "nova" && c.example);
+    expect(standardCase).toBeDefined();
+    expect(reducedCase).toBeDefined();
+
+    const ctx = { tutorSlug: "nova", skillCode: "4.NF.2", subject: "Mathematics" };
+
+    // Baseline standard example (with 3 choices on s4) realizes and validates cleanly.
+    const okStd = realizeGeneratedLesson(structuredClone(standardCase!.example), standardCase!.plan, ctx);
+    expect(okStd.lesson).not.toBeNull();
+    expect(okStd.problems).toEqual([]);
+    expect(checkGeneratedActivities(okStd.lesson as never, standardCase!.plan, ctx)).toEqual([]);
+
+    // Trimming s4 (work-it-together@1) to 2 choices on a standard plan is rejected by checkGeneratedActivities.
+    const twoChoiceStd = structuredClone(standardCase!.example) as { steps: Array<{ id: string; choices?: unknown[]; reduced?: unknown }> };
+    const s4 = twoChoiceStd.steps.find((s) => s.id === "s4")!;
+    s4.choices = s4.choices!.slice(0, 2);
+    delete s4.reduced;
+    const realizedTwoChoice = realizeGeneratedLesson(twoChoiceStd, standardCase!.plan, ctx);
+    expect(realizedTwoChoice.lesson).not.toBeNull();
+    const problems = checkGeneratedActivities(realizedTwoChoice.lesson as never, standardCase!.plan, ctx);
+    expect(problems.some((p) => /step s4: 2 choice\(s\); at least 3 are needed/.test(p))).toBe(true);
+
+    // Reduced-choices plan with 2 choices on s4 still validates cleanly.
+    const okReduced = realizeGeneratedLesson(structuredClone(reducedCase!.example), reducedCase!.plan, ctx);
+    expect(okReduced.lesson).not.toBeNull();
+    expect(okReduced.problems).toEqual([]);
+    expect(checkGeneratedActivities(okReduced.lesson as never, reducedCase!.plan, ctx)).toEqual([]);
   });
 });

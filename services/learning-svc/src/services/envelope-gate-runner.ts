@@ -567,14 +567,14 @@ function envelopeToGroundingLesson(envelope: UnverifiedLessonEnvelope): Lesson {
 
   return {
     title: envelope.objective.title,
-    objective: envelope.objective.title,
-    why: envelope.objective.title,
+    objective: "",
+    why: "",
     already: envelope.bridgeSkills.map((b) => b.title),
-    byEnd: envelope.objective.title,
+    byEnd: "",
     skillCode: envelope.objective.skillCode,
     steps,
-    nextUp: envelope.objective.title,
-    homeworkTie: envelope.theme === "homework" ? envelope.objective.title : null,
+    nextUp: "",
+    homeworkTie: null,
   };
 }
 
