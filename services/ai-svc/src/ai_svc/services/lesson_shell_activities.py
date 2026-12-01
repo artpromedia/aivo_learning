@@ -442,7 +442,13 @@ def slot_example(slot: dict[str, Any], plan: dict[str, Any]) -> dict[str, Any]:
     elif tag == "work-it-together@1":
         step["prompt"] = "solve one example together, step by step"
         step["simplePrompt"] = "the same step in fewer, simpler words"
-        step["choices"] = _choices(["the right next step", "a wrong next step"], 2, keyed=True)
+        step["choices"] = _choices(
+            ["the right next step", "a wrong next step", "another wrong next step"],
+            count,
+            keyed=True,
+        )
+        if count > 2:
+            step["reduced"] = [0, 1]
         step["hints"] = ["a first hint", "a second, stronger hint"]
         step["anotherWay"] = "a second way to see the same idea"
     elif tag == "sort-into-groups@1":
@@ -691,6 +697,12 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
             template_rules.append(f"- {tag}: {rule.format(**fmt)}")
 
     scored = sorted({TEMPLATES[tag]["kind"] for tag in used if TEMPLATES[tag]["scored"]})
+    keyed_choice_rule = (
+        f"- every keyed choice step needs 3 to {limits['maxChoices']} choices "
+        f"(unscored prediction/reflection steps: 2 to {limits['maxChoices']} choices), every label different. "
+        if plan.get("accessClass") == "standard" and limits["maxChoices"] >= 3
+        else f"- every step with choices: 2 to {limits['maxChoices']} choices, every label different. "
+    )
     parts = [
         "",
         "Write a complete lesson script as PURE JSON (no markdown fences, no commentary).",
@@ -716,8 +728,8 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         f'- every scored step ({", ".join(scored)}) MUST carry "simplePrompt" (a shorter, simpler wording '
         'of the same task), at least one hint, and "masteryDelta" between 6 and 15. The shell withdraws '
         "support through these rungs; a script without them is rejected (scaffold-rungs), never served.",
-        f"- every step with choices: 2 to {limits['maxChoices']} choices, every label different. "
-        'A step with MORE than 2 choices and a correct one MUST also carry "reduced": the indexes of '
+        keyed_choice_rule
+        + 'A step with MORE than 2 choices and a correct one MUST also carry "reduced": the indexes of '
         'exactly 2 choices to keep, always including the correct one (example: "reduced": [0, 1]).',
         "- a hint never gives the answer; hints ≤ 3.",
         f"- the fresh independent check ({plan['checkSlotId']}) asks something NEW: not the prompt, the "

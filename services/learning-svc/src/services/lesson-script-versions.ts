@@ -39,7 +39,12 @@
 // reviewed distinctions, corrections and glossary instead of being served
 // the bundle's authored lesson. Same note: seal a scorecard against THIS
 // value.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.2.0";
+// LS4/participation alignment bumped 2.2.0 → 2.3.0: `work-it-together@1`
+// and the prompt hard rules now emit/require at least 3 choices (plus a
+// `reduced` subset) on keyed choice steps for standard-access plans so
+// generated scripts satisfy the LS4 participation gate's 3-option floor.
+// Bumping invalidates stale 2-choice rows cached under 2.2.0.
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.3.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson

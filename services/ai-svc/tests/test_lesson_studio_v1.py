@@ -340,19 +340,22 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 #: same inputs as below. The user prompt is hashed WITHOUT the
 #: subject-activity-catalog/1 block, which was added on purpose later (pinned
 #: on its own in tests/test_subject_activity_catalog.py); everything else must
-#: still be byte-identical.
+#: still be byte-identical. User-prompt pins re-recorded when the lesson-shell
+#: contract's keyed-choice rule changed on purpose (standard-access plans now
+#: require 3+ choices on keyed steps, matching the participation gate); the
+#: system prompt pins are unchanged.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "24466be36027a3be9b9faad7e99cffdfdc1706c3aa52f3707336da3033fb1da6",
-        "f962a3704f80440c50feac655943ffb9e92ab788604d1a91b807bc39670743df",
+        "d3ea01525a1b1fe08b90007ca3596022990c351326daed81aa09df68ca410ae0",
     ),
     "route_default_plan": (
         "43ae2be2b13739065610ec1a476b1e8a280051f60643241440e8df0badd5e23e",
-        "49f4ca760457edc3177b1f171f97abc361fd3843f65ec1e2c20b00d872939816",
+        "bcd9c7b636b96673e11166f6dd60fc03944d3da4f911f8c10caa91284857bd51",
     ),
     "route_fixture_plan": (
         "3ad800a86f3b0596ed780a98723c6cfe403689c0f5c9a0476521054d9cc0d726",
-        "315fe402b8c510b2cef058eec5e7abfb23f9dac18b226e09a22ff20cc2aa9542",
+        "4621fd25485457beefef9b7a1354ed815cd847d559e097a3833b13e750868992",
     ),
 }
 

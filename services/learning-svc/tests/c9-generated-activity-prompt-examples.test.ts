@@ -135,6 +135,18 @@ for (const c of FIXTURE.cases) {
     for (const key of HARD_GATES) assert.equal(byKey[key]!.verdict, "pass", `${key}: ${byKey[key]!.note}`);
     assert.equal(hardFailure, false);
 
+    // 2b. Lesson-mode prompt examples must also satisfy the LS4 participation gate
+    // (including the 3-option floor on keyed choices for standard accessClass).
+    if (c.input.tutorSlug !== "homework") {
+      const { participationGateCheck } = await import("../src/services/participation-gate.js");
+      const participation = participationGateCheck(parsed.template!.lesson, {
+        authoredLegacy: false,
+        reducedChoices: c.plan.accessClass === "reduced_choices",
+        aacFirst: c.plan.accessClass === "aac_first",
+      });
+      assert.equal(participation.status, "passed", `participation failed for ${c.name}: ${participation.note}`);
+    }
+
     // 3. The generation path end to end, then the cache-read path.
     const { store, rows } = keyedStore();
     let calls = 0;
