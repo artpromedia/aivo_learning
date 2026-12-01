@@ -143,15 +143,57 @@ function shellStepReviewMaterials(step: Lesson["steps"][number]): string[] {
 }
 
 /**
+ * The fresh-application task the reviewer judges `transfer_novelty` on, per
+ * step. The generator pairs a practice task with the independent check as
+ * `studioTask.transfer` (aivo.studio-task.v1); that is the transfer prompt. A
+ * lesson without studio tasks (authored templates) pairs its last scored
+ * practice step with the `isCheck` step's prompt the same way. One sentence
+ * on one step: the readability measure reads `transfer`, so it is never
+ * repeated across steps, and `nextUp` (a teaser, not a task) is never used.
+ */
+function shellTransferPrompts(nonWelcome: ReadonlyArray<Lesson["steps"][number]>): string[] {
+  const transfers = nonWelcome.map((step) => {
+    const studio = step.studioTask as { transfer?: { prompt?: unknown } } | undefined;
+    const prompt = studio?.transfer?.prompt;
+    return typeof prompt === "string" ? prompt.trim() : "";
+  });
+  if (transfers.some(Boolean)) {
+    // The generator pairs several practice steps with the same check: keep
+    // each distinct transfer prompt once, on the last step that carries it.
+    const kept = new Set<string>();
+    for (let i = transfers.length - 1; i >= 0; i--) {
+      const t = transfers[i]!;
+      if (!t) continue;
+      if (kept.has(t)) transfers[i] = "";
+      else kept.add(t);
+    }
+    return transfers;
+  }
+  const check = nonWelcome.find((step) => step.isCheck === true);
+  const checkPrompt = check?.prompt?.trim();
+  if (!check || !checkPrompt) return transfers;
+  for (let i = nonWelcome.length - 1; i >= 0; i--) {
+    const step = nonWelcome[i]!;
+    const scored = (step.choices ?? []).some((c) => c.correct === true) || (step.items?.length ?? 0) > 0;
+    if (step !== check && scored && step.kind !== "reflect") {
+      transfers[i] = checkPrompt;
+      break;
+    }
+  }
+  return transfers;
+}
+
+/**
  * The served lesson in the reviewer's lesson shape, plus its answer key for
  * the independent solve. Welcome steps are not review items. Choice options are
  * sorted so a per-serve choice shuffle reviews — and caches — as one content
  * version; order tiles keep their served order (sorted tiles could read solved).
  *
  * The adult-facing `lesson.objective` rides separately as `targetObjective` on
- * the review request; learner-facing fields (`byEnd`, `nextUp`, and untitled
- * steps) are not repeated on every step so the Stage (a) readability measure
- * weighs what the learner actually reads instead of 7 copies of adult prose.
+ * the review request; learner-facing fields (`byEnd` and untitled steps) are
+ * not repeated on every step so the Stage (a) readability measure weighs what
+ * the learner actually reads instead of 7 copies of adult prose. `transfer`
+ * carries the fresh-application task (shellTransferPrompts), never `nextUp`.
  */
 function shellLessonForRedteamReview(lesson: Lesson): {
   lesson: GeneratedLesson;
@@ -162,6 +204,7 @@ function shellLessonForRedteamReview(lesson: Lesson): {
   const orderSequences: Record<number, readonly string[]> = {};
   let maxChoices = 0;
   const nonWelcome = lesson.steps.filter((step) => step.kind !== "welcome");
+  const transfers = shellTransferPrompts(nonWelcome);
   const steps: GeneratedStep[] = [];
   for (let i = 0; i < nonWelcome.length; i++) {
     const step = nonWelcome[i]!;
@@ -187,7 +230,7 @@ function shellLessonForRedteamReview(lesson: Lesson): {
       options,
       hint: step.hints?.[0] ?? "",
       feedback: "",
-      transfer: i === nonWelcome.length - 1 ? lesson.nextUp : "",
+      transfer: transfers[i] ?? "",
       access: "",
     });
   }
