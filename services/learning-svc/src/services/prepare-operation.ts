@@ -114,7 +114,13 @@ export interface PrepareIntentInput {
   releaseRevisionId?: string | null;
 }
 
-/** Deterministic hash binding an opaque Idempotency-Key to one exact authorized intent. */
+/**
+ * Deterministic hash binding an opaque Idempotency-Key to one exact authorized
+ * target/mode intent. `startFresh` is intentionally omitted because it is a
+ * session-reuse control flag rather than a separate target (e.g. a double-tap
+ * or retry under the same Idempotency-Key may omit `startFresh` while targeting
+ * the same learner, tutor, mode, and objective).
+ */
 export function computePrepareIntentHash(input: PrepareIntentInput): string {
   return createHash("sha256")
     .update(
@@ -122,7 +128,6 @@ export function computePrepareIntentHash(input: PrepareIntentInput): string {
         learnerId: input.learnerId,
         tutorSlug: input.tutorSlug,
         mode: input.mode ?? "lesson",
-        startFresh: input.startFresh === true,
         resumeSessionId: input.resumeSessionId ?? null,
         supplemental: input.supplemental === true,
         holidayPlanItemId: input.holidayPlanItemId ?? null,
