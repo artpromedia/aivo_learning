@@ -28,7 +28,23 @@ import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
-import { gateServedShellLesson, unifiedEnvelopeGatesEnabled } from "../services/served-lesson-gate.js";
+import { gateServedShellLesson, unifiedEnvelopeGatesEnabled, type ServedLessonGateTelemetry } from "../services/served-lesson-gate.js";
+import {
+  classifyPrepareOperationRow,
+  computePrepareIntentHash,
+  prepareHardDeadlineMs,
+  prepareIdempotencyRoute,
+  prepareInteractiveBudgetMs,
+  publishPrepareReady,
+  publishPrepareRefused,
+  readPrepareOperationRow,
+  reclaimPrepareOperation,
+  releasePendingPrepareOperation,
+  reservePrepareOperation,
+  waitForPrepareOperation,
+  type PrepareOperationRecord,
+  type StoredIdempotencyRow,
+} from "../services/prepare-operation.js";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -2035,7 +2051,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           acceptsStatuses: { type: "array", maxItems: 16, items: { type: "string", maxLength: 64 } },
         },
       },
-      response: { 200: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 429: LOOSE, 503: LOOSE },
+      response: { 200: LOOSE, 202: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 429: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const body = request.body as {
@@ -2305,27 +2321,104 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       };
     };
 
-    // ---- B01: duplicate-start protection (Idempotency-Key) -----------------
-    // A client retry or double tap with the same Idempotency-Key returns the
-    // SAME prepared session instead of starting a second one. The mapping is
-    // written in the session-create transaction below, so a key can never
-    // name a session that did not commit.
+    // ---- B01 / Staging #1260: durable prepare operation & idempotency ------
+    // Bind one opaque Idempotency-Key to one exact authorized intent BEFORE
+    // any generation, review or session insert runs. Simultaneous starts with
+    // the same key serialize on Postgres; a rejected review, abandoned row, or
+    // pending operation NEVER replays as `"ready"`; a cold prepare that exceeds
+    // the interactive budget returns HTTP 202 `preparing` (when opted in) while
+    // finishing durably in the background for `GET /lesson-shell/prepare`.
     if (release.managed && !release.active_revision_id) {
       return state("missing_brain", { stateContext: { reason: "pending_parent_approval" } });
     }
-    const idempotencyKeyRaw = request.headers["idempotency-key"];
+    const prepareStartedAt = Date.now();
+    const reqIdHeader = request.headers["x-request-id"];
+    const prepareRequestId =
+      typeof reqIdHeader === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(reqIdHeader.trim())
+        ? reqIdHeader.trim()
+        : String(request.id ?? randomUUID());
+    reply.header("x-request-id", prepareRequestId);
+    const idempotencyKeyRaw = request.headers["idempotency-key"] ?? request.headers["x-idempotency-key"];
     const prepareIdempotencyKey =
       typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim()
         ? idempotencyKeyRaw.trim().slice(0, 200)
         : null;
-    const prepareIdemRoute = `lesson-shell-prepare:${learnerId}:${tutorSlug}${release.managed ? ":" + release.active_revision_id : ""}`;
-    // The committed session a retry replays (the Idempotency-Key below, and a
-    // reserve claim another request with the same key already bound).
-    const replayStoredSession = async (sessionId: string) => {
+    const prepareIdemRoute = prepareIdempotencyRoute(learnerId, tutorSlug, release);
+    const prepareIntentHash = prepareIdempotencyKey
+      ? computePrepareIntentHash({
+          learnerId,
+          tutorSlug,
+          mode,
+          startFresh: body.startFresh ?? false,
+          resumeSessionId: body.resumeSessionId ?? null,
+          supplemental: body.supplemental ?? false,
+          holidayPlanItemId: body.holidayPlanItemId ?? null,
+          entrySource: body.entrySource ?? null,
+          assignmentId: body.assignmentId ?? null,
+          assignmentVersion: body.assignmentVersion ?? null,
+          intakeId: body.intakeId ?? null,
+          taskOccurrenceId,
+          todayCommandId: body.todayCommandId ?? null,
+          todayLessonId: body.todayLessonId ?? null,
+          todayObjectiveId: body.todayObjectiveId ?? null,
+          conceptId: body.conceptId ?? null,
+          objectiveGraphSkillId: body.objectiveGraphSkillId ?? null,
+          openTopicSubjectText: body.openTopic?.subjectText ?? null,
+          locale: body.locale ?? null,
+          releaseRevisionId: release.managed ? (release.active_revision_id ?? null) : null,
+        })
+      : null;
+
+    const buildPreparingPayload = (operationKey: string, rec?: { startedAt?: string; leaseExpiresAt?: string } | null) => ({
+      status: "preparing" as const,
+      operationState: "pending" as const,
+      operationKey,
+      retryAfterMs: 2000,
+      requestId: prepareRequestId,
+      ...(rec?.startedAt ? { startedAt: rec.startedAt } : {}),
+      ...(rec?.leaseExpiresAt ? { leaseExpiresAt: rec.leaseExpiresAt } : {}),
+      asOf: new Date().toISOString(),
+      languageState,
+      tutor: {
+        slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
+        color: identity.color, tint: identity.tint, border: identity.border,
+        promise: identity.promise, shell: identity.shell,
+        meterLabel: identity.meterLabel, shellName: identity.shellName,
+      },
+    });
+
+    // The committed, gate-approved session a retry replays (Idempotency-Key or
+    // reserve claim). An ABANDONED or gate-refused row NEVER replays as ready.
+    const replayStoredSession = async (
+      sessionId: string,
+      replayOpts?: { servedStatus?: string; requireEnvelopeGate?: boolean },
+    ) => {
       const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
       const existingShell = existing ? shellOf(existing) : null;
-      if (!(existing && existing.learnerId === learnerId && existingShell && sessionMatchesRelease(release, existing))) return null;
-      return state("ready", {
+      if (
+        !(
+          existing &&
+          existing.tenantId === tenantId &&
+          existing.learnerId === learnerId &&
+          existing.status !== "ABANDONED" &&
+          existingShell &&
+          sessionMatchesRelease(release, existing)
+        )
+      ) {
+        return null;
+      }
+      const qgr = (existing as any).qualityGateResult as { unifiedEnvelopeGate?: { passed?: unknown } } | null | undefined;
+      if (qgr?.unifiedEnvelopeGate?.passed === false) return null;
+      if (replayOpts?.requireEnvelopeGate && unifiedEnvelopeGatesEnabled() && qgr?.unifiedEnvelopeGate?.passed !== true) {
+        return null;
+      }
+      const targetStatus =
+        replayOpts?.servedStatus === "placement_deferred" &&
+        Array.isArray(body.acceptsStatuses) &&
+        body.acceptsStatuses.includes("placement_deferred")
+          ? "placement_deferred"
+          : "ready";
+      return state(targetStatus, {
         sessionId: existing.id,
         lesson: projectLessonForClient(
           await withholdWholeLearnerStepsResolved(
@@ -2344,25 +2437,185 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A reserve-served session says so on every replay (adult provenance).
         ...reserveWireOf((existing as any).qualityGateResult),
         replayed: true,
+        operationState: "ready",
+        ...(prepareIdempotencyKey ? { operationKey: prepareIdempotencyKey } : {}),
       });
     };
-    if (prepareIdempotencyKey) {
-      const [saved] = await db
-        .select()
-        .from(idempotencyKeys)
-        .where(and(
-          eq(idempotencyKeys.tenantId, tenantId),
-          eq(idempotencyKeys.route, prepareIdemRoute),
-          eq(idempotencyKeys.idempotencyKey, prepareIdempotencyKey),
-        ))
-        .limit(1);
-      const savedSessionId = (saved?.responseBody as { sessionId?: string } | null)?.sessionId;
-      const stillValid = saved && (!saved.expiresAt || new Date(saved.expiresAt) > new Date());
-      if (savedSessionId && stillValid) {
-        const replayed = await replayStoredSession(savedSessionId);
-        if (replayed) return replayed;
+
+    const acceptsPreparing =
+      Boolean(prepareIdempotencyKey) &&
+      !reserveFillRequest &&
+      Array.isArray(body.acceptsStatuses) &&
+      body.acceptsStatuses.includes("preparing");
+
+    let activeReservation: PrepareOperationRecord | null = null;
+    if (prepareIdempotencyKey && prepareIntentHash && !reserveFillRequest) {
+      const reservation = await reservePrepareOperation(db, {
+        tenantId,
+        route: prepareIdemRoute,
+        idempotencyKey: prepareIdempotencyKey,
+        intentHash: prepareIntentHash,
+        requestId: prepareRequestId,
+      });
+      if (reservation.kind === "existing") {
+        // A dead operation under a reused key (the Today-plan client keys every
+        // Retry of a task by the same activation command id) is taken over by
+        // this attempt instead of answering its stale outcome for the TTL.
+        const reclaimOrExpired = async (observed: StoredIdempotencyRow) => {
+          const reclaimed = await reclaimPrepareOperation(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+            intentHash: prepareIntentHash,
+            requestId: prepareRequestId,
+            observed,
+          });
+          if (reclaimed) {
+            activeReservation = reclaimed;
+            return null;
+          }
+          return reply.code(409).send({
+            error: "prepare_operation_expired",
+            code: "prepare_operation_expired",
+            operationState: "expired",
+            operationKey: prepareIdempotencyKey,
+            retryable: true,
+            requestId: prepareRequestId,
+          });
+        };
+        let classified = classifyPrepareOperationRow(reservation.row, { expectedIntentHash: prepareIntentHash });
+        if (classified.state === "intent_mismatch") {
+          return reply.code(409).send({
+            error: "idempotency_key_conflict",
+            code: "idempotency_key_conflict",
+            retryable: false,
+            operationKey: prepareIdempotencyKey,
+            requestId: prepareRequestId,
+          });
+        }
+        if (classified.state === "pending") {
+          classified = await waitForPrepareOperation(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+            expectedIntentHash: prepareIntentHash,
+            waitBudgetMs: acceptsPreparing ? prepareInteractiveBudgetMs() : prepareHardDeadlineMs(),
+          });
+        }
+        if (classified.state === "ready") {
+          const replayed = await replayStoredSession(classified.sessionId, {
+            servedStatus: classified.servedStatus,
+            requireEnvelopeGate: classified.envelopeGatePassed === true,
+          });
+          if (replayed) return replayed;
+          // The published session no longer replays (abandoned, release
+          // moved): the key names nothing deliverable, so this attempt
+          // takes the row over and prepares afresh.
+          const observed = await readPrepareOperationRow(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+          });
+          const refused = observed ? await reclaimOrExpired(observed) : null;
+          if (refused) return refused;
+        } else if (classified.state === "refused") {
+          // Only a NON-retryable refusal reaches here (reservePrepareOperation
+          // takes retryable ones over), or one a concurrent owner just
+          // published while this request waited on it — replay that verdict
+          // rather than immediately re-running the same review.
+          return reply.code(classified.statusCode as 409 | 503).send({
+            ...classified.body,
+            operationState: "refused",
+            operationKey: prepareIdempotencyKey,
+            requestId: prepareRequestId,
+          });
+        } else if (classified.state === "pending") {
+          if (acceptsPreparing) {
+            return reply.code(202).send(buildPreparingPayload(prepareIdempotencyKey, classified.record));
+          }
+          // A client that did not opt into `preparing` must never receive a
+          // 202 it would read as a malformed success.
+          return reply.code(503).send({
+            error: "prepare_in_progress",
+            code: "prepare_in_progress",
+            operationState: "pending",
+            operationKey: prepareIdempotencyKey,
+            retryable: true,
+            retryAfterMs: 2000,
+            requestId: prepareRequestId,
+          });
+        } else {
+          const observed = await readPrepareOperationRow(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+          });
+          if (!observed) {
+            // Released underneath us (owner cleaned up): a plain retry wins the insert.
+            const again = await reservePrepareOperation(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+            });
+            if (again.kind === "acquired") activeReservation = again.record;
+            else {
+              return reply.code(503).send({
+                error: "prepare_in_progress",
+                code: "prepare_in_progress",
+                operationState: "pending",
+                operationKey: prepareIdempotencyKey,
+                retryable: true,
+                retryAfterMs: 2000,
+                requestId: prepareRequestId,
+              });
+            }
+          } else {
+            const refused = await reclaimOrExpired(observed);
+            if (refused) return refused;
+          }
+        }
+      } else {
+        activeReservation = reservation.record;
       }
     }
+
+    const CAPTURED_REPLY = Symbol("captured_prepare_reply");
+    interface CapturedReplyResult {
+      [CAPTURED_REPLY]: true;
+      statusCode: number;
+      payload: unknown;
+    }
+    const createReplySink = () => {
+      let statusCode = 200;
+      const sink = {
+        code(n: number) {
+          statusCode = n;
+          return sink;
+        },
+        status(n: number) {
+          statusCode = n;
+          return sink;
+        },
+        send(payload: unknown): CapturedReplyResult {
+          return { [CAPTURED_REPLY]: true, statusCode, payload };
+        },
+      };
+      return sink;
+    };
+    const isCapturedReply = (value: unknown): value is CapturedReplyResult =>
+      Boolean(value && typeof value === "object" && (value as Record<PropertyKey, unknown>)[CAPTURED_REPLY] === true);
+
+    const outerReply = reply;
+    const prepareDeadlineCtrl = new AbortController();
+    const prepareHardTimer = setTimeout(() => {
+      prepareDeadlineCtrl.abort(new Error("prepare_hard_deadline_exceeded"));
+    }, prepareHardDeadlineMs());
+    let publishedOperationTerminal = false;
+
+    const runPrepareBody = async (reply: ReturnType<typeof createReplySink>) => {
+    const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
@@ -5843,11 +6096,134 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (prerequisiteState) curriculumProvenanceBlob.prerequisiteState = prerequisiteState;
     if (assignmentEntry?.objectiveBinding) curriculumProvenanceBlob.assignmentObjectiveBinding = assignmentEntry.objectiveBinding;
 
-    // Session insert + the mandatory lesson.source_served outbox event share
-    // ONE transaction (ADR 0011 §6): the source event exists iff the session
-    // row committed — an unevented serve is structurally impossible.
+    // F1 (lesson-shell): quarantine refusal runs BEFORE session publication so
+    // quarantined content never commits a deliverable session or ready mapping.
+    const preCommitComposeMs = Date.now() - prepareStartedAt;
+    const shellServingQuarantine = (await activeQuarantinesFor(db, {
+      contentVersion: servedContentVersion(composed.lesson.steps as unknown[]),
+    }))[0] ?? null;
+    if (shellServingQuarantine) {
+      if (reserveClaim && !reserveClaim.joined) {
+        await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+      }
+      learningRouteLog.logger.warn(
+        {
+          event: "lesson_shell.content_quarantined_refused",
+          requestId: prepareRequestId,
+          incidentId: shellServingQuarantine.incidentId,
+          contentSource: provenance.contentSource,
+          elapsedMs: Date.now() - prepareStartedAt,
+        },
+        "composed lesson content version is under active quarantine; refusing to serve",
+      );
+      return reply.code(409).send({
+        error: "content_quarantined",
+        code: "content_quarantined",
+        reasonCode: "CONTENT_QUARANTINED",
+        incidentId: shellServingQuarantine.incidentId,
+        replacementRef: shellServingQuarantine.replacementRef,
+        detail: "this content version is under correction and cannot be served",
+        requestId: prepareRequestId,
+      });
+    }
+
+    // Defect #11 / Staging #1260: behind AIVO_UNIFIED_ENVELOPE_GATES the served
+    // lesson runs the unified gate BEFORE session publication so a rejected or
+    // unavailable review NEVER commits a deliverable session, NEVER marks
+    // preparations ready, and NEVER publishes a ready Idempotency-Key mapping.
+    let servedEnvelope: LessonEnvelope | null = null;
+    let gateTelemetry: ServedLessonGateTelemetry | null = null;
+    const gateStartedAt = Date.now();
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
+      const gate = await gateServedShellLesson(db, {
+        tenantId,
+        learnerId,
+        lesson: composed.lesson,
+        envelopeId: `lesson-shell:${preparedSessionId}`,
+        targetGrade: String(gradeTarget),
+        deliveryLevel: String(adaptivePlan?.accessPlan.readingDemand ?? gradeTarget),
+        locale: wholeLearnerSessionLocale(composed.lesson, provenance.qualityGateResult) ?? "en",
+        learnerContextDigest: createHash("sha256")
+          .update(stableStringify({ learnerId, revision: approvedRevision?.id ?? null, requiredAccommodations }))
+          .digest("hex"),
+        requiredAccommodations,
+        renderProfile: envelopeRenderProfileOf(servedRenderProfile),
+        accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
+        functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
+        switchAccess: (servedRenderProfile as { switchScan?: boolean } | null | undefined)?.switchScan === true,
+        certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
+        contentModel: provenance.contentModel,
+        contentSource: provenance.contentSource,
+        signal: prepareDeadlineCtrl.signal,
+        requestId: prepareRequestId,
+      });
+      gateTelemetry = gate.telemetry ?? null;
+      if (gate.ok && gate.participationAdvisory) {
+        learningRouteLog.logger.warn(
+          { event: "lesson_participation_advisory_authored_legacy", requestId: prepareRequestId, learnerId, tutorSlug, contentSource: provenance.contentSource, note: gate.participationAdvisory },
+          "legacy authored lesson below the participation ratio served on the advisory rule",
+        );
+        recordParticipationAdvisory(tutorSlug, provenance.contentSource);
+      }
+      if (!gate.ok) {
+        if (reserveClaim && !reserveClaim.joined) {
+          await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+        }
+        const failedChecks = (gate.envelope?.gateReceipts?.checks ?? [])
+          .filter((c) => c.status === "failed")
+          .map((c) => ({ gateId: c.gateId, ...(c.note ? { note: c.note } : {}) }));
+        learningRouteLog.logger.warn(
+          {
+            event: "lesson_envelope_gate_failed",
+            requestId: prepareRequestId,
+            learnerId,
+            tutorSlug,
+            contentSource: provenance.contentSource,
+            failedGates: gate.failedGates,
+            failedChecks,
+            gateTelemetry,
+          },
+          "served lesson failed the unified envelope gate; refusing to serve",
+        );
+        learningRouteLog.logger.info(
+          {
+            event: "lesson_shell.prepare_trace",
+            requestId: prepareRequestId,
+            tutorSlug,
+            contentSource: provenance.contentSource,
+            reserveHit: Boolean(reserveClaim),
+            composeMs: preCommitComposeMs,
+            gateMs: Date.now() - gateStartedAt,
+            persistMs: 0,
+            elapsedMs: Date.now() - prepareStartedAt,
+            verdictSource: gateTelemetry?.verdictSource ?? "not_invoked",
+            verdictOutcome: gateTelemetry?.verdictOutcome ?? null,
+            stageTimingsMs: gateTelemetry?.stageTimingsMs ?? null,
+            safeReasonCodes: gate.failedGates,
+            committed: false,
+            operationState: "refused",
+          },
+          "lesson-shell prepare trace (refused before publication)",
+        );
+        return reply.code(503).send({
+          error: "lesson_gate_failed",
+          code: "lesson_gate_failed",
+          retryable: true,
+          failedGates: gate.failedGates,
+          requestId: prepareRequestId,
+        });
+      }
+      servedEnvelope = gate.envelope;
+    }
+    const gateMs = Date.now() - gateStartedAt;
+
+    // Session insert + the mandatory lesson.source_served outbox event +
+    // Idempotency-Key `"ready"` publication share ONE transaction (ADR 0011 §6),
+    // running ONLY AFTER quarantine + unified envelope gates have passed.
     const contentHash = servedContentHash;
     const RESERVE_JOINED = Symbol("reserve_joined");
+    const persistStartedAt = Date.now();
     let session: any;
     try {
     session = await db.transaction(async (tx: any) => {
@@ -5912,6 +6288,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // the session stays attributable to the configuration, precedence
           // and versions it was served under (identifiers and versions only).
           qualityGateResult: mergeServeExtras(provenance.qualityGateResult, {
+            ...(servedEnvelope
+              ? {
+                  unifiedEnvelopeGate: {
+                    passed: true,
+                    envelopeId: servedEnvelope.envelopeId,
+                    verdictId: servedEnvelope.gateReceipts?.reviewVerdict?.verdictId ?? null,
+                  },
+                }
+              : {}),
             lessonServingDecision: buildLessonServingDecisionReceipt({
               decision: lessonServing,
               tenantId,
@@ -5979,20 +6364,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         audience: "jetstream:lesson.source_served",
         idempotencyKey: `lesson-source-served:${row.id}`,
       });
-      // B01: the Idempotency-Key names THIS committed session — written in
-      // the same transaction, so a key can never point at an uncommitted row.
-      if (prepareIdempotencyKey) {
-        await tx
-          .insert(idempotencyKeys)
-          .values({
-            tenantId,
-            route: prepareIdemRoute,
-            idempotencyKey: prepareIdempotencyKey,
-            responseBody: { sessionId: row.id },
-            responseStatus: 200,
-            expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
-          })
-          .onConflictDoNothing();
+      // B01 / Staging #1260: publish `"ready"` ONLY in this gate-approved
+      // commit transaction so a key can never name an uncommitted or refused row.
+      if (activeReservation && prepareIdempotencyKey && prepareIntentHash) {
+        await publishPrepareReady(tx, {
+          tenantId,
+          route: prepareIdemRoute,
+          idempotencyKey: prepareIdempotencyKey,
+          intentHash: prepareIntentHash,
+          requestId: prepareRequestId,
+          startedAt: activeReservation.startedAt,
+          leaseExpiresAt: activeReservation.leaseExpiresAt,
+          sessionId: row.id,
+          servedStatus,
+          envelopeGatePassed: Boolean(servedEnvelope),
+        });
       }
       // B01/B04: a committed serve for this (learner, tutor) fulfils the open
       // preparation records behind any "preparing" readiness state, and each
@@ -6028,6 +6414,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       return { ...row, fulfilledPreparations };
     });
+    if (session && activeReservation) publishedOperationTerminal = true;
     } catch (err) {
       if (err === RESERVE_JOINED && reserveClaim) {
         const bound = await boundReserveSession(db, reserveClaim.item.id);
@@ -6037,6 +6424,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
       throw err;
     }
+    const persistMs = Date.now() - persistStartedAt;
     if (!session) {
       if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
       return todayRefusal();
@@ -6301,31 +6689,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       },
     });
 
-    // F1 (lesson-shell): the composed lesson's served content version is
-    // never served while quarantined — prepare refuses with the same
-    // content_quarantined body the sessions route returns; the created
-    // session row is abandoned so nothing half-served lingers.
-    const shellServingQuarantine = (await activeQuarantinesFor(db, {
-      contentVersion: servedContentVersion(composed.lesson.steps as unknown[]),
-    }))[0] ?? null;
-    if (shellServingQuarantine) {
-      learningRouteLog.logger.warn(
-        { event: "lesson_shell.content_quarantined_refused", sessionId: session.id, incidentId: shellServingQuarantine.incidentId },
-        "composed lesson content version is under active quarantine; refusing to serve",
-      );
-      await db
-        .update(lessonSessions)
-        .set({ status: "ABANDONED", sessionData: { quarantine: { incidentId: shellServingQuarantine.incidentId, scopeKind: shellServingQuarantine.scopeKind, scopeValue: shellServingQuarantine.scopeValue } } })
-        .where(eq(lessonSessions.id, session.id));
-      return reply.code(409).send({
-        error: "content_quarantined",
-        reasonCode: "CONTENT_QUARANTINED",
-        incidentId: shellServingQuarantine.incidentId,
-        replacementRef: shellServingQuarantine.replacementRef,
-        detail: "this content version is under correction and cannot be served",
-      });
-    }
-
     // Server-assembled "Same goal, different path" descriptor from the
     // PERSISTED provenance just committed (clients render verbatim). Copy
     // rule: the card names a class goal only when the planner's binding
@@ -6356,65 +6719,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       whyLessonPanelEnabled: await isTenantFlagEnabled(db, tenantId, "whyLessonPanel"),
     });
 
-    // Defect #11: behind AIVO_UNIFIED_ENVELOPE_GATES the served lesson runs the
-    // unified gate (readability, grounding, WS4 accommodations, disclosure and
-    // a real WS9 verdict) and travels as the stamped envelope; a failed gate
-    // refuses the serve instead of rendering unverified content.
-    let servedEnvelope: LessonEnvelope | null = null;
-    if (unifiedEnvelopeGatesEnabled()) {
-      const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
-      const gate = await gateServedShellLesson(db, {
-        tenantId,
-        learnerId,
-        lesson: composed.lesson,
-        envelopeId: `lesson-shell:${session.id}`,
-        targetGrade: String(gradeTarget),
-        deliveryLevel: String(adaptivePlan?.accessPlan.readingDemand ?? gradeTarget),
-        locale: wholeLearnerSessionLocale(composed.lesson, (session as any)?.qualityGateResult) ?? "en",
-        learnerContextDigest: createHash("sha256")
-          .update(stableStringify({ learnerId, revision: approvedRevision?.id ?? null, requiredAccommodations }))
-          .digest("hex"),
-        requiredAccommodations,
-        renderProfile: envelopeRenderProfileOf(servedRenderProfile),
-        accessClass: adaptivePlan ? classifyAccessPlan(adaptivePlan.accessPlan) : null,
-        functioningLevel: brainRow ? ((normalizeRow(brainRow) as any).functioning_level_profile?.level ?? null) : null,
-        switchAccess: (servedRenderProfile as { switchScan?: boolean } | null | undefined)?.switchScan === true,
-        certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
-        contentModel: provenance.contentModel,
+    learningRouteLog.logger.info(
+      {
+        event: "lesson_shell.prepare_trace",
+        requestId: prepareRequestId,
+        tutorSlug,
         contentSource: provenance.contentSource,
-      });
-      if (gate.ok && gate.participationAdvisory) {
-        learningRouteLog.logger.warn(
-          { event: "lesson_participation_advisory_authored_legacy", learnerId, tutorSlug, contentSource: provenance.contentSource, note: gate.participationAdvisory },
-          "legacy authored lesson below the participation ratio served on the advisory rule",
-        );
-        recordParticipationAdvisory(tutorSlug, provenance.contentSource);
-      }
-      if (!gate.ok) {
-        const failedChecks = (gate.envelope?.gateReceipts?.checks ?? [])
-          .filter((c) => c.status === "failed")
-          .map((c) => ({ gateId: c.gateId, ...(c.note ? { note: c.note } : {}) }));
-        learningRouteLog.logger.warn(
-          {
-            event: "lesson_envelope_gate_failed",
-            learnerId,
-            tutorSlug,
-            contentSource: provenance.contentSource,
-            failedGates: gate.failedGates,
-            failedChecks,
-          },
-          "served lesson failed the unified envelope gate; refusing to serve",
-        );
-        await db.update(lessonSessions).set({ status: "ABANDONED" }).where(eq(lessonSessions.id, session.id));
-        return reply.code(503).send({
-          error: "lesson_gate_failed",
-          code: "lesson_gate_failed",
-          retryable: true,
-          failedGates: gate.failedGates,
-        });
-      }
-      servedEnvelope = gate.envelope;
-    }
+        reserveHit: Boolean(reserveClaim),
+        composeMs: preCommitComposeMs,
+        gateMs,
+        persistMs,
+        elapsedMs: Date.now() - prepareStartedAt,
+        verdictSource: gateTelemetry?.verdictSource ?? "not_invoked",
+        verdictOutcome: gateTelemetry?.verdictOutcome ?? null,
+        stageTimingsMs: gateTelemetry?.stageTimingsMs ?? null,
+        safeReasonCodes: [],
+        committed: true,
+        operationState: "ready",
+      },
+      "lesson-shell prepare trace (committed and gate-approved)",
+    );
 
     // Onboarding decision 5: the same served lesson, labelled honestly — the
     // bank cannot measure the enrolled grade yet, so nothing here is a
@@ -6519,6 +6843,298 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : null,
       planVersion: 0,
       agentic: await agenticProbe,
+      ...(prepareIdempotencyKey ? { operationState: "ready" as const, operationKey: prepareIdempotencyKey } : {}),
+    });
+    }; // end runPrepareBody
+
+    const executeAndFinalize = async (): Promise<{ statusCode: number; payload: unknown }> => {
+      const sink = createReplySink();
+      try {
+        const raw = await runPrepareBody(sink);
+        const result = isCapturedReply(raw)
+          ? { statusCode: raw.statusCode, payload: raw.payload }
+          : { statusCode: 200, payload: raw };
+        if (activeReservation && prepareIdempotencyKey && prepareIntentHash && !publishedOperationTerminal) {
+          if (result.statusCode >= 500 || result.statusCode === 409) {
+            const payloadObj =
+              result.payload && typeof result.payload === "object"
+                ? (result.payload as Record<string, unknown>)
+                : { error: "prepare_refused", code: "prepare_refused" };
+            await publishPrepareRefused(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+              startedAt: activeReservation.startedAt,
+              leaseExpiresAt: activeReservation.leaseExpiresAt,
+              statusCode: result.statusCode,
+              body: payloadObj,
+            }).catch(() => undefined);
+            publishedOperationTerminal = true;
+            return {
+              statusCode: result.statusCode,
+              payload: { ...payloadObj, operationState: "refused", operationKey: prepareIdempotencyKey },
+            };
+          }
+          const served = result.payload as { status?: unknown; sessionId?: unknown } | null;
+          const servedStatus =
+            result.statusCode === 200 && served && (served.status === "ready" || served.status === "placement_deferred")
+              ? served.status
+              : null;
+          const servedSessionId =
+            servedStatus && typeof served?.sessionId === "string" && served.sessionId ? served.sessionId : null;
+          if (servedStatus && servedSessionId) {
+            // A session delivered outside the create transaction (a reserve
+            // join replayed through replayStoredSession) is still this
+            // operation's outcome: publish it so a GET after a 202 finds
+            // `ready`, never `not_found`.
+            await publishPrepareReady(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+              intentHash: prepareIntentHash,
+              requestId: prepareRequestId,
+              startedAt: activeReservation.startedAt,
+              leaseExpiresAt: activeReservation.leaseExpiresAt,
+              sessionId: servedSessionId,
+              servedStatus,
+              // Not asserted here; replayStoredSession already refused any
+              // row whose envelope gate recorded a failure.
+              envelopeGatePassed: false,
+            }).catch(() => undefined);
+            publishedOperationTerminal = true;
+          } else {
+            await releasePendingPrepareOperation(db, {
+              tenantId,
+              route: prepareIdemRoute,
+              idempotencyKey: prepareIdempotencyKey,
+            }).catch(() => undefined);
+          }
+        }
+        return result;
+      } catch (err) {
+        if (activeReservation && prepareIdempotencyKey && prepareIntentHash && !publishedOperationTerminal) {
+          await publishPrepareRefused(db, {
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+            intentHash: prepareIntentHash,
+            requestId: prepareRequestId,
+            startedAt: activeReservation.startedAt,
+            leaseExpiresAt: activeReservation.leaseExpiresAt,
+            statusCode: 503,
+            body: {
+              error: "prepare_failed",
+              code: "prepare_failed",
+              retryable: true,
+              requestId: prepareRequestId,
+            },
+          }).catch(() => undefined);
+          publishedOperationTerminal = true;
+        }
+        throw err;
+      } finally {
+        clearTimeout(prepareHardTimer);
+      }
+    };
+
+    const workPromise = executeAndFinalize();
+    if (!acceptsPreparing || !prepareIdempotencyKey) {
+      const outcome = await workPromise;
+      return outerReply.code(outcome.statusCode as 200 | 202 | 400 | 403 | 404 | 409 | 422 | 429 | 503).send(outcome.payload);
+    }
+
+    const INTERACTIVE_BUDGET_ELAPSED = Symbol("prepare_interactive_budget_elapsed");
+    let budgetTimer: ReturnType<typeof setTimeout> | null = null;
+    const budgetRace = new Promise<typeof INTERACTIVE_BUDGET_ELAPSED>((resolve) => {
+      budgetTimer = setTimeout(() => resolve(INTERACTIVE_BUDGET_ELAPSED), prepareInteractiveBudgetMs());
+    });
+    const winner = await Promise.race([workPromise, budgetRace]);
+    if (budgetTimer) clearTimeout(budgetTimer);
+    if (winner === INTERACTIVE_BUDGET_ELAPSED) {
+      // Background continuation: keep running to durable publication/refusal;
+      // swallow rejection here so an async failure never crashes the worker.
+      workPromise.catch((err) => {
+        learningRouteLog.logger.warn(
+          { event: "lesson_shell.prepare_background_failed", requestId: prepareRequestId, tutorSlug, err },
+          "background lesson-shell prepare failed after returning 202 preparing",
+        );
+      });
+      return outerReply.code(202).send(buildPreparingPayload(prepareIdempotencyKey, activeReservation));
+    }
+    return outerReply.code(winner.statusCode as 200 | 202 | 400 | 403 | 404 | 409 | 422 | 429 | 503).send(winner.payload);
+  });
+
+  // ---- Reconcile Prepare Operation (Staging #1260) -------------------------
+  // Authorized, read-only reconciliation for an opaque prepare operation
+  // identity (Idempotency-Key). Works across replicas and after client
+  // disconnect / timeout / cold-path 202 `preparing`. Surfaces `pending` (202),
+  // `ready` (200, gate-approved non-abandoned session only), `refused`
+  // (stored 503/409 refusal), `expired` (200), or `not_found` (404).
+  app.get("/api/learning/lesson-shell/prepare", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "reconcileLessonShellPrepareOperation",
+      summary: "Reconcile the durable outcome of an idempotent lesson-shell prepare operation",
+      querystring: {
+        type: "object",
+        required: ["learnerId", "tutorSlug"],
+        properties: {
+          learnerId: { type: "string" },
+          tutorSlug: { type: "string" },
+          operationKey: { type: "string" },
+        },
+      },
+      response: { 200: LOOSE, 202: LOOSE, 400: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 503: LOOSE },
+    },
+  }, async (request, reply) => {
+    const query = request.query as { learnerId: string; tutorSlug: string; operationKey?: string };
+    const reqIdHeader = request.headers["x-request-id"];
+    const requestId =
+      typeof reqIdHeader === "string" && /^[A-Za-z0-9._:-]{1,128}$/.test(reqIdHeader.trim())
+        ? reqIdHeader.trim()
+        : String(request.id ?? randomUUID());
+    reply.header("x-request-id", requestId);
+
+    if (!isTutorKey(query.tutorSlug)) {
+      return reply.code(404).send({ error: "Unknown tutor", tutorSlug: query.tutorSlug });
+    }
+    const tutorSlug = query.tutorSlug;
+    const learnerId = query.learnerId;
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "read");
+    if (!access) return;
+    const tenantId = access.tenantId;
+
+    const rawKey =
+      request.headers["idempotency-key"] ??
+      request.headers["x-idempotency-key"] ??
+      query.operationKey;
+    const operationKey = typeof rawKey === "string" && rawKey.trim() ? rawKey.trim().slice(0, 200) : null;
+    if (!operationKey) {
+      return reply.code(400).send({ error: "idempotency_key_required", code: "idempotency_key_required" });
+    }
+
+    const release = await readDiscoveryRelease(db, tenantId, learnerId);
+    if (release.managed && !release.active_revision_id) {
+      return reply.code(409).send({ error: "discovery_review_required", state: "missing_brain" });
+    }
+    const routeKey = prepareIdempotencyRoute(learnerId, tutorSlug, release);
+    const row = await readPrepareOperationRow(db, { tenantId, route: routeKey, idempotencyKey: operationKey });
+    const classified = classifyPrepareOperationRow(row);
+
+    if (classified.state === "not_found") {
+      return reply.code(404).send({
+        error: "prepare_operation_not_found",
+        code: "prepare_operation_not_found",
+        operationState: "not_found",
+        operationKey,
+        requestId,
+      });
+    }
+    if (classified.state === "pending") {
+      return reply.code(202).send({
+        status: "preparing",
+        operationState: "pending",
+        operationKey,
+        retryAfterMs: 2000,
+        startedAt: classified.record.startedAt,
+        leaseExpiresAt: classified.record.leaseExpiresAt,
+        requestId,
+      });
+    }
+    if (classified.state === "refused") {
+      return reply.code(classified.statusCode as 409 | 503).send({
+        ...classified.body,
+        operationState: "refused",
+        operationKey,
+        requestId,
+      });
+    }
+    if (classified.state === "expired" || classified.state === "intent_mismatch") {
+      return reply.code(200).send({
+        status: "expired",
+        operationState: "expired",
+        operationKey,
+        error: "prepare_operation_expired",
+        code: "prepare_operation_expired",
+        retryable: true,
+        requestId,
+      });
+    }
+
+    // classified.state === "ready" — verify durable, non-abandoned, gate-approved session.
+    const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, classified.sessionId));
+    const existingShell = existing ? shellOf(existing) : null;
+    const qgr = (existing as any)?.qualityGateResult as { unifiedEnvelopeGate?: { passed?: unknown } } | null | undefined;
+    const gateBlocked =
+      qgr?.unifiedEnvelopeGate?.passed === false ||
+      (classified.envelopeGatePassed === true && unifiedEnvelopeGatesEnabled() && qgr?.unifiedEnvelopeGate?.passed !== true);
+    if (
+      !(
+        existing &&
+        existing.tenantId === tenantId &&
+        existing.learnerId === learnerId &&
+        existing.status !== "ABANDONED" &&
+        existingShell &&
+        sessionMatchesRelease(release, existing) &&
+        !gateBlocked
+      )
+    ) {
+      return reply.code(200).send({
+        status: "expired",
+        operationState: "expired",
+        operationKey,
+        error: "prepare_operation_expired",
+        code: "prepare_operation_expired",
+        retryable: true,
+        requestId,
+      });
+    }
+
+    const shell = getTutorShell(tutorSlug)!;
+    const identity =
+      existing.contentType === "HOMEWORK"
+        ? { ...HOMEWORK_SHELL, name: shell.name, emoji: shell.emoji, subject: shell.subject, slug: shell.slug }
+        : shell;
+    const servePolicyFor = wholeLearnerServePolicyMemo(db, { tenantId, learnerId });
+    const languageState = await resolveInstructionalLanguageState(db, {
+      learnerId,
+      tenantId,
+      clientLocale: null,
+      log: learningRouteLog.logger,
+      subjects: lessonSubjectsFor(tutorSlug),
+    });
+    return reply.code(200).send({
+      status: classified.servedStatus === "placement_deferred" ? "placement_deferred" : "ready",
+      operationState: "ready",
+      operationKey,
+      replayed: true,
+      requestId,
+      asOf: new Date().toISOString(),
+      languageState,
+      tutor: {
+        slug: identity.slug, name: identity.name, emoji: identity.emoji, subject: identity.subject,
+        color: identity.color, tint: identity.tint, border: identity.border,
+        promise: identity.promise, shell: identity.shell,
+        meterLabel: identity.meterLabel, shellName: identity.shellName,
+      },
+      sessionId: existing.id,
+      lesson: projectLessonForClient(
+        await withholdWholeLearnerStepsResolved(
+          db,
+          await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
+          await servePolicyFor(),
+          { locale: wholeLearnerSessionLocale(existingShell.lesson, (existing as any).qualityGateResult) },
+        ),
+        existingShell.renderProfile,
+      ),
+      renderProfile: existingShell.renderProfile,
+      shellState: pickShellState(existingShell.state),
+      ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
+      ...teachingWireForStored(existingShell),
+      stepIndex: existingShell.state.stepIndex ?? 0,
+      ...reserveWireOf((existing as any).qualityGateResult),
     });
   });
 

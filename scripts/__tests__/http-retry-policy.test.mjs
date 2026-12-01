@@ -392,3 +392,28 @@ test("route words are not ids in the diagnostic template", () => {
   assert.equal(endpointTemplate("GET", "https://s/api/bff/family/api/family/activity-feed/e50facc4-06d4-4837-9d45-4c6862310ded"), "GET /api/bff/family/api/family/activity-feed/:id");
   assert.equal(endpointTemplate("GET", "https://s/x/abcdefghijklmnopqrstu9"), "GET /x/:id", "a 20+ char segment with a digit is still an id");
 });
+
+test("caller-assigned requestId is sent as x-request-id on attempt 1 and preserved on HttpRetryError after a timeout", async () => {
+  const hang = (init) => new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true }));
+  const h = harness([hang]);
+  await assert.rejects(
+    fetchWithRetryPolicy(
+      {
+        url: "https://s/api/bff/learning/api/learning/lesson-shell/prepare",
+        init: { method: "POST" },
+        replay: "unsafe",
+        requestId: "fxc-prep-caller123",
+        policy: { requestTimeoutMs: 25 },
+      },
+      h.deps,
+    ),
+    (err) =>
+      err instanceof HttpRetryError &&
+      err.code === "request-timeout" &&
+      err.correlationId === "fxc-prep-caller123" &&
+      /no response within 25 ms/.test(err.message),
+  );
+  assert.equal(h.sent.length, 1);
+  assert.equal(h.sent[0].requestId, "fxc-prep-caller123");
+  assert.equal(DEFAULT_RETRY_POLICY.requestTimeoutMs, 30_000, "route-scoped override leaves DEFAULT_RETRY_POLICY intact");
+});

@@ -316,3 +316,36 @@ test("the manifest floors match the historical lane minimums and may only rise",
   assert.ok(manifest.lanes.core.journeys.length >= manifest.lanes.core.minimum);
   assert.equal(manifest.lanes.fixture.journeys.length, 20);
 });
+
+test("absent fixture report with failed --fixture-diagnostics surfaces 'blocked before Playwright' while failing closed with all 20 missing IDs", () => {
+  const dir = tmp();
+  const diagPath = path.join(dir, "journey-fixture-diagnostics.json");
+  fs.writeFileSync(
+    diagPath,
+    JSON.stringify({
+      schemaVersion: "aivo.staging-fixture-diagnostics/v1",
+      readinessStatus: "not-ready",
+      primaryFailure: {
+        alias: "session.completed_alpha",
+        safeReasonCode: "lesson_gate_failed",
+        requestId: "fxc-prep-abc123",
+        failedGates: ["redteam-review"],
+        detail: "lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: redteam-review)",
+      },
+      blockedDependencies: [
+        { alias: "notification.destination_rows", blockedBy: "session.completed_alpha", detail: "blocked: session.completed_alpha must verify" },
+      ],
+    }),
+  );
+  const r = run(dir, "absent.json", ["--expect", EXPECT, "--lane", "fixture", "--fixture-diagnostics", diagPath]);
+  assert.equal(r.code, 1, "still fails closed when Playwright never ran");
+  assert.equal(r.summary.verdict, "no-report");
+  assert.equal(r.summary.missing, 20);
+  assert.equal(r.summary.missingIds.length, 20);
+  assert.equal(r.summary.blockedBeforePlaywright, true);
+  assert.match(r.summary.blockedReason, /blocked before Playwright: fixture converge failed on session\.completed_alpha \(lesson_gate_failed\)/);
+  assert.equal(r.summary.primaryFailure.alias, "session.completed_alpha");
+  assert.equal(r.summary.primaryFailure.requestId, "fxc-prep-abc123");
+  assert.deepEqual(r.summary.primaryFailure.failedGates, ["redteam-review"]);
+  assert.match(r.out, /blocked before Playwright/);
+});

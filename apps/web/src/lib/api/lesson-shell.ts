@@ -465,6 +465,165 @@ function verifyLegacyLesson(
   };
 }
 
+export const PREPARE_WRITE_TIMEOUT_MS = 45_000;
+export const PREPARE_RECONCILE_BUDGET_MS = 120_000;
+export const PREPARE_RECONCILE_POLL_MS = 2_000;
+
+export interface PrepareLessonShellOptions {
+  signal?: AbortSignal;
+  onPreparing?: () => void;
+  /** Opt into HTTP 202 `preparing` by appending `"preparing"` to outgoing `acceptsStatuses`. */
+  acceptPreparing?: boolean;
+  writeTimeoutMs?: number;
+  reconcileBudgetMs?: number;
+  pollIntervalMs?: number;
+}
+
+/**
+ * Authorized read-only reconciliation for an idempotent lesson-shell prepare
+ * operation (`GET /api/learning/lesson-shell/prepare`). Used when a cold
+ * prepare answers HTTP 202 `preparing` or when a POST response is lost.
+ */
+export async function reconcileLessonShellPrepare(
+  input: { learnerId: string; tutorSlug: string },
+  operationKey: string,
+  opts?: { signal?: AbortSignal },
+): Promise<Result<PrepareLessonResponse>> {
+  const qs = `learnerId=${encodeURIComponent(input.learnerId)}&tutorSlug=${encodeURIComponent(input.tutorSlug)}`;
+  const path = `/api/bff/learning/api/learning/lesson-shell/prepare?${qs}`;
+  const init: RequestInit = {
+    method: "GET",
+    headers: {
+      accept: "application/json",
+      ...authHeaders(),
+      "idempotency-key": operationKey,
+    },
+    ...(opts?.signal ? { signal: opts.signal } : {}),
+  };
+  const outcome = await fetchWithDeadline(apiUrl(path), init, {
+    timeoutMs: READ_TIMEOUT_MS,
+    retry: true,
+    retryOnStatus: false,
+  });
+  if (outcome.kind === "aborted") {
+    return { status: "error", error: { code: "ABORTED", message: "Cancelled", ref: "AIVO-LESSON-ABORTED" } };
+  }
+  if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
+  if (outcome.kind !== "response") {
+    return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-LESSON-NETWORK" } };
+  }
+  const res = outcome.res;
+  const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!res.ok) {
+    const message =
+      (typeof payload?.error === "string" && payload.error) ||
+      (typeof (payload?.error as { message?: string })?.message === "string" &&
+        (payload!.error as { message: string }).message) ||
+      `Request failed (${res.status})`;
+    return {
+      status: "error",
+      error: { code: `SVC_${res.status}`, message, ref: `AIVO-LESSON-${res.status}`, details: payload ?? undefined },
+    };
+  }
+  return { status: "success", data: payload as unknown as PrepareLessonResponse };
+}
+
+function abortableDelay(ms: number, signal?: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) return resolve(false);
+    const t = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(t);
+      resolve(false);
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function postPrepareWithDeadline(
+  path: string,
+  body: unknown,
+  idempotencyKey: string,
+  opts?: { signal?: AbortSignal; timeoutMs?: number },
+): Promise<{ result: Result<PrepareLessonResponse>; httpStatus: number | null; ambiguous: boolean }> {
+  const init: RequestInit = {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      ...authHeaders(),
+      "idempotency-key": idempotencyKey,
+    },
+    body: JSON.stringify(body),
+    ...(opts?.signal ? { signal: opts.signal } : {}),
+  };
+  const outcome = await fetchWithDeadline(apiUrl(path), init, {
+    timeoutMs: opts?.timeoutMs ?? PREPARE_WRITE_TIMEOUT_MS,
+    retry: false,
+  });
+  if (outcome.kind === "aborted") {
+    return {
+      result: { status: "error", error: { code: "ABORTED", message: "Cancelled", ref: "AIVO-LESSON-ABORTED" } },
+      httpStatus: null,
+      ambiguous: false,
+    };
+  }
+  if (outcome.kind === "timeout") {
+    return { result: { status: "error", error: timeoutError() }, httpStatus: null, ambiguous: true };
+  }
+  if (outcome.kind !== "response") {
+    return {
+      result: { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-LESSON-NETWORK" } },
+      httpStatus: null,
+      ambiguous: true,
+    };
+  }
+  const res = outcome.res;
+  const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (res.status === 504) {
+    return {
+      result: {
+        status: "error",
+        error: { code: "SVC_504", message: "Gateway timeout", ref: "AIVO-LESSON-504", details: payload ?? undefined },
+      },
+      httpStatus: 504,
+      ambiguous: true,
+    };
+  }
+  if (!res.ok) {
+    if (payload && payload.status === "error" && payload.error && typeof payload.error === "object") {
+      const error = payload.error as Result<PrepareLessonResponse>["error"];
+      if (error) {
+        return {
+          result: { status: "error", error: { ...error, details: { ...error.details, httpStatus: res.status } } },
+          httpStatus: res.status,
+          ambiguous: false,
+        };
+      }
+    }
+    const message =
+      (typeof payload?.error === "string" && payload.error) ||
+      (typeof (payload?.error as { message?: string })?.message === "string" &&
+        (payload!.error as { message: string }).message) ||
+      `Request failed (${res.status})`;
+    return {
+      result: {
+        status: "error",
+        error: { code: `SVC_${res.status}`, message, ref: `AIVO-LESSON-${res.status}`, details: payload ?? undefined },
+      },
+      httpStatus: res.status,
+      ambiguous: false,
+    };
+  }
+  if (payload && (payload.status === "success" || payload.status === "error")) {
+    return { result: payload as unknown as Result<PrepareLessonResponse>, httpStatus: res.status, ambiguous: false };
+  }
+  return { result: { status: "success", data: payload as unknown as PrepareLessonResponse }, httpStatus: res.status, ambiguous: false };
+}
+
 export async function prepareLessonShell(input: {
   learnerId: string;
   tutorSlug: string;
@@ -490,18 +649,119 @@ export async function prepareLessonShell(input: {
   clientCapabilities?: ClientCapabilities;
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
-}, idempotencyKey?: string): Promise<Result<PrepareLessonResponse>> {
+}, idempotencyKey?: string, opts?: PrepareLessonShellOptions): Promise<Result<PrepareLessonResponse>> {
   const path = "/api/bff/learning/api/learning/lesson-shell/prepare";
-  const first = await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify", idempotencyKey);
-  if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
-    return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
+  if (!idempotencyKey) {
+    const first = await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify");
+    if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
+      return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
+    }
+    const capabilities = { ...input.clientCapabilities };
+    delete capabilities.evidence_form;
+    const second = await jsonCall<PrepareLessonResponse>(path, { ...input, clientCapabilities: capabilities }, "POST", "LESSON", "classify");
+    return verifyLegacyLesson(second, input);
   }
-  // The strict legacy schema rejected the body before a session write. Keep the
-  // capability out of this request only. The same service still owns all gates.
-  const capabilities = { ...input.clientCapabilities };
-  delete capabilities.evidence_form;
-  const second = await jsonCall<PrepareLessonResponse>(path, { ...input, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
-  return verifyLegacyLesson(second, input);
+
+  const wireBody = opts?.acceptPreparing
+    ? {
+        ...input,
+        acceptsStatuses: Array.isArray(input.acceptsStatuses)
+          ? input.acceptsStatuses.includes("preparing")
+            ? input.acceptsStatuses
+            : [...input.acceptsStatuses, "preparing" as const]
+          : (["preparing"] as PrepareAcceptStatus[]),
+      }
+    : input;
+  const startedAt = Date.now();
+  const initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
+    signal: opts?.signal,
+    timeoutMs: opts?.writeTimeoutMs,
+  });
+
+  const initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
+  const isPending =
+    initial.httpStatus === 202 &&
+    (initialData?.status === "preparing" || initialData?.operationState === "pending");
+
+  if (!isPending && !initial.ambiguous) {
+    const first = initial.result;
+    if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
+      return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
+    }
+    const capabilities = { ...input.clientCapabilities };
+    delete capabilities.evidence_form;
+    const second = await jsonCall<PrepareLessonResponse>(path, { ...wireBody, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
+    return verifyLegacyLesson(second, input);
+  }
+
+  // Cold-path 202 `preparing` or ambiguous write (timeout / network / 504):
+  // reconcile ONLY via authorized read `GET /lesson-shell/prepare` with the
+  // same Idempotency-Key — never replaying POST blindly.
+  opts?.onPreparing?.();
+  const reconcileBudgetMs = opts?.reconcileBudgetMs ?? PREPARE_RECONCILE_BUDGET_MS;
+  const defaultPollMs = opts?.pollIntervalMs ?? PREPARE_RECONCILE_POLL_MS;
+  let waitMs = initial.ambiguous
+    ? 0
+    : typeof initialData?.retryAfterMs === "number" && Number.isFinite(initialData.retryAfterMs)
+      ? Math.min(5_000, Math.max(50, initialData.retryAfterMs))
+      : defaultPollMs;
+
+  while (Date.now() - startedAt < reconcileBudgetMs) {
+    if (opts?.signal?.aborted) {
+      return { status: "error", error: { code: "ABORTED", message: "Cancelled", ref: "AIVO-LESSON-ABORTED" } };
+    }
+    if (waitMs > 0) {
+      const remaining = reconcileBudgetMs - (Date.now() - startedAt);
+      if (remaining <= 0) break;
+      const okWait = await abortableDelay(Math.min(waitMs, remaining), opts?.signal);
+      if (!okWait) {
+        return { status: "error", error: { code: "ABORTED", message: "Cancelled", ref: "AIVO-LESSON-ABORTED" } };
+      }
+    }
+    const polled = await reconcileLessonShellPrepare(
+      { learnerId: input.learnerId, tutorSlug: input.tutorSlug },
+      idempotencyKey,
+      { signal: opts?.signal },
+    );
+    if (polled.status === "success" && polled.data) {
+      const pd = polled.data as unknown as Record<string, unknown>;
+      if (pd.operationState === "pending" || pd.status === "preparing") {
+        waitMs =
+          typeof pd.retryAfterMs === "number" && Number.isFinite(pd.retryAfterMs)
+            ? Math.min(5_000, Math.max(50, pd.retryAfterMs))
+            : defaultPollMs;
+        continue;
+      }
+      if (pd.operationState === "expired" || pd.status === "expired") {
+        return {
+          status: "error",
+          error: {
+            code: "prepare_operation_expired",
+            message: "Lesson preparation expired. Please try again.",
+            ref: "AIVO-LESSON-PREPARE-EXPIRED",
+            details: { code: "prepare_operation_expired", operationState: "expired", retryable: true },
+          },
+        };
+      }
+      return polled;
+    }
+    if (polled.status === "error" && polled.error) {
+      // 404 after an ambiguous write means the server never recorded it (or predates GET reconcile):
+      // return the original ambiguous failure honestly instead of replaying POST.
+      if (polled.error.code === "SVC_404" && initial.ambiguous) {
+        return initial.result;
+      }
+      // Typed service refusal (503 lesson_gate_failed, 409 content_quarantined, etc.): never fall back.
+      if (typedServiceRefusalCode(polled.error.details) !== null || polled.error.code === "SVC_503" || polled.error.code === "SVC_409") {
+        return polled;
+      }
+      return polled;
+    }
+  }
+
+  return initial.ambiguous
+    ? initial.result
+    : { status: "error", error: timeoutError() };
 }
 
 export interface AdaptLessonResponse {

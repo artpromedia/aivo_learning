@@ -83,6 +83,17 @@ const STRICT = args.includes("--strict-execution");
 // interrupted or crashed, which must never read as a pass.
 const RUNNER_EXIT_ARG = flag("--runner-exit");
 const RUNNER_EXIT = RUNNER_EXIT_ARG === undefined ? null : Number(RUNNER_EXIT_ARG);
+const FIXTURE_DIAGNOSTICS_FILE = flag("--fixture-diagnostics") ?? process.env.JOURNEY_FIXTURE_DIAGNOSTICS;
+
+function readFixtureDiagnostics(diagFile) {
+  if (!diagFile || !fs.existsSync(diagFile)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(diagFile, "utf8"));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 function fail(message) {
   console.error(message);
@@ -90,7 +101,7 @@ function fail(message) {
 }
 
 if (!file) {
-  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--collected]");
+  fail("FAIL: usage: assert-journeys-ran.mjs <results.json> [--min N] [--expect <manifest> --lane <name>] [--summary-out <file>] [--fixture-diagnostics <file>] [--collected]");
 }
 if (EXPECT_FILE && ALLOW_SKIPS) {
   fail("FAIL: --expect enumerates REQUIRED journeys; it cannot be combined with --allow-skips.");
@@ -162,6 +173,9 @@ const summary = {
   runnerExit: RUNNER_EXIT,
   matchBy: expectations?.matchBy ?? "title",
   deferredIds: [],
+  blockedBeforePlaywright: false,
+  blockedReason: null,
+  primaryFailure: null,
   problems: [],
 };
 
@@ -179,12 +193,31 @@ if (!fs.existsSync(file)) {
   // A missing report is itself a failure: the run did not produce evidence.
   summary.verdict = "no-report";
   summary.executionStatus = "no-report";
+  const diag = readFixtureDiagnostics(FIXTURE_DIAGNOSTICS_FILE);
+  if (diag && diag.readinessStatus !== "ready") {
+    summary.blockedBeforePlaywright = true;
+    const pf = diag.primaryFailure ?? null;
+    summary.primaryFailure = pf
+      ? {
+          alias: pf.alias ?? null,
+          safeReasonCode: pf.safeReasonCode ?? null,
+          requestId: pf.requestId ?? null,
+          failedGates: Array.isArray(pf.failedGates) ? pf.failedGates : [],
+          detail: pf.detail ?? null,
+        }
+      : null;
+    summary.blockedReason = pf
+      ? `blocked before Playwright: fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
+      : "blocked before Playwright: fixture convergence did not reach ready";
+    summary.problems.push(summary.blockedReason);
+  }
   summary.problems.push("no Playwright JSON report was produced");
   if (expectations) summary.missingIds = [...expectations.ids];
   summary.missing = summary.missingIds.length;
   writeSummary();
   fail(
     `FAIL: no Playwright JSON report at ${path.resolve(file)} — the journey run produced no evidence.\n` +
+      (summary.blockedReason ? `      ${summary.blockedReason}\n` : "") +
       `      A certification lane must not pass on an absent report.`,
   );
 }

@@ -141,6 +141,8 @@ interface CliArgs {
   leaseSharedResources: string[] | null;
   /** Bounded wait for a held lease before failing (seconds). */
   leaseWaitSeconds: number | null;
+  /** Sanitized diagnostics JSON output (written on BOTH failure and success; never contains secrets). */
+  diagnosticsOut: string | null;
 }
 
 function usage(): never {
@@ -167,6 +169,7 @@ function usage(): never {
       "  --namespace <ns>        lease namespace (default <platform>-<run id>-<attempt>; prod-matching namespaces REJECTED)",
       "  --platform <p>          android|ios|web|shared (default shared)",
       "  --manifest-out <path>   write the JourneyFixtureManifest here",
+      "  --diagnostics-out <p>   write sanitized fixture diagnostics JSON here (both failure and success; no secrets)",
       "  --revision <r>          fixture revision (default: required-state.yaml revision)",
       "  --json                  print the manifest JSON to stdout (logs go to stderr)",
       "  --audit-log <path>      JSONL audit log (default $GITHUB_WORKSPACE/journey-fixture-audit.jsonl)",
@@ -256,6 +259,7 @@ function parseArgs(argv: string[]): CliArgs {
       if (!Number.isFinite(n) || n < 0) usage();
       return n;
     })(),
+    diagnosticsOut: get("--diagnostics-out"),
   };
 }
 
@@ -313,6 +317,21 @@ export interface RequestLedger {
   totals(): Omit<RequestLedgerRow, "endpoint">;
 }
 
+/** Sanitized trace record for one lesson-shell/prepare operation (zero PII/tokens/prompts). */
+export interface PrepareTraceEntry {
+  requestId: string;
+  upstreamRequestId: string | null;
+  operationKey: string;
+  tutorSlug: string;
+  elapsedMs: number;
+  httpStatus: number | null;
+  outcome: "ready" | "refused" | "expired" | "timeout" | "cancelled" | "error";
+  reconcilePolls: number;
+  safeReasonCodes: string[];
+  failedGates: string[];
+  contentSource: string | null;
+}
+
 export interface HttpTransport {
   /**
    * Send one logical request under the retry policy. `replay` defaults from
@@ -320,12 +339,27 @@ export interface HttpTransport {
    * of the transport's cancellation signal: lease release must still run
    * after the invocation is cancelled.
    */
-  send(url: string, init: RequestInit, opts?: { replay?: ReplayClass; signal?: AbortSignal | null }): Promise<Response>;
+  send(
+    url: string,
+    init: RequestInit,
+    opts?: {
+      replay?: ReplayClass;
+      signal?: AbortSignal | null;
+      policy?: Partial<RetryPolicy>;
+      requestId?: string;
+    },
+  ): Promise<Response>;
   /** Tag every request made inside `fn` with the fixture alias being converged (diagnostics only). */
   withAlias<T>(alias: string, fn: () => Promise<T>): Promise<T>;
   /** The section the (sequential) controller core is converging; used when no withAlias scope is active. */
   setAlias(alias: string | null): void;
   ledger: RequestLedger;
+  /** Sanitized lesson-shell/prepare trace entries recorded during this run. */
+  prepareTraces: PrepareTraceEntry[];
+  /** Transport clock, abortable sleep, and active cancellation signal (injectable for tests). */
+  now: () => number;
+  sleep: (ms: number, signal?: AbortSignal) => Promise<void>;
+  signal?: AbortSignal;
 }
 
 export interface HttpTransportOptions {
@@ -351,6 +385,7 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
   const aliasContext = new AsyncLocalStorage<string>();
   let currentAlias: string | null = null;
   const table = new Map<string, RequestLedgerRow>();
+  const prepareTraces: PrepareTraceEntry[] = [];
   const row = (endpoint: string): RequestLedgerRow => {
     let r = table.get(endpoint);
     if (!r) {
@@ -361,6 +396,8 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
   };
   const log = options.log ?? ((line: string) => console.error(line));
   const fetchImpl = options.fetchImpl ?? ((...a: Parameters<typeof fetch>) => fetch(...a));
+  const nowFn = options.deps?.now ?? (() => Date.now());
+  const sleepFn = options.deps?.sleep ?? abortableSleep;
   return {
     ledger: {
       rows: () => [...table.values()].sort((a, b) => b.requests - a.requests || a.endpoint.localeCompare(b.endpoint)),
@@ -376,6 +413,10 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
           { requests: 0, attempts: 0, rateLimited: 0, waitMs: 0, failures: 0 },
         ),
     },
+    prepareTraces,
+    now: nowFn,
+    sleep: sleepFn,
+    ...(options.signal ? { signal: options.signal } : {}),
     withAlias: (alias, fn) => aliasContext.run(alias, fn),
     setAlias: (alias) => {
       currentAlias = alias;
@@ -385,9 +426,19 @@ export function createHttpTransport(options: HttpTransportOptions = {}): HttpTra
       r.requests++;
       const alias = aliasContext.getStore() ?? currentAlias ?? undefined;
       const signal = opts.signal === null ? undefined : (opts.signal ?? options.signal);
+      const mergedPolicy =
+        options.policy || opts.policy ? { ...options.policy, ...opts.policy } : undefined;
       try {
         const res = await fetchWithRetryPolicy(
-          { url, init, ...(opts.replay ? { replay: opts.replay } : {}), ...(alias ? { alias } : {}), ...(signal ? { signal } : {}), ...(options.policy ? { policy: options.policy } : {}) },
+          {
+            url,
+            init,
+            ...(opts.replay ? { replay: opts.replay } : {}),
+            ...(alias ? { alias } : {}),
+            ...(signal ? { signal } : {}),
+            ...(mergedPolicy ? { policy: mergedPolicy } : {}),
+            ...(opts.requestId ? { requestId: opts.requestId } : {}),
+          },
           {
             ...options.deps,
             fetch: async (u, i) => {
@@ -884,6 +935,29 @@ export function describeUpstreamError(json: unknown): string {
   return parts.join("").trim();
 }
 
+/**
+ * Route-scoped timeouts for `POST /api/bff/learning/api/learning/lesson-shell/prepare`
+ * and its authorized read reconciliation (`GET /api/learning/lesson-shell/prepare`).
+ * Coherent with learning-svc's 25s interactive budget, NGINX's 60s proxy read
+ * timeout, learning-svc's 110s hard prepare deadline, and the 1200s lease budget.
+ */
+export const LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS = 45_000;
+export const LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS = 120_000;
+export const LESSON_SHELL_PREPARE_POLL_MS = 2_000;
+
+export function prepareOperationKey(): string {
+  return `fixture-prepare.${randomUUID()}`;
+}
+
+export function prepareRequestId(): string {
+  return `fxc-prep-${randomUUID().replace(/-/g, "").slice(0, 12)}`;
+}
+
+function safeEchoedRequestId(res: Response): string | null {
+  const raw = res.headers.get("x-request-id");
+  return raw && /^[A-Za-z0-9._:-]{1,128}$/.test(raw.trim()) ? raw.trim() : null;
+}
+
 export function buildLiveApi(
   base: string,
   env: Record<string, string | undefined>,
@@ -898,7 +972,8 @@ export function buildLiveApi(
     session?: Session,
     extraHeaders?: Record<string, string>,
     replay?: ReplayClass,
-  ): Promise<{ status: number; json: unknown; setCookies: string[] }> {
+    sendOpts?: { policy?: Partial<RetryPolicy>; requestId?: string },
+  ): Promise<{ status: number; json: unknown; setCookies: string[]; upstreamRequestId: string | null }> {
     const headers: Record<string, string> = {
       accept: "application/json",
       ...(body !== undefined ? { "content-type": "application/json" } : {}),
@@ -914,12 +989,16 @@ export function buildLiveApi(
         ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
         redirect: "manual",
       },
-      replay ? { replay } : {},
+      {
+        ...(replay ? { replay } : {}),
+        ...(sendOpts?.policy ? { policy: sendOpts.policy } : {}),
+        ...(sendOpts?.requestId ? { requestId: sendOpts.requestId } : {}),
+      },
     );
     const json = await res.json().catch(() => null);
     const h = res.headers as unknown as { getSetCookie?: () => string[] };
     const setCookies = typeof h.getSetCookie === "function" ? h.getSetCookie() : ([res.headers.get("set-cookie")].filter(Boolean) as string[]);
-    return { status: res.status, json, setCookies };
+    return { status: res.status, json, setCookies, upstreamRequestId: safeEchoedRequestId(res) };
   }
 
   // The web-local subjects fallback exists for an UNAVAILABLE BFF hop (network
@@ -1394,22 +1473,275 @@ export function buildLiveApi(
           .map((row) => ({ id: row.id, ...(typeof row.kind === "string" ? { kind: row.kind } : {}) }));
       },
       async prepare(session, input) {
-        const r = await req("POST", "/api/bff/learning/api/learning/lesson-shell/prepare", {
-          learnerId: input.learnerId,
-          tutorSlug: input.tutorSlug,
-          mode: input.mode ?? "lesson",
-          startFresh: input.startFresh ?? true,
-        }, session, undefined, WRITE_REPLAY.lessonShellPrepare);
-        const j = r.json as { status?: string; sessionId?: string; error?: string; failedGates?: unknown } | null;
-        if (r.status !== 200 || !j?.sessionId) {
-          // A 200 without a session is a gate state (baseline_required, missing_brain, …).
-          const gates = Array.isArray(j?.failedGates)
+        const opKey = prepareOperationKey();
+        const reqId = prepareRequestId();
+        const startedAt = transport.now();
+        let upstreamRequestId: string | null = null;
+        let reconcilePolls = 0;
+
+        type PrepareWire = {
+          status?: string;
+          operationState?: string;
+          sessionId?: string;
+          error?: string;
+          code?: string;
+          failedGates?: unknown;
+          retryAfterMs?: unknown;
+          contentSource?: unknown;
+          requestId?: unknown;
+        };
+
+        const gatesOf = (j: PrepareWire | null): string[] =>
+          Array.isArray(j?.failedGates)
             ? j.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0)
             : [];
+
+        const recordTrace = (partial: Omit<PrepareTraceEntry, "requestId" | "upstreamRequestId" | "operationKey" | "tutorSlug" | "elapsedMs" | "reconcilePolls">) => {
+          transport.prepareTraces.push({
+            requestId: reqId,
+            upstreamRequestId,
+            operationKey: opKey,
+            tutorSlug: input.tutorSlug,
+            elapsedMs: Math.max(0, transport.now() - startedAt),
+            reconcilePolls,
+            ...partial,
+          });
+        };
+
+        const formatFailure = (status: number, j: PrepareWire | null): string => {
+          const gates = gatesOf(j);
           const suffix = gates.length > 0 ? ` (failedGates: ${gates.join(", ")})` : "";
-          throw new Error(`lesson-shell prepare failed: HTTP ${r.status} ${j?.status ?? j?.error ?? ""}${suffix}`.trim());
+          const why = j?.status ?? j?.code ?? j?.error ?? "";
+          return `lesson-shell prepare failed: HTTP ${status} ${why}${suffix} [requestId=${reqId}]`.trim();
+        };
+
+        let postRes: { status: number; json: unknown; upstreamRequestId: string | null } | null = null;
+        let postTimeoutErr: HttpRetryError | null = null;
+        try {
+          postRes = await req(
+            "POST",
+            "/api/bff/learning/api/learning/lesson-shell/prepare",
+            {
+              learnerId: input.learnerId,
+              tutorSlug: input.tutorSlug,
+              mode: input.mode ?? "lesson",
+              startFresh: input.startFresh ?? true,
+              acceptsStatuses: ["preparing"],
+            },
+            session,
+            { "idempotency-key": opKey },
+            WRITE_REPLAY.lessonShellPrepare,
+            {
+              policy: { requestTimeoutMs: LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS },
+              requestId: reqId,
+            },
+          );
+          upstreamRequestId = postRes.upstreamRequestId;
+        } catch (err) {
+          if (err instanceof HttpRetryError && err.code === "request-timeout") {
+            // Ambiguous write: NEVER replay POST; reconcile through the authorized GET below.
+            postTimeoutErr = err;
+          } else {
+            const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
+            recordTrace({
+              httpStatus: err instanceof HttpRetryError ? err.status : null,
+              outcome: isCancelled ? "cancelled" : "error",
+              safeReasonCodes: [err instanceof HttpRetryError ? err.code : "prepare_transport_error"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw err;
+          }
         }
-        return { sessionId: j.sessionId };
+
+        if (postRes) {
+          const j = postRes.json as PrepareWire | null;
+          if (!upstreamRequestId && typeof j?.requestId === "string" && j.requestId) {
+            upstreamRequestId = j.requestId;
+          }
+          if (postRes.status === 200 && j?.sessionId) {
+            recordTrace({
+              httpStatus: 200,
+              outcome: "ready",
+              safeReasonCodes: [],
+              failedGates: [],
+              contentSource: typeof j.contentSource === "string" ? j.contentSource : null,
+            });
+            return { sessionId: j.sessionId };
+          }
+          const isPending =
+            postRes.status === 202 &&
+            (j?.status === "preparing" || j?.operationState === "pending");
+          if (!isPending) {
+            const gates = gatesOf(j);
+            const reason = String(j?.code ?? j?.error ?? j?.status ?? `http_${postRes.status}`);
+            recordTrace({
+              httpStatus: postRes.status,
+              outcome: postRes.status === 503 || postRes.status === 409 ? "refused" : "error",
+              safeReasonCodes: reason ? [reason] : [],
+              failedGates: gates,
+              contentSource: typeof j?.contentSource === "string" ? j.contentSource : null,
+            });
+            throw new Error(formatFailure(postRes.status, j));
+          }
+        }
+
+        // Reconcile pending (202) or timed-out POST through authorized GET only.
+        const reconcilePath = `/api/bff/learning/api/learning/lesson-shell/prepare?learnerId=${encodeURIComponent(input.learnerId)}&tutorSlug=${encodeURIComponent(input.tutorSlug)}`;
+        const initialJson = (postRes?.json ?? null) as PrepareWire | null;
+        let pollWaitMs = postTimeoutErr
+          ? 0
+          : typeof initialJson?.retryAfterMs === "number" && Number.isFinite(initialJson.retryAfterMs)
+            ? Math.min(5_000, Math.max(500, initialJson.retryAfterMs))
+            : LESSON_SHELL_PREPARE_POLL_MS;
+
+        while (true) {
+          if (transport.signal?.aborted) {
+            recordTrace({
+              httpStatus: null,
+              outcome: "cancelled",
+              safeReasonCodes: ["cancelled"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw new HttpRetryError(
+              "cancelled",
+              "GET /api/bff/learning/api/learning/lesson-shell/prepare",
+              `prepare reconciliation cancelled [requestId=${reqId}]`,
+              { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+            );
+          }
+          const elapsed = transport.now() - startedAt;
+          const remaining = LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS - elapsed;
+          if (remaining <= 0) break;
+          if (pollWaitMs > 0) {
+            try {
+              await transport.sleep(Math.min(pollWaitMs, remaining), transport.signal);
+            } catch {
+              recordTrace({
+                httpStatus: null,
+                outcome: "cancelled",
+                safeReasonCodes: ["cancelled"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw new HttpRetryError(
+                "cancelled",
+                "GET /api/bff/learning/api/learning/lesson-shell/prepare",
+                `prepare reconciliation cancelled during wait [requestId=${reqId}]`,
+                { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+              );
+            }
+          }
+          if (transport.signal?.aborted) {
+            recordTrace({
+              httpStatus: null,
+              outcome: "cancelled",
+              safeReasonCodes: ["cancelled"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw new HttpRetryError(
+              "cancelled",
+              "GET /api/bff/learning/api/learning/lesson-shell/prepare",
+              `prepare reconciliation cancelled [requestId=${reqId}]`,
+              { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+            );
+          }
+
+          reconcilePolls += 1;
+          let pollRes: { status: number; json: unknown; upstreamRequestId: string | null };
+          try {
+            pollRes = await req("GET", reconcilePath, undefined, session, { "idempotency-key": opKey });
+          } catch (err) {
+            const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
+            recordTrace({
+              httpStatus: err instanceof HttpRetryError ? err.status : null,
+              outcome: isCancelled ? "cancelled" : "timeout",
+              safeReasonCodes: [err instanceof HttpRetryError ? err.code : "reconcile_failed"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw postTimeoutErr && !isCancelled ? postTimeoutErr : err;
+          }
+
+          if (pollRes.upstreamRequestId) upstreamRequestId = pollRes.upstreamRequestId;
+          const pj = pollRes.json as PrepareWire | null;
+          if (pollRes.status === 200 && pj?.sessionId && pj.operationState !== "expired") {
+            recordTrace({
+              httpStatus: 200,
+              outcome: "ready",
+              safeReasonCodes: [],
+              failedGates: [],
+              contentSource: typeof pj.contentSource === "string" ? pj.contentSource : null,
+            });
+            return { sessionId: pj.sessionId };
+          }
+          if (pollRes.status === 202 && (pj?.operationState === "pending" || pj?.status === "preparing")) {
+            pollWaitMs =
+              typeof pj?.retryAfterMs === "number" && Number.isFinite(pj.retryAfterMs)
+                ? Math.min(5_000, Math.max(500, pj.retryAfterMs))
+                : LESSON_SHELL_PREPARE_POLL_MS;
+            continue;
+          }
+          if (pollRes.status === 200 && (pj?.operationState === "expired" || pj?.status === "expired")) {
+            recordTrace({
+              httpStatus: 200,
+              outcome: "expired",
+              safeReasonCodes: ["prepare_operation_expired"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw new Error(`lesson-shell prepare failed: prepare_operation_expired [requestId=${reqId}]`);
+          }
+          if (pollRes.status === 404) {
+            if (postTimeoutErr) {
+              // The server never recorded the timed-out write (or predates GET reconcile);
+              // never replay POST — surface the original request-timeout honestly.
+              recordTrace({
+                httpStatus: null,
+                outcome: "timeout",
+                safeReasonCodes: ["request-timeout", "prepare_operation_not_found"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw postTimeoutErr;
+            }
+            recordTrace({
+              httpStatus: 404,
+              outcome: "expired",
+              safeReasonCodes: ["prepare_operation_not_found"],
+              failedGates: [],
+              contentSource: null,
+            });
+            throw new Error(`lesson-shell prepare failed: HTTP 404 prepare_operation_not_found [requestId=${reqId}]`);
+          }
+          // Terminal refusal (503 lesson_gate_failed, 409 content_quarantined, etc.)
+          const gates = gatesOf(pj);
+          const reason = String(pj?.code ?? pj?.error ?? pj?.status ?? `http_${pollRes.status}`);
+          recordTrace({
+            httpStatus: pollRes.status,
+            outcome: pollRes.status === 503 || pollRes.status === 409 ? "refused" : "error",
+            safeReasonCodes: reason ? [reason] : [],
+            failedGates: gates,
+            contentSource: typeof pj?.contentSource === "string" ? pj.contentSource : null,
+          });
+          throw new Error(formatFailure(pollRes.status, pj));
+        }
+
+        recordTrace({
+          httpStatus: postRes?.status ?? null,
+          outcome: "timeout",
+          safeReasonCodes: ["prepare_reconcile_timeout"],
+          failedGates: [],
+          contentSource: null,
+        });
+        throw new HttpRetryError(
+          "request-timeout",
+          "POST /api/bff/learning/api/learning/lesson-shell/prepare",
+          `operation remained pending after ${reconcilePolls} reconcile poll(s) (${Math.max(0, transport.now() - startedAt)} ms) [requestId=${reqId}]`,
+          { attempts: 1 + reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: postRes?.status ?? null, correlationId: reqId },
+        );
       },
       async complete(session, sessionId) {
         const r = await req("POST", `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`, {}, session, undefined, WRITE_REPLAY.lessonShellComplete);
@@ -1810,6 +2142,213 @@ export function buildLeaseStore(api: ControllerApi, leaseDir: string | null): Le
 // main
 // ─────────────────────────────────────────────────────────────────────────────
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Sanitized diagnostics artifact (Staging #1260)
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface SanitizedAliasDiagnostic {
+  alias: string;
+  status: "verified" | "failed";
+  action: string;
+  blockedByDependency: boolean;
+  safeReasonCode: string | null;
+  detail: string;
+}
+
+export interface SanitizedFixtureDiagnostics {
+  schemaVersion: "aivo.staging-fixture-diagnostics/v1";
+  generatedAt: string;
+  verb: string;
+  platform: string;
+  namespace: string;
+  candidateSha: string | null;
+  fixtureRevision: string | null;
+  runId: string | null;
+  runAttempt: string | null;
+  readinessStatus: "ready" | "not-ready";
+  selectedAliasCount: number;
+  verifiedAliasCount: number;
+  failedAliasCount: number;
+  selectedAliases: SanitizedAliasDiagnostic[];
+  primaryFailure: {
+    alias: string;
+    safeReasonCode: string;
+    detail: string;
+    requestId: string | null;
+    upstreamRequestId: string | null;
+    elapsedMs: number | null;
+    failedGates: string[];
+  } | null;
+  blockedDependencies: Array<{
+    alias: string;
+    blockedBy: string | null;
+    detail: string;
+  }>;
+  leases: Array<{
+    resource: string;
+    status: string;
+  }>;
+  requests: {
+    totals: Omit<RequestLedgerRow, "endpoint">;
+    byEndpoint: RequestLedgerRow[];
+  };
+  prepareTraces: PrepareTraceEntry[];
+}
+
+function collectSecretValues(
+  env: Record<string, string | undefined>,
+  leasedSecrets: Record<string, string> = {},
+): string[] {
+  const secretKeyPattern = /(TOKEN|PASSWORD|SECRET|KEY|COOKIE|CREDENTIAL|PIN|EMAIL)/i;
+  const values = new Set<string>();
+  for (const [k, v] of Object.entries(env)) {
+    if (secretKeyPattern.test(k) && typeof v === "string" && v.trim().length >= 4) {
+      values.add(v.trim());
+    }
+  }
+  for (const v of Object.values(leasedSecrets)) {
+    if (typeof v === "string" && v.trim().length >= 4) {
+      values.add(v.trim());
+    }
+  }
+  return [...values];
+}
+
+function sanitizeDiagnosticText(raw: string, secrets: readonly string[]): string {
+  let text = boundErrorField(raw) ?? "";
+  text = text.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[redacted-email]");
+  for (const s of secrets) {
+    if (s.length >= 4 && text.includes(s)) {
+      text = text.split(s).join("[redacted]");
+    }
+  }
+  return text;
+}
+
+function classifySafeReasonCode(detail: string): string {
+  if (/^blocked:/i.test(detail)) return "blocked_dependency";
+  if (/request-timeout/i.test(detail)) return "request_timeout";
+  if (/lesson_gate_failed/i.test(detail)) return "lesson_gate_failed";
+  if (/content_quarantined/i.test(detail)) return "content_quarantined";
+  if (/prepare_operation_expired/i.test(detail)) return "prepare_operation_expired";
+  if (/rate-limit-budget-exhausted/i.test(detail)) return "rate_limit_budget_exhausted";
+  if (/fixture-auth:/i.test(detail)) return "fixture_auth_missing";
+  if (/staging-test-mode:/i.test(detail)) return "staging_test_mode_disabled";
+  const httpMatch = /HTTP\s+(\d{3})/i.exec(detail);
+  if (httpMatch) return `http_${httpMatch[1]}`;
+  return "convergence_failed";
+}
+
+function blockedByAliasOf(detail: string): string | null {
+  const m = /^blocked:\s*([a-z0-9_.-]+)/i.exec(detail.trim());
+  return m ? m[1] : null;
+}
+
+/**
+ * Build a strictly sanitized diagnostics JSON object suitable for upload with
+ * `staging-journey-report` on BOTH failure and success. Excludes secrets,
+ * tokens, cookies, emails, prompts, and raw payloads.
+ */
+export function buildSanitizedDiagnostics(input: {
+  result: Awaited<ReturnType<typeof runController>>;
+  transport: Pick<HttpTransport, "ledger" | "prepareTraces">;
+  env: Record<string, string | undefined>;
+  verb: string;
+  platform: string;
+  namespace: string;
+}): SanitizedFixtureDiagnostics {
+  const { result, transport, env, verb, platform, namespace } = input;
+  const secrets = collectSecretValues(env, result.leasedSecrets);
+  const selectedAliases: SanitizedAliasDiagnostic[] = [];
+  const blockedDependencies: SanitizedFixtureDiagnostics["blockedDependencies"] = [];
+
+  for (const e of result.manifest.entries) {
+    if (e.verification.status === "not-selected") continue;
+    const status = e.verification.status === "verified" ? "verified" : "failed";
+    const rawDetail = e.verification.detail ?? "";
+    const blockedBy = status === "failed" ? blockedByAliasOf(rawDetail) : null;
+    const blockedByDependency = blockedBy !== null;
+    const detail = sanitizeDiagnosticText(rawDetail, secrets);
+    const safeReasonCode = status === "failed" ? classifySafeReasonCode(rawDetail) : null;
+    selectedAliases.push({
+      alias: e.alias,
+      status,
+      action: e.action,
+      blockedByDependency,
+      safeReasonCode,
+      detail,
+    });
+    if (blockedByDependency) {
+      blockedDependencies.push({
+        alias: e.alias,
+        blockedBy,
+        detail,
+      });
+    }
+  }
+
+  const failedEntries = selectedAliases.filter((a) => a.status === "failed");
+  const rootFailed = failedEntries.find((a) => !a.blockedByDependency) ?? failedEntries[0] ?? null;
+  const lastPrepareTrace = transport.prepareTraces.length > 0 ? transport.prepareTraces[transport.prepareTraces.length - 1] : null;
+  const matchedTrace =
+    rootFailed?.alias === "session.completed_alpha" && lastPrepareTrace ? lastPrepareTrace : null;
+
+  const primaryFailure = rootFailed
+    ? {
+        alias: rootFailed.alias,
+        safeReasonCode: rootFailed.safeReasonCode ?? "convergence_failed",
+        detail: rootFailed.detail,
+        requestId: matchedTrace?.requestId ?? null,
+        upstreamRequestId: matchedTrace?.upstreamRequestId ?? null,
+        elapsedMs: matchedTrace?.elapsedMs ?? null,
+        failedGates: matchedTrace ? [...matchedTrace.failedGates] : [],
+      }
+    : null;
+
+  const diagnostics: SanitizedFixtureDiagnostics = {
+    schemaVersion: "aivo.staging-fixture-diagnostics/v1",
+    generatedAt: new Date().toISOString(),
+    verb,
+    platform,
+    namespace,
+    candidateSha: result.manifest.releaseSha ?? null,
+    fixtureRevision: result.manifest.revision ?? null,
+    runId: env.GITHUB_RUN_ID ?? null,
+    runAttempt: env.GITHUB_RUN_ATTEMPT ?? null,
+    readinessStatus: result.manifest.readiness.status === "ready" ? "ready" : "not-ready",
+    selectedAliasCount: selectedAliases.length,
+    verifiedAliasCount: selectedAliases.filter((a) => a.status === "verified").length,
+    failedAliasCount: failedEntries.length,
+    selectedAliases,
+    primaryFailure,
+    blockedDependencies,
+    leases: (result.manifest.lease.mutable ?? []).map((l) => ({
+      resource: l.resource,
+      status: l.status,
+    })),
+    requests: {
+      totals: transport.ledger.totals(),
+      byEndpoint: transport.ledger.rows(),
+    },
+    prepareTraces: transport.prepareTraces.map((t) => ({
+      ...t,
+      requestId: sanitizeDiagnosticText(t.requestId, secrets),
+      upstreamRequestId: t.upstreamRequestId ? sanitizeDiagnosticText(t.upstreamRequestId, secrets) : null,
+      safeReasonCodes: t.safeReasonCodes.map((c) => sanitizeDiagnosticText(c, secrets)),
+      failedGates: t.failedGates.map((g) => sanitizeDiagnosticText(g, secrets)),
+    })),
+  };
+
+  // Final defense-in-depth scan: refuse to emit any known secret value.
+  const serialized = JSON.stringify(diagnostics);
+  for (const s of secrets) {
+    if (s.length >= 6 && serialized.includes(s)) {
+      throw new Error("sanitized diagnostics self-check failed: secret value detected in diagnostics payload");
+    }
+  }
+  return diagnostics;
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
   const log = (line: string) => console.error(line);
@@ -1880,6 +2419,20 @@ async function main(): Promise<void> {
     mkdirSync(path.dirname(path.resolve(args.manifestOut)), { recursive: true });
     writeFileSync(args.manifestOut, `${result.serializedManifest}\n`);
     log(`manifest written → ${args.manifestOut}`);
+  }
+  if (args.diagnosticsOut) {
+    const diagnostics = buildSanitizedDiagnostics({
+      result,
+      transport,
+      env: process.env,
+      verb: args.verb,
+      platform: args.platform,
+      namespace,
+    });
+    const diagPath = path.resolve(args.diagnosticsOut);
+    mkdirSync(path.dirname(diagPath), { recursive: true });
+    writeFileSync(diagPath, `${JSON.stringify(diagnostics, null, 2)}\n`);
+    log(`sanitized diagnostics written → ${args.diagnosticsOut}`);
   }
   if (args.secretsOut) {
     // Leased raw tokens (invite aliases) — written ONLY here, mode 600, and

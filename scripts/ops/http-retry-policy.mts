@@ -204,7 +204,13 @@ export class HttpRetryError extends Error {
   readonly attempts: number;
   readonly elapsedMs: number;
   readonly status: number | null;
-  constructor(code: RetryFailureCode, endpoint: string, detail: string, info: { attempts: number; elapsedMs: number; status: number | null }) {
+  readonly correlationId?: string;
+  constructor(
+    code: RetryFailureCode,
+    endpoint: string,
+    detail: string,
+    info: { attempts: number; elapsedMs: number; status: number | null; correlationId?: string },
+  ) {
     super(`${code}: ${endpoint} — ${detail}`);
     this.name = "HttpRetryError";
     this.code = code;
@@ -212,6 +218,7 @@ export class HttpRetryError extends Error {
     this.attempts = info.attempts;
     this.elapsedMs = info.elapsedMs;
     this.status = info.status;
+    if (info.correlationId) this.correlationId = info.correlationId;
   }
 }
 
@@ -331,6 +338,8 @@ export interface RetryRequest {
   /** Caller cancellation; aborts the in-flight attempt and any pending wait. */
   signal?: AbortSignal;
   policy?: Partial<RetryPolicy>;
+  /** Optional caller-assigned x-request-id for the first attempt (safe correlation token). */
+  requestId?: string;
 }
 
 /**
@@ -348,8 +357,14 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
   const endpoint = endpointTemplate(method, request.url);
   const start = d.now();
   const elapsed = () => d.now() - start;
+  let lastCorrelationId: string | undefined;
   const fail = (code: RetryFailureCode, detail: string, attempts: number, status: number | null): never => {
-    throw new HttpRetryError(code, endpoint, detail, { attempts, elapsedMs: elapsed(), status });
+    throw new HttpRetryError(code, endpoint, detail, {
+      attempts,
+      elapsedMs: elapsed(),
+      status,
+      ...(lastCorrelationId ? { correlationId: lastCorrelationId } : {}),
+    });
   };
   const cancelled = (attempt: number, status: number | null) => fail("cancelled", `cancelled after ${attempt} attempt(s)`, attempt, status);
   /** A wait is only worth taking when a full attempt still fits the budget after it. */
@@ -358,7 +373,8 @@ export async function fetchWithRetryPolicy(request: RetryRequest, deps: Partial<
 
   for (let attempt = 1; ; attempt++) {
     if (request.signal?.aborted) cancelled(attempt - 1, null);
-    const correlationId = d.correlationId();
+    const correlationId = attempt === 1 && request.requestId ? request.requestId : d.correlationId();
+    lastCorrelationId = correlationId;
     // A plain object (callers and tests read init.headers by key), plus this
     // attempt's correlation id.
     const headers: Record<string, string> = {};

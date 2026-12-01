@@ -1764,6 +1764,11 @@
           "minCases": 11
         },
         {
+          "file": "tests/lesson-shell-prepare-recovery.integration.test.ts",
+          "shard": 2,
+          "minCases": 6
+        },
+        {
           "file": "tests/lesson-shell-quarantine.test.ts",
           "shard": 2,
           "minCases": 2

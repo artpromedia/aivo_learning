@@ -127,7 +127,7 @@ describe("BFF proxy — the upstream rate-limit contract survives the hop", () =
     expect(unreachable.headers.get("retry-after")).toBeNull();
   });
 
-  it("leaves normal responses unchanged: the caching contract only, no rate-limit headers", async () => {
+  it("leaves normal responses unchanged: caching and x-request-id correlation only, no rate-limit headers", async () => {
     process.env.FAMILY_SVC_URL = "http://family-svc.internal";
     vi.stubGlobal(
       "fetch",
@@ -150,7 +150,8 @@ describe("BFF proxy — the upstream rate-limit contract survives the hop", () =
     expect(res.headers.get("cache-control")).toBe("private, max-age=30");
     expect(res.headers.get("etag")).toBe('W/"abc"');
     expect(res.headers.get("vary")).toBe("authorization");
-    for (const h of ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-request-id", "set-cookie"]) {
+    expect(res.headers.get("x-request-id")).toBe("fxc-abc123-8");
+    for (const h of ["retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "set-cookie"]) {
       expect(res.headers.get(h), h).toBeNull();
     }
   });

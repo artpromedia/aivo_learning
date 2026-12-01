@@ -40,6 +40,7 @@ let markdownOut = null;
 let authExpect = null;
 let hermeticReport = null;
 let hermeticExecution = null;
+let fixtureDiagnosticsFile = null;
 for (let i = 0; i < args.length; i += 1) {
   const a = args[i];
   if (a === "--lane") {
@@ -51,6 +52,7 @@ for (let i = 0; i < args.length; i += 1) {
   else if (a === "--auth-expect") authExpect = args[++i];
   else if (a === "--hermetic-report") hermeticReport = args[++i];
   else if (a === "--hermetic-execution") hermeticExecution = args[++i];
+  else if (a === "--fixture-diagnostics") fixtureDiagnosticsFile = args[++i];
 }
 if (!out) {
   console.error("usage: journey-evidence-summary.mjs --lane <name>=<summary.json> ... --out <file> [--expect <manifest>] [--markdown-out <file>]");
@@ -66,6 +68,7 @@ function readJson(file) {
 }
 
 const manifest = expectFile ? readJson(expectFile) : null;
+const fixtureDiagnostics = fixtureDiagnosticsFile && fs.existsSync(fixtureDiagnosticsFile) ? readJson(fixtureDiagnosticsFile) : null;
 
 function laneRecord({ name, file }) {
   const expectedIds = manifest?.lanes?.[name]?.journeys ?? null;
@@ -89,6 +92,9 @@ function laneRecord({ name, file }) {
       flakyIds: [],
       timedOut: 0,
       details: {},
+      blockedBeforePlaywright: false,
+      blockedReason: null,
+      primaryFailure: null,
       detail: fs.existsSync(file) ? "summary file unreadable" : "no lane summary was produced (lane never ran or died before asserting)",
     };
   }
@@ -111,6 +117,9 @@ function laneRecord({ name, file }) {
     executionStatus: summary.executionStatus ?? "unknown",
     runnerExit: summary.runnerExit ?? null,
     deferredIds: summary.deferredIds ?? [],
+    blockedBeforePlaywright: summary.blockedBeforePlaywright === true,
+    blockedReason: summary.blockedReason ?? null,
+    primaryFailure: summary.primaryFailure ?? null,
     execution: summary.execution ?? null,
     report: summary.report ?? null,
   };
@@ -197,6 +206,18 @@ if (authExpect) {
     record.clerk.waived === false ? "pass" : "HOLD";
 }
 
+if (fixtureDiagnostics) {
+  record.fixtureDiagnostics = {
+    schemaVersion: fixtureDiagnostics.schemaVersion ?? null,
+    readinessStatus: fixtureDiagnostics.readinessStatus ?? null,
+    selectedAliasCount: fixtureDiagnostics.selectedAliasCount ?? null,
+    verifiedAliasCount: fixtureDiagnostics.verifiedAliasCount ?? null,
+    failedAliasCount: fixtureDiagnostics.failedAliasCount ?? null,
+    primaryFailure: fixtureDiagnostics.primaryFailure ?? null,
+    blockedDependencies: Array.isArray(fixtureDiagnostics.blockedDependencies) ? fixtureDiagnostics.blockedDependencies : [],
+  };
+}
+
 fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(record, null, 2)}\n`, "utf8");
 
@@ -210,9 +231,19 @@ md.push("");
 md.push(`| lane | status | expected | passed | failed | skipped / not-run | missing |`);
 md.push(`|---|---|---:|---:|---:|---:|---:|`);
 for (const l of record.lanes) {
-  md.push(`| ${l.lane} | ${l.status} | ${l.expected ?? "—"} | ${l.passed} | ${l.failed} | ${l.notRun ?? l.skipped} | ${l.missing ?? 0} |`);
+  const statusLabel = l.blockedBeforePlaywright
+    ? `${l.status} (blocked before Playwright)`
+    : l.status;
+  md.push(`| ${l.lane} | ${statusLabel} | ${l.expected ?? "—"} | ${l.passed} | ${l.failed} | ${l.notRun ?? l.skipped} | ${l.missing ?? 0} |`);
 }
 md.push("");
+for (const l of record.lanes) {
+  if (l.blockedBeforePlaywright && l.blockedReason) {
+    const reqPart = l.primaryFailure?.requestId ? ` (requestId \`${l.primaryFailure.requestId}\`)` : "";
+    md.push(`> **${l.lane}** — ${l.blockedReason}${reqPart}`);
+    md.push("");
+  }
+}
 if (record.authTraceability) {
   md.push("### Auth requirement traceability (not additional journey counts)");
   md.push("");

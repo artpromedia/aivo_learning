@@ -53,7 +53,19 @@ import {
   CURRICULUM_FIXTURE_FILENAME,
   CURRICULUM_DOCUMENT_DELETE_LIMIT,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, buildLiveApi, describeUpstreamError, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY, learnerOperationKey } from "../ops/staging-fixture-controller.mts";
+import {
+  buildFixturesApi,
+  buildLiveApi,
+  buildSanitizedDiagnostics,
+  describeUpstreamError,
+  writeSecretsOut,
+  createHttpTransport,
+  formatRequestLedger,
+  FIXTURE_ROUTE_REPLAY,
+  learnerOperationKey,
+  LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS,
+} from "../ops/staging-fixture-controller.mts";
+import { HttpRetryError } from "../ops/http-retry-policy.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
@@ -7810,6 +7822,218 @@ test("brain.approved converges third_party_ai consent on mobile/shared --only la
   assert.equal(entryOf(res.manifest, "brain.approved").verification.status, "verified");
   assert.equal(granted.length, 2);
   assert.match(granted[0].evidenceRef, /^staging-fixture-controller:.*:brain-approved$/);
+});
+
+test("live lessonShell.prepare sends Idempotency-Key + pre-write x-request-id + acceptsStatuses: ['preparing'] and reconciles 202 via GET without replaying POST", async () => {
+  const PARENT_SESSION = { userId: "parent-1", tenantId: "t-1", accessToken: "parent-bearer-SECRET" };
+  let now = 1_000_000;
+  const sent = [];
+  let getCount = 0;
+  const transport = createHttpTransport({
+    deps: {
+      now: () => now,
+      sleep: async (ms) => { now += ms; },
+    },
+    fetchImpl: async (url, init) => {
+      const headers = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+      sent.push({ url: String(url), method: init.method ?? "GET", headers, body: init.body ? JSON.parse(init.body) : null });
+      if ((init.method ?? "GET") === "POST") {
+        return new Response(
+          JSON.stringify({ status: "preparing", operationState: "pending", retryAfterMs: 1_000 }),
+          { status: 202, headers: { "content-type": "application/json", "x-request-id": headers["x-request-id"] } },
+        );
+      }
+      getCount += 1;
+      if (getCount === 1) {
+        return new Response(
+          JSON.stringify({ status: "preparing", operationState: "pending", retryAfterMs: 1_000 }),
+          { status: 202, headers: { "content-type": "application/json", "x-request-id": headers["x-request-id"] } },
+        );
+      }
+      return new Response(
+        JSON.stringify({ status: "ready", operationState: "ready", sessionId: "sess-cold-202", contentSource: "generated", replayed: true }),
+        { status: 200, headers: { "content-type": "application/json", "x-request-id": "srv-req-202" } },
+      );
+    },
+  });
+  const live = buildLiveApi(BASE, {}, transport).lessonShell;
+  const prepared = await live.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" });
+  assert.deepEqual(prepared, { sessionId: "sess-cold-202" });
+  assert.equal(sent.filter((s) => s.method === "POST").length, 1, "POST is sent exactly once");
+  assert.equal(sent.filter((s) => s.method === "GET").length, 2, "GET reconciled pending -> ready");
+  const postKey = sent[0].headers["idempotency-key"];
+  assert.match(postKey, /^fixture-prepare\./);
+  assert.match(sent[0].headers["x-request-id"], /^fxc-prep-/);
+  assert.deepEqual(sent[0].body.acceptsStatuses, ["preparing"]);
+  assert.equal(sent[1].headers["idempotency-key"], postKey);
+  assert.equal(sent[2].headers["idempotency-key"], postKey);
+  assert.equal(transport.prepareTraces.length, 1);
+  assert.equal(transport.prepareTraces[0].outcome, "ready");
+  assert.equal(transport.prepareTraces[0].reconcilePolls, 2);
+  assert.equal(transport.prepareTraces[0].contentSource, "generated");
+  assert.equal(LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS, 45_000);
+});
+
+test("live lessonShell.prepare reconciles a timed-out POST via GET (late success, refusal, and 404 never replays POST)", async () => {
+  const PARENT_SESSION = { userId: "parent-1", tenantId: "t-1", accessToken: "parent-bearer-SECRET" };
+  const hangOnceThenGet = (getResponse) => {
+    let now = 2_000_000;
+    const methods = [];
+    const transport = createHttpTransport({
+      policy: { requestTimeoutMs: 25 },
+      deps: {
+        now: () => now,
+        sleep: async (ms) => { now += ms; },
+      },
+      fetchImpl: async (_url, init) => {
+        methods.push(init.method ?? "GET");
+        if (init.method === "POST") {
+          return new Promise((_, reject) => init.signal.addEventListener("abort", () => reject(init.signal.reason), { once: true }));
+        }
+        return getResponse();
+      },
+    });
+    // Force short POST timeout in test without changing the module constant by wrapping transport.send.
+    const origSend = transport.send.bind(transport);
+    transport.send = (url, init, opts = {}) =>
+      origSend(url, init, { ...opts, policy: { ...(opts.policy ?? {}), requestTimeoutMs: 25 } });
+    return { transport, methods };
+  };
+
+  // Case 1: late commit recovered via GET -> returns ready session with 1 POST only
+  const lateOk = hangOnceThenGet(() =>
+    new Response(JSON.stringify({ status: "ready", operationState: "ready", sessionId: "sess-late-ok", replayed: true }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  const resOk = await buildLiveApi(BASE, {}, lateOk.transport).lessonShell.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" });
+  assert.deepEqual(resOk, { sessionId: "sess-late-ok" });
+  assert.deepEqual(lateOk.methods, ["POST", "GET"]);
+
+  // Case 2: late refusal surfaced clearly via GET -> fails with lesson_gate_failed and failedGates
+  const lateRefused = hangOnceThenGet(() =>
+    new Response(
+      JSON.stringify({ error: "lesson_gate_failed", code: "lesson_gate_failed", operationState: "refused", failedGates: ["redteam-review"] }),
+      { status: 503, headers: { "content-type": "application/json" } },
+    ),
+  );
+  await assert.rejects(
+    buildLiveApi(BASE, {}, lateRefused.transport).lessonShell.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    /lesson-shell prepare failed: HTTP 503 lesson_gate_failed \(failedGates: redteam-review\)/,
+  );
+  assert.deepEqual(lateRefused.methods, ["POST", "GET"]);
+  assert.equal(lateRefused.transport.prepareTraces[0].outcome, "refused");
+  assert.deepEqual(lateRefused.transport.prepareTraces[0].failedGates, ["redteam-review"]);
+
+  // Case 3: 404 after POST timeout -> server never saw the write; NEVER replays POST, preserves request-timeout
+  const neverReceived = hangOnceThenGet(() =>
+    new Response(JSON.stringify({ error: "prepare_operation_not_found", operationState: "not_found" }), {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    }),
+  );
+  await assert.rejects(
+    buildLiveApi(BASE, {}, neverReceived.transport).lessonShell.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    (err) => err instanceof HttpRetryError && err.code === "request-timeout",
+  );
+  assert.deepEqual(neverReceived.methods, ["POST", "GET"]);
+});
+
+test("live lessonShell.prepare stops reconciliation immediately when AbortSignal cancels", async () => {
+  const PARENT_SESSION = { userId: "parent-1", tenantId: "t-1", accessToken: "parent-bearer-SECRET" };
+  const ctrl = new AbortController();
+  const methods = [];
+  const transport = createHttpTransport({
+    signal: ctrl.signal,
+    deps: {
+      sleep: async (_ms, sig) => {
+        ctrl.abort(new Error("lease cancelled"));
+        if (sig?.aborted) throw sig.reason;
+      },
+    },
+    fetchImpl: async (_url, init) => {
+      methods.push(init.method ?? "GET");
+      return new Response(JSON.stringify({ status: "preparing", operationState: "pending", retryAfterMs: 1_000 }), {
+        status: 202,
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  await assert.rejects(
+    buildLiveApi(BASE, {}, transport).lessonShell.prepare(PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    (err) => err instanceof HttpRetryError && err.code === "cancelled",
+  );
+  assert.deepEqual(methods, ["POST"]);
+  assert.equal(transport.prepareTraces[0].outcome, "cancelled");
+});
+
+test("session.completed_alpha refused lesson produces clear primaryFailure, blocked notification dependency, zero secrets in buildSanitizedDiagnostics", async () => {
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({
+    FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN,
+    MAESTRO_PRO_SUBJECT: "Science",
+    GITHUB_RUN_ID: "46641084255",
+    GITHUB_RUN_ATTEMPT: "1",
+  });
+  made.api.lessonShell.prepare = async () => {
+    throw new Error("lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: redteam-review)");
+  };
+  const res = await runController(
+    ...opts("converge", made.api, {
+      env,
+      platform: "web",
+      only: ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"],
+    }),
+  );
+  assert.equal(res.manifest.readiness.status, "not-ready");
+  assert.equal(entryOf(res.manifest, "session.completed_alpha").verification.status, "failed");
+  assert.equal(entryOf(res.manifest, "notification.destination_rows").verification.status, "failed");
+  assert.match(entryOf(res.manifest, "notification.destination_rows").verification.detail, /^blocked: session\.completed_alpha/);
+
+  // Inject an email + secret token into a cloned report detail to verify
+  // buildSanitizedDiagnostics scrubs them defensively before emission.
+  const tainted = structuredClone(res);
+  const alphaEntry = entryOf(tainted.manifest, "session.completed_alpha");
+  alphaEntry.verification.detail += ` email=${PARENT_EMAIL} Bearer ${FIXTURE_TOKEN}`;
+
+  const transport = createHttpTransport();
+  transport.prepareTraces.push({
+    requestId: "fxc-prep-diag001",
+    upstreamRequestId: "srv-diag001",
+    operationKey: "fixture-prepare.test-op",
+    tutorSlug: "nova",
+    elapsedMs: 18_420,
+    httpStatus: 503,
+    outcome: "refused",
+    reconcilePolls: 0,
+    safeReasonCodes: ["lesson_gate_failed"],
+    failedGates: ["redteam-review"],
+    contentSource: "generated",
+  });
+  const diag = buildSanitizedDiagnostics({
+    result: tainted,
+    transport,
+    env,
+    verb: "converge",
+    platform: "web",
+    namespace: "web-46641084255-1",
+  });
+  assert.equal(diag.schemaVersion, "aivo.staging-fixture-diagnostics/v1");
+  assert.equal(diag.readinessStatus, "not-ready");
+  assert.equal(diag.runId, "46641084255");
+  assert.equal(diag.runAttempt, "1");
+  assert.equal(diag.primaryFailure?.alias, "session.completed_alpha");
+  assert.equal(diag.primaryFailure?.safeReasonCode, "lesson_gate_failed");
+  assert.equal(diag.primaryFailure?.requestId, "fxc-prep-diag001");
+  assert.deepEqual(diag.primaryFailure?.failedGates, ["redteam-review"]);
+  assert.equal(diag.blockedDependencies.length, 1);
+  assert.equal(diag.blockedDependencies[0].alias, "notification.destination_rows");
+  assert.equal(diag.blockedDependencies[0].blockedBy, "session.completed_alpha");
+  const serialized = JSON.stringify(diag);
+  assert.ok(!serialized.includes(PARENT_EMAIL), "email must be redacted");
+  assert.ok(!serialized.includes(PARENT_PW), "password must be redacted");
+  assert.ok(!serialized.includes(FIXTURE_TOKEN), "fixture token must be redacted");
 });
 
 

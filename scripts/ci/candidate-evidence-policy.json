@@ -734,6 +734,7 @@
                 "tests/lesson-shell-curriculum.test.ts": 5,
                 "tests/lesson-shell-d01-practice-on-wire.test.ts": 2,
                 "tests/lesson-shell-p04-durable-completion.test.ts": 11,
+                "tests/lesson-shell-prepare-recovery.integration.test.ts": 6,
                 "tests/lesson-shell-quarantine.test.ts": 2,
                 "tests/lesson-shell-worked-example-practice.test.ts": 5,
                 "tests/lesson-shell.test.ts": 9,
