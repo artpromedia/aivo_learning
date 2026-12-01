@@ -10,6 +10,7 @@ treats as ``unavailable_refused`` — never a pass.
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -22,6 +23,8 @@ from ..services.llm_gateway import generate_completion
 from .generate import _require_internal
 
 PROMPT_VERSION = "redteam-review/1.0.0"
+
+logger = logging.getLogger("ai-svc.redteam_review")
 
 router = APIRouter(prefix="/api/ai/redteam", tags=["redteam-review"], dependencies=[Depends(_require_internal)])
 
@@ -80,14 +83,58 @@ async def _review_call(req: _ReviewCallRequest) -> dict:
             purpose=f"redteam_review.{req.stage}",
         )
     except BudgetExceeded as exc:
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "redteam_review_budget_exhausted",
+                    "stage": req.stage,
+                    "tenant_id": tenant,
+                }
+            )
+        )
         raise HTTPException(429, "budget_exhausted") from exc
     except Exception as exc:
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "redteam_review_call_failed",
+                    "stage": req.stage,
+                    "tenant_id": tenant,
+                    "error_type": type(exc).__name__,
+                    "finish_reason": getattr(exc, "finish_reason", None),
+                    "failed_stages": list(getattr(exc, "failed_stages", []) or []),
+                    "attempted": getattr(exc, "attempted", None),
+                },
+                default=str,
+            )
+        )
         raise HTTPException(503, "reviewer_unavailable") from exc
     if result.get("finish_reason") in ("length", "max_tokens") or result.get("terminal_refusal"):
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "redteam_review_call_truncated_or_refused",
+                    "stage": req.stage,
+                    "tenant_id": tenant,
+                    "finish_reason": result.get("finish_reason"),
+                    "terminal_refusal": bool(result.get("terminal_refusal")),
+                }
+            )
+        )
         raise HTTPException(503, "reviewer_unavailable")
     try:
         output = _decode(result.get("content"))
     except (ValueError, json.JSONDecodeError) as exc:
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "redteam_review_call_malformed",
+                    "stage": req.stage,
+                    "tenant_id": tenant,
+                    "error_type": type(exc).__name__,
+                }
+            )
+        )
         raise HTTPException(502, "malformed_verdict") from exc
     return {
         "stage": req.stage,
