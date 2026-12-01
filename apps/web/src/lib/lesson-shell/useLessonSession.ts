@@ -2126,7 +2126,7 @@ export function useLessonSession(options: {
     };
     const prepare = (input: Parameters<typeof prepareLessonShell>[0]) =>
       !input.resumeSessionId
-        ? prepareLessonShell(input, freshOperationKey(), { signal: prepareAbort.signal })
+        ? prepareLessonShell(input, freshOperationKey(), { signal: prepareAbort.signal, acceptPreparing: true })
         : prepareLessonShell(input);
     const prepareFresh = (resumeSessionId = startOptsRef.current.resumeSessionId ?? (hasTodayTarget ? initialResumeSessionId : undefined)) => prepare({
       learnerId,

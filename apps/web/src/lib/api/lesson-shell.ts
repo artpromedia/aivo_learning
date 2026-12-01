@@ -472,6 +472,8 @@ export const PREPARE_RECONCILE_POLL_MS = 2_000;
 export interface PrepareLessonShellOptions {
   signal?: AbortSignal;
   onPreparing?: () => void;
+  /** Opt into HTTP 202 `preparing` by appending `"preparing"` to outgoing `acceptsStatuses`. */
+  acceptPreparing?: boolean;
   writeTimeoutMs?: number;
   reconcileBudgetMs?: number;
   pollIntervalMs?: number;
@@ -660,14 +662,18 @@ export async function prepareLessonShell(input: {
     return verifyLegacyLesson(second, input);
   }
 
-  const accepts = Array.isArray(input.acceptsStatuses)
-    ? input.acceptsStatuses.includes("preparing")
-      ? input.acceptsStatuses
-      : [...input.acceptsStatuses, "preparing" as const]
-    : (["preparing"] as PrepareAcceptStatus[]);
-  const bodyWithPreparing = { ...input, acceptsStatuses: accepts };
+  const wireBody = opts?.acceptPreparing
+    ? {
+        ...input,
+        acceptsStatuses: Array.isArray(input.acceptsStatuses)
+          ? input.acceptsStatuses.includes("preparing")
+            ? input.acceptsStatuses
+            : [...input.acceptsStatuses, "preparing" as const]
+          : (["preparing"] as PrepareAcceptStatus[]),
+      }
+    : input;
   const startedAt = Date.now();
-  const initial = await postPrepareWithDeadline(path, bodyWithPreparing, idempotencyKey, {
+  const initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
     signal: opts?.signal,
     timeoutMs: opts?.writeTimeoutMs,
   });
@@ -684,7 +690,7 @@ export async function prepareLessonShell(input: {
     }
     const capabilities = { ...input.clientCapabilities };
     delete capabilities.evidence_form;
-    const second = await jsonCall<PrepareLessonResponse>(path, { ...bodyWithPreparing, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
+    const second = await jsonCall<PrepareLessonResponse>(path, { ...wireBody, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
     return verifyLegacyLesson(second, input);
   }
 

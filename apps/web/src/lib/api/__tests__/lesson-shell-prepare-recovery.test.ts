@@ -79,7 +79,7 @@ describe("prepareLessonShell cold-path 202 and lost-response reconciliation", ()
     };
 
     const res = await prepareLessonShell(
-      { learnerId: "l-1", tutorSlug: "nova", startFresh: true } as never,
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true, acceptsStatuses: ["preparing"] },
       "op-cold-1",
       { onPreparing: () => { onPreparingCount += 1; }, pollIntervalMs: 50, reconcileBudgetMs: 5_000 },
     );
