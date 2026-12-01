@@ -345,11 +345,103 @@ test("generated LESSON_SHELL lesson with adult objective and sort-into-groups st
   });
   assert.equal(result.ok, true, JSON.stringify(!result.ok ? result.failedGates : null));
   assert.ok(seenPayload, "Stage (a) passed and reached independent_solve");
-  const reviewSteps = seenPayload.sanitizedEnvelope.steps as Array<{ goal: string; materials: string[] }>;
+  const reviewSteps = seenPayload.sanitizedEnvelope.steps as Array<{ goal: string; materials: string[]; transfer: string; prompt: string }>;
   assert.equal(reviewSteps[0]!.goal, generatedLesson.byEnd);
   assert.equal(reviewSteps[1]!.goal, "");
   assert.ok(reviewSteps[3]!.materials.some((m) => m.includes("A half is bigger because")), "explain frames reach the reviewer");
   assert.ok(reviewSteps[4]!.materials.some((m) => m.includes("Two equal parts")), "sort groups reach the reviewer");
   assert.ok(reviewSteps[4]!.materials.some((m) => m.includes("a sandwich cut in two")), "sort items reach the reviewer");
+
+  // transfer_novelty is judged on `transfer`: the independent check's prompt
+  // (the generator's studioTask.transfer pairing) reaches the reviewer exactly
+  // once, on the practice step before the check — never the `nextUp` teaser
+  // (staging #1260 follow-up: every generated lesson was rejected on
+  // transfer_novelty with transfer empty on every task step).
+  const check = reviewed.find((s) => s.isCheck === true)!;
+  assert.ok(check, "the generated lesson has an independent check");
+  const withTransfer = reviewSteps.map((s, i) => [i, s.transfer] as const).filter(([, t]) => t);
+  assert.equal(withTransfer.length, 1, JSON.stringify(reviewSteps.map((s) => s.transfer)));
+  const [transferIndex, transferPrompt] = withTransfer[0]!;
+  assert.equal(transferPrompt, check.prompt);
+  assert.ok(transferIndex < reviewed.indexOf(check), "the transfer rides on a step before the check, not on the check itself");
+  assert.ok(reviewSteps.every((s) => s.transfer !== generatedLesson.nextUp && !s.prompt.includes(generatedLesson.nextUp)));
+});
+
+test("an authored lesson pairs its last scored practice step with the isCheck prompt as the transfer, once", async () => {
+  const authored = lesson();
+  authored.steps[3]!.isCheck = true; // s-order is the independent check
+  let seenPayload: any = null;
+  const client = reviewer({
+    async solveIndependent(payload) {
+      seenPayload = payload;
+      return {
+        answers: [
+          { stepIndex: 1, selectedAnswer: "8", confidence: 0.97 },
+          { stepIndex: 2, orderedSequence: ["Find the total cost", "Divide 16 by 2", "Write 8 dollars"], confidence: 0.95 },
+        ],
+      };
+    },
+  });
+  const result = await gateServedShellLesson(fakeDb(), { ...base, lesson: authored, reviewerClient: client });
+  assert.equal(result.ok, true, JSON.stringify(!result.ok && result.failedGates));
+  const transfers = (seenPayload.sanitizedEnvelope.steps as Array<{ transfer: string }>).map((s) => s.transfer);
+  // [teach, mcq, order(check), reflect]: the mcq carries the check's prompt; nothing else does.
+  assert.deepEqual(transfers, ["", authored.steps[3]!.prompt, "", ""]);
+
+  // Without any check there is no transfer to judge, and `nextUp` is still never offered as one.
+  const plain = lesson();
+  const client2 = reviewer({
+    async solveIndependent(payload) {
+      seenPayload = payload;
+      return {
+        answers: [
+          { stepIndex: 1, selectedAnswer: "8", confidence: 0.97 },
+          { stepIndex: 2, orderedSequence: ["Find the total cost", "Divide 16 by 2", "Write 8 dollars"], confidence: 0.95 },
+        ],
+      };
+    },
+  });
+  await gateServedShellLesson(fakeDb(), { ...base, lesson: plain, reviewerClient: client2 });
+  assert.deepEqual((seenPayload.sanitizedEnvelope.steps as Array<{ transfer: string }>).map((s) => s.transfer), ["", "", "", ""]);
+});
+
+test("a same-family verdict the bridge cleared but the reviewer rejected reports the rejection, not an independence violation", async () => {
+  const keys = ["AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY", "AIVO_TEST_BRIDGE_ENABLED", "AIVO_LESSON_SCRIPT_MODE", "NODE_ENV"] as const;
+  const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    Object.assign(process.env, { AIVO_REDTEAM_ALLOW_BRIDGE_SAME_FAMILY: "true", AIVO_TEST_BRIDGE_ENABLED: "true", AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge", NODE_ENV: "staging" });
+    const rejecting = reviewer({
+      async judgeRubric() {
+        return {
+          dimensions: LESSON_STUDIO_REVIEW_NOT_JUDGED.map((dimension) => ({
+            dimension,
+            pass: dimension !== "transfer_novelty",
+            evidenceQuote: dimension === "transfer_novelty" ? "The transfer repeats the practice prompt." : `Verified ${dimension}.`,
+            confidence: 0.95,
+          })),
+        };
+      },
+    });
+    const result = await gateServedShellLesson(fakeDb(), { ...base, lesson: lesson(), contentModel: "claude-sonnet-4-5", reviewerClient: rejecting });
+    assert.equal(result.ok, false);
+    const review = result.envelope!.gateReceipts!.checks.find((c) => c.gateId === "redteam-review")!;
+    assert.equal(review.status, "failed");
+    assert.match(review.note, /rejected the envelope/);
+    assert.doesNotMatch(review.note, /independence violated/);
+
+    // Without the bridge the same pairing is refused as an independence violation before any review.
+    process.env.NODE_ENV = "production";
+    const strict = await gateServedShellLesson(fakeDb(), { ...base, lesson: lesson(), contentModel: "claude-sonnet-4-5", reviewerClient: rejecting });
+    assert.equal(strict.ok, false);
+    assert.match(
+      strict.envelope!.gateReceipts!.checks.find((c) => c.gateId === "redteam-review")!.note,
+      /independence violated|must differ from generator model family/,
+    );
+  } finally {
+    for (const k of keys) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
 });
 

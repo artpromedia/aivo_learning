@@ -905,14 +905,8 @@ export async function runUnifiedEnvelopeGates(
         const sameFamily =
           verdict.reviewerModelFamily.trim().toLowerCase() ===
           verdict.generatorModelFamily.trim().toLowerCase();
-        if (sameFamily && verdict.passed && verdict.bridgeSameFamilyOverride === true && bridgeSameFamilyOverrideAllowed()) {
-          reviewVerdict = verdict;
-          reviewCheck = {
-            gateId: "redteam-review",
-            status: "passed",
-            note: `red-team review verdict ${verdict.verdictId} passed under the Phase 1 staging bridge same-family override (${verdict.reviewerModelFamily}); not a Phase 2 certification`,
-          };
-        } else if (sameFamily) {
+        const bridgeCleared = verdict.bridgeSameFamilyOverride === true && bridgeSameFamilyOverrideAllowed();
+        if (sameFamily && !bridgeCleared) {
           reviewVerdict = { ...verdict, passed: false };
           reviewCheck = {
             gateId: "redteam-review",
@@ -920,11 +914,20 @@ export async function runUnifiedEnvelopeGates(
             note: `reviewer independence violated: reviewer family "${verdict.reviewerModelFamily}" matches generator family "${verdict.generatorModelFamily}"`,
           };
         } else if (!verdict.passed) {
+          // Independence held (or the staging bridge cleared it): the reviewer
+          // judged the content and rejected it — say so, never "independence".
           reviewVerdict = verdict;
           reviewCheck = {
             gateId: "redteam-review",
             status: "failed",
             note: `red-team review verdict ${verdict.verdictId} (${verdict.reviewerModelId}) rejected the envelope`,
+          };
+        } else if (sameFamily) {
+          reviewVerdict = verdict;
+          reviewCheck = {
+            gateId: "redteam-review",
+            status: "passed",
+            note: `red-team review verdict ${verdict.verdictId} passed under the Phase 1 staging bridge same-family override (${verdict.reviewerModelFamily}); not a Phase 2 certification`,
           };
         } else {
           reviewVerdict = verdict;
