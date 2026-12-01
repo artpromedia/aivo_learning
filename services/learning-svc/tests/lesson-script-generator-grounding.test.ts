@@ -41,7 +41,9 @@ const LOG = { warn: () => {}, info: () => {} };
 // C9: a STUB GENERATION (canned content, no model) of CELL's own
 // generated-activity plan, with its warm-up question (steps[1], a keyed
 // choose-answer step) replaced by a computable arithmetic item so the
-// arithmetic gate has something to compute. It declares no skillCode:
+// arithmetic gate has something to compute. CELL is a standard-access plan,
+// so the keyed step carries the 3-choice floor (plus its `reduced` pair) the
+// LS4 participation gate requires of keyed steps. It declares no skillCode:
 // validateGeneratedTemplate force-pins it to the cell's target regardless
 // of what (if anything) a real model echoes — the common case is a model
 // that declares no target id of its own.
@@ -50,10 +52,10 @@ const ARITHMETIC_LESSON = withStub(stubLessonFor(CELL), (lesson) => {
   Object.assign(lesson.steps[1]!, {
     prompt: "What is 7 + 5?",
     simplePrompt: "7 + 5 = ?",
-    choices: [{ t: "12", correct: true }, { t: "11" }],
+    choices: [{ t: "12", correct: true }, { t: "11" }, { t: "13" }],
+    reduced: [0, 1],
     hints: ["Count on from 7."],
   });
-  delete lesson.steps[1]!.reduced;
 });
 
 function makeStore(overrides: Partial<ScriptStore> = {}) {
@@ -126,7 +128,7 @@ test("grounding pass: a correct generated script serves + carries a receipt with
 
 test("answer-key gate: a wrong answer key BLOCKS the serve (grounding_gate_failed), nothing cached", async () => {
   const wrongKey = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
-  wrongKey.steps[1].choices = [{ t: "13", correct: true }, { t: "11" }]; // 7+5=12, not 13
+  wrongKey.steps[1].choices = [{ t: "13", correct: true }, { t: "11" }, { t: "12" }]; // 7+5=12, not 13
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(wrongKey);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
@@ -139,7 +141,7 @@ test("answer-key gate: a wrong answer key BLOCKS the serve (grounding_gate_faile
 
 test("answer-key gate: TWO correct choices BLOCKS the serve (the shared @aivo/lesson-shell schema only enforces 'at least one'; this gate enforces 'exactly one')", async () => {
   const twoCorrect = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
-  twoCorrect.steps[1].choices = [{ t: "12", correct: true }, { t: "11", correct: true }];
+  twoCorrect.steps[1].choices = [{ t: "12", correct: true }, { t: "11", correct: true }, { t: "13" }];
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(twoCorrect);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
@@ -152,7 +154,7 @@ test("answer-key gate: TWO correct choices BLOCKS the serve (the shared @aivo/le
 
 test("answer-key gate: ZERO correct choices is caught upstream by @aivo/lesson-shell's own schema (schema_invalid) — this gate chain's blocking is not the only line of defense", async () => {
   const noCorrect = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
-  noCorrect.steps[1].choices = [{ t: "12" }, { t: "11" }];
+  noCorrect.steps[1].choices = [{ t: "12" }, { t: "11" }, { t: "13" }];
   const { store, saved } = makeStore();
   const { generate } = makeGenerate(noCorrect);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
@@ -165,7 +167,7 @@ test("answer-key gate: ZERO correct choices is caught upstream by @aivo/lesson-s
 test("answer-key gate: a non-computable scored step serves fine, with the arithmetic verdict honestly not-run", async () => {
   const fractionLesson = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
   fractionLesson.steps[1].prompt = "Which is bigger: 1/2 or 1/4?";
-  fractionLesson.steps[1].choices = [{ t: "1/2", correct: true }, { t: "1/4" }];
+  fractionLesson.steps[1].choices = [{ t: "1/2", correct: true }, { t: "1/4" }, { t: "1/8" }];
   const { store } = makeStore();
   const { generate } = makeGenerate(fractionLesson);
   const result = await resolveLeveledTemplate(store, CELL, LOG, generate);
@@ -228,7 +230,7 @@ test("exact-target gate: the model's own declared skillCode disagreeing with the
 
 test("cache hit: a previously-cached row is RE-GATED on every serve — a poisoned cache row is refused, not silently re-served", async () => {
   const wrongKey = JSON.parse(JSON.stringify(ARITHMETIC_LESSON));
-  wrongKey.steps[1].choices = [{ t: "13", correct: true }, { t: "11" }];
+  wrongKey.steps[1].choices = [{ t: "13", correct: true }, { t: "11" }, { t: "12" }];
   const { store } = makeStore({
     loadActive: async () => ({
       id: "poisoned-cache-row",
