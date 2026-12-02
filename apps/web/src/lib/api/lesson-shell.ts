@@ -624,6 +624,33 @@ async function postPrepareWithDeadline(
   return { result: { status: "success", data: payload as unknown as PrepareLessonResponse }, httpStatus: res.status, ambiguous: false };
 }
 
+/**
+ * A prepare operation the server REFUSED is a refusal whatever status line
+ * carried it. learning-svc answers one with 503/409, but an intermediary that
+ * rewrites the status to 2xx would otherwise hand the hook a "success" with
+ * no session and no lesson, which it would try to start. This turns such a
+ * body back into the typed error the hook already handles, with the body
+ * (codes only) under `details`.
+ */
+export function refusedPrepareAsError(result: Result<PrepareLessonResponse>): Result<PrepareLessonResponse> {
+  if (result.status !== "success" || !result.data) return result;
+  const body = result.data as unknown as Record<string, unknown>;
+  if (body.operationState !== "refused") return result;
+  const code =
+    (typeof body.code === "string" && body.code) ||
+    (typeof body.error === "string" && body.error) ||
+    "prepare_operation_refused";
+  return {
+    status: "error",
+    error: {
+      code,
+      message: "This lesson could not be prepared.",
+      ref: "AIVO-LESSON-PREPARE-REFUSED",
+      details: body,
+    },
+  };
+}
+
 export async function prepareLessonShell(input: {
   learnerId: string;
   tutorSlug: string;
@@ -652,7 +679,7 @@ export async function prepareLessonShell(input: {
 }, idempotencyKey?: string, opts?: PrepareLessonShellOptions): Promise<Result<PrepareLessonResponse>> {
   const path = "/api/bff/learning/api/learning/lesson-shell/prepare";
   if (!idempotencyKey) {
-    const first = await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify");
+    const first = refusedPrepareAsError(await jsonCall<PrepareLessonResponse>(path, input, "POST", "LESSON", "classify"));
     if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
       return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
     }
@@ -684,7 +711,7 @@ export async function prepareLessonShell(input: {
     (initialData?.status === "preparing" || initialData?.operationState === "pending");
 
   if (!isPending && !initial.ambiguous) {
-    const first = initial.result;
+    const first = refusedPrepareAsError(initial.result);
     if (first.status !== "error" || input.clientCapabilities?.evidence_form !== true || !rejectsEvidenceFormCapability(first.error)) {
       return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
     }
@@ -743,7 +770,7 @@ export async function prepareLessonShell(input: {
           },
         };
       }
-      return polled;
+      return refusedPrepareAsError(polled);
     }
     if (polled.status === "error" && polled.error) {
       // 404 after an ambiguous write means the server never recorded it (or predates GET reconcile):

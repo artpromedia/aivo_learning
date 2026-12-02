@@ -26,6 +26,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -49,12 +50,14 @@ const SOURCE_RE = /\.(ts|tsx|mts|cts|js|mjs|jsx|sql|sh|ps1|py)$/;
 const EXCLUDED_DIR_RE = /(^|\/)(node_modules|dist|build|coverage|\.next|\.expo)(\/|$)/;
 const TEST_FILE_RE = /(\.test\.|\.spec\.|(^|\/)__tests__\/|(^|\/)tests\/)/;
 
-function* walk(dir) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+// The caller checks each root exists. A directory below it came from a
+// listing and may have been removed since (listed-files.mjs).
+function* walk(dir, list = fs.readdirSync) {
+  for (const entry of list(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     const rel = path.relative(repoRoot, full).replace(/\\/g, "/");
     if (EXCLUDED_DIR_RE.test(rel)) continue;
-    if (entry.isDirectory()) yield* walk(full);
+    if (entry.isDirectory()) yield* walk(full, readListedDir);
     else if (entry.isFile() && SOURCE_RE.test(entry.name)) yield { full, rel };
   }
 }
@@ -70,7 +73,8 @@ for (const root of SCAN_ROOTS) {
   if (!fs.existsSync(abs)) continue;
   for (const { full, rel } of walk(abs)) {
     if (rel === SELF) continue;
-    const text = fs.readFileSync(full, "utf8");
+    const text = readListedFile(full);
+    if (text === null) continue; // listed, then removed: nothing to scan
     const lines = text.split("\n");
     lines.forEach((line, i) => {
       if (RAW_SQL_RE.test(line)) {

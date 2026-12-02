@@ -25,6 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -47,9 +48,10 @@ function push(severity, file, line, message, evidence) {
 function walk(dir, out = []) {
   const abs = path.join(ROOT, dir);
   if (!fs.existsSync(abs)) return out;
-  for (const name of fs.readdirSync(abs)) {
+  for (const name of readListedDir(abs)) {
     const rel = `${dir}/${name}`;
-    const st = fs.statSync(path.join(ROOT, rel));
+    const st = statListed(path.join(ROOT, rel));
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) walk(rel, out);
     else if (/\.ts$/.test(name) && !/\.test\.ts$/.test(name)) out.push(rel);
   }
@@ -81,7 +83,8 @@ function run() {
   const re = /\(\)\s*=>\s*(?:Promise\.resolve\(\s*)?ok<[^>]*>\(/g;
 
   for (const file of files) {
-    const src = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const src = readListedFile(path.join(ROOT, file));
+    if (src === null) continue; // listed, then removed: nothing to scan
     for (const m of src.matchAll(re)) {
       const open = m.index + m[0].length - 1; // index of the "(" after ok<...>
       const payload = balanced(src, open);

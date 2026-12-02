@@ -176,6 +176,12 @@ jobs:
             "Add adult mobile screen certification flows"
             "AG-0: record confirmed decisions D1-D3, AG-2 CI/EAS lane, and branch ruleset 28315704"
             "AG-0: initialize release/e2e-closure branch, progress tracker, and N-05 mobile-build trigger fix"
+            # Pushed on claude/fervent-planck-rndsb5 with a comma-separated
+            # scope, before that branch had a pull request to run this gate.
+            # Four other session branches were stacked on it by the time it
+            # was noticed, so rewording it would force-push under all of
+            # them. New commits use "/".
+            "fix(web,mobile): stop offering \"Try again\" for a lesson the gate will keep refusing"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

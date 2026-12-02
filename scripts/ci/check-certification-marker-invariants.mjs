@@ -27,6 +27,9 @@
  *         with E2E_REQUIRE_STAGING_CREDS=1, are asserted with the enumerated
  *         journey manifest (never ALLOW_SKIPS), carry no continue-on-error and
  *         no `|| true`, and write their own evidence files.
+ *         The fixture journeys may run after a failed converge that wrote a
+ *         manifest; the converge step still fails the job and the fixture
+ *         assert reads the fixture diagnostics (S4k–S4m).
  *
  *   deploy-production.yml
  *     P1. The verify gate resolves the CLEAN marker first, and admits the
@@ -215,6 +218,26 @@ assertThat(
 assertThat(
   /journey-evidence-summary\.mjs[\s\S]*?--lane core=[\s\S]*?--lane fixture=[\s\S]*?--lane clerk=/.test(job),
   "S4j: the final evidence record merges the core, fixture and Clerk lane summaries",
+);
+
+// S4k–S4m: the fixture journeys may run after a FAILED converge (so one
+// failed alias does not erase the evidence of every other journey), but that
+// must never soften the gate: the converge step still exits with the
+// controller's status, the journeys only run on a manifest the controller
+// wrote, and the fixture assert reads the fixture diagnostics, which fails a
+// lane whose converge did not reach ready whatever the journeys reported.
+const convergeStep = job.slice(job.indexOf("- name: Converge the journey fixture manifest (web lane)"), job.indexOf("- name: Run the fixture-manifest journeys against staging"));
+assertThat(
+  /\|\| converge_rc=\$\?\s*\n[\s\S]*?exit "\$\{converge_rc\}"\s*\n/.test(convergeStep) && !/exit 0/.test(convergeStep),
+  "S4k: the converge step exits with the controller's own status (a failed converge fails the job)",
+);
+assertThat(
+  /- name: Run the fixture-manifest journeys against staging\n\s*if: \$\{\{ !cancelled\(\) && \(success\(\) \|\| steps\.fixture_converge\.outputs\.manifest == 'present'\) \}\}/.test(job),
+  "S4l: the fixture journeys run on success, or after a failed converge only when it wrote a manifest",
+);
+assertThat(
+  /assert-journeys-ran\.mjs journey-results\.fixture\.json \\\n[^\n]*\\\n\s*--fixture-diagnostics journey-fixture-diagnostics\.json/.test(job),
+  "S4m: the fixture assert reads the fixture diagnostics (a lane whose converge was not ready cannot pass)",
 );
 
 // ── deploy-production ───────────────────────────────────────────────────────

@@ -29,10 +29,11 @@
  *   8. holiday-plan activities launch through the canonical Lesson Shell
  *      with the item pinned server-side.
  */
-import { readFileSync, readdirSync, statSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT_NAME = "check-curriculum-target-no-bypass";
@@ -153,12 +154,15 @@ const LEGACY_ALLOWLIST = new Set([
   "packages/db/scripts/curriculum-legacy-reconcile.mjs", // the reconciliation tool itself
 ]);
 
-function* walk(dir) {
-  for (const entry of readdirSync(dir)) {
+// The caller checks each root exists. A path below it came from a listing and
+// may have been removed since (scripts/ci/listed-files.mjs).
+function* walk(dir, list = readdirSync) {
+  for (const entry of list(dir)) {
     if (entry === "node_modules" || entry === "dist" || entry.startsWith(".")) continue;
     const p = path.join(dir, entry);
-    const st = statSync(p);
-    if (st.isDirectory()) yield* walk(p);
+    const st = statListed(p);
+    if (!st) continue; // listed, then removed
+    if (st.isDirectory()) yield* walk(p, readListedDir);
     else if (/\.(ts|tsx|mjs)$/.test(entry) && !/\.(test|spec)\./.test(entry) && !p.includes(`${path.sep}test`)) yield p;
   }
 }
@@ -169,7 +173,8 @@ for (const base of ["services", "apps"]) {
   for (const file of walk(abs)) {
     const rel = path.relative(ROOT, file).split(path.sep).join("/");
     if (LEGACY_ALLOWLIST.has(rel)) continue;
-    const src = readFileSync(file, "utf8");
+    const src = readListedFile(file);
+    if (src === null) continue; // listed, then removed: nothing to scan
     if (src.includes("curriculumUploads") || src.includes("curriculum_uploads")) {
       // Comments that merely DESCRIBE the legacy cutover are fine; code
       // references are not. Strip comments before judging.

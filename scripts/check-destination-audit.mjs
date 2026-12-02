@@ -46,6 +46,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile } from "./ci/listed-files.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SWEEP_DIR = path.join(ROOT, ".sweep");
@@ -311,7 +312,9 @@ for (const [appDirRel, routes, label] of [
   walkAll(path.join(ROOT, appDirRel), files);
   for (const f of files) {
     const rel = path.relative(ROOT, f).split(path.sep).join("/");
-    const src = fs.readFileSync(f, "utf8").replace(/\$\{[^}]*\}/g, "__dynamic__");
+    const raw = readListedFile(f);
+    if (raw === null) continue; // listed, then removed: nothing to scan
+    const src = raw.replace(/\$\{[^}]*\}/g, "__dynamic__");
     for (const m of src.matchAll(/redirect\(\s*["'`](\/[^"'`]*)["'`]/g)) {
       if (!resolves(m[1], routes)) {
         add("P0", "redirect-dead-destination", `${label}: redirect target "${m[1]}" resolves to no route`, rel);
@@ -363,7 +366,9 @@ if (platRoutes.count < 30) {
   let seen = 0;
   for (const f of files) {
     const rel = path.relative(ROOT, f).split(path.sep).join("/");
-    const src = fs.readFileSync(f, "utf8").replace(/\$\{[^}]*\}/g, "__dynamic__");
+    const raw = readListedFile(f);
+    if (raw === null) continue; // listed, then removed: nothing to scan
+    const src = raw.replace(/\$\{[^}]*\}/g, "__dynamic__");
     for (const m of src.matchAll(/(?:redirect\(\s*|new URL\(\s*)["'`](\/[^"'`]*)["'`](\s*,\s*process\.env\.\w+)?/g)) {
       // `new URL(path, process.env.*_SVC_URL)` is a server-side fetch target
       // on ANOTHER service's origin (e.g. identity-svc's /api/staff/v1/auth/*

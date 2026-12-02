@@ -10,9 +10,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { runChecks } from "../check-mastery-write-authority.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const GATE = path.join(ROOT, "scripts", "check-mastery-write-authority.mjs");
@@ -69,5 +71,24 @@ test("the classified inventory and the gate agree on every baseline writer", () 
   const gateSrc = readFileSync(GATE, "utf8");
   for (const w of inventory.writers) {
     if (w.holdId) assert.ok(gateSrc.includes(w.holdId), `gate must ratchet ${w.holdId}`);
+  }
+});
+
+test("a path that vanishes while the tree is walked is skipped, and a real writer beside it is still found", () => {
+  // The auditor mutation suite plants and removes probe files in the real
+  // tree while the test files run in parallel; the gate used to die with
+  // ENOENT on a file it had listed a moment earlier. A dangling symlink is a
+  // listed path that cannot be read, which reproduces that without a race.
+  const root = mkdtempSync(path.join(os.tmpdir(), "mastery-authority-vanish-"));
+  try {
+    const dir = path.join(root, "apps", "web", "src", "app", "api");
+    mkdirSync(dir, { recursive: true });
+    symlinkSync(path.join(dir, "gone-before-read.ts"), path.join(dir, "__mutation_probe__.ts"));
+    writeFileSync(path.join(dir, "writer.ts"), "export const run = (db, brainStates) => db.update(brainStates).set({});\n");
+    const { failures } = runChecks(root, { known: [], structural: [] });
+    assert.equal(failures.length, 1, JSON.stringify(failures));
+    assert.match(failures[0], /apps\/web\/src\/app\/api\/writer\.ts/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

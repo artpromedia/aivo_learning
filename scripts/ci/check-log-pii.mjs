@@ -35,9 +35,10 @@
  * Usage: node scripts/ci/check-log-pii.mjs
  * Exit: 0 clean, 1 findings.
  */
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./listed-files.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = resolve(__dirname, "..", "..");
@@ -362,9 +363,11 @@ export function findEmailLogViolations(rawSrc) {
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
-  for (const name of readdirSync(dir)) {
+  for (const name of readListedDir(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) {
+    const st = statListed(p);
+    if (!st) continue; // listed, then removed
+    if (st.isDirectory()) {
       if (["node_modules", "__tests__", "__mocks__", "dist", ".venv", ".next"].includes(name)) continue;
       walk(p, out);
     } else if (/\.(ts|tsx|mts|js|jsx|mjs)$/.test(name) && !/\.(test|spec)\.(ts|tsx|mts|js|jsx|mjs)$/.test(name) && !name.endsWith(".d.ts")) {
@@ -378,7 +381,9 @@ export function scanServices(repoRoot = REPO_ROOT, roots = SCANNED_SERVICES) {
   const findings = [];
   for (const root of roots) {
     for (const file of walk(join(repoRoot, root))) {
-      for (const f of findEmailLogViolations(readFileSync(file, "utf8"))) {
+      const src = readListedFile(file);
+      if (src === null) continue; // listed, then removed: nothing to scan
+      for (const f of findEmailLogViolations(src)) {
         findings.push({ file: relative(repoRoot, file), ...f });
       }
     }
@@ -460,7 +465,9 @@ export function scanDeadLoggers(repoRoot = REPO_ROOT, baseline = DEAD_LOGGER_BAS
   const roots = scannedRoots(repoRoot).filter((r) => r.startsWith("services/"));
   for (const root of roots) {
     const files = walk(join(repoRoot, root));
-    const sources = files.map((f) => [f, readFileSync(f, "utf8")]);
+    const sources = files
+      .map((f) => [f, readListedFile(f)])
+      .filter(([, src]) => src !== null); // listed, then removed: nothing to scan
     if (!sources.some(([, src]) => buildsFastifyWithoutLogger(src))) continue;
     for (const [file, src] of sources) {
       const rel = relative(repoRoot, file);

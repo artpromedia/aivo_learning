@@ -153,7 +153,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
 
       {activated ? (
         <StaffNotice role="status" tone="success" className="flex flex-col gap-2">
-          <span>{t("activated", { version: versionNumber ?? "" })}</span>
+          <span data-testid="iep-activation-confirmed" data-version={versionNumber ?? undefined}>{t("activated", { version: versionNumber ?? "" })}</span>
           {report.receipt && (
             <ReceiptChip
               id={report.receipt.id}

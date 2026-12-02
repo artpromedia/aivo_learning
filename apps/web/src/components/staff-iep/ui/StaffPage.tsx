@@ -170,7 +170,7 @@ export function StaffPageHeader({
           <h1 id={titleId} className="break-words font-heading text-2xl font-bold text-ink min-[834px]:text-3xl">
             {title}
           </h1>
-          {purpose ? <p className="mt-1.5 max-w-3xl text-base text-ink-2">{purpose}</p> : null}
+          {purpose ? <p data-testid="staff-page-purpose" className="mt-1.5 max-w-3xl text-base text-ink-2">{purpose}</p> : null}
           {meta ? <div className="mt-3 flex flex-wrap items-center gap-2">{meta}</div> : null}
         </div>
         {actions ? (

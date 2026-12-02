@@ -158,7 +158,7 @@ export function TeacherRecommendationDecisions({
           const placementConsent = requiresPlacementConsent(rec);
           return (
             <li key={rec.id} className="rounded-lg border border-subtle bg-surface p-4">
-              <div className="text-sm font-extrabold text-ink">{rec.title}</div>
+              <div data-testid="recommendation-title" className="text-sm font-extrabold text-ink">{rec.title}</div>
               <p className="mt-0.5 text-xs font-semibold leading-relaxed text-muted">
                 {decisionSummary(rec)}
               </p>

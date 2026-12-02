@@ -176,7 +176,7 @@ export function FamilyReleasedReports({ learnerId }: { learnerId: string }) {
             </button>
           </div>
           {viewedReport.services?.map((service, index) => typeof service.deliveredMinutes === "number" &&
-            <p key={index} className="text-sm text-ink">{t("serviceMinutes", {
+            <p key={index} data-testid="report-service-minutes" data-delivered-minutes={service.deliveredMinutes} className="text-sm text-ink">{t("serviceMinutes", {
               service: service.serviceType?.replace(/_/g, " ") || t("unnamedService"), minutes: service.deliveredMinutes,
             })}</p>)}
           {viewedReport.summary && (

@@ -631,6 +631,29 @@ export async function releaseReserveClaim(db: any, itemId: string, tenantId?: st
   else await run(db);
 }
 
+/**
+ * A claimed reserve lesson the served-lesson gate rejected: withdraw it
+ * instead of putting it back. Released as `ready` it would be claimed, and
+ * refused, by the next request too. Only a claim with no session is touched.
+ * Returns whether a row was invalidated.
+ */
+export async function invalidateRejectedReserveClaim(db: any, itemId: string, tenantId?: string): Promise<boolean> {
+  const reason: ReserveInvalidationReason = "content_review_revoked";
+  const run = async (handle: any): Promise<boolean> => {
+    const rows = rowsOf(
+      await handle.execute(sql`
+        UPDATE lesson_reserve_items
+           SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason},
+               claimed_at = NULL, claim_request_key = NULL
+         WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL
+         RETURNING ${reason}::text AS reason`),
+    );
+    countReasons(rows);
+    return rows.length > 0;
+  };
+  return tenantId ? withReserveTenantContext(db, tenantId, run) : run(db);
+}
+
 /* ----------------------------- Shell serving ------------------------------ */
 
 export interface ShellReserveContext {

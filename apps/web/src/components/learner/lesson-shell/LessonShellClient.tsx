@@ -789,7 +789,11 @@ export function LessonShellClient({
         </ShellStateRoot>
       );
     }
-    const resolverErrorAction = prepareResolverErrorAction(view.errorCode);
+    // A lesson the server would not serve says whether asking again can help
+    // and which subjects are ready instead. When it cannot help, "Try again"
+    // is not offered: the same request gets the same refusal.
+    const refusal = view.errorCode === "lesson_generation_unavailable" ? view.prepareRefusal : null;
+    const resolverErrorAction = prepareResolverErrorAction(view.errorCode, refusal);
     if (resolverErrorAction && view.errorCode) {
       if (
         view.errorCode === "iep_goal_not_found_or_inactive" ||
@@ -813,10 +817,38 @@ export function LessonShellClient({
       }
       return (
         <ShellStateRoot uiState={uiState} access={access}>
-          <div className="mx-auto max-w-md px-4 py-16 text-center">
+          <div
+            className="mx-auto max-w-md px-4 py-16 text-center"
+            data-testid={refusal ? "lesson-prepare-refusal" : undefined}
+            data-retryable={refusal ? String(refusal.retryable) : undefined}
+          >
             <p role="alert" className="font-semibold text-ink">
-              {t(`session.resolverError.${view.errorCode}`)}
+              {refusal && !refusal.retryable ? t("session.refusal.notReady") : t(`session.resolverError.${view.errorCode}`)}
             </p>
+            {refusal && refusal.readyTutors.length > 0 ? (
+              <section aria-labelledby="lesson-ready-tutors-title" className="mt-6 text-start">
+                <h2 id="lesson-ready-tutors-title" className="text-sm font-bold text-muted-strong">
+                  {t("session.refusal.readyTitle")}
+                </h2>
+                <ul className="mt-2 space-y-2" data-testid="lesson-ready-tutors">
+                  {refusal.readyTutors.map((offer) => (
+                    <li key={offer.tutorSlug}>
+                      <Link
+                        href={`/learner/stage/${encodeURIComponent(offer.tutorSlug)}`}
+                        data-testid="lesson-ready-tutor"
+                        data-tutor-slug={offer.tutorSlug}
+                        className="block min-h-11 rounded-input border border-violet-200 bg-white px-4 py-3 font-bold text-violet-800 hover:bg-violet-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-violet-700 focus-visible:ring-offset-2"
+                      >
+                        {t("session.refusal.start", { subject: offer.subject })}
+                        {offer.nextLessonTitle ? (
+                          <span className="mt-0.5 block text-sm font-semibold text-ink-2">{offer.nextLessonTitle}</span>
+                        ) : null}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             <button
               type="button"
               onClick={() => resolverErrorAction === "retry" ? view.start() : router.push(todayTarget ? "/learner" : "/learner/stages")}

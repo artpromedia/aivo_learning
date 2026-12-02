@@ -140,6 +140,10 @@ describe("RecommendationApprovalsCard — agent-type badges", () => {
     await render(<RecommendationApprovalsCard learnerId="l1" />);
     expect(text()).toContain("Try more visual scaffolds");
     expect(container!.querySelectorAll(".uppercase")).toHaveLength(0);
+    // The adaptive-persona journey finds a recommendation by this hook.
+    expect(
+      [...container!.querySelectorAll('[data-testid="recommendation-title"]')].map((el) => el.textContent?.trim()),
+    ).toEqual(["Try more visual scaffolds"]);
   });
 });
 

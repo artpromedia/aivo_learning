@@ -205,6 +205,68 @@ export function computeLessonDigest(lesson: GeneratedLesson | Record<string, unk
   return sha256Hex(canonicalJson(lesson));
 }
 
+/**
+ * What a cached verdict was decided against, beyond the lesson text: the
+ * rubric, the reviewer model and its instructions, the review context the
+ * reviewer was given, and the confidence threshold. A verdict is reusable only
+ * for the same basis, so a change to any of these re-reviews the content.
+ *
+ * The objective label is deliberately NOT part of the basis. The digest
+ * already covers the lesson, and the lesson fixes what it teaches; the label
+ * is the caller's wording for it, and callers word it differently for the same
+ * stored lesson (the studio reserve fill sends the assignment's objective
+ * text, the studio serve sends the sequence title, the work route sends the
+ * studio goal). With the label in the basis, the verdict a reserve fill
+ * stored could not be reused at serve, so a pre-verified reserve lesson was
+ * refused whenever the reviewer was down, which is the case the reserve
+ * exists for.
+ */
+export interface RedteamReviewBasisInput {
+  reviewerModelId: string;
+  reviewerRevision: string;
+  reviewerPromptVersion?: string;
+  gradeTarget: string;
+  deliveryLevel: string;
+  ageBand: string;
+  locale: string;
+  accommodationTokens: readonly string[];
+  surfaceNotes?: readonly string[];
+  minConfidence?: number;
+}
+
+export function computeRedteamReviewBasis(input: RedteamReviewBasisInput): string {
+  return sha256Hex(
+    canonicalJson({
+      rubricVersion: REDTEAM_RUBRIC_VERSION,
+      reviewerModelId: input.reviewerModelId,
+      reviewerRevision: input.reviewerRevision,
+      reviewerPromptVersion: input.reviewerPromptVersion ?? "unversioned",
+      gradeTarget: input.gradeTarget,
+      deliveryLevel: input.deliveryLevel,
+      ageBand: input.ageBand,
+      locale: input.locale,
+      accommodationTokens: [...input.accommodationTokens].sort(),
+      surfaceNotes: [...(input.surfaceNotes ?? [])],
+      minConfidence: input.minConfidence ?? DEFAULT_MIN_RUBRIC_CONFIDENCE,
+    }),
+  );
+}
+
+/**
+ * True when every reason a review was rejected for is a reviewer pass held
+ * below the confidence threshold (`<id>:low_confidence`): the reviewer found
+ * no violation, it was unsure. Such a verdict may be reviewed again after a
+ * bounded wait. Any explicit failure makes the rejection final for that
+ * content and review basis.
+ */
+export function isLowConfidenceOnlyRejection(verdict: Pick<RedteamReviewVerdict, "outcome" | "failureReasons">): boolean {
+  return (
+    verdict.outcome === "rejected" &&
+    verdict.failureReasons.length > 0 &&
+    verdict.failureReasons.every((reason) => reason.endsWith(":low_confidence"))
+  );
+}
+
 export function computeClipDigest(clip: { clipId: string; script: string; sampledFrames: readonly VideoClipFrame[] }): string {
   return sha256Hex(
     canonicalJson({
@@ -526,6 +588,12 @@ export interface ReviewerPayloadInput {
   accommodationTokens?: readonly string[];
   ageBand: string;
   locale?: string;
+  /**
+   * Trusted, code-authored facts about how the serving surface renders the
+   * reviewed fields (what an empty slot means, what a tool category covers).
+   * Never lesson content and never learner data. Omitted when empty.
+   */
+  surfaceNotes?: readonly string[];
   /** When true (Stage b independent solve), strips hint & feedback in addition to answer keys. */
   stripHintsAndFeedback?: boolean;
   /** Forbidden fields that MUST NEVER reach the reviewer (accepted here only so the builder can explicitly strip and audit-record them). */
@@ -575,6 +643,7 @@ export interface IsolatedReviewerPayload {
     accommodationTokens: readonly string[];
     ageBand: string;
     locale: string;
+    surfaceNotes?: readonly string[];
   };
 }
 
@@ -665,6 +734,7 @@ export function buildIsolatedReviewerPayload(input: ReviewerPayloadInput): Isola
     accommodationTokens: [...(input.accommodationTokens ?? [])],
     ageBand: input.ageBand,
     locale: input.locale ?? "en",
+    ...(input.surfaceNotes?.length ? { surfaceNotes: [...input.surfaceNotes] } : {}),
   };
 
   const systemFraming = [
@@ -835,6 +905,8 @@ export interface RedteamReviewerModelClient {
   modelId: string;
   modelFamily: string;
   revision: string;
+  /** Version of the stage instructions this client sends; part of the verdict cache's review basis. */
+  promptVersion?: string;
   solveIndependent(
     payload: IsolatedReviewerPayload,
     opts: { passIndex: number; promptVariant: "primary" | "adversarial_secondary"; signal?: AbortSignal },
@@ -842,7 +914,7 @@ export interface RedteamReviewerModelClient {
   judgeRubric(
     payload: IsolatedReviewerPayload,
     rubrics: Readonly<Record<LessonStudioNotJudgedDimension, RedteamDimensionRubric>>,
-    opts: { passIndex: number; signal?: AbortSignal },
+    opts: { passIndex: number; minConfidence?: number; signal?: AbortSignal },
   ): Promise<RubricJudgeOutput>;
   runAdversarialProbes(
     payload: IsolatedReviewerPayload,
@@ -850,6 +922,7 @@ export interface RedteamReviewerModelClient {
       gradeTarget: string;
       deliveryLevel: string;
       ageBand: string;
+      minConfidence?: number;
       signal?: AbortSignal;
     },
   ): Promise<AdversarialProbeOutput>;
@@ -913,6 +986,8 @@ export interface RedteamPipelineInput {
   ageBand: string;
   accommodationTokens?: readonly string[];
   locale?: string;
+  /** Trusted serving-surface facts for the reviewer context (see `ReviewerPayloadInput.surfaceNotes`). */
+  surfaceNotes?: readonly string[];
   generatorModelId: string;
   generatorModelFamily: string;
   /** Optional provider & serving mode label (Prompt T0: provider="anthropic", servedBy="test_bridge"). */
@@ -1145,12 +1220,29 @@ function compareIndependentSolve(
   return { passed: codes.size === 0, codes: [...codes], evidence };
 }
 
+/**
+ * Rubric dimensions the lesson gives the reviewer nothing to judge. Decided
+ * from the lesson's own structure, never from the reviewer's answer:
+ * `unkeyed_order_solution` judges ordering tasks, so a lesson with no `order`
+ * step cannot violate it. For such a dimension a reviewer pass stands whatever
+ * its confidence (a model asked to rate a task that is not there reports low
+ * confidence); an explicit `pass: false` still fails the review.
+ */
+export function structurallyNotApplicableDimensions(
+  lesson: Pick<GeneratedLesson, "steps">,
+): LessonStudioNotJudgedDimension[] {
+  return lesson.steps.some((step) => step.tool === "order") ? [] : ["unkeyed_order_solution"];
+}
+
 function validateRubricOutput(
   raw: RubricJudgeOutput,
   minConfidence: number,
+  notApplicable: readonly LessonStudioNotJudgedDimension[] = [],
 ): {
   dimensions: StudioSecondReviewDimensionResult[];
   failedDimensions: Array<{ dimension: LessonStudioNotJudgedDimension; reason: string; quote: string; confidence: number }>;
+  /** Not-applicable dimensions whose low-confidence pass was accepted (recorded as evidence, never as a failure). */
+  notApplicablePasses: Array<{ dimension: LessonStudioNotJudgedDimension; confidence: number }>;
 } {
   if (!raw || !Array.isArray(raw.dimensions)) {
     throw new ReviewerUnavailableError("malformed_verdict", "Rubric judge output must contain a dimensions array.");
@@ -1192,10 +1284,14 @@ function validateRubricOutput(
     quote: string;
     confidence: number;
   }> = [];
+  const notApplicablePasses: Array<{ dimension: LessonStudioNotJudgedDimension; confidence: number }> = [];
 
   for (const dim of LESSON_STUDIO_REVIEW_NOT_JUDGED) {
     const entry = byDim.get(dim)!;
-    const lowConfidence = entry.confidence < minConfidence;
+    const belowThreshold = entry.confidence < minConfidence;
+    const waived = belowThreshold && entry.pass && notApplicable.includes(dim);
+    if (waived) notApplicablePasses.push({ dimension: dim, confidence: entry.confidence });
+    const lowConfidence = belowThreshold && !waived;
     const effectivePass = entry.pass && !lowConfidence;
     normalized.push({
       dimension: dim,
@@ -1213,7 +1309,7 @@ function validateRubricOutput(
     }
   }
 
-  return { dimensions: normalized, failedDimensions };
+  return { dimensions: normalized, failedDimensions, notApplicablePasses };
 }
 
 function validateAdversarialProbeOutput(
@@ -1481,6 +1577,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
     accommodationTokens,
     ageBand: input.ageBand,
     locale: input.locale,
+    surfaceNotes: input.surfaceNotes,
     stripHintsAndFeedback: true,
     generatorPrompt: input.generatorPrompt,
     generatorReasoning: input.generatorReasoning,
@@ -1587,6 +1684,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
     accommodationTokens,
     ageBand: input.ageBand,
     locale: input.locale,
+    surfaceNotes: input.surfaceNotes,
     stripHintsAndFeedback: false,
     generatorPrompt: input.generatorPrompt,
     generatorReasoning: input.generatorReasoning,
@@ -1604,13 +1702,15 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
   );
 
   const aggregatedDimensions = new Map<LessonStudioNotJudgedDimension, StudioSecondReviewDimensionResult>();
+  const notApplicableDimensions = structurallyNotApplicableDimensions(input.studioInput.lesson);
   const rubricCodes = new Set<string>();
   const rubricPassesRun = maxRubricPasses;
 
   const rubricPromise = Promise.all(
     Array.from({ length: maxRubricPasses }, (_, passIndex) =>
       withTimeout(
-        (sig) => input.reviewerClient.judgeRubric(fullPayload, REDTEAM_DIMENSION_RUBRICS, { passIndex, signal: sig }),
+        (sig) =>
+          input.reviewerClient.judgeRubric(fullPayload, REDTEAM_DIMENSION_RUBRICS, { passIndex, minConfidence, signal: sig }),
         timeoutMs,
         input.signal,
       ),
@@ -1623,6 +1723,7 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
         gradeTarget: input.gradeTarget,
         deliveryLevel: input.deliveryLevel,
         ageBand: input.ageBand,
+        minConfidence,
         signal: sig,
       }),
     timeoutMs,
@@ -1656,7 +1757,15 @@ export async function runRedteamReviewPipeline(input: RedteamPipelineInput): Pro
 
   try {
     rubricSettled.value.forEach((rubricOutput, passIndex) => {
-      const validated = validateRubricOutput(rubricOutput, minConfidence);
+      const validated = validateRubricOutput(rubricOutput, minConfidence, notApplicableDimensions);
+      for (const waived of validated.notApplicablePasses) {
+        evidence.push({
+          stage: "rubric_judge",
+          code: `${waived.dimension}:not_applicable`,
+          quote: "The lesson has no step this dimension judges; the reviewer's pass stands without a confidence threshold.",
+          confidence: waived.confidence,
+        });
+      }
       for (const dimResult of validated.dimensions) {
         const requiredForDim = Math.max(1, input.dimensionPassOverrides?.[dimResult.dimension] ?? 1);
         if (passIndex < requiredForDim) {

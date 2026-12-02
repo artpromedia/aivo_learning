@@ -34,7 +34,7 @@
  * LESSON_PROMPT_VERSION or MODEL_POLICY_VERSION naturally invalidates cells.
  */
 import { createHash } from "node:crypto";
-import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { isRealizedLesson, lessonSchema, realizeGeneratedLesson, type LessonActivityPlan, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -283,7 +283,14 @@ export type LessonGenerationFailureReason =
    * typed 503); the late result, if any, is cached as an artifact and never
    * swapped into a session already opened.
    */
-  | "fresh_deadline_exceeded";
+  | "fresh_deadline_exceeded"
+  /**
+   * Staging 1262: a generated lesson was produced, and the served-lesson gate
+   * then refused it (WS9 review or another envelope gate). In a mode that
+   * allows it, the authored template is served instead, through the same
+   * gate, with this as its fallbackReason. Never used under llm_required.
+   */
+  | "served_gate_rejected";
 
 export type ResolveLeveledOutcome =
   | {
@@ -1177,6 +1184,66 @@ export function dbScriptStore(db: any): ScriptStore {
       return saveScriptRow(db, cell, row, "active");
     },
   };
+}
+
+const SCRIPT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const SERVED_GATE_RETIREMENT_PREFIX = "served_gate_rejected:";
+
+/**
+ * Withdraw a cached generated script the served-lesson gate rejected, so the
+ * cell regenerates instead of serving (and failing on) the same words again.
+ *
+ * Bounded on purpose. A generator can return the same words twice; retiring
+ * each identical copy would buy a model call per request for content already
+ * known to be refused. So a script whose content was already withdrawn once
+ * for this reason is KEPT: it stays the cell's cached script, the gate refuses
+ * it from the verdict cache at no model cost, and the authored fallback
+ * serves. A new prompt or model-policy version changes the cache key and
+ * generates again.
+ *
+ * Only an `active` row is touched: a certified row is a promoted artifact
+ * with its own review trail and is never retired from the serve path.
+ * Returns whether a row was retired.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export async function retireRejectedGeneratedScript(db: any, input: { scriptId: string; reason: string }): Promise<boolean> {
+  if (!SCRIPT_ID_RE.test(input.scriptId)) return false;
+  const [row] = await db
+    .select({ contentHash: generatedLessonScripts.contentHash })
+    .from(generatedLessonScripts)
+    .where(and(eq(generatedLessonScripts.id, input.scriptId), eq(generatedLessonScripts.status, "active"), isNull(generatedLessonScripts.retiredAt)))
+    .limit(1);
+  if (!row) return false;
+  if (row.contentHash) {
+    const [alreadyWithdrawn] = await db
+      .select({ id: generatedLessonScripts.id })
+      .from(generatedLessonScripts)
+      .where(
+        and(
+          eq(generatedLessonScripts.contentHash, row.contentHash),
+          eq(generatedLessonScripts.status, "retired"),
+          sql`${generatedLessonScripts.retirementReason} LIKE ${`${SERVED_GATE_RETIREMENT_PREFIX}%`}`,
+        ),
+      )
+      .limit(1);
+    if (alreadyWithdrawn) return false;
+  }
+  const rows = await db
+    .update(generatedLessonScripts)
+    .set({
+      status: "retired",
+      retiredAt: sql`now()`,
+      retirementReason: `${SERVED_GATE_RETIREMENT_PREFIX}${input.reason}`.slice(0, 300),
+    })
+    .where(
+      and(
+        eq(generatedLessonScripts.id, input.scriptId),
+        eq(generatedLessonScripts.status, "active"),
+        isNull(generatedLessonScripts.retiredAt),
+      ),
+    )
+    .returning({ id: generatedLessonScripts.id });
+  return Array.isArray(rows) && rows.length > 0;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

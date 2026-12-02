@@ -155,6 +155,10 @@ describe("CareTeamRecommendationList — read-only role gating", () => {
     await render(<CareTeamRecommendationList learnerId="l1" audience="caregiver" />);
     expect(text()).toContain("Caregiver summary copy.");
     expect(text()).not.toContain("Therapist summary copy.");
+    // The adaptive-persona journey finds a recommendation by this hook.
+    expect(
+      [...container!.querySelectorAll('[data-testid="recommendation-title"]')].map((el) => el.textContent?.trim()),
+    ).toEqual(["Raise the reading delivery level"]);
     // The server authorizes decisions for parent/teacher (and caregiver only
     // by delegation) — this surface offers none of them.
     for (const label of ["Approve", "Decline", "Accept", "Not now", "Amend"]) {

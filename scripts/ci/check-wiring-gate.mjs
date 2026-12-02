@@ -16,6 +16,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = path.resolve(__dirname, "..", "..");
@@ -92,7 +93,7 @@ function walkNonTestFiles(root) {
   const out = [];
   const walk = (dir) => {
     if (!fs.existsSync(dir)) return;
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    for (const entry of readListedDir(dir, { withFileTypes: true })) {
       if (
         entry.name === "node_modules" ||
         entry.name === "dist" ||
@@ -124,7 +125,8 @@ export function evaluateWiringGate({ root = DEFAULT_ROOT, addedExports, allowlis
   const nonTestFiles = walkNonTestFiles(root);
   const contentCache = new Map();
   const readCached = (abs) => {
-    if (!contentCache.has(abs)) contentCache.set(abs, fs.readFileSync(abs, "utf8"));
+    // A file removed since it was listed references nothing.
+    if (!contentCache.has(abs)) contentCache.set(abs, readListedFile(abs) ?? "");
     return contentCache.get(abs);
   };
 

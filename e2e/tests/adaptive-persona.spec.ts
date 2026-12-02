@@ -118,7 +118,12 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
     ] as const) {
       await visitAs(browser, baseURL!, actor, async p => {
         await p.goto(path);
-        const card = p.getByRole("listitem").filter({ has: p.getByText(cfg.difficultyTitle, { exact: true }) });
+        // The card whose title element IS this recommendation's title (the
+        // title is data from the persona fixture; the hook is an id, so the
+        // card is never found through display copy).
+        const literalTitle = cfg.difficultyTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const exactTitle = new RegExp("^\\s*" + literalTitle + "\\s*$");
+        const card = p.getByRole("listitem").filter({ has: p.getByTestId("recommendation-title").filter({ hasText: exactTitle }) });
         await expect(card).toBeVisible();
         if (actor === "p1Caregiver") {
           const form = card.locator("form").filter({ has: p.locator('option[value="smallerStep"]') });

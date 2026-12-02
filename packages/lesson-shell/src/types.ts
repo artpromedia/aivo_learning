@@ -1360,6 +1360,53 @@ export interface LessonGenerationUnavailableResponse {
   readyTutors?: ReadyTutorOffer[];
 }
 
+/** Where the WS9 verdict a refusal reports came from. */
+export type LessonGateVerdictSource = "certified" | "cache_hit" | "fresh_review" | "not_invoked";
+
+/**
+ * The typed 503 a prepare answers when the served-lesson gate refuses the
+ * lesson (`lesson_gate_failed`). No session was created.
+ *
+ * `retryable` is a fact about the next identical request, not a courtesy
+ * default: true only when the review could not run or did not finish
+ * (`review_not_completed`, or a `verdictOutcome` of `unavailable_refused`), or
+ * when the rejected generated lesson was withdrawn (`scriptRetired`) so the
+ * next request is given new content. A stored rejection of the same content
+ * answers the same way every time, so it is `retryable: false`.
+ *
+ * Every field after `requestId` is diagnostic and carries codes only: never
+ * lesson text, reviewer quotes, learner data or the full content digest.
+ * Older servers send only the first five fields.
+ */
+export interface LessonGateRefusal {
+  error: "lesson_gate_failed";
+  code: "lesson_gate_failed";
+  retryable: boolean;
+  /** Gate ids that failed, e.g. `redteam-review`, `readability-heuristic`, `accommodations`. */
+  failedGates: string[];
+  requestId: string;
+  /** The WS9 verdict's outcome; null when the review produced no verdict. */
+  verdictOutcome?: "passed" | "rejected" | "unavailable_refused" | null;
+  verdictSource?: LessonGateVerdictSource;
+  /** Why the review did not pass, as codes (at most 8), e.g. `age_register:low_confidence`. */
+  reviewFailureReasons?: string[];
+  /** The signed verdict's id, for finding the review in service logs. */
+  verdictId?: string | null;
+  /** First 12 hex characters of the reviewed content's digest. */
+  lessonDigestPrefix?: string | null;
+  /** What was refused: `generated`, `authored`, `authored_variant` or `authored_fallback`. */
+  contentSource?: string;
+  /** True when a rejected generated lesson was withdrawn, so it is not served or reviewed again. */
+  scriptRetired?: boolean;
+  /** Other content tried under the same gate before refusing, e.g. `["authored"]`. */
+  fallbacksTried?: string[];
+  /** Subjects the learner can start now (max 3). */
+  readyTutors?: ReadyTutorOffer[];
+  /** Present on a refusal stored for, or replayed from, a durable prepare operation. */
+  operationState?: "refused";
+  operationKey?: string;
+}
+
 export interface PrepareLessonResponse {
   status: PrepareStatus;
   todayBinding?: TodayLessonBinding;

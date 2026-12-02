@@ -136,6 +136,8 @@ describe("MeetingCenter — a role gap blocks readiness", () => {
     await render(<MeetingCenter learnerId="l1" meetingId="m1" />);
     expect(text()).not.toMatch(/not ready/i);
     expect(text()).toContain("Ready");
+    // The S12 staging journey reads the meeting's purpose from this hook.
+    expect(container!.querySelector('[data-testid="staff-page-purpose"]')?.textContent).toBe("Annual review of the IEP.");
   });
 
   it("names the readiness source as unavailable rather than rendering a fabricated ready/not-ready state", async () => {

@@ -349,3 +349,82 @@ test("absent fixture report with failed --fixture-diagnostics surfaces 'blocked 
   assert.deepEqual(r.summary.primaryFailure.failedGates, ["redteam-review"]);
   assert.match(r.out, /blocked before Playwright/);
 });
+
+// ── Deploy — Staging #1262: the journeys now run after a failed converge ─────
+
+const GATE_DIAGNOSTICS = {
+  schemaVersion: "aivo.staging-fixture-diagnostics/v1",
+  readinessStatus: "not-ready",
+  primaryFailure: {
+    alias: "session.completed_alpha",
+    safeReasonCode: "lesson_gate_failed",
+    requestId: "fxc-prep-abc123",
+    failedGates: ["redteam-review"],
+    detail: "lesson-shell prepare failed: HTTP 503 lesson_gate_failed (failedGates: redteam-review)",
+    refusal: {
+      retryable: false,
+      verdictOutcome: "rejected",
+      verdictSource: "cache_hit",
+      reviewFailureReasons: ["grade_fit:low_confidence"],
+      verdictId: "rtv_0123456789abcdef01234567",
+      lessonDigestPrefix: "0a1b2c3d4e5f",
+      contentSource: "authored",
+      fallbacksTried: [],
+      scriptRetired: false,
+    },
+    prepareAttempts: 1,
+    hint: "the reviewer named no fault but answered below the confidence threshold on the listed checks",
+  },
+};
+
+test("a report in which EVERY journey passed still fails when the fixture diagnostics are not ready", () => {
+  const dir = tmp();
+  const diagPath = path.join(dir, "journey-fixture-diagnostics.json");
+  fs.writeFileSync(diagPath, JSON.stringify(GATE_DIAGNOSTICS));
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(allPass)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture", "--fixture-diagnostics", diagPath]);
+  assert.equal(r.code, 1, "a lane never passes on a fixture set its controller could not establish");
+  assert.equal(r.summary.verdict, "fail");
+  assert.equal(r.summary.passed, fixtureIds.length);
+  assert.equal(r.summary.fixtureConvergeFailed, true);
+  assert.equal(r.summary.blockedBeforePlaywright, false, "Playwright did run");
+  assert.equal(r.summary.fixtureFailureReason, "fixture converge failed on session.completed_alpha (lesson_gate_failed)");
+  assert.equal(r.summary.primaryFailure.refusal.verdictId, "rtv_0123456789abcdef01234567");
+  assert.equal(r.summary.primaryFailure.prepareAttempts, 1);
+  assert.match(r.summary.primaryFailure.hint, /below the confidence threshold/);
+  assert.match(r.out, /fixture converge failed on session\.completed_alpha \(lesson_gate_failed\)/);
+  assert.match(r.out, /below the confidence threshold/);
+});
+
+test("with a failed converge, the journeys that ran are counted and the ones that needed the alias are named", () => {
+  const dir = tmp();
+  const diagPath = path.join(dir, "journey-fixture-diagnostics.json");
+  fs.writeFileSync(diagPath, JSON.stringify(GATE_DIAGNOSTICS));
+  const dependent = fixtureIds.filter((id) => id.startsWith("notification-destinations.spec.ts::"));
+  assert.ok(dependent.length > 0, "the fixture lane enumerates the notification journeys");
+  const statuses = { ...allPass };
+  for (const id of dependent) {
+    statuses[id] = {
+      status: "unexpected",
+      results: [{ status: "failed", error: { message: 'Error: fixture alias "session.completed_alpha" is not verified (lesson_gate_failed) — refusing to run against it' } }],
+    };
+  }
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture", "--fixture-diagnostics", diagPath]);
+  assert.equal(r.code, 1);
+  assert.equal(r.summary.passed, fixtureIds.length - dependent.length, "the other journeys left evidence");
+  assert.deepEqual(r.summary.failedIds, [...dependent].sort());
+  assert.equal(r.summary.missing, 0);
+  assert.match(r.out, /is not verified/);
+});
+
+test("ready fixture diagnostics change nothing: all pass → exit 0", () => {
+  const dir = tmp();
+  const diagPath = path.join(dir, "journey-fixture-diagnostics.json");
+  fs.writeFileSync(diagPath, JSON.stringify({ schemaVersion: "aivo.staging-fixture-diagnostics/v1", readinessStatus: "ready", primaryFailure: null }));
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(allPass)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture", "--fixture-diagnostics", diagPath]);
+  assert.equal(r.code, 0);
+  assert.equal(r.summary.verdict, "pass");
+  assert.equal(r.summary.fixtureConvergeFailed, false);
+});

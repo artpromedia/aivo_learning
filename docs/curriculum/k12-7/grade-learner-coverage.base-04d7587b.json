@@ -1,0 +1,2569 @@
+{
+  "schema": "aivo.grade-learner-coverage-base-snapshot/v1",
+  "baseSha": "04d7587bae574c6da8a6f295ebaebd76389e7f4e",
+  "sourcePath": "docs/curriculum/k12-7/grade-learner-coverage.generated.json",
+  "sourceSha256": "25b257b1717e4c1cce2384c8fd96ebde16eb7a3da52510a76e21c61a6aed5fef",
+  "platformRowCount": 672,
+  "statusCounts": {
+    "unavailable": 210,
+    "untested": 462
+  },
+  "unavailableRows": [
+    {
+      "id": "executive-function:1:web",
+      "cellId": "executive-function:1",
+      "grade": "1",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "executive-function:1:ios",
+      "cellId": "executive-function:1",
+      "grade": "1",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "executive-function:1:android",
+      "cellId": "executive-function:1",
+      "grade": "1",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:1:web",
+      "cellId": "life:1",
+      "grade": "1",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:1:ios",
+      "cellId": "life:1",
+      "grade": "1",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:1:android",
+      "cellId": "life:1",
+      "grade": "1",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:1:web",
+      "cellId": "physical-education:1",
+      "grade": "1",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:1:ios",
+      "cellId": "physical-education:1",
+      "grade": "1",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:1:android",
+      "cellId": "physical-education:1",
+      "grade": "1",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:1:web",
+      "cellId": "speech:1",
+      "grade": "1",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:1:ios",
+      "cellId": "speech:1",
+      "grade": "1",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:1:android",
+      "cellId": "speech:1",
+      "grade": "1",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "executive-function:2:web",
+      "cellId": "executive-function:2",
+      "grade": "2",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "executive-function:2:ios",
+      "cellId": "executive-function:2",
+      "grade": "2",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "executive-function:2:android",
+      "cellId": "executive-function:2",
+      "grade": "2",
+      "subject": "executive-function",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:2:web",
+      "cellId": "life:2",
+      "grade": "2",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:2:ios",
+      "cellId": "life:2",
+      "grade": "2",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:2:android",
+      "cellId": "life:2",
+      "grade": "2",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:2:web",
+      "cellId": "physical-education:2",
+      "grade": "2",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:2:ios",
+      "cellId": "physical-education:2",
+      "grade": "2",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:2:android",
+      "cellId": "physical-education:2",
+      "grade": "2",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:2:web",
+      "cellId": "speech:2",
+      "grade": "2",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:2:ios",
+      "cellId": "speech:2",
+      "grade": "2",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:2:android",
+      "cellId": "speech:2",
+      "grade": "2",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:3:web",
+      "cellId": "social:3",
+      "grade": "3",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:3:ios",
+      "cellId": "social:3",
+      "grade": "3",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:3:android",
+      "cellId": "social:3",
+      "grade": "3",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:3:web",
+      "cellId": "speech:3",
+      "grade": "3",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:3:ios",
+      "cellId": "speech:3",
+      "grade": "3",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:3:android",
+      "cellId": "speech:3",
+      "grade": "3",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:4:web",
+      "cellId": "art:4",
+      "grade": "4",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:4:ios",
+      "cellId": "art:4",
+      "grade": "4",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:4:android",
+      "cellId": "art:4",
+      "grade": "4",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:4:web",
+      "cellId": "geography:4",
+      "grade": "4",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:4:ios",
+      "cellId": "geography:4",
+      "grade": "4",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:4:android",
+      "cellId": "geography:4",
+      "grade": "4",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:4:web",
+      "cellId": "physical-education:4",
+      "grade": "4",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:4:ios",
+      "cellId": "physical-education:4",
+      "grade": "4",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:4:android",
+      "cellId": "physical-education:4",
+      "grade": "4",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:4:web",
+      "cellId": "speech:4",
+      "grade": "4",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:4:ios",
+      "cellId": "speech:4",
+      "grade": "4",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:4:android",
+      "cellId": "speech:4",
+      "grade": "4",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:5:web",
+      "cellId": "art:5",
+      "grade": "5",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:5:ios",
+      "cellId": "art:5",
+      "grade": "5",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:5:android",
+      "cellId": "art:5",
+      "grade": "5",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:5:web",
+      "cellId": "physical-education:5",
+      "grade": "5",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:5:ios",
+      "cellId": "physical-education:5",
+      "grade": "5",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:5:android",
+      "cellId": "physical-education:5",
+      "grade": "5",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:5:web",
+      "cellId": "social:5",
+      "grade": "5",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:5:ios",
+      "cellId": "social:5",
+      "grade": "5",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:5:android",
+      "cellId": "social:5",
+      "grade": "5",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:5:web",
+      "cellId": "speech:5",
+      "grade": "5",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:5:ios",
+      "cellId": "speech:5",
+      "grade": "5",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:5:android",
+      "cellId": "speech:5",
+      "grade": "5",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:6:web",
+      "cellId": "art:6",
+      "grade": "6",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:6:ios",
+      "cellId": "art:6",
+      "grade": "6",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:6:android",
+      "cellId": "art:6",
+      "grade": "6",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:6:web",
+      "cellId": "life:6",
+      "grade": "6",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:6:ios",
+      "cellId": "life:6",
+      "grade": "6",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:6:android",
+      "cellId": "life:6",
+      "grade": "6",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:6:web",
+      "cellId": "music:6",
+      "grade": "6",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:6:ios",
+      "cellId": "music:6",
+      "grade": "6",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:6:android",
+      "cellId": "music:6",
+      "grade": "6",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:6:web",
+      "cellId": "physical-education:6",
+      "grade": "6",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:6:ios",
+      "cellId": "physical-education:6",
+      "grade": "6",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:6:android",
+      "cellId": "physical-education:6",
+      "grade": "6",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:6:web",
+      "cellId": "science:6",
+      "grade": "6",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:6:ios",
+      "cellId": "science:6",
+      "grade": "6",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:6:android",
+      "cellId": "science:6",
+      "grade": "6",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:6:web",
+      "cellId": "social:6",
+      "grade": "6",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:6:ios",
+      "cellId": "social:6",
+      "grade": "6",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:6:android",
+      "cellId": "social:6",
+      "grade": "6",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:6:web",
+      "cellId": "social-studies:6",
+      "grade": "6",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:6:ios",
+      "cellId": "social-studies:6",
+      "grade": "6",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:6:android",
+      "cellId": "social-studies:6",
+      "grade": "6",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:6:web",
+      "cellId": "speech:6",
+      "grade": "6",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:6:ios",
+      "cellId": "speech:6",
+      "grade": "6",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:6:android",
+      "cellId": "speech:6",
+      "grade": "6",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:6:web",
+      "cellId": "world-languages:6",
+      "grade": "6",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:6:ios",
+      "cellId": "world-languages:6",
+      "grade": "6",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:6:android",
+      "cellId": "world-languages:6",
+      "grade": "6",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:6:web",
+      "cellId": "writing:6",
+      "grade": "6",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:6:ios",
+      "cellId": "writing:6",
+      "grade": "6",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:6:android",
+      "cellId": "writing:6",
+      "grade": "6",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:7:web",
+      "cellId": "art:7",
+      "grade": "7",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:7:ios",
+      "cellId": "art:7",
+      "grade": "7",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:7:android",
+      "cellId": "art:7",
+      "grade": "7",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:7:web",
+      "cellId": "geography:7",
+      "grade": "7",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:7:ios",
+      "cellId": "geography:7",
+      "grade": "7",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:7:android",
+      "cellId": "geography:7",
+      "grade": "7",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:7:web",
+      "cellId": "life:7",
+      "grade": "7",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:7:ios",
+      "cellId": "life:7",
+      "grade": "7",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:7:android",
+      "cellId": "life:7",
+      "grade": "7",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:7:web",
+      "cellId": "music:7",
+      "grade": "7",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:7:ios",
+      "cellId": "music:7",
+      "grade": "7",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "music:7:android",
+      "cellId": "music:7",
+      "grade": "7",
+      "subject": "music",
+      "tutor": "cadence",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:7:web",
+      "cellId": "physical-education:7",
+      "grade": "7",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:7:ios",
+      "cellId": "physical-education:7",
+      "grade": "7",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:7:android",
+      "cellId": "physical-education:7",
+      "grade": "7",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:7:web",
+      "cellId": "reading:7",
+      "grade": "7",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:7:ios",
+      "cellId": "reading:7",
+      "grade": "7",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:7:android",
+      "cellId": "reading:7",
+      "grade": "7",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:7:web",
+      "cellId": "science:7",
+      "grade": "7",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "g4_pack_or_bundle_requires_current_digest_human_review_rows",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:7:ios",
+      "cellId": "science:7",
+      "grade": "7",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "g4_pack_or_bundle_requires_current_digest_human_review_rows",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:7:android",
+      "cellId": "science:7",
+      "grade": "7",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "g4_pack_or_bundle_requires_current_digest_human_review_rows",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:7:web",
+      "cellId": "social:7",
+      "grade": "7",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:7:ios",
+      "cellId": "social:7",
+      "grade": "7",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:7:android",
+      "cellId": "social:7",
+      "grade": "7",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:7:web",
+      "cellId": "social-studies:7",
+      "grade": "7",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:7:ios",
+      "cellId": "social-studies:7",
+      "grade": "7",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:7:android",
+      "cellId": "social-studies:7",
+      "grade": "7",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:7:web",
+      "cellId": "world-languages:7",
+      "grade": "7",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:7:ios",
+      "cellId": "world-languages:7",
+      "grade": "7",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:7:android",
+      "cellId": "world-languages:7",
+      "grade": "7",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:7:web",
+      "cellId": "writing:7",
+      "grade": "7",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:7:ios",
+      "cellId": "writing:7",
+      "grade": "7",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:7:android",
+      "cellId": "writing:7",
+      "grade": "7",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:8:web",
+      "cellId": "art:8",
+      "grade": "8",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:8:ios",
+      "cellId": "art:8",
+      "grade": "8",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:8:android",
+      "cellId": "art:8",
+      "grade": "8",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:8:web",
+      "cellId": "geography:8",
+      "grade": "8",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:8:ios",
+      "cellId": "geography:8",
+      "grade": "8",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "geography:8:android",
+      "cellId": "geography:8",
+      "grade": "8",
+      "subject": "geography",
+      "tutor": "atlas",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:8:web",
+      "cellId": "life:8",
+      "grade": "8",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:8:ios",
+      "cellId": "life:8",
+      "grade": "8",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:8:android",
+      "cellId": "life:8",
+      "grade": "8",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:8:web",
+      "cellId": "physical-education:8",
+      "grade": "8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:8:ios",
+      "cellId": "physical-education:8",
+      "grade": "8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "physical-education:8:android",
+      "cellId": "physical-education:8",
+      "grade": "8",
+      "subject": "physical-education",
+      "tutor": "vigor",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:8:web",
+      "cellId": "reading:8",
+      "grade": "8",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:8:ios",
+      "cellId": "reading:8",
+      "grade": "8",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "reading:8:android",
+      "cellId": "reading:8",
+      "grade": "8",
+      "subject": "reading",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:8:web",
+      "cellId": "science:8",
+      "grade": "8",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:8:ios",
+      "cellId": "science:8",
+      "grade": "8",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "science:8:android",
+      "cellId": "science:8",
+      "grade": "8",
+      "subject": "science",
+      "tutor": "spark",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:8:web",
+      "cellId": "social:8",
+      "grade": "8",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:8:ios",
+      "cellId": "social:8",
+      "grade": "8",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:8:android",
+      "cellId": "social:8",
+      "grade": "8",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:8:web",
+      "cellId": "social-studies:8",
+      "grade": "8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:8:ios",
+      "cellId": "social-studies:8",
+      "grade": "8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social-studies:8:android",
+      "cellId": "social-studies:8",
+      "grade": "8",
+      "subject": "social-studies",
+      "tutor": "chrono",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:8:web",
+      "cellId": "speech:8",
+      "grade": "8",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:8:ios",
+      "cellId": "speech:8",
+      "grade": "8",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:8:android",
+      "cellId": "speech:8",
+      "grade": "8",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:8:web",
+      "cellId": "world-languages:8",
+      "grade": "8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:8:ios",
+      "cellId": "world-languages:8",
+      "grade": "8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:8:android",
+      "cellId": "world-languages:8",
+      "grade": "8",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:8:web",
+      "cellId": "writing:8",
+      "grade": "8",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:8:ios",
+      "cellId": "writing:8",
+      "grade": "8",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "writing:8:android",
+      "cellId": "writing:8",
+      "grade": "8",
+      "subject": "writing",
+      "tutor": "sage",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "partial_loop_missing_authored_evidence_slot",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:9:web",
+      "cellId": "art:9",
+      "grade": "9",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:9:ios",
+      "cellId": "art:9",
+      "grade": "9",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:9:android",
+      "cellId": "art:9",
+      "grade": "9",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:9:web",
+      "cellId": "life:9",
+      "grade": "9",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:9:ios",
+      "cellId": "life:9",
+      "grade": "9",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:9:android",
+      "cellId": "life:9",
+      "grade": "9",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:9:web",
+      "cellId": "social:9",
+      "grade": "9",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:9:ios",
+      "cellId": "social:9",
+      "grade": "9",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:9:android",
+      "cellId": "social:9",
+      "grade": "9",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:9:web",
+      "cellId": "speech:9",
+      "grade": "9",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:9:ios",
+      "cellId": "speech:9",
+      "grade": "9",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:9:android",
+      "cellId": "speech:9",
+      "grade": "9",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:9:web",
+      "cellId": "world-languages:9",
+      "grade": "9",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:9:ios",
+      "cellId": "world-languages:9",
+      "grade": "9",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:9:android",
+      "cellId": "world-languages:9",
+      "grade": "9",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:10:web",
+      "cellId": "art:10",
+      "grade": "10",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:10:ios",
+      "cellId": "art:10",
+      "grade": "10",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:10:android",
+      "cellId": "art:10",
+      "grade": "10",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:10:web",
+      "cellId": "life:10",
+      "grade": "10",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:10:ios",
+      "cellId": "life:10",
+      "grade": "10",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:10:android",
+      "cellId": "life:10",
+      "grade": "10",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:10:web",
+      "cellId": "social:10",
+      "grade": "10",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:10:ios",
+      "cellId": "social:10",
+      "grade": "10",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:10:android",
+      "cellId": "social:10",
+      "grade": "10",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:10:web",
+      "cellId": "speech:10",
+      "grade": "10",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:10:ios",
+      "cellId": "speech:10",
+      "grade": "10",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:10:android",
+      "cellId": "speech:10",
+      "grade": "10",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:10:web",
+      "cellId": "world-languages:10",
+      "grade": "10",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:10:ios",
+      "cellId": "world-languages:10",
+      "grade": "10",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:10:android",
+      "cellId": "world-languages:10",
+      "grade": "10",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:11:web",
+      "cellId": "art:11",
+      "grade": "11",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:11:ios",
+      "cellId": "art:11",
+      "grade": "11",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:11:android",
+      "cellId": "art:11",
+      "grade": "11",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:11:web",
+      "cellId": "life:11",
+      "grade": "11",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:11:ios",
+      "cellId": "life:11",
+      "grade": "11",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:11:android",
+      "cellId": "life:11",
+      "grade": "11",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:11:web",
+      "cellId": "social:11",
+      "grade": "11",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:11:ios",
+      "cellId": "social:11",
+      "grade": "11",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:11:android",
+      "cellId": "social:11",
+      "grade": "11",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:11:web",
+      "cellId": "speech:11",
+      "grade": "11",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:11:ios",
+      "cellId": "speech:11",
+      "grade": "11",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:11:android",
+      "cellId": "speech:11",
+      "grade": "11",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:11:web",
+      "cellId": "world-languages:11",
+      "grade": "11",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:11:ios",
+      "cellId": "world-languages:11",
+      "grade": "11",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:11:android",
+      "cellId": "world-languages:11",
+      "grade": "11",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:12:web",
+      "cellId": "art:12",
+      "grade": "12",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:12:ios",
+      "cellId": "art:12",
+      "grade": "12",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "art:12:android",
+      "cellId": "art:12",
+      "grade": "12",
+      "subject": "art",
+      "tutor": "muse",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:12:web",
+      "cellId": "life:12",
+      "grade": "12",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:12:ios",
+      "cellId": "life:12",
+      "grade": "12",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "life:12:android",
+      "cellId": "life:12",
+      "grade": "12",
+      "subject": "life",
+      "tutor": "compass",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:12:web",
+      "cellId": "social:12",
+      "grade": "12",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:12:ios",
+      "cellId": "social:12",
+      "grade": "12",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "social:12:android",
+      "cellId": "social:12",
+      "grade": "12",
+      "subject": "social",
+      "tutor": "harmony",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:12:web",
+      "cellId": "speech:12",
+      "grade": "12",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:12:ios",
+      "cellId": "speech:12",
+      "grade": "12",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "speech:12:android",
+      "cellId": "speech:12",
+      "grade": "12",
+      "subject": "speech",
+      "tutor": "echo",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:12:web",
+      "cellId": "world-languages:12",
+      "grade": "12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:12:ios",
+      "cellId": "world-languages:12",
+      "grade": "12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    },
+    {
+      "id": "world-languages:12:android",
+      "cellId": "world-languages:12",
+      "grade": "12",
+      "subject": "world-languages",
+      "tutor": "lingua",
+      "blockers": [
+        "mapping_only_missing_reviewed_teaching_loop",
+        "no_authored_lesson_shell_template_for_exact_domain_grade",
+        "candidate_device_journey_certificate_not_executed"
+      ]
+    }
+  ]
+}

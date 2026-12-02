@@ -7971,6 +7971,11 @@
           "holiday_plan_not_active": "This plan activity isn't available right now.",
           "lesson_generation_unavailable": "We couldn't get this lesson ready. Your work is saved. Please try again soon.",
           "content_quarantined": "This activity is being updated. Please pick another one."
+        },
+        "refusal": {
+          "notReady": "This lesson isn't ready yet. Your work is saved. Pick something else for now.",
+          "readyTitle": "You can start one of these now",
+          "start": "Start {subject}"
         }
       },
       "bridge": {

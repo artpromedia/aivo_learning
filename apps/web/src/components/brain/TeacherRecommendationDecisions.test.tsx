@@ -120,6 +120,10 @@ describe("TeacherRecommendationDecisions", () => {
     inviteParent.mockResolvedValue({ status: "success", data: { sent: true, emailDelivery: "failed" } });
     const el = await render(<TeacherRecommendationDecisions learnerId="learner-1" canInvitePlacementParent />);
     expect(el.textContent).toContain("Parent consent needed");
+    // The adaptive-persona journey finds a recommendation by this hook.
+    expect(
+      [...el.querySelectorAll('[data-testid="recommendation-title"]')].map((node) => node.textContent?.trim()),
+    ).toEqual(["Re-teach add-within-5 with the ten frame"]);
     expect([...el.querySelectorAll("button")].map((control) => control.textContent)).toEqual(["Invite parent"]);
     await act(async () => button("Invite parent").click());
     const field = el.querySelector<HTMLInputElement>('input[type="email"]')!;

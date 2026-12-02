@@ -50,6 +50,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile } from "./listed-files.mjs";
 import { parseTopLevelEnv } from "./check-learning-svc-lesson-mode.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -182,7 +183,8 @@ export function scanServiceHelpers(root = ROOT) {
   }
   for (const service of services.sort()) {
     for (const file of walkTs(path.join(servicesDir, service, "src")).sort()) {
-      const text = fs.readFileSync(file, "utf8");
+      const text = readListedFile(file);
+      if (text === null) continue; // listed, then removed: nothing to scan
       for (const h of findStorageHelpers(text)) {
         helpers.push({ service, file: path.relative(root, file).split(path.sep).join("/"), ...h });
       }

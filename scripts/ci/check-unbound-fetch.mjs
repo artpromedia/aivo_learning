@@ -29,6 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -73,12 +74,14 @@ const HAZARDS = [
 /** Shorthand exclusions: binding forms, not property storage. */
 const SHORTHAND_BINDING_RE = /\b(import|export)\b|(?:const|let|var)\s*\{|\}\s*=/;
 
-function* walk(dir) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+// The caller checks each root exists. A directory below it came from a
+// listing and may have been removed since (listed-files.mjs).
+function* walk(dir, list = fs.readdirSync) {
+  for (const entry of list(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     const rel = path.relative(repoRoot, full);
     if (EXCLUDED_DIR_RE.test(rel)) continue;
-    if (entry.isDirectory()) yield* walk(full);
+    if (entry.isDirectory()) yield* walk(full, readListedDir);
     else if (entry.isFile() && SOURCE_RE.test(entry.name) && !EXCLUDED_FILE_RE.test(entry.name)) {
       yield { full, rel };
     }
@@ -90,7 +93,8 @@ for (const root of SCAN_ROOTS) {
   const abs = path.join(repoRoot, root);
   if (!fs.existsSync(abs)) continue;
   for (const { full, rel } of walk(abs)) {
-    const raw = fs.readFileSync(full, "utf8");
+    const raw = readListedFile(full);
+    if (raw === null) continue; // listed, then removed: nothing to scan
     // Type positions (`typeof fetch`, `Parameters<typeof fetch>`) are not
     // values; strip them before matching so annotations never flag.
     const text = raw.replace(/typeof\s+fetch\b/g, "typeof __fetch_t");

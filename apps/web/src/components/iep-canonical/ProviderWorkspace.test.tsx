@@ -388,5 +388,9 @@ describe("ProviderWorkspace — scheduled prescriptions, goals, make-up linking,
     );
     expect(text()).toContain("Delivery receipt");
     expect(text()).toContain("deliv-receipt-777");
+    // The S12 staging journey finds the receipt by this hook.
+    const receipt = container!.querySelector('[data-testid="delivery-receipt"]');
+    expect(receipt?.getAttribute("role")).toBe("status");
+    expect(receipt?.textContent).toContain("deliv-receipt-777");
   });
 });

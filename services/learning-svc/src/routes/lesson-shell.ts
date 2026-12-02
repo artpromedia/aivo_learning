@@ -29,6 +29,7 @@ import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
 import { gateServedShellLesson, unifiedEnvelopeGatesEnabled, type ServedLessonGateTelemetry } from "../services/served-lesson-gate.js";
+import { buildLessonGateRefusal, classifyServedGateFailure } from "../services/lesson-gate-refusal.js";
 import {
   classifyPrepareOperationRow,
   computePrepareIntentHash,
@@ -419,6 +420,7 @@ import {
   readyTutorsFor,
   recordFreshOutcome,
   releaseReserveClaim,
+  invalidateRejectedReserveClaim,
   reserveDepthByTutor,
   reserveProfileRevision,
   reserveWireOf,
@@ -488,6 +490,7 @@ import { resolveGradeTargets } from "../services/grade-target.js";
 import {
   classifyAccessPlan,
   dbScriptStore,
+  retireRejectedGeneratedScript,
   lessonContentHash,
   resolveCertifiedTemplate,
   resolveLeveledTemplate,
@@ -2613,6 +2616,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       prepareDeadlineCtrl.abort(new Error("prepare_hard_deadline_exceeded"));
     }, prepareHardDeadlineMs());
     let publishedOperationTerminal = false;
+    // Staging 1262: when the served-lesson gate refuses a GENERATED lesson in
+    // a mode that allows an authored fallback, the body runs once more with
+    // generation forced to "failed", so the authored template is selected by
+    // the existing authored_fallback branch and goes through the same gate.
+    // Set by the first pass at the gate; read by the second at selection.
+    const GATE_FALLBACK_RERUN = Symbol("prepare_gate_fallback_rerun");
+    // Bound for the gate ids and verdict id carried into the fallback's
+    // generation record. Named, because this file's task-text path must carry
+    // no literal 300-character clamp (hw01 source contract).
+    const GATE_FALLBACK_DETAIL_MAX = 300;
+    let gateFallback: { detail: string; scriptRetired: boolean } | null = null;
 
     const runPrepareBody = async (reply: ReturnType<typeof createReplySink>) => {
     const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
@@ -2808,6 +2822,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const reserveProfileRev = reserveProfileRevision({ approvedRevisionId: approvedRevision?.id ?? null, brain: brainRow as any });
     let reserveClaim: ClaimedShellReserve | null = null;
     let reserveRefill: ShellFillInput | null = null;
+    // True once this pass selected generated content in a mode where the
+    // authored template may serve instead (never llm_required).
+    let gateFallbackEligible = false;
     let freshDeadlineMissed = false;
     const readyTutorsWire = async () => {
       const readyTutors = await readyTutorsFor(db, {
@@ -4749,7 +4766,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // generation path (itself bootable only with a sealed scorecard in
         // the llm modes), (4) the authored fallback, (5) empty state.
         const certified =
-          scriptMode === "llm_preferred" && authoredBound
+          (scriptMode === "llm_preferred" && authoredBound) || gateFallback
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
         const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
@@ -4766,7 +4783,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         let generated: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
         const usesDeadlineAndReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
         if (!((scriptMode === "llm_preferred" && authoredBound) || certified)) {
-          if (usesDeadlineAndReserve && mode === "lesson") {
+          if (gateFallback) {
+            // Second pass: the generated lesson for this request was refused
+            // by the served-lesson gate. Nothing is generated or claimed again.
+            generated = { outcome: "failed", reason: "served_gate_rejected", detail: gateFallback.detail };
+          } else if (usesDeadlineAndReserve && mode === "lesson") {
             const deadlineMs = lessonFreshDeadlineMs();
             const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger), deadlineMs);
             if (raced.timedOut) {
@@ -4787,7 +4808,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             generated = await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
           }
         }
-        if (generated && generated.outcome === "failed" && usesDeadlineAndReserve) {
+        if (generated && generated.outcome === "failed" && usesDeadlineAndReserve && !gateFallback) {
           // A fresh lesson could not be produced in time: claim a reserve
           // lesson made ahead for exactly this plan and profile (one winner).
           try {
@@ -4821,6 +4842,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "authored template already teaches the objective; generation not consulted (BX03 selection order)",
           );
         } else if (certified) {
+          gateFallbackEligible = scriptMode !== "llm_required";
           template = certified.template;
           effectiveSkillCode = certified.template.skillCode;
           provenance = {
@@ -4852,6 +4874,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentHash: certified.contentHash,
           };
         } else if (generated && generated.outcome === "generated") {
+          gateFallbackEligible = scriptMode !== "llm_required";
           template = generated.template;
           effectiveSkillCode = generated.template.skillCode;
           provenance = {
@@ -4882,6 +4905,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // ahead for this learner, plan and profile. Its own generation id,
           // hash and generation time are the provenance; same checks, evidence,
           // mastery and XP rules as any generated lesson.
+          gateFallbackEligible = scriptMode !== "llm_required";
           template = reserveClaim.template;
           effectiveSkillCode = reserveClaim.template.skillCode;
           provenance = {
@@ -6167,9 +6191,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         recordParticipationAdvisory(tutorSlug, provenance.contentSource);
       }
       if (!gate.ok) {
+        const gateFailure = classifyServedGateFailure({ failedGates: gate.failedGates, telemetry: gateTelemetry });
+        // Content the gate found wanting is withdrawn, not put back to be
+        // served and refused again by the next request. A review that did not
+        // finish, an unsure review and a learner-specific failure withdraw
+        // nothing: none of them is a finding about the content.
+        let scriptRetired = gateFallback?.scriptRetired ?? false;
         if (reserveClaim && !reserveClaim.joined) {
-          await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+          const withdrawn = gateFailure.contentRejected
+            ? await invalidateRejectedReserveClaim(db, reserveClaim.item.id).catch(() => false)
+            : false;
+          if (withdrawn) scriptRetired = true;
+          else await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+        } else if (!reserveClaim && gateFailure.contentRejected && provenance.contentSource === "generated" && provenance.generatedScriptId) {
+          const retired = await retireRejectedGeneratedScript(db, {
+            scriptId: provenance.generatedScriptId,
+            reason: `${gateTelemetry?.verdictId ?? "no_verdict"}:${[...gate.failedGates, ...gateFailure.reviewFailureReasons].join(",")}`,
+          }).catch(() => false);
+          if (retired) scriptRetired = true;
         }
+        const fallingBackToAuthored = gateFallbackEligible && !gateFallback;
         const failedChecks = (gate.envelope?.gateReceipts?.checks ?? [])
           .filter((c) => c.status === "failed")
           .map((c) => ({ gateId: c.gateId, ...(c.note ? { note: c.note } : {}) }));
@@ -6183,8 +6224,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             failedGates: gate.failedGates,
             failedChecks,
             gateTelemetry,
+            reviewFailureReasons: gateFailure.reviewFailureReasons,
+            contentRejected: gateFailure.contentRejected,
+            scriptRetired,
+            // Named without "auth": the shared logger redacts keys that look like credentials.
+            templateFallbackNext: fallingBackToAuthored,
+            fallbacksTried: gateFallback ? ["authored"] : [],
           },
-          "served lesson failed the unified envelope gate; refusing to serve",
+          fallingBackToAuthored
+            ? "generated lesson failed the unified envelope gate; trying the authored lesson through the same gate"
+            : "served lesson failed the unified envelope gate; refusing to serve",
         );
         learningRouteLog.logger.info(
           {
@@ -6199,20 +6248,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             elapsedMs: Date.now() - prepareStartedAt,
             verdictSource: gateTelemetry?.verdictSource ?? "not_invoked",
             verdictOutcome: gateTelemetry?.verdictOutcome ?? null,
+            verdictId: gateTelemetry?.verdictId ?? null,
+            lessonDigestPrefix: gateTelemetry?.lessonDigest?.slice(0, 12) ?? null,
             stageTimingsMs: gateTelemetry?.stageTimingsMs ?? null,
             safeReasonCodes: gate.failedGates,
+            reviewFailureReasons: gateFailure.reviewFailureReasons,
+            scriptRetired,
             committed: false,
-            operationState: "refused",
+            operationState: fallingBackToAuthored ? "gate_fallback" : "refused",
           },
-          "lesson-shell prepare trace (refused before publication)",
+          fallingBackToAuthored
+            ? "lesson-shell prepare trace (generated lesson refused; authored fallback follows)"
+            : "lesson-shell prepare trace (refused before publication)",
         );
-        return reply.code(503).send({
-          error: "lesson_gate_failed",
-          code: "lesson_gate_failed",
-          retryable: true,
-          failedGates: gate.failedGates,
-          requestId: prepareRequestId,
-        });
+        if (fallingBackToAuthored) {
+          gateFallback = {
+            detail: `gates=${gate.failedGates.join(",")} verdict=${gateTelemetry?.verdictId ?? "none"}`.slice(0, GATE_FALLBACK_DETAIL_MAX),
+            scriptRetired,
+          };
+          return GATE_FALLBACK_RERUN;
+        }
+        return reply.code(503).send(
+          buildLessonGateRefusal({
+            failedGates: gate.failedGates,
+            telemetry: gateTelemetry,
+            requestId: prepareRequestId,
+            contentSource: provenance.contentSource,
+            scriptRetired,
+            fallbacksTried: gateFallback ? ["authored"] : [],
+            ...(await readyTutorsWire().catch(() => ({}))),
+          }),
+        );
       }
       servedEnvelope = gate.envelope;
     }
@@ -6850,7 +6916,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const executeAndFinalize = async (): Promise<{ statusCode: number; payload: unknown }> => {
       const sink = createReplySink();
       try {
-        const raw = await runPrepareBody(sink);
+        let raw = await runPrepareBody(sink);
+        // One more pass, with generation forced to "failed", when the gate
+        // refused a generated lesson and the authored template may serve.
+        if (raw === GATE_FALLBACK_RERUN) raw = await runPrepareBody(createReplySink());
+        if (raw === GATE_FALLBACK_RERUN) throw new Error("prepare_gate_fallback_did_not_settle");
         const result = isCapturedReply(raw)
           ? { statusCode: raw.statusCode, payload: raw.payload }
           : { statusCode: 200, payload: raw };

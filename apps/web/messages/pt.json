@@ -3962,6 +3962,11 @@
           "holiday_plan_not_active": "Esta atividade do plano não está disponível agora.",
           "lesson_generation_unavailable": "Não conseguimos preparar esta lição. Seu trabalho está salvo. Tente novamente em breve.",
           "content_quarantined": "Esta atividade está sendo atualizada. Escolha outra, por favor."
+        },
+        "refusal": {
+          "notReady": "Esta lição ainda não está pronta. Seu trabalho está salvo. Escolha outra coisa por enquanto.",
+          "readyTitle": "Você pode começar uma destas agora",
+          "start": "Começar {subject}"
         }
       },
       "bridge": {

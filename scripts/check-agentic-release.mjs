@@ -38,6 +38,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile } from "./ci/listed-files.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
@@ -127,7 +128,9 @@ const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|
           const abs = path.join(dir, ent.name);
           if (ent.isDirectory()) { if (ent.name !== "node_modules" && ent.name !== "__tests__") stack.push(abs); continue; }
           if (!/\.(ts|tsx|mts)$/.test(ent.name) || /\.test\.(ts|tsx|mts)$/.test(ent.name)) continue;
-          const body = stripComments(fs.readFileSync(abs, "utf8"));
+          const text = readListedFile(abs);
+          if (text === null) continue; // listed, then removed: nothing to scan
+          const body = stripComments(text);
           if (/\bresolveAdapter\s*\(|\bevaluateAdapterForServing\s*\(|LORA_SERVING_URL/.test(body)) {
             push("P1", path.relative(ROOT, abs), 1, "per-learner adapter serving path resurrected in the web app without the evidence-gated resolver — adapters must never be served without a recorded passing evaluation");
           }

@@ -507,6 +507,18 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(rejRes.body.code, "lesson_gate_failed");
   assert.equal(rejRes.body.operationState, "refused");
   assert.ok(Array.isArray(rejRes.body.failedGates) && rejRes.body.failedGates.includes("redteam-review"));
+  // Staging 1262: the refusal says what happened. The reviewer named a fault
+  // in this authored lesson, so an identical request ends the same way.
+  assert.equal(rejRes.body.retryable, false);
+  assert.equal(rejRes.body.verdictOutcome, "rejected");
+  assert.equal(rejRes.body.verdictSource, "fresh_review");
+  assert.ok(rejRes.body.reviewFailureReasons.length > 0 && rejRes.body.reviewFailureReasons.length <= 8);
+  assert.ok(rejRes.body.reviewFailureReasons.every((code: string) => /^[A-Za-z0-9_.:\-]+$/.test(code)), "codes only");
+  assert.match(rejRes.body.verdictId, /^rtv_/);
+  assert.match(rejRes.body.lessonDigestPrefix, /^[0-9a-f]{12}$/);
+  assert.equal(rejRes.body.contentSource, "authored");
+  assert.deepEqual(rejRes.body.fallbacksTried, []);
+  assert.equal(rejRes.body.scriptRetired, false);
 
   const rejectSessions = await db
     .select()
@@ -524,6 +536,8 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(getRej.status, 503);
   assert.equal(getRej.body.operationState, "refused");
   assert.equal(getRej.body.sessionId, undefined);
+  assert.equal(getRej.body.verdictId, rejRes.body.verdictId, "the reconcile read carries the same diagnosis");
+  assert.equal(getRej.body.retryable, false);
 
   // A retry under the SAME key while the reviewer still rejects re-runs the
   // review (a fresh refusal, never a silent ready) …
@@ -534,7 +548,12 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(retryRej.status, 503);
   assert.equal(retryRej.body.operationState, "refused");
   assert.equal(retryRej.body.sessionId, undefined);
-  assert.equal(retryRej.body.requestId, "req-reject-2", "a retryable refusal is re-attempted, not replayed");
+  assert.equal(retryRej.body.requestId, "req-reject-2");
+  // … and although the refusal is `retryable: false` (a hint about an
+  // immediate retry), it does not pin the key for the operation TTL: the
+  // gate is read again, here from the verdict cache.
+  assert.equal(retryRej.body.verdictSource, "cache_hit", "a gate refusal is re-evaluated under a reused key, not replayed");
+  assert.equal(retryRej.body.verdictId, rejRes.body.verdictId);
   // (A rejected content digest stays rejected — WS9 caches that verdict per
   // digest — so recovery under a reused key is proven on the UNAVAILABLE
   // reviewer below, the transient the staging incident actually hit.)
@@ -550,6 +569,10 @@ test("rejected review and unavailable reviewer commit ZERO sessions and persist 
   assert.equal(unavailRes.status, 503);
   assert.equal(unavailRes.body.code, "lesson_gate_failed");
   assert.equal(unavailRes.body.operationState, "refused");
+  // A reviewer that could not answer decided nothing: this one is retryable.
+  assert.equal(unavailRes.body.retryable, true);
+  assert.equal(unavailRes.body.verdictOutcome, "unavailable_refused");
+  assert.ok(unavailRes.body.reviewFailureReasons.includes("reviewer_unavailable"));
   const unavailSessions = await db
     .select()
     .from(dbm.lessonSessions)

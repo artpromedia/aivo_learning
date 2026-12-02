@@ -18,6 +18,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -41,10 +42,11 @@ function push(severity, file, line, message, evidence) {
 function walk(dir, out = []) {
   const abs = path.join(ROOT, dir);
   if (!fs.existsSync(abs)) return out;
-  for (const name of fs.readdirSync(abs)) {
+  for (const name of readListedDir(abs)) {
     if (SKIP_DIRS.has(name)) continue;
     const rel = `${dir}/${name}`;
-    const st = fs.statSync(path.join(ROOT, rel));
+    const st = statListed(path.join(ROOT, rel));
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) walk(rel, out);
     else if (/\.(ts|tsx)$/.test(name) && !/\.test\.(ts|tsx)$/.test(name) && !/\.spec\.(ts|tsx)$/.test(name)) out.push(rel);
   }
@@ -59,7 +61,8 @@ function run() {
   const fireForgetRe = /\bvoid\s+(?:api|apiClient)\.(export|download)[A-Za-z0-9]*\s*\(/;
 
   for (const file of files) {
-    const src = fs.readFileSync(path.join(ROOT, file), "utf8");
+    const src = readListedFile(path.join(ROOT, file));
+    if (src === null) continue; // listed, then removed: nothing to scan
     const lines = src.split("\n");
     lines.forEach((ln, i) => {
       const ph = ln.match(placeholderRe);

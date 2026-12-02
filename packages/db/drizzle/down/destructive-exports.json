@@ -1,4 +1,11 @@
 {
+  "0471_redteam_review_verdict_basis": [
+    {
+      "table": "redteam_review_verdicts",
+      "columns": ["tenant_id", "lesson_digest", "review_basis", "expires_at"],
+      "where": "review_basis IS NOT NULL OR expires_at IS NOT NULL"
+    }
+  ],
   "0467_redteam_review_verdicts": [
     { "table": "redteam_review_verdicts" }
   ],

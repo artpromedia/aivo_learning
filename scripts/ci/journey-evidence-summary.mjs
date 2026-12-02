@@ -94,6 +94,8 @@ function laneRecord({ name, file }) {
       details: {},
       blockedBeforePlaywright: false,
       blockedReason: null,
+      fixtureConvergeFailed: false,
+      fixtureFailureReason: null,
       primaryFailure: null,
       detail: fs.existsSync(file) ? "summary file unreadable" : "no lane summary was produced (lane never ran or died before asserting)",
     };
@@ -119,6 +121,8 @@ function laneRecord({ name, file }) {
     deferredIds: summary.deferredIds ?? [],
     blockedBeforePlaywright: summary.blockedBeforePlaywright === true,
     blockedReason: summary.blockedReason ?? null,
+    fixtureConvergeFailed: summary.fixtureConvergeFailed === true,
+    fixtureFailureReason: summary.fixtureFailureReason ?? null,
     primaryFailure: summary.primaryFailure ?? null,
     execution: summary.execution ?? null,
     report: summary.report ?? null,
@@ -238,9 +242,31 @@ for (const l of record.lanes) {
 }
 md.push("");
 for (const l of record.lanes) {
-  if (l.blockedBeforePlaywright && l.blockedReason) {
+  // Blocked before Playwright (no report), or the journeys ran although the
+  // converge failed: either way the fixture failure is named here.
+  const fixtureLine = l.blockedBeforePlaywright && l.blockedReason
+    ? l.blockedReason
+    : l.fixtureConvergeFailed && l.fixtureFailureReason
+      ? `${l.fixtureFailureReason}; the journeys that do not need it still ran`
+      : null;
+  if (fixtureLine) {
     const reqPart = l.primaryFailure?.requestId ? ` (requestId \`${l.primaryFailure.requestId}\`)` : "";
-    md.push(`> **${l.lane}** — ${l.blockedReason}${reqPart}`);
+    md.push(`> **${l.lane}** — ${fixtureLine}${reqPart}`);
+    const pf = l.primaryFailure;
+    const codeList = (value) => (Array.isArray(value) ? value.filter((v) => typeof v === "string").map((v) => `\`${v}\``).join(", ") : "");
+    const gates = codeList(pf?.failedGates);
+    const reasons = codeList(pf?.refusal?.reviewFailureReasons);
+    const facts = [
+      gates && `failed gates: ${gates}`,
+      typeof pf?.refusal?.verdictOutcome === "string" && `verdict: ${pf.refusal.verdictOutcome} (${pf.refusal.verdictSource ?? "unknown"})`,
+      reasons && `reasons: ${reasons}`,
+      typeof pf?.refusal?.verdictId === "string" && `verdict id \`${pf.refusal.verdictId}\``,
+      typeof pf?.refusal?.contentSource === "string" && `content: ${pf.refusal.contentSource}`,
+      typeof pf?.refusal?.retryable === "boolean" && `retryable: ${pf.refusal.retryable}`,
+      Number.isInteger(pf?.prepareAttempts) && pf.prepareAttempts > 1 && `attempts: ${pf.prepareAttempts}`,
+    ].filter(Boolean);
+    if (facts.length > 0) md.push(`> ${facts.join("; ")}`);
+    if (typeof pf?.hint === "string" && pf.hint) md.push(`> What to do: ${pf.hint}`);
     md.push("");
   }
 }

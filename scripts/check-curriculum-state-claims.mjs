@@ -26,9 +26,10 @@
 //   --self-test runs the claim patterns against inline positive/negative
 //   samples and exits non-zero if any sample is misclassified. It scans no
 //   files and writes no findings — it proves the lint itself still bites.
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { writeFileSync, mkdirSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = join(fileURLToPath(import.meta.url), "..", "..");
 const args = new Set(process.argv.slice(2));
@@ -107,7 +108,8 @@ function* walk(dir) {
   for (const e of entries) {
     if (e === "node_modules" || e.startsWith(".")) continue;
     const p = join(dir, e);
-    const st = statSync(p);
+    const st = statListed(p);
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) yield* walk(p);
     else if (/\.(ts|tsx)$/.test(e)) yield p;
   }
@@ -118,7 +120,8 @@ for (const rootDir of SCAN_ROOTS) {
   for (const file of walk(join(ROOT, rootDir))) {
     const rel = relative(ROOT, file).split("\\").join("/");
     if (ALLOW.some((re) => re.test(rel))) continue;
-    const text = readFileSync(file, "utf8");
+    const text = readListedFile(file);
+    if (text === null) continue; // listed, then removed: nothing to scan
     const lines = text.split("\n");
     for (let i = 0; i < lines.length; i++) {
       for (const { re, label } of CLAIM_PATTERNS) {

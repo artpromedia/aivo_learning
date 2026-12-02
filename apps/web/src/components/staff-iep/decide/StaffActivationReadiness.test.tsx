@@ -203,6 +203,11 @@ describe("StaffActivationReadiness", () => {
     });
     expect(activatePlan).toHaveBeenCalledWith("plan1");
     expect(container.textContent).toContain("Version 3 is active — recorded by the IEP service.");
+    // The S12 staging journey waits on this hook (not on the sentence), and
+    // reads the activated version from it.
+    const confirmed = container.querySelector('[data-testid="iep-activation-confirmed"]');
+    expect(confirmed?.getAttribute("data-version")).toBe("3");
+    expect(confirmed?.textContent).toContain("Version 3 is active");
     // The receipt renders from the server response only.
     expect(container.textContent).toContain("Receipt");
     expect(container.textContent).toContain("4 responsibilities");
