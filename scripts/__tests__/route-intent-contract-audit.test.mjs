@@ -226,7 +226,10 @@ test("FAILS when two dynamic workflows collapse onto one screen with no distingu
 test("FAILS when a navIntent CTA mints an intent for an undeclared route", () => {
   const { code, stdout } = withMutation(
     "apps/mobile/src/screens/Homework.tsx",
-    (s) => s.replace("canonicalPath: `/learner/homework/${assignmentId}`", "canonicalPath: `/learner/homework-review/${assignmentId}`"),
+    // The path's opening only: the screen appends `?confirmedItems=…` inside
+    // the same template since f6987765, so the closing backtick is no longer
+    // right after the id.
+    (s) => s.replace("canonicalPath: `/learner/homework/${assignmentId}", "canonicalPath: `/learner/homework-review/${assignmentId}"),
     runAuditor,
   );
   assert.equal(code, 1, `auditor must exit nonzero:\n${stdout}`);

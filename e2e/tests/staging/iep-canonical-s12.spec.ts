@@ -9,6 +9,17 @@ function fixture(name: string): string {
   return value;
 }
 
+/**
+ * An element's whole text, for a role locator's `hasText` filter. This suite
+ * selects by role and filters on the data it wrote: the copy-selector ratchet
+ * (e2e/copy-selector-baseline.json) allows it no text locator. Surrounding
+ * and repeated whitespace is ignored, as an exact text locator ignores it.
+ */
+function exactly(text: string): RegExp {
+  const escaped = text.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+  return new RegExp(`^\\s*${escaped}\\s*$`);
+}
+
 function fixtureId(name: string): string {
   const value = fixture(name);
   if (!/^[a-f\d-]{36}$/i.test(value)) throw new Error(`E2E_S12_${name} must be a fixture UUID.`);
@@ -73,13 +84,14 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
   await test.step("Record a decision in the IEP meeting", async () => {
     await caseManager.goto(`/staff/iep/${learnerId}/meetings/${meetingId}`);
     await expect(caseManager.getByRole("heading", { name: "Decisions log" })).toBeVisible();
-    await expect(caseManager.getByText(fixture("MEETING_PURPOSE"), { exact: true })).toBeVisible();
+    await expect(caseManager.getByRole("paragraph").filter({ hasText: exactly(fixture("MEETING_PURPOSE")) })).toBeVisible();
     await caseManager.getByLabel("Subject", { exact: true }).fill("Synthetic goal review");
     await caseManager.getByLabel("Decision", { exact: true }).fill(statement);
     await caseManager.getByRole("button", { name: "Record decision" }).click();
-    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+    const recordedDecision = caseManager.getByRole("region", { name: "Decisions log" }).getByRole("listitem").filter({ hasText: statement });
+    await expect(recordedDecision).toBeVisible();
     await caseManager.reload();
-    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+    await expect(recordedDecision).toBeVisible();
   });
 
   await test.step("Record review transitions and the guardian's bound consent", async () => {
@@ -137,7 +149,7 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     const activated = await activation;
     expect(activated.ok()).toBe(true);
     expect(await activated.json()).toMatchObject({ version: { id: versionId, state: "active" } });
-    await expect(caseManager.getByText(/Version \d+ is active — recorded by the IEP service/)).toBeVisible();
+    await expect(caseManager.getByRole("status").filter({ hasText: /Version \d+ is active — recorded by the IEP service/ })).toBeVisible();
   });
 
   await test.step("The therapist's minutes reach the released family report", async () => {
@@ -151,7 +163,8 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     const recorded = await delivery;
     expect(recorded.ok()).toBe(true);
     expect(await recorded.json()).toMatchObject({ servicePrescriptionId: prescriptionId, deliveredMinutes: 15 });
-    await expect(provider.getByText("Delivery receipt")).toBeVisible();
+    // The receipt chip is a status inside the confirmation's own status: take the inner one.
+    await expect(provider.getByRole("status").filter({ hasText: "Delivery receipt" }).filter({ hasNot: provider.getByRole("status") })).toBeVisible();
 
     // Report authoring/release has a canonical API. Use the case manager's
     // existing browser session, then open the released copy as the guardian.
@@ -171,6 +184,6 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     await guardian.getByRole("button", { name: `View report — ${period.label}` }).click();
     const report = guardian.getByRole("region", { name: "Viewed progress report" });
     await expect(report.getByRole("heading", { name: statement, exact: true })).toBeVisible();
-    await expect(report.getByText(/: 15 service minutes delivered$/)).toBeVisible();
+    await expect(report.getByRole("paragraph").filter({ hasText: /: 15 service minutes delivered$/ })).toBeVisible();
   });
 });

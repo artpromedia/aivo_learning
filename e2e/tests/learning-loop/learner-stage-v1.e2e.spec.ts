@@ -149,7 +149,7 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       const config = await page.request.get(`${origin}/api/learner/stage-config`);
       expect(await config.json()).toMatchObject({ learnerStageV1: false });
       await page.goto(`${origin}/learner/stage/nova?resume=${sessionId}`);
-      const prompt = page.getByText((await state()).step.prompt, { exact: true }).first();
+      const prompt = page.getByTestId("lesson-shell-root").filter({ hasText: (await state()).step.prompt });
       await continueSavedLesson(page, prompt);
       await expect(page.getByTestId("lesson-shell-root")).toBeVisible();
       await expect(page.getByTestId("learner-stage-runtime")).toHaveCount(0);

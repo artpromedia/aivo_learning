@@ -168,12 +168,29 @@ export const STRUCTURAL = [
   { file: "packages/db/drizzle/0252_mastery_write_authority.sql", mustContain: ["brain_state_commands", "mastery_observation_intake", '"state_seq"'], mustNotContain: [], why: "the owner inboxes and the monotonic sequence are journaled" },
 ];
 
+/**
+ * A file that is gone between the directory listing and the read is not part
+ * of the tree being judged: the mutation tests plant and remove probe files
+ * in the scanned service directories (scripts/__tests__/auditor-mutation.test.mjs),
+ * and a build or a formatter can do the same. Only ENOENT is tolerated.
+ */
+function orGone(read) {
+  try {
+    return read();
+  } catch (err) {
+    if (err?.code === "ENOENT") return null;
+    throw err;
+  }
+}
+
 function walk(root, out = []) {
-  if (!existsSync(root)) return out;
-  for (const entry of readdirSync(root)) {
+  const entries = orGone(() => readdirSync(root));
+  if (entries === null) return out;
+  for (const entry of entries) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = path.join(root, entry);
-    const st = statSync(full);
+    const st = orGone(() => statSync(full));
+    if (st === null) continue;
     if (st.isDirectory()) walk(full, out);
     else out.push(full);
   }
@@ -249,7 +266,9 @@ export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, stru
     const ext = path.extname(rel);
     if (!TS_EXT.has(ext) && !PY_EXT.has(ext)) continue;
     if (isTest(rel)) continue;
-    const src = stripComments(readFileSync(full, "utf8"), ext);
+    const text = orGone(() => readFileSync(full, "utf8"));
+    if (text === null) continue;
+    const src = stripComments(text, ext);
 
     const rules = TS_EXT.has(ext)
       ? [

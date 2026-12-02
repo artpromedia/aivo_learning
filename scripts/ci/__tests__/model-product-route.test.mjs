@@ -91,7 +91,17 @@ test("the committed ai-svc values resolve every route control despite the pod's 
     f.options.namespace = environment === "production" ? "aivo-prod" : "aivo-staging";
     const route = project(f);
     assert.deepEqual(route.unresolvedControls, [], environment);
-    assert.deepEqual(evaluateProductRoute(route), ["product-route-not-qualified:allLearnersRouted"], environment);
+    // Staging may park the owned plane while the hosted test bridge runs
+    // (AIVO_SELF_HOSTED_FIRST: "off" in values-staging-ai-svc.yaml since
+    // ee3c8e51); the route then also reports selfHostedEnabled. Production
+    // may never park it.
+    const parked = values.AIVO_SELF_HOSTED_FIRST !== "on";
+    if (environment === "production") assert.equal(parked, false, "production keeps the owned plane first");
+    assert.deepEqual(
+      evaluateProductRoute(route),
+      ["product-route-not-qualified:allLearnersRouted", ...(parked ? ["product-route-not-qualified:selfHostedEnabled"] : [])],
+      environment,
+    );
   }
 });
 

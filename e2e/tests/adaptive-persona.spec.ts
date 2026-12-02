@@ -118,7 +118,7 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
     ] as const) {
       await visitAs(browser, baseURL!, actor, async p => {
         await p.goto(path);
-        const card = p.getByRole("listitem").filter({ has: p.getByText(cfg.difficultyTitle, { exact: true }) });
+        const card = p.getByRole("listitem").filter({ hasText: cfg.difficultyTitle });
         await expect(card).toBeVisible();
         if (actor === "p1Caregiver") {
           const form = card.locator("form").filter({ has: p.locator('option[value="smallerStep"]') });
