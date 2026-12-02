@@ -52,10 +52,14 @@
  *   - JSON:   .sweep/findings-persistence-stubs.json (ran_at always null).
  *
  * Flags:
- *   --json     emit machine-readable JSON to stdout instead of human format
- *   --quiet    suppress the leading scan banner
+ *   --json        emit machine-readable JSON to stdout instead of human format
+ *   --quiet       suppress the leading scan banner
+ *   --repo <dir>  audit the tree rooted at <dir> (default: this checkout).
+ *                 Findings paths and the .sweep/ report are relative to it.
+ *                 The mutation tests plant their probes in a scratch root and
+ *                 point the auditor there, so no probe exists in the checkout.
  *
- * Exit: 1 if any P0/P1 findings, 0 otherwise.
+ * Exit: 1 if any P0/P1 findings, 0 otherwise; 2 if --repo is not a directory.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -69,13 +73,29 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+const DEFAULT_ROOT = path.resolve(__dirname, "..");
 
-const args = new Set(process.argv.slice(2));
+const SCRIPT_NAME = "check-persistence-stubs";
+
+// Only a direct invocation (CI) reads flags. When imported (mutation tests)
+// the argv belongs to the importer, so the root stays this checkout.
+const INVOKED_DIRECTLY =
+  Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
+
+const argv = INVOKED_DIRECTLY ? process.argv.slice(2) : [];
+const args = new Set(argv);
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 
-const SCRIPT_NAME = "check-persistence-stubs";
+// --repo <dir>. A missing or non-directory value is a usage error, never a
+// fallback: a scan of nothing would report PASS.
+const repoIdx = argv.indexOf("--repo");
+const ROOT = repoIdx >= 0 ? path.resolve(argv[repoIdx + 1] ?? "") : DEFAULT_ROOT;
+if (repoIdx >= 0 && !(argv[repoIdx + 1] && fs.statSync(ROOT, { throwIfNoEntry: false })?.isDirectory())) {
+  console.error(`${SCRIPT_NAME}: --repo needs an existing directory, got ${JSON.stringify(argv[repoIdx + 1] ?? null)}`);
+  process.exit(2);
+}
+
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-persistence-stubs.json`);
 
 // ---------------------------------------------------------------------------
@@ -1106,7 +1126,10 @@ export function scanText(file, text) {
   return out;
 }
 
-/** Repo root — exported so tests can build fixture paths under the real ROOT. */
+/**
+ * The audited root — exported so tests can build fixture paths under it. On
+ * import this is always the checkout; --repo applies to a direct run only.
+ */
 export const REPO_ROOT = ROOT;
 
 function run() {
@@ -1144,6 +1167,6 @@ function run() {
 
 // Only scan + exit when invoked directly (CI). When imported (mutation tests)
 // the module exposes scanText / recognizers without running or exiting.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (INVOKED_DIRECTLY) {
   run();
 }

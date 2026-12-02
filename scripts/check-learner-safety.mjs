@@ -25,8 +25,9 @@
  *      persisted client-side.
  *
  * Catalog override: AIVO_LEARNER_SAFETY_CATALOG points checks 3 and 4 at an
- * alternate catalog file (default apps/web/messages/en.json). The mutation
- * tests use it to prove detection power without editing the real catalog.
+ * alternate catalog file (default apps/web/messages/en.json; a relative path
+ * resolves against the audited root). The mutation tests use it to prove
+ * detection power without editing the real catalog.
  *
  * Output:
  *   - Human:  "[P0] path:line  message" with "    > evidence" indent line.
@@ -34,11 +35,16 @@
  *             always null so diffs stay stable).
  *
  * Flags:
- *   --json     emit machine-readable JSON to stdout instead of human format
- *   --quiet    suppress the human scan banner
+ *   --json        emit machine-readable JSON to stdout instead of human format
+ *   --quiet       suppress the human scan banner
+ *   --repo <dir>  audit the tree rooted at <dir> (default: this checkout).
+ *                 Findings paths and the .sweep/ report are relative to it.
+ *                 The mutation tests plant their probes in a scratch root and
+ *                 point the auditor there, so no probe exists in the checkout.
  *
  * Exit: 1 on ANY finding (P0/P1/P2/P3 all block; the release-gate engine is
- * zero-tolerance and this script mirrors it), else 0.
+ * zero-tolerance and this script mirrors it), else 0; 2 if --repo is not a
+ * directory.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -46,13 +52,24 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+const DEFAULT_ROOT = path.resolve(__dirname, "..");
 
-const args = new Set(process.argv.slice(2));
+const SCRIPT_NAME = "check-learner-safety";
+
+const argv = process.argv.slice(2);
+const args = new Set(argv);
 const JSON_OUT = args.has("--json");
 const QUIET = args.has("--quiet");
 
-const SCRIPT_NAME = "check-learner-safety";
+// --repo <dir>. A missing or non-directory value is a usage error, never a
+// fallback: a scan of nothing would report PASS.
+const repoIdx = argv.indexOf("--repo");
+const ROOT = repoIdx >= 0 ? path.resolve(argv[repoIdx + 1] ?? "") : DEFAULT_ROOT;
+if (repoIdx >= 0 && !(argv[repoIdx + 1] && fs.statSync(ROOT, { throwIfNoEntry: false })?.isDirectory())) {
+  console.error(`${SCRIPT_NAME}: --repo needs an existing directory, got ${JSON.stringify(argv[repoIdx + 1] ?? null)}`);
+  process.exit(2);
+}
+
 const FINDINGS_FILE = path.join(ROOT, ".sweep", "findings-learner-safety.json");
 
 const DEFAULT_CATALOG = "apps/web/messages/en.json";

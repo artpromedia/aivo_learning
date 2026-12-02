@@ -19,22 +19,38 @@
  *   - Human: "[P1] path  message"
  *   - JSON:  .sweep/findings-check-source-hygiene.json (ran_at always null)
  *
- * Flags: --json  emit machine-readable JSON to stdout
+ * Flags:
+ *   --json        emit machine-readable JSON to stdout
+ *   --repo <dir>  audit the tree rooted at <dir> (default: this checkout).
+ *                 Findings paths and the .sweep/ report are relative to it.
+ *                 The mutation tests plant their probes in a scratch root and
+ *                 point the auditor there, so no probe exists in the checkout.
  *
- * Exit: 1 if any finding, else 0. There is no allowlist: residue is removed,
- * not waived.
+ * Exit: 1 if any finding, else 0; 2 if --repo is not a directory. There is no
+ * allowlist: residue is removed, not waived.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
-const ROOT = path.resolve(path.dirname(__filename), "..");
-
-const args = new Set(process.argv.slice(2));
-const JSON_OUT = args.has("--json");
+const DEFAULT_ROOT = path.resolve(path.dirname(__filename), "..");
 
 const SCRIPT_NAME = "check-source-hygiene";
+
+const argv = process.argv.slice(2);
+const args = new Set(argv);
+const JSON_OUT = args.has("--json");
+
+// --repo <dir>. A missing or non-directory value is a usage error, never a
+// fallback: a scan of nothing would report PASS.
+const repoIdx = argv.indexOf("--repo");
+const ROOT = repoIdx >= 0 ? path.resolve(argv[repoIdx + 1] ?? "") : DEFAULT_ROOT;
+if (repoIdx >= 0 && !(argv[repoIdx + 1] && fs.statSync(ROOT, { throwIfNoEntry: false })?.isDirectory())) {
+  console.error(`${SCRIPT_NAME}: --repo needs an existing directory, got ${JSON.stringify(argv[repoIdx + 1] ?? null)}`);
+  process.exit(2);
+}
+
 const FINDINGS_FILE = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
 
 // Every production source root. Apps scan their whole tree (config residue is
