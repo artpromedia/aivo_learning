@@ -39,6 +39,33 @@ test.skipIf(!db)("0418 restores missing observation consent columns idempotently
     ]);
   });
 });
+test.skipIf(!db)("0472 restores missing red-team verdict basis columns idempotently", async () => {
+  const up = await readFile(new URL("../../drizzle/0472_reconcile_redteam_review_verdict_basis.sql", import.meta.url), "utf8");
+  await db!.transaction(async (tx) => {
+    await tx.execute(sql`ALTER TABLE redteam_review_verdicts DROP COLUMN IF EXISTS review_basis, DROP COLUMN IF EXISTS expires_at`);
+    await tx.execute(sql.raw(up));
+    await tx.execute(sql.raw(up));
+    const columns = await tx.execute(sql`
+      SELECT attname, format_type(atttypid, atttypmod) AS column_type, attnotnull
+      FROM pg_attribute
+      WHERE attrelid = 'redteam_review_verdicts'::regclass
+        AND attname IN ('review_basis', 'expires_at')
+        AND NOT attisdropped
+      ORDER BY attname
+    `);
+    assert.deepEqual(columns.map((row) => ({
+      name: row.attname,
+      type: row.column_type,
+      notNull: row.attnotnull,
+    })), [
+      { name: "expires_at", type: "timestamp with time zone", notNull: false },
+      { name: "review_basis", type: "character varying(64)", notNull: false },
+    ]);
+    throw new Error("__rollback_test_tx__");
+  }).catch((err: any) => {
+    if (!/rollback_test_tx/.test(String(err))) throw err;
+  });
+});
 test.skipIf(!db)("0417 down/up restores recognition erasure fences idempotently", async () => {
   const up = await readFile(new URL("../../drizzle/0417_recognition_privacy_erasure_fences.sql", import.meta.url), "utf8");
   const down = await readFile(new URL("../../drizzle/down/0417_recognition_privacy_erasure_fences.down.sql", import.meta.url), "utf8");
