@@ -17,7 +17,7 @@
 
 | ID | Topic | Status | Decision / Notes |
 |---|---|---|---|
-| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Conditional extension decided | Keep the current 2026-12-05 window and time-boxed legacy fallback. If self-hosted serving is not ready by the deadline, extend hosted testing via a new reviewed, dated change; the new end date is not yet set. |
+| D1 | Hosted-AI window end (Dec 5) + legacy fallback (N-01) | Extended on 2026-12-02 | The owner extended hosted testing: the last day is now 2026-12-16 (was 2026-12-05), with the time-boxed legacy fallback unchanged. The change is the reviewed, dated commit the decision required; production serves the new date once that commit is deployed. |
 | D2 | Homework Helper in production | Confirmed | Option A: inside the hosted window, typed chat may use Anthropic backup with guardian `third_party_ai` consent (never photos), plus honest unavailable state |
 | D3 | Workforce identity provider | Confirmed | Cloudflare+ (Cloudflare Access / Zero Trust OIDC for staging `platform-admin` SSO, distinct from the network email-OTP gate) |
 | D4 | Production date for IEP cutover | Open (after CX-2) | Separate production PR after S12 passes in staging |
