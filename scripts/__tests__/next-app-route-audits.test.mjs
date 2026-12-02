@@ -33,8 +33,13 @@ function runInScratchRoot(script, files) {
       path.join(ROOT, "scripts", "release", "next-route-handlers.mjs"),
       path.join(root, "scripts", "release", "next-route-handlers.mjs"),
     );
-    // check-persistence-stubs imports this one too (its --root option).
-    fs.copyFileSync(path.join(ROOT, "scripts", "audit-root.mjs"), path.join(root, "scripts", "audit-root.mjs"));
+    // The auditors import these two as well: audit-root.mjs for --repo
+    // (check-persistence-stubs) and listed-files.mjs for the reads that
+    // tolerate a file removed mid-scan.
+    fs.mkdirSync(path.join(root, "scripts", "ci"), { recursive: true });
+    for (const helper of ["audit-root.mjs", "listed-files.mjs"]) {
+      fs.copyFileSync(path.join(ROOT, "scripts", "ci", helper), path.join(root, "scripts", "ci", helper));
+    }
     for (const [rel, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), text);

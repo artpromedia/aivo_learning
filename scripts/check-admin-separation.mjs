@@ -10,9 +10,10 @@
 // Writes .sweep/findings-admin-separation.json (consumed by run-all-audits.mjs)
 // and exits non-zero on any P0 finding.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const REPO_ROOT = dirname(dirname(__filename));
@@ -39,10 +40,11 @@ const FORBIDDEN_WEB_COMPONENTS = [
 
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
-  for (const entry of readdirSync(dir)) {
+  for (const entry of readListedDir(dir)) {
     if (entry === "node_modules" || entry === ".next" || entry === "dist") continue;
     const full = join(dir, entry);
-    const st = statSync(full);
+    const st = statListed(full);
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) walk(full, out);
     else out.push(full);
   }
@@ -84,7 +86,8 @@ const WEB_IMPORT_BANS = [
   /from\s+["'].*apps\/platform-admin/,
 ];
 for (const f of webFiles) {
-  const src = readFileSync(f, "utf8");
+  const src = readListedFile(f);
+  if (src === null) continue; // listed, then removed: nothing to scan
   for (const re of WEB_IMPORT_BANS) {
     if (re.test(src)) add("P0", "no-platform-import-in-web", `Enterprise file imports platform code (${re})`, f);
   }
@@ -94,7 +97,8 @@ for (const f of webFiles) {
 const platformFiles = existsSync(PLATFORM) ? walk(join(PLATFORM, "src")).filter((f) => /\.(ts|tsx)$/.test(f)) : [];
 const PLATFORM_IMPORT_BANS = [/from\s+["']@aivo\/web/, /from\s+["'].*apps\/web\//];
 for (const f of platformFiles) {
-  const src = readFileSync(f, "utf8");
+  const src = readListedFile(f);
+  if (src === null) continue; // listed, then removed: nothing to scan
   for (const re of PLATFORM_IMPORT_BANS) {
     if (re.test(src)) add("P0", "no-web-import-in-platform", `Platform file imports enterprise app code (${re})`, f);
   }

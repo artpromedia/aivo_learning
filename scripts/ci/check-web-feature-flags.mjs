@@ -33,6 +33,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -75,13 +76,17 @@ function parseFlagEnvVars() {
   return map;
 }
 
-/** Every .ts/.tsx file under apps/web/src. */
-function walk(dir, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+/**
+ * Every .ts/.tsx file under apps/web/src. The root must exist; a directory
+ * below it came from a listing and may have been removed since
+ * (listed-files.mjs).
+ */
+function walk(dir, out = [], list = fs.readdirSync) {
+  for (const entry of list(dir, { withFileTypes: true })) {
     const p = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       if (entry.name === "node_modules" || entry.name === ".next") continue;
-      walk(p, out);
+      walk(p, out, readListedDir);
     } else if (/\.(ts|tsx)$/.test(entry.name)) {
       out.push(p);
     }
@@ -127,7 +132,8 @@ const isTestFile = (f) =>
 const required = new Map(); // ENV_VAR -> Set<sourceFile>
 for (const file of webFiles) {
   if (isTestFile(file)) continue;
-  const text = fs.readFileSync(file, "utf8");
+  const text = readListedFile(file);
+  if (text === null) continue; // listed, then removed: nothing to scan
   const rel = path.relative(repoRoot, file);
   for (const [key, envVar] of flagEnvVars) {
     const readsAsFlagKey = new RegExp(`\\bflags\\.${key}\\b`).test(text);

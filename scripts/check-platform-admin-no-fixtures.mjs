@@ -21,8 +21,9 @@
 //      billing: "$2.18M", ... } — pure literals with no env gate at all).
 //
 // Usage: node scripts/check-platform-admin-no-fixtures.mjs   (exit 1 on finding)
-import { readFileSync, existsSync, readdirSync, statSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 // CHECK_PLATFORM_ADMIN_ROOT lets the self-test point the guard at a scratch tree.
 const ROOT =
@@ -55,14 +56,18 @@ if (!existsSync(SERVER)) {
 // public env var would have shown fixtures in production (G-085).
 const walkSrc = (dir) => {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).flatMap((n) => {
+  return readListedDir(dir).flatMap((n) => {
     const p = join(dir, n);
-    return statSync(p).isDirectory() ? (n === "__tests__" || n === "node_modules" ? [] : walkSrc(p)) : [p];
+    const st = statListed(p);
+    if (!st) return []; // listed, then removed
+    return st.isDirectory() ? (n === "__tests__" || n === "node_modules" ? [] : walkSrc(p)) : [p];
   });
 };
 for (const file of walkSrc(join(APP, "src"))) {
   if (!/\.tsx?$/.test(file) || /\.test\.tsx?$/.test(file)) continue;
-  const lines = readFileSync(file, "utf8").split("\n");
+  const text = readListedFile(file);
+  if (text === null) continue; // listed, then removed: nothing to scan
+  const lines = text.split("\n");
   lines.forEach((line, i) => {
     if (!/process\.env\.NEXT_PUBLIC_PLATFORM_FIXTURES/.test(line)) return;
     if (/^\s*(\/\/|\*)/.test(line)) return;
@@ -113,14 +118,18 @@ const SHELL_DIRS = [
 ];
 const walk = (dir) => {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).flatMap((n) => {
+  return readListedDir(dir).flatMap((n) => {
     const p = join(dir, n);
-    return statSync(p).isDirectory() ? walk(p) : [p];
+    const st = statListed(p);
+    if (!st) return []; // listed, then removed
+    return st.isDirectory() ? walk(p) : [p];
   });
 };
 for (const file of SHELL_DIRS.flatMap(walk)) {
   if (!/\.tsx?$/.test(file)) continue;
-  const lines = readFileSync(file, "utf8").split("\n");
+  const text = readListedFile(file);
+  if (text === null) continue; // listed, then removed: nothing to scan
+  const lines = text.split("\n");
   // Comments describe regressions (they quote the very literals we ban), so they
   // must not be scanned. Track block comments — JSX uses {/* ... */} across lines.
   let inBlock = false;

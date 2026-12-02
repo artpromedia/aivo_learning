@@ -27,6 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile } from "./listed-files.mjs";
 
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const SHARD_MAP_PATH = path.join("scripts", "ci", "test-shards.json");
@@ -401,7 +402,8 @@ export function testImportGraph(repoRoot, workspace, name, cache = new Map()) {
     const fileOwner = ownerOf(dirs, fileRel);
     let specs = cache.get(file);
     if (!specs) {
-      specs = SOURCE_EXT_RE.test(file) ? runtimeSpecifiers(fs.readFileSync(file, "utf8")) : [];
+      // A file removed since it was listed imports nothing.
+      specs = SOURCE_EXT_RE.test(file) ? runtimeSpecifiers(readListedFile(file) ?? "") : [];
       cache.set(file, specs);
     }
     for (const spec of specs) {

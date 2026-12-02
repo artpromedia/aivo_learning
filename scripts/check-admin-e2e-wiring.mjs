@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./ci/listed-files.mjs";
 
 const SCRIPT_NAME = "check-admin-e2e-wiring";
 const FINDINGS_FILE = path.join(
@@ -58,10 +59,12 @@ const adminSurfaceFiles = [
   rel("apps/web/src/components/admin"),
 ].flatMap((dir) => {
   const out = [];
-  const walk = (current) => {
-    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+  // The two roots must exist. A directory below them came from a listing and
+  // may have been removed since (scripts/ci/listed-files.mjs).
+  const walk = (current, list = fs.readdirSync) => {
+    for (const entry of list(current, { withFileTypes: true })) {
       const full = path.join(current, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isDirectory()) walk(full, readListedDir);
       else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);
     }
   };
@@ -82,7 +85,8 @@ const bannedSurfacePatterns = [
 ];
 
 for (const file of adminSurfaceFiles) {
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   for (const [pattern, message] of bannedSurfacePatterns) {
     if (pattern.test(source)) fail(`${path.relative(root, file)}: ${message}.`);
   }

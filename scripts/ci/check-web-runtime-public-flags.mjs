@@ -29,6 +29,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -96,11 +97,13 @@ export function overlayValue(text, flag) {
   return data ? data[1] : null;
 }
 
-function walk(root, rel, out = []) {
-  for (const entry of fs.readdirSync(path.join(root, rel), { withFileTypes: true })) {
+// The web source root must exist. A directory below it came from a listing
+// and may have been removed since (listed-files.mjs).
+function walk(root, rel, out = [], list = fs.readdirSync) {
+  for (const entry of list(path.join(root, rel), { withFileTypes: true })) {
     const child = `${rel}/${entry.name}`;
     if (entry.isDirectory()) {
-      if (entry.name !== "node_modules" && entry.name !== "__tests__") walk(root, child, out);
+      if (entry.name !== "node_modules" && entry.name !== "__tests__") walk(root, child, out, readListedDir);
     } else if (/\.(tsx?|jsx?|mjs)$/.test(entry.name) && !/\.test\./.test(entry.name)) {
       out.push(child);
     }
@@ -114,7 +117,9 @@ export function checkRepo(root = ROOT) {
     .readdirSync(path.join(root, WORKFLOWS))
     .filter((name) => /\.ya?ml$/.test(name))
     .map((name) => [`${WORKFLOWS}/${name}`, read(root, `${WORKFLOWS}/${name}`)]);
-  const sources = walk(root, WEB_SRC).map((file) => [file, read(root, file)]);
+  const sources = walk(root, WEB_SRC)
+    .map((file) => [file, readListedFile(path.join(root, file))])
+    .filter(([, text]) => text !== null); // listed, then removed: nothing to scan
   for (const [flag, spec] of Object.entries(RUNTIME_PUBLIC_FLAGS)) {
     problems.push(...dockerfileProblems(read(root, DOCKERFILE), flag));
     problems.push(...workflowProblems(workflows, flag));

@@ -26,22 +26,23 @@
  *   - JSON:   .sweep/findings-check-prod-no-demo.json (ran_at always null).
  *
  * Flags:
- *   --json     emit machine-readable JSON to stdout instead of human format
- *   --quiet    suppress the human PASS/FAIL banner
+ *   --json         emit machine-readable JSON to stdout instead of human format
+ *   --quiet        suppress the human PASS/FAIL banner
+ *   --repo <dir>   audit <dir> in place of this checkout (scripts/ci/audit-root.mjs).
+ *                  scripts/__tests__/auditor-mutation.test.mjs plants its probes
+ *                  in a temporary copy and points the audit at it, so no probe
+ *                  ever exists in the real tree.
  *
- * Exit: 1 if any P0/P1 finding, else 0.
+ * Exit: 1 if any P0/P1 finding, else 0; 2 on a bad --repo.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAuditRoot } from "./audit-root.mjs";
+import { auditRoot } from "./ci/audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// `--root <dir>` scans another tree instead of this checkout (see
-// audit-root.mjs). The mutation tests use it to plant probes in a scratch
-// directory.
-const ROOT = resolveAuditRoot(path.resolve(__dirname, ".."));
+const ROOT = auditRoot(process.argv.slice(2), path.resolve(__dirname, ".."));
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");

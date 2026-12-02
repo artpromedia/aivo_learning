@@ -65,6 +65,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 import { compileClaimPattern, validateLaunchMatrix } from "./release/launch-coverage-core.mjs";
 import { freePlanFacts, runSelfTest as launchScopeSelfTest, scanPublicLine, surfaceOf } from "./release/public-scope-claims.mjs";
 import { blankSourceComments } from "./release/source-comments.mjs";
@@ -151,9 +152,10 @@ function listFiles(entry) {
   if (stat.isFile()) return [abs];
   const out = [];
   const walk = (dir) => {
-    for (const name of fs.readdirSync(dir)) {
+    for (const name of readListedDir(dir)) {
       const p = path.join(dir, name);
-      const s = fs.statSync(p);
+      const s = statListed(p);
+      if (!s) continue; // listed, then removed
       if (s.isDirectory()) walk(p);
       else if (TARGET_EXTS.has(path.extname(p))) out.push(p);
     }
@@ -432,7 +434,8 @@ for (const file of files) {
   const fileRel = rel(file);
   const isProse = file.endsWith(".md") || file.endsWith(".html");
   const isMessages = file.endsWith(".json") && file.includes(`${path.sep}messages${path.sep}`);
-  const raw = fs.readFileSync(file, "utf8");
+  const raw = readListedFile(file);
+  if (raw === null) continue; // listed, then removed: nothing to scan
   const lines = raw.split("\n");
   const publicLines = isMessages ? messagePublicPaths(raw) : null;
   // The launch-scope rules judge rendered copy, so comment text in ts/tsx is
@@ -558,7 +561,8 @@ for (const file of files) {
 for (const file of FLAG_CLAIM_TARGETS.flatMap(listFiles).filter((f) => !EXCLUDE_SUBSTRINGS.some((s) => f.includes(s)))) {
   const fileRel = rel(file);
   if (Object.keys(PROD_FLAGS).length === 0) continue;
-  const raw = fs.readFileSync(file, "utf8");
+  const raw = readListedFile(file);
+  if (raw === null) continue; // listed, then removed: nothing to scan
   const source = /\.(ts|tsx|js|jsx)$/.test(file) ? blankSourceComments(raw, { jsx: /\.(tsx|jsx)$/.test(file) }) : raw;
   const lines = source.split("\n");
   for (const [i, line] of lines.entries()) {

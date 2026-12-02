@@ -19,21 +19,23 @@
  *   - Human: "[P1] path  message"
  *   - JSON:  .sweep/findings-check-source-hygiene.json (ran_at always null)
  *
- * Flags: --json  emit machine-readable JSON to stdout
+ * Flags:
+ *   --json         emit machine-readable JSON to stdout
+ *   --repo <dir>   audit <dir> in place of this checkout (scripts/ci/audit-root.mjs).
+ *                  scripts/__tests__/auditor-mutation.test.mjs plants its probes
+ *                  in a temporary copy and points the audit at it, so no probe
+ *                  ever exists in the real tree.
  *
- * Exit: 1 if any finding, else 0. There is no allowlist: residue is removed,
- * not waived.
+ * Exit: 1 if any finding, else 0; 2 on a bad --repo. There is no allowlist:
+ * residue is removed, not waived.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAuditRoot } from "./audit-root.mjs";
+import { auditRoot } from "./ci/audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
-// `--root <dir>` scans another tree instead of this checkout (see
-// audit-root.mjs). The mutation tests use it to plant probes in a scratch
-// directory.
-const ROOT = resolveAuditRoot(path.resolve(path.dirname(__filename), ".."));
+const ROOT = auditRoot(process.argv.slice(2), path.resolve(path.dirname(__filename), ".."));
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");

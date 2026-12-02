@@ -25,8 +25,9 @@
  *      persisted client-side.
  *
  * Catalog override: AIVO_LEARNER_SAFETY_CATALOG points checks 3 and 4 at an
- * alternate catalog file (default apps/web/messages/en.json). The mutation
- * tests use it to prove detection power without editing the real catalog.
+ * alternate catalog file (default apps/web/messages/en.json; a relative path
+ * resolves against the audited root). The mutation tests use it to prove
+ * detection power without editing the real catalog.
  *
  * Output:
  *   - Human:  "[P0] path:line  message" with "    > evidence" indent line.
@@ -34,23 +35,24 @@
  *             always null so diffs stay stable).
  *
  * Flags:
- *   --json     emit machine-readable JSON to stdout instead of human format
- *   --quiet    suppress the human scan banner
+ *   --json         emit machine-readable JSON to stdout instead of human format
+ *   --quiet        suppress the human scan banner
+ *   --repo <dir>   audit <dir> in place of this checkout (scripts/ci/audit-root.mjs).
+ *                  scripts/__tests__/auditor-mutation.test.mjs plants its probes
+ *                  in a temporary copy and points the audit at it, so no probe
+ *                  ever exists in the real tree.
  *
  * Exit: 1 on ANY finding (P0/P1/P2/P3 all block; the release-gate engine is
- * zero-tolerance and this script mirrors it), else 0.
+ * zero-tolerance and this script mirrors it), else 0; 2 on a bad --repo.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { resolveAuditRoot } from "./audit-root.mjs";
+import { auditRoot } from "./ci/audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-// `--root <dir>` scans another tree instead of this checkout (see
-// audit-root.mjs). The mutation tests use it to plant probes in a scratch
-// directory.
-const ROOT = resolveAuditRoot(path.resolve(__dirname, ".."));
+const ROOT = auditRoot(process.argv.slice(2), path.resolve(__dirname, ".."));
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");

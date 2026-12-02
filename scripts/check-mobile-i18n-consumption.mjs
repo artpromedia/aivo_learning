@@ -49,6 +49,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, mkdtem
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
+import { readListedFile } from "./ci/listed-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC_DIR = join(ROOT, "apps/mobile/src");
@@ -200,9 +201,11 @@ if (process.argv.includes("--self-test")) {
 }
 
 const screens = readdirSync(SCREENS_DIR).filter((f) => f.endsWith(".tsx")).sort();
-const unlocalized = screens.filter(
-  (f) => !screenIsLocalized(readFileSync(join(SCREENS_DIR, f), "utf8"), join(SCREENS_DIR, f)),
-);
+const unlocalized = screens.filter((f) => {
+  const src = readListedFile(join(SCREENS_DIR, f));
+  // A screen removed since it was listed is not a screen left to localize.
+  return src !== null && !screenIsLocalized(src, join(SCREENS_DIR, f));
+});
 
 let baseline = null;
 if (existsSync(BASELINE_FILE)) {

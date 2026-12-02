@@ -1,7 +1,8 @@
-import { existsSync, readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { stageParityFindings } from "./learner-stage-guardrails.mjs";
 import { fileURLToPath } from "node:url";
+import { readListedDir, statListed } from "./ci/listed-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -13,11 +14,15 @@ const appTsxPath = path.join(root, "apps", "mobile", "App.tsx");
 
 const roles = ["learner", "parent", "caregiver", "teacher", "therapist"];
 
-function walk(dir) {
+// The caller checks each role directory exists. A path below it came from a
+// listing and may have been removed since (scripts/ci/listed-files.mjs).
+function walk(dir, list = readdirSync) {
   const out = [];
-  for (const entry of readdirSync(dir)) {
+  for (const entry of list(dir)) {
     const p = path.join(dir, entry);
-    if (statSync(p).isDirectory()) out.push(...walk(p));
+    const st = statListed(p);
+    if (!st) continue; // listed, then removed
+    if (st.isDirectory()) out.push(...walk(p, readListedDir));
     else if (entry === "page.tsx") out.push(p);
   }
   return out;

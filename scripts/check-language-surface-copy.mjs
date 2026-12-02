@@ -24,9 +24,10 @@
  *
  * Findings land in .sweep/findings-check-language-surface-copy.json (harness schema).
  */
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const FINDINGS_FILE = join(ROOT, ".sweep", "findings-check-language-surface-copy.json");
@@ -80,10 +81,11 @@ function* files(entry) {
     yield full;
     return;
   }
-  for (const name of readdirSync(full)) {
+  for (const name of readListedDir(full)) {
     if (name === "node_modules" || name.endsWith(".test.tsx") || name.endsWith(".test.ts")) continue;
     const child = join(full, name);
-    const cst = statSync(child);
+    const cst = statListed(child);
+    if (!cst) continue; // listed, then removed
     if (cst.isDirectory()) yield* files(relative(ROOT, child));
     else if (/\.(tsx|ts)$/.test(name)) yield child;
   }
@@ -102,7 +104,9 @@ const findings = [];
 for (const entry of SCOPE) {
   for (const file of files(entry)) {
     const rel = relative(ROOT, file).replaceAll("\\", "/");
-    const text = stripComments(readFileSync(file, "utf8"));
+    const raw = readListedFile(file);
+    if (raw === null) continue; // listed, then removed: nothing to scan
+    const text = stripComments(raw);
     const lineOf = (idx) => text.slice(0, idx).split("\n").length;
 
     for (const match of text.matchAll(PROP_RE)) {
