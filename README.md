@@ -265,7 +265,7 @@ To customize, `cp .env.example .env` and export what you need; `pnpm env:check:d
 | Real service integration (identity, billing, comms, …) | `./scripts/dev-stack.sh up` | A reachable PostgreSQL |
 | Everything in the workspace at once | `pnpm dev` | Significant resources |
 | Mobile app | `cd apps/mobile && npm install && npm start` | Node 22; Expo Go or a simulator |
-| Black-box E2E | `cd e2e && npm install && npx playwright test` | Chromium for UI project; Docker for infra suites |
+| Black-box E2E | `cd e2e && npm ci && npx playwright test` | Chromium for UI project; Docker for infra suites |
 
 <details>
 <summary>Service-backed stack (<code>scripts/dev-stack.sh</code>)</summary>

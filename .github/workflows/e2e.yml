@@ -107,9 +107,18 @@ jobs:
       - name: Install root (lockfile-pinned — runs the BFF)
         run: pnpm install --frozen-lockfile
 
+      # `npm ci`, never `npm install`: it installs exactly e2e/package-lock.json
+      # and fails when that file and package.json disagree. `npm install`
+      # without a lockfile resolved the caret ranges against the registry on
+      # every run, so a release published minutes earlier could break or
+      # change every E2E lane with no change in this repository (2026-12-02:
+      # @clerk/testing 2.3.11, whose @clerk/shared 4.51.0 tarball still
+      # returned 404). Every install of this package, in every workflow and in
+      # the e2e/*/scripts/run.sh launchers, is this same command;
+      # scripts/__tests__/e2e-install-lockfile.test.mjs holds them to it.
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       # The specs are transpiled by Playwright at run time, so a type error only
       # surfaces as a failing (or silently skipped) journey. Typecheck them as a
@@ -479,7 +488,7 @@ jobs:
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium
         working-directory: e2e
@@ -874,7 +883,7 @@ jobs:
       # pinned 1.63.0 then found no executable (chromium_headless_shell-1243).
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Playwright Chromium
         working-directory: e2e
@@ -975,7 +984,7 @@ jobs:
       # below is the build that pinned version launches.
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium
         working-directory: e2e

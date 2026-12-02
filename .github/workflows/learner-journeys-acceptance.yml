@@ -65,7 +65,7 @@ jobs:
         working-directory: e2e
         run: |
           set -euo pipefail
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --resolveJsonModule --strict --skipLibCheck --types node \
             tests/learner-journeys/today-tiles-servable.spec.ts tests/learner-journeys/subject-matrix.spec.ts \
             learner-journeys/subject-matrix.test.ts playwright.learner-journeys.config.ts
@@ -102,7 +102,7 @@ jobs:
       - name: Install the e2e suite and Chromium
         working-directory: e2e
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
 
       - name: Subject matrix (scored lesson or not ready, per subject and band)

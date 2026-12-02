@@ -15,7 +15,7 @@ checkout, its relevant maintenance commands are:
 ```sh
 source ~/.nvm/nvm.sh && nvm use 24
 pnpm install --frozen-lockfile
-(cd e2e && npm install --no-audit --no-fund)
+(cd e2e && npm ci --no-audit --no-fund)
 (cd e2e && npx playwright install chromium)
 ```
 

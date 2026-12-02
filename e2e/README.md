@@ -18,17 +18,44 @@ Black-box tests for `apps/web` in three Playwright projects:
 ## Why standalone
 
 This package is **deliberately outside the pnpm workspace** (the root `pnpm-workspace.yaml` only
-globs `apps/web`, `packages/*`, `services/*`). It has its own `package.json`/lockfile so the root
-`pnpm install --frozen-lockfile` CI gate is never touched. The empty `pnpm-workspace.yaml` here is
-what makes that work in both directions: it stops `pnpm install` run from `e2e/` from walking up
-to the repo root and installing the workspace instead of this package. The `api` project needs no
-browser binaries; `ui-chromium` needs Chromium (`npx playwright install chromium`).
+globs `apps/web`, `packages/*`, `services/*`). It has its own `package.json` and
+`package-lock.json` so the root `pnpm install --frozen-lockfile` CI gate is never touched. The
+empty `pnpm-workspace.yaml` here is what makes that work in both directions: it stops
+`pnpm install` run from `e2e/` from walking up to the repo root and installing the workspace
+instead of this package. The `api` project needs no browser binaries; `ui-chromium` needs
+Chromium (`npx playwright install chromium`).
+
+## Dependencies
+
+npm is the package manager for this package and `package-lock.json` is its lockfile. Every CI
+install is `npm ci --no-audit --no-fund` (the workflow steps and the `*/scripts/run.sh`
+launchers), which installs exactly the locked tree and fails if the lockfile and `package.json`
+disagree. `scripts/__tests__/e2e-install-lockfile.test.mjs` fails on any other install command.
+
+A plain `npm install` without a lockfile resolves the caret ranges against the registry on every
+run. On 2026-12-02 that made the `discovery-ui` job fail before any test ran: `@clerk/testing`
+2.3.11 had been published five minutes earlier and the registry was not yet serving the
+`@clerk/shared@4.51.0` tarball it depends on.
+
+To change a dependency, edit it here and commit `package.json` and `package-lock.json` together:
+
+```bash
+cd e2e
+npm install --save-dev @clerk/testing@<version>   # one package
+npm update                                        # everything, within the ranges in package.json
+```
+
+Generate the lockfile with the npm that ships with the Node version in `.nvmrc`. Prefer versions
+that have been on the registry for at least a day (`--before=<ISO date>` limits resolution to
+versions published by then). `renovate.json` covers this `package.json` and its lockfile (the
+npm manager and the weekly lockfile maintenance) whenever Renovate runs on the repository;
+otherwise updates are made by hand as above.
 
 ## Run
 
 ```bash
 cd e2e
-npm install                     # installs @playwright/test here only
+npm ci                          # installs the locked tree (@playwright/test etc.) here only
 npx playwright test --project=api           # HTTP suite (no browser binaries)
 npx playwright install chromium             # once, for the UI journeys
 npx playwright test --project=ui-chromium   # real-browser UI-login journeys
@@ -72,7 +99,7 @@ Prerequisites (all already true after a normal dev setup):
 
 ```bash
 cd e2e
-npm install
+npm ci
 npm run test:baseline-readiness
 ```
 

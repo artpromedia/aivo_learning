@@ -81,12 +81,12 @@ jobs:
       # NATS_URL/NATS_JETSTREAM from the job env above.
       #
       # e2e/ is a standalone package OUTSIDE the pnpm workspace, so install it
-      # with npm: `pnpm install` here walks up to the workspace root and never
-      # installs e2e's own deps (playwright would be missing). Same pattern as
-      # e2e.yml.
+      # with npm, from its own lockfile (`npm ci`): the root `pnpm install`
+      # never installs e2e's deps (playwright would be missing). Same command
+      # as e2e.yml, which explains why it is `npm ci`.
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       # The event chain starts where a baseline really completes: the spec
       # boots the REAL assessment-svc (+ family, data-governance and comms,

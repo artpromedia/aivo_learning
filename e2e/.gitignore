@@ -1,5 +1,10 @@
 node_modules/
-package-lock.json
+# package-lock.json is COMMITTED: every CI install of this package is
+# `npm ci`, which installs exactly that file (see README, "Dependencies").
+# npm is the only package manager with a lockfile here. A pnpm-lock.yaml sat
+# in this directory for five months while CI ran `npm install`, which never
+# read it, so nothing was pinned; a local `pnpm install` must not bring it back.
+pnpm-lock.yaml
 test-results/
 playwright-report/
 blob-report/

@@ -703,6 +703,7 @@ jobs:
             scripts/__tests__/check-tutor-agent-gates.test.mjs \
             scripts/__tests__/e2e-closure.test.mjs \
             scripts/__tests__/e2e-helper-tests-ci.test.mjs \
+            scripts/__tests__/e2e-install-lockfile.test.mjs \
             scripts/__tests__/evidence-launch.test.mjs \
             scripts/__tests__/generate-journey-inventory-methods.test.mjs \
             scripts/__tests__/learner-stage-audit-wiring.test.mjs \
@@ -774,7 +775,7 @@ jobs:
         working-directory: e2e
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: E2E helper unit tests (e2e/utils/*.test.ts)
         working-directory: e2e
@@ -3413,7 +3414,7 @@ jobs:
 
       - name: Install E2E deps (standalone package)
         working-directory: e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       # Install the optional NATS client into the web app so the JetStream
       # transport actually connects (createTransportFromEnv →
@@ -3678,7 +3679,7 @@ jobs:
 
       - name: Install the standalone browser harness
         working-directory: e2e
-        run: npm install --no-package-lock --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Install Chromium for the public enquiry browser journey
         working-directory: e2e

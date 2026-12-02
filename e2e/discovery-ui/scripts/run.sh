@@ -96,8 +96,8 @@ log "brain-svc venv ready"
 
 if [ ! -x "$E2E_DIR/node_modules/.bin/playwright" ]; then
   log "installing E2E dependencies"
-  (cd "$E2E_DIR" && npm install --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \
-    || { tail -30 "$SCRATCH/npm.log"; bail "E2E npm install failed"; }
+  (cd "$E2E_DIR" && npm ci --no-audit --no-fund) >"$SCRATCH/npm.log" 2>&1 \
+    || { tail -30 "$SCRATCH/npm.log"; bail "E2E npm ci failed"; }
 fi
 if [ ! -f "$REPO_ROOT/services/audit-svc/dist/index.js" ]; then
   log "building @aivo/audit-svc runtime dependency"

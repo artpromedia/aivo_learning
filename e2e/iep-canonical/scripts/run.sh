@@ -185,7 +185,7 @@ fi
 # ---------------------------------------------------------------------------
 if [ ! -d "$E2E_DIR/node_modules/@playwright" ]; then
   log "installing e2e/ dependencies (@playwright/test)..."
-  (cd "$E2E_DIR" && npm install --no-audit --no-fund)
+  (cd "$E2E_DIR" && npm ci --no-audit --no-fund)
 fi
 
 log "running the canonical IEP lifecycle spec..."
