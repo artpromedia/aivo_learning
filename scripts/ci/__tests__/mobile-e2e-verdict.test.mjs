@@ -428,9 +428,12 @@ test("partial reruns download plan and app artifacts from their producer attempt
 });
 
 // The plan job's harness self-test is split so the suites ci.yml already ran
-// on the commit are not repeated in front of every device run (one of them
-// takes over four minutes by itself). The split is only safe while every
-// suite it skips really is in ci.yml, and while nothing dropped out of both.
+// on the commit are not repeated in front of every device run. One of them
+// took over four minutes by itself when the split was made. It takes about
+// 3 s now that it caps its waits, and the split is kept for release commits
+// older than that cap (see the comment above the plan job's self-test
+// steps). The split is only safe while every suite it skips really is in
+// ci.yml, and while nothing dropped out of both.
 test("plan: the self-test suites it skips where CI ran them are exactly ci.yml's, and none is lost", () => {
   const suitesOf = (run) => [...String(run ?? "").matchAll(/\S+\.test\.mjs/g)].map((m) => m[0]).sort();
   const loadYaml = (file) => {
