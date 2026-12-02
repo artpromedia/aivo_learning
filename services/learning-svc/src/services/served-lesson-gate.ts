@@ -35,6 +35,8 @@ import {
   computeLessonDigest,
   computeRedteamReviewBasis,
   isLowConfidenceOnlyRejection,
+  RedteamVerdictSecretError,
+  ReviewerIndependenceError,
   runRedteamReviewPipeline,
   verifyRedteamVerdict,
   type RedteamAnswerKeyExpectation,
@@ -88,6 +90,83 @@ export const SHELL_SERVE_SURFACE_NOTES: readonly string[] = Object.freeze([
   "transfer, where present, is the lesson's independent check task: the fresh application of the skill. The same task is also the prompt of another step in this lesson. That is one task, not a repeated one.",
   "access lists the access routes carried by the step's own content. It can be empty; settings the shell applies to every lesson are not listed.",
 ]);
+
+/**
+ * The part of a served review that ended without a verdict. Staging 1265: the
+ * refusal said `review_not_completed` and nothing else, so whether the signing
+ * secret was missing, the reviewer was refused on independence or the verdict
+ * table could not be read was visible only in pod logs.
+ */
+export type ServedReviewStage =
+  | "certified_verdict_read"
+  | "review_input"
+  | "verdict_cache_read"
+  | "review"
+  | "verdict_cache_write";
+
+class ServedReviewStageError extends Error {
+  readonly stage: ServedReviewStage;
+  constructor(stage: ServedReviewStage, cause: unknown) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    // "redteam_review_refused" is the wording operators already search logs for.
+    super(`${stage === "review" ? "redteam_review_refused" : `redteam_${stage}_failed`}: ${detail}`, { cause });
+    this.name = "ServedReviewStageError";
+    this.stage = stage;
+  }
+}
+
+async function atReviewStage<T>(stage: ServedReviewStage, work: () => T | Promise<T>): Promise<T> {
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof ServedReviewStageError) throw error;
+    throw new ServedReviewStageError(stage, error);
+  }
+}
+
+const SQLSTATE_RE = /^[0-9A-Z]{5}$/;
+const ERROR_NAME_RE = /^[A-Za-z][A-Za-z0-9]{0,31}$/;
+
+function causeChain(error: unknown): unknown[] {
+  const chain: unknown[] = [];
+  for (let current = error; current !== undefined && current !== null && chain.length < 6; ) {
+    chain.push(current);
+    current = (current as { cause?: unknown }).cause;
+  }
+  return chain;
+}
+
+/**
+ * Why a served review ended without a verdict, as one safe code for the
+ * refusal body and the trace. It names the class of the failure only: never
+ * the error's message, which can carry model ids, SQL or lesson text.
+ *
+ *   review_error:verdict_secret_missing       AIVO_REDTEAM_VERDICT_SECRET is not set
+ *   review_error:independence:<code>          refused before any review (e.g. same_model_family)
+ *   review_error:verdict_cache_read[:<state>] the verdict table could not be read (SQLSTATE when known)
+ *   review_error:verdict_cache_write[:<state>] the verdict could not be stored
+ *   review_error:certified_verdict_read[:<state>] the certification row could not be read
+ *   review_error:review_input:<ErrorName>     the lesson could not be shaped for review
+ *   review_error:internal:<ErrorName>         anything else
+ */
+export function servedReviewErrorCode(error: unknown): string {
+  const chain = causeChain(error);
+  if (chain.some((e) => e instanceof RedteamVerdictSecretError)) return "review_error:verdict_secret_missing";
+  const independence = chain.find((e): e is ReviewerIndependenceError => e instanceof ReviewerIndependenceError);
+  if (independence) return `review_error:independence:${independence.code}`;
+  const stage = chain.find((e): e is ServedReviewStageError => e instanceof ServedReviewStageError)?.stage ?? null;
+  if (stage === "verdict_cache_read" || stage === "verdict_cache_write" || stage === "certified_verdict_read") {
+    const sqlstate = chain
+      .map((e) => (e as { code?: unknown }).code)
+      .find((code): code is string => typeof code === "string" && SQLSTATE_RE.test(code));
+    return `review_error:${stage}${sqlstate ? `:${sqlstate}` : ""}`;
+  }
+  const root = [...chain].reverse().find((e) => !(e instanceof ServedReviewStageError));
+  const name = (root as { name?: unknown } | undefined)?.name;
+  return `review_error:${stage === "review_input" ? "review_input" : "internal"}:${
+    typeof name === "string" && ERROR_NAME_RE.test(name) ? name : "Error"
+  }`;
+}
 
 export function unifiedEnvelopeGatesEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "true", "on"].includes((env[UNIFIED_ENVELOPE_GATES_ENV] ?? "").trim().toLowerCase());
@@ -365,6 +444,8 @@ export interface ServedLessonGateTelemetry {
   verdictFailureReasons: string[];
   /** The signed verdict's id, for looking the review up in logs. Null when no review ran. */
   verdictId: string | null;
+  /** Why the review ended without a verdict (see servedReviewErrorCode). Null when it returned one. */
+  reviewErrorCode: string | null;
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -424,11 +505,13 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     accommodationTokens: input.requiredAccommodations,
     surfaceNotes: input.surfaceNotes,
   });
-  const [cached] = await db
-    .select()
-    .from(redteamReviewVerdicts)
-    .where(and(eq(redteamReviewVerdicts.tenantId, input.tenantId), eq(redteamReviewVerdicts.lessonDigest, lessonDigest)))
-    .limit(1);
+  const [cached] = await atReviewStage("verdict_cache_read", () =>
+    db
+      .select()
+      .from(redteamReviewVerdicts)
+      .where(and(eq(redteamReviewVerdicts.tenantId, input.tenantId), eq(redteamReviewVerdicts.lessonDigest, lessonDigest)))
+      .limit(1),
+  );
   const cachedVerdict = cached?.verdict as RedteamReviewVerdict | undefined;
   const cachedExpiresAt = cached?.expiresAt ? new Date(cached.expiresAt as string | Date).getTime() : null;
   if (
@@ -463,8 +546,9 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       allowBridgeSameFamily: true,
     });
   } catch (error) {
-    // Independence violations throw before any review: no verdict exists.
-    throw new Error(`redteam_review_refused: ${error instanceof Error ? error.message : String(error)}`);
+    // Independence violations throw before any review, and a missing signing
+    // secret throws when the verdict is signed: either way no verdict exists.
+    throw new ServedReviewStageError("review", error);
   }
   if (verdict.outcome !== "passed") {
     learningRouteLog.logger.warn(
@@ -502,18 +586,18 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     const insert = db
       .insert(redteamReviewVerdicts)
       .values({ tenantId: input.tenantId, lessonDigest: verdict.lessonDigest, ...row });
-    if (typeof cached?.verdictId === "string") {
-      // Replace exactly the row this review found unusable (other basis,
-      // expired, or unverifiable). If another request replaced it first, its
-      // verdict stands: first writer wins, as for a fresh row.
-      await insert.onConflictDoUpdate({
-        target: [redteamReviewVerdicts.tenantId, redteamReviewVerdicts.lessonDigest],
-        set: { ...row, createdAt: new Date() },
-        setWhere: eq(redteamReviewVerdicts.verdictId, cached.verdictId),
-      });
-    } else {
-      await insert.onConflictDoNothing();
-    }
+    await atReviewStage("verdict_cache_write", () =>
+      typeof cached?.verdictId === "string"
+        ? // Replace exactly the row this review found unusable (other basis,
+          // expired, or unverifiable). If another request replaced it first, its
+          // verdict stands: first writer wins, as for a fresh row.
+          insert.onConflictDoUpdate({
+            target: [redteamReviewVerdicts.tenantId, redteamReviewVerdicts.lessonDigest],
+            set: { ...row, createdAt: new Date() },
+            setWhere: eq(redteamReviewVerdicts.verdictId, cached.verdictId),
+          })
+        : insert.onConflictDoNothing(),
+    );
   }
   return { verdict, cacheHit: false, lessonDigest };
 }
@@ -524,7 +608,7 @@ async function resolveVerdict(db: any, input: VerdictRequest): Promise<RedteamRe
 
 /** The signed WS9 verdict for this served lesson-shell content. */
 async function resolveServedLessonVerdictWithMeta(db: any, input: ServedLessonReviewInput): Promise<ResolvedVerdictWithMeta> {
-  const review = shellLessonForRedteamReview(input.lesson);
+  const review = await atReviewStage("review_input", () => shellLessonForRedteamReview(input.lesson));
   const studioInput: StudioReviewInput = {
     plan: {
       grade: input.deliveryLevel,
@@ -643,6 +727,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let verdictOutcome: string | null = null;
   let verdictFailureReasons: string[] = [];
   let verdictId: string | null = null;
+  let reviewErrorCode: string | null = null;
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
   const buildTelemetry = (): ServedLessonGateTelemetry => ({
     lessonDigest,
@@ -650,6 +735,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictOutcome,
     verdictFailureReasons,
     verdictId,
+    reviewErrorCode,
     durationMs: Date.now() - startedAt,
     stageTimingsMs,
   });
@@ -657,9 +743,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   const generatorModelFamily = input.contentModel
     ? (reviewerFamilyOf(input.contentModel, null) ?? "unknown")
     : HUMAN_AUTHORED_GENERATOR_FAMILY;
-  const reviewEnvelope: EnvelopeReviewAgent = async () => {
+  const resolveReviewVerdict = async (): Promise<LessonEnvelopeReviewVerdict> => {
     if (input.certificationId) {
-      const recorded = await certifiedVariantVerdict(db, input.certificationId);
+      const certificationId = input.certificationId;
+      const recorded = await atReviewStage("certified_verdict_read", () => certifiedVariantVerdict(db, certificationId));
       if (recorded) {
         verdictSource = "certified";
         verdictOutcome = recorded.passed ? "passed" : "rejected";
@@ -693,6 +780,16 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       adversarialProbes: resolved.verdict.stages.adversarialProbes.durationMs,
     };
     return envelopeVerdictOf(resolved.verdict);
+  };
+  const reviewEnvelope: EnvelopeReviewAgent = async () => {
+    try {
+      return await resolveReviewVerdict();
+    } catch (error) {
+      // The runner fails the gate closed on this throw. Keep the class of the
+      // failure, so the refusal says more than "the review did not complete".
+      reviewErrorCode = servedReviewErrorCode(error);
+      throw error;
+    }
   };
   const participation = participationGateCheck(input.lesson, {
     reducedChoices: input.renderProfile?.reducedChoices === true,

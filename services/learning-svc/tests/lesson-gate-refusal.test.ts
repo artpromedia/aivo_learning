@@ -57,6 +57,19 @@ test("a review that threw before any verdict is reported as not completed", () =
   assert.deepEqual(refusal(["redteam-review"], null).reviewFailureReasons, ["review_not_completed"]);
 });
 
+test("a review that threw names the class of the failure after review_not_completed (staging 1265)", () => {
+  const thrown = { verdictOutcome: null, verdictSource: "not_invoked", verdictId: null, lessonDigest: null };
+  const body = refusal(["redteam-review"], telemetry({ ...thrown, reviewErrorCode: "review_error:verdict_secret_missing" }));
+  assert.deepEqual(body.reviewFailureReasons, ["review_not_completed", "review_error:verdict_secret_missing"]);
+  assert.equal(body.retryable, true);
+  // Codes only: a value that is not code-shaped never reaches the body.
+  const unsafe = refusal(["redteam-review"], telemetry({ ...thrown, reviewErrorCode: "permission denied for table x" }));
+  assert.deepEqual(unsafe.reviewFailureReasons, ["review_not_completed"]);
+  // A verdict on record takes precedence: the error code is for a review with none.
+  const rejected = refusal(["redteam-review"], telemetry({ verdictFailureReasons: ["grade_fit"], reviewErrorCode: "review_error:internal:Error" }));
+  assert.deepEqual(rejected.reviewFailureReasons, ["grade_fit"]);
+});
+
 test("a passed verdict refused on independence is named as that, not as a content fault", () => {
   const t = telemetry({ verdictOutcome: "passed" });
   const failure = classifyServedGateFailure({ failedGates: ["redteam-review"], telemetry: t });

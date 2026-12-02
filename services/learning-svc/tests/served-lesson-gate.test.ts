@@ -13,8 +13,10 @@ import type { RedteamReviewerModelClient } from "../src/services/redteam-review-
 import { reviewerFamilyOf } from "../src/services/redteam-reviewer-client.js";
 import {
   gateServedShellLesson,
+  servedReviewErrorCode,
   unifiedEnvelopeGatesEnabled,
 } from "../src/services/served-lesson-gate.js";
+import { buildLessonGateRefusal } from "../src/services/lesson-gate-refusal.js";
 
 process.env.AIVO_REDTEAM_VERDICT_SECRET ??= "served-lesson-gate-test-secret";
 
@@ -445,3 +447,100 @@ test("a same-family verdict the bridge cleared but the reviewer rejected reports
   }
 });
 
+
+/**
+ * Staging 1265: every prepare was refused with `verdict: none (not_invoked);
+ * reasons: review_not_completed`, on the generated lesson and on the authored
+ * fallback. The review had thrown before returning a verdict, and the refusal
+ * did not say what threw, so the cause could be read only in pod logs. The
+ * gate now names the class of the failure as a safe code.
+ */
+async function reviewErrorOf(db: unknown, over: Record<string, unknown> = {}) {
+  const result = await gateServedShellLesson(db, { ...base, lesson: lesson(), reviewerClient: reviewer(), ...over });
+  assert.equal(result.ok, false);
+  assert.ok(!result.ok && result.failedGates.includes("redteam-review"));
+  const telemetry = result.telemetry!;
+  assert.equal(telemetry.verdictSource, "not_invoked");
+  assert.equal(telemetry.verdictOutcome, null);
+  const body = buildLessonGateRefusal({
+    failedGates: !result.ok ? result.failedGates : [],
+    telemetry,
+    requestId: "req-1",
+    contentSource: "authored",
+    scriptRetired: false,
+    fallbacksTried: [],
+  });
+  return { code: telemetry.reviewErrorCode, reasons: body.reviewFailureReasons, retryable: body.retryable };
+}
+
+test("a review that cannot sign its verdict names the missing signing secret in the refusal", async () => {
+  const saved = { secret: process.env.AIVO_REDTEAM_VERDICT_SECRET, env: process.env.NODE_ENV };
+  try {
+    delete process.env.AIVO_REDTEAM_VERDICT_SECRET;
+    process.env.NODE_ENV = "staging";
+    const db = fakeDb();
+    const refused = await reviewErrorOf(db);
+    assert.equal(refused.code, "review_error:verdict_secret_missing");
+    assert.deepEqual(refused.reasons, ["review_not_completed", "review_error:verdict_secret_missing"]);
+    assert.equal(db.rows.length, 0, "an unsigned verdict is never stored");
+  } finally {
+    if (saved.secret === undefined) delete process.env.AIVO_REDTEAM_VERDICT_SECRET;
+    else process.env.AIVO_REDTEAM_VERDICT_SECRET = saved.secret;
+    if (saved.env === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = saved.env;
+  }
+});
+
+test("a reviewer refused on independence names the independence code in the refusal", async () => {
+  const refused = await reviewErrorOf(fakeDb(), { contentModel: "claude-sonnet-4-5" });
+  assert.equal(refused.code, "review_error:independence:same_model_family");
+  assert.deepEqual(refused.reasons, ["review_not_completed", "review_error:independence:same_model_family"]);
+});
+
+test("a verdict table that cannot be read or written names the stage and the SQLSTATE, never the message", async () => {
+  // The shape drizzle gives a failed query: its own error with the driver's as the cause.
+  const denied = () =>
+    Object.assign(new Error("Failed query: select ... from redteam_review_verdicts"), {
+      cause: Object.assign(new Error('permission denied for table "redteam_review_verdicts"'), { code: "42501" }),
+    });
+  const unreadable = {
+    ...fakeDb(),
+    select: () => ({ from: () => ({ where: () => ({ limit: async () => { throw denied(); } }) }) }),
+  };
+  const read = await reviewErrorOf(unreadable);
+  assert.equal(read.code, "review_error:verdict_cache_read:42501");
+
+  const unwritable = {
+    ...fakeDb(),
+    insert: () => ({ values: () => ({ onConflictDoNothing: async () => { throw denied(); } }) }),
+  };
+  const write = await reviewErrorOf(unwritable);
+  assert.equal(write.code, "review_error:verdict_cache_write:42501");
+
+  // A driver error without a SQLSTATE still names the stage.
+  const down = { ...fakeDb(), select: () => ({ from: () => ({ where: () => ({ limit: async () => { throw new Error("connect ECONNREFUSED 10.0.0.5:5432"); } }) }) }) };
+  assert.equal((await reviewErrorOf(down)).code, "review_error:verdict_cache_read");
+  for (const refused of [read, write]) {
+    assert.ok(refused.reasons.every((reason) => /^[A-Za-z0-9_.:-]{1,64}$/.test(reason)), JSON.stringify(refused.reasons));
+    assert.equal(refused.retryable, true);
+  }
+});
+
+test("servedReviewErrorCode keeps to a class name for anything else", () => {
+  assert.equal(servedReviewErrorCode(new TypeError("Cannot read properties of undefined (reading 'map')")), "review_error:internal:TypeError");
+  assert.equal(servedReviewErrorCode("a thrown string with the learner's answer in it"), "review_error:internal:Error");
+  const named = Object.assign(new Error("x"), { name: "not a safe name; DROP TABLE" });
+  assert.equal(servedReviewErrorCode(named), "review_error:internal:Error");
+});
+
+test("a review that returns a verdict records no review error", async () => {
+  const passed = await gateServedShellLesson(fakeDb(), { ...base, lesson: lesson(), reviewerClient: reviewer() });
+  assert.equal(passed.ok, true);
+  assert.equal(passed.telemetry!.reviewErrorCode, null);
+  const unavailable = await gateServedShellLesson(fakeDb(), {
+    ...base, lesson: lesson(), reviewerClient: reviewer({ async judgeRubric() { throw new Error("reviewer_unavailable"); } }),
+  });
+  assert.equal(unavailable.ok, false);
+  assert.equal(unavailable.telemetry!.verdictOutcome, "unavailable_refused");
+  assert.equal(unavailable.telemetry!.reviewErrorCode, null);
+});

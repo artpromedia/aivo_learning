@@ -6249,6 +6249,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             verdictSource: gateTelemetry?.verdictSource ?? "not_invoked",
             verdictOutcome: gateTelemetry?.verdictOutcome ?? null,
             verdictId: gateTelemetry?.verdictId ?? null,
+            reviewErrorCode: gateTelemetry?.reviewErrorCode ?? null,
             lessonDigestPrefix: gateTelemetry?.lessonDigest?.slice(0, 12) ?? null,
             stageTimingsMs: gateTelemetry?.stageTimingsMs ?? null,
             safeReasonCodes: gate.failedGates,

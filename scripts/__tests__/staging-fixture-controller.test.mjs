@@ -8243,6 +8243,30 @@ test("prepareRefusalHint tells an operator which of the four causes this is", ()
   assert.equal(prepareRefusalHint(gates, undefined), null);
 });
 
+test("prepareRefusalHint names what to fix when the review threw before a verdict (staging 1265)", () => {
+  const gates = ["redteam-review"];
+  const thrown = (reasons) =>
+    prepareRefusalHint(
+      gates,
+      parsePrepareRefusal(gateRefusal({ verdictOutcome: null, verdictSource: "not_invoked", verdictId: null, reviewFailureReasons: reasons })),
+    );
+  assert.match(thrown(["review_not_completed"]), /the review did not complete: read learning-svc logs/);
+  assert.match(
+    thrown(["review_not_completed", "review_error:verdict_secret_missing"]),
+    /no verdict signing secret.*no retry can pass.*AIVO_REDTEAM_VERDICT_SECRET.*aivo-staging\/test-bridge/,
+  );
+  assert.match(thrown(["review_not_completed", "review_error:independence:same_model_family"]), /refused on independence before any review ran/);
+  for (const stage of ["verdict_cache_read:42501", "verdict_cache_write", "certified_verdict_read:42P01"]) {
+    assert.match(thrown(["review_not_completed", `review_error:${stage}`]), /could not read or write the verdict.*0467 and 0471/);
+  }
+  assert.match(thrown(["review_not_completed", "review_error:internal:TypeError"]), /threw before a verdict \(error class above\)/);
+  // The class code survives the parser and the one-line description unredacted.
+  const parsed = parsePrepareRefusal(
+    gateRefusal({ verdictOutcome: null, verdictSource: "not_invoked", verdictId: null, reviewFailureReasons: ["review_not_completed", "review_error:independence:shared_lineage_unmitigated"] }),
+  );
+  assert.match(describePrepareRefusal(parsed), /reasons: review_not_completed, review_error:independence:shared_lineage_unmitigated/);
+});
+
 test("the sanitized diagnostics carry the refusal codes, the attempt count and the hint, unredacted and without secrets", async () => {
   const made = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
