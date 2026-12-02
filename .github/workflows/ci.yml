@@ -660,27 +660,40 @@ jobs:
       # above its real count, a mutation aimed at a string the source no
       # longer contained, a Postgres health check on the unix socket, and a
       # generator that read a file from a commit a shallow checkout does not
-      # have. Every other script test under scripts/ is run by the step or
-      # job that owns its gate, so nothing in this list runs twice on a pull
-      # request.
+      # have. The curriculum ones run in k12-curriculum-gates, which builds
+      # the packages they import. The rest run here, with the script tests
+      # added since. Every other script test under scripts/ is run by the
+      # step or job that owns its gate, so nothing in this list runs twice on
+      # a pull request.
+      #
+      # Five of these also run elsewhere, in workflows a pull request into
+      # main does not start: clerk-capability-gate in the two deploy
+      # workflows, check-wiring-gate and the two seed-staging-personas suites
+      # in adaptive-persona-release-gate.yml (release/* only), and
+      # marketing-public-domain in marketing-public-smoke.yml (schedule,
+      # dispatch and after a deploy). They still run there; a change that
+      # breaks one now fails here first.
       #
       # Node builtins, python3 with PyYAML for the suites that read workflow
       # files, and the packages built by the install above. No database, no
       # credentials, and no network beyond servers the tests start on
-      # 127.0.0.1. One invocation, so the files run in parallel: about 30 s
-      # on four cores, about 70 s on one.
+      # 127.0.0.1. One invocation, so the files run in parallel.
       #
-      # A new script test goes beside the gate it tests, or in this list.
+      # A new script test goes beside the gate it tests, or in this list. The
+      # next step fails when one is in neither.
       - name: Script self-tests that no other step runs
         run: |
           node --test \
             scripts/__tests__/agent-eval-gate.test.mjs \
             scripts/__tests__/approved-marketing-click-bindings.test.mjs \
             scripts/__tests__/check-journey-manifest.test.mjs \
+            scripts/__tests__/check-learner-safety.test.mjs \
             scripts/__tests__/check-no-coming-soon.test.mjs \
             scripts/__tests__/check-persistence-stubs.test.mjs \
             scripts/__tests__/check-platform-admin-no-fixtures.test.mjs \
+            scripts/__tests__/check-prod-no-demo.test.mjs \
             scripts/__tests__/check-shell-script-modes.test.mjs \
+            scripts/__tests__/check-source-hygiene.test.mjs \
             scripts/__tests__/check-subject-screen-coverage.test.mjs \
             scripts/__tests__/check-tutor-agent-gates.test.mjs \
             scripts/__tests__/e2e-closure.test.mjs \
@@ -696,6 +709,7 @@ jobs:
             scripts/__tests__/reused-db-ci-step.test.mjs \
             scripts/__tests__/route-intent-contract-audit.test.mjs \
             scripts/__tests__/run-all-audits.test.mjs \
+            scripts/__tests__/scanner-vanished-file.test.mjs \
             scripts/__tests__/workflow-memory-peaks.test.mjs \
             scripts/__tests__/workflow-postgres-tcp-health.test.mjs \
             scripts/ci/__tests__/assert-journeys-ran.test.mjs \
@@ -703,6 +717,8 @@ jobs:
             scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
             scripts/ci/__tests__/check-operator-status-drift.test.mjs \
             scripts/ci/__tests__/check-release-scope-metadata.test.mjs \
+            scripts/ci/__tests__/check-wiring-gate.test.mjs \
+            scripts/ci/__tests__/clerk-capability-gate.test.mjs \
             scripts/ci/__tests__/clerk-lane-truthful-summary.test.mjs \
             scripts/ci/__tests__/collect-journey-cases.test.mjs \
             scripts/ci/__tests__/copy-selector-ratchet.test.mjs \
@@ -717,23 +733,29 @@ jobs:
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
-            scripts/curriculum/__tests__/backend-handoff-vectors.test.mjs \
-            scripts/curriculum/__tests__/k12-7-hs-math-course-inventory.test.mjs \
-            scripts/curriculum/__tests__/k12-7-v3-calibration.test.mjs \
-            scripts/curriculum/__tests__/k12-7-v3-cr-classification.test.mjs \
-            scripts/curriculum/__tests__/k12-9-review-queue-lib.test.mjs \
-            scripts/curriculum/__tests__/k12-9-wave1-lesson-packs.test.mjs \
-            scripts/curriculum/__tests__/k12-9-wave2-lesson-packs.test.mjs \
-            scripts/curriculum/__tests__/k12-9-wave3-lesson-packs.test.mjs \
-            scripts/curriculum/__tests__/k12-9-wave4-lesson-packs.test.mjs \
-            scripts/curriculum/__tests__/matrix-224-quality.test.mjs \
-            scripts/curriculum/__tests__/model-stack-readiness.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \
+            scripts/ops/__tests__/seed-staging-personas-lj.test.mjs \
+            scripts/ops/__tests__/seed-staging-personas.test.mjs \
+            scripts/smoke/__tests__/marketing-public-domain.test.mjs \
             scripts/smoke/__tests__/platform-login-gate.test.mjs \
             scripts/smoke/__tests__/smoke-all-held.test.mjs \
             scripts/smoke/__tests__/smoke-app-links.test.mjs \
             scripts/smoke/__tests__/smoke-store-listings.test.mjs
+
+      # The rule behind the step above, applied to every script test. A file
+      # under scripts/**/__tests__ fails this step when no blocking step runs
+      # it on a pull request into main or a push to main, unless
+      # scripts/ci/check-script-tests-run.mjs exempts it with a reason. A step
+      # under continue-on-error and a workflow that starts only on dispatch,
+      # schedule or release branches do not count. The check also holds each
+      # test that skips without a tool (gitleaks, pgbackrest, a migrated
+      # Postgres) to the job that supplies the tool. Its own test runs first.
+      # Node + python3/PyYAML, about 5 s.
+      - name: Every script self-test runs on changes to main
+        run: |
+          node --test scripts/ci/__tests__/check-script-tests-run.test.mjs
+          node scripts/ci/check-script-tests-run.mjs
 
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
       # invitation lease, the public enquiry stack's fail-closed build and
@@ -2494,6 +2516,32 @@ jobs:
 
       - name: Curriculum gate self-tests (planted defects fail)
         run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs scripts/curriculum/__tests__/k12-7-tooling.test.mjs scripts/curriculum/__tests__/k12-7-delivery.test.mjs scripts/review/__tests__/sign-scored-lesson-review.test.mjs scripts/curriculum/__tests__/k12-7-v3-review-handoff.test.mjs packages/db/scripts/__tests__/assessment-bank-v3-handoff.test.mjs
+
+      # Curriculum self-tests that ran in no job on changes to main (found by
+      # scripts/ci/check-script-tests-run.mjs): the 14 backend handoff vectors
+      # against the built lesson-shell runtime, the wave 1 to 4 lesson packs
+      # against the content-pack validators, the 224-matrix duplication and
+      # leakage detector, and the drift checks of five generators (v3
+      # calibration, CR classification, HS math course inventory, review
+      # queue, model-stack readiness). They import the dist built above.
+      # k12-7-v3-calibration ran only in import-assessment-bank.yml, which
+      # starts on dispatch. model-stack-readiness could not run in a depth-1
+      # checkout until its generator read its base figures from a committed
+      # snapshot instead of `git show <sha>`.
+      - name: Curriculum handoff, lesson-pack and generator self-tests
+        run: |
+          node --test \
+            scripts/curriculum/__tests__/backend-handoff-vectors.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave1-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave2-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave3-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave4-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/matrix-224-quality.test.mjs \
+            scripts/curriculum/__tests__/k12-7-v3-calibration.test.mjs \
+            scripts/curriculum/__tests__/k12-7-v3-cr-classification.test.mjs \
+            scripts/curriculum/__tests__/k12-7-hs-math-course-inventory.test.mjs \
+            scripts/curriculum/__tests__/k12-9-review-queue-lib.test.mjs \
+            scripts/curriculum/__tests__/model-stack-readiness.test.mjs
 
       # Resolver parity invokes identity-svc's TypeScript implementation. The
       # Python-only matrix has no Node dependencies, so run it here with both
