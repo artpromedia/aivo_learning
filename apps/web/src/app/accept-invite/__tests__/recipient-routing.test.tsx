@@ -18,8 +18,8 @@ vi.mock('@/lib/auth/session', () => ({
 vi.mock('@/components/adult-workspace/session', () => ({ webAdultSession: async () => ({ principalId: 'recipient' }) }));
 vi.mock('@/lib/auth/identity', () => ({ previewIdentityInvite: state.preview }));
 vi.mock('@/components/adult-workspace/ColdInvitation', () => ({
-  ColdInvitation: ({ token, revision, allowTeamFallback }: { token: string; revision: string; allowTeamFallback: boolean }) =>
-    <p>Recipient review {token} {revision} {String(allowTeamFallback)}</p>,
+  ColdInvitation: ({ token, revision, allowTeamFallback, inviteEmail }: { token: string; revision: string; allowTeamFallback: boolean; inviteEmail: string | null }) =>
+    <p data-invite-email={inviteEmail ?? ''}>Recipient review {token} {revision} {String(allowTeamFallback)}</p>,
 }));
 vi.mock('@/components/auth/clerk/AccessInvitation', () => ({ AccessInvitation: ({ token, revision }: { token: string; revision: string }) => <p>Public entry {token} {revision}</p> }));
 vi.mock('@/components/auth/AuthLanguageControl', () => ({ AuthLanguageControl: () => null }));
@@ -74,6 +74,19 @@ describe('email invitation routing', () => {
     state.preview.mockResolvedValueOnce({ ok: false, status: 404, code: null });
     render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
     expect(screen.getByText('Recipient review recipient-token 7 false')).toBeTruthy();
+  });
+
+  // Deploy — Staging #1265: the token branch dropped the link's `email`, so the
+  // signed-in review could not tell the account that the invitation was sent
+  // to another address.
+  it('passes the address an emailed link names to the signed-in review', async () => {
+    state.signedIn = true; state.enabled = false;
+    vi.stubEnv('IDENTITY_SVC_URL', '');
+    render(await AcceptInvitePage({ searchParams: Promise.resolve({ ...address, email: 'invited@example.test' }) }));
+    expect(screen.getByText('Recipient review recipient-token 7 true').getAttribute('data-invite-email')).toBe('invited@example.test');
+    cleanup();
+    render(await AcceptInvitePage({ searchParams: Promise.resolve(address) }));
+    expect(screen.getByText('Recipient review recipient-token 7 true').getAttribute('data-invite-email')).toBe('');
   });
 
   it('keeps the original signed-in email route when the rollout is disabled', async () => {

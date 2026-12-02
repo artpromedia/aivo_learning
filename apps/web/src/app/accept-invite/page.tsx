@@ -151,7 +151,7 @@ export default async function AcceptInvitePage({
   if (adult) {
     const homeHref = roleHome(user.role);
     return <InviteGate>{token
-      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} allowTeamFallback={!recipientReview}/>
+      ? <ColdInvitation token={token} revision={revision} session={adult} homeHref={homeHref} currentEmail={user.email} inviteEmail={email ?? null} allowTeamFallback={!recipientReview}/>
       : invite
         ? <AdultWorkspace initial={{ screen: 'INV5', recordId: invite, ...(revision ? { revision } : {}) }} session={adult} homeHref={homeHref}/>
         // No credential and no record to open: the signed-in recipient's own
