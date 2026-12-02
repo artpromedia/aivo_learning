@@ -152,16 +152,20 @@ test("every route file in the repository: each exported method is read, with its
   for (const f of ["async-function", "function", "const"]) assert.ok(forms.has(f), `no ${f} handler read`);
 });
 
+/**
+ * Modules the copied auditors import by relative path. An auditor that grows
+ * another local import fails here with ERR_MODULE_NOT_FOUND: add it.
+ */
+const SUPPORT_MODULES = ["release/next-route-handlers.mjs", "ci/audit-root.mjs"];
+
 /** Run an auditor from a scratch repository root holding only `files`. */
 function runInScratchRoot(script, files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "route-forms-"));
   try {
-    fs.mkdirSync(path.join(root, "scripts", "release"), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, "scripts", script), path.join(root, "scripts", script));
-    fs.copyFileSync(
-      path.join(ROOT, "scripts", "release", "next-route-handlers.mjs"),
-      path.join(root, "scripts", "release", "next-route-handlers.mjs"),
-    );
+    for (const rel of [script, ...SUPPORT_MODULES]) {
+      fs.mkdirSync(path.dirname(path.join(root, "scripts", rel)), { recursive: true });
+      fs.copyFileSync(path.join(ROOT, "scripts", rel), path.join(root, "scripts", rel));
+    }
     for (const [rel, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), text);
