@@ -632,9 +632,9 @@ jobs:
           node --test scripts/ci/__tests__/check-log-pii.test.mjs
 
       # Every *.test.mjs (and Python unittest file) under scripts/ci/__tests__
-      # and scripts/__tests__ must be run by a workflow job. On 2026-12-02, 44
-      # of the 129 *.test.mjs ran in none (26 of them only through the root
-      # script release:gate:meta, which no workflow calls), five of those 44
+      # and scripts/__tests__ must be run by a workflow job. On 2026-12-02, 43
+      # of the 129 *.test.mjs ran in none (25 of them only through the root
+      # script release:gate:meta, which no workflow calls), five of those 43
       # had gone red unseen, and the one Python suite ran nowhere. The check
       # resolves what each job really runs (package.json scripts, shell and
       # Node globs, working directories; a directory argument runs nothing on
@@ -669,7 +669,11 @@ jobs:
       # The release gate's auditors and their meta-tests: each auditor must
       # fail on a planted defect, and the aggregator, journey manifest, route
       # parsers, store identity and release-manifest certificate keep their
-      # report shapes. One file at a time (--test-concurrency=1):
+      # report shapes. auditor-mutation also runs in the release-gate job,
+      # where `pnpm release:gate` has scripts/run-all-audits.mjs spawn
+      # `pnpm audit:mutation`; the wiring check does not follow a script that
+      # spawns tests itself, so the file is named here as well.
+      # One file at a time (--test-concurrency=1):
       # auditor-mutation plants __mutation_probe__ files in the checked-out
       # tree (apps/web, apps/platform-admin, services/tutor-svc), runs each
       # auditor against them and removes them, and the other suites of this
