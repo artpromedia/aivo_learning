@@ -17,6 +17,7 @@ import {
   declIsConnectionRegistry,
   hasWriteThroughToDb,
 } from "../check-persistence-stubs.mjs";
+import { REPO_ROOT as CHECKOUT, testRepoOption } from "./auditor-harness.mjs";
 
 const p = (rel) => `${REPO_ROOT}/${rel}`;
 const sev = (fs) => fs.map((f) => f.severity);
@@ -118,4 +119,22 @@ export function saveSession(id, s) { SESSIONS.set(id, s); return { ok: true }; }
 test("test-seam recognizer requires ALL signals (a prod route with a TEST_MODE mention alone does not match)", () => {
   const t = `if (process.env.SVC_TEST_MODE === "1") console.log("x"); app.post("/api/real", async () => ({ ok: true }));`;
   assert.equal(isEnvGatedTestSeam(t), false);
+});
+
+// --- the --repo option --------------------------------------------------------
+
+test("on import the audited root is the checkout: --repo applies to a direct run only", () => {
+  assert.equal(REPO_ROOT, CHECKOUT);
+});
+
+// The default root is unchanged, --repo moves the whole audit (scan, reported
+// paths, .sweep/ report), and a bad value is a usage error.
+testRepoOption({
+  script: "check-persistence-stubs.mjs",
+  imports: ["release/next-route-handlers.mjs"],
+  violation: {
+    rel: "services/reports-svc/src/routes/records.ts",
+    contents: `const records = new Map();\nexport function saveRecord(id, rec) { records.set(id, rec); return { ok: true }; }\n`,
+    message: /module-level in-memory store 'records' is the sole persistence/,
+  },
 });
