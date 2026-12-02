@@ -168,12 +168,35 @@ export const STRUCTURAL = [
   { file: "packages/db/drizzle/0252_mastery_write_authority.sql", mustContain: ["brain_state_commands", "mastery_observation_intake", '"state_seq"'], mustNotContain: [], why: "the owner inboxes and the monotonic sequence are journaled" },
 ];
 
+/**
+ * A path that vanished between being listed and being read: another process
+ * removed it while this scan was walking the tree (the auditor mutation suite
+ * plants and deletes probe files in the real tree, and the test files run in
+ * parallel). A file that no longer exists writes nothing, so the scan skips
+ * it. Every other error still stops the gate.
+ */
+function vanished(err) {
+  return err?.code === "ENOENT";
+}
+
 function walk(root, out = []) {
-  if (!existsSync(root)) return out;
-  for (const entry of readdirSync(root)) {
+  let entries;
+  try {
+    entries = readdirSync(root);
+  } catch (err) {
+    if (vanished(err)) return out;
+    throw err;
+  }
+  for (const entry of entries) {
     if (SKIP_DIRS.has(entry)) continue;
     const full = path.join(root, entry);
-    const st = statSync(full);
+    let st;
+    try {
+      st = statSync(full);
+    } catch (err) {
+      if (vanished(err)) continue;
+      throw err;
+    }
     if (st.isDirectory()) walk(full, out);
     else out.push(full);
   }
@@ -249,7 +272,14 @@ export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, stru
     const ext = path.extname(rel);
     if (!TS_EXT.has(ext) && !PY_EXT.has(ext)) continue;
     if (isTest(rel)) continue;
-    const src = stripComments(readFileSync(full, "utf8"), ext);
+    let text;
+    try {
+      text = readFileSync(full, "utf8");
+    } catch (err) {
+      if (vanished(err)) continue;
+      throw err;
+    }
+    const src = stripComments(text, ext);
 
     const rules = TS_EXT.has(ext)
       ? [

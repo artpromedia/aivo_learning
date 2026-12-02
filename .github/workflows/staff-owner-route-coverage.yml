@@ -31,7 +31,7 @@ jobs:
           POSTGRES_DB: workforce_flags_fixture
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postgres -d workforce_flags_fixture"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d workforce_flags_fixture"
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
