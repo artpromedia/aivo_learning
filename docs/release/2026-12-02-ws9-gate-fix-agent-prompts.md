@@ -1,5 +1,7 @@
 # Agent prompts: WS9 gate self-healing (Claude Code lead, Antigravity teammate)
 
+> Superseded. These prompts were written for two agents working together. The fix was implemented by one agent on `claude/fervent-planck-rndsb5`, so they were not used. The status of each item is in section 7 of `2026-12-02-journey-evidence-ws9-redteam-review.md`.
+
 How to use this file:
 
 1. Paste **Prompt A** into Claude Code. It runs Phase 0 and tells you when Antigravity can start.

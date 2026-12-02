@@ -4,6 +4,7 @@
 - Also examined: `#1261` (run `46742597650`, `fbf899f0`), `#1260` (run `46641084255`, `4f5e76f3`), `#1258` (run `46562419631`, `c2a14dac`)
 - Evidence source: the `staging-journey-report` artifact (`journey-fixture-diagnostics.json`) and the job log of each run
 - Date: 2026-12-02
+- Status: implemented on `claude/fervent-planck-rndsb5`. Section 7 corrects the ranking of causes in section 2 and records what shipped, what was dropped and what is still unverified. Read it before sections 2 and 3.
 
 ## 1. What actually fails
 
@@ -178,3 +179,57 @@ Re-run only the failed `journey-evidence` job of run `46776851322` on the same S
 3. R3: stop one alias from blocking 20 journeys.
 4. B2 + B3 + R2: recover automatically.
 5. FE1–FE4, B6, Q1.
+
+## 7. Correction and status (added after the fix)
+
+### 7.1 Section 2 ranks the causes in the wrong order
+
+Section 2 puts F1, the cache loop, first. The evidence does not support that. PR #532, which fixed the transfer task, reports that two independent generations and the authored fallback all drew the same verdict, and that purging the cached verdict and script on staging and regenerating reproduced it. A fresh review of fresh content was refused as well, so the cache was holding a verdict the reviewer would have given again.
+
+That verdict had one hard failure, `transfer_novelty`, and three rubric dimensions the reviewer passed with confidence below 0.75. The gate counts a pass below the threshold as a failure. #532 removed the hard failure. Staging #1262 ran after #532 merged and was still refused on `redteam-review`, with no reason in the body.
+
+F1 is still a real defect, but its effect is different from the one section 2 describes: it made each verdict permanent, which is why a rerun could not help. It is not why the lesson was refused. The causes, in the order they act:
+
+1. The reviewer was shown less than the learner gets. In the review projection every step had an empty access slot and an empty feedback slot, a bar model or number line reached the reviewer as a bare label, and nothing told the reviewer what an empty slot means on this surface. A reviewer cannot be confident about accessibility or stimulus fit from that input.
+2. The reviewer instructions did not define confidence, so "I see nothing wrong, but there is little to see" came back as a low-confidence pass.
+3. The cache kept the resulting verdict forever (F1, F2).
+4. The refusal had no fallback and no visible reason (F3, F4), and one refused alias cost 20 journeys their evidence (F5).
+
+### 7.2 What the offline check showed (Q1)
+
+The authored Nova grade-band lessons were run through the served gate offline at grades 3 to 5 and delivery levels 2 to 5. All of them pass the deterministic WS9 stage and every other gate. Two utility templates fail: `nova.stage-handoff.v1` and `nova.all-tutors.v1`. The refusals therefore come from the model-judged stages.
+
+No reviewer model was available in that environment. The per-dimension false-reject rate Q1 asks for is still not measured. The same sweep showed that many authored templates of other tutors fail gates other than WS9. That is outside this fix, and it limits the authored fallback: it helps only where the authored lesson itself passes.
+
+### 7.3 What shipped
+
+| Item | Status | Where |
+|---|---|---|
+| Reviewer input and instructions (not in section 3) | Done. The projection carries the announced text of a picture, step vocabulary and the access routes a step really has. Shell serves pass surface notes. Reviewer prompt version 2 defines confidence. `unkeyed_order_solution` cannot fail on low confidence for a lesson with no ordering step. | `9d38e70e` |
+| D1 | Done, in a different shape. Migration `0471` adds `review_basis` (rubric, reviewer model, reviewer instructions, objective, grade, delivery level, accommodations) and `expires_at`. A verdict is reused only for the basis it was decided against. A rejection made only of low-confidence passes expires after `AIVO_REDTEAM_UNSURE_VERDICT_TTL_MS` (default 6 h). An explicit rejection and every pass do not expire. | `9d38e70e` |
+| B1 | Done. An explicitly rejected generated script is retired and a rejected reserve claim is invalidated. A review that did not finish, an unsure review and a learner-specific failure withdraw nothing. | `18431876` |
+| B2 | Done for the authored template. A refused generated lesson is followed by the authored lesson in the same prepare request, through the same gate. Never under `llm_required`. The reserve is not tried after a gate refusal. | `18431876` |
+| B3 | Dropped. Retire plus fallback covers the case without a new background job. | |
+| B4, B5 | Done. The refusal body carries codes only. `retryable` is true only when the review did not decide or the script was retired. | `18431876` |
+| B6 | Dropped. The prepare route does not write `lesson_preparation_requests`. | |
+| R1, R2 | Done. The controller prints the verdict, reasons, verdict id and a "what to do" hint, and retries at most twice, only on `retryable: true`, each time with a new Idempotency-Key. | `27334dd8` |
+| R3 | Done without `continue-on-error`, which invariant S4a forbids in this job. The converge step keeps its real exit status and publishes whether a manifest exists. The fixture journeys run when it does. A journey whose alias did not verify fails by name. The job still fails, and `assert-journeys-ran.mjs` now also fails a lane whose fixtures were not fully established. | `27334dd8` |
+| FE1 to FE3 | Done. When the server says the same request will be refused again, the learner is offered "Go back" and the subjects the server named as ready, not "Try again". A refused operation on a 2xx is treated as a refusal. Messages exist in all ten locales. | this branch |
+| FE4 | Done for the action and the message. The mobile stage screen uses the same rule. It does not list the ready subjects. | this branch |
+| Q1 | Partly done. See 7.2. | |
+
+### 7.4 Still unverified
+
+- Whether staging goes green. Nothing here has been deployed. If the gate still refuses, the refusal now names the dimension and whether the verdict was fresh or cached, in the controller output and the job summary.
+- The false-reject rate of the model-judged stages on known-good lessons (7.2).
+- The three Playwright specs converted from copy selectors to hooks (`adaptive-persona`, `learner-stage-v1`, `iep-canonical-s12`) type-check but have not run against a full stack.
+
+### 7.5 Behaviour changes to know about
+
+- An unsure verdict is reviewed again after 6 h. Before, it was permanent.
+- A pass is reviewed again when its basis changes (rubric, reviewer model or instructions, objective, grade, delivery level, accommodations). Before, it was permanent. Rows written before `0471` are reviewed again once.
+- Fixture journeys can now run after a failed converge. The lane and the job still fail.
+
+The guardrails in section 4 were kept. The threshold is 0.75, every rubric dimension and probe still runs, the reviewer being unavailable still fails closed, and `AIVO_UNIFIED_ENVELOPE_GATES` is unchanged.
+
+The companion file `2026-12-02-ws9-gate-fix-agent-prompts.md` was written for two agents working together. The work was done by one, so those prompts were not used.
