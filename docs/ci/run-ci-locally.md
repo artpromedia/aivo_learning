@@ -82,6 +82,20 @@ and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
 `ci:flag-parity`, `assessment:bank:validate`). Read the job's `run:` steps in
 `ci.yml` for the exact list; the release gate below overlaps most of it.
 
+Every script test under `scripts/**/__tests__/` runs in some automatically
+triggered job. A test that belongs to a gate runs in that gate's step. The
+rest run in one verify-static step, "Script self-tests that no other step
+runs". A new script test must be added to one of the two, because no step
+picks up a new file by itself. To run them all locally:
+
+```bash
+node --test "scripts/**/__tests__/*.test.mjs"
+```
+
+The restore-drill suites in that set start real PostgreSQL clusters when the
+PostgreSQL binaries are installed and skip when they are not; they are the
+slow part.
+
 ### helm, kustomize and kubeconform on PATH
 
 ```bash
