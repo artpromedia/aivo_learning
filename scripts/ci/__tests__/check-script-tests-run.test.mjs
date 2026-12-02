@@ -143,6 +143,28 @@ test("a path that nothing executes is not a run", () => {
   assert.deepEqual(files("node --test scripts/__tests__/missing.test.mjs"), [], "a path that is not a script test");
 });
 
+test("a Python unittest file is run by python3 -m unittest with the path written out, and by nothing looser", () => {
+  const PY = "scripts/ci/__tests__/test_access.py";
+  const ctx = { tests: new Set([A, PY]), packageScripts: {}, indirect: {} };
+  const run = (text, cwd = ".") => files(text, ctx, cwd);
+
+  assert.deepEqual(run(`python3 -m unittest ${PY}`), [PY]);
+  assert.deepEqual(run(`node --test ${A}\npython3 -m unittest -v ${PY}`), [A, PY], "after a node --test in the same block");
+  assert.deepEqual(run(`python -m unittest ${PY}`), [PY]);
+  assert.deepEqual(run(`/usr/bin/python3.11 -m unittest ${PY}`), [PY]);
+  assert.deepEqual(run("python3 -m unittest test_access.py", "scripts/ci/__tests__"), [PY], "from the step's directory");
+
+  assert.deepEqual(run("python3 -m unittest discover -s scripts/ci/__tests__"), [], "discovery names no file");
+  assert.deepEqual(run("python3 -m unittest scripts.ci.__tests__.test_access"), [], "a dotted module name");
+  assert.deepEqual(run("python3 -m unittest"), [], "no file at all");
+  assert.deepEqual(run(`python3 -m pytest ${PY}`), [], "pytest is not followed");
+  assert.deepEqual(run(`python3 ${PY}`), [], "the file run as a script");
+  assert.deepEqual(run(`# python3 -m unittest ${PY}`), [], "a comment");
+  assert.deepEqual(run(`echo python3 -m unittest ${PY}`), [], "an echo");
+  assert.deepEqual(run(`node --test ${PY}`), [], "node --test cannot run a Python file");
+  assert.deepEqual(run("node --test scripts/ci/__tests__/*"), [], "nor through a glob that happens to match one");
+});
+
 test("a relative path is read from the directory the command runs in", () => {
   assert.deepEqual(files(`cd apps/web\nnode --test ${A}`), [], "after cd, the path is not a repository path");
   assert.deepEqual(files(`cd scripts && node --test __tests__/a.test.mjs`), [A]);
@@ -342,6 +364,9 @@ test("a checkout is read end to end: inventory, block-style workflows, package s
     "scripts/ci/__tests__/listed.test.mjs": TEST,
     "scripts/ci/__tests__/fixtures/not-a-test.mjs": "export {};\n",
     "scripts/ci/__tests__/helper.mjs": "export {};\n",
+    "scripts/ci/__tests__/test_access.py": "import unittest\n",
+    "scripts/ci/__tests__/discovered_test.py": "import unittest\n",
+    "scripts/ci/__tests__/helper.py": "VALUE = 1\n",
     "scripts/release/__tests__/one.test.mjs": TEST,
     "scripts/release/__tests__/two.test.mjs": TEST,
     "scripts/release-gate/__tests__/engine.test.mjs": TEST,
@@ -365,6 +390,8 @@ test("a checkout is read end to end: inventory, block-style workflows, package s
       "          # node --test scripts/__tests__/in-a-comment.test.mjs",
       "          node --test \\",
       "            scripts/ci/__tests__/listed.test.mjs",
+      "          python3 -m unittest scripts/ci/__tests__/test_access.py",
+      "          python3 -m unittest discover -s scripts/ci/__tests__ -p '*_test.py'",
       "      - name: Release rules",
       "        run: node --test scripts/release/__tests__/*.test.mjs",
       "  release-gate:",
@@ -392,7 +419,9 @@ test("a checkout is read end to end: inventory, block-style workflows, package s
     "scripts/__tests__/auditor-mutation.test.mjs",
     "scripts/__tests__/deploy-only.test.mjs",
     "scripts/__tests__/in-a-comment.test.mjs",
+    "scripts/ci/__tests__/discovered_test.py",
     "scripts/ci/__tests__/listed.test.mjs",
+    "scripts/ci/__tests__/test_access.py",
     "scripts/release-gate/__tests__/engine.test.mjs",
     "scripts/release/__tests__/one.test.mjs",
     "scripts/release/__tests__/two.test.mjs",
@@ -404,6 +433,7 @@ test("a checkout is read end to end: inventory, block-style workflows, package s
   assert.deepEqual(kinds(found), [
     "unrun scripts/__tests__/deploy-only.test.mjs",
     "unrun scripts/__tests__/in-a-comment.test.mjs",
+    "unrun scripts/ci/__tests__/discovered_test.py",
     "unrun scripts/smoke/__tests__/unrun.test.mjs",
   ]);
   assert.match(found.find((v) => v.file.endsWith("deploy-only.test.mjs")).message, /only deploy\.yml:gate runs this file, and its workflow \(on: workflow_dispatch\) does not start on a pull request into main/);
@@ -412,6 +442,10 @@ test("a checkout is read end to end: inventory, block-style workflows, package s
     "pnpm release:gate -> node scripts/run-all-audits.mjs -> pnpm audit:mutation -> path",
   );
   assert.equal(state.runs.get("scripts/release/__tests__/two.test.mjs")[0].via, "glob scripts/release/__tests__/*.test.mjs");
+  assert.deepEqual(
+    state.runs.get("scripts/ci/__tests__/test_access.py").map((r) => `${r.workflow}:${r.job}:${r.step} via ${r.via}`),
+    ["ci.yml:verify-static:Listed self-tests via path"],
+  );
   assert.deepEqual(
     state.runs.get("scripts/ci/__tests__/listed.test.mjs").map((r) => `${r.workflow}:${r.job}:${r.step}`),
     ["ci.yml:verify-static:Listed self-tests"],

@@ -8,14 +8,16 @@
 // workflow-postgres-tcp-health): each pinned a gate, each was failing, and no
 // workflow had ever executed any of them.
 //
-// This check lists every scripts/**/__tests__/*.test.mjs and fails when one is
-// not run on changes to main and is not on EXEMPT below. A file is run on
+// This check lists every scripts/**/__tests__/*.test.mjs, and every Python
+// unittest file in those folders (test_*.py or *_test.py), and fails when one
+// is not run on changes to main and is not on EXEMPT below. A file is run on
 // changes to main when a step's `run:` block reaches it, the step blocks, and
 // the step's workflow starts on a pull request into main or a push to main.
 //
 // A `run:` block reaches a file through
 //   - `node ... --test <path>`, the path written out;
 //   - `node ... --test <glob>`, quoted (Node expands it) or bare (the shell);
+//   - `python3 -m unittest <path>`, the path written out, for a Python file;
 //   - `pnpm <script>` / `pnpm run <script>` / `npm run <script>` for a script
 //     of the root package.json whose command does either of the above, through
 //     any chain of root scripts;
@@ -34,6 +36,8 @@
 //     workflow that starts on changes to main calls it.
 //   - A command behind `pnpm --filter`, or after a `cd` out of the repository
 //     root, whose relative paths are not repository paths.
+//   - `python3 -m unittest discover`, a dotted module name, or pytest. None of
+//     them names a file, and a run that names no file cannot be followed.
 //
 // The check is static and conservative. `paths:` filters and `if:` conditions
 // are not evaluated, so a step it accepts can still be skipped on a given pull
@@ -133,7 +137,15 @@ export const SKIPS_WITHOUT = [
 // Inventory
 // ---------------------------------------------------------------------------
 
-/** Every scripts/**\/__tests__/*.test.mjs, repository-relative with forward slashes, sorted. */
+/** A Node test file: `node --test` runs it. */
+const NODE_TEST = /\/__tests__\/[^/]+\.test\.mjs$/;
+/** A Python unittest file, by the names unittest and pytest collect: `python3 -m unittest` runs it. */
+const PYTHON_TEST = /\/__tests__\/(test_[^/]+|[^/]+_test)\.py$/;
+
+/**
+ * Every scripts/**\/__tests__/*.test.mjs and every Python unittest file in
+ * those folders, repository-relative with forward slashes, sorted.
+ */
 export function listScriptTests(repoRoot) {
   const out = [];
   const walk = (rel) => {
@@ -141,7 +153,7 @@ export function listScriptTests(repoRoot) {
       if (entry.name === "node_modules") continue;
       const child = `${rel}/${entry.name}`;
       if (entry.isDirectory()) walk(child);
-      else if (entry.isFile() && /\/__tests__\/[^/]+\.test\.mjs$/.test(child)) out.push(child);
+      else if (entry.isFile() && (NODE_TEST.test(child) || PYTHON_TEST.test(child))) out.push(child);
     }
   };
   if (fs.existsSync(path.join(repoRoot, "scripts"))) walk("scripts");
@@ -316,6 +328,10 @@ function globToRegExp(glob) {
 }
 
 const PACKAGE_MANAGERS = new Set(["pnpm", "npm", "yarn"]);
+// node --test cannot run a Python file, so it is never credited with one.
+const isPython = (file) => file.endsWith(".py");
+// python, python3, python3.11, with or without a directory in front.
+const PYTHON_PROGRAM = /^(?:.*\/)?python(?:3(?:\.\d+)?)?$/;
 // Flags that point a package-manager command at another package or directory.
 const ELSEWHERE = /^(--filter|-F|--dir|-C|--prefix|--cwd|-r|--recursive)(=|$)/;
 
@@ -346,6 +362,20 @@ export function testsRunBy(text, context, cwd = ".", chain = []) {
       continue;
     }
 
+    // python3 -m unittest <file.py>...: each file written out is a run.
+    // `discover` and a dotted module name name no file, so they credit none.
+    if (PYTHON_PROGRAM.test(program)) {
+      const module = args.indexOf("-m");
+      if (module !== -1 && args[module + 1] === "unittest") {
+        for (const arg of args.slice(module + 2)) {
+          if (arg.startsWith("-")) continue;
+          const target = resolve(arg);
+          if (context.tests.has(target)) found.push({ file: target, via: via("path") });
+        }
+      }
+      continue;
+    }
+
     if (program !== "node" && !program.endsWith("/node")) continue;
 
     if (args.includes("--test")) {
@@ -354,8 +384,8 @@ export function testsRunBy(text, context, cwd = ".", chain = []) {
         const target = resolve(arg);
         if (/[*?]/.test(target)) {
           const pattern = globToRegExp(target);
-          for (const file of context.tests) if (pattern.test(file)) found.push({ file, via: via(`glob ${target}`) });
-        } else if (context.tests.has(target)) {
+          for (const file of context.tests) if (!isPython(file) && pattern.test(file)) found.push({ file, via: via(`glob ${target}`) });
+        } else if (context.tests.has(target) && !isPython(target)) {
           found.push({ file: target, via: via("path") });
         }
       }

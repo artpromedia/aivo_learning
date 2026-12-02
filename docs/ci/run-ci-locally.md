@@ -82,7 +82,8 @@ and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
 `ci:flag-parity`, `assessment:bank:validate`). Read the job's `run:` steps in
 `ci.yml` for the exact list; the release gate below overlaps most of it.
 
-Every `scripts/**/__tests__/*.test.mjs` file must be run by a blocking step of
+Every `scripts/**/__tests__/*.test.mjs` file, and every Python unittest file in
+those folders (`test_*.py` or `*_test.py`), must be run by a blocking step of
 a job that starts on a pull request into main or a push to main. A test that
 belongs to a gate runs in that gate's step. The curriculum ones run in
 `k12-curriculum-gates`, and the rest run in one verify-static step, "Script
@@ -91,10 +92,16 @@ self-tests that no other step runs". No step picks up a new file by itself, so
 is run by none; `--report` prints the job that runs each file. A new script
 test goes into one of those steps, or onto that check's exemption list with the
 reason. A test that skips without a tool is listed there too, with the job
-that supplies the tool. To run them all locally:
+that supplies the tool. A Python file counts as run only by
+`python3 -m unittest <path>` with the path written out. To run them all
+locally:
 
 ```bash
 node --test "scripts/**/__tests__/*.test.mjs"
+```
+
+```bash
+python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
 ```
 
 The restore-drill suites in that set start real PostgreSQL clusters when the
