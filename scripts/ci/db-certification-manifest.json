@@ -1945,6 +1945,11 @@
           "minCases": 3
         },
         {
+          "file": "tests/redteam-verdict-cache.integration.test.ts",
+          "shard": 3,
+          "minCases": 1
+        },
+        {
           "file": "tests/s5-studio-adult-review.integration.test.ts",
           "shard": 2,
           "minCases": 4

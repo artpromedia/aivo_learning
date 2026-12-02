@@ -8,9 +8,14 @@
  * red-team review verdict. The verdict is real: a certified variant carries
  * the one its certification recorded; any other served content is reviewed
  * by the WS9 agent once per tenant and content digest and the signed verdict
- * is cached (`redteam_review_verdicts`). A missing, rejected, unverifiable or
- * same-family verdict fails the gate, and the caller refuses to serve. The
- * LS4 participation gate (>= 40% production steps) is stamped with the rest.
+ * is cached (`redteam_review_verdicts`). A cached verdict is reused only for
+ * the review basis it was decided against (rubric, reviewer model and
+ * instructions, objective, grade, delivery level, accommodations), and a
+ * rejection whose only reasons are low-confidence passes is reviewed again
+ * after a bounded wait; an explicit rejection stays final for that content
+ * and basis. A missing, rejected, unverifiable or same-family verdict fails
+ * the gate, and the caller refuses to serve. The LS4 participation gate
+ * (>= 40% production steps) is stamped with the rest.
  */
 import { and, eq } from "drizzle-orm";
 import type { Lesson } from "@aivo/lesson-shell";
@@ -28,6 +33,8 @@ import type { StudioReviewInput } from "./lesson-studio-review.js";
 import {
   bridgeSameFamilyOverrideAllowed,
   computeLessonDigest,
+  computeRedteamReviewBasis,
+  isLowConfidenceOnlyRejection,
   runRedteamReviewPipeline,
   verifyRedteamVerdict,
   type RedteamAnswerKeyExpectation,
@@ -44,6 +51,43 @@ const DEFAULT_SERVED_REDTEAM_REVIEW_TIMEOUT_MS = 45_000;
 const MIN_REDTEAM_REVIEW_TIMEOUT_MS = 1_000;
 const MAX_REDTEAM_REVIEW_TIMEOUT_MS = 120_000;
 const HUMAN_AUTHORED_GENERATOR_FAMILY = "human_authored";
+const UNSURE_VERDICT_TTL_ENV = "AIVO_REDTEAM_UNSURE_VERDICT_TTL_MS";
+const DEFAULT_UNSURE_VERDICT_TTL_MS = 6 * 60 * 60 * 1000;
+const MIN_UNSURE_VERDICT_TTL_MS = 60 * 1000;
+const MAX_UNSURE_VERDICT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * How long a rejection that rests only on low-confidence reviewer passes is
+ * kept before the same content may be reviewed again. Bounded so a typo can
+ * neither hammer the reviewer nor make such a rejection permanent. An
+ * explicit rejection never expires.
+ */
+export function unsureVerdictTtlMs(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env[UNSURE_VERDICT_TTL_ENV]?.trim();
+  if (!raw) return DEFAULT_UNSURE_VERDICT_TTL_MS;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < MIN_UNSURE_VERDICT_TTL_MS || parsed > MAX_UNSURE_VERDICT_TTL_MS) {
+    return DEFAULT_UNSURE_VERDICT_TTL_MS;
+  }
+  return parsed;
+}
+
+/**
+ * Trusted facts about this projection, given to the reviewer as review
+ * context. Each line describes what a field of the reviewed lesson holds for
+ * a lesson-shell serve (see shellLessonForRedteamReview). Without them a
+ * reviewer reads an empty `feedback` or `access` slot as a missing feature
+ * and a transfer task that reappears as the check step as a repeat.
+ */
+export const SHELL_SERVE_SURFACE_NOTES: readonly string[] = Object.freeze([
+  "This lesson is served by the AIVO lesson shell, one step per screen.",
+  "materials holds what the learner reads on the step, including the text a screen reader announces for a picture, bar model or number line.",
+  "tool is the nearest review category for the step's interaction: mark = choose from the options; order = arrange the tiles; sketch = draw; compose = say or write; observe = any other screen, including an explanation screen and an on-screen activity that has no options.",
+  "hint is the first hint the step carries, shown after a wrong answer or on request. It can be empty.",
+  "feedback is empty on every step: the shell shows feedback only after the learner answers, and it is not part of this review.",
+  "transfer, where present, is the lesson's independent check task: the fresh application of the skill. The same task is also the prompt of another step in this lesson. That is one task, not a repeated one.",
+  "access lists the access routes carried by the step's own content. It can be empty; settings the shell applies to every lesson are not listed.",
+]);
 
 export function unifiedEnvelopeGatesEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "true", "on"].includes((env[UNIFIED_ENVELOPE_GATES_ENV] ?? "").trim().toLowerCase());
@@ -82,6 +126,63 @@ const TOOL_BY_KIND: Readonly<Record<string, GeneratedTool>> = {
   ink: "sketch",
   speak: "compose",
 };
+
+/**
+ * The words a learner who cannot see a step's picture is given for it. These
+ * are the text equivalents both clients already render (web StepVisualView
+ * aria-labels `a11y.visualBars` and `visual.numberLineAria`, the scene
+ * figcaption, and the passage and sentence text itself), so the reviewer
+ * judges accuracy and accessibility on what is served, not on a bare label.
+ */
+function shellVisualTextEquivalents(step: Lesson["steps"][number]): string[] {
+  const out: string[] = [];
+  const visual = step.visual;
+  if (!visual) return out;
+  if (visual.type === "passage") {
+    for (const sentence of visual.sentences) {
+      if (sentence.trim()) out.push(sentence.trim());
+    }
+  } else if (visual.type === "bars") {
+    for (const bar of visual.bars) {
+      const label = bar.label.trim();
+      out.push(`Bar${label ? ` ${label}` : ""}: ${bar.fill} of ${bar.den} parts shaded.`);
+    }
+    const line = visual.numberline;
+    if (line) {
+      out.push(
+        `Number line from ${line.fromLabel} to ${line.toLabel}, showing ${line.points.map((p) => p.label).join(", ")}.`,
+      );
+    }
+  } else if (visual.type === "sentence") {
+    const sentence = visual.words.join(" ").trim();
+    if (sentence) out.push(sentence);
+  } else if (visual.type === "scene") {
+    if (visual.caption.trim()) out.push(`Picture: ${visual.caption.trim()}`);
+  }
+  return out;
+}
+
+/**
+ * The access route this step really has, from its own data: a picture that is
+ * described in words, a shorter wording of the prompt, a smaller choice set.
+ * Nothing is promised that the step does not carry. `anotherWay` and the later
+ * hints are left out on purpose: they are shown after a struggle and can state
+ * the answer, and `access` is not stripped for the independent solve.
+ */
+function shellStepAccessRoute(step: Lesson["steps"][number]): string {
+  const parts: string[] = [];
+  const visual = step.visual;
+  if (visual && (visual.type === "bars" || visual.type === "scene")) {
+    parts.push("The picture is described in words for screen readers.");
+  }
+  const simple = step.simplePrompt?.trim();
+  if (simple && simple !== step.prompt.trim()) parts.push(`Shorter wording: ${simple}`);
+  if (Array.isArray(step.reduced) && step.reduced.length > 0 && step.reduced.length < (step.choices?.length ?? 0)) {
+    parts.push("Fewer choices can be shown.");
+  }
+  if (step.mouthCue) parts.push(`How to make the sound "${step.mouthCue.sound}": ${step.mouthCue.tip}`);
+  return parts.join(" ");
+}
 
 /** Extract learner-facing task materials from a shell step (chunks, generated-activity content, and text visuals). */
 function shellStepReviewMaterials(step: Lesson["steps"][number]): string[] {
@@ -127,17 +228,9 @@ function shellStepReviewMaterials(step: Lesson["steps"][number]): string[] {
       materials.push(content.describeInstead.trim());
     }
   }
-  const visual = step.visual as
-    | { type?: string; sentences?: ReadonlyArray<string>; bars?: ReadonlyArray<{ label?: string }> }
-    | undefined;
-  if (visual?.type === "passage" && Array.isArray(visual.sentences)) {
-    for (const sentence of visual.sentences) {
-      if (typeof sentence === "string" && sentence.trim()) materials.push(sentence.trim());
-    }
-  } else if (visual?.type === "bars" && Array.isArray(visual.bars)) {
-    for (const bar of visual.bars) {
-      if (typeof bar.label === "string" && bar.label.trim()) materials.push(bar.label.trim());
-    }
+  materials.push(...shellVisualTextEquivalents(step));
+  for (const entry of step.vocab ?? []) {
+    if (typeof entry === "string" && entry.trim()) materials.push(`Word to know: ${entry.trim()}`);
   }
   return materials;
 }
@@ -195,7 +288,7 @@ function shellTransferPrompts(nonWelcome: ReadonlyArray<Lesson["steps"][number]>
  * the learner actually reads instead of 7 copies of adult prose. `transfer`
  * carries the fresh-application task (shellTransferPrompts), never `nextUp`.
  */
-function shellLessonForRedteamReview(lesson: Lesson): {
+export function shellLessonForRedteamReview(lesson: Lesson): {
   lesson: GeneratedLesson;
   expected: RedteamAnswerKeyExpectation;
   maxChoices: number;
@@ -231,7 +324,7 @@ function shellLessonForRedteamReview(lesson: Lesson): {
       hint: step.hints?.[0] ?? "",
       feedback: "",
       transfer: transfers[i] ?? "",
-      access: "",
+      access: shellStepAccessRoute(step),
     });
   }
   return {
@@ -270,6 +363,8 @@ export interface ServedLessonGateTelemetry {
   verdictSource: "certified" | "cache_hit" | "fresh_review" | "not_invoked";
   verdictOutcome: string | null;
   verdictFailureReasons: string[];
+  /** The signed verdict's id, for looking the review up in logs. Null when no review ran. */
+  verdictId: string | null;
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -292,6 +387,8 @@ interface VerdictRequest {
   generatorModelId: string;
   generatorModelFamily: string;
   reviewerClient?: RedteamReviewerModelClient;
+  /** Trusted serving-surface facts for the reviewer context. */
+  surfaceNotes?: readonly string[];
   signal?: AbortSignal;
   requestId?: string;
 }
@@ -302,25 +399,51 @@ interface ResolvedVerdictWithMeta {
   lessonDigest: string;
 }
 
-/** The signed WS9 verdict for reviewed content: the cached one, else a fresh review (cached unless the reviewer was unavailable). */
+/**
+ * The signed WS9 verdict for reviewed content: the cached one when it was
+ * decided against this review basis and has not expired, else a fresh review
+ * (cached unless the reviewer was unavailable).
+ */
 async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<ResolvedVerdictWithMeta> {
   const lessonDigest = computeLessonDigest(input.studioInput.lesson);
-  const [cached] = await db
-    .select()
-    .from(redteamReviewVerdicts)
-    .where(and(eq(redteamReviewVerdicts.tenantId, input.tenantId), eq(redteamReviewVerdicts.lessonDigest, lessonDigest)))
-    .limit(1);
-  const cachedVerdict = cached?.verdict as RedteamReviewVerdict | undefined;
-  // A bridge-override verdict is reusable only while the override still holds here.
-  if (cachedVerdict && verifyRedteamVerdict(cachedVerdict) && (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())) {
-    return { verdict: cachedVerdict, cacheHit: true, lessonDigest };
-  }
   const reviewerClient =
     input.reviewerClient ??
     createAiSvcRedteamReviewerClient({
       tenantId: input.tenantId,
       ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     });
+  const ageBand = ageBandFor(input.targetGrade);
+  const reviewBasis = computeRedteamReviewBasis({
+    reviewerModelId: reviewerClient.modelId,
+    reviewerRevision: reviewerClient.revision,
+    reviewerPromptVersion: reviewerClient.promptVersion,
+    targetObjective: input.targetObjective,
+    gradeTarget: input.targetGrade,
+    deliveryLevel: input.deliveryLevel,
+    ageBand,
+    locale: input.locale,
+    accommodationTokens: input.requiredAccommodations,
+    surfaceNotes: input.surfaceNotes,
+  });
+  const [cached] = await db
+    .select()
+    .from(redteamReviewVerdicts)
+    .where(and(eq(redteamReviewVerdicts.tenantId, input.tenantId), eq(redteamReviewVerdicts.lessonDigest, lessonDigest)))
+    .limit(1);
+  const cachedVerdict = cached?.verdict as RedteamReviewVerdict | undefined;
+  const cachedExpiresAt = cached?.expiresAt ? new Date(cached.expiresAt as string | Date).getTime() : null;
+  if (
+    cachedVerdict &&
+    // Decided against the same rubric, reviewer, instructions and review context.
+    cached.reviewBasis === reviewBasis &&
+    // A low-confidence-only rejection is held for a bounded time, then reviewed again.
+    (cachedExpiresAt === null || cachedExpiresAt > Date.now()) &&
+    verifyRedteamVerdict(cachedVerdict) &&
+    // A bridge-override verdict is reusable only while the override still holds here.
+    (!cachedVerdict.bridgeSameFamilyOverride || bridgeSameFamilyOverrideAllowed())
+  ) {
+    return { verdict: cachedVerdict, cacheHit: true, lessonDigest };
+  }
   let verdict: RedteamReviewVerdict;
   try {
     verdict = await runRedteamReviewPipeline({
@@ -328,9 +451,10 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       targetObjective: input.targetObjective,
       gradeTarget: input.targetGrade,
       deliveryLevel: input.deliveryLevel,
-      ageBand: ageBandFor(input.targetGrade),
+      ageBand,
       accommodationTokens: input.requiredAccommodations,
       locale: input.locale,
+      ...(input.surfaceNotes?.length ? { surfaceNotes: input.surfaceNotes } : {}),
       generatorModelId: input.generatorModelId,
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
@@ -350,6 +474,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
         ...(input.requestId ? { requestId: input.requestId } : {}),
         tenantId: input.tenantId,
         lessonDigest,
+        verdictId: verdict.verdictId,
         outcome: verdict.outcome,
         failureReasons: verdict.failureReasons.slice(0, 8),
         reviewerModelId: verdict.reviewerModelId,
@@ -364,19 +489,32 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     );
   }
   if (verdict.outcome !== "unavailable_refused") {
-    await db
+    const expiresAt = isLowConfidenceOnlyRejection(verdict) ? new Date(Date.now() + unsureVerdictTtlMs()) : null;
+    const row = {
+      verdictId: verdict.verdictId,
+      outcome: verdict.outcome,
+      reviewerModelId: verdict.reviewerModelId,
+      reviewerModelFamily: verdict.reviewerModelFamily,
+      generatorModelFamily: verdict.generatorModelFamily,
+      verdict,
+      reviewBasis,
+      expiresAt,
+    };
+    const insert = db
       .insert(redteamReviewVerdicts)
-      .values({
-        tenantId: input.tenantId,
-        lessonDigest: verdict.lessonDigest,
-        verdictId: verdict.verdictId,
-        outcome: verdict.outcome,
-        reviewerModelId: verdict.reviewerModelId,
-        reviewerModelFamily: verdict.reviewerModelFamily,
-        generatorModelFamily: verdict.generatorModelFamily,
-        verdict,
-      })
-      .onConflictDoNothing();
+      .values({ tenantId: input.tenantId, lessonDigest: verdict.lessonDigest, ...row });
+    if (typeof cached?.verdictId === "string") {
+      // Replace exactly the row this review found unusable (other basis,
+      // expired, or unverifiable). If another request replaced it first, its
+      // verdict stands: first writer wins, as for a fresh row.
+      await insert.onConflictDoUpdate({
+        target: [redteamReviewVerdicts.tenantId, redteamReviewVerdicts.lessonDigest],
+        set: { ...row, createdAt: new Date() },
+        setWhere: eq(redteamReviewVerdicts.verdictId, cached.verdictId),
+      });
+    } else {
+      await insert.onConflictDoNothing();
+    }
   }
   return { verdict, cacheHit: false, lessonDigest };
 }
@@ -420,6 +558,7 @@ async function resolveServedLessonVerdictWithMeta(db: any, input: ServedLessonRe
     generatorModelId: input.generatorModelId,
     generatorModelFamily: input.generatorModelFamily,
     reviewerClient: input.reviewerClient,
+    surfaceNotes: SHELL_SERVE_SURFACE_NOTES,
     ...(input.signal ? { signal: input.signal } : {}),
     ...(input.requestId ? { requestId: input.requestId } : {}),
   });
@@ -504,12 +643,14 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let verdictSource: ServedLessonGateTelemetry["verdictSource"] = "not_invoked";
   let verdictOutcome: string | null = null;
   let verdictFailureReasons: string[] = [];
+  let verdictId: string | null = null;
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
   const buildTelemetry = (): ServedLessonGateTelemetry => ({
     lessonDigest,
     verdictSource,
     verdictOutcome,
     verdictFailureReasons,
+    verdictId,
     durationMs: Date.now() - startedAt,
     stageTimingsMs,
   });
@@ -523,6 +664,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       if (recorded) {
         verdictSource = "certified";
         verdictOutcome = recorded.passed ? "passed" : "rejected";
+        verdictId = recorded.verdictId;
         return recorded;
       }
     }
@@ -544,6 +686,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictSource = resolved.cacheHit ? "cache_hit" : "fresh_review";
     verdictOutcome = resolved.verdict.outcome;
     verdictFailureReasons = resolved.verdict.failureReasons.slice(0, 8);
+    verdictId = resolved.verdict.verdictId;
     stageTimingsMs = {
       deterministic: resolved.verdict.stages.deterministic.durationMs,
       independentSolve: resolved.verdict.stages.independentSolve.durationMs,

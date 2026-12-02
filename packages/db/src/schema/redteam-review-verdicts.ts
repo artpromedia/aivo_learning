@@ -5,6 +5,14 @@
  * per tenant and content digest; the signed verdict is kept here so the same
  * content version is not re-reviewed on every serve. `unavailable_refused`
  * verdicts (reviewer down / timeout) are never stored.
+ *
+ * Migration 0471 adds what makes a cached verdict safe to reuse:
+ * `review_basis` is a digest of what the verdict was decided against (rubric
+ * version, reviewer model and instructions, objective, grade, delivery level,
+ * accommodations); a row is reused only for the same basis, so rows written
+ * before 0471 (NULL) are reviewed again. `expires_at` is set only on a
+ * rejection that rests on low-confidence passes, so an uncertain reviewer does
+ * not refuse the content forever. NULL means the verdict does not expire.
  */
 import { jsonb, pgTable, primaryKey, text, timestamp, varchar } from "drizzle-orm/pg-core";
 
@@ -19,6 +27,8 @@ export const redteamReviewVerdicts = pgTable(
     reviewerModelFamily: text("reviewer_model_family").notNull(),
     generatorModelFamily: text("generator_model_family").notNull(),
     verdict: jsonb("verdict").notNull(),
+    reviewBasis: varchar("review_basis", { length: 64 }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => ({
