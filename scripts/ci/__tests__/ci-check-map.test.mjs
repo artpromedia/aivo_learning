@@ -14,6 +14,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { REQUIRED_CHECKS } from "../check-branch-protection.mjs";
+import { loadShardMap, testArgs } from "../workspace-shards.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const DOC = join(ROOT, "docs", "ci", "run-ci-locally.md");
@@ -137,11 +138,17 @@ test("every mapped step runs its check unconditionally", () => {
   const ids = spawnSync(process.execPath, [join(ROOT, "scripts/ci/workspace-shards.mjs"), "test-ids"], { encoding: "utf8", cwd: ROOT });
   assert.equal(ids.status, 0, ids.stderr);
   const shards = ids.stdout.split(/\s+/).filter(Boolean);
-  const withDb = shards.filter((id) => {
-    const r = spawnSync(process.execPath, [join(ROOT, "scripts/ci/workspace-shards.mjs"), "test-args", id], { encoding: "utf8", cwd: ROOT });
-    assert.equal(r.status, 0, r.stderr);
-    return r.stdout.split("\n").includes("--filter=@aivo/db");
-  });
+  // `test-args <id>` validates the whole shard map before it prints (about
+  // 2 s), and the map is the same for every id. Asking the CLI once per shard
+  // spent over 30 s on sixteen identical validations. The CLI is asked once,
+  // which proves the map valid and the command wired; the other shards' args
+  // come from testArgs(), the function the CLI prints.
+  const map = loadShardMap(ROOT);
+  assert.deepEqual(shards, map.shards.map((s) => s.id), "test-ids lists the shard map's ids");
+  const viaCli = spawnSync(process.execPath, [join(ROOT, "scripts/ci/workspace-shards.mjs"), "test-args", shards[0]], { encoding: "utf8", cwd: ROOT });
+  assert.equal(viaCli.status, 0, viaCli.stderr);
+  assert.deepEqual(viaCli.stdout.split("\n").filter(Boolean), testArgs(map, shards[0]), "the CLI prints testArgs() for a shard");
+  const withDb = shards.filter((id) => testArgs(map, id).includes("--filter=@aivo/db"));
   assert.equal(withDb.length, 1, "exactly one verify-test shard tests @aivo/db");
   const vitest = readFileSync(join(ROOT, "packages/db/vitest.config.ts"), "utf8");
   assert.ok(!vitest.includes("learning-migration-compatibility"), "packages/db's vitest config does not single the suite out (include or exclude)");
