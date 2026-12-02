@@ -679,6 +679,11 @@ jobs:
       # credentials, and no network beyond servers the tests start on
       # 127.0.0.1. One invocation, so the files run in parallel.
       #
+      # The last line is the one Python suite under scripts/**/__tests__
+      # (unittest, standard library only): the staging SSH transport that
+      # agent-certification.yml opens and closes with
+      # scripts/ci/agent-certification-access.py. It ran in no job either.
+      #
       # A new script test goes beside the gate it tests, or in this list. The
       # next step fails when one is in neither.
       - name: Script self-tests that no other step runs
@@ -742,6 +747,7 @@ jobs:
             scripts/smoke/__tests__/smoke-all-held.test.mjs \
             scripts/smoke/__tests__/smoke-app-links.test.mjs \
             scripts/smoke/__tests__/smoke-store-listings.test.mjs
+          python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
 
       # The rule behind the step above, applied to every script test. A file
       # under scripts/**/__tests__ fails this step when no blocking step runs
