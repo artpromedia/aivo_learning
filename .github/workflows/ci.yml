@@ -669,6 +669,20 @@ jobs:
             scripts/__tests__/route-intent-contract-audit.test.mjs \
             scripts/__tests__/workflow-postgres-tcp-health.test.mjs
 
+      # A script self-test that no job runs goes red unseen: five had (the
+      # step above), and 41 more files ran in no job. The check lists every
+      # *.test.mjs in the script test directories and fails when no job
+      # reaches one (by path, by a glob, or through a package.json script a
+      # step calls) and it is not exempted with a reason. It also holds each
+      # test that skips without a tool (gitleaks, pgBackRest, a migrated
+      # Postgres) to the job that supplies the tool: a skip is not a pass.
+      # A new script test therefore fails here until a step runs it. Pure
+      # Node + python3/PyYAML, about 4 s.
+      - name: Every script test file is run by a job
+        run: |
+          node --test scripts/ci/__tests__/check-script-tests-run.test.mjs
+          node scripts/ci/check-script-tests-run.mjs
+
       # The release-gate auditors' own tests and the aggregator's meta-suite.
       # `pnpm release:gate` (release-gate job) runs the auditors themselves;
       # these files pin their parsers, exemptions and report shape, and ran

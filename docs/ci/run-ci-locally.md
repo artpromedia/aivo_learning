@@ -82,6 +82,19 @@ and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
 `ci:flag-parity`, `assessment:bank:validate`). Read the job's `run:` steps in
 `ci.yml` for the exact list; the release gate below overlaps most of it.
 
+Every `*.test.mjs` under `scripts/__tests__`, `scripts/ci/__tests__`,
+`scripts/release/__tests__`, `scripts/e2e/__tests__`, `scripts/smoke/__tests__`
+and `scripts/deploy/__tests__` must be run by a workflow job, so a new script
+test needs a step before it can merge:
+
+```bash
+node scripts/ci/check-script-tests-run.mjs          # fails on a test file no job runs
+node scripts/ci/check-script-tests-run.mjs --list   # which jobs run each file
+```
+
+`pnpm release:gate:meta` runs `scripts/__tests__/*.test.mjs` locally, but no
+workflow calls it, so it does not count.
+
 ### helm, kustomize and kubeconform on PATH
 
 ```bash
