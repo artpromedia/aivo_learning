@@ -8,11 +8,18 @@
  *
  * Migration 0471 adds what makes a cached verdict safe to reuse:
  * `review_basis` is a digest of what the verdict was decided against (rubric
- * version, reviewer model and instructions, objective, grade, delivery level,
+ * version, reviewer model and instructions, grade, delivery level,
  * accommodations); a row is reused only for the same basis, so rows written
  * before 0471 (NULL) are reviewed again. `expires_at` is set only on a
  * rejection that rests on low-confidence passes, so an uncertain reviewer does
  * not refuse the content forever. NULL means the verdict does not expire.
+ *
+ * The caller's objective label is not part of the basis. The digest already
+ * fixes the lesson, and the reserve fill, the studio serve and the work route
+ * word the objective differently for one stored lesson, so a basis that
+ * included it made a verdict stored at fill unusable at serve. The header
+ * comment of migration 0471 still lists the objective; that file is left as
+ * pushed because a migration's text is hashed when it is applied.
  */
 import { jsonb, pgTable, primaryKey, text, timestamp, varchar } from "drizzle-orm/pg-core";
 

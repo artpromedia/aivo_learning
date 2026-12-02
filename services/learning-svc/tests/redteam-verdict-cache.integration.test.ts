@@ -8,6 +8,10 @@
  *   2. Once that expiry passes, the next review replaces exactly that row.
  *   3. When two reviews race over one stale row, the first to write wins and
  *      the second does not overwrite it (its own request still fails closed).
+ *   4. A passed verdict is reused when a later caller words the objective
+ *      differently, with the reviewer down. A pre-verified lesson must be
+ *      servable in a reviewer outage, and callers do word the objective
+ *      differently for the same stored lesson.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -147,6 +151,30 @@ test("real Postgres: a stale row is replaced once, and a concurrent replacement 
     assert.notEqual(after.verdictId, stale.verdictId);
     assert.equal(after.verdictId, winnerVerdictId);
     assert.equal(after.outcome, "passed");
+
+    // 4. The stored pass is reused under another wording of the objective,
+    //    by a reviewer that cannot be reached: no review is attempted, and
+    //    the lesson is served on the cached verdict.
+    let outageCalls = 0;
+    const down = reviewerFor(lesson);
+    const unreachable = async (): Promise<never> => {
+      outageCalls += 1;
+      throw new Error("reviewer unreachable");
+    };
+    down.solveIndependent = unreachable;
+    down.judgeRubric = unreachable;
+    down.runAdversarialProbes = unreachable;
+    const reworded = { ...lesson, objective: `${lesson.objective} (as the assignment words it)` };
+    const duringOutage = await serve(db, reworded, down, { tenantId });
+    assert.equal(duringOutage.ok, true, JSON.stringify(!duringOutage.ok && duringOutage.failedGates));
+    assert.equal(duringOutage.telemetry?.verdictSource, "cache_hit");
+    assert.equal(duringOutage.telemetry?.verdictId, winnerVerdictId);
+    assert.equal(outageCalls, 0, "a reusable verdict means the reviewer is not asked");
+    // The control: content with no stored verdict fails closed in the same outage.
+    const unreviewed = { ...lesson, title: `${lesson.title} (never reviewed)` };
+    const refused = await serve(db, unreviewed, down, { tenantId });
+    assert.equal(refused.ok, false, "an unreviewed lesson is never served on a reviewer outage");
+    assert.ok(outageCalls > 0, "the reviewer was asked for the unreviewed lesson");
   } finally {
     await db.delete(table).where(orm.eq(table.tenantId, tenantId));
     await dbm.closeDb(db);

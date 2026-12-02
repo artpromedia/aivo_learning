@@ -358,7 +358,6 @@ test("the review basis changes with anything the verdict was decided against", (
     reviewerModelId: "m",
     reviewerRevision: "r",
     reviewerPromptVersion: REDTEAM_REVIEWER_PROMPT_VERSION,
-    targetObjective: "Place a fraction on a number line.",
     gradeTarget: "3",
     deliveryLevel: "3",
     ageBand: "8-11",
@@ -373,7 +372,6 @@ test("the review basis changes with anything the verdict was decided against", (
     { reviewerModelId: "m2" },
     { reviewerRevision: "r2" },
     { reviewerPromptVersion: "aivo.redteam-reviewer-prompt/1" },
-    { targetObjective: "Compare two fractions." },
     { gradeTarget: "4" },
     { deliveryLevel: "2" },
     { ageBand: "11-14" },
@@ -383,6 +381,17 @@ test("the review basis changes with anything the verdict was decided against", (
     { minConfidence: 0.9 },
   ]) {
     assert.notEqual(computeRedteamReviewBasis({ ...base, ...changed }), basis, JSON.stringify(changed));
+  }
+  // The objective label is the caller's wording for a lesson the digest
+  // already fixes, and callers word it differently for the same stored
+  // lesson. It must not move the basis, or a verdict stored at reserve fill
+  // is unusable at serve (s8-studio-reserve-verified, case a).
+  for (const label of ["Place a fraction on a number line.", "Fractions on a number line", ""]) {
+    assert.equal(
+      computeRedteamReviewBasis({ ...base, targetObjective: label } as Parameters<typeof computeRedteamReviewBasis>[0]),
+      basis,
+      `objective label ${JSON.stringify(label)}`,
+    );
   }
 });
 

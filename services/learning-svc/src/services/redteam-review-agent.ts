@@ -210,12 +210,21 @@ export function computeLessonDigest(lesson: GeneratedLesson | Record<string, unk
  * rubric, the reviewer model and its instructions, the review context the
  * reviewer was given, and the confidence threshold. A verdict is reusable only
  * for the same basis, so a change to any of these re-reviews the content.
+ *
+ * The objective label is deliberately NOT part of the basis. The digest
+ * already covers the lesson, and the lesson fixes what it teaches; the label
+ * is the caller's wording for it, and callers word it differently for the same
+ * stored lesson (the studio reserve fill sends the assignment's objective
+ * text, the studio serve sends the sequence title, the work route sends the
+ * studio goal). With the label in the basis, the verdict a reserve fill
+ * stored could not be reused at serve, so a pre-verified reserve lesson was
+ * refused whenever the reviewer was down, which is the case the reserve
+ * exists for.
  */
 export interface RedteamReviewBasisInput {
   reviewerModelId: string;
   reviewerRevision: string;
   reviewerPromptVersion?: string;
-  targetObjective: string;
   gradeTarget: string;
   deliveryLevel: string;
   ageBand: string;
@@ -232,7 +241,6 @@ export function computeRedteamReviewBasis(input: RedteamReviewBasisInput): strin
       reviewerModelId: input.reviewerModelId,
       reviewerRevision: input.reviewerRevision,
       reviewerPromptVersion: input.reviewerPromptVersion ?? "unversioned",
-      targetObjective: input.targetObjective,
       gradeTarget: input.gradeTarget,
       deliveryLevel: input.deliveryLevel,
       ageBand: input.ageBand,

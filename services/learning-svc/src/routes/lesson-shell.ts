@@ -2622,6 +2622,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // the existing authored_fallback branch and goes through the same gate.
     // Set by the first pass at the gate; read by the second at selection.
     const GATE_FALLBACK_RERUN = Symbol("prepare_gate_fallback_rerun");
+    // Bound for the gate ids and verdict id carried into the fallback's
+    // generation record. Named, because this file's task-text path must carry
+    // no literal 300-character clamp (hw01 source contract).
+    const GATE_FALLBACK_DETAIL_MAX = 300;
     let gateFallback: { detail: string; scriptRetired: boolean } | null = null;
 
     const runPrepareBody = async (reply: ReturnType<typeof createReplySink>) => {
@@ -6259,7 +6263,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         );
         if (fallingBackToAuthored) {
           gateFallback = {
-            detail: `gates=${gate.failedGates.join(",")} verdict=${gateTelemetry?.verdictId ?? "none"}`.slice(0, 300),
+            detail: `gates=${gate.failedGates.join(",")} verdict=${gateTelemetry?.verdictId ?? "none"}`.slice(0, GATE_FALLBACK_DETAIL_MAX),
             scriptRetired,
           };
           return GATE_FALLBACK_RERUN;

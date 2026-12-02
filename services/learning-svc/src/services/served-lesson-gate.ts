@@ -417,7 +417,6 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     reviewerModelId: reviewerClient.modelId,
     reviewerRevision: reviewerClient.revision,
     reviewerPromptVersion: reviewerClient.promptVersion,
-    targetObjective: input.targetObjective,
     gradeTarget: input.targetGrade,
     deliveryLevel: input.deliveryLevel,
     ageBand,

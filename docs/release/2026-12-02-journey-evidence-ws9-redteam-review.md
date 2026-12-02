@@ -206,7 +206,7 @@ No reviewer model was available in that environment. The per-dimension false-rej
 | Item | Status | Where |
 |---|---|---|
 | Reviewer input and instructions (not in section 3) | Done. The projection carries the announced text of a picture, step vocabulary and the access routes a step really has. Shell serves pass surface notes. Reviewer prompt version 2 defines confidence. `unkeyed_order_solution` cannot fail on low confidence for a lesson with no ordering step. | `9d38e70e` |
-| D1 | Done, in a different shape. Migration `0471` adds `review_basis` (rubric, reviewer model, reviewer instructions, objective, grade, delivery level, accommodations) and `expires_at`. A verdict is reused only for the basis it was decided against. A rejection made only of low-confidence passes expires after `AIVO_REDTEAM_UNSURE_VERDICT_TTL_MS` (default 6 h). An explicit rejection and every pass do not expire. | `9d38e70e` |
+| D1 | Done, in a different shape. Migration `0471` adds `review_basis` (rubric, reviewer model, reviewer instructions, grade, delivery level, age band, locale, accommodations, confidence threshold) and `expires_at`. The caller's objective label was in the basis at first and was removed (section 7.6). A verdict is reused only for the basis it was decided against. A rejection made only of low-confidence passes expires after `AIVO_REDTEAM_UNSURE_VERDICT_TTL_MS` (default 6 h). An explicit rejection and every pass do not expire. | `9d38e70e` |
 | B1 | Done. An explicitly rejected generated script is retired and a rejected reserve claim is invalidated. A review that did not finish, an unsure review and a learner-specific failure withdraw nothing. | `18431876` |
 | B2 | Done for the authored template. A refused generated lesson is followed by the authored lesson in the same prepare request, through the same gate. Never under `llm_required`. The reserve is not tried after a gate refusal. | `18431876` |
 | B3 | Dropped. Retire plus fallback covers the case without a new background job. | |
@@ -227,9 +227,18 @@ No reviewer model was available in that environment. The per-dimension false-rej
 ### 7.5 Behaviour changes to know about
 
 - An unsure verdict is reviewed again after 6 h. Before, it was permanent.
-- A pass is reviewed again when its basis changes (rubric, reviewer model or instructions, objective, grade, delivery level, accommodations). Before, it was permanent. Rows written before `0471` are reviewed again once.
+- A pass is reviewed again when its basis changes (rubric, reviewer model or instructions, grade, delivery level, age band, locale, accommodations, confidence threshold). Before, it was permanent. Rows written before `0471` are reviewed again once.
 - Fixture journeys can now run after a failed converge. The lane and the job still fail.
 
 The guardrails in section 4 were kept. The threshold is 0.75, every rubric dimension and probe still runs, the reviewer being unavailable still fails closed, and `AIVO_UNIFIED_ENVELOPE_GATES` is unchanged.
 
 The companion file `2026-12-02-ws9-gate-fix-agent-prompts.md` was written for two agents working together. The work was done by one, so those prompts were not used.
+
+### 7.6 Two regressions the first version of the fix introduced
+
+The learning-svc certification shards, run locally the way CI runs them, failed on two tests. Both failures came from commits in this fix, and both are corrected.
+
+1. `tests/s8-studio-reserve-verified.integration.test.ts`, case (a). The reserve fill stores the gate verdict so that a pre-verified studio lesson can be served when the model and the reviewer are both down. With the first version of the basis the serve returned 503 `lesson_gate_failed`. The basis included the caller's objective label, and the three studio callers word it differently for one stored lesson: the reserve fill sends the assignment's objective text, the studio serve sends the sequence title, and the work route sends the studio goal. The verdict stored at fill was therefore never a match at serve, the reviewer was asked again, and its being down failed closed. The label is now out of the basis. The digest already fixes the lesson, so no content is served on a verdict decided for other content. `tests/redteam-verdict-cache.integration.test.ts` now covers the case directly: a stored pass is reused under another wording of the objective with the reviewer unreachable, and an unreviewed lesson is still refused in the same outage. Both that test and the basis test in `tests/served-lesson-gate-ws9-fit.test.ts` fail when the label is put back.
+2. `tests/hw01-homework-intake-task-text.test.ts`, the G02 source contract. That contract forbids the literal 300-character clamp anywhere in `src/routes/lesson-shell.ts`, to prove a learner's task text is no longer cut. The gate fallback bounded the gate ids it writes to the generation record with the same literal. The bound is now a named constant, `GATE_FALLBACK_DETAIL_MAX`, and task text is not touched by it.
+
+The header comment of migration `0471` still lists the objective among the basis fields. That file is left as pushed, because a migration's full text is hashed when it is applied. The schema file `packages/db/src/schema/redteam-review-verdicts.ts` carries the correct description.
