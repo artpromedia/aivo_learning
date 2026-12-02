@@ -330,6 +330,42 @@ jobs:
             exit 1
           fi
 
+      # Served-review signing key (staging Deploys 1251 to 1265). learning-svc
+      # signs every served-lesson review verdict with
+      # AIVO_REDTEAM_VERDICT_SECRET and, in a production-like environment,
+      # refuses to sign without it. A missing key therefore turns every lesson
+      # prepare into 503 lesson_gate_failed (redteam-review), and no retry can
+      # pass. The key is added by hand to the <namespace>/test-bridge Vault
+      # doc, and aivo-test-bridge-secrets takes that doc through
+      # `dataFrom.extract`, which syncs whatever fields the doc holds: a doc
+      # without the key still reports Ready, so the wait above cannot see it.
+      # Staging Deploy 1248 failed on the missing doc; once the doc existed,
+      # nothing checked its fields. Same method as the step above: the
+      # go-template returns the LENGTH of the base64 value and nothing else
+      # (0 for a missing key, an empty value, or a Secret with no fields).
+      # Runs only where the ExternalSecret manifest declares
+      # aivo-test-bridge-secrets (staging today).
+      - name: Verify served-review verdict signing secret (length only — fail closed)
+        if: ${{ inputs.external_secrets_path != '' }}
+        env:
+          NS: ${{ inputs.namespace }}
+          ES_PATH: ${{ inputs.external_secrets_path }}
+        run: |
+          set -euo pipefail
+          if ! grep -Eq '^[[:space:]]*name:[[:space:]]*aivo-test-bridge-secrets[[:space:]]*$' "${ES_PATH}"; then
+            echo "${ES_PATH} declares no aivo-test-bridge-secrets ExternalSecret: nothing to verify for ${NS}."
+            exit 0
+          fi
+          if ! len="$(kubectl -n "${NS}" get secret aivo-test-bridge-secrets -o go-template='{{ if .data }}{{ if index .data "AIVO_REDTEAM_VERDICT_SECRET" }}{{ len (index .data "AIVO_REDTEAM_VERDICT_SECRET") }}{{ else }}0{{ end }}{{ else }}0{{ end }}')"; then
+            echo "::error title=Verdict signing secret unreadable::could not read Secret aivo-test-bridge-secrets in ${NS}, which the ExternalSecret of the same name creates. Check that ExternalSecret's status, then re-run this deploy."
+            exit 1
+          fi
+          echo "aivo-test-bridge-secrets in ${NS}: AIVO_REDTEAM_VERDICT_SECRET length=${len} (base64 chars)"
+          if [ "${len}" -eq 0 ]; then
+            echo "::error title=Verdict signing secret missing::aivo-test-bridge-secrets in ${NS} carries no non-empty AIVO_REDTEAM_VERDICT_SECRET, so learning-svc cannot sign a served-lesson review verdict and refuses every lesson (503 lesson_gate_failed, redteam-review). Add AIVO_REDTEAM_VERDICT_SECRET (a random value of 32 bytes or more) to the ${NS}/test-bridge Vault doc (docs/runbooks/staging-platform-works.md, section 1), let ESO refresh aivo-test-bridge-secrets, restart learning-svc (a pod reads the key when it starts), then re-run this deploy."
+            exit 1
+          fi
+
       - name: Ensure dedicated web database secret
         if: ${{ inputs.web_learner_image != '' }}
         env:
