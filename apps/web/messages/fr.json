@@ -3962,6 +3962,11 @@
           "holiday_plan_not_active": "Cette activité du programme n’est pas disponible pour le moment.",
           "lesson_generation_unavailable": "Nous n’avons pas pu préparer cette leçon. Ton travail est enregistré. Réessaie bientôt.",
           "content_quarantined": "Cette activité est en cours de mise à jour. Choisis-en une autre."
+        },
+        "refusal": {
+          "notReady": "Cette leçon n’est pas encore prête. Ton travail est enregistré. Choisis autre chose pour l’instant.",
+          "readyTitle": "Tu peux commencer l’une de celles-ci maintenant",
+          "start": "Commencer {subject}"
         }
       },
       "bridge": {

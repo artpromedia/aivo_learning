@@ -181,3 +181,83 @@ describe("prepareLessonShell cold-path 202 and lost-response reconciliation", ()
     expect(calls.filter((c) => c.method === "GET")).toHaveLength(0);
   });
 });
+
+/**
+ * A refused operation is a refusal whatever status line carried it.
+ * learning-svc answers one with 503/409; these cases cover an intermediary
+ * that rewrote the status to 200, which would otherwise reach the hook as a
+ * "success" with no session and no lesson.
+ */
+describe("prepareLessonShell treats operationState 'refused' on a 2xx as a refusal", () => {
+  const refusedBody = {
+    error: "lesson_gate_failed",
+    code: "lesson_gate_failed",
+    operationState: "refused",
+    failedGates: ["redteam-review"],
+    retryable: false,
+    readyTutors: [{ tutorSlug: "sage", subject: "Reading", nextLessonTitle: null }],
+  };
+
+  it("on the keyed POST answer", async () => {
+    responder = async (call) => {
+      if (call.method === "POST" && call.path === BFF_PREPARE) return jsonRes(refusedBody, 200);
+      throw new Error(`unexpected ${call.method} ${call.path}`);
+    };
+
+    const res = await prepareLessonShell(
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true } as never,
+      "op-refused-200",
+      { pollIntervalMs: 50, reconcileBudgetMs: 5_000 },
+    );
+
+    expect(res.status).toBe("error");
+    expect(res.status === "error" && res.error?.code).toBe("lesson_gate_failed");
+    expect(res.status === "error" && res.error?.details).toMatchObject({ code: "lesson_gate_failed", retryable: false });
+    expect(calls).toHaveLength(1);
+    expect(calls.some((c) => c.path === LOCAL_PREPARE)).toBe(false);
+  });
+
+  it("on the GET reconcile answer, without replaying the POST", async () => {
+    responder = async (call) => {
+      if (call.method === "POST") return jsonRes({ status: "preparing", operationState: "pending", retryAfterMs: 50 }, 202);
+      return jsonRes(refusedBody, 200);
+    };
+
+    const res = await prepareLessonShell(
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true } as never,
+      "op-refused-200-poll",
+      { pollIntervalMs: 50, reconcileBudgetMs: 5_000 },
+    );
+
+    expect(res.status).toBe("error");
+    expect(res.status === "error" && res.error?.code).toBe("lesson_gate_failed");
+    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1);
+    expect(calls.some((c) => c.path === LOCAL_PREPARE)).toBe(false);
+  });
+
+  it("on the unkeyed POST answer, and names the refusal when the body carries no code", async () => {
+    responder = async (call) => {
+      if (call.method === "POST" && call.path === BFF_PREPARE) return jsonRes({ operationState: "refused" }, 200);
+      throw new Error(`unexpected ${call.method} ${call.path}`);
+    };
+
+    const res = await prepareLessonShell({ learnerId: "l-1", tutorSlug: "nova", startFresh: true } as never);
+
+    expect(res.status).toBe("error");
+    expect(res.status === "error" && res.error?.code).toBe("prepare_operation_refused");
+    expect(calls.some((c) => c.path === LOCAL_PREPARE)).toBe(false);
+  });
+
+  it("leaves a served lesson untouched", async () => {
+    responder = async () => jsonRes({ status: "ready", operationState: "ready", sessionId: "sess-ok-1" }, 200);
+
+    const res = await prepareLessonShell(
+      { learnerId: "l-1", tutorSlug: "nova", startFresh: true } as never,
+      "op-ok-1",
+      { pollIntervalMs: 50, reconcileBudgetMs: 5_000 },
+    );
+
+    expect(res.status).toBe("success");
+    expect(res.status === "success" && res.data?.sessionId).toBe("sess-ok-1");
+  });
+});

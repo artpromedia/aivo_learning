@@ -816,7 +816,11 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       );
     } else {
       const safePlanError = learnerSafeSessionErrorCopy(session.errorCode);
-      const resolverErrorAction = prepareResolverErrorAction(session.errorCode);
+      // A lesson the server would not serve says whether asking again can
+      // help. When it cannot, "Try again" is not offered: the same request
+      // gets the same refusal, so the way out is back to the tutors.
+      const refusal = session.errorCode === "lesson_generation_unavailable" ? session.prepareRefusal : null;
+      const resolverErrorAction = prepareResolverErrorAction(session.errorCode, refusal);
       body = safePlanError ? (
         <View style={s.gate} testID={safePlanError.testId}>
           <Text style={s.gateTitle}>{safePlanError.title}</Text>
@@ -842,7 +846,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       ) : resolverErrorAction && session.errorCode ? (
         <View style={s.gate}>
           <Text style={s.gateBody} accessibilityRole="alert">
-            {t(`session.resolverError.${session.errorCode}`)}
+            {refusal && !refusal.retryable ? t("session.refusal.notReady") : t(`session.resolverError.${session.errorCode}`)}
           </Text>
           <Pressable
             onPress={() => resolverErrorAction === "retry" ? session.start() : setScreen("home")}

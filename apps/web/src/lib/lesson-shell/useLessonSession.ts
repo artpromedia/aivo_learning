@@ -77,6 +77,7 @@ import {
 } from "./pendingAttemptStore";
 import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
 import { discoveryFailure } from "@/lib/discovery-hold";
+import { readPrepareRefusal, type PrepareRefusalState } from "./prepareRefusal";
 import {
   answerLessonShellStep,
   closeAgentSession,
@@ -214,7 +215,12 @@ const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
 
 export function prepareResolverErrorAction(
   code: LessonSessionErrorCode | null,
+  refusal?: PrepareRefusalState | null,
 ): "back" | "retry" | null {
+  // The server said the same request will be refused again (a stored
+  // rejection of the same lesson): "Try again" would loop, so the way out is
+  // back, beside any subjects it named as ready.
+  if (code === "lesson_generation_unavailable" && refusal && !refusal.retryable) return "back";
   if (code === "lesson_generation_unavailable" || code === "profile_temporarily_unavailable") return "retry";
   return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
 }
@@ -445,6 +451,13 @@ export interface LessonSessionView {
   homeworkRefusalCurrent: { workStepId: string; revision: number | null } | null;
   resume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt: string } | null;
   lessonGenerationPausedResume: { sessionId: string; stepIndex: number; lessonTitle: string; savedAt?: string } | null;
+  /**
+   * The server's own account of a lesson it would not serve
+   * (`lesson_gate_failed` / `lesson_generation_unavailable`): whether asking
+   * again can help, and which other subjects are ready. Null for every other
+   * failure and while a lesson is on stage.
+   */
+  prepareRefusal: PrepareRefusalState | null;
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
@@ -1513,6 +1526,7 @@ export function useLessonSession(options: {
   }, []);
   const [resume, setResume] = React.useState<LessonSessionView["resume"]>(null);
   const [lessonGenerationPausedResume, setLessonGenerationPausedResume] = React.useState<LessonSessionView["lessonGenerationPausedResume"]>(null);
+  const [prepareRefusal, setPrepareRefusal] = React.useState<PrepareRefusalState | null>(null);
   const [summary, setSummary] = React.useState<SessionSummary | null>(null);
   const [rewards, setRewards] = React.useState<LessonRewards | null>(null);
   const [completionResult, setCompletionResult] = React.useState<{ accountId: string; learnerId: string; result: CompleteLessonShellResult } | null>(null);
@@ -2065,6 +2079,7 @@ export function useLessonSession(options: {
     setSummary(null);
     setResume(null);
     setLessonGenerationPausedResume(null);
+    setPrepareRefusal(null);
     setPhase("idle");
     setFeedback(null);
     setReveal(null);
@@ -2210,6 +2225,11 @@ export function useLessonSession(options: {
           code === "lesson_gate_failed" || code === "prepare_operation_expired"
             ? "lesson_generation_unavailable"
             : code;
+        setPrepareRefusal(
+          code === "lesson_gate_failed" || code === "lesson_generation_unavailable"
+            ? readPrepareRefusal(result.error?.details, tutorSlug)
+            : null,
+        );
         setStatus("error");
         setErrorCode(
           PREPARE_RESOLVER_ERROR_CODES.includes(normalizedCode as PrepareResolverErrorCode)
@@ -3647,6 +3667,7 @@ export function useLessonSession(options: {
     homeworkRefusalCurrent,
     resume,
     lessonGenerationPausedResume,
+    prepareRefusal,
     summary,
     rewards,
     completionResult: completionResult?.accountId === (engagementAccountId ?? learnerId) && completionResult.learnerId === learnerId ? completionResult.result : null,

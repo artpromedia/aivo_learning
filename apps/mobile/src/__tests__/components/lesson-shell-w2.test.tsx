@@ -132,8 +132,9 @@ let mockView: Record<string, unknown> = {};
 // intent store), captured so the wiring can be asserted.
 let mockSessionOptions: Partial<Parameters<typeof import("@/lib/lesson-shell/useLessonSession").useLessonSession>[0]> = {};
 jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
-  prepareResolverErrorAction: (code: string | null) => {
-    if (code === "lesson_generation_unavailable") return "retry";
+  prepareResolverErrorAction: (code: string | null, refusal?: { retryable: boolean } | null) => {
+    // Mirrors the shared rule: a refusal the server says will repeat is never offered a retry.
+    if (code === "lesson_generation_unavailable") return refusal && !refusal.retryable ? "back" : "retry";
     return [
       "assignment_not_found",
       "objective_unconfirmed",
@@ -462,6 +463,31 @@ test.each([
   expect(screen.getByText(message)).toBeTruthy();
   expect(screen.getByText(action)).toBeTruthy();
   expect(prepareResolverErrorAction(code)).toBe(code === "lesson_generation_unavailable" ? "retry" : "back");
+  result.unmount();
+});
+
+test("a lesson the server will keep refusing offers Go back, never Try again", () => {
+  mockView = viewAt({
+    status: "error",
+    errorCode: "lesson_generation_unavailable" as never,
+    prepareRefusal: { retryable: false, readyTutors: [] },
+  } as never);
+  const result = render(<TutorStage />);
+  expect(screen.getByText("This lesson isn't ready yet. Your work is saved. Pick something else for now.")).toBeTruthy();
+  expect(screen.getByText("Go back")).toBeTruthy();
+  expect(screen.queryByText("Try again")).toBeNull();
+  result.unmount();
+});
+
+test("a refusal the server calls retryable keeps Try again", () => {
+  mockView = viewAt({
+    status: "error",
+    errorCode: "lesson_generation_unavailable" as never,
+    prepareRefusal: { retryable: true, readyTutors: [] },
+  } as never);
+  const result = render(<TutorStage />);
+  expect(screen.getByText("We couldn't get this lesson ready. Your work is saved. Please try again soon.")).toBeTruthy();
+  expect(screen.getByText("Try again")).toBeTruthy();
   result.unmount();
 });
 

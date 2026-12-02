@@ -3962,6 +3962,11 @@
           "holiday_plan_not_active": "이 계획 활동은 지금 이용할 수 없어요.",
           "lesson_generation_unavailable": "수업을 준비하지 못했어요. 학습 내용은 저장되어 있으니 잠시 후 다시 시도해 주세요.",
           "content_quarantined": "이 활동을 업데이트하고 있어요. 다른 활동을 골라 주세요."
+        },
+        "refusal": {
+          "notReady": "이 수업은 아직 준비되지 않았어요. 학습 내용은 저장되어 있어요. 지금은 다른 것을 골라 보세요.",
+          "readyTitle": "지금 바로 시작할 수 있어요",
+          "start": "{subject} 시작하기"
         }
       },
       "bridge": {
