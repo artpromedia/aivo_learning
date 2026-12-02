@@ -342,15 +342,29 @@ jobs:
       #
       # Split in two (2026-11-11). The suites in the second step also run
       # in ci.yml ("Fixture controller + Mobile E2E verdict self-tests") on
-      # every pull request and every push to main. One of them,
-      # staging-fixture-controller.test.mjs, takes 250-280 s by itself (172
-      # tests), and it sat on the critical path of every device run: this job
+      # every pull request and every push to main. When the split was made,
+      # one of them, staging-fixture-controller.test.mjs, took 250-280 s by
+      # itself, and it sat on the critical path of every device run: this job
       # gates the fixture preflight and both builds. Where ci.yml has already
       # run them on this commit (a PR, the nightly on main, an exact-release
       # lane dispatched on main) they are not run again. A manual dispatch on
       # any other branch has no such CI run behind it, so there they still
       # run here. scripts/ci/__tests__/mobile-e2e-verdict.test.mjs holds the
       # two lists to ci.yml's, so a suite can never drop out of both.
+      #
+      # Duration is no longer the reason (reviewed 2026-12-02). That suite
+      # caps the waits it does not inject (WAIT_CAP_MS in the test file), so
+      # its 260 tests take about 3 s and the whole second step about 4 s,
+      # measured locally. The split is kept for the commits older than that
+      # cap. This job checks out release_sha, and a lane dispatched on main
+      # takes its workflow file from main's head while the release it
+      # certifies is often a commit behind it (Deploy — Staging passes the
+      # SHA it deployed, and accepts an explicit git_sha). At a commit older
+      # than the cap the second step still takes its old time: 594 s in
+      # ci.yml at 30e9aedf (2026-12-01), against this job's 10-minute
+      # timeout. Run unconditionally, it would time the plan out on those
+      # lanes. Once staging no longer deploys a commit older than the cap,
+      # both steps can run on every event.
       - name: E2E harness self-test (provisioning ladder, certification, lane result)
         working-directory: ${{ github.workspace }}
         run: |
