@@ -669,6 +669,80 @@ jobs:
             scripts/__tests__/route-intent-contract-audit.test.mjs \
             scripts/__tests__/workflow-postgres-tcp-health.test.mjs
 
+      # The release-gate auditors' own tests and the aggregator's meta-suite.
+      # `pnpm release:gate` (release-gate job) runs the auditors themselves;
+      # these files pin their parsers, exemptions and report shape, and ran
+      # only under `pnpm release:gate:meta`, which no workflow calls.
+      # auditor-mutation is not here: it plants probe files in the real
+      # source trees while it runs, and these scanners read those trees. It
+      # stays in release-gate, on its own runner. Pure Node + git, no
+      # network: 116 cases in about 7 s.
+      - name: Release-gate auditor self-tests
+        run: |
+          node --test \
+            scripts/__tests__/run-all-audits.test.mjs \
+            scripts/__tests__/check-no-coming-soon.test.mjs \
+            scripts/__tests__/check-persistence-stubs.test.mjs \
+            scripts/__tests__/check-platform-admin-no-fixtures.test.mjs \
+            scripts/__tests__/check-subject-screen-coverage.test.mjs \
+            scripts/__tests__/check-tutor-agent-gates.test.mjs \
+            scripts/__tests__/check-journey-manifest.test.mjs \
+            scripts/__tests__/generate-journey-inventory-methods.test.mjs \
+            scripts/__tests__/next-app-route-audits.test.mjs \
+            scripts/__tests__/next-route-handlers.test.mjs \
+            scripts/__tests__/approved-marketing-click-bindings.test.mjs \
+            scripts/__tests__/learner-stage-audit-wiring.test.mjs \
+            scripts/__tests__/learner-stage-guardrails.test.mjs \
+            scripts/__tests__/mobile-store-identity.test.mjs \
+            scripts/__tests__/check-shell-script-modes.test.mjs
+
+      # Release-evidence, deploy and smoke script tests that ran in no job:
+      # the agent scorecard and evidence-manifest verifiers, the image
+      # evidence and operator-status gates, the kubeconfig writer, the
+      # staging capability preflight and Clerk lane summary, and the smoke
+      # scripts against local fixture servers and a curl shim. Pure Node +
+      # bash + python3 (standard library), no network egress, no
+      # credentials: 222 cases in about 8 s.
+      - name: Release evidence, deploy and smoke script self-tests
+        run: |
+          node --test \
+            scripts/__tests__/agent-eval-gate.test.mjs \
+            scripts/__tests__/evidence-launch.test.mjs \
+            scripts/__tests__/e2e-closure.test.mjs \
+            scripts/__tests__/release-manifest-cert.test.mjs \
+            scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/release-evidence-manifest.test.mjs \
+            scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
+            scripts/ci/__tests__/check-operator-status-drift.test.mjs \
+            scripts/ci/__tests__/check-release-scope-metadata.test.mjs \
+            scripts/ci/__tests__/model-runtime-balancer-supply-chain.test.mjs \
+            scripts/ci/__tests__/ops-drill-remediation.test.mjs \
+            scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs \
+            scripts/ci/__tests__/write-kubeconfig.test.mjs \
+            scripts/ci/__tests__/deployed-capability-preflight.test.mjs \
+            scripts/ci/__tests__/auth-traceability.test.mjs \
+            scripts/ci/__tests__/clerk-lane-truthful-summary.test.mjs \
+            scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
+            scripts/smoke/__tests__/platform-login-gate.test.mjs \
+            scripts/smoke/__tests__/smoke-all-held.test.mjs \
+            scripts/smoke/__tests__/smoke-app-links.test.mjs \
+            scripts/smoke/__tests__/smoke-store-listings.test.mjs
+
+      # Tests that pin what the workflows themselves run, and ran in no job:
+      # the E2E helper tests step below, the reused-database proof step and
+      # its runner, the memory-peak report steps, and the heavy E2E lanes'
+      # isolation (e2e.yml cites that test as its proof). reused-db-twice
+      # links tsx from services/admin-svc/node_modules, so this needs the
+      # install above. Pure Node + python3/PyYAML: 20 cases in about 5 s.
+      - name: Workflow pins (E2E helper tests, reused-database proof, memory peaks, heavy E2E isolation)
+        run: |
+          node --test \
+            scripts/__tests__/e2e-helper-tests-ci.test.mjs \
+            scripts/__tests__/reused-db-ci-step.test.mjs \
+            scripts/__tests__/workflow-memory-peaks.test.mjs \
+            scripts/ci/__tests__/e2e-heavy-isolation.test.mjs \
+            scripts/ci/__tests__/reused-db-twice.test.mjs
+
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
       # invitation lease, the public enquiry stack's fail-closed build and
       # Redis checks, the lesson-ready waits). They ran in no job. Node's own
