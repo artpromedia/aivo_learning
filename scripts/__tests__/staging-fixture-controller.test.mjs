@@ -32,7 +32,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  runController,
+  runController as runControllerWithRealWaits,
   ProductionRejectionError,
   FixtureRouteDarkError,
   LearnerTeamNotOwnerError,
@@ -75,6 +75,24 @@ import { HttpRetryError } from "../ops/http-retry-policy.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
+
+/**
+ * The controller waits between polls: 2 s before it reads baseline readiness
+ * again, a poll interval while curriculum parses, a back-off while a lease is
+ * held. Against the fake API there is nothing to wait for, and a run that did
+ * not inject its own `sleep` used to sit out the real 2 s readiness wait. With
+ * 260 cases that was about ten minutes of sleeping per CI run.
+ *
+ * A run here gets a wait capped at WAIT_CAP_MS unless the test supplies its
+ * own `sleep`. The cap changes how long a wait lasts and nothing else: the
+ * controller still waits where it waited and still polls as often. A run
+ * that passes an abort signal keeps the controller's own waits, because what
+ * a wait does when it is aborted is the behaviour under test there.
+ */
+const WAIT_CAP_MS = 2;
+const cappedWait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, Math.min(milliseconds, WAIT_CAP_MS)));
+const runController = (options, deps = {}) =>
+  runControllerWithRealWaits(options, deps.signal || deps.sleep ? deps : { ...deps, sleep: cappedWait });
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(HERE, "../ops/staging-fixture-controller.mts");
