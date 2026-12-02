@@ -429,6 +429,35 @@ test("deploy-staging supersedes stale Mobile E2E lanes before journey evidence",
   assert.match(step.run, /journey-evidence will rely on the fixture lease wait/);
 });
 
+test("deploy-staging collects journey evidence before enforcing a failed capability preflight", () => {
+  const jobs = parsedJobs("deploy-staging.yml");
+  const journeyEvidence = jobs["journey-evidence"];
+  const { steps } = journeyEvidence;
+  const chromium = steps.find((step) => step.name === "Install Chromium");
+  const preflight = steps.find((step) => step.id === "capability_preflight");
+  const core = steps.find((step) => step.name === "Run exact-SHA journeys against staging");
+  const fixtures = steps.find((step) => step.name === "Converge the journey fixture manifest (web lane)");
+  const fixtureLane = steps.find((step) => step.name === "Run the fixture-manifest journeys against staging");
+  const upload = steps.find((step) => step.name === "Upload journey report");
+  const enforce = steps.find((step) => step.name === "Enforce deployed capability preflight");
+  const flow = [chromium, preflight, core, fixtures, fixtureLane, upload, enforce];
+  assert.ok(flow.every(Boolean));
+  assert.deepEqual(steps.filter((step) => flow.includes(step)), flow);
+
+  assert.equal(chromium.id, "journey_chromium");
+  const chromiumReady = "${{ !cancelled() && steps.journey_chromium.outcome == 'success' }}";
+  assert.equal(core.if, chromiumReady);
+  assert.equal(fixtures.if, chromiumReady);
+  assert.equal(fixtures.id, "journey_fixture");
+  assert.equal(fixtureLane.if, "${{ !cancelled() && steps.journey_fixture.outcome == 'success' }}");
+
+  assert.equal(upload.if, "${{ !cancelled() }}");
+  assert.equal(enforce.if, "${{ !cancelled() && steps.capability_preflight.outcome == 'failure' }}");
+  assert.match(enforce.run, /^\s*exit 1\s*$/m);
+  assert.ok([journeyEvidence, ...steps].every((entry) => !Object.hasOwn(entry, "continue-on-error")));
+  assert.ok(jobs.certify.needs.includes("journey-evidence"));
+});
+
 // ── reusable-db-migrate.yml: the gate's read-only contract ──────────────────
 
 test("reusable-db-migrate: verify_pending is a declared, default-false input", () => {

@@ -100,6 +100,13 @@ Secrets refreshes `aivo-common-env` (5 minutes), Stakater Reloader restarts
 `scripts/ci/deployed-capability-preflight.mjs --expect-digest` must see the
 published SHA-256 digest on every sampled replica within 20 minutes.
 
+If the verifier passes but the SSH bridge reports `WRITE-FAILED` with
+`PERMISSION-DENIED`, have the staging Vault operator check that the staging
+`VAULT_TOKEN` is valid and can `patch` `secret/data/aivo-staging/identity`.
+Once access is restored, dispatch `seed-clerk-vault.yml` with
+`environment=staging` and `mode=refresh-capabilities`. Wait for the convergence
+check to pass before retrying the failed staging deploy jobs.
+
 **Deployed preflight.** `GET /api/auth/capabilities` returns the states
 `/signin` renders (same `serverAuthCapabilities()` over the same env), a
 nonsecret manifest diagnosis (`status`: `absent | malformed |
