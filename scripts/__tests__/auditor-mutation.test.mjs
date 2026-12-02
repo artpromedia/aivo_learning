@@ -2,10 +2,10 @@
  * Mutation tests for the readiness auditors.
  *
  * These prove the auditors actually FAIL when a known-current violation is
- * reintroduced — so the allowlist trims done in this sweep can't silently rot
- * into "the check passes because it stopped looking". Each test plants a probe
- * file that reproduces a real defect class, runs the relevant auditor, asserts
- * it reports the probe as a P0/P1 (non-zero exit), then removes the probe.
+ * reintroduced, so an allowlist trim cannot silently rot into "the check
+ * passes because it stopped looking". Each test plants a probe file that
+ * reproduces a real defect class, runs the relevant auditor, and asserts that
+ * it exits non-zero and names the probe.
  *
  *   1. process-local Map store reintroduced into a production route
  *      (the tutor-svc EF Map / family-svc whats-working Map pattern)
@@ -15,30 +15,45 @@
  *   5. learner-safety red-team classes (check-learner-safety): a level-1
  *      functioningLevel fallback, retired hiddenSupportItems filtering, and
  *      banned learner vocabulary in learner.* catalog values (via the
- *      AIVO_LEARNER_SAFETY_CATALOG override, so the real catalog is never
- *      edited by a test)
+ *      AIVO_LEARNER_SAFETY_CATALOG override)
  *
- * The probes live under real scanned service dirs but are removed in a
- * finally, and their basenames are distinctive so a crashed run is obvious.
+ * WHERE THE PROBES LIVE. Each probe is written into a scratch directory at
+ * the path it would have in the repository, and the auditor is pointed at
+ * that directory with `--root` (scripts/audit-root.mjs). Nothing is written
+ * into the real source tree. The probes used to be planted in the real tree
+ * and removed in a `finally`, which had three costs: every test and auditor
+ * running at the same moment could see them, a killed run left them behind,
+ * and each probe run overwrote the real .sweep/ findings file with the
+ * probe's findings.
+ *
+ * A scratch tree holds the probe and nothing else, so two things keep the
+ * proof honest: the auditor must NAME the probe (a failure for some other
+ * reason does not count), and the same auditor must pass on a scratch tree
+ * that has no probe (the controls below).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
-/** Run an auditor; return { code, stdout }. Never throws on non-zero exit.
- * `extraEnv` merges over process.env for auditors with env-driven overrides
- * (e.g. check-learner-safety's AIVO_LEARNER_SAFETY_CATALOG). */
-function runAuditor(script, extraEnv = null) {
+/**
+ * Run an auditor; return { code, stdout }. Never throws on non-zero exit.
+ * `root` points it at a scratch tree; without it the auditor scans this
+ * checkout. `env` merges over process.env for auditors with env-driven
+ * overrides (check-learner-safety's AIVO_LEARNER_SAFETY_CATALOG).
+ */
+function runAuditor(script, { root = null, env = null } = {}) {
   try {
-    const stdout = execFileSync("node", [path.join(ROOT, "scripts", script)], {
+    const stdout = execFileSync("node", [path.join(ROOT, "scripts", script), ...(root ? ["--root", root] : [])], {
       cwd: ROOT,
       encoding: "utf8",
-      env: extraEnv ? { ...process.env, ...extraEnv } : process.env,
+      env: env ? { ...process.env, ...env } : process.env,
+      stdio: ["ignore", "pipe", "pipe"],
     });
     return { code: 0, stdout };
   } catch (err) {
@@ -46,21 +61,36 @@ function runAuditor(script, extraEnv = null) {
   }
 }
 
-/** Write a probe file, run `fn`, then always remove the probe. */
-function withProbe(relPath, contents, fn) {
-  const abs = path.join(ROOT, relPath);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, contents, "utf8");
+/** Build a scratch tree from { relativePath: contents }, run `fn(dir)`, then remove it. */
+function withScratchTree(files, fn) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aivo-auditor-mutation-"));
   try {
-    return fn();
-  } finally {
-    try {
-      fs.rmSync(abs, { force: true });
-    } catch {
-      /* best effort */
+    for (const [rel, contents] of Object.entries(files)) {
+      const abs = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, contents, "utf8");
     }
+    return fn(dir);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/**
+ * Plant one probe at `rel` in a scratch tree and run the auditor on it.
+ * `flagged` is true only when the auditor exits non-zero AND its output
+ * names the probe.
+ */
+function auditProbe(script, rel, contents, { seed = {}, env = null } = {}) {
+  return withScratchTree({ ...seed, [rel]: contents }, (root) => {
+    const { code, stdout } = runAuditor(script, { root, env });
+    return { code, stdout, flagged: code !== 0 && stdout.includes(rel) };
+  });
+}
+
+/** check-learner-safety reads the learner copy catalog; a scratch tree carries the real one. */
+const CATALOG_REL = "apps/web/messages/en.json";
+const learnerSafetySeed = () => ({ [CATALOG_REL]: fs.readFileSync(path.join(ROOT, CATALOG_REL), "utf8") });
 
 const PROBE = "__mutation_probe__.ts";
 
@@ -79,11 +109,8 @@ export function registerProbe(app: FastifyInstance) {
   });
 }
 `;
-  const { pass } = withProbe(rel, code, () => {
-    const { code: exit, stdout } = runAuditor("check-persistence-stubs.mjs");
-    return { pass: exit !== 0, saw: stdout.includes(PROBE), stdout };
-  });
-  assert.equal(pass, true, "auditor must exit non-zero when a Map store returns");
+  const { flagged, stdout } = auditProbe("check-persistence-stubs.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must exit non-zero and name the probe when a Map store returns:\n${stdout}`);
 });
 
 test("persistence-stubs FAILS on an in-memory PGlite DB in production scope", () => {
@@ -96,8 +123,8 @@ export async function readProbe() {
   return probeDb.query("select 1");
 }
 `;
-  const flagged = withProbe(rel, code, () => runAuditor("check-persistence-stubs.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag an in-memory DB backing in production");
+  const { flagged, stdout } = auditProbe("check-persistence-stubs.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must flag an in-memory DB backing in production:\n${stdout}`);
 });
 
 test("persistence-stubs FAILS on a 501 Not-Implemented stub route", () => {
@@ -110,8 +137,8 @@ export function registerProbe(app: FastifyInstance) {
   });
 }
 `;
-  const flagged = withProbe(rel, code, () => runAuditor("check-persistence-stubs.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag a 501 stub route");
+  const { flagged, stdout } = auditProbe("check-persistence-stubs.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must flag a 501 stub route:\n${stdout}`);
 });
 
 test("prod-no-demo FAILS when a hardcoded demo identity ships in production", () => {
@@ -124,29 +151,29 @@ export async function GET() {
   return Response.json({ user: seededUser });
 }
 `;
-  const flagged = withProbe(rel, code, () => runAuditor("check-prod-no-demo.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag a hardcoded demo identity in a production route");
+  const { flagged, stdout } = auditProbe("check-prod-no-demo.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must flag a hardcoded demo identity in a production route:\n${stdout}`);
 });
 
 test("source-hygiene FAILS when truncated source is stored in a .txt under src/", () => {
   // The check1.txt class: TypeScript fragments saved as .txt production residue.
   const rel = "apps/platform-admin/src/lib/__mutation_probe__.txt";
   const code = `export const SYNC_STAGES = ["check", "fetch"] as const;\nexport f`;
-  const flagged = withProbe(rel, code, () => runAuditor("check-source-hygiene.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag code stored in a .txt under a src/ tree");
+  const { flagged, stdout } = auditProbe("check-source-hygiene.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must flag code stored in a .txt under a src/ tree:\n${stdout}`);
 });
 
 test("source-hygiene FAILS on unresolved merge-conflict markers in source", () => {
   const rel = `apps/web/src/lib/${PROBE}`;
   const code = `<<<<<<< HEAD\nexport const a = 1;\n=======\nexport const a = 2;\n>>>>>>> other\n`;
-  const flagged = withProbe(rel, code, () => runAuditor("check-source-hygiene.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag conflict markers in production source");
+  const { flagged, stdout } = auditProbe("check-source-hygiene.mjs", rel, code);
+  assert.equal(flagged, true, `auditor must flag conflict markers in production source:\n${stdout}`);
 });
 
 test("source-hygiene FAILS on editor backup residue under a production root", () => {
   const rel = "apps/help-center/src/lib/support.ts.orig";
-  const flagged = withProbe(rel, "export const stale = true;\n", () => runAuditor("check-source-hygiene.mjs").code !== 0);
-  assert.equal(flagged, true, "auditor must flag .orig backup files");
+  const { flagged, stdout } = auditProbe("check-source-hygiene.mjs", rel, "export const stale = true;\n");
+  assert.equal(flagged, true, `auditor must flag .orig backup files:\n${stdout}`);
 });
 
 // ---------------------------------------------------------------------------
@@ -165,15 +192,9 @@ export function probeSupportLevel(read: LearnerRead): number {
   return read.data?.functioningLevel ?? 1;
 }
 `;
-  const { pass, saw } = withProbe(rel, code, () => {
-    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs");
-    return {
-      pass: exit !== 0,
-      saw: stdout.includes(PROBE) && stdout.includes("level-1 fallback reintroduced"),
-    };
-  });
-  assert.equal(pass, true, "auditor must exit non-zero when a `?? 1` level fallback returns");
-  assert.equal(saw, true, "auditor must NAME the probe file in a level-1 fallback finding");
+  const { flagged, stdout } = auditProbe("check-learner-safety.mjs", rel, code, { seed: learnerSafetySeed() });
+  assert.equal(flagged, true, `auditor must exit non-zero and name the probe when a \`?? 1\` level fallback returns:\n${stdout}`);
+  assert.ok(stdout.includes("level-1 fallback reintroduced"), "the finding is the level-1 fallback one");
 });
 
 test("learner-safety FAILS when hiddenSupportItems filtering is reintroduced", () => {
@@ -187,50 +208,79 @@ export const probePresentation = {
 };
 export const probeVisible = SUPPORT_FLOOR.filter((id) => id !== "aac_input");
 `;
-  const { pass, saw } = withProbe(rel, code, () => {
-    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs");
-    return {
-      pass: exit !== 0,
-      saw:
-        stdout.includes(PROBE) &&
-        stdout.includes("hiddenSupportItems") &&
-        stdout.includes("support floor filtered"),
-    };
-  });
-  assert.equal(pass, true, "auditor must exit non-zero when support filtering returns");
-  assert.equal(saw, true, "auditor must NAME the probe file for both filtering patterns");
+  const { flagged, stdout } = auditProbe("check-learner-safety.mjs", rel, code, { seed: learnerSafetySeed() });
+  assert.equal(flagged, true, `auditor must exit non-zero and name the probe when support filtering returns:\n${stdout}`);
+  assert.ok(
+    stdout.includes("hiddenSupportItems") && stdout.includes("support floor filtered"),
+    "the findings cover both filtering patterns",
+  );
 });
 
 test("learner-safety FAILS on banned vocabulary in a learner.* catalog value", () => {
   // Red-team class: clinical/pressure language on learner surfaces. The probe
-  // catalog is passed via AIVO_LEARNER_SAFETY_CATALOG so the REAL en.json is
-  // never touched by a test.
-  const rel = "scripts/__tests__/__mutation_probe_catalog__.json";
+  // catalog lives in the scratch tree and is named by
+  // AIVO_LEARNER_SAFETY_CATALOG, so the REAL en.json is never touched.
+  const rel = "__mutation_probe_catalog__.json";
   const catalog = JSON.stringify(
     { learner: { home: { probeBanner: "You are on level 3 today" } } },
     null,
     2,
   );
-  const { pass, saw } = withProbe(rel, catalog, () => {
-    const { code: exit, stdout } = runAuditor("check-learner-safety.mjs", {
-      AIVO_LEARNER_SAFETY_CATALOG: rel,
-    });
-    return {
-      pass: exit !== 0,
-      saw:
-        stdout.includes("learner.home.probeBanner") &&
-        stdout.includes("banned learner vocabulary"),
-    };
+  const { flagged, stdout } = auditProbe("check-learner-safety.mjs", rel, catalog, {
+    env: { AIVO_LEARNER_SAFETY_CATALOG: rel },
   });
-  assert.equal(pass, true, "auditor must exit non-zero on banned learner vocabulary");
-  assert.equal(saw, true, "auditor must report the flat learner.* key that carries it");
+  assert.equal(flagged, true, `auditor must exit non-zero on banned learner vocabulary:\n${stdout}`);
+  assert.ok(
+    stdout.includes("learner.home.probeBanner") && stdout.includes("banned learner vocabulary"),
+    "auditor must report the flat learner.* key that carries it",
+  );
 });
 
-test("baseline: the auditors PASS on the real tree (no probes present)", () => {
-  // Sanity check the harness itself — with no probe planted the gate is green,
-  // so a failing mutation test above is caused by the probe, not a dirty tree.
-  assert.equal(runAuditor("check-persistence-stubs.mjs").code, 0);
-  assert.equal(runAuditor("check-source-hygiene.mjs").code, 0);
+test("control: each auditor PASSES on a scratch tree that has no probe", () => {
+  // The other half of every mutation proof above: on the same kind of tree
+  // without the probe the auditor is green, so a non-zero exit there is caused
+  // by the probe and by nothing about scanning a scratch directory.
+  for (const script of ["check-persistence-stubs.mjs", "check-prod-no-demo.mjs", "check-source-hygiene.mjs"]) {
+    const { code, stdout } = withScratchTree({}, (root) => runAuditor(script, { root }));
+    assert.equal(code, 0, `${script} must pass on an empty scratch tree:\n${stdout}`);
+  }
+  const { code, stdout } = withScratchTree(learnerSafetySeed(), (root) => runAuditor("check-learner-safety.mjs", { root }));
+  assert.equal(code, 0, `check-learner-safety must pass on a scratch tree that holds only the real catalog:\n${stdout}`);
+});
+
+test("--root fails closed: a missing value or a path that is not a directory exits 2", () => {
+  // A typo must never turn a gate into a pass over an empty tree.
+  const missing = path.join(os.tmpdir(), "aivo-auditor-mutation-no-such-directory");
+  for (const script of ["check-persistence-stubs.mjs", "check-prod-no-demo.mjs", "check-source-hygiene.mjs", "check-learner-safety.mjs"]) {
+    assert.equal(runAuditor(script, { root: missing }).code, 2, `${script} --root <missing directory>`);
+  }
+});
+
+test("no probe is left in the real tree", () => {
+  // Where an older version of this test planted its probes. A killed run could
+  // leave one behind; nothing writes there now, so finding one means it is
+  // stale and should be deleted.
+  const formerProbePaths = [
+    `services/tutor-svc/src/routes/${PROBE}`,
+    `services/tutor-svc/src/lib/${PROBE}`,
+    `apps/web/src/app/api/${PROBE}`,
+    "apps/platform-admin/src/lib/__mutation_probe__.txt",
+    `apps/web/src/lib/${PROBE}`,
+    "apps/help-center/src/lib/support.ts.orig",
+    `apps/web/src/components/learner/${PROBE}`,
+    `apps/web/src/components/learner/lesson-shell/${PROBE}`,
+    "scripts/__tests__/__mutation_probe_catalog__.json",
+  ];
+  const left = formerProbePaths.filter((rel) => fs.existsSync(path.join(ROOT, rel)));
+  assert.deepEqual(left, [], "stale mutation probes in the source tree; delete them");
+});
+
+test("baseline: the auditors PASS on the real tree", () => {
+  // The gates themselves are green on this checkout.
+  for (const script of ["check-persistence-stubs.mjs", "check-prod-no-demo.mjs", "check-source-hygiene.mjs"]) {
+    const { code, stdout } = runAuditor(script);
+    assert.equal(code, 0, `${script} must pass on the untouched repo:\n${stdout}`);
+  }
 });
 
 test("baseline: learner-safety PASSES on the untouched repo", () => {

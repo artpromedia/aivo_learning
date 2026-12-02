@@ -162,6 +162,8 @@ function runInScratchRoot(script, files) {
       path.join(ROOT, "scripts", "release", "next-route-handlers.mjs"),
       path.join(root, "scripts", "release", "next-route-handlers.mjs"),
     );
+    // check-persistence-stubs imports this one too (its --root option).
+    fs.copyFileSync(path.join(ROOT, "scripts", "audit-root.mjs"), path.join(root, "scripts", "audit-root.mjs"));
     for (const [rel, text] of Object.entries(files)) {
       fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
       fs.writeFileSync(path.join(root, rel), text);

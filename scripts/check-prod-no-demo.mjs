@@ -34,10 +34,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { resolveAuditRoot } from "./audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+// `--root <dir>` scans another tree instead of this checkout (see
+// audit-root.mjs). The mutation tests use it to plant probes in a scratch
+// directory.
+const ROOT = resolveAuditRoot(path.resolve(__dirname, ".."));
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");

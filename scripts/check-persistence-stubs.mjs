@@ -66,10 +66,17 @@ import {
   NEXT_ROUTE_SCAN_ROOTS,
   nextRouteHandlerMethods,
 } from "./release/next-route-handlers.mjs";
+import { resolveAuditRoot } from "./audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+const IS_MAIN = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(process.argv[1]).href;
+// `--root <dir>` scans another tree instead of this checkout (see
+// audit-root.mjs). The mutation tests use it to plant probes in a scratch
+// directory.
+// Read only when this file is the entry point: a test that imports the module
+// keeps the checkout as its root whatever the test runner's own arguments are.
+const ROOT = IS_MAIN ? resolveAuditRoot(path.resolve(__dirname, "..")) : path.resolve(__dirname, "..");
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");
@@ -1144,6 +1151,6 @@ function run() {
 
 // Only scan + exit when invoked directly (CI). When imported (mutation tests)
 // the module exposes scanText / recognizers without running or exiting.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (IS_MAIN) {
   run();
 }
