@@ -669,6 +669,110 @@ jobs:
             scripts/__tests__/route-intent-contract-audit.test.mjs \
             scripts/__tests__/workflow-postgres-tcp-health.test.mjs
 
+      # The rule behind the step above, applied to every script test. A file
+      # under scripts/**/__tests__ fails this step when no blocking step runs
+      # it on a pull request into main or a push to main, unless
+      # scripts/ci/check-script-tests-run.mjs exempts it with a reason. A step
+      # under continue-on-error and a workflow that starts only on dispatch,
+      # schedule or release branches do not count. The check also holds each
+      # test that skips without a tool (gitleaks, pgbackrest, a migrated
+      # Postgres) to the job that supplies the tool. Its own test runs first.
+      # Node + python3/PyYAML, about 5 s.
+      - name: Every script self-test runs on changes to main
+        run: |
+          node --test scripts/ci/__tests__/check-script-tests-run.test.mjs
+          node scripts/ci/check-script-tests-run.mjs
+
+      # The next three steps run the script tests that check found in no job
+      # on changes to main. They are grouped by what they pin, so a red step
+      # names the area. None needs a network, a credential or a database, and
+      # each writes only under the system temp directory. Together: 442 cases
+      # in about 45 s, measured one file at a time, as a 2-core runner runs
+      # them.
+      #
+      # First, the release gate's own auditors. ci.yml release-gate runs the
+      # auditors (pnpm release:gate) and the tutor-agent gates; this job runs
+      # the platform-admin no-fixtures, subject-screen and journey-manifest
+      # gates. Most of these tests prove a gate passes on the real tree and
+      # fails on a planted defect; the rest pin the wiring a gate reads.
+      # auditor-mutation.test.mjs stays out of this list on purpose: it plants
+      # probe files in the real source trees these tests scan, and it already
+      # runs alone, as the audit:mutation gate of release-gate.
+      - name: Release-gate auditor self-tests
+        run: |
+          node --test \
+            scripts/__tests__/run-all-audits.test.mjs \
+            scripts/__tests__/check-no-coming-soon.test.mjs \
+            scripts/__tests__/check-persistence-stubs.test.mjs \
+            scripts/__tests__/next-app-route-audits.test.mjs \
+            scripts/__tests__/next-route-handlers.test.mjs \
+            scripts/__tests__/generate-journey-inventory-methods.test.mjs \
+            scripts/__tests__/approved-marketing-click-bindings.test.mjs \
+            scripts/__tests__/learner-stage-audit-wiring.test.mjs \
+            scripts/__tests__/learner-stage-guardrails.test.mjs \
+            scripts/__tests__/mobile-store-identity.test.mjs \
+            scripts/__tests__/check-tutor-agent-gates.test.mjs \
+            scripts/__tests__/check-platform-admin-no-fixtures.test.mjs \
+            scripts/__tests__/check-subject-screen-coverage.test.mjs \
+            scripts/__tests__/check-journey-manifest.test.mjs
+
+      # Second, the pins on workflows and lanes: steps that must exist in
+      # ci.yml and e2e.yml, committed shell-script modes, the reused-database
+      # proof, the Clerk capability gate and lane summary, the release/*
+      # persona ruleset and its seeded personas, the wiring gate. Four of
+      # these ran only in workflows a pull request into main never starts:
+      # clerk-capability-gate in the two deploy workflows, check-wiring-gate
+      # and the two seed-staging-personas suites in
+      # adaptive-persona-release-gate.yml (release/* only). They still run
+      # there; a change that breaks one now fails here first.
+      - name: Workflow, lane and fixture pin self-tests
+        run: |
+          node --test \
+            scripts/__tests__/e2e-helper-tests-ci.test.mjs \
+            scripts/__tests__/reused-db-ci-step.test.mjs \
+            scripts/__tests__/workflow-memory-peaks.test.mjs \
+            scripts/__tests__/check-shell-script-modes.test.mjs \
+            scripts/ci/__tests__/reused-db-twice.test.mjs \
+            scripts/ci/__tests__/e2e-heavy-isolation.test.mjs \
+            scripts/ci/__tests__/model-runtime-balancer-supply-chain.test.mjs \
+            scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs \
+            scripts/ci/__tests__/check-wiring-gate.test.mjs \
+            scripts/ci/__tests__/clerk-capability-gate.test.mjs \
+            scripts/ci/__tests__/clerk-lane-truthful-summary.test.mjs \
+            scripts/ci/__tests__/deployed-capability-preflight.test.mjs \
+            scripts/ci/__tests__/auth-traceability.test.mjs \
+            scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
+            scripts/ops/__tests__/seed-staging-personas.test.mjs \
+            scripts/ops/__tests__/seed-staging-personas-lj.test.mjs
+
+      # Third, release evidence, deploy and smoke scripts: the agent scorecard
+      # gate and verifier, the launch and release evidence manifests, the
+      # same-SHA closure aggregator, the image-evidence and operator-status
+      # gates, the kubeconfig writer, and the smoke scripts against local
+      # fixture servers. One of these ran only off main:
+      # marketing-public-domain in marketing-public-smoke.yml (schedule,
+      # dispatch and after a deploy).
+      - name: Release evidence, deploy and smoke script self-tests
+        run: |
+          node --test \
+            scripts/__tests__/agent-eval-gate.test.mjs \
+            scripts/__tests__/evidence-launch.test.mjs \
+            scripts/__tests__/release-manifest-cert.test.mjs \
+            scripts/__tests__/e2e-closure.test.mjs \
+            scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/release-evidence-manifest.test.mjs \
+            scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
+            scripts/ci/__tests__/check-operator-status-drift.test.mjs \
+            scripts/ci/__tests__/check-release-scope-metadata.test.mjs \
+            scripts/ci/__tests__/ops-drill-remediation.test.mjs \
+            scripts/ci/__tests__/write-kubeconfig.test.mjs \
+            scripts/smoke/__tests__/smoke-all-held.test.mjs \
+            scripts/smoke/__tests__/smoke-app-links.test.mjs \
+            scripts/smoke/__tests__/smoke-store-listings.test.mjs \
+            scripts/smoke/__tests__/platform-login-gate.test.mjs \
+            scripts/smoke/__tests__/marketing-public-domain.test.mjs \
+            scripts/focus/__tests__/check-certification-evidence.test.mjs
+
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
       # invitation lease, the public enquiry stack's fail-closed build and
       # Redis checks, the lesson-ready waits). They ran in no job. Node's own
@@ -2428,6 +2532,32 @@ jobs:
 
       - name: Curriculum gate self-tests (planted defects fail)
         run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs scripts/curriculum/__tests__/k12-7-tooling.test.mjs scripts/curriculum/__tests__/k12-7-delivery.test.mjs scripts/review/__tests__/sign-scored-lesson-review.test.mjs scripts/curriculum/__tests__/k12-7-v3-review-handoff.test.mjs packages/db/scripts/__tests__/assessment-bank-v3-handoff.test.mjs
+
+      # Curriculum self-tests that ran in no job on changes to main (found by
+      # scripts/ci/check-script-tests-run.mjs): the 14 backend handoff vectors
+      # against the built lesson-shell runtime, the wave 1 to 4 lesson packs
+      # against the content-pack validators, the 224-matrix duplication and
+      # leakage detector, and the drift checks of four generators (v3
+      # calibration, CR classification, HS math course inventory, review
+      # queue). They import the dist built above. k12-7-v3-calibration ran
+      # only in import-assessment-bank.yml, which starts on dispatch. 35
+      # cases in about 30 s, one file at a time.
+      # model-stack-readiness.test.mjs is not here: its generator reads a base
+      # file with `git show <sha>`, and this checkout is depth 1. It is on the
+      # check's exemption list with that reason.
+      - name: Curriculum handoff, lesson-pack and generator self-tests
+        run: |
+          node --test \
+            scripts/curriculum/__tests__/backend-handoff-vectors.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave1-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave2-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave3-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/k12-9-wave4-lesson-packs.test.mjs \
+            scripts/curriculum/__tests__/matrix-224-quality.test.mjs \
+            scripts/curriculum/__tests__/k12-7-v3-calibration.test.mjs \
+            scripts/curriculum/__tests__/k12-7-v3-cr-classification.test.mjs \
+            scripts/curriculum/__tests__/k12-7-hs-math-course-inventory.test.mjs \
+            scripts/curriculum/__tests__/k12-9-review-queue-lib.test.mjs
 
       # Resolver parity invokes identity-svc's TypeScript implementation. The
       # Python-only matrix has no Node dependencies, so run it here with both

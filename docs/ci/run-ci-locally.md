@@ -82,6 +82,14 @@ and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
 `ci:flag-parity`, `assessment:bank:validate`). Read the job's `run:` steps in
 `ci.yml` for the exact list; the release gate below overlaps most of it.
 
+Every `scripts/**/__tests__/*.test.mjs` file must be run by a blocking step of
+a job that starts on a pull request into main or a push to main.
+`node scripts/ci/check-script-tests-run.mjs` (verify-static) fails when one is
+not; `--report` prints the job that runs each file. A new script test goes into
+a `node --test` step (verify-static if it needs only Node), or onto that
+check's exemption list with the reason. A test that skips without a tool is
+listed there too, with the job that supplies the tool.
+
 ### helm, kustomize and kubeconform on PATH
 
 ```bash
