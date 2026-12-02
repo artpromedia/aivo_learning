@@ -24,9 +24,16 @@ opens an issue 5 days before.
 
 Owner decision (2026-11-29): if self-hosted models are not ready for learner
 serving by the current deadline, extend hosted testing rather than cut over
-prematurely. The current last day remains 2026-12-05. An extension is not
-automatic: choose an end date and release a new reviewed commit before expiry,
-respecting the 14-day limit and existing consent and serving gates.
+prematurely. An extension is not automatic: choose an end date and release a
+new reviewed commit before expiry, respecting the 14-day limit and existing
+consent and serving gates.
+
+Owner decision (2026-12-02): extend. The last day moved from 2026-12-05 to
+2026-12-16, the latest date the 14-day limit allowed on the day of the change.
+The reminder workflow reports the window again from 2026-12-11 and the CI gate
+fails again from 2026-12-13, unless the settings are rolled back first.
+Production serves the new date only after the commit is deployed (section 2);
+until then the running pods still stop hosted egress after 2026-12-05.
 
 - **Roll back (DV-1a):** remove the time-boxed keys from
   `values-production-ai-svc.yaml`, set `AIVO_LESSON_SCRIPT_MODE: "authored_only"`
