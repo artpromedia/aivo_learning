@@ -304,7 +304,14 @@ export function prepareIdempotencyRoute(
  */
 export function isReclaimablePrepareOperation(classified: ClassifiedPrepareOperation): boolean {
   if (classified.state === "expired") return true;
-  if (classified.state === "refused") return classified.body.retryable !== false;
+  if (classified.state === "refused") {
+    // A served-gate refusal is a reading of state that changes without the
+    // client doing anything: an unsure verdict expires, a rejected script is
+    // replaced, a deploy changes the review basis. Reading it again costs one
+    // verdict-cache lookup. So it never pins the key for the TTL, whatever
+    // its `retryable` hint tells the client about an immediate retry.
+    return classified.body.retryable !== false || classified.body.code === "lesson_gate_failed";
+  }
   return false;
 }
 
