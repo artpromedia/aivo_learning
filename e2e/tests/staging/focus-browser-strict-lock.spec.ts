@@ -91,8 +91,53 @@ interface PrepareEnvelope {
   sessionId?: string;
   stateContext?: { reason?: string; planId?: string; subject?: string } | null;
   resume?: { sessionId?: string } | null;
-  /** The BFF's setup-degrade envelope (`{ status: "error", error: { code } }`). */
-  error?: { code?: string; message?: string } | null;
+  /**
+   * The BFF's setup-degrade envelope (`{ status: "error", error: { code } }`),
+   * or, on a typed service refusal, learning-svc's own body, where `error` is
+   * the refusal code itself (`{ error: "lesson_gate_failed", code: "lesson_gate_failed", ... }`).
+   */
+  error?: { code?: string; message?: string } | string | null;
+  /** A typed service refusal's code and its diagnosis (codes only). */
+  code?: string;
+  failedGates?: unknown;
+  reviewFailureReasons?: unknown;
+  verdictOutcome?: unknown;
+  verdictSource?: unknown;
+}
+
+const SAFE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const safeCode = (value: unknown): string | null => (typeof value === "string" && SAFE_CODE_RE.test(value) ? value : null);
+const safeCodes = (value: unknown): string[] =>
+  Array.isArray(value) ? value.map(safeCode).filter((code): code is string => code !== null).slice(0, 8) : [];
+
+/** The BFF envelope's own error code (`SERVICE_UNREACHABLE`, ...); null for a service body. */
+function bffErrorCode(envelope: PrepareEnvelope | null): string | null {
+  const error = envelope?.error;
+  return error && typeof error === "object" ? safeCode(error.code) : null;
+}
+
+/**
+ * The typed refusal code a service body carries, read the way the shell's
+ * client reads it (`typedServiceRefusalCode` in apps/web/src/lib/api/lesson-shell.ts):
+ * `{ code }` or `{ error: { code } }`, and never the BFF's own
+ * `{ status: "error" }` envelope.
+ */
+function typedRefusalCode(envelope: PrepareEnvelope | null): string | null {
+  if (!envelope || envelope.status === "error") return null;
+  return safeCode(envelope.code) ?? bffErrorCode(envelope);
+}
+
+/** A refused prepare in one line, codes only: what the stage was told, never the payload. */
+function describeRefusal(envelope: PrepareEnvelope | null): string {
+  const parts = [`code=${typedRefusalCode(envelope) ?? bffErrorCode(envelope) ?? "n/a"}`];
+  const gates = safeCodes(envelope?.failedGates);
+  const reasons = safeCodes(envelope?.reviewFailureReasons);
+  if (gates.length > 0) parts.push(`failedGates=${gates.join(",")}`);
+  const outcome = safeCode(envelope?.verdictOutcome);
+  const source = safeCode(envelope?.verdictSource);
+  if (outcome || source) parts.push(`verdict=${outcome ?? "none"}(${source ?? "unknown"})`);
+  if (reasons.length > 0) parts.push(`reasons=${reasons.join(",")}`);
+  return parts.join(" ");
 }
 
 const CORRELATION_HEADERS = ["x-request-id", "x-correlation-id", "x-aivo-request-id", "cf-ray"] as const;
@@ -144,11 +189,23 @@ async function observePrepare(response: Response): Promise<PrepareObservation> {
   };
 }
 
-/** True when the BFF answered a setup-degrade: `dual()` will now ask the web-local mirror. */
+/**
+ * True when the BFF answered a setup-degrade: `dual()` will now ask the web-local mirror.
+ *
+ * A 502/503 that carries learning-svc's own typed refusal is the configured
+ * service declining, not a lost response: `dual()` surfaces it and never asks
+ * the mirror, so there is no second prepare to wait for. Deploy — Staging
+ * #1265: the served-lesson gate refused the lesson (503 `lesson_gate_failed`),
+ * this spec read the 503 as a setup-degrade and waited 30 s for a web-local
+ * prepare that could not come, and the report showed a timeout instead of the
+ * refusal.
+ */
 function isSetupDegrade(observed: PrepareObservation): boolean {
+  if (observed.authority !== "learning-svc" || typedRefusalCode(observed.envelope) !== null) return false;
   return (
-    observed.authority === "learning-svc" &&
-    (observed.httpStatus === 502 || observed.httpStatus === 503 || SETUP_DEGRADE_CODES.has(observed.envelope?.error?.code ?? ""))
+    observed.httpStatus === 502 ||
+    observed.httpStatus === 503 ||
+    SETUP_DEGRADE_CODES.has(bffErrorCode(observed.envelope) ?? "")
   );
 }
 
@@ -319,7 +376,11 @@ async function openFreshLesson(
         resumeOffered,
         httpStatus: observed.httpStatus,
         preparationStatus: envelope?.status ?? null,
-        errorCode: envelope?.error?.code ?? null,
+        errorCode: typedRefusalCode(envelope) ?? bffErrorCode(envelope),
+        failedGates: safeCodes(envelope?.failedGates),
+        reviewFailureReasons: safeCodes(envelope?.reviewFailureReasons),
+        verdictOutcome: safeCode(envelope?.verdictOutcome),
+        verdictSource: safeCode(envelope?.verdictSource),
         stateContextReason: envelope?.stateContext?.reason ?? null,
         stateContextPlanId: envelope?.stateContext?.planId ?? null,
         hasSessionId: Boolean(envelope?.sessionId),
@@ -333,7 +394,7 @@ async function openFreshLesson(
   expect(
     observed.httpStatus,
     `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `code=${envelope?.error?.code ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
+      `${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
   ).toBeLessThan(400);
   expect(
     envelope?.status,
