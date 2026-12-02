@@ -3,7 +3,13 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildModelStackReadiness } from "../build-model-stack-readiness.mjs";
+import {
+  BASE_SNAPSHOT_REL,
+  buildModelStackReadiness,
+  projectBaseCoverage,
+  readBaseCoverageFromGit,
+  serializeBaseSnapshot,
+} from "../build-model-stack-readiness.mjs";
 import { REMEDIATION_PACK_SPECS } from "../k12-8-remediation-packs.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,6 +22,40 @@ test("Workstream 2 model-stack readiness artifacts match generator output (zero 
     const actual = readFileSync(path.join(OUT_DIR, name), "utf8");
     assert.equal(actual, expected, `${name} drifted from build-model-stack-readiness.mjs`);
   }
+});
+
+test("the base snapshot is internally consistent and needs no git history", () => {
+  // The generator reads its "before" figures from this committed file, so it
+  // runs on a shallow checkout (CI checks out one commit).
+  const snapshot = JSON.parse(readFileSync(path.join(REPO_ROOT, BASE_SNAPSHOT_REL), "utf8"));
+  assert.equal(snapshot.schema, "aivo.grade-learner-coverage-base-snapshot/v1");
+  assert.match(snapshot.baseSha, /^[0-9a-f]{40}$/);
+  assert.match(snapshot.sourceSha256, /^[0-9a-f]{64}$/);
+  assert.equal(snapshot.platformRowCount, 672);
+  assert.equal(
+    Object.values(snapshot.statusCounts).reduce((sum, n) => sum + n, 0),
+    snapshot.platformRowCount,
+    "status counts add up to the row count",
+  );
+  assert.equal(snapshot.unavailableRows.length, snapshot.statusCounts.unavailable);
+  assert.equal(new Set(snapshot.unavailableRows.map((row) => row.id)).size, snapshot.unavailableRows.length);
+  for (const row of snapshot.unavailableRows) {
+    assert.deepEqual(Object.keys(row), ["id", "cellId", "grade", "subject", "tutor", "blockers"]);
+    assert.ok(Array.isArray(row.blockers) && row.blockers.length > 0, `${row.id} names its blockers`);
+  }
+});
+
+test("the base snapshot equals what the base commit holds", (t) => {
+  const raw = readBaseCoverageFromGit();
+  if (raw === null) {
+    t.skip("the base commit is not in this checkout (shallow clone); the snapshot's own checks still ran");
+    return;
+  }
+  assert.equal(
+    readFileSync(path.join(REPO_ROOT, BASE_SNAPSHOT_REL), "utf8"),
+    serializeBaseSnapshot(projectBaseCoverage(raw)),
+    `${BASE_SNAPSHOT_REL} differs from the base commit; rebuild it with --write-base-snapshot`,
+  );
 });
 
 test("All 672 platform rows have 0 unavailable and honest 0 passed after K12-8 remediation", () => {

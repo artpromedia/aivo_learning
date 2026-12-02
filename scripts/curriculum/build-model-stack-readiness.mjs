@@ -20,9 +20,17 @@
  *   - Never mutates attested skill graphs or fabricates human educator reviews,
  *     live client device receipts (`passed = 0`), or live model/GPU scores.
  *
+ * The "before" figures come from the audit base commit. They are read from a
+ * committed snapshot (`grade-learner-coverage.base-04d7587b.json`), not from
+ * git history, so the generator and its test run on a shallow checkout. The
+ * snapshot holds only what this generator reads from the base file: the row
+ * count per status and the rows that were unavailable.
+ *
  * Usage:
  *   node scripts/curriculum/build-model-stack-readiness.mjs           # write
  *   node scripts/curriculum/build-model-stack-readiness.mjs --check   # verify
+ *   node scripts/curriculum/build-model-stack-readiness.mjs --write-base-snapshot
+ *       # rebuild the snapshot from the base commit (needs that commit locally)
  */
 
 import { execFileSync } from "node:child_process";
@@ -36,6 +44,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "../..");
 const OUT_DIR = path.join(REPO_ROOT, "docs/curriculum/model-stack-2026-11");
 const BASE_SHA = "04d7587bae574c6da8a6f295ebaebd76389e7f4e";
+const BASE_SOURCE_REL = "docs/curriculum/k12-7/grade-learner-coverage.generated.json";
+export const BASE_SNAPSHOT_REL = "docs/curriculum/k12-7/grade-learner-coverage.base-04d7587b.json";
+const BASE_SNAPSHOT_SCHEMA = "aivo.grade-learner-coverage-base-snapshot/v1";
 
 const GRADES = [
   "Pre-K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
@@ -126,13 +137,63 @@ function sha256Text(text) {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
 
-function loadBaseGradeLearnerCoverage() {
-  const raw = execFileSync(
-    "git",
-    ["show", `${BASE_SHA}:docs/curriculum/k12-7/grade-learner-coverage.generated.json`],
-    { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
-  );
-  return JSON.parse(raw);
+/**
+ * The part of the base commit's coverage file this generator reads, as the
+ * snapshot stores it. `raw` is the file's text at the base commit.
+ */
+export function projectBaseCoverage(raw) {
+  const rows = JSON.parse(raw).platformRows;
+  const statusCounts = {};
+  for (const row of rows) statusCounts[row.status] = (statusCounts[row.status] ?? 0) + 1;
+  return {
+    schema: BASE_SNAPSHOT_SCHEMA,
+    baseSha: BASE_SHA,
+    sourcePath: BASE_SOURCE_REL,
+    sourceSha256: sha256Text(raw),
+    platformRowCount: rows.length,
+    statusCounts: Object.fromEntries(Object.entries(statusCounts).sort(([a], [b]) => a.localeCompare(b))),
+    unavailableRows: rows
+      .filter((row) => row.status === "unavailable")
+      .map((row) => ({
+        id: row.id,
+        cellId: row.cellId,
+        grade: row.grade,
+        subject: row.subject,
+        tutor: row.tutor,
+        blockers: row.blockers,
+      })),
+  };
+}
+
+/**
+ * The coverage file's text at the base commit, or null when that commit is
+ * not in the local object store (a shallow checkout).
+ */
+export function readBaseCoverageFromGit() {
+  try {
+    return execFileSync("git", ["show", `${BASE_SHA}:${BASE_SOURCE_REL}`], {
+      cwd: REPO_ROOT,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return null;
+  }
+}
+
+export function serializeBaseSnapshot(snapshot) {
+  return `${JSON.stringify(snapshot, null, 2)}\n`;
+}
+
+function loadBaseCoverageSnapshot() {
+  const snapshot = readJson(BASE_SNAPSHOT_REL);
+  if (snapshot.schema !== BASE_SNAPSHOT_SCHEMA || snapshot.baseSha !== BASE_SHA) {
+    throw new Error(
+      `${BASE_SNAPSHOT_REL} is not the snapshot of ${BASE_SHA}; rebuild it with --write-base-snapshot`,
+    );
+  }
+  return snapshot;
 }
 
 async function importBuiltModule(relPath) {
@@ -244,7 +305,7 @@ export async function buildModelStackReadiness() {
   const skillGraphs = await importBuiltModule("packages/skill-graphs/dist/index.js");
   const { REMEDIATION_PACK_SPECS } = await importBuiltModule("scripts/curriculum/k12-8-remediation-packs.mjs");
 
-  const baseCoverage = loadBaseGradeLearnerCoverage();
+  const baseCoverage = loadBaseCoverageSnapshot();
   const currentCoverage = readJson("docs/curriculum/k12-7/grade-learner-coverage.generated.json");
   const casesDoc = readJson("docs/curriculum/grade-level-teaching-2026-11/224-cell-reproducible-cases.json");
   const depthLedger = readJson("docs/curriculum/k12-5/objective-depth-ledger.json");
@@ -306,7 +367,7 @@ export async function buildModelStackReadiness() {
   const measurementBySubject = new Map(measurementScope.subjects.map((s) => [s.subject, s]));
 
   // ── 1. Unavailable-cell remediation tickets (all 70 cells / 210 platform rows) ──
-  const baseUnavailableRows = baseCoverage.platformRows.filter((r) => r.status === "unavailable");
+  const baseUnavailableRows = baseCoverage.unavailableRows;
   const baseUnavailableByCell = new Map();
   for (const row of baseUnavailableRows) {
     if (!baseUnavailableByCell.has(row.cellId)) {
@@ -983,8 +1044,8 @@ export async function buildModelStackReadiness() {
       studioKindChecklistTotalPairsPreserved: unserved.denominators.studioKindChecklistTotalPairsPreserved,
       platformRowsBefore: {
         unavailable: baseUnavailableRows.length,
-        untested: baseCoverage.platformRows.filter((r) => r.status === "untested").length,
-        passed: baseCoverage.platformRows.filter((r) => r.status === "passed").length,
+        untested: baseCoverage.statusCounts.untested ?? 0,
+        passed: baseCoverage.statusCounts.passed ?? 0,
       },
       platformRowsAfter: {
         unavailable: currentCoverage.platformRows.filter((r) => r.status === "unavailable").length,
@@ -1094,6 +1155,16 @@ export async function buildModelStackReadiness() {
 }
 
 async function main() {
+  if (process.argv.includes("--write-base-snapshot")) {
+    const raw = readBaseCoverageFromGit();
+    if (raw === null) {
+      console.error(`Base commit ${BASE_SHA} is not in this checkout. Fetch it first: git fetch origin ${BASE_SHA}`);
+      process.exit(1);
+    }
+    writeFileSync(path.join(REPO_ROOT, BASE_SNAPSHOT_REL), serializeBaseSnapshot(projectBaseCoverage(raw)), "utf8");
+    console.log(`Wrote ${BASE_SNAPSHOT_REL} from ${BASE_SHA}.`);
+    return;
+  }
   const check = process.argv.includes("--check");
   const { files } = await buildModelStackReadiness();
   if (check) {
