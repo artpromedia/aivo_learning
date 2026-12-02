@@ -651,6 +651,24 @@ jobs:
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
+      # Journey lane and release-gate self-tests that ran in no job, which is
+      # how each of them went red unseen: a staging spec missing from the
+      # expected-journeys list, a copy-selector baseline above its real
+      # count, a mutation aimed at a string the source no longer contained, a
+      # Postgres health check on the unix socket. assert-journeys-ran decides
+      # whether a journey lane passes, so its own tests belong in CI too.
+      # Pure Node, no network, no credentials: 80 cases in about 5 s.
+      - name: Journey lane + release gate self-tests
+        run: |
+          node --test \
+            scripts/ci/__tests__/assert-journeys-ran.test.mjs \
+            scripts/ci/__tests__/collect-journey-cases.test.mjs \
+            scripts/ci/__tests__/staging-journeys-expected.test.mjs \
+            scripts/ci/__tests__/copy-selector-ratchet.test.mjs \
+            scripts/ci/__tests__/model-product-route.test.mjs \
+            scripts/__tests__/route-intent-contract-audit.test.mjs \
+            scripts/__tests__/workflow-postgres-tcp-health.test.mjs
+
       # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
       # invitation lease, the public enquiry stack's fail-closed build and
       # Redis checks, the lesson-ready waits). They ran in no job. Node's own
