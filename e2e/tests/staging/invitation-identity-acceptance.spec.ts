@@ -26,6 +26,22 @@ async function signIn(page: Page, email: string, password: string) {
   await page.waitForURL((url) => !url.pathname.startsWith("/signin"), { timeout: 30_000 });
 }
 
+/**
+ * Gated behind sign-in (`/signin?returnTo=…`). Asserted WITHOUT `toHaveURL`:
+ * its failure message prints the actual URL, which carries the token.
+ */
+async function expectSignInRedirect(page: Page) {
+  await expect
+    .poll(
+      () => {
+        const url = new URL(page.url());
+        return url.pathname === "/signin" && url.searchParams.has("returnTo");
+      },
+      { message: "expected a redirect to /signin with a returnTo (token-bearing URL withheld)" },
+    )
+    .toBe(true);
+}
+
 // Token-bearing URLs would land verbatim in a Playwright trace (which cannot
 // be redacted after capture); tracing is off for this flow and the
 // redactedPage fixture keeps token-scrubbed page/console diagnostics.
@@ -100,7 +116,20 @@ test.describe("identity invitation acceptance", () => {
   });
 
   test("malformed identity tokens fail closed without consumption", async ({ redactedPage: page }) => {
-    await page.goto("/accept-invite?token=malformed-e2e-token");
-    await expect(page.getByTestId(/invite-unavailable-(invalid|unknown)/)).toBeVisible();
+    const token = "malformed-e2e-token";
+    // identity-svc does not know the token: there is nothing to preview and nothing to consume.
+    const preview = await page.request.get(`/api/bff/identity/api/auth/invite/${encodeURIComponent(token)}`);
+    expect([400, 404], "an unknown identity token is refused as a client error, never previewed").toContain(preview.status());
+    // A token identity-svc does not know may still be a private family offer,
+    // which only its signed-in recipient can read, so a signed-out visitor is
+    // asked to sign in and is shown no invitation (accept-invite/page.tsx,
+    // `review=recipient`). What that account then sees is asserted by
+    // "malformed collaboration tokens fail closed", which signs in: the page
+    // takes the same path for any unknown token, and a second password sign-in
+    // here would spend the parent account's sign-in cooldown.
+    await page.goto(`/accept-invite?token=${token}`);
+    await expectSignInRedirect(page);
+    await expect(page.getByTestId("invite-preview")).toHaveCount(0);
+    await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
   });
 });
