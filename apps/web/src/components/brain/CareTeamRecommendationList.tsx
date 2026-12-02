@@ -143,7 +143,7 @@ export function CareTeamRecommendationList({
           return (
             <li key={rec.id} className="rounded-lg border border-subtle bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-extrabold text-ink">{rec.title}</span>
+                <span data-testid="recommendation-title" className="text-sm font-extrabold text-ink">{rec.title}</span>
                 {schoolGoverned && (
                   <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-600">
                     <Landmark className="size-3" aria-hidden />

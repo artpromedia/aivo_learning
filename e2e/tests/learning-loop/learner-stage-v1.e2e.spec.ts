@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { startBaselineStack, seedTenant, seedUser, seedLearner, seedPremiumPlan, type BaselineStack, INTERNAL_SERVICE_TOKEN } from "../../utils/baseline-stack/client";
 import { mintTokenCookie } from "../../utils/session";
+import { LESSON_READY_STATES } from "../../utils/learner-shell";
 import { allocatePort } from "../../utils/ports";
 import { createJourneyRecorder, opaqueRef, tokenOrNull, writeJourneyReceipt } from "../../utils/journey-receipt";
 
@@ -149,8 +150,17 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       const config = await page.request.get(`${origin}/api/learner/stage-config`);
       expect(await config.json()).toMatchObject({ learnerStageV1: false });
       await page.goto(`${origin}/learner/stage/nova?resume=${sessionId}`);
-      const prompt = page.getByText((await state()).step.prompt, { exact: true }).first();
-      await continueSavedLesson(page, prompt);
+      // Ready by the legacy shell's own state contract (design/
+      // e2e-state-contracts doc 02/09): an in-step data-state once the resume
+      // offer has been taken. The offer is itself a "welcome" variant, so the
+      // state alone would read ready too early, and the step's prompt is
+      // copy, not a lifecycle signal.
+      const inStep = page.locator(
+        LESSON_READY_STATES.map(
+          (ready) => `[data-testid="lesson-shell-root"][data-state="${ready}"]:not(:has([data-testid="lesson-resume-offer"]))`,
+        ).join(", "),
+      );
+      await continueSavedLesson(page, inStep);
       await expect(page.getByTestId("lesson-shell-root")).toBeVisible();
       await expect(page.getByTestId("learner-stage-runtime")).toHaveCount(0);
     });

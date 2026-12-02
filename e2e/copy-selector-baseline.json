@@ -13,7 +13,7 @@
     "e2e/tests/ui/district-certification.ui.spec.ts": 47,
     "e2e/tests/ui/district-failure-model.ui.spec.ts": 17,
     "e2e/tests/ui/learner-redesign-a11y.ui.spec.ts": 1,
-    "e2e/tests/ui/marketing-home.ui.spec.ts": 2,
+    "e2e/tests/ui/marketing-home.ui.spec.ts": 1,
     "e2e/tests/ui/parent-resource-detail.ui.spec.ts": 2,
     "e2e/tests/ui/parent-session-review.ui.spec.ts": 3,
     "e2e/tests/ui/slow-network.ui.spec.ts": 1,

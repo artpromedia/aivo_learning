@@ -78,6 +78,11 @@ describe("FamilyReleasedReports", () => {
     expect(screen.getByRole("heading", { name: "Read an adapted passage aloud" })).toBeTruthy();
     expect(screen.getByText("The team reviewed three recent samples.")).toBeTruthy();
     expect(screen.getByText(`${R}.serviceMinutes:speech,45`)).toBeTruthy();
+    // The S12 staging journey reads the delivered minutes from this hook, so
+    // it does not depend on the translated sentence.
+    expect(
+      document.querySelector('[data-testid="report-service-minutes"][data-delivered-minutes="45"]')?.textContent,
+    ).toBe(`${R}.serviceMinutes:speech,45`);
     expect(document.querySelector('[data-viewed-report="report-1"]')).toBeTruthy();
     // Separate viewed receipt shown, while acknowledge button remains independent (not acknowledged yet).
     await waitFor(() => expect(document.querySelector("[data-viewed]")).toBeTruthy());

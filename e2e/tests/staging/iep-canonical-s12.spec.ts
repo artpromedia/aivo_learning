@@ -73,13 +73,16 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
   await test.step("Record a decision in the IEP meeting", async () => {
     await caseManager.goto(`/staff/iep/${learnerId}/meetings/${meetingId}`);
     await expect(caseManager.getByRole("heading", { name: "Decisions log" })).toBeVisible();
-    await expect(caseManager.getByText(fixture("MEETING_PURPOSE"), { exact: true })).toBeVisible();
+    await expect(caseManager.getByTestId("staff-page-purpose")).toHaveText(fixture("MEETING_PURPOSE"));
     await caseManager.getByLabel("Subject", { exact: true }).fill("Synthetic goal review");
     await caseManager.getByLabel("Decision", { exact: true }).fill(statement);
     await caseManager.getByRole("button", { name: "Record decision" }).click();
-    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+    // The entry in the Decisions log itself, found by role: the statement is
+    // unique to this run, so exactly one row of the log carries it.
+    const recordedDecision = caseManager.getByRole("region", { name: "Decisions log" }).getByRole("listitem").filter({ hasText: statement });
+    await expect(recordedDecision).toBeVisible();
     await caseManager.reload();
-    await expect(caseManager.getByText(statement, { exact: true })).toBeVisible();
+    await expect(recordedDecision).toBeVisible();
   });
 
   await test.step("Record review transitions and the guardian's bound consent", async () => {
@@ -137,7 +140,9 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     const activated = await activation;
     expect(activated.ok()).toBe(true);
     expect(await activated.json()).toMatchObject({ version: { id: versionId, state: "active" } });
-    await expect(caseManager.getByText(/Version \d+ is active — recorded by the IEP service/)).toBeVisible();
+    const activationConfirmed = caseManager.getByTestId("iep-activation-confirmed");
+    await expect(activationConfirmed).toBeVisible();
+    await expect(activationConfirmed).toHaveAttribute("data-version", /^\d+$/);
   });
 
   await test.step("The therapist's minutes reach the released family report", async () => {
@@ -151,7 +156,7 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     const recorded = await delivery;
     expect(recorded.ok()).toBe(true);
     expect(await recorded.json()).toMatchObject({ servicePrescriptionId: prescriptionId, deliveredMinutes: 15 });
-    await expect(provider.getByText("Delivery receipt")).toBeVisible();
+    await expect(provider.getByTestId("delivery-receipt")).toBeVisible();
 
     // Report authoring/release has a canonical API. Use the case manager's
     // existing browser session, then open the released copy as the guardian.
@@ -171,6 +176,6 @@ test("S12: canonical IEP from staff draft and meeting to guardian report", async
     await guardian.getByRole("button", { name: `View report — ${period.label}` }).click();
     const report = guardian.getByRole("region", { name: "Viewed progress report" });
     await expect(report.getByRole("heading", { name: statement, exact: true })).toBeVisible();
-    await expect(report.getByText(/: 15 service minutes delivered$/)).toBeVisible();
+    await expect(report.locator('[data-testid="report-service-minutes"][data-delivered-minutes="15"]')).toBeVisible();
   });
 });

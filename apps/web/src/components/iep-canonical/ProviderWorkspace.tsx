@@ -684,7 +684,7 @@ function LogSessionForm({
       </form>
 
       {result?.kind === "success" && (
-        <div role="status" className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
+        <div role="status" data-testid="delivery-receipt" className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
           <span>{result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}</span>
           <ReceiptChip id={result.deliveryId} at={result.createdAt} label="Delivery receipt" />
           <span className="font-mono text-xs text-muted-strong">ID: {result.deliveryId}</span>

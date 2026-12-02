@@ -323,7 +323,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                     {t(typeKey)}
                   </span>
                 )}
-                <div className="text-sm font-extrabold text-ink">{r.title}</div>
+                <div data-testid="recommendation-title" className="text-sm font-extrabold text-ink">{r.title}</div>
                 <p className="mt-1 text-sm leading-relaxed text-muted">{r.parentSummary}</p>
                 {hasChange && (
                   <div className="mt-2 rounded-md border border-subtle bg-card px-3.5 py-2 text-sm font-extrabold text-primary-dark">
