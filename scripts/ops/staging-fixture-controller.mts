@@ -1052,6 +1052,37 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
 }
 
 /**
+ * What to do when the review ended without a verdict. The server names the
+ * class of the failure as `review_error:<class>` (staging 1265 had only
+ * `review_not_completed`, and the cause could be read only in pod logs).
+ */
+function reviewNotCompletedHint(reasons: readonly string[]): string {
+  const cls = reasons.find((reason) => reason.startsWith("review_error:"))?.slice("review_error:".length) ?? null;
+  if (cls === "verdict_secret_missing") {
+    return (
+      "learning-svc has no verdict signing secret, so no review can produce a verdict and no retry can pass: add " +
+      "AIVO_REDTEAM_VERDICT_SECRET to the secret document aivo-staging/test-bridge (docs/runbooks/staging-platform-works.md) " +
+      "and restart learning-svc"
+    );
+  }
+  if (cls?.startsWith("independence:")) {
+    return (
+      "the reviewer was refused on independence before any review ran (code above): check the reviewer model family " +
+      "(REDTEAM_REVIEWER_MODEL_FAMILY), the generator's model family and the staging bridge override"
+    );
+  }
+  if (cls?.startsWith("verdict_cache_read") || cls?.startsWith("verdict_cache_write") || cls?.startsWith("certified_verdict_read")) {
+    return (
+      "learning-svc could not read or write the verdict it needs in the database (SQLSTATE above when the driver gave one): " +
+      "check migrations 0467 and 0471 and the service role's privileges on redteam_review_verdicts"
+    );
+  }
+  return cls
+    ? "the review threw before a verdict (error class above): read learning-svc logs under the request id above"
+    : "the review did not complete: read learning-svc logs under the request id above";
+}
+
+/**
  * What an operator should do about a refused prepare, from the codes alone.
  * Null when there is nothing specific to say.
  */
@@ -1087,7 +1118,7 @@ export function prepareRefusalHint(failedGates: readonly string[], d: PrepareRef
               (d.scriptRetired === true ? "; it was withdrawn and the next request generates a replacement" : ""),
       );
     } else {
-      lines.push("the review did not complete: read learning-svc logs under the request id above");
+      lines.push(reviewNotCompletedHint(reasons));
     }
   }
   const otherGates = failedGates.filter((gate) => gate !== REVIEW_GATE);

@@ -16,9 +16,17 @@ type Destination =
   | { kind: 'unavailable'; reason: InviteReason }
   | { kind: 'retry' };
 
-export function ColdInvitation({ token, revision, session, homeHref, currentEmail, allowTeamFallback = true }: {
+export function ColdInvitation({ token, revision, session, homeHref, currentEmail, inviteEmail = null, allowTeamFallback = true }: {
   token: string; revision?: string; session: WebAdultSession; homeHref: string;
-  currentEmail?: string | null; allowTeamFallback?: boolean;
+  currentEmail?: string | null;
+  /**
+   * The address the emailed link names (`&email=`). The access review needs
+   * it to tell a signed-in account that the invitation was sent to someone
+   * else; without it that account is offered an Accept button the service
+   * then refuses (Deploy — Staging #1265).
+   */
+  inviteEmail?: string | null;
+  allowTeamFallback?: boolean;
 }) {
   const t = useTranslations('mobile.pages.inviteGate');
   const actions = useTranslations('common.actions');
@@ -74,6 +82,6 @@ export function ColdInvitation({ token, revision, session, homeHref, currentEmai
     session={destination.verifiedRecipient ? { ...session, emailVerified: true } : session}
     homeHref={homeHref} credential={token} resolvedId={destination.id}/>;
   if (destination.kind === 'collaboration' && currentEmail) return <AcceptInviteClient token={token}
-    inviteId={null} inviteEmail={null} currentEmail={currentEmail} homeHref={homeHref}/>;
+    inviteId={null} inviteEmail={inviteEmail} currentEmail={currentEmail} homeHref={homeHref}/>;
   return <InviteUnavailable reason={destination.kind === 'unavailable' ? destination.reason : 'unknown'} token={null}/>;
 }

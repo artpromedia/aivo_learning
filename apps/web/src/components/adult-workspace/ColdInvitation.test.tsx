@@ -14,7 +14,8 @@ vi.mock('./AdultWorkspace', () => ({
     <p>{[initial.screen, initial.recordId, initial.revision, String(session.emailVerified)].join(' ')}</p>,
 }));
 vi.mock('@/components/invite/AcceptInviteClient', () => ({
-  AcceptInviteClient: ({ token }: { token: string }) => <p>Access review {token}</p>,
+  AcceptInviteClient: ({ token, inviteEmail }: { token: string; inviteEmail: string | null }) =>
+    <p data-invite-email={inviteEmail ?? ''}>Access review {token}</p>,
 }));
 vi.mock('@/components/invite/InviteUnavailable', () => ({
   InviteUnavailable: ({ reason }: { reason: string }) => <p role="alert">{reason}</p>,
@@ -59,6 +60,20 @@ describe('signed-in recipient review', () => {
     expect(await screen.findByText('Access review ' + props.token)).toBeTruthy();
     expect(wire.access).toHaveBeenCalledWith(props.token);
     expect(wire.guardian).not.toHaveBeenCalled();
+  });
+
+  // Deploy — Staging #1265: the access review was always given a null
+  // address, so an account the link was not sent to saw a plain invitation
+  // with an enabled Accept button instead of the wrong-account notice.
+  it('hands the address the link names to the access review', async () => {
+    wire.authority.mockRejectedValue(fail(404));
+    wire.access.mockResolvedValue(null);
+    wire.guardian.mockRejectedValue(fail(404));
+    render(<ColdInvitation {...props} inviteEmail="invited@example.test"/>);
+    expect((await screen.findByText('Access review ' + props.token)).getAttribute('data-invite-email')).toBe('invited@example.test');
+    cleanup();
+    render(<ColdInvitation {...props}/>);
+    expect((await screen.findByText('Access review ' + props.token)).getAttribute('data-invite-email')).toBe('');
   });
 
   it('leaves an unknown private token unavailable, even to a signed-in account', async () => {

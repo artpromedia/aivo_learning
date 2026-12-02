@@ -54,6 +54,78 @@
         "OPS_ALERT_WEBHOOK_URL"
       ]
     },
+    "@aivo/lesson-media#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/aivo-intelligence-contracts#build",
+        "@aivo/billing-entitlements#build",
+        "@aivo/content-pack#build",
+        "@aivo/pedagogy#build",
+        "@aivo/scoring#build",
+        "@aivo/tutor-surface-protocol#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/lesson-media-render#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/aivo-intelligence-contracts#build",
+        "@aivo/billing-entitlements#build",
+        "@aivo/content-pack#build",
+        "@aivo/pedagogy#build",
+        "@aivo/scoring#build",
+        "@aivo/tutor-surface-protocol#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/content-pack#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/scoring#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/comms-svc#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/audit-client#build",
+        "@aivo/billing-entitlements#build",
+        "@aivo/feature-flags#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/reports-svc#test": {
+      "dependsOn": [
+        "^build",
+        "@aivo/feature-flags#build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
+    "@aivo/scratch-pad#test": {
+      "dependsOn": [
+        "^build",
+        "build"
+      ],
+      "env": [
+        "DATABASE_URL",
+        "OPS_ALERT_WEBHOOK_URL"
+      ]
+    },
     "@aivo/design-tokens#build": {
       "dependsOn": [
         "^build"

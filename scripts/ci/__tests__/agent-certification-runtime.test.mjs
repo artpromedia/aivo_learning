@@ -320,6 +320,78 @@ test("anthropic-interim requires an active hosted window, a key and an anthropic
   assert.notEqual(resolveServing({ ...f.env, AIVO_CERTIFICATION_SERVING: "hosted", ANTHROPIC_API_KEY: "k" }).status, 0);
 });
 
+// A registry that refuses `pull` a set number of times, and a `sleep` that
+// records its argument and returns at once (the fixture directory is first on
+// PATH, so the step's own `sleep` resolves to it).
+function flakyRegistry(f, pullFailures) {
+  const failures = join(f.dir, "docker-pull-failures");
+  const sleeps = join(f.dir, "sleep-calls");
+  writeFileSync(failures, String(pullFailures));
+  writeFileSync(sleeps, "");
+  writeFileSync(join(f.dir, "docker"), `#!/usr/bin/env node
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+const args = process.argv.slice(2);
+appendFileSync(process.env.DOCKER_CALLS, JSON.stringify(args) + "\\n");
+if (args[0] === "pull") {
+  const left = Number(readFileSync(process.env.DOCKER_PULL_FAILURES, "utf8"));
+  if (left > 0) {
+    writeFileSync(process.env.DOCKER_PULL_FAILURES, String(left - 1));
+    console.error("not found");
+    process.exit(1);
+  }
+}
+`, { mode: 0o700 });
+  writeFileSync(join(f.dir, "sleep"), `#!/usr/bin/env bash
+echo "$1" >> "$SLEEP_CALLS"
+`, { mode: 0o700 });
+  return { DOCKER_PULL_FAILURES: failures, SLEEP_CALLS: sleeps };
+}
+
+function startWithRegistry(t, pullFailures) {
+  const f = fixture(t);
+  assert.equal(run(config.run, f.env).status, 0);
+  const registry = flakyRegistry(f, pullFailures);
+  const result = run(start.run, {
+    ...f.env, ...exportedEnv(f.envFile), ...registry,
+    CERT_NETWORK: "test-certification",
+    AI_SVC_IMAGE: "test-ai-svc", AI_SVC_DIGEST: `sha256:${"a".repeat(64)}`,
+    TUTOR_SVC_IMAGE: "test-tutor-svc", TUTOR_SVC_DIGEST: `sha256:${"b".repeat(64)}`,
+    GIT_SHA: "c".repeat(40), MODEL: "anthropic/judge-only",
+    ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", GEMINI_API_KEY: "",
+  });
+  const calls = readFileSync(f.calls, "utf8").trim().split("\n").map(JSON.parse);
+  const sleeps = readFileSync(registry.SLEEP_CALLS, "utf8").trim().split("\n").filter(Boolean);
+  return { result, calls, sleeps };
+}
+
+test("startup retries a refused pull of an exact digest, then starts that same digest", (t) => {
+  const aiRef = `test-ai-svc@sha256:${"a".repeat(64)}`;
+  const tutorRef = `test-tutor-svc@sha256:${"b".repeat(64)}`;
+  const { result, calls, sleeps } = startWithRegistry(t, 2);
+  assert.equal(result.status, 0, result.stderr);
+  const pulls = calls.filter((args) => args[0] === "pull").map((args) => args.at(-1));
+  assert.deepEqual(pulls, [aiRef, aiRef, aiRef, tutorRef]);
+  assert.deepEqual(sleeps, ["5", "15"]);
+  assert.match(result.stdout, /::warning title=Certification image pull retry::pull 1 of 4 failed/);
+  assert.doesNotMatch(result.stdout, /::error/);
+  // Both pulls finish before anything is started, and what starts is the
+  // digest that was pulled.
+  const firstRun = calls.findIndex((args) => args[0] === "run");
+  const lastPull = calls.findLastIndex((args) => args[0] === "pull");
+  assert.ok(lastPull < firstRun);
+  assert.equal(calls.find((args) => args.includes("cert-ai-svc")).at(-1), aiRef);
+  assert.equal(calls.find((args) => args.includes("cert-tutor-svc")).at(-1), tutorRef);
+});
+
+test("startup fails closed when an exact digest cannot be pulled, and starts nothing", (t) => {
+  const { result, calls, sleeps } = startWithRegistry(t, 99);
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /::error title=Certification image unavailable::test-ai-svc@sha256:a{64} could not be pulled in 4 attempts/);
+  assert.equal(calls.filter((args) => args[0] === "pull").length, 4);
+  assert.deepEqual(sleeps, ["5", "15", "30"]);
+  assert.deepEqual(calls.filter((args) => args[0] !== "pull"), []);
+});
+
 test("startup forwards the hosted window and tenant-scoped fallback only in active non-owned modes", (t) => {
   const f = fixture(t);
   assert.equal(run(config.run, f.env).status, 0);

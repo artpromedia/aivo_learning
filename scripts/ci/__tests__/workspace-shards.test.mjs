@@ -435,7 +435,8 @@ test("turbo dry-runs: the shards plan exactly the single-runner task set, and ev
   const report = [];
   for (const shard of MAP.shards) {
     const filters = testArgs(MAP, shard.id).filter((a) => a.startsWith("--filter="));
-    const plan = new Map(turboPlan("test", filters));
+    const testPlan = new Map(turboPlan("test", filters));
+    const plan = new Map(testPlan);
     const extra = testBuildArgs(MAP, shard.id);
     if (extra.length > 0) for (const [id, deps] of turboPlan("build", extra)) plan.set(id, deps);
     for (const id of plan.keys()) union.add(id);
@@ -455,6 +456,18 @@ test("turbo dry-runs: the shards plan exactly the single-runner task set, and ev
       }
       const missing = [...needs].filter((id) => !plan.has(id));
       assert.deepEqual(missing, [], `${shard.id}: ${testTask} needs builds its shard never runs`);
+      // A dist these tests load must not be rebuilt while they run. The
+      // builds under builtByInstall are compiled by `pnpm install`, so the
+      // tests find them; but when the same `turbo test` also plans that
+      // build for another package, tsc rewrites the files while the test
+      // imports them, unless the test task waits for the build (CI run
+      // 46944356044: @aivo/lesson-media#test read
+      // packages/tutor-surface-protocol/dist during its rebuild and failed
+      // on an undefined export). The fix is a `<package>#test` entry in
+      // turbo.json whose dependsOn names the build.
+      const waitsFor = closure(testPlan, [testTask]);
+      const racing = derived.get(name).builtByInstall.map((b) => `${b}#build`).filter((id) => testPlan.has(id) && !waitsFor.has(id));
+      assert.deepEqual(racing, [], `${shard.id}: ${testTask} can run while a dist it loads is rebuilt; add these to its dependsOn in turbo.json`);
       if (derived.get(name).builds.length > 0) report.push(`${shard.id}: ${testTask} + ${derived.get(name).builds.map((b) => `${b}#build`).join(", ")}`);
     }
   }

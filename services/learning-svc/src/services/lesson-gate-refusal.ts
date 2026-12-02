@@ -34,7 +34,10 @@ const MAX_REASON_CODES = 8;
 
 export interface ServedGateFailureInput {
   failedGates: readonly string[];
-  telemetry: Pick<ServedLessonGateTelemetry, "verdictOutcome" | "verdictSource" | "verdictFailureReasons" | "verdictId" | "lessonDigest"> | null;
+  telemetry:
+    | (Pick<ServedLessonGateTelemetry, "verdictOutcome" | "verdictSource" | "verdictFailureReasons" | "verdictId" | "lessonDigest"> &
+        Partial<Pick<ServedLessonGateTelemetry, "reviewErrorCode">>)
+    | null;
 }
 
 export interface ServedGateFailure {
@@ -81,7 +84,10 @@ export function classifyServedGateFailure(input: ServedGateFailureInput): Served
         ? safeCodes([...verdictReasons, "reviewer_unavailable"])
         : outcome === "passed"
           ? ["reviewer_independence_violated"]
-          : ["review_not_completed"];
+          : // No verdict at all. The second code, when the gate recorded one,
+            // is the class of the failure (`review_error:...`): staging 1265
+            // showed only the first, and the cause was readable only in logs.
+            safeCodes(["review_not_completed", input.telemetry?.reviewErrorCode]);
 
   const reviewRejected = reviewFailed && outcome === "rejected";
   const reviewUnsureOnly =

@@ -727,6 +727,7 @@ jobs:
             scripts/ci/__tests__/clerk-lane-truthful-summary.test.mjs \
             scripts/ci/__tests__/collect-journey-cases.test.mjs \
             scripts/ci/__tests__/copy-selector-ratchet.test.mjs \
+            scripts/ci/__tests__/deploy-verdict-signing-secret.test.mjs \
             scripts/ci/__tests__/deployed-capability-preflight.test.mjs \
             scripts/ci/__tests__/e2e-heavy-isolation.test.mjs \
             scripts/ci/__tests__/model-product-route.test.mjs \

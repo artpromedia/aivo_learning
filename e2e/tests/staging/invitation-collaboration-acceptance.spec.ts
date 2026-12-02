@@ -263,7 +263,18 @@ test.describe("collaboration invitation acceptance", () => {
   });
 
   test("malformed collaboration tokens fail closed", async ({ redactedPage: page }) => {
-    await page.goto("/accept-invite?token=malformed-collaboration-token");
+    // A token identity-svc does not know may still be a private family offer,
+    // which only its signed-in recipient can read. So the page shows a
+    // signed-out visitor neither an invitation nor a verdict on the token: it
+    // asks for sign-in and checks the token for that account
+    // (apps/web/src/app/accept-invite/page.tsx, `review=recipient`). This
+    // journey still expected the unavailable screen before sign-in; it had not
+    // run on staging while the fixture lane was blocked (Deploy — Staging #1265).
+    const url = "/accept-invite?token=malformed-collaboration-token";
+    await page.goto(url);
+    await expectSignInRedirect(page);
+    await signInAndReturn(page, url);
     await expect(page.getByTestId(/invite-unavailable-(invalid|unknown|consumed)/)).toBeVisible();
+    await expect(page.getByTestId("invite-accept-cta")).toHaveCount(0);
   });
 });

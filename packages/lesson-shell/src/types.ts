@@ -1388,7 +1388,12 @@ export interface LessonGateRefusal {
   /** The WS9 verdict's outcome; null when the review produced no verdict. */
   verdictOutcome?: "passed" | "rejected" | "unavailable_refused" | null;
   verdictSource?: LessonGateVerdictSource;
-  /** Why the review did not pass, as codes (at most 8), e.g. `age_register:low_confidence`. */
+  /**
+   * Why the review did not pass, as codes (at most 8), e.g. `age_register:low_confidence`.
+   * A review that ended without a verdict reports `review_not_completed`, followed where
+   * the server knows it by the class of the failure, e.g. `review_error:verdict_secret_missing`,
+   * `review_error:independence:same_model_family` or `review_error:verdict_cache_read:42501`.
+   */
   reviewFailureReasons?: string[];
   /** The signed verdict's id, for finding the review in service logs. */
   verdictId?: string | null;
