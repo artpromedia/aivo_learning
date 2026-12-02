@@ -36,9 +36,10 @@
  *   node scripts/check-i18n-call-sites.mjs --quiet    # summary only
  *   node scripts/check-i18n-call-sites.mjs --self-test # prove the gate detects
  */
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const QUIET = process.argv.includes("--quiet");
@@ -85,7 +86,8 @@ function walk(dir, out = []) {
   for (const entry of entries) {
     if (SKIP_DIR.has(entry)) continue;
     const full = join(dir, entry);
-    const st = statSync(full);
+    const st = statListed(full);
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) walk(full, out);
     else if (SOURCE_RE.test(entry) && !/\.(test|spec|stories)\./.test(entry)) out.push(full);
   }
@@ -971,7 +973,8 @@ function run() {
     }
     const catalog = surface.compose(readCatalog(surface.catalog), english);
     for (const file of walk(join(ROOT, surface.dir))) {
-      const src = readFileSync(file, "utf8");
+      const src = readListedFile(file);
+      if (src === null) continue; // listed, then removed: nothing to scan
       if (!src.includes("useTranslations")) continue;
       files++;
       const rel = relative(ROOT, file);

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { registerHooks } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { readListedDir, readListedFile } from "./ci/listed-files.mjs";
 
 const TODAY = "2026-11-03";
 const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "EXCEPTIONS"];
@@ -172,7 +173,7 @@ function findTestFiles() {
   const ignoredDirectories = new Set([".git", "node_modules", "dist", "build", "coverage"]);
   const visit = (directory) => {
     if (!fs.existsSync(directory)) return;
-    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    for (const entry of readListedDir(directory, { withFileTypes: true })) {
       if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
         visit(path.join(directory, entry.name));
       } else if (entry.isFile()) {
@@ -277,17 +278,19 @@ function markdownExceptionLines(text, patternId) {
 }
 
 function indexTestFiles(relativePaths) {
-  return relativePaths.map((relativePath) => {
-    const text = fs.readFileSync(path.resolve(root, relativePath), "utf8");
+  return relativePaths.flatMap((relativePath) => {
+    const text = readListedFile(path.resolve(root, relativePath));
+    // A test file removed since it was listed is no evidence for anything.
+    if (text === null) return [];
     const engineReference = ENGINE_ENTRY_POINT_RE.test(text);
     const scoringAssertion = SCORING_ASSERTION_RE.test(text);
-    return {
+    return [{
       path: relativePath,
       text,
       engineReference,
       scoringAssertion,
       accessibility: ACCESSIBILITY_ASSERTION_RE.test(text),
-    };
+    }];
   });
 }
 

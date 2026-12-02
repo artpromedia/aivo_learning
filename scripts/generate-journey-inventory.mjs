@@ -43,6 +43,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { nextRouteHandlerMethods } from "./release/next-route-handlers.mjs";
+import { readListedDir, readListedFile } from "./ci/listed-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -173,11 +174,13 @@ function personaFor(fileAbs, routeSegments) {
 }
 
 // ── route discovery ──────────────────────────────────────────────────────────
-function findPages(dir, segs = [], out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+// The app root must exist. A directory below it came from a listing and may
+// have been removed since (scripts/ci/listed-files.mjs).
+function findPages(dir, segs = [], out = [], list = fs.readdirSync) {
+  for (const entry of list(dir, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (entry.name === "api" && segs.length === 0) continue; // route handlers, not pages
-      findPages(path.join(dir, entry.name), [...segs, entry.name], out);
+      findPages(path.join(dir, entry.name), [...segs, entry.name], out, readListedDir);
     } else if (entry.name === "page.tsx" || entry.name === "page.ts") {
       const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
       out.push({ file: path.join(dir, entry.name), route: "/" + routeSegs.join("/"), routeSegs });
@@ -375,7 +378,8 @@ function findNextFiles(appDir) {
         pages.push({ file: full, route: "/" + routeSegs.join("/"), routeSegs });
       } else if (entry.name === "route.ts" || entry.name === "route.tsx") {
         const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
-        const text = readText(full);
+        const text = readListedFile(full);
+        if (text === null) continue; // listed, then removed: nothing to scan
         apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: routeHandlerMethods(text, full) });
       }
     }

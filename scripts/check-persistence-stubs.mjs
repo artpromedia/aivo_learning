@@ -52,10 +52,14 @@
  *   - JSON:   .sweep/findings-persistence-stubs.json (ran_at always null).
  *
  * Flags:
- *   --json     emit machine-readable JSON to stdout instead of human format
- *   --quiet    suppress the leading scan banner
+ *   --json         emit machine-readable JSON to stdout instead of human format
+ *   --quiet        suppress the leading scan banner
+ *   --repo <dir>   audit <dir> in place of this checkout (scripts/ci/audit-root.mjs).
+ *                  scripts/__tests__/auditor-mutation.test.mjs plants its probes
+ *                  in a temporary copy and points the audit at it, so no probe
+ *                  ever exists in the real tree.
  *
- * Exit: 1 if any P0/P1 findings, 0 otherwise.
+ * Exit: 1 if any P0/P1 findings, 0 otherwise; 2 on a bad --repo.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -66,10 +70,11 @@ import {
   NEXT_ROUTE_SCAN_ROOTS,
   nextRouteHandlerMethods,
 } from "./release/next-route-handlers.mjs";
+import { auditRoot } from "./ci/audit-root.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = auditRoot(process.argv.slice(2), path.resolve(__dirname, ".."));
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");

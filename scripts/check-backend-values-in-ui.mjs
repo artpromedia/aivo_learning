@@ -34,9 +34,10 @@
  *   node scripts/check-backend-values-in-ui.mjs
  *   node scripts/check-backend-values-in-ui.mjs --self-test
  */
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, relative, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SELF_TEST = process.argv.includes("--self-test");
@@ -74,7 +75,9 @@ function walk(dir, out = []) {
   for (const entry of entries) {
     if (SKIP_DIR.has(entry)) continue;
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) walk(full, out);
+    const st = statListed(full);
+    if (!st) continue; // listed, then removed
+    if (st.isDirectory()) walk(full, out);
     else if (/\.(tsx?|jsx?)$/.test(entry) && !/\.(test|spec|stories)\./.test(entry)) out.push(full);
   }
   return out;
@@ -332,8 +335,10 @@ const findings = [];
 let files = 0;
 for (const root of ROOTS) {
   for (const file of walk(join(ROOT, root))) {
+    const src = readListedFile(file);
+    if (src === null) continue; // listed, then removed: nothing to scan
     files++;
-    findings.push(...checkSource({ src: readFileSync(file, "utf8"), file: relative(ROOT, file) }));
+    findings.push(...checkSource({ src, file: relative(ROOT, file) }));
   }
 }
 

@@ -21,17 +21,20 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile } from "./listed-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const failures = [];
 
 const read = (relative) => fs.readFileSync(path.join(root, relative), "utf8");
 
-function walk(dir, extensions, out = []) {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+// Each root must exist. A directory below it came from a listing and may have
+// been removed since (listed-files.mjs).
+function walk(dir, extensions, out = [], list = fs.readdirSync) {
+  for (const entry of list(dir, { withFileTypes: true })) {
     if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, extensions, out);
+    if (entry.isDirectory()) walk(full, extensions, out, readListedDir);
     else if (extensions.some((ext) => entry.name.endsWith(ext))) out.push(full);
   }
   return out;
@@ -87,7 +90,8 @@ const identityFiles = [
 ];
 const PERSONA = /\bROLE_AVATAR\b(?!_BG)/;
 for (const file of identityFiles) {
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   if (PERSONA.test(source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, ""))) {
     failures.push(
       `${path.relative(root, file)} references ROLE_AVATAR. Shell identity comes from the authenticated user ` +
@@ -99,7 +103,8 @@ for (const file of identityFiles) {
 // ── 4. no identifier rendered as a person's name ────────────────────────────
 const RAW_ID_LABEL = /\b(userId|learnerId|grantedBy|clientId|parentId)\.slice\(\s*0\s*,\s*\d+\s*\)/;
 for (const file of identityFiles.filter((f) => f.endsWith(".tsx"))) {
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, "");
   if (RAW_ID_LABEL.test(code)) {
     failures.push(
@@ -124,7 +129,8 @@ if (tooSmall.length > 0) {
 const ARBITRARY_TEXT_SIZE = /\btext-\[(\d+(?:\.\d+)?)px\]/g;
 const ARBITRARY_RADIUS = /\brounded(?:-(?:t|b|l|r|tl|tr|bl|br|s|e))?-\[\d+(?:\.\d+)?px\]/g;
 for (const file of webSourceFiles) {
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   const textSizes = [...source.matchAll(ARBITRARY_TEXT_SIZE)]
     .map((match) => Number(match[1]))
     .filter((size) => size <= 60);
@@ -142,7 +148,8 @@ for (const file of webSourceFiles) {
 const TUTOR_EMOJI = /\{[^{}]*\btutor(?:\?\.|\.)emoji\s*\}/g;
 const tutorEmojiAllowlist = new Map();
 for (const file of webSourceFiles.filter((f) => f.endsWith(".tsx"))) {
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, "");
   const violations = [...code.matchAll(TUTOR_EMOJI)];
   if (!violations.length) continue;
@@ -171,7 +178,8 @@ for (const file of webSourceFiles.filter((f) => f.endsWith(".tsx"))) {
   const relative = path.relative(root, file).replaceAll(path.sep, "/");
   if (!ROLE_HOME_PATH.test(relative)) continue;
   if (ROLE_HOME_EMOJI_CONTENT_ALLOWLIST.has(relative)) continue;
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, "");
   const violations = [...code.matchAll(EMOJI_ICON_ASSIGNMENT), ...code.matchAll(EMOJI_ICON_SPAN)];
   if (violations.length) {
@@ -304,7 +312,8 @@ let learnerWaiverCount = 0;
 const usedLearnerWaivers = [];
 for (const file of learnerFiles) {
   const relative = path.relative(root, file).replaceAll(path.sep, "/");
-  const source = fs.readFileSync(file, "utf8");
+  const source = readListedFile(file);
+  if (source === null) continue; // listed, then removed: nothing to scan
   const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   const violations = [
     ["hex literals", code.match(LEARNER_HEX) ?? []],

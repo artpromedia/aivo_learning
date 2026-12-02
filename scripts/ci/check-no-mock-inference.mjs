@@ -25,6 +25,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readListedDir, readListedFile, statListed } from "./listed-files.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const args = new Set(process.argv.slice(2));
@@ -105,12 +106,13 @@ export function scanText(rel, text) {
 function walk(target, out) {
   const full = path.join(ROOT, target);
   if (!fs.existsSync(full)) return;
-  const stat = fs.statSync(full);
+  const stat = statListed(full);
+  if (!stat) return; // listed, then removed
   if (stat.isFile()) {
     if (EXTENSIONS.has(path.extname(full))) out.push(full);
     return;
   }
-  for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
+  for (const entry of readListedDir(full, { withFileTypes: true })) {
     if (entry.isDirectory()) {
       if (SKIP_DIRS.has(entry.name)) continue;
       walk(path.join(target, entry.name), out);
@@ -126,7 +128,9 @@ export function scanTree(roots = PRODUCTION_ROOTS) {
   const findings = [];
   for (const file of files) {
     const rel = path.relative(ROOT, file).split(path.sep).join("/");
-    findings.push(...scanText(rel, fs.readFileSync(file, "utf8")));
+    const text = readListedFile(file);
+    if (text === null) continue; // listed, then removed: nothing to scan
+    findings.push(...scanText(rel, text));
   }
   return { files: files.length, findings };
 }

@@ -27,8 +27,9 @@
  * `runReload(operation, …)`) are typed HighRiskOperationKey and are the type
  * system's job; this gate deliberately checks literals only.
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { readListedDir, readListedFile, statListed } from "./ci/listed-files.mjs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const REGISTRY_FILE = join(ROOT, "packages/security/src/platform.ts");
@@ -111,13 +112,16 @@ for (const [op, backendScope] of Object.entries(BACKEND_SCOPES)) {
 }
 
 // ── 3. Scan the console for operation literals ────────────────────────────
-function* walk(dir) {
-  for (const entry of readdirSync(dir)) {
+// The console root must exist. A path below it came from a listing and may
+// have been removed since (scripts/ci/listed-files.mjs).
+function* walk(dir, list = readdirSync) {
+  for (const entry of list(dir)) {
     const p = join(dir, entry);
-    const st = statSync(p);
+    const st = statListed(p);
+    if (!st) continue; // listed, then removed
     if (st.isDirectory()) {
       if (entry === "node_modules" || entry === "__tests__") continue;
-      yield* walk(p);
+      yield* walk(p, readListedDir);
     } else if (/\.(ts|tsx)$/.test(entry) && !/\.test\.tsx?$/.test(entry)) {
       yield p;
     }
@@ -132,7 +136,8 @@ const PROP_RE = /\boperation=\{?\s*"([^"]+)"/g;
 
 let literalCount = 0;
 for (const file of walk(CONSOLE_SRC)) {
-  const src = readFileSync(file, "utf8");
+  const src = readListedFile(file);
+  if (src === null) continue; // listed, then removed: nothing to scan
   const rel = file.slice(ROOT.length);
   for (const re of [CALL_RE, PROP_RE]) {
     re.lastIndex = 0;
