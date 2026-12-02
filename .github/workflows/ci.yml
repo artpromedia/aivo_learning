@@ -631,6 +631,114 @@ jobs:
           node scripts/ci/check-log-pii.mjs
           node --test scripts/ci/__tests__/check-log-pii.test.mjs
 
+      # Every *.test.mjs (and Python unittest file) under scripts/ci/__tests__
+      # and scripts/__tests__ must be run by a workflow job. On 2026-12-02, 44
+      # of the 129 *.test.mjs ran in none (26 of them only through the root
+      # script release:gate:meta, which no workflow calls), five of those 44
+      # had gone red unseen, and the one Python suite ran nowhere. The check
+      # resolves what each job really runs (package.json scripts, shell and
+      # Node globs, working directories; a directory argument runs nothing on
+      # Node 22) and fails on a test file that no job runs, so a new test
+      # cannot land unwired. Its own suite runs first: it compares the
+      # resolution with real bash + Node runs. Pure Node + python3/PyYAML.
+      - name: Script tests are wired (every scripts test file is run by a job)
+        run: |
+          node --test scripts/ci/__tests__/check-script-tests-wired.test.mjs
+          node scripts/ci/check-script-tests-wired.mjs
+
+      # The four steps below run the script tests that no job ran. Pure Node +
+      # bash + git + python3/PyYAML, no network, no credentials.
+      #
+      # The staging journey-evidence lane: the journey floor per lane
+      # (assert-journeys-ran, the expected-journey manifest against the
+      # Playwright projects), the journey case collector, the Clerk lane's
+      # summary, the deployed-capability preflight, auth traceability, the
+      # heavy-suite isolation of e2e.yml and the copy-selector ratchet.
+      - name: Staging journey lane self-tests
+        run: |
+          node --test \
+            scripts/ci/__tests__/assert-journeys-ran.test.mjs \
+            scripts/ci/__tests__/collect-journey-cases.test.mjs \
+            scripts/ci/__tests__/staging-journeys-expected.test.mjs \
+            scripts/ci/__tests__/clerk-lane-truthful-summary.test.mjs \
+            scripts/ci/__tests__/deployed-capability-preflight.test.mjs \
+            scripts/ci/__tests__/auth-traceability.test.mjs \
+            scripts/ci/__tests__/e2e-heavy-isolation.test.mjs \
+            scripts/ci/__tests__/copy-selector-ratchet.test.mjs
+
+      # The release gate's auditors and their meta-tests: each auditor must
+      # fail on a planted defect, and the aggregator, journey manifest, route
+      # parsers, store identity and release-manifest certificate keep their
+      # report shapes. One file at a time (--test-concurrency=1):
+      # auditor-mutation plants __mutation_probe__ files in the checked-out
+      # tree (apps/web, apps/platform-admin, services/tutor-svc), runs each
+      # auditor against them and removes them, and the other suites of this
+      # step scan the same tree; a probe must not appear or vanish under them.
+      - name: Release gate auditor self-tests (mutation and meta-tests)
+        run: |
+          node --test --test-concurrency=1 \
+            scripts/__tests__/auditor-mutation.test.mjs \
+            scripts/__tests__/route-intent-contract-audit.test.mjs \
+            scripts/__tests__/check-persistence-stubs.test.mjs \
+            scripts/__tests__/check-journey-manifest.test.mjs \
+            scripts/__tests__/generate-journey-inventory-methods.test.mjs \
+            scripts/__tests__/next-route-handlers.test.mjs \
+            scripts/__tests__/next-app-route-audits.test.mjs \
+            scripts/__tests__/run-all-audits.test.mjs \
+            scripts/__tests__/agent-eval-gate.test.mjs \
+            scripts/__tests__/evidence-launch.test.mjs \
+            scripts/__tests__/e2e-closure.test.mjs \
+            scripts/__tests__/release-manifest-cert.test.mjs \
+            scripts/__tests__/mobile-store-identity.test.mjs \
+            scripts/__tests__/approved-marketing-click-bindings.test.mjs \
+            scripts/__tests__/check-no-coming-soon.test.mjs \
+            scripts/__tests__/check-platform-admin-no-fixtures.test.mjs \
+            scripts/__tests__/check-shell-script-modes.test.mjs \
+            scripts/__tests__/check-subject-screen-coverage.test.mjs \
+            scripts/__tests__/check-tutor-agent-gates.test.mjs \
+            scripts/__tests__/learner-stage-audit-wiring.test.mjs \
+            scripts/__tests__/learner-stage-guardrails.test.mjs
+
+      # Rules read off the workflow files themselves: every pg_isready probes
+      # TCP, the memory-peak log is each measured job's last step, the E2E
+      # helper tests and the reused-database proof stay wired. With them, the
+      # reused-database runner's own suite (it needs the installed workspace:
+      # it runs throwaway suites through services/admin-svc's tsx).
+      - name: Workflow rule self-tests (Postgres probes, memory peaks, E2E helpers, reused database)
+        run: |
+          node --test \
+            scripts/__tests__/workflow-postgres-tcp-health.test.mjs \
+            scripts/__tests__/workflow-memory-peaks.test.mjs \
+            scripts/__tests__/e2e-helper-tests-ci.test.mjs \
+            scripts/__tests__/reused-db-ci-step.test.mjs \
+            scripts/ci/__tests__/reused-db-twice.test.mjs
+
+      # Release evidence and model-plane tooling: the image-evidence policy,
+      # operator status drift, release-scope metadata, the release evidence
+      # manifest, the persona release-gate ruleset, the agent scorecard
+      # verifier, the production product-route projection, the balancer
+      # supply-chain script, the ops-drill remediation record and the
+      # kubeconfig writer. clerk-capability-gate ran only in the deploy
+      # workflows, which a pull request does not start. The last line is the
+      # one Python suite in these folders (unittest, standard library only):
+      # the staging SSH transport that agent-certification.yml opens and
+      # closes with scripts/ci/agent-certification-access.py.
+      - name: Release evidence and model-plane tooling self-tests
+        run: |
+          node --test \
+            scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
+            scripts/ci/__tests__/check-operator-status-drift.test.mjs \
+            scripts/ci/__tests__/check-release-scope-metadata.test.mjs \
+            scripts/ci/__tests__/release-evidence-manifest.test.mjs \
+            scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs \
+            scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/model-product-route.test.mjs \
+            scripts/ci/__tests__/model-runtime-balancer-supply-chain.test.mjs \
+            scripts/ci/__tests__/ops-drill-remediation.test.mjs \
+            scripts/ci/__tests__/write-kubeconfig.test.mjs \
+            scripts/ci/__tests__/clerk-capability-gate.test.mjs
+          python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside

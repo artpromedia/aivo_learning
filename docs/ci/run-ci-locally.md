@@ -82,6 +82,34 @@ and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
 `ci:flag-parity`, `assessment:bank:validate`). Read the job's `run:` steps in
 `ci.yml` for the exact list; the release gate below overlaps most of it.
 
+Every `*.test.mjs` under `scripts/ci/__tests__/` and `scripts/__tests__/`, and
+every Python unittest file there (`test_*.py`, `*_test.py`), must be run by a
+workflow job. verify-static enforces that with
+`scripts/ci/check-script-tests-wired.mjs`, which resolves what each job runs
+(`package.json` scripts, shell and Node globs, working directories) and fails
+on a test file that no job runs:
+
+```bash
+node scripts/ci/check-script-tests-wired.mjs          # the check; --list shows which job runs each file
+node --test --test-concurrency=1 "scripts/ci/__tests__/*.test.mjs" "scripts/__tests__/*.test.mjs"   # both folders, about 17 minutes
+python3 -m unittest scripts/ci/__tests__/test_agent_certification_access.py
+```
+
+A new test file fails the check until a workflow step names it or a glob
+covers it. `node --test <directory>` runs nothing on Node 22, so a directory
+argument does not count; unittest discovery and pytest are not resolved, so
+name a Python file with `python3 -m unittest <file>`. A test that no job can
+run (it needs a tool or a service that no job provides) is recorded with its
+reason in `scripts/ci/script-tests-not-in-ci.json`; the check prints every
+such entry on each run, and the list is empty today. Run both folders one
+file at a time, as above: `scripts/__tests__/auditor-mutation.test.mjs` plants
+probe files in the checked-out tree while it runs, and the suites that scan
+the tree should not run beside it. Five cases skip without their tool or
+database (three pgBackRest restore cases, the gitleaks canary without
+`GITLEAKS_BIN`, the mastery reconciliation without
+`AIVO_CC08_RECONCILE_DATABASE_URL`); CI provides them in `release-gate`,
+`gitleaks.yml` and `model-program-integration`.
+
 ### helm, kustomize and kubeconform on PATH
 
 ```bash

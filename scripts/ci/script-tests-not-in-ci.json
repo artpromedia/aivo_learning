@@ -1,0 +1,4 @@
+{
+  "description": "Script tests (scripts/ci/__tests__, scripts/__tests__) that no workflow job can run, each with the reason. This is not an allowlist: scripts/ci/check-script-tests-wired.mjs prints every entry and its reason on every run, and fails on an entry with no reason, for a file that no longer exists, or for a file a job does run. A test that only skips some cases without a tool (pgbackrest, GITLEAKS_BIN) is run by a job and does not belong here. Record a test only when no job provides what it needs; say which tool or service that is and where the test is run instead. Entry: { \"file\": \"scripts/ci/__tests__/<name>.test.mjs\", \"reason\": \"<what it needs and why no job provides it>\" }.",
+  "notRunInCi": []
+}
