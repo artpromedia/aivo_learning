@@ -34,7 +34,37 @@ const NON_CORE = new Set([
   "canonical-host.spec.ts",
   "exchange-contract-live.spec.ts",
   "exchange-fault-isolated.spec.ts",
+  // Its own project (staging-iep-s12-chromium): the core project ignores it.
+  "iep-canonical-s12.spec.ts",
 ]);
+
+/**
+ * The staging specs the core project (`staging-chromium`) ignores, read from
+ * e2e/playwright.config.ts itself: each `testIgnore` entry is a regex literal
+ * or a named regex constant declared in the same file. NON_CORE above is the
+ * reviewed copy of that list; the test below fails when the two drift, which
+ * is how a spec moved to its own project left this suite red without anyone
+ * touching the manifest.
+ */
+function coreIgnoredByConfig(files) {
+  const config = fs.readFileSync(path.join(ROOT, "e2e", "playwright.config.ts"), "utf8");
+  const project = config.slice(config.indexOf('name: "staging-chromium"'));
+  const list = /testIgnore:\s*\[([\s\S]*?)\]/.exec(project)?.[1];
+  assert.ok(list, "the staging-chromium project declares a testIgnore list");
+  const patterns = [];
+  for (const raw of list.split("\n").map((line) => line.trim().replace(/,$/, "")).filter(Boolean)) {
+    const literal = /^\/(.+)\/([a-z]*)$/.exec(raw);
+    if (literal) {
+      patterns.push(new RegExp(literal[1], literal[2]));
+      continue;
+    }
+    assert.match(raw, /^[A-Z0-9_]+$/, `unrecognised testIgnore entry: ${raw}`);
+    const declared = new RegExp(`const ${raw} =\\s*\\n?\\s*\\/(.+)\\/([a-z]*);`).exec(config);
+    assert.ok(declared, `testIgnore names ${raw}, which is not a regex constant in playwright.config.ts`);
+    patterns.push(new RegExp(declared[1], declared[2]));
+  }
+  return files.filter((file) => patterns.some((re) => re.test(`tests/staging/${file}`)));
+}
 
 /** `test("title", …)` literals in source order (describe titles are not part of the id). */
 function titlesIn(file) {
@@ -60,6 +90,11 @@ test("core lane manifest equals the core specs' test titles", () => {
     .sort();
   assert.ok(coreFiles.length > 0);
   assert.deepEqual([...manifest.lanes.core.journeys].sort(), idsFor(coreFiles));
+});
+
+test("NON_CORE is exactly the set of staging specs the core Playwright project ignores", () => {
+  const files = fs.readdirSync(STAGING).filter((f) => f.endsWith(".spec.ts")).sort();
+  assert.deepEqual([...NON_CORE].sort(), coreIgnoredByConfig(files));
 });
 
 test("every enumerated id is unique and well-formed", () => {
