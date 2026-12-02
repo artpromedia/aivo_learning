@@ -780,7 +780,14 @@ jobs:
       # and read learner/session/notification/Focus ids from a manifest this
       # step converges through the staging fixture controller. Invitation
       # tokens are leased per test by the specs themselves (never here).
+      #
+      # A converge that fails still writes its manifest, with each failed alias
+      # named. The step records that and then exits with the controller's own
+      # status, so the job is red exactly as before; the manifest output only
+      # lets the journeys below run (Deploy — Staging #1262 lost all twenty to
+      # one refused lesson).
       - name: Converge the journey fixture manifest (web lane)
+        id: fixture_converge
         env:
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
           E2E_STAGING_PARENT_EMAIL: ${{ secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
@@ -795,6 +802,7 @@ jobs:
             echo "::error title=FIXTURE_AUTH_TOKEN required::the fixture-manifest journeys converge their fixtures through the staging fixture routes (docs/ops/staging-fixture-routes.md)."
             exit 1
           fi
+          converge_rc=0
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts converge \
             --base "$FIXTURE_BASE" \
             --namespace "web-${{ github.run_id }}-${{ github.run_attempt }}" \
@@ -805,9 +813,22 @@ jobs:
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
             --diagnostics-out "e2e/journey-fixture-diagnostics.json" \
             --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
-            --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
+            --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env" || converge_rc=$?
+          if [ -s "$RUNNER_TEMP/journey-fixture-manifest.json" ]; then
+            echo "manifest=present" >> "$GITHUB_OUTPUT"
+          fi
+          exit "${converge_rc}"
 
+      # Runs after a FAILED converge too, provided the controller wrote a
+      # manifest. Every spec refuses an alias that did not verify
+      # (e2e/utils/fixture-manifest.ts), so the journeys that need the failed
+      # alias fail by name and the rest still leave evidence. This cannot turn
+      # a failed converge into a pass: the converge step has already failed
+      # the job, and the assert below fails a lane whose fixture diagnostics
+      # are not ready. Without a manifest (or when an earlier step failed and
+      # the converge never ran) this step is skipped, as it always was.
       - name: Run the fixture-manifest journeys against staging
+        if: ${{ !cancelled() && (success() || steps.fixture_converge.outputs.manifest == 'present') }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}

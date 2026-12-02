@@ -64,6 +64,12 @@ import {
   FIXTURE_ROUTE_REPLAY,
   learnerOperationKey,
   LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS,
+  LESSON_SHELL_PREPARE_GATE_RETRIES,
+  LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS,
+  PrepareRefusedError,
+  parsePrepareRefusal,
+  describePrepareRefusal,
+  prepareRefusalHint,
 } from "../ops/staging-fixture-controller.mts";
 import { HttpRetryError } from "../ops/http-retry-policy.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
@@ -8036,4 +8042,225 @@ test("session.completed_alpha refused lesson produces clear primaryFailure, bloc
   assert.ok(!serialized.includes(FIXTURE_TOKEN), "fixture token must be redacted");
 });
 
+// ── Staging 1262: the refusal names its cause, and only a retryable one is tried again ──
 
+const GATE_PARENT_SESSION = { userId: "parent-1", tenantId: "t-1", accessToken: "parent-bearer-SECRET" };
+const VERDICT_ID = "rtv_0123456789abcdef01234567";
+const gateRefusal = (over = {}) => ({
+  error: "lesson_gate_failed",
+  code: "lesson_gate_failed",
+  operationState: "refused",
+  retryable: false,
+  failedGates: ["redteam-review"],
+  requestId: "srv-req-1",
+  verdictOutcome: "rejected",
+  verdictSource: "cache_hit",
+  reviewFailureReasons: ["grade_fit:low_confidence", "task_stimulus_fit:low_confidence"],
+  verdictId: VERDICT_ID,
+  lessonDigestPrefix: "0a1b2c3d4e5f",
+  contentSource: "authored",
+  scriptRetired: false,
+  fallbacksTried: [],
+  ...over,
+});
+const postsOf = (sent) => sent.filter((s) => s.method === "POST");
+
+test("a refusal marked retryable: false is sent once and the failure line carries the diagnosis", async () => {
+  const t = fakeTransport([json200(gateRefusal(), 503)]);
+  const live = buildLiveApi(BASE, {}, t.transport).lessonShell;
+  let caught;
+  await assert.rejects(live.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }), (err) => {
+    caught = err;
+    return true;
+  });
+  assert.ok(caught instanceof PrepareRefusedError);
+  assert.equal(caught.code, "lesson_gate_failed");
+  assert.equal(caught.diagnosis.retryable, false);
+  assert.equal(postsOf(t.sent).length, 1, "a refusal the server calls final is not sent again");
+  assert.match(caught.message, /HTTP 503 lesson_gate_failed \(failedGates: redteam-review\)/);
+  assert.match(caught.message, /retryable: false; verdict: rejected \(cache_hit\)/);
+  assert.match(caught.message, /reasons: grade_fit:low_confidence, task_stimulus_fit:low_confidence/);
+  assert.match(caught.message, new RegExp(`verdictId: ${VERDICT_ID}; digest: 0a1b2c3d4e5f; content: authored`));
+  assert.doesNotMatch(caught.message, /attempt \d of/);
+  assert.equal(t.transport.prepareTraces.length, 1);
+  assert.equal(t.transport.prepareTraces[0].attempt, 1);
+  assert.equal(t.transport.prepareTraces[0].refusal.verdictId, VERDICT_ID);
+});
+
+test("a refusal without a retryable field is never retried", async () => {
+  const body = gateRefusal();
+  delete body.retryable;
+  const t = fakeTransport([json200(body, 503)]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    /lesson_gate_failed/,
+  );
+  assert.equal(postsOf(t.sent).length, 1);
+});
+
+test("a refusal marked retryable: true is tried at most twice more, each under a new Idempotency-Key and request id", async () => {
+  const unavailable = gateRefusal({
+    retryable: true,
+    verdictOutcome: "unavailable_refused",
+    verdictSource: "fresh_review",
+    reviewFailureReasons: ["reviewer_unavailable"],
+    verdictId: null,
+  });
+  const t = fakeTransport([json200(unavailable, 503)]);
+  const before = t.elapsed();
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    (err) => err instanceof PrepareRefusedError && /\[attempt 3 of 3\]/.test(err.message),
+  );
+  const posts = postsOf(t.sent);
+  assert.equal(LESSON_SHELL_PREPARE_GATE_RETRIES, 2);
+  assert.equal(posts.length, 3, "one attempt plus two retries, then it stops");
+  assert.equal(new Set(posts.map((p) => p.idempotencyKey)).size, 3, "a retry is a new operation, never a replay");
+  assert.equal(new Set(posts.map((p) => p.requestId)).size, 3);
+  assert.ok(posts.every((p) => /^fixture-prepare\./.test(p.idempotencyKey)));
+  assert.equal(t.sent.filter((s) => s.method === "GET").length, 0, "a definite refusal needs no reconcile read");
+  const waited = LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS.reduce((a, b) => a + b, 0);
+  assert.ok(t.elapsed() - before >= waited, "it waits between attempts");
+  assert.deepEqual(t.transport.prepareTraces.map((trace) => trace.attempt), [1, 2, 3]);
+  assert.ok(t.transport.prepareTraces.every((trace) => trace.outcome === "refused"));
+});
+
+test("a retryable refusal followed by a served lesson converges on the second attempt", async () => {
+  const t = fakeTransport([
+    json200(gateRefusal({ retryable: true, scriptRetired: true, contentSource: "generated", fallbacksTried: ["authored"] }), 503),
+    json200({ status: "ready", sessionId: "sess-second", contentSource: "generated" }),
+  ]);
+  const prepared = await buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" });
+  assert.deepEqual(prepared, { sessionId: "sess-second" });
+  assert.equal(postsOf(t.sent).length, 2);
+  assert.deepEqual(t.transport.prepareTraces.map((trace) => trace.outcome), ["refused", "ready"]);
+});
+
+test("only lesson_gate_failed is retried: a retryable-looking 409 quarantine is sent once", async () => {
+  const t = fakeTransport([json200({ error: "content_quarantined", code: "content_quarantined", retryable: true }, 409)]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t.transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" }),
+    /HTTP 409 content_quarantined/,
+  );
+  assert.equal(postsOf(t.sent).length, 1);
+});
+
+test("a refusal seen through the reconcile read is retried the same way, and the timed-out POST is never replayed", async () => {
+  let now = 3_000_000;
+  const sent = [];
+  let posts = 0;
+  const transport = createHttpTransport({
+    deps: { now: () => now, sleep: async (ms) => { now += ms; } },
+    fetchImpl: async (_url, init) => {
+      const headers = Object.fromEntries(Object.entries(init.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+      const method = init.method ?? "GET";
+      sent.push({ method, key: headers["idempotency-key"] });
+      if (method === "POST") {
+        posts += 1;
+        if (posts === 1) {
+          return new Response(JSON.stringify({ status: "preparing", operationState: "pending", retryAfterMs: 500 }), {
+            status: 202,
+            headers: { "content-type": "application/json" },
+          });
+        }
+        return new Response(JSON.stringify({ status: "ready", sessionId: "sess-after-late-refusal" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
+      }
+      return new Response(JSON.stringify(gateRefusal({ retryable: true, verdictOutcome: "unavailable_refused", reviewFailureReasons: ["reviewer_unavailable"] })), {
+        status: 503,
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  const prepared = await buildLiveApi(BASE, {}, transport).lessonShell.prepare(GATE_PARENT_SESSION, { learnerId: "l-1", tutorSlug: "nova" });
+  assert.deepEqual(prepared, { sessionId: "sess-after-late-refusal" });
+  assert.deepEqual(sent.map((s) => s.method), ["POST", "GET", "POST"]);
+  assert.equal(sent[1].key, sent[0].key, "the reconcile read belongs to the first operation");
+  assert.notEqual(sent[2].key, sent[0].key, "the retry is a new operation");
+});
+
+test("parsePrepareRefusal keeps codes only: free text, oversized lists and malformed ids are dropped", () => {
+  const parsed = parsePrepareRefusal({
+    retryable: "yes",
+    verdictOutcome: "rejected",
+    verdictSource: "a sentence with spaces",
+    reviewFailureReasons: ["grade_fit:low_confidence", "The learner Ada wrote 3/4", 7, ...Array.from({ length: 20 }, (_, i) => `code_${i}`)],
+    verdictId: "not-a-verdict-id",
+    lessonDigestPrefix: "0a1b2c3d4e5f6789",
+    contentSource: "authored",
+    fallbacksTried: ["authored", "<script>"],
+    scriptRetired: "true",
+  });
+  assert.equal(parsed.retryable, null);
+  assert.equal(parsed.verdictOutcome, "rejected");
+  assert.equal(parsed.verdictSource, null);
+  assert.equal(parsed.reviewFailureReasons.length, 8);
+  assert.ok(parsed.reviewFailureReasons.every((code) => /^[A-Za-z0-9_.:-]+$/.test(code)));
+  assert.equal(parsed.verdictId, null);
+  assert.equal(parsed.lessonDigestPrefix, null);
+  assert.deepEqual(parsed.fallbacksTried, ["authored"]);
+  assert.equal(parsed.scriptRetired, null);
+  assert.deepEqual(parsePrepareRefusal(null).reviewFailureReasons, []);
+  assert.equal(describePrepareRefusal(parsePrepareRefusal({ retryable: true })), "", "a body from before the contract adds nothing to the line");
+});
+
+test("prepareRefusalHint tells an operator which of the four causes this is", () => {
+  const gates = ["redteam-review"];
+  const hintOf = (over, g = gates) => prepareRefusalHint(g, parsePrepareRefusal(gateRefusal(over)));
+  assert.match(
+    hintOf({ verdictOutcome: "unavailable_refused", reviewFailureReasons: ["reviewer_unavailable"], verdictId: null }),
+    /returned no verdict.*review-call/,
+  );
+  assert.match(hintOf({ verdictOutcome: "passed", reviewFailureReasons: ["reviewer_independence_violated"] }), /shares a model family/);
+  assert.match(hintOf({}), /named no fault but answered below the confidence threshold/);
+  assert.match(hintOf({ reviewFailureReasons: ["grade_fit", "task_stimulus_fit:low_confidence"] }), /named a fault in the authored lesson/);
+  assert.match(
+    hintOf({ reviewFailureReasons: ["grade_fit"], contentSource: "generated", scriptRetired: true, fallbacksTried: ["authored"] }),
+    /named a fault in this lesson.*withdrawn.*authored fallback was tried through the same gate and refused too/,
+  );
+  assert.match(hintOf({ verdictOutcome: null, verdictSource: "not_invoked", reviewFailureReasons: [], verdictId: null }, ["readability"]), /gate\(s\) outside the review failed \(readability\)/);
+  assert.match(prepareRefusalHint(gates, parsePrepareRefusal({ failedGates: gates, retryable: true })), /predates the refusal contract/);
+  assert.equal(prepareRefusalHint(gates, undefined), null);
+});
+
+test("the sanitized diagnostics carry the refusal codes, the attempt count and the hint, unredacted and without secrets", async () => {
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const t = fakeTransport([json200(gateRefusal(), 503)]);
+  const live = buildLiveApi(BASE, {}, t.transport).lessonShell;
+  made.api.lessonShell.prepare = (session, input) => live.prepare(GATE_PARENT_SESSION, input);
+  const res = await runController(
+    ...opts("converge", made.api, {
+      env,
+      platform: "web",
+      only: ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"],
+    }),
+  );
+  assert.equal(entryOf(res.manifest, "session.completed_alpha").verification.status, "failed");
+  const diag = buildSanitizedDiagnostics({ result: res, transport: t.transport, env, verb: "converge", platform: "web", namespace: "web-1-1" });
+  const pf = diag.primaryFailure;
+  assert.equal(pf.alias, "session.completed_alpha");
+  assert.equal(pf.safeReasonCode, "lesson_gate_failed");
+  assert.deepEqual(pf.failedGates, ["redteam-review"]);
+  assert.equal(pf.prepareAttempts, 1);
+  assert.equal(pf.refusal.retryable, false);
+  assert.equal(pf.refusal.verdictOutcome, "rejected");
+  assert.equal(pf.refusal.verdictSource, "cache_hit");
+  assert.equal(pf.refusal.verdictId, VERDICT_ID, "a verdict id is a code, not a token: it must survive the sanitizer");
+  assert.equal(pf.refusal.lessonDigestPrefix, "0a1b2c3d4e5f");
+  assert.deepEqual(pf.refusal.reviewFailureReasons, ["grade_fit:low_confidence", "task_stimulus_fit:low_confidence"]);
+  assert.match(pf.hint, /below the confidence threshold/);
+  // The console line is the manifest detail, printed whole; the diagnostics
+  // `detail` is capped at 200 characters, which is why the codes travel in
+  // the structured `refusal` field above.
+  assert.ok(entryOf(res.manifest, "session.completed_alpha").verification.detail.includes(`verdictId: ${VERDICT_ID}`));
+  assert.ok(pf.detail.length <= 201);
+  assert.ok(!pf.detail.includes("[redacted]"), "no part of the diagnosis reads as a token to the sanitizer");
+  assert.equal(diag.prepareTraces[0].refusal.verdictId, VERDICT_ID);
+  const serialized = JSON.stringify(diag);
+  assert.ok(!serialized.includes(FIXTURE_TOKEN));
+  assert.ok(!serialized.includes(PARENT_PW));
+  assert.ok(!serialized.includes("parent-bearer-SECRET"));
+});

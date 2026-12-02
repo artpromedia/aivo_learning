@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { test as playwrightTest } from "@playwright/test";
-import { fixtureManifest } from "./fixture-manifest.ts";
+import { aliasFailure, fixtureManifest } from "./fixture-manifest.ts";
 
 export type InvitationKind = "identity" | "collaboration";
 export type InvitationAlias =
@@ -295,6 +295,13 @@ export async function leaseInvitation(
   if (!manifest) throw new Error("JOURNEY_FIXTURE_MANIFEST did not resolve a manifest");
   const base = requireEnvironment(manifest);
   const alias = aliasFor(kind);
+  // A manifest can now load with named failed aliases (the journeys that do
+  // not need them still run). An invitation whose own alias failed to
+  // converge is never leased: the fixture set it rotates was not established.
+  const notConverged = aliasFailure(manifest, alias);
+  if (notConverged !== null) {
+    throw new Error(`fixture alias "${alias}" is not verified (${notConverged}) — refusing to lease an invitation against it`);
+  }
   const envName = kind === "identity" ? "MAESTRO_INVITE_TOKEN" : "MAESTRO_COLLAB_INVITE_TOKEN";
   const consumer = opts.consumer.replace(/[^a-zA-Z0-9_-]/g, "-");
   const namespace = invitationNamespace(manifest.lease.namespace, consumer, opts.attempt);

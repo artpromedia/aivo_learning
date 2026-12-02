@@ -95,6 +95,26 @@ function readFixtureDiagnostics(diagFile) {
   }
 }
 
+/**
+ * The controller's primary failure, reduced to what a lane summary reports.
+ * The refusal codes were already sanitized by the controller; they explain
+ * the failure and never change the verdict.
+ */
+function fixturePrimaryFailure(diag) {
+  const pf = diag?.primaryFailure ?? null;
+  if (!pf) return null;
+  return {
+    alias: pf.alias ?? null,
+    safeReasonCode: pf.safeReasonCode ?? null,
+    requestId: pf.requestId ?? null,
+    failedGates: Array.isArray(pf.failedGates) ? pf.failedGates : [],
+    detail: pf.detail ?? null,
+    refusal: pf.refusal && typeof pf.refusal === "object" ? pf.refusal : null,
+    prepareAttempts: Number.isInteger(pf.prepareAttempts) ? pf.prepareAttempts : null,
+    hint: typeof pf.hint === "string" ? pf.hint : null,
+  };
+}
+
 function fail(message) {
   console.error(message);
   process.exit(1);
@@ -175,6 +195,10 @@ const summary = {
   deferredIds: [],
   blockedBeforePlaywright: false,
   blockedReason: null,
+  // True whenever the fixture diagnostics say the converge did not reach
+  // ready, whether or not Playwright then ran.
+  fixtureConvergeFailed: false,
+  fixtureFailureReason: null,
   primaryFailure: null,
   problems: [],
 };
@@ -196,16 +220,12 @@ if (!fs.existsSync(file)) {
   const diag = readFixtureDiagnostics(FIXTURE_DIAGNOSTICS_FILE);
   if (diag && diag.readinessStatus !== "ready") {
     summary.blockedBeforePlaywright = true;
-    const pf = diag.primaryFailure ?? null;
-    summary.primaryFailure = pf
-      ? {
-          alias: pf.alias ?? null,
-          safeReasonCode: pf.safeReasonCode ?? null,
-          requestId: pf.requestId ?? null,
-          failedGates: Array.isArray(pf.failedGates) ? pf.failedGates : [],
-          detail: pf.detail ?? null,
-        }
-      : null;
+    summary.fixtureConvergeFailed = true;
+    const pf = fixturePrimaryFailure(diag);
+    summary.primaryFailure = pf;
+    summary.fixtureFailureReason = pf
+      ? `fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
+      : "fixture convergence did not reach ready";
     summary.blockedReason = pf
       ? `blocked before Playwright: fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
       : "blocked before Playwright: fixture convergence did not reach ready";
@@ -365,6 +385,23 @@ for (const suite of report.suites) visitSuite(suite);
 const runnerErrors = Array.isArray(report.errors) ? report.errors : [];
 
 const problems = [];
+// The journeys ran although the fixture converge did not reach ready (the
+// workflow lets them, so the ones that do not need the failed alias still
+// leave evidence). That can never be a pass: a lane certifies a fixture set
+// its controller established, whatever the journeys then reported.
+const fixtureDiag = readFixtureDiagnostics(FIXTURE_DIAGNOSTICS_FILE);
+if (fixtureDiag && fixtureDiag.readinessStatus !== "ready") {
+  const pf = fixturePrimaryFailure(fixtureDiag);
+  summary.fixtureConvergeFailed = true;
+  summary.primaryFailure = pf;
+  summary.fixtureFailureReason = pf
+    ? `fixture converge failed on ${pf.alias ?? "unknown"} (${pf.safeReasonCode ?? "unknown"})`
+    : "fixture convergence did not reach ready";
+  problems.push(
+    `${summary.fixtureFailureReason} — the journeys ran against a fixture set that was not fully established, so this lane cannot pass` +
+      (pf?.hint ? `\n        · ${pf.hint}` : ""),
+  );
+}
 for (const [id, titles] of keyTitles) {
   if (titles.size > 1) problems.push(`journey key ${id} is claimed by ${titles.size} tests (${[...titles].join(" | ")}) — keys must be unique`);
 }

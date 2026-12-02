@@ -330,6 +330,24 @@ export interface PrepareTraceEntry {
   safeReasonCodes: string[];
   failedGates: string[];
   contentSource: string | null;
+  /** 1-based attempt within one prepare() call; a refusal the server marks retryable is tried again under a new key. */
+  attempt?: number;
+  /** What the server said about a refusal, as codes. Absent on every other outcome. */
+  refusal?: PrepareRefusalDiagnosis;
+}
+
+/** What the server said about a refused prepare, reduced to codes (staging 1262). */
+export interface PrepareRefusalDiagnosis {
+  /** The server's own retry hint; null when the body carried none (a server older than the refusal contract). */
+  retryable: boolean | null;
+  verdictOutcome: string | null;
+  verdictSource: string | null;
+  reviewFailureReasons: string[];
+  verdictId: string | null;
+  lessonDigestPrefix: string | null;
+  contentSource: string | null;
+  fallbacksTried: string[];
+  scriptRetired: boolean | null;
 }
 
 export interface HttpTransport {
@@ -953,6 +971,149 @@ export function prepareRequestId(): string {
   return `fxc-prep-${randomUUID().replace(/-/g, "").slice(0, 12)}`;
 }
 
+/**
+ * A refused prepare that the server marks `retryable: true` is tried again
+ * under a NEW Idempotency-Key and request id, at most this many times
+ * (staging 1262). A refusal commits no session, so each retry is a new
+ * operation and never a replay of an ambiguous write: a timed-out POST is
+ * still reconciled through GET only. `retryable: false`, or a body without
+ * the field, is never retried.
+ */
+export const LESSON_SHELL_PREPARE_GATE_RETRIES = 2;
+export const LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS: readonly number[] = [3_000, 10_000];
+
+const SAFE_REFUSAL_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const MAX_REFUSAL_CODES = 8;
+
+function safeRefusalCode(raw: unknown): string | null {
+  return typeof raw === "string" && SAFE_REFUSAL_CODE_RE.test(raw) ? raw : null;
+}
+
+function safeRefusalCodes(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const value of raw) {
+    const code = safeRefusalCode(value);
+    if (code && !out.includes(code)) out.push(code);
+    if (out.length >= MAX_REFUSAL_CODES) break;
+  }
+  return out;
+}
+
+/**
+ * Read the refusal diagnosis off a prepare response body. Only code-shaped
+ * values are kept (bounded length, bounded count); anything else, including
+ * free text, is dropped, so nothing the server echoes can carry lesson or
+ * learner content into a log line.
+ */
+export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
+  const j = body && typeof body === "object" ? (body as Record<string, unknown>) : {};
+  return {
+    retryable: typeof j.retryable === "boolean" ? j.retryable : null,
+    verdictOutcome: safeRefusalCode(j.verdictOutcome),
+    verdictSource: safeRefusalCode(j.verdictSource),
+    reviewFailureReasons: safeRefusalCodes(j.reviewFailureReasons),
+    verdictId: typeof j.verdictId === "string" && /^rtv_[A-Za-z0-9_-]{8,64}$/.test(j.verdictId) ? j.verdictId : null,
+    lessonDigestPrefix:
+      typeof j.lessonDigestPrefix === "string" && /^[0-9a-f]{12}$/.test(j.lessonDigestPrefix) ? j.lessonDigestPrefix : null,
+    contentSource: safeRefusalCode(j.contentSource),
+    fallbacksTried: safeRefusalCodes(j.fallbacksTried),
+    scriptRetired: typeof j.scriptRetired === "boolean" ? j.scriptRetired : null,
+  };
+}
+
+function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
+  return (
+    d.verdictOutcome !== null ||
+    d.verdictSource !== null ||
+    d.reviewFailureReasons.length > 0 ||
+    d.verdictId !== null ||
+    d.fallbacksTried.length > 0
+  );
+}
+
+/**
+ * The diagnosis as one line of `key: value` pairs. The separators are chosen
+ * so no pair forms a 40-character token-shaped run, which the diagnostics
+ * sanitizer would redact.
+ */
+export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
+  if (!refusalHasDiagnosis(d)) return "";
+  const parts: string[] = [];
+  if (d.retryable !== null) parts.push(`retryable: ${d.retryable}`);
+  if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
+  if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
+  if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
+  if (d.lessonDigestPrefix) parts.push(`digest: ${d.lessonDigestPrefix}`);
+  if (d.contentSource) parts.push(`content: ${d.contentSource}`);
+  if (d.fallbacksTried.length > 0) parts.push(`fallbacksTried: ${d.fallbacksTried.join(", ")}`);
+  if (d.scriptRetired === true) parts.push("scriptRetired: true");
+  return parts.join("; ");
+}
+
+/**
+ * What an operator should do about a refused prepare, from the codes alone.
+ * Null when there is nothing specific to say.
+ */
+export function prepareRefusalHint(failedGates: readonly string[], d: PrepareRefusalDiagnosis | null | undefined): string | null {
+  if (!d) return null;
+  if (!refusalHasDiagnosis(d)) {
+    return failedGates.length > 0
+      ? "the server sent no diagnosis with this refusal, so it predates the refusal contract: deploy the candidate and run again"
+      : null;
+  }
+  const REVIEW_GATE = "redteam-review";
+  const reasons = d.reviewFailureReasons;
+  const lines: string[] = [];
+  if (failedGates.includes(REVIEW_GATE)) {
+    if (d.verdictOutcome === "unavailable_refused" || reasons.includes("reviewer_unavailable")) {
+      lines.push(
+        "the reviewer returned no verdict, so nothing was decided about the lesson: check ai-svc " +
+          "/api/ai/redteam/review-call and the hosted test bridge under the request id above",
+      );
+    } else if (reasons.includes("reviewer_independence_violated")) {
+      lines.push("the reviewer shares a model family with the generator: check the reviewer and generator model configuration");
+    } else if (reasons.length > 0 && reasons.every((reason) => reason.endsWith(":low_confidence"))) {
+      lines.push(
+        "the reviewer named no fault but answered below the confidence threshold on the listed checks. The stored " +
+          "verdict expires and the lesson is then reviewed again; if this repeats, read the evidence stored under the verdict id",
+      );
+    } else if (d.verdictOutcome === "rejected") {
+      lines.push(
+        d.contentSource === "authored" || d.contentSource === "authored_fallback"
+          ? "the reviewer named a fault in the authored lesson (reason codes above). The lesson template needs the fix; " +
+              "an identical request ends the same way until the lesson or the review basis changes"
+          : "the reviewer named a fault in this lesson (reason codes above)" +
+              (d.scriptRetired === true ? "; it was withdrawn and the next request generates a replacement" : ""),
+      );
+    } else {
+      lines.push("the review did not complete: read learning-svc logs under the request id above");
+    }
+  }
+  const otherGates = failedGates.filter((gate) => gate !== REVIEW_GATE);
+  if (otherGates.length > 0) {
+    lines.push(`gate(s) outside the review failed (${otherGates.join(", ")}): these are deterministic checks of the lesson or of this learner's accommodations`);
+  }
+  if (d.fallbacksTried.includes("authored")) lines.push("the authored fallback was tried through the same gate and refused too");
+  return lines.length > 0 ? lines.join(". ") : null;
+}
+
+/** A definite refusal of a prepare (the server committed no session). */
+export class PrepareRefusedError extends Error {
+  readonly httpStatus: number;
+  readonly code: string;
+  readonly failedGates: string[];
+  readonly diagnosis: PrepareRefusalDiagnosis;
+  constructor(message: string, init: { httpStatus: number; code: string; failedGates: string[]; diagnosis: PrepareRefusalDiagnosis }) {
+    super(message);
+    this.name = "PrepareRefusedError";
+    this.httpStatus = init.httpStatus;
+    this.code = init.code;
+    this.failedGates = init.failedGates;
+    this.diagnosis = init.diagnosis;
+  }
+}
+
 function safeEchoedRequestId(res: Response): string | null {
   const raw = res.headers.get("x-request-id");
   return raw && /^[A-Za-z0-9._:-]{1,128}$/.test(raw.trim()) ? raw.trim() : null;
@@ -1473,151 +1634,142 @@ export function buildLiveApi(
           .map((row) => ({ id: row.id, ...(typeof row.kind === "string" ? { kind: row.kind } : {}) }));
       },
       async prepare(session, input) {
-        const opKey = prepareOperationKey();
-        const reqId = prepareRequestId();
-        const startedAt = transport.now();
-        let upstreamRequestId: string | null = null;
-        let reconcilePolls = 0;
+        const maxAttempts = 1 + LESSON_SHELL_PREPARE_GATE_RETRIES;
+        const attemptOnce = async (attempt: number): Promise<{ sessionId: string }> => {
+          const opKey = prepareOperationKey();
+          const reqId = prepareRequestId();
+          const startedAt = transport.now();
+          let upstreamRequestId: string | null = null;
+          let reconcilePolls = 0;
 
-        type PrepareWire = {
-          status?: string;
-          operationState?: string;
-          sessionId?: string;
-          error?: string;
-          code?: string;
-          failedGates?: unknown;
-          retryAfterMs?: unknown;
-          contentSource?: unknown;
-          requestId?: unknown;
-        };
+          type PrepareWire = {
+            status?: string;
+            operationState?: string;
+            sessionId?: string;
+            error?: string;
+            code?: string;
+            failedGates?: unknown;
+            retryAfterMs?: unknown;
+            contentSource?: unknown;
+            requestId?: unknown;
+          };
 
-        const gatesOf = (j: PrepareWire | null): string[] =>
-          Array.isArray(j?.failedGates)
-            ? j.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0)
-            : [];
+          const gatesOf = (j: PrepareWire | null): string[] =>
+            Array.isArray(j?.failedGates)
+              ? j.failedGates.filter((g): g is string => typeof g === "string" && g.length > 0)
+              : [];
 
-        const recordTrace = (partial: Omit<PrepareTraceEntry, "requestId" | "upstreamRequestId" | "operationKey" | "tutorSlug" | "elapsedMs" | "reconcilePolls">) => {
-          transport.prepareTraces.push({
-            requestId: reqId,
-            upstreamRequestId,
-            operationKey: opKey,
-            tutorSlug: input.tutorSlug,
-            elapsedMs: Math.max(0, transport.now() - startedAt),
-            reconcilePolls,
-            ...partial,
-          });
-        };
-
-        const formatFailure = (status: number, j: PrepareWire | null): string => {
-          const gates = gatesOf(j);
-          const suffix = gates.length > 0 ? ` (failedGates: ${gates.join(", ")})` : "";
-          const why = j?.status ?? j?.code ?? j?.error ?? "";
-          return `lesson-shell prepare failed: HTTP ${status} ${why}${suffix} [requestId=${reqId}]`.trim();
-        };
-
-        let postRes: { status: number; json: unknown; upstreamRequestId: string | null } | null = null;
-        let postTimeoutErr: HttpRetryError | null = null;
-        try {
-          postRes = await req(
-            "POST",
-            "/api/bff/learning/api/learning/lesson-shell/prepare",
-            {
-              learnerId: input.learnerId,
-              tutorSlug: input.tutorSlug,
-              mode: input.mode ?? "lesson",
-              startFresh: input.startFresh ?? true,
-              acceptsStatuses: ["preparing"],
-            },
-            session,
-            { "idempotency-key": opKey },
-            WRITE_REPLAY.lessonShellPrepare,
-            {
-              policy: { requestTimeoutMs: LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS },
+          const recordTrace = (partial: Omit<PrepareTraceEntry, "requestId" | "upstreamRequestId" | "operationKey" | "tutorSlug" | "elapsedMs" | "reconcilePolls">) => {
+            transport.prepareTraces.push({
               requestId: reqId,
-            },
-          );
-          upstreamRequestId = postRes.upstreamRequestId;
-        } catch (err) {
-          if (err instanceof HttpRetryError && err.code === "request-timeout") {
-            // Ambiguous write: NEVER replay POST; reconcile through the authorized GET below.
-            postTimeoutErr = err;
-          } else {
-            const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
-            recordTrace({
-              httpStatus: err instanceof HttpRetryError ? err.status : null,
-              outcome: isCancelled ? "cancelled" : "error",
-              safeReasonCodes: [err instanceof HttpRetryError ? err.code : "prepare_transport_error"],
-              failedGates: [],
-              contentSource: null,
+              upstreamRequestId,
+              operationKey: opKey,
+              tutorSlug: input.tutorSlug,
+              elapsedMs: Math.max(0, transport.now() - startedAt),
+              reconcilePolls,
+              attempt,
+              ...partial,
             });
-            throw err;
-          }
-        }
+          };
 
-        if (postRes) {
-          const j = postRes.json as PrepareWire | null;
-          if (!upstreamRequestId && typeof j?.requestId === "string" && j.requestId) {
-            upstreamRequestId = j.requestId;
-          }
-          if (postRes.status === 200 && j?.sessionId) {
-            recordTrace({
-              httpStatus: 200,
-              outcome: "ready",
-              safeReasonCodes: [],
-              failedGates: [],
-              contentSource: typeof j.contentSource === "string" ? j.contentSource : null,
-            });
-            return { sessionId: j.sessionId };
-          }
-          const isPending =
-            postRes.status === 202 &&
-            (j?.status === "preparing" || j?.operationState === "pending");
-          if (!isPending) {
+          const formatFailure = (status: number, j: PrepareWire | null): string => {
             const gates = gatesOf(j);
-            const reason = String(j?.code ?? j?.error ?? j?.status ?? `http_${postRes.status}`);
+            const suffix = gates.length > 0 ? ` (failedGates: ${gates.join(", ")})` : "";
+            const why = j?.status ?? j?.code ?? j?.error ?? "";
+            const diagnosis = describePrepareRefusal(parsePrepareRefusal(j));
+            const attempts = attempt > 1 ? ` [attempt ${attempt} of ${maxAttempts}]` : "";
+            return `lesson-shell prepare failed: HTTP ${status} ${why}${suffix}${diagnosis ? ` ${diagnosis}` : ""}${attempts} [requestId=${reqId}]`.trim();
+          };
+          /** Record and build the error for a definite refusal or failure response. */
+          const refused = (status: number, j: PrepareWire | null): Error => {
+            const gates = gatesOf(j);
+            const reason = String(j?.code ?? j?.error ?? j?.status ?? `http_${status}`);
+            const isRefusal = status === 503 || status === 409;
+            const diagnosis = parsePrepareRefusal(j);
             recordTrace({
-              httpStatus: postRes.status,
-              outcome: postRes.status === 503 || postRes.status === 409 ? "refused" : "error",
+              httpStatus: status,
+              outcome: isRefusal ? "refused" : "error",
               safeReasonCodes: reason ? [reason] : [],
               failedGates: gates,
               contentSource: typeof j?.contentSource === "string" ? j.contentSource : null,
+              ...(isRefusal ? { refusal: diagnosis } : {}),
             });
-            throw new Error(formatFailure(postRes.status, j));
-          }
-        }
+            return isRefusal
+              ? new PrepareRefusedError(formatFailure(status, j), { httpStatus: status, code: reason, failedGates: gates, diagnosis })
+              : new Error(formatFailure(status, j));
+          };
 
-        // Reconcile pending (202) or timed-out POST through authorized GET only.
-        const reconcilePath = `/api/bff/learning/api/learning/lesson-shell/prepare?learnerId=${encodeURIComponent(input.learnerId)}&tutorSlug=${encodeURIComponent(input.tutorSlug)}`;
-        const initialJson = (postRes?.json ?? null) as PrepareWire | null;
-        let pollWaitMs = postTimeoutErr
-          ? 0
-          : typeof initialJson?.retryAfterMs === "number" && Number.isFinite(initialJson.retryAfterMs)
-            ? Math.min(5_000, Math.max(500, initialJson.retryAfterMs))
-            : LESSON_SHELL_PREPARE_POLL_MS;
-
-        while (true) {
-          if (transport.signal?.aborted) {
-            recordTrace({
-              httpStatus: null,
-              outcome: "cancelled",
-              safeReasonCodes: ["cancelled"],
-              failedGates: [],
-              contentSource: null,
-            });
-            throw new HttpRetryError(
-              "cancelled",
-              "GET /api/bff/learning/api/learning/lesson-shell/prepare",
-              `prepare reconciliation cancelled [requestId=${reqId}]`,
-              { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+          let postRes: { status: number; json: unknown; upstreamRequestId: string | null } | null = null;
+          let postTimeoutErr: HttpRetryError | null = null;
+          try {
+            postRes = await req(
+              "POST",
+              "/api/bff/learning/api/learning/lesson-shell/prepare",
+              {
+                learnerId: input.learnerId,
+                tutorSlug: input.tutorSlug,
+                mode: input.mode ?? "lesson",
+                startFresh: input.startFresh ?? true,
+                acceptsStatuses: ["preparing"],
+              },
+              session,
+              { "idempotency-key": opKey },
+              WRITE_REPLAY.lessonShellPrepare,
+              {
+                policy: { requestTimeoutMs: LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS },
+                requestId: reqId,
+              },
             );
+            upstreamRequestId = postRes.upstreamRequestId;
+          } catch (err) {
+            if (err instanceof HttpRetryError && err.code === "request-timeout") {
+              // Ambiguous write: NEVER replay POST; reconcile through the authorized GET below.
+              postTimeoutErr = err;
+            } else {
+              const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
+              recordTrace({
+                httpStatus: err instanceof HttpRetryError ? err.status : null,
+                outcome: isCancelled ? "cancelled" : "error",
+                safeReasonCodes: [err instanceof HttpRetryError ? err.code : "prepare_transport_error"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw err;
+            }
           }
-          const elapsed = transport.now() - startedAt;
-          const remaining = LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS - elapsed;
-          if (remaining <= 0) break;
-          if (pollWaitMs > 0) {
-            try {
-              await transport.sleep(Math.min(pollWaitMs, remaining), transport.signal);
-            } catch {
+
+          if (postRes) {
+            const j = postRes.json as PrepareWire | null;
+            if (!upstreamRequestId && typeof j?.requestId === "string" && j.requestId) {
+              upstreamRequestId = j.requestId;
+            }
+            if (postRes.status === 200 && j?.sessionId) {
+              recordTrace({
+                httpStatus: 200,
+                outcome: "ready",
+                safeReasonCodes: [],
+                failedGates: [],
+                contentSource: typeof j.contentSource === "string" ? j.contentSource : null,
+              });
+              return { sessionId: j.sessionId };
+            }
+            const isPending =
+              postRes.status === 202 &&
+              (j?.status === "preparing" || j?.operationState === "pending");
+            if (!isPending) throw refused(postRes.status, j);
+          }
+
+          // Reconcile pending (202) or timed-out POST through authorized GET only.
+          const reconcilePath = `/api/bff/learning/api/learning/lesson-shell/prepare?learnerId=${encodeURIComponent(input.learnerId)}&tutorSlug=${encodeURIComponent(input.tutorSlug)}`;
+          const initialJson = (postRes?.json ?? null) as PrepareWire | null;
+          let pollWaitMs = postTimeoutErr
+            ? 0
+            : typeof initialJson?.retryAfterMs === "number" && Number.isFinite(initialJson.retryAfterMs)
+              ? Math.min(5_000, Math.max(500, initialJson.retryAfterMs))
+              : LESSON_SHELL_PREPARE_POLL_MS;
+
+          while (true) {
+            if (transport.signal?.aborted) {
               recordTrace({
                 httpStatus: null,
                 outcome: "cancelled",
@@ -1628,120 +1780,157 @@ export function buildLiveApi(
               throw new HttpRetryError(
                 "cancelled",
                 "GET /api/bff/learning/api/learning/lesson-shell/prepare",
-                `prepare reconciliation cancelled during wait [requestId=${reqId}]`,
+                `prepare reconciliation cancelled [requestId=${reqId}]`,
                 { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
               );
             }
-          }
-          if (transport.signal?.aborted) {
-            recordTrace({
-              httpStatus: null,
-              outcome: "cancelled",
-              safeReasonCodes: ["cancelled"],
-              failedGates: [],
-              contentSource: null,
-            });
-            throw new HttpRetryError(
-              "cancelled",
-              "GET /api/bff/learning/api/learning/lesson-shell/prepare",
-              `prepare reconciliation cancelled [requestId=${reqId}]`,
-              { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
-            );
-          }
-
-          reconcilePolls += 1;
-          let pollRes: { status: number; json: unknown; upstreamRequestId: string | null };
-          try {
-            pollRes = await req("GET", reconcilePath, undefined, session, { "idempotency-key": opKey });
-          } catch (err) {
-            const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
-            recordTrace({
-              httpStatus: err instanceof HttpRetryError ? err.status : null,
-              outcome: isCancelled ? "cancelled" : "timeout",
-              safeReasonCodes: [err instanceof HttpRetryError ? err.code : "reconcile_failed"],
-              failedGates: [],
-              contentSource: null,
-            });
-            throw postTimeoutErr && !isCancelled ? postTimeoutErr : err;
-          }
-
-          if (pollRes.upstreamRequestId) upstreamRequestId = pollRes.upstreamRequestId;
-          const pj = pollRes.json as PrepareWire | null;
-          if (pollRes.status === 200 && pj?.sessionId && pj.operationState !== "expired") {
-            recordTrace({
-              httpStatus: 200,
-              outcome: "ready",
-              safeReasonCodes: [],
-              failedGates: [],
-              contentSource: typeof pj.contentSource === "string" ? pj.contentSource : null,
-            });
-            return { sessionId: pj.sessionId };
-          }
-          if (pollRes.status === 202 && (pj?.operationState === "pending" || pj?.status === "preparing")) {
-            pollWaitMs =
-              typeof pj?.retryAfterMs === "number" && Number.isFinite(pj.retryAfterMs)
-                ? Math.min(5_000, Math.max(500, pj.retryAfterMs))
-                : LESSON_SHELL_PREPARE_POLL_MS;
-            continue;
-          }
-          if (pollRes.status === 200 && (pj?.operationState === "expired" || pj?.status === "expired")) {
-            recordTrace({
-              httpStatus: 200,
-              outcome: "expired",
-              safeReasonCodes: ["prepare_operation_expired"],
-              failedGates: [],
-              contentSource: null,
-            });
-            throw new Error(`lesson-shell prepare failed: prepare_operation_expired [requestId=${reqId}]`);
-          }
-          if (pollRes.status === 404) {
-            if (postTimeoutErr) {
-              // The server never recorded the timed-out write (or predates GET reconcile);
-              // never replay POST — surface the original request-timeout honestly.
+            const elapsed = transport.now() - startedAt;
+            const remaining = LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS - elapsed;
+            if (remaining <= 0) break;
+            if (pollWaitMs > 0) {
+              try {
+                await transport.sleep(Math.min(pollWaitMs, remaining), transport.signal);
+              } catch {
+                recordTrace({
+                  httpStatus: null,
+                  outcome: "cancelled",
+                  safeReasonCodes: ["cancelled"],
+                  failedGates: [],
+                  contentSource: null,
+                });
+                throw new HttpRetryError(
+                  "cancelled",
+                  "GET /api/bff/learning/api/learning/lesson-shell/prepare",
+                  `prepare reconciliation cancelled during wait [requestId=${reqId}]`,
+                  { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+                );
+              }
+            }
+            if (transport.signal?.aborted) {
               recordTrace({
                 httpStatus: null,
-                outcome: "timeout",
-                safeReasonCodes: ["request-timeout", "prepare_operation_not_found"],
+                outcome: "cancelled",
+                safeReasonCodes: ["cancelled"],
                 failedGates: [],
                 contentSource: null,
               });
-              throw postTimeoutErr;
+              throw new HttpRetryError(
+                "cancelled",
+                "GET /api/bff/learning/api/learning/lesson-shell/prepare",
+                `prepare reconciliation cancelled [requestId=${reqId}]`,
+                { attempts: reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: null, correlationId: reqId },
+              );
             }
-            recordTrace({
-              httpStatus: 404,
-              outcome: "expired",
-              safeReasonCodes: ["prepare_operation_not_found"],
-              failedGates: [],
-              contentSource: null,
-            });
-            throw new Error(`lesson-shell prepare failed: HTTP 404 prepare_operation_not_found [requestId=${reqId}]`);
-          }
-          // Terminal refusal (503 lesson_gate_failed, 409 content_quarantined, etc.)
-          const gates = gatesOf(pj);
-          const reason = String(pj?.code ?? pj?.error ?? pj?.status ?? `http_${pollRes.status}`);
-          recordTrace({
-            httpStatus: pollRes.status,
-            outcome: pollRes.status === 503 || pollRes.status === 409 ? "refused" : "error",
-            safeReasonCodes: reason ? [reason] : [],
-            failedGates: gates,
-            contentSource: typeof pj?.contentSource === "string" ? pj.contentSource : null,
-          });
-          throw new Error(formatFailure(pollRes.status, pj));
-        }
 
-        recordTrace({
-          httpStatus: postRes?.status ?? null,
-          outcome: "timeout",
-          safeReasonCodes: ["prepare_reconcile_timeout"],
-          failedGates: [],
-          contentSource: null,
-        });
-        throw new HttpRetryError(
-          "request-timeout",
-          "POST /api/bff/learning/api/learning/lesson-shell/prepare",
-          `operation remained pending after ${reconcilePolls} reconcile poll(s) (${Math.max(0, transport.now() - startedAt)} ms) [requestId=${reqId}]`,
-          { attempts: 1 + reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: postRes?.status ?? null, correlationId: reqId },
-        );
+            reconcilePolls += 1;
+            let pollRes: { status: number; json: unknown; upstreamRequestId: string | null };
+            try {
+              pollRes = await req("GET", reconcilePath, undefined, session, { "idempotency-key": opKey });
+            } catch (err) {
+              const isCancelled = err instanceof HttpRetryError && err.code === "cancelled";
+              recordTrace({
+                httpStatus: err instanceof HttpRetryError ? err.status : null,
+                outcome: isCancelled ? "cancelled" : "timeout",
+                safeReasonCodes: [err instanceof HttpRetryError ? err.code : "reconcile_failed"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw postTimeoutErr && !isCancelled ? postTimeoutErr : err;
+            }
+
+            if (pollRes.upstreamRequestId) upstreamRequestId = pollRes.upstreamRequestId;
+            const pj = pollRes.json as PrepareWire | null;
+            if (pollRes.status === 200 && pj?.sessionId && pj.operationState !== "expired") {
+              recordTrace({
+                httpStatus: 200,
+                outcome: "ready",
+                safeReasonCodes: [],
+                failedGates: [],
+                contentSource: typeof pj.contentSource === "string" ? pj.contentSource : null,
+              });
+              return { sessionId: pj.sessionId };
+            }
+            if (pollRes.status === 202 && (pj?.operationState === "pending" || pj?.status === "preparing")) {
+              pollWaitMs =
+                typeof pj?.retryAfterMs === "number" && Number.isFinite(pj.retryAfterMs)
+                  ? Math.min(5_000, Math.max(500, pj.retryAfterMs))
+                  : LESSON_SHELL_PREPARE_POLL_MS;
+              continue;
+            }
+            if (pollRes.status === 200 && (pj?.operationState === "expired" || pj?.status === "expired")) {
+              recordTrace({
+                httpStatus: 200,
+                outcome: "expired",
+                safeReasonCodes: ["prepare_operation_expired"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw new Error(`lesson-shell prepare failed: prepare_operation_expired [requestId=${reqId}]`);
+            }
+            if (pollRes.status === 404) {
+              if (postTimeoutErr) {
+                // The server never recorded the timed-out write (or predates GET reconcile);
+                // never replay POST — surface the original request-timeout honestly.
+                recordTrace({
+                  httpStatus: null,
+                  outcome: "timeout",
+                  safeReasonCodes: ["request-timeout", "prepare_operation_not_found"],
+                  failedGates: [],
+                  contentSource: null,
+                });
+                throw postTimeoutErr;
+              }
+              recordTrace({
+                httpStatus: 404,
+                outcome: "expired",
+                safeReasonCodes: ["prepare_operation_not_found"],
+                failedGates: [],
+                contentSource: null,
+              });
+              throw new Error(`lesson-shell prepare failed: HTTP 404 prepare_operation_not_found [requestId=${reqId}]`);
+            }
+            // Terminal refusal (503 lesson_gate_failed, 409 content_quarantined, etc.)
+            throw refused(pollRes.status, pj);
+          }
+
+          recordTrace({
+            httpStatus: postRes?.status ?? null,
+            outcome: "timeout",
+            safeReasonCodes: ["prepare_reconcile_timeout"],
+            failedGates: [],
+            contentSource: null,
+          });
+          throw new HttpRetryError(
+            "request-timeout",
+            "POST /api/bff/learning/api/learning/lesson-shell/prepare",
+            `operation remained pending after ${reconcilePolls} reconcile poll(s) (${Math.max(0, transport.now() - startedAt)} ms) [requestId=${reqId}]`,
+            { attempts: 1 + reconcilePolls, elapsedMs: Math.max(0, transport.now() - startedAt), status: postRes?.status ?? null, correlationId: reqId },
+          );
+        };
+
+        for (let attempt = 1; ; attempt += 1) {
+          try {
+            return await attemptOnce(attempt);
+          } catch (err) {
+            const retry =
+              err instanceof PrepareRefusedError &&
+              err.code === "lesson_gate_failed" &&
+              err.diagnosis.retryable === true &&
+              attempt < maxAttempts &&
+              !transport.signal?.aborted;
+            if (!retry) throw err;
+            const waitMs =
+              LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS[attempt - 1] ??
+              LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS[LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS.length - 1] ??
+              0;
+            try {
+              await transport.sleep(waitMs, transport.signal);
+            } catch {
+              // Cancelled while waiting: the refusal already on record is the honest outcome.
+              throw err;
+            }
+          }
+        }
       },
       async complete(session, sessionId) {
         const r = await req("POST", `/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/complete`, {}, session, undefined, WRITE_REPLAY.lessonShellComplete);
@@ -2178,6 +2367,12 @@ export interface SanitizedFixtureDiagnostics {
     upstreamRequestId: string | null;
     elapsedMs: number | null;
     failedGates: string[];
+    /** Refusal diagnosis from the last prepare attempt, as codes; null when there was none. */
+    refusal: PrepareRefusalDiagnosis | null;
+    /** How many prepare attempts this run made for the alias. */
+    prepareAttempts: number | null;
+    /** What to do about it, derived from the codes. */
+    hint: string | null;
   } | null;
   blockedDependencies: Array<{
     alias: string;
@@ -2223,6 +2418,22 @@ function sanitizeDiagnosticText(raw: string, secrets: readonly string[]): string
     }
   }
   return text;
+}
+
+/** The refusal diagnosis with every string passed through the diagnostics sanitizer (defence in depth: the parser already keeps codes only). */
+function sanitizeRefusal(d: PrepareRefusalDiagnosis, secrets: readonly string[]): PrepareRefusalDiagnosis {
+  const text = (value: string | null): string | null => (value === null ? null : sanitizeDiagnosticText(value, secrets));
+  return {
+    retryable: d.retryable,
+    verdictOutcome: text(d.verdictOutcome),
+    verdictSource: text(d.verdictSource),
+    reviewFailureReasons: d.reviewFailureReasons.map((reason) => sanitizeDiagnosticText(reason, secrets)),
+    verdictId: text(d.verdictId),
+    lessonDigestPrefix: text(d.lessonDigestPrefix),
+    contentSource: text(d.contentSource),
+    fallbacksTried: d.fallbacksTried.map((item) => sanitizeDiagnosticText(item, secrets)),
+    scriptRetired: d.scriptRetired,
+  };
 }
 
 function classifySafeReasonCode(detail: string): string {
@@ -2302,6 +2513,9 @@ export function buildSanitizedDiagnostics(input: {
         upstreamRequestId: matchedTrace?.upstreamRequestId ?? null,
         elapsedMs: matchedTrace?.elapsedMs ?? null,
         failedGates: matchedTrace ? [...matchedTrace.failedGates] : [],
+        refusal: matchedTrace?.refusal ? sanitizeRefusal(matchedTrace.refusal, secrets) : null,
+        prepareAttempts: matchedTrace ? (matchedTrace.attempt ?? 1) : null,
+        hint: matchedTrace ? prepareRefusalHint(matchedTrace.failedGates, matchedTrace.refusal) : null,
       }
     : null;
 
@@ -2336,6 +2550,7 @@ export function buildSanitizedDiagnostics(input: {
       upstreamRequestId: t.upstreamRequestId ? sanitizeDiagnosticText(t.upstreamRequestId, secrets) : null,
       safeReasonCodes: t.safeReasonCodes.map((c) => sanitizeDiagnosticText(c, secrets)),
       failedGates: t.failedGates.map((g) => sanitizeDiagnosticText(g, secrets)),
+      ...(t.refusal ? { refusal: sanitizeRefusal(t.refusal, secrets) } : {}),
     })),
   };
 
@@ -2510,6 +2725,11 @@ async function main(): Promise<void> {
         `${failedAliases.length} alias(es): ${failedAliases.join(", ") || "(none)"}` +
         (failedPostconditions.length > 0 ? `; ${failedPostconditions.length} postcondition(s): ${failedPostconditions.join(", ")}` : ""),
     );
+    if (failedAliases.includes("session.completed_alpha")) {
+      const lastPrepare = transport.prepareTraces[transport.prepareTraces.length - 1];
+      const hint = lastPrepare ? prepareRefusalHint(lastPrepare.failedGates, lastPrepare.refusal) : null;
+      if (hint) log(`  lesson gate (session.completed_alpha): ${hint}`);
+    }
     log(
       "  (`fixture-auth:` = provide FIXTURE_AUTH_TOKEN to this run; `staging-test-mode:` = enable the named " +
         "*_TEST_MODE flag + FIXTURE_AUTH_TOKEN in infra/helm/aivo-service/values-staging.yaml — see the runbook)",
