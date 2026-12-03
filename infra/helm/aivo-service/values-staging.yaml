@@ -72,8 +72,9 @@ env:
   # ===========================================================================
   # Enables every verified capability required for acceptance steps S1-S16 in
   # STAGING ONLY. Production flag values in values-production*.yaml and base
-  # ConfigMaps are NOT changed. Focus flags remain OFF unless device testing
-  # is explicitly scheduled. Secrets and tenant lists (ANTHROPIC_API_KEY,
+  # ConfigMaps are NOT changed. Of the Focus flags, only the master gate is on
+  # (see AIVO_FEATURE_FOCUS_SESSIONS below); the device tiers stay off unless
+  # device testing is explicitly scheduled. Secrets and tenant lists (ANTHROPIC_API_KEY,
   # AIVO_TEST_BRIDGE_TENANTS, AIVO_REDTEAM_VERDICT_SECRET) live in Vault.
   # ---------------------------------------------------------------------------
   # Interim Anthropic test bridge (Prompt T0 / D7) + generated lessons
@@ -106,7 +107,12 @@ env:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "true"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "true"
   AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS: "true"
-  # Web Browser Focus enabled on staging; native mobile/device tiers stay OFF until hardware certification.
+  # The master Focus gate is ON for staging, in lockstep with the web overlay
+  # (infra/k8s/web/overlays/staging/kustomization.yaml, which gives the
+  # reason and what it turns on). The three device-tier flags below stay off
+  # until hardware certification.
+  # scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs holds the two
+  # files and values-staging-billing-svc.yaml together.
   AIVO_FEATURE_FOCUS_SESSIONS: "true"
   AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
   AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"

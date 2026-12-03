@@ -90,8 +90,9 @@ patches:
       # staging: platform works — Phase 1 red-team acceptance profile (INFRA-0)
       # =========================================================================
       # Enables all verified staging capabilities for S1-S16 while keeping
-      # production base/overlay flags unchanged. Focus remains OFF unless
-      # device testing is explicitly scheduled.
+      # production base/overlay flags unchanged. Of the Focus flags, only the
+      # master gate is on here (see AIVO_FEATURE_FOCUS_SESSIONS below); the
+      # device tiers stay off unless device testing is explicitly scheduled.
       # Runtime value on purpose (STU-08): the Studio and stage pages read it
       # in server components, and the image is built without it, so Next.js
       # leaves the read to request time (checked with next 15.5.28). Never
@@ -114,7 +115,25 @@ patches:
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, value: "true" }
-      # Web Browser Focus enabled on staging for deployment testing; native mobile/device tiers stay OFF.
+      # The master Focus gate is ON for staging. The strict-lock journey in the
+      # Deploy — Staging fixture lane (e2e/tests/staging/
+      # focus-browser-strict-lock.spec.ts) starts a real browser Focus session.
+      # With this off a new start is refused FOCUS_UNAVAILABLE unless the
+      # tenant holds an override, and no staging path writes one. This sets
+      # aside, for staging only, the INFRA-0 instruction to leave Focus off
+      # until device testing is scheduled (docs/redteam-handoff-2026-11-27.md)
+      # and the tenant-override route of step 1 in docs/focus/rollout.md;
+      # owner decision 2026-12-03.
+      #
+      # What it turns on here: new browser Focus sessions, the public /focus
+      # product page, and with billing-svc (values-staging-billing-svc.yaml)
+      # the Focus add-on checkout in Stripe test mode. The iOS-shield,
+      # Android-pinning and managed-Android flags stay "false" in the base;
+      # the Aivo Pad tier and device v2 session starts follow this flag. Base
+      # and production values are unchanged.
+      # scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs holds this
+      # value, the Helm staging values, the fixture lane and the release
+      # persona gate's default for S16 together.
       - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
       # Marketing approval flags for STAGING — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
