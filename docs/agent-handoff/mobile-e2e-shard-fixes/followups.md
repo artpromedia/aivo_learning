@@ -11,6 +11,17 @@ Source plan: `docs/agent-handoff/mobile-e2e-shard-fixes/plan.md` (v2, on `claude
    - **PR 3, Phase B prep:** separate, owner-gated, not on the path to green.
 3. **All four device lanes failed only on `learner-lesson-complete`** (iPad: 21:15-21:25Z). No device-specific bug.
 
+## Owner decisions (answers received 2026-12-03)
+
+1. **Reserve depth is a product rule:** every learner always has generated lessons ready for 3 to 5 learning sessions (refill below 3, fill up to 5). This replaces Decision D5 (`RESERVE_TARGET_LESSONS = 3`, `RESERVE_MIN_LESSONS = 2`, `RESERVE_EXPIRY_DAYS = 7` in `services/learning-svc/src/services/lesson-reserve.ts:90-98`), which counts lessons per tutor, not sessions.
+2. **Antigravity runs on the owner's Mac**, so the Android emulator and iOS simulator checks are required this round.
+3. **Best practice for the remaining process calls.** The lead applies these:
+   - The authored-fallback flag goes to staging in PR 1. Production gets its own small PR only after staging shows generated lessons passing and every active staging learner's reserve at 3 or more sessions, with no drop below that for at least 48 hours. This is a staged rollout, not a change to the owner's target.
+   - PR 1's Mobile E2E PR lane runs to completion (no cancelling CI). PR 1 merges only after it finishes, so the post-deploy run does not stack on its fixture leases. Its failures on known bugs are listed in the PR as expected.
+   - The generated-lesson promotion record is **not** waived. Phase B produces it (runbook section 4).
+   - The second integration branch `claude/loving-cori-h6zaiy-pr2` is approved.
+4. **Anthropic only** for Phase A. No OpenAI provider.
+
 ## Where each agent stands (from the round-1 handoffs)
 
 | Agent | Branch, head | State | Open items |
@@ -67,9 +78,16 @@ A. Step 0 diagnosis (before Bug 1 code)
 
 B. Bug 1 Phase A code on claude/loving-cori-h6zaiy (goes into PR 1)
 1. learning-svc: add AIVO_TEST_BRIDGE_AUTHORED_FALLBACK (default false). When false, a bridge tenant whose generation fails gets the learner's reserve of earlier generated lessons, then the typed 503 lesson_generation_unavailable, the same as llm_required. Never an authored template. Update the operator-facing strings in services/learning-svc/src/services/lesson-script-mode.ts (around lines 205-218 and 378-382) and the prepare path that applies "reserve, then authored". Unit tests for both flag values.
-2. Helm: set the flag in staging and production values. Production also runs llm_test_bridge (values-production-learning-svc.yaml:42-48), so with the flag false, production learners see the "preparing" state when generation and the reserve both fail. The owner asked for false in production. Say this plainly in the PR description and get the user's explicit OK on the production line before opening PR 1.
-3. Fix the generation error Step 0 found, so a prepare for learner.alpha + nova returns contentSource "generated" and passes the served-lesson gate. Use one provider (Anthropic) unless the user says the owner wants OpenAI too.
-4. Size learner.alpha's generated reserve, or per-run generation, for about 10 prepares per full run: shard lesson runs, 4 device lanes, recovery. Ask Codex's round-2 handoff for the exact count.
+2. Helm: set the flag to false in staging values in PR 1. Production is a separate small PR after staging evidence (generated lessons passing, every active staging learner's reserve at 3 or more sessions, no drop below that for at least 48 hours). Production also runs llm_test_bridge (values-production-learning-svc.yaml:42-48), and its hosted window says "revert by 2026-12-16" to authored_only. Reverting to authored_only would serve authored templates, which the owner has ruled out. Raise this with the user before Dec 15 so production has a generated path after Dec 16.
+3. Fix the generation error Step 0 found, so a prepare for learner.alpha + nova returns contentSource "generated" and passes the served-lesson gate. Anthropic is the only provider (owner decision); do not add OpenAI.
+4. Reserve depth, a product rule for every learner: generated lessons ready for 3 to 5 learning sessions (refill when below 3, fill up to 5). This replaces Decision D5 in services/learning-svc/src/services/lesson-reserve.ts:90-98 (3 lessons per tutor, refill below 2, 7-day expiry), and lesson-studio-reserve.ts fills by upcoming school days.
+   - First work out from the code how many lessons one learning session uses (one tutor or several, one lesson or more). If the code does not settle it, ask the user before changing numbers.
+   - Express min and target in sessions. Keep fill per tutor where the schedule needs it.
+   - Check the 7-day expiry: a learner with few sessions a week could have reserve lessons expire before they are used. Make expiry and refill keep the 3-session floor; say how.
+   - Refill after each completed session and on the existing scheduled trigger, never under authored_only, never for an unentitled tutor (keep the rules in fillStudioReserve).
+   - Add a reserve-depth metric or log per learner (in sessions) and an alert or health check when any active learner drops below 3. Unit tests for refill below 3, fill to 5, expiry and the paused state.
+   - Update the operator docs and any spec that cites D5.
+   - E2E: one full run uses about 10 lesson prepares on learner.alpha (Codex's round-2 handoff gives the exact count), more than a 5-session reserve may hold. Do not raise the product numbers for the fixture. Have the fixture controller top up learner.alpha's reserve before each lesson segment to cover that run's planned prepares, and fail preflight if it cannot.
 5. Preflight: replace the lesson_tutor.content_qualified authored-pack check with a real prepare for learner.alpha + nova, the same request the mobile stage sends (TutorStage.tsx with useLearnerStageSession from apps/web/src/lib/lesson-shell). It must return contentSource "generated" and gate passed, otherwise fail seed-preflight with the codes. Put the trace (codes only) in the journey fixture manifest. Files: scripts/e2e/staging-fixture-health.mjs and scripts/ops/staging-fixture-controller.mts (tracer region around lines 320-1045). Devin's PR 1 branch edits other regions of the same controller files.
 
 C. Integrate and ship PR 1
@@ -77,11 +95,11 @@ C. Integrate and ship PR 1
 2. Check that main's current mobile code still works with the PR 1 controller. main's e2e-journey-groups.mjs still says learner.alpha.iep, so Devin keeps that resource valid until PR 2. Run the controller tests and apps/mobile's e2e-plan and e2e-journey-groups node tests against main's apps/mobile files.
 3. Run learning-svc, iep-svc and family-svc tests; scripts/__tests__ controller tests; check-journey-manifest; the BFF allowlist web tests; check-learning-svc-lesson-mode.mjs and the rendered-Helm test.
 4. Remove docs/agent-handoff/ from the PR 1 diff (keep the folder on a separate branch or ask the user).
-5. Check `gh api "repos/artpromedia/aivo_learning/actions/workflows/mobile-e2e.yml/runs?status=in_progress"` and the same for deploy-staging.yml. Ask the user before opening PR 1. The BFF allowlist edit is under apps/web/src, so PR 1 starts a Mobile E2E PR lane. That lane runs against main's old backend and will fail on the known bugs. It is not a required check. Ask the user whether to let it run or cancel it, since it holds fixture leases.
+5. Check `gh api "repos/artpromedia/aivo_learning/actions/workflows/mobile-e2e.yml/runs?status=in_progress"` and the same for deploy-staging.yml. Ask the user before opening PR 1. The BFF allowlist edit is under apps/web/src, so PR 1 starts a Mobile E2E PR lane. That lane runs against main's old backend and will fail on the known bugs; it is not a required check. Let it run to completion (owner decision: no cancelling CI). List its expected failures in the PR. Merge PR 1 only after it finishes, so the post-deploy run does not stack on its leases.
 6. After merge: Build & Publish, then Deploy — Staging. Deploy dispatches Mobile E2E on main automatically, so do not start anything else while it runs. From that run, report whether preflight showed a generated, passed prepare, whether the lesson flows passed, and whether iep-svc pods carry IEP_TEST_MODE=1 and FIXTURE_AUTH_TOKEN. iep-lifecycle still fails on main until PR 2.
 
 D. Integrate and ship PR 2 (only after PR 1 is live on staging)
-1. With the user's permission, create claude/loving-cori-h6zaiy-pr2 from the new main.
+1. Create claude/loving-cori-h6zaiy-pr2 from the new main (approved by the user).
 2. Merge in this order with --no-ff: codex/mobile-e2e-bug5-ios-gate (plus any round-2 commits), antigravity/mobile-e2e-bug3-bug4-handoff-scroll (plus round 2), devin/e2e-pr2-iep-client.
 3. Add your own change: the lesson servability check in apps/mobile/scripts/e2e-exclusive-gate.mjs before any segment that takes learner.alpha.progress. Codex already added retry and deadline logic to that file; keep it.
 4. Resolve .github/workflows/mobile-e2e.yml: Codex's structure, Devin's MAESTRO_IEP_LEARNER_ID hunks, Antigravity's EXPO_PUBLIC_WEB_ORIGIN and logcat post-step.
@@ -92,7 +110,8 @@ D. Integrate and ship PR 2 (only after PR 1 is live on staging)
 
 E. Phase B and owner decisions
 - Codex prepares PR 3 (re-seal automation, staging model-serving limits and kill switch, eval coverage) and a draft pin-flip branch. You run content-certification.yml only with the owner's go-ahead.
-- Get and record these owner decisions: OpenAI as a second bridge provider (yes or no); whether the generated-lesson promotion record (scripts/release/generated-lesson-promotion.mjs) is waived for staging; confirmation that Phase B means self-hosted models, option (a) in plan v2.
+- Owner decisions already made: Anthropic only; the promotion record (scripts/release/generated-lesson-promotion.mjs) is not waived, so Phase B produces it; Phase B means self-hosted models, option (a) in plan v2. Record them in the PR descriptions.
+- Production after Dec 16: raise with the user that the production hosted window's planned revert to authored_only conflicts with "never serve authored templates". Production needs Phase B evidence by then or an extended, owner-approved hosted window.
 - Devin asked whether archived IEP fixture plans may pile up (one per run per platform). Accept that for now and note it as a follow-up.
 ```
 
@@ -178,7 +197,7 @@ Your round-1 branch codex/mobile-e2e-bug5-ios-gate @ cd504724 is accepted for PR
 Part 1, Bug 5 follow-ups, on codex/mobile-e2e-bug5-ios-gate (priority):
 1. Reconcile the iOS recovery command timeout (720 s) with the planner's 180 s recovery estimate that the gate deadline reserves. Either size the reserve from the real timeout or document why 180 s is safe. Add a test.
 2. Antigravity changed the three language segment flows (waitToSettleTimeoutMs on language-settings-change, language-settings-restart-later, language-signin-reconciliation). Merge origin/antigravity/mobile-e2e-bug3-bug4-handoff-scroll into a local scratch branch (do not push it) and rerun e2e-plan, e2e-exclusive-gate, run-maestro-flows, e2e-timing-baseline and e2e-flow-contracts. Report whether the timing baseline or segment budget needs a change; if so, make it on your branch.
-3. For the lead's reserve sizing: count how many learner-lesson-complete and learner-lesson-complete-recovery executions a full run plans (Android shards, iOS shards, 4 device lanes, admitted retries), and the most that can run at the same time with your new device-turn ordering. Put the numbers in your handoff.
+3. For the lead's fixture top-up (the product reserve rule is 3 to 5 sessions per learner; a full run may need more on learner.alpha): count how many learner-lesson-complete and learner-lesson-complete-recovery executions a full run plans (Android shards, iOS shards, 4 device lanes, admitted retries), and the most that can run at the same time with your new device-turn ordering. Put the numbers in your handoff.
 4. Leave the `--only` alias list and any lesson servability check in apps/mobile/scripts/e2e-exclusive-gate.mjs to the lead.
 
 Part 2, Phase B prep, on a NEW branch codex/phase-b-llm-required-prep from origin/main (PR 3; separate from the green path, so it must not change staging behavior until the owner switches it on). Read docs/runbooks/generated-lesson-pilot.md sections 2-6 and 10, .github/workflows/content-certification.yml, build-artifacts.yml, deploy-staging.yml, reusable-helm-deploy.yml, scripts/ci/check-learning-svc-lesson-mode.mjs and services/learning-svc/tests/lesson-mode-rendered-helm.test.ts.
@@ -186,7 +205,9 @@ Part 2, Phase B prep, on a NEW branch codex/phase-b-llm-required-prep from origi
 2. Staging model-serving values (commit separately, because merging changes staging at once). In infra/helm/aivo-service/values-staging-model-serving-svc.yaml, remove aivo-reasoner from AIVO_MODEL_KILL_SWITCH (line 90; leave aivo-educore unless the runbook says otherwise). Set AIVO_GATEWAY_MAX_PROMPT_TOKENS and AIVO_GATEWAY_MAX_OUTPUT_TOKENS so a 10.8 KB lesson prompt and 2,000 output tokens fit with margin. Check them against the validators in services/model-serving-svc/src/model_serving_svc/request_controls.py (including the context-limit check) and run the model-serving tests.
 3. Eval coverage: add the goal-summary and concept-bundle cells for prompt lesson-shell/2.2.0 to the lesson eval set. Find the eval set definition first, and keep its existing format and review rules.
 4. On another NEW branch, codex/phase-b-pin-flip (a draft for Dec 15; the lead will not merge it before then), make the one-PR flip: values-staging-learning-svc.yaml and values-staging.yaml line 85 to AIVO_LESSON_SCRIPT_MODE "llm_required", AIVO_FEATURE_GENERATED_LESSONS "true", lessonScorecard { enabled: true, secretName: lesson-eval-scorecard }. Update the staging assertion in lesson-mode-rendered-helm.test.ts. Run `node scripts/ci/check-learning-svc-lesson-mode.mjs`, `AIVO_REQUIRE_HELM_RENDER=1 pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts` and `pnpm release:adaptive-policy && pnpm release:adaptive-scope`. Pods will refuse to boot without a sealed scorecard for the image; that is intended, so do not weaken the gate.
-5. In the handoff, give the lead the exact content-certification.yml dispatch and `pnpm lesson:eval:verify` commands for a given digest, and list what still needs owner or reviewer sign-off (security, legal, educational, release; promotion record waiver).
+5. Promotion record (not waived): from docs/runbooks/generated-lesson-pilot.md section 4 and scripts/release/generated-lesson-promotion.mjs, prepare what the record needs (candidate environment, journey receipts) and add it to the pin-flip branch's checklist. Do not create environments or run deploys; list what the lead must run.
+6. Capacity: the owner requires every learner to keep generated lessons ready for 3 to 5 learning sessions. Estimate the steady-state generation load this puts on the self-hosted chain (refills per learner per day times active staging learners) and check the gateway limits and replica counts in the staging model-serving values can carry it. Report the numbers; change values only in the item 2 commit.
+7. In the handoff, give the lead the exact content-certification.yml dispatch and `pnpm lesson:eval:verify` commands for a given digest, and list what still needs owner or reviewer sign-off (security, legal, educational, release; promotion record waiver).
 
 Write handoff-codex-r2.md on each branch you push and reply with branch names and head SHAs.
 ```
@@ -211,7 +232,7 @@ Agent name for handoff files: antigravity.
 
 Your round-1 branch antigravity/mobile-e2e-bug3-bug4-handoff-scroll @ 82d0fc94 is accepted for PR 2. Keep working on it. Read the updated plan: `git fetch origin claude/loving-cori-h6zaiy && git show FETCH_HEAD:docs/agent-handoff/mobile-e2e-shard-fixes/plan.md`, especially Bug 3 and Bug 1 in "Web app and backend impact".
 
-First, say where you are running. Round 1 ran in a Linux VM with no emulator or simulator. If you now have an Android emulator (and, on macOS, an iOS simulator), do Part 2. If not, do Parts 1 and 3 and say clearly that the device checks are still open; the user will arrange them.
+You now run on the owner's Mac, so Part 2 (device checks) is required this round. Round 1 ran in a Linux VM with no emulator, which is why those checks are open. Before starting, confirm and list the versions of: Xcode with an iOS simulator runtime, an Android emulator with a Google Play system image (it needs Chrome for Custom Tabs), Maestro 2.8.0 (scripts/ci/install-maestro-cli.sh), and the build toolchain apps/mobile uses. If one is missing, install it or tell the user exactly what to install; do not skip the check.
 
 Part 1, code on your branch:
 1. Four tests outside your round-1 list now fail because of your change. They are yours now. Update each to the new behavior without weakening it; each must still assert the exact URL (origin https://app.aivolearning.com, path, query, handoff id):
@@ -227,8 +248,8 @@ Part 1, code on your branch:
 
 Part 2, device checks (needs an emulator or simulator):
 1. Build with EXPO_PUBLIC_WEB_ORIGIN=https://web.aivo-handoff.test and run teacher-curriculum-web-handoff.yaml on an Android emulator. Confirm the selectors you guessed in round 1 (host text, ".*Close.*"). Fix the flow if Chrome renders something else. Save screenshots and name them in the handoff.
-2. Real-origin check: with a build using the default origin and the app.aivolearning.com /teacher app link verified, tap "Open this draft on the web". Record whether the teacher stays in the Custom Tab or is sent back to the app, on Android and (if available) iOS. Report it as observed. If the app still takes over, stop and report; do not switch to dropping the app link.
-3. Run language-family-parent.yaml on an iOS simulator and an Android emulator.
+2. Real-origin check: with a build using the default origin and the app.aivolearning.com /teacher app link verified, tap "Open this draft on the web". Record whether the teacher stays in the Custom Tab or is sent back to the app, on both Android and iOS. Also test the no-Custom-Tabs-browser fallback from Part 1 item 2 on the emulator (disable Chrome). Report it as observed. If the app still takes over, stop and report; do not switch to dropping the app link.
+3. Run language-family-parent.yaml and the other Settings flows you changed on an iOS simulator and an Android emulator. These run against staging and read parent.language-preferences, so check with the lead that no Mobile E2E run is in progress first.
 4. Later, only when the lead says staging has Phase A live and no Mobile E2E run is in progress: run learner-lesson-complete.yaml once locally against staging and confirm it reaches lesson-root-welcome and learner-session-complete on a generated lesson. It uses learner.alpha's generated reserve and fixture state, so never start it without the lead's go-ahead.
 
 Part 3: `cd apps/mobile && npx tsc --noEmit`, jest for every test you touched (including the four above), the e2e node tests (e2e-flow-contracts, e2e-coverage), `npm run audit:e2e`, maestro check-syntax on changed flows, and the web tests you added. Write handoff-antigravity-r2.md, push, and reply with the head SHA.
