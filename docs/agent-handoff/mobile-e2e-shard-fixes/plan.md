@@ -150,6 +150,23 @@ iOS shard 2 also failed `learner-lesson-complete` (same "This lesson isn't ready
 
 ---
 
+---
+
+## Update: device lanes (added after the original plan)
+
+| Lane | Result | Failing flow | Flow window (UTC) |
+|---|---|---|---|
+| android-device-e2e (small-phone-api30) | FAIL | `learner-lesson-complete` (`lesson-root-welcome` not visible); 4 other flows passed | 20:50:09-20:53:16 |
+| android-device-e2e (tablet-api36) | FAIL | `learner-lesson-complete` (same); 4 other flows passed | 20:57:44-21:01:52 |
+| ios-device-e2e (small-iphone) | FAIL | `learner-lesson-complete` (same); 3 other flows passed | 21:03:21-21:08:57 |
+| ios-device-e2e (ipad) | running at time of writing | | |
+
+All three are Bug 1; the controller labels each `failed (product-failure)`. No new bug. The debug screenshots could not be opened from the analysis session (artifact host blocked by its network policy), so the refusal copy on these lanes is not confirmed from a screenshot. Confirm it from the artifacts.
+
+New gap for Bug 1's systemic fix: the exclusive-gate preflight that runs right before the lesson segment is hard-coded to `--only parent.primary` (`apps/mobile/scripts/e2e-exclusive-gate.mjs:70`), so it never checks `learner.alpha` or whether the lesson is servable. The lanes reported `readiness: READY` and then spent 3-6 minutes each on a lesson the gate had already refused. The servability check must run in this gate preflight too when the segment takes `learner.alpha.progress` (the `learner-work` group in `apps/mobile/scripts/e2e-journey-groups.mjs`), not only in `seed-preflight`, because a verdict can change between seed time and segment time.
+
+Add these three windows to the Step 1 log query for learner `5e4b6fd1-b51d-4462-b2c3-ac5f97964142`. They give five failing mobile prepares across Android and iOS to compare with the passing web prepare.
+
 ## Not part of this lane, but open
 - Devin Review finding on #538 (`services/family-svc/src/routes/access-grants.ts`): invitation lists capped at 100 can hide an older accepted invitation from `releaseLeasedGrants` (`scripts/ops/staging-fixture-controller-core.mts`) and `packages/adult-journeys/src/transport.ts`. Fix with a recipient-scoped/paginated lookup and a >100-rows test. Can surface later as a duplicate-invite fixture failure.
 - Nightly sign-in 401s for teacher/caregiver/therapist seen before #538 (fixture credentials) — not reproduced in this run.
