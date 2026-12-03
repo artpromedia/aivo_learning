@@ -122,6 +122,21 @@ describe("saveWizardToCanonical", () => {
   });
 });
 
+describe("a teacher who is not the learner's case manager", () => {
+  it("a 403 IEP_CAPABILITY_REQUIRED is reported as the missing case-manager assignment, never a connection failure", async () => {
+    mockResume.mockReturnValue(err("IEP_CAPABILITY_REQUIRED"));
+    expect(await saveWizardToCanonical(wizard(), "save", {})).toEqual({ kind: "refused", code: "not_case_manager" });
+    expect(await importReviewToCanonical("l1", "ing-1", "req-1")).toEqual({ kind: "refused", code: "not_case_manager" });
+    expect(mockSave).not.toHaveBeenCalled();
+    expect(mockImport).not.toHaveBeenCalled();
+  });
+
+  it("an unrecognised failure still reads as failed", async () => {
+    mockResume.mockReturnValue(err("SOMETHING_ELSE"));
+    expect(await saveWizardToCanonical(wizard(), "save", {})).toEqual({ kind: "refused", code: "failed" });
+  });
+});
+
 describe("importReviewToCanonical", () => {
   it("brings the reviewed import into the learner's draft and counts what needs entry by hand", async () => {
     mockImport.mockReturnValue(ok({ importId: "ing-1", state: "materialized", contentHash: "hash-2", imported: 3, idempotent: false, reviewItems: [{ itemId: "a", kind: "goal", decision: "accepted", outcome: "imported" }, { itemId: "b", kind: "service", decision: "accepted", outcome: "needs_structured_entry" }] }));

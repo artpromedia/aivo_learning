@@ -26775,6 +26775,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "Diesem Lernenden ist noch kein Fallmanager zugewiesen. Ein Schuladmin weist einen zu, bevor ein IEP-Entwurf begonnen werden kann. Deine Eingaben sind weiterhin auf diesem Gerät gespeichert.",
+          "notCaseManager": "Nur die Fallmanagerin oder der Fallmanager dieses Lernenden kann den IEP-Entwurf beginnen. Bitte die Förderschul-Leitung deiner Schule, eine Person zuzuweisen.",
           "planInForce": "Der IEP dieses Lernenden ist in Kraft. Änderungen daran erfolgen über eine Empfehlung oder eine Planänderung, nicht über einen neuen Entwurf.",
           "underReview": "Der Entwurf dieses Lernenden liegt dem Team zur Prüfung vor. Öffne ihn im IEP-Arbeitsbereich wieder, bevor du ihn bearbeitest.",
           "existingDraft": "Für diesen Lernenden wird bereits ein Entwurf geschrieben. Setze ihn im IEP-Arbeitsbereich fort, damit nichts doppelt angelegt wird.",

@@ -26775,6 +26775,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "Este aluno ainda não tem um gestor de casos atribuído. Um administrador de escola atribui um antes que um rascunho de IEP possa ser iniciado. O que você preencheu continua salvo neste dispositivo.",
+          "notCaseManager": "Somente o gestor de caso deste aluno pode iniciar o rascunho do IEP. Peça ao responsável pela educação especial da sua escola para designar um.",
           "planInForce": "O IEP deste aluno está em vigor. As mudanças nele passam por uma recomendação ou emenda, não por um novo rascunho.",
           "underReview": "O rascunho deste aluno está com a equipe para revisão. Reabra-o no espaço de trabalho do IEP antes de editar.",
           "existingDraft": "Já há um rascunho sendo elaborado para este aluno. Continue-o no espaço de trabalho do IEP para que nada seja duplicado.",

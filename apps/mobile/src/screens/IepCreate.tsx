@@ -156,7 +156,8 @@ export function IepCreate() {
       } else if (canonical.kind === "incomplete") {
         setError(tm("canonical.incomplete", { gaps: canonical.gaps.join("; ") }));
       } else {
-        const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", existing_draft: "existingDraft", stale_version: "changed", draft_incomplete: "notReady", failed: "failed" }[canonical.code];
+        const key = { no_plan_head: "noPlanHead",
+        not_case_manager: "notCaseManager", plan_in_force: "planInForce", draft_under_review: "underReview", existing_draft: "existingDraft", stale_version: "changed", draft_incomplete: "notReady", failed: "failed" }[canonical.code];
         setError(tm(`canonical.refusal.${key}`));
       }
       return;

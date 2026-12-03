@@ -26775,6 +26775,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "Cet apprenant n'a pas encore de gestionnaire de dossier désigné. Un administrateur d'école en désigne un avant qu'un brouillon d'IEP puisse être commencé. Vos saisies restent enregistrées sur cet appareil.",
+          "notCaseManager": "Seul le gestionnaire de cas de cet élève peut commencer son brouillon d'IEP. Demandez au responsable de l'éducation spécialisée de votre école d'en désigner un.",
           "planInForce": "L'IEP de cet apprenant est en vigueur. Les changements à y apporter passent par une recommandation ou un amendement, et non par un nouveau brouillon.",
           "underReview": "Le brouillon de cet apprenant est entre les mains de l'équipe pour relecture. Rouvrez-le dans l'espace de travail IEP avant de le modifier.",
           "existingDraft": "Un brouillon est déjà en cours de rédaction pour cet apprenant. Poursuivez-le dans l'espace de travail IEP pour que rien ne soit dupliqué.",

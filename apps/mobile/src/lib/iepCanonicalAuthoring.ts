@@ -49,9 +49,15 @@ export type CanonicalAuthoringOutcome =
   | { kind: "saved"; versionId: string; contentHash: string; submitted: boolean; notSavedHere: NotSavedHere[] }
   /** Items that lack a field the legal record requires; nothing was written. */
   | { kind: "incomplete"; gaps: string[] }
-  | { kind: "refused"; code: "no_plan_head" | "plan_in_force" | "draft_under_review" | "existing_draft" | "draft_incomplete" | "stale_version" | "failed"; issues?: string[] };
+  | { kind: "refused"; code: "no_plan_head" | "not_case_manager" | "plan_in_force" | "draft_under_review" | "existing_draft" | "draft_incomplete" | "stale_version" | "failed"; issues?: string[] };
 
 export type ItemIds = Record<string, string>;
+
+/** iep-svc's draft-open refusals the wizard names; anything else is "failed". A 403 IEP_CAPABILITY_REQUIRED is a missing case-manager assignment, not a connection problem. */
+function openRefusal(code: string | undefined): "no_plan_head" | "not_case_manager" | "plan_in_force" | "draft_under_review" | "failed" {
+  if (code === "IEP_CAPABILITY_REQUIRED") return "not_case_manager";
+  return code === "no_plan_head" || code === "plan_in_force" || code === "draft_under_review" ? code : "failed";
+}
 
 function uuid(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
@@ -72,8 +78,7 @@ export async function saveWizardToCanonical(content: WizardContent, mode: "save"
   const opened = await resumeIepDraft(content.learnerId).catch(() => null);
   if (!opened || opened.status !== "success" || !opened.data) {
     if (isCanonicalNotEnabled(opened?.error)) return { kind: "not_enabled" };
-    const code = opened?.error?.code;
-    return { kind: "refused", code: code === "no_plan_head" || code === "plan_in_force" || code === "draft_under_review" ? code : "failed" };
+    return { kind: "refused", code: openRefusal(opened?.error?.code) };
   }
   const draft = opened.data;
   const idFor = (slot: string) => (ids[slot] ??= uuid());
@@ -135,15 +140,14 @@ export async function saveWizardToCanonical(content: WizardContent, mode: "save"
 export type CanonicalImportOutcome =
   | { kind: "not_enabled" }
   | { kind: "imported"; imported: number; needsStructuredEntry: number }
-  | { kind: "refused"; code: "no_plan_head" | "plan_in_force" | "draft_under_review" | "review_incomplete" | "failed" };
+  | { kind: "refused"; code: "no_plan_head" | "not_case_manager" | "plan_in_force" | "draft_under_review" | "review_incomplete" | "failed" };
 
 /** Bring a reviewed import (`ingestionId`) into the learner's canonical draft. Idempotent on `clientRequestId`. */
 export async function importReviewToCanonical(learnerId: string, ingestionId: string, clientRequestId: string): Promise<CanonicalImportOutcome> {
   const opened = await resumeIepDraft(learnerId).catch(() => null);
   if (!opened || opened.status !== "success" || !opened.data) {
     if (isCanonicalNotEnabled(opened?.error)) return { kind: "not_enabled" };
-    const code = opened?.error?.code;
-    return { kind: "refused", code: code === "no_plan_head" || code === "plan_in_force" || code === "draft_under_review" ? code : "failed" };
+    return { kind: "refused", code: openRefusal(opened?.error?.code) };
   }
   const res = await importIntoIepDraft({ documentRef: ingestionId, versionId: opened.data.version.id, clientRequestId }).catch(() => null);
   if (!res || res.status !== "success" || !res.data) {
