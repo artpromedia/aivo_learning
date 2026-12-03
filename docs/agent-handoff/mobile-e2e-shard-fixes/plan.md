@@ -1,6 +1,6 @@
-# Mobile E2E — fix plan for the failing shards (Android + iOS)
+# Mobile E2E — fix plan for the failing shards (Android + iOS) — v2 (owner direction 2026-12-03)
 
-Run analysed: Mobile E2E [47167137880](https://github.com/artpromedia/aivo_learning/actions/runs/47167137880) on `main` @ `195069a37ec1934a574f7953c2ea06310e38470e`, dispatched by the successful Deploy — Staging [47154198003](https://github.com/artpromedia/aivo_learning/actions/runs/47154198003) after PR #538 merged.
+Supersedes `plan-v1.md`. Run analysed: Mobile E2E [47167137880](https://github.com/artpromedia/aivo_learning/actions/runs/47167137880) on `main` @ `195069a37ec1934a574f7953c2ea06310e38470e`, dispatched by the successful Deploy — Staging [47154198003](https://github.com/artpromedia/aivo_learning/actions/runs/47154198003) after PR #538 merged.
 
 Ground rules for the implementer (do not deviate):
 - Fix product and fixture state. Never relax an assertion to accept a refusal/blocked screen (`lesson-root-error-recoverable`, IEP "That wasn't saved", the app instead of the browser).
@@ -26,7 +26,7 @@ Ground rules for the implementer (do not deviate):
 | iOS shard 4 | pass (started 24 min late) | — |
 | iOS shard 5 | FAIL | `language-family-parent` (Bug 4) |
 | iOS shard 6 | FAIL | `iep-lifecycle` (Bug 2) |
-| Device lanes (small-phone-api30, tablet-api36, small-iphone, ipad) | running at time of writing | covered in a separate device-lane plan |
+| Device lanes (small-phone-api30, tablet-api36, small-iphone, ipad) | all FAIL on `learner-lesson-complete` only | see Device-lane plan |
 
 ---
 
@@ -49,11 +49,50 @@ Which gate failed and on which lesson digest. Pull learning-svc logs on staging 
 2. *Learner-specific gate* (`accommodations`, `participation`, `learner-context-disclosure`, or review reason `missing_required_accommodations`, see `LEARNER_SPECIFIC_GATES` in `lesson-gate-refusal.ts`). If so, the mobile request carries a learner context the web one does not (e.g. AAC/choice reduction, voice). Fix the mobile stage request in `apps/web/src/lib/lesson-shell/useLearnerStageSession.ts` / `useLessonSession.ts` (shared by mobile) so it sends the same learner context as web, or fix the gate if mobile's context is legitimate and the lesson should adapt.
 3. *Stale cached rejection on the mobile path's digest* (`verdictSource=cache_hit` with the pre-#538 reasons `transfer_novelty`, `resource_content_accessibility`). Cache entries have no expiry. Fix: key/expire the cache so a content revision always re-reviews (the digest must include the revised steps), and add a one-time ops purge for the old `nova.coordinate-plane.v1` verdicts on staging.
 
+
 **How staging serves lessons today (why an authored Nova template is involved at all)**
 - `infra/helm/aivo-service/values-staging-learning-svc.yaml:30` pins `AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"`: only Vault-listed bridge tenants get generated lessons through ai-svc (EduCore chain `aivo-tutor,aivo-reasoner`, `values-staging-ai-svc.yaml:120`); **every other tenant gets authored templates** (34 across all tutors in `packages/lesson-shell/src/templates/`; Nova has 6). The enterprise base configmap is `authored_only`.
 - The target `llm_required` (every lesson generated, no authored substitute) is blocked by the file's own checklist: no sealed generated-lesson scorecard exists for the learning-svc digest, `lessonScorecard` + `AIVO_FEATURE_GENERATED_LESSONS` are not wired, and the candidate overlay `overlays/learning-svc-generated-lesson-candidate.yaml` is not used by any deploy. CI gate: `scripts/ci/check-learning-svc-lesson-mode.mjs`. Runbook: `docs/runbooks/generated-lesson-pilot.md`.
 - The E2E fixture tenant was served `nova.coordinate-plane.v1` (authored), so it is evidently not a bridge tenant. Unverified: the Vault bridge list (the implementer must read it).
 - Product decision for the owner: if generated lessons are the intended path for every domain, the E2E lessons should run on the generated path. Either add the fixture tenant to the bridge list (quick; generated lessons then need studio certification, otherwise prepare refuses `studio_prompt_not_certified`), or complete the `llm_required` checklist for staging. Then `learner-lesson-complete` tests the real product path instead of a demo template, and fixing authored-template review findings stops being on the critical path.
+
+
+### Bug 1 — owner direction (2026-12-03): lessons must be generated; staging moves to `llm_required`
+
+The owner decided: lesson flows run on **generated EduCore lessons**, never hand-written templates, and **staging switches to `AIVO_LESSON_SCRIPT_MODE=llm_required`**. Treat this as the Bug 1 fix. The authored-template content work above (branches 1 and 3) is superseded: do not spend effort on Nova templates.
+
+**What staging does today (verified in repo)**
+- learning-svc staging: `llm_test_bridge` (`values-staging.yaml:85`, `values-staging-learning-svc.yaml:30`). Under bridge mode a bridge tenant generates through ai-svc and **falls back to reserve, then to the authored template** when generation fails (`services/learning-svc/src/services/lesson-script-mode.ts:205-218`). A non-bridge tenant gets `authored_only`.
+- ai-svc staging comments say Vault `AIVO_TEST_BRIDGE_TENANTS="*"` (every tenant), bridge model `claude-opus-5-5`, Anthropic text fallback on (`values-staging-ai-svc.yaml:55-63`). The fixture controller grants alpha's `third_party_ai` consent for exactly this (`staging-fixture-controller-core.mts:4205-4216`).
+- Inference (verify in logs): the E2E learner most likely **was** on the bridge, generation failed, and learning-svc fell back to `nova.coordinate-plane.v1` (authored), which the gate then rejected. The prepare response/log will show `contentSource: "authored_fallback"` plus a `fallbackReason`. Under `llm_required` that same failure becomes a typed 503 (`lesson_generation_unavailable`, "preparing"). **Switching the mode alone will not turn the lesson flows green. Generation for learner.alpha has to succeed.**
+- Staging model-serving has `AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-reasoner"` (`values-staging-model-serving-svc.yaml:90`), while ai-svc's lesson chain is `aivo-tutor,aivo-reasoner` (`values-staging-ai-svc.yaml:120`). Half of the self-hosted lesson chain is switched off on staging.
+
+**Step 0 — diagnose (before any code):** from staging learning-svc + ai-svc logs at the lesson flow times (18:42Z, 18:59Z, 19:45Z, 20:50Z) for learner `5e4b6fd1-…`: `contentSource`, `fallbackReason`, the generation error from ai-svc (bridge refusal, consent, model admission limit, kill switch, timeout, schema/gate rejection of the generated lesson). This decides which of the steps below are the real blockers.
+
+
+**Owner timeline (2026-12-03): two phases. Every lesson is generated in both; no hand-written/authored template is ever served (only the provider changes).**
+- **Phase A, now → Dec 15: hosted models (Anthropic or OpenAI) for testing.** `llm_required` as built cannot boot on hosted models (its sealed scorecard certifies self-hosted `aivo-*` models only), so do NOT flip the pin in Phase A. Keep `llm_test_bridge` (Vault `AIVO_TEST_BRIDGE_TENANTS="*"`), but **remove the authored-template fallback from the bridge path**: in `services/learning-svc/src/services/lesson-script-mode.ts` (comment lines 205-218, 378-382) and the prepare path that applies "reserve, then authored", a bridge tenant falls back to the learner's reserve (lessons **generated earlier** for that learner, 2–3 days' worth, never an authored template) and then to the typed unavailable state, exactly like `llm_required`. Never serve an authored template. Make this a single flag (e.g. `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=false`, default false on staging and production), plus unit tests in learning-svc for both outcomes. Then fix whatever Step 0 shows so generation for learner.alpha + nova succeeds through the bridge, and make preflight require `contentSource: "generated"`. If OpenAI is used too, add it as a bridge provider behind the same consent check (ai-svc already has `OPENAI_API_KEY` in `ai-common-secrets`), but only if the owner wants both; one provider is enough for green.
+- **Phase B, from Dec 15: self-hosted models generate every lesson on staging and production, under `llm_required`.** Before Dec 15: bring the self-hosted chain up on staging (lift `AIVO_MODEL_KILL_SWITCH` for `aivo-reasoner`, raise the gateway admission limits), run the sealed eval for the release digest (steps 2–6 below), and automate the per-digest re-seal so the deploy after the switch does not crash-loop. On Dec 15: the one-PR pin flip for staging, deploy, run Mobile E2E. Production follows on its own evidence (runbook section 5). Note: the production time-boxed hosted window in `values-production-learning-svc.yaml:42-48` already says "revert by 2026-12-16", which matches.
+- The Mobile E2E lesson flows must pass in both phases. Phase A is what turns the next run green.
+
+**Steps to `llm_required` on staging (Phase B) (from `docs/runbooks/generated-lesson-pilot.md` sections 2–5 and `scripts/ci/check-learning-svc-lesson-mode.mjs`)**
+1. **Make generation work for the E2E learner** under the current bridge first (fix whatever Step 0 shows). Acceptance: a prepare for alpha + nova returns `contentSource: "generated"` and passes the served-lesson gate.
+2. **Seal a scorecard for the exact learning-svc image digest:** `gh workflow run content-certification.yml -f target=lesson -f seal=true -f lesson_image_digest=sha256:<digest>`, then `pnpm lesson:eval:verify -- --scorecard … --image-digest …` must exit 0, plus reviewer sign-off (security, legal, educational, release).
+3. **Publish the Secret** `lesson-eval-scorecard` (key `generated-lesson-scorecard.json`) in the staging namespace.
+4. **One PR** editing `infra/helm/aivo-service/values-staging-learning-svc.yaml` (and the `values-staging.yaml` line 85 pin, so the two files cannot disagree): `AIVO_LESSON_SCRIPT_MODE: "llm_required"`, `AIVO_FEATURE_GENERATED_LESSONS: "true"`, `lessonScorecard: { enabled: true, secretName: lesson-eval-scorecard }`. In the same PR: `node scripts/ci/check-learning-svc-lesson-mode.mjs`, `AIVO_REQUIRE_HELM_RENDER=1 pnpm --filter @aivo/learning-svc exec tsx --test tests/lesson-mode-rendered-helm.test.ts` (update its staging assertion), `pnpm release:adaptive-policy && pnpm release:adaptive-scope`.
+5. **Deploy**, then confirm the boot line `[lesson-certification] verified: mode=llm_required … image=sha256:<digest>`. If the scorecard does not match the image, the pods refuse to start. That is intended; re-seal, don't relax the gate.
+6. **Every new learning-svc image needs its own sealed scorecard.** Without automation, the next deploy of a new digest will crash-loop the rollout. Add a Build & Publish / Deploy — Staging step that runs the sealed eval for the new digest and updates the Secret before rollout, or staging will break on the next merge.
+
+**Blockers the runbook lists (section 10) that the lead must resolve or escalate**
+- **The eval certifies self-hosted models only.** It refuses to run with a hosted-model key and fails if any observed model is not a self-hosted `aivo-*` model. So `llm_required` as built today means **generation on Aivo's own models**, not Anthropic. That conflicts with "Anthropic for now". The owner must choose: (a) bring the self-hosted chain up on staging (lift the `aivo-reasoner` kill switch, pass the eval), or (b) change the certification and `llm_required` design so an Anthropic-backed chain can be certified. (b) is a product/security/legal change, not a CI tweak.
+- Owned-model admission limits refuse the lesson prompt: 8,192 bytes input / 1,024 output tokens by default vs a 8.2–10.8 KB prompt and 2,000 requested tokens. Raise `AIVO_GATEWAY_MAX_PROMPT_TOKENS` / `AIVO_GATEWAY_MAX_OUTPUT_TOKENS` on staging model-serving.
+- The eval set must cover the goal-summary and concept-bundle cells (prompt `lesson-shell/2.2.0`).
+- The runbook's promotion record (`scripts/release/generated-lesson-promotion.mjs`) requires a candidate environment with passing journey receipts before the shared pin moves (section 4). The owner may waive it for staging, but that must be an explicit decision recorded in the PR.
+
+**E2E changes that go with it**
+- `lesson_tutor.content_qualified` / seed-preflight: replace the "Nova has a qualified authored pack for g35" check with a real generated-lesson prepare for alpha + nova that must return `contentSource: "generated"` and gate `passed`. Fail preflight with the codes otherwise.
+- `learner-lesson-complete*.yaml`: keep `lesson-root-welcome` and the completion ledger assertions. The flow already drives the stage by generic testIDs (`lesson-start`, `lesson-next`, `lesson-advance`, positional `lesson-choice-0/-1`, no answer key, per its header comment), so it should work on a generated lesson unchanged. Verify on one local run against a generated prepare before declaring it.
+- Under `llm_required` a generation outage shows the typed "preparing" state. Never accept it as a pass.
 
 **Systemic fixes (do these regardless of branch)**
 - Preflight must prove the lesson is servable, not just that Nova has lessons: in `scripts/e2e/staging-fixture-health.mjs` (or the controller's lesson postcondition) issue the **same** prepare the mobile stage issues for `learner.alpha` + `nova` (the controller already has a sanitized prepare tracer: `scripts/ops/staging-fixture-controller.mts:320-1045`, `reviewFailureReasons`). Fail `seed-preflight` with the gate codes when the verdict is not `passed`. This saves ~25 min of emulator per bad run and names the cause.
@@ -150,23 +189,6 @@ iOS shard 2 also failed `learner-lesson-complete` (same "This lesson isn't ready
 
 ---
 
----
-
-## Update: device lanes (added after the original plan)
-
-| Lane | Result | Failing flow | Flow window (UTC) |
-|---|---|---|---|
-| android-device-e2e (small-phone-api30) | FAIL | `learner-lesson-complete` (`lesson-root-welcome` not visible); 4 other flows passed | 20:50:09-20:53:16 |
-| android-device-e2e (tablet-api36) | FAIL | `learner-lesson-complete` (same); 4 other flows passed | 20:57:44-21:01:52 |
-| ios-device-e2e (small-iphone) | FAIL | `learner-lesson-complete` (same); 3 other flows passed | 21:03:21-21:08:57 |
-| ios-device-e2e (ipad) | running at time of writing | | |
-
-All three are Bug 1; the controller labels each `failed (product-failure)`. No new bug. The debug screenshots could not be opened from the analysis session (artifact host blocked by its network policy), so the refusal copy on these lanes is not confirmed from a screenshot. Confirm it from the artifacts.
-
-New gap for Bug 1's systemic fix: the exclusive-gate preflight that runs right before the lesson segment is hard-coded to `--only parent.primary` (`apps/mobile/scripts/e2e-exclusive-gate.mjs:70`), so it never checks `learner.alpha` or whether the lesson is servable. The lanes reported `readiness: READY` and then spent 3-6 minutes each on a lesson the gate had already refused. The servability check must run in this gate preflight too when the segment takes `learner.alpha.progress` (the `learner-work` group in `apps/mobile/scripts/e2e-journey-groups.mjs`), not only in `seed-preflight`, because a verdict can change between seed time and segment time.
-
-Add these three windows to the Step 1 log query for learner `5e4b6fd1-b51d-4462-b2c3-ac5f97964142`. They give five failing mobile prepares across Android and iOS to compare with the passing web prepare.
-
 ## Not part of this lane, but open
 - Devin Review finding on #538 (`services/family-svc/src/routes/access-grants.ts`): invitation lists capped at 100 can hide an older accepted invitation from `releaseLeasedGrants` (`scripts/ops/staging-fixture-controller-core.mts`) and `packages/adult-journeys/src/transport.ts`. Fix with a recipient-scoped/paginated lookup and a >100-rows test. Can surface later as a duplicate-invite fixture failure.
 - Nightly sign-in 401s for teacher/caregiver/therapist seen before #538 (fixture credentials) — not reproduced in this run.
@@ -177,3 +199,39 @@ Add these three windows to the Step 1 log query for learner `5e4b6fd1-b51d-4462-
    - Owner decision before step 2: should the lesson flows run on generated EduCore lessons (bridge tenant / `llm_required`) instead of authored templates? See Bug 1.
 3. Local: iep-svc/learning-svc/family-svc vitest, controller tests, `cd apps/mobile && npx tsc --noEmit && npx jest <touched tests>`; run the handoff flow on a local emulator.
 4. Merge → Build & Publish → Deploy — Staging (it dispatches Mobile E2E). Watch to `mobile-e2e-verdict`.
+
+---
+
+## Device-lane plan (run 47167137880)
+
+| Lane | Result | Failed flow | Same as |
+|---|---|---|---|
+| android small-phone-api30 | failed (others passed) | `learner-lesson-complete`: "This lesson isn't ready yet" | Bug 1 |
+| android tablet-api36 | 4 passed, 1 failed | `learner-lesson-complete`: same refusal (screenshot step-110) | Bug 1 |
+| ios small-iphone | 3 passed, 1 failed | `learner-lesson-complete`: `lesson-root-welcome` not visible | Bug 1 |
+| ios ipad | 3 passed, 1 failed | `learner-lesson-complete`: `lesson-root-welcome` not visible | Bug 1 |
+
+**Final verdict:** `mobile-e2e-verdict` = failure (android-e2e-cert, ios-e2e-cert and all 4 device lanes failed). All 4 device lanes failed on exactly one flow, `learner-lesson-complete`.
+
+**Conclusion:** the device lanes have no device-specific product bug. Each lane's only failure is the lesson refusal, so the Bug 1 Phase A fix (generated lessons through the hosted bridge, no authored fallback, preflight requiring `contentSource: "generated"`) is what turns them green. Layout and navigation flows (`login-*`, `parent-learner-switch`, `android-back-navigation`) passed on small phone, tablet and small iPhone.
+
+**Device-lane follow-ups (no failure, keep scope small)**
+1. **Tablet "We could not check focus" chip** on the lesson header (tablet-api36 screenshot). The Focus status check failed on the lesson screen. It did not fail the flow, and the device-tier Focus flags are off on staging by design (`values-staging.yaml` comment). Check that the chip falls back to a neutral state, not an error, when device-tier Focus is disabled. That fits the "no dead-end states" rule. Not required for green.
+2. **`lease ✗ … nothing to release — idempotent`** lines in small-iphone teardown are harmless double-release logs. Optional: log them at debug level so they don't read as failures during triage.
+3. **Validation:** after Bug 1 Phase A is deployed, run the device turn by `workflow_dispatch` (all 4 device lanes) in the same run as the shards. The device lanes reuse learner.alpha, so the generated reserve must hold enough lessons for every lesson flow across shards and device lanes. Size the reserve (or the per-run generation) for at least 4 shard lesson runs + 4 device runs + recovery, about 10 prepares per run.
+
+---
+
+## Web app and backend impact
+
+| Fix | Backend change | Web app change |
+|---|---|---|
+| Bug 1 Phase A (no authored fallback on the bridge) | **Yes.** learning-svc: flag + prepare path drops the authored step (reserve, then typed `lesson_generation_unavailable`); unit tests. Fix the real generation error found in Step 0 (learning-svc / ai-svc / Vault / consent). Size the per-learner generated reserve. Helm staging + production values for the flag. Seed-preflight + `staging-fixture-health.mjs` require `contentSource: "generated"`. | **Behavior changes, little or no code.** Web uses the same `/api/lesson-shell/.../prepare` (`apps/web/src/lib/lesson-shell/useLessonSession.ts`), so web learners stop getting authored fallbacks too. Web already handles the typed refusal (`prepareRefusal.ts`, `useLessonSession.ts:223-224`: non-retryable goes "back", retryable gets "retry"). Check: (a) the "back" state has a designed next action (owner rule: no dead ends); (b) the source label and admin dashboard strings for `authored_fallback` (`lib/lesson/source-label`, `admin-dashboard/school-builders.ts:487`, `messages/en.json` "Emergency fallback") can stay for historical sessions but never appear for new serves. Add one web test: prepare returning 503 `lesson_generation_unavailable` renders retry/back, never a template. |
+| Bug 1 Phase B (Dec 15, `llm_required` self-hosted) | **Yes.** Helm pin flip + `lessonScorecard` wiring, sealed scorecard per learning-svc digest (automated in Build & Publish / Deploy), model-serving kill switch + gateway limits, `check-learning-svc-lesson-mode.mjs` + rendered-Helm test. | None beyond Phase A: same payloads and refusal codes. |
+| Bug 2 canonical IEP fixture | **Yes.** iep-svc: E2E-only fixture route (creates plan head, assigns case manager, clears stale drafts; same auth as other fixture routes). family-svc / fixture controller: learner in the teacher's tenant + new alias. `required-state.yaml`. | **Recommended, same root UX bug.** Web staff authoring (`apps/web/src/components/staff-iep/author/StaffIepAuthoring.tsx:202`) maps only `version_not_draft`. iep-svc's 404 `no_plan_head` ("a school admin or SPED lead assigns the case manager first") and authorization 403s fall into the generic error, like mobile. Map `no_plan_head`, `plan_in_force`, `draft_under_review`, 403 not-authorized to their own messages on web (next-intl, all locales) in the same PR as the mobile mapping. Not needed for E2E green. |
+| Bug 3 web handoff | None. | **Decision.** The web serves the app-link claims: `apps/web/src/app/.well-known/app-links.ts` lists `/teacher` (and `/therapist`, `/caregiver`), and AASA + assetlinks are generated from it. Recommended fix (mobile opens handoffs with `WebBrowser.openBrowserAsync`) needs **no web change**. Alternative (stop the app claiming `/teacher/syllabus`): add an exclusion in `app-links.ts` (AASA `components` exclude) **and** remove or narrow the Android `pathPrefix` in `apps/mobile/app.json`; both ship together with their mirror test. Only do this if teachers should always edit syllabi in the browser even from email links. |
+| Bug 4 iOS family-language scroll | None. | None (Maestro flow only). Optional: find why the Security card on the language screen loads slowly. That is the mobile account screen and its backend call, not the web. |
+| Bug 5 iOS shard / lease scheduling | None (CI scripts: `e2e-plan.mjs`, `run-maestro-flows.mjs`, `mobile-e2e.yml`). | None. |
+| Device-lane follow-up: "We could not check focus" chip | Possibly: the Focus status endpoint when device-tier Focus is off should return a neutral "not applicable" state, not an error. | Check the web lesson header shows the same neutral state. Optional. |
+
+**Deploy order:** backend changes (learning-svc flag + generation fix, iep-svc fixture route, family-svc/fixture controller, Helm) go to `main` first and must be live on staging (Deploy — Staging green, journey-evidence passing with a generated lesson) **before** the mobile/web/CI PR's Mobile E2E run. Staging only deploys from `main`.
