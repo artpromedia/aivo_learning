@@ -242,8 +242,8 @@ export function AcceptInviteClient({
     // button for the one invitation the link names came alive (Deploy —
     // Staging #1266). A FAILED list is not an empty list, so the failure is
     // carried alongside.
-    const readMyInvitations = () =>
-      listMyInvitations({ status: "all" }).then(
+    const readMyInvitations = (id?: string) =>
+      listMyInvitations({ status: "all", ...(id ? { id } : {}) }).then(
         ({ invitations }) => ({ invitations, listFailure: null as unknown }),
         (error: unknown) => ({
           invitations: [] as AccessInvitationSummary[],
@@ -306,7 +306,8 @@ export function AcceptInviteClient({
         // B05 nudge link: resolve the named invitation among the ones
         // family-svc lists for THIS signed-in user. Absent means it was
         // addressed to someone else (or does not exist) — never "accept all".
-        const { invitations, listFailure } = await readMyInvitations();
+        // By id: the history is bounded to its newest rows.
+        const { invitations, listFailure } = await readMyInvitations(inviteId);
         if (cancelled) return;
         const mine = invitations.find((invitation) => invitation.id === inviteId);
         if (!mine) {

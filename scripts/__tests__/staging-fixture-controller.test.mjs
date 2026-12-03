@@ -215,6 +215,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     pinSet: [],
     createCollab: [],
     removeInvite: [],
+    listInvites: [],
     patchPermissions: [],
     revokeGrant: [],
     removeLearner: [],
@@ -571,8 +572,19 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
     },
     invites: {
-      async list(session, learnerId) {
-        return state.invites.filter((i) => !i.learnerId || i.learnerId === learnerId).map((i) => ({ ...i }));
+      async list(session, learnerId, filter) {
+        calls.listInvites.push({ learnerId, ...(filter?.grantId ? { grantId: filter.grantId } : {}) });
+        let rows = state.invites.filter((i) => !i.learnerId || i.learnerId === learnerId);
+        if (filter?.grantId) rows = rows.filter((i) => i.grantId === filter.grantId);
+        // Live semantics when a test plants `state.inviteListLimit`: family-svc
+        // answers open invitations first, then the newest ended ones (here:
+        // the latest pushed), up to INVITATION_LIST_LIMIT. Filters apply first.
+        if (state.inviteListLimit) {
+          const open = rows.filter((i) => i.status === "PENDING").reverse();
+          const ended = rows.filter((i) => i.status !== "PENDING").reverse();
+          rows = [...open, ...ended].slice(0, state.inviteListLimit);
+        }
+        return rows.map((i) => ({ ...i }));
       },
       async remove(session, inviteId) {
         calls.removeInvite.push(inviteId);
@@ -6236,6 +6248,18 @@ test("duplicate-grant repair calls the REAL revoke route; only the route's own '
   }
 });
 
+test("the invitation listing asks family-svc for one grant's invitation with ?grantId=, and for the listing without it", async () => {
+  const learnerId = "0f0c5a8e-6a43-4c55-9d3b-2b4f5c1d7e90";
+  const grantId = "5e4b6fd1-b51d-4462-b2c3-ac5f97964142";
+  const t = fakeTransport([json200({ invitations: [{ id: "inv-1", grantId }] }), json200({ invitations: [] })]);
+  const api = buildLiveApi(BASE, {}, t.transport);
+  assert.deepEqual((await api.invites.list(PARENT_SESSION, learnerId, { grantId })).map((i) => i.id), ["inv-1"]);
+  await api.invites.list(PARENT_SESSION, learnerId);
+  assert.equal(t.sent[0].method, "GET");
+  assert.ok(t.sent[0].url.endsWith(`/api/bff/family/api/access/learner/${learnerId}/invitations?grantId=${grantId}`), t.sent[0].url);
+  assert.ok(t.sent[1].url.endsWith(`/api/bff/family/api/access/learner/${learnerId}/invitations`), t.sent[1].url);
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Collaboration-lease hygiene + deterministic inbox depth
 // (Deploy — Staging journey evidence follow-up)
@@ -6340,6 +6364,38 @@ test("lease hygiene: renew revokes the caregiver grant an earlier lease's accept
   const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
   assert.equal(entry.verification.status, "verified");
   assert.equal(entry.action, "renewed");
+  assert.match(entry.verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
+});
+
+test("lease hygiene: the grant an earlier lease left is released even when its invitation is older than the bounded listing", async () => {
+  // PR 538 review: family-svc lists a learner's invitations open-first, then
+  // newest-first, up to 100 rows. Every lease adds rows, so the accepted
+  // invitation behind a still-active grant can fall outside that window; the
+  // next acceptance would then answer 409 policy.denied_duplicate_grant.
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const first = await runController(...opts("provision", api));
+  const collaborationId = entryOf(first.manifest, "learner.collaboration").resolvedIds.learnerId;
+  const mine = staleLease("outside-window");
+  state.invites.unshift(mine.invite); // the oldest row on the learner
+  state.grants.push(mine.grant);
+  for (let i = 0; i < 120; i++) {
+    state.invites.push({ id: `inv-ended-${i}`, publicRef: `ref-ended-${i}`, status: "CANCELLED", relationship: "caregiver", recipientEmail: COLLAB_EMAIL });
+  }
+  state.inviteListLimit = 100;
+  const bounded = await api.invites.list(null, collaborationId);
+  assert.ok(!bounded.some((i) => i.id === mine.invite.id), "precondition: the invitation is outside the bounded listing");
+  calls.revokeGrant.length = 0;
+  calls.listInvites.length = 0;
+
+  const result = await runController(...opts("renew", api));
+
+  assert.deepEqual(calls.revokeGrant, ["grant-outside-window"], "the earlier lease's grant is revoked");
+  assert.ok(
+    calls.listInvites.some((c) => c.grantId === "grant-outside-window"),
+    "the producing invitation is read exactly, by the grant it produced",
+  );
+  const entry = entryOf(result.manifest, "invite.collaboration_existing_account");
+  assert.equal(entry.verification.status, "verified");
   assert.match(entry.verification.detail, /1 caregiver grant\(s\) left by earlier leases released/);
 });
 

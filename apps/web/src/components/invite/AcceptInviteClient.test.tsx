@@ -370,7 +370,8 @@ describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {
     listMyInvitations.mockResolvedValue({ invitations: [pendingInvitation().invitation] });
     await mountById("inv-1");
     await settle();
-    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all" });
+    // By id: the listing is bounded, and the invitation a link names can be older than its window.
+    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all", id: "inv-1" });
     expect(resolveInvitationByToken).not.toHaveBeenCalled();
     expect(cta()!.disabled).toBe(false);
     await act(async () => {

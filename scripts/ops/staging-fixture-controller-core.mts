@@ -1094,8 +1094,15 @@ export interface ControllerApi {
     configured(session: Session, learnerId: string): Promise<boolean>;
   };
   invites?: {
-    /** GET /api/access/learner/:learnerId/invitations — pending-invite housekeeping reads. */
-    list(session: Session, learnerId: string): Promise<InviteRecord[]>;
+    /**
+     * GET /api/access/learner/:learnerId/invitations — pending-invite
+     * housekeeping reads. The listing is bounded (open invitations, then the
+     * newest ended ones), so an older row is not in it; `grantId` asks for the
+     * invitation that produced one grant exactly (`?grantId=`). A family-svc
+     * that predates the filter ignores it and answers the bounded listing, so
+     * callers still match `grantId` on the rows they get.
+     */
+    list(session: Session, learnerId: string, filter?: { grantId?: string }): Promise<InviteRecord[]>;
     /** DELETE /api/access/invitations/:id — revoke a pending invitation. */
     remove(session: Session, inviteId: string): Promise<void>;
   };
@@ -4512,22 +4519,26 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // 409 on acceptance) or is merely reported (cleanup). Runs only on the
       // verbs that prepare or release a lease; read-only verbs never mutate.
       const ACTIVE_GRANT_STATUSES = ["PENDING", "ACCEPTED", "SUSPENDED"];
+      // Grants first, then one exact invitation read per active grant: the
+      // learner's invitation listing is bounded to its newest rows, and every
+      // lease adds rows, so the invitation behind a still-active grant can be
+      // older than the window. The active caregiver grants are few (one per
+      // holder), and `grantId` names the one invitation each came from.
       const releaseLeasedGrants = async (): Promise<void> => {
         if (!api.grants?.revoke || !collabEmail) return;
-        const accepted = (await api.invites!.list(session!, collaborationId)).filter(
-          (inv) => inv.status === "ACCEPTED" && !!inv.grantId && (!deviceRecipient || inv.relationship === "caregiver") && (
-            sameAddress(inv.recipientEmail, collabEmail) ||
-            (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
-          ),
-        );
-        if (accepted.length === 0) return;
-        const active = new Set(
-          (await api.grants.list(session!, collaborationId))
-            .filter((g) => g.relationship === "caregiver" && ACTIVE_GRANT_STATUSES.includes(g.status ?? "ACCEPTED"))
-            .map((g) => g.id),
-        );
+        const active = (await api.grants.list(session!, collaborationId))
+          .filter((g) => g.relationship === "caregiver" && ACTIVE_GRANT_STATUSES.includes(g.status ?? "ACCEPTED"));
+        const accepted: InviteRecord[] = [];
+        for (const grant of active) {
+          const producing = (await api.invites!.list(session!, collaborationId, { grantId: grant.id })).find(
+            (inv) => inv.grantId === grant.id && inv.status === "ACCEPTED" && (!deviceRecipient || inv.relationship === "caregiver") && (
+              sameAddress(inv.recipientEmail, collabEmail) ||
+              (migrateFormer && inv.relationship === "caregiver" && sameAddress(inv.recipientEmail, former))
+            ),
+          );
+          if (producing) accepted.push(producing);
+        }
         for (const inv of accepted) {
-          if (!active.has(inv.grantId!)) continue;
           try {
             await api.grants.revoke(session!, inv.grantId!);
             releasedGrants += 1;

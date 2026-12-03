@@ -727,3 +727,116 @@ test(
     );
   },
 );
+
+/**
+ * PR 538 review: the bounded listings must not hide the ONE invitation a
+ * caller names. The staging fixture controller binds an active grant to the
+ * invitation that produced it, and the adult workspace opens the invitation a
+ * link names; both found it by searching the listing, and an older ended row
+ * falls outside the newest-first window. Each listing takes an exact filter,
+ * applied before the limit and inside the same scope.
+ */
+test(
+  "invitation listings: ?grantId= and ?id= find one invitation beyond the limit, inside the caller's scope",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { accessInvitations, learnerAccessGrants } = await import("@aivo/db");
+    const { INVITATION_LIST_LIMIT } = await import("../src/routes/access-grants.js");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const recipient = await mkUser("CAREGIVER", "acc-exact");
+    const stranger = await mkUser("CAREGIVER", "acc-exact-stranger");
+
+    const at = (minutesAgo: number) => new Date(Date.UTC(2026, 10, 1, 12, 0, 0) - minutesAgo * 60_000);
+    const row = (over: Record<string, unknown>) => ({
+      tenantId,
+      learnerId: learner.id,
+      relationship: "caregiver",
+      invitationSource: "parent_invite",
+      invitedBy: parent.id,
+      recipientEmail: recipient.email,
+      ...over,
+    });
+    const [grant] = await db
+      .insert(learnerAccessGrants)
+      .values({
+        tenantId,
+        learnerId: learner.id,
+        grantedBy: parent.id,
+        userId: recipient.id,
+        relationship: "caregiver",
+        invitationSource: "parent_invite",
+        status: "ACCEPTED",
+      } as any)
+      .returning();
+    // The invitation that produced the still-active grant is the OLDEST row.
+    const newer = INVITATION_LIST_LIMIT + 20;
+    const [target] = await db
+      .insert(accessInvitations)
+      .values(row({ status: "ACCEPTED", grantId: grant.id, createdAt: at(newer + 10) }) as any)
+      .returning();
+    await db
+      .insert(accessInvitations)
+      .values(Array.from({ length: newer }, (_, i) => row({ status: "CANCELLED", createdAt: at(newer - i) })) as any);
+
+    const parentToken = await tokenFor({ sub: parent.id, tenantId, role: "PARENT", email: parent.email });
+    const asParent = (url: string) => app.inject({ method: "GET", url, headers: { authorization: `Bearer ${parentToken}` } });
+    const listed = await asParent(`/api/access/learner/${learner.id}/invitations`);
+    assert.equal(listed.statusCode, 200, listed.body);
+    assert.ok(
+      !((listed.json() as any).invitations as any[]).some((r) => r.id === target.id),
+      "precondition: the producing invitation is outside the bounded window",
+    );
+    const byGrant = await asParent(`/api/access/learner/${learner.id}/invitations?grantId=${grant.id}`);
+    assert.equal(byGrant.statusCode, 200, byGrant.body);
+    assert.deepEqual(
+      ((byGrant.json() as any).invitations as any[]).map((r) => [r.id, r.grantId, r.status]),
+      [[target.id, grant.id, "ACCEPTED"]],
+      "?grantId= returns exactly the invitation that produced the grant",
+    );
+    // Learner-scoped: the same grant id read through another learner of the
+    // same parent finds nothing.
+    const { learners } = await import("@aivo/db");
+    const otherUser = await mkUser("LEARNER", "acc-exact-sibling");
+    const [sibling] = await db
+      .insert(learners)
+      .values({ tenantId, userId: otherUser.id, parentId: parent.id, name: "Sibling" } as any)
+      .returning();
+    const crossLearner = await asParent(`/api/access/learner/${sibling.id}/invitations?grantId=${grant.id}`);
+    assert.equal(crossLearner.statusCode, 200, crossLearner.body);
+    assert.deepEqual((crossLearner.json() as any).invitations, [], "the filter never leaves the learner named in the path");
+    const malformedGrant = await asParent(`/api/access/learner/${learner.id}/invitations?grantId=not-a-uuid`);
+    assert.equal(malformedGrant.statusCode, 200, malformedGrant.body);
+    assert.deepEqual((malformedGrant.json() as any).invitations, [], "a value that is not a grant id matches nothing");
+
+    const recipientToken = await tokenFor({ sub: recipient.id, tenantId, role: "CAREGIVER", email: recipient.email });
+    const asRecipient = (url: string) => app.inject({ method: "GET", url, headers: { authorization: `Bearer ${recipientToken}` } });
+    const mineAll = await asRecipient("/api/access/invitations/me?status=all");
+    assert.ok(
+      !((mineAll.json() as any).invitations as any[]).some((r) => r.id === target.id),
+      "precondition: the recipient's bounded history does not reach the invitation either",
+    );
+    const mineById = await asRecipient(`/api/access/invitations/me?status=all&id=${target.id}`);
+    assert.equal(mineById.statusCode, 200, mineById.body);
+    assert.deepEqual(
+      ((mineById.json() as any).invitations as any[]).map((r) => r.id),
+      [target.id],
+      "?id= returns the named invitation however long the history is",
+    );
+    // Without status=all only open invitations are listed; the filter narrows, never widens.
+    const openById = await asRecipient(`/api/access/invitations/me?id=${target.id}`);
+    assert.deepEqual((openById.json() as any).invitations, [], "?id= keeps the default open-only scope");
+    // Recipient-scoped: someone else naming the id learns nothing.
+    const strangerToken = await tokenFor({ sub: stranger.id, tenantId, role: "CAREGIVER", email: stranger.email });
+    const theirs = await app.inject({
+      method: "GET",
+      url: `/api/access/invitations/me?status=all&id=${target.id}`,
+      headers: { authorization: `Bearer ${strangerToken}` },
+    });
+    assert.equal(theirs.statusCode, 200, theirs.body);
+    assert.deepEqual((theirs.json() as any).invitations, [], "another account cannot read the invitation by id");
+    const malformedId = await asRecipient("/api/access/invitations/me?status=all&id=not-a-uuid");
+    assert.equal(malformedId.statusCode, 200, malformedId.body);
+    assert.deepEqual((malformedId.json() as any).invitations, [], "a value that is not an invitation id matches nothing");
+  },
+);
