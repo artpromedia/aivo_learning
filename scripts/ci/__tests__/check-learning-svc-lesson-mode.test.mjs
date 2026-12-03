@@ -43,17 +43,17 @@ const sharedLayer = (environment) => ({ file: `values-${environment}.yaml`, text
 const WIRED = ["lessonScorecard:", "  enabled: true", "  secretName: lesson-eval-scorecard"];
 const FLAG_ON = ['  AIVO_FEATURE_GENERATED_LESSONS: "true"'];
 
-test("the committed staging and production values pin llm_test_bridge (production: time-boxed hosted-vendor test window)", () => {
+test("the committed values pin llm_required in staging and llm_test_bridge in production", () => {
   const results = checkAllEnvironments();
   assert.deepEqual(results.map((r) => r.environment), ["staging", "production"]);
   assert.deepEqual(ENVIRONMENTS, ["staging", "production"]);
   const [staging, production] = results;
 
   assert.deepEqual(staging.findings, [], JSON.stringify(staging.findings, null, 2));
-  assert.equal(staging.resolved, "llm_test_bridge");
+  assert.equal(staging.resolved, "llm_required");
   assert.equal(staging.source, serviceValuesRel("staging"));
-  assert.equal(staging.status, "test_bridge");
-  assert.match(describeResult(staging), /TEST BRIDGE/);
+  assert.equal(staging.status, "generated_required");
+  assert.match(describeResult(staging), /generated-only/);
 
   assert.deepEqual(production.findings, [], JSON.stringify(production.findings, null, 2));
   assert.equal(production.resolved, "llm_test_bridge");

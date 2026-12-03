@@ -47,10 +47,10 @@
       "flag": "AIVO_LESSON_SCRIPT_MODE",
       "service": "learning-svc",
       "environment": "staging",
-      "value": "llm_test_bridge",
+      "value": "llm_required",
       "source": "explicit",
-      "where": "infra/helm/aivo-service/values-staging.yaml:84",
-      "effect": "Source of lesson-shell content (services/lesson-script-mode.ts:73). authored_only: reviewed authored templates only; no generation endpoint is called; an objective with no authored template is served as labelled practice (studio practice or an in-band unbound lesson) or refused with a typed empty_curriculum reason. An llm mode refuses to boot in production/staging without a sealed scorecard."
+      "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:28",
+      "effect": "Lessons require generated content. Learning-svc refuses to boot without a verified scorecard sealed to its own image digest. The kill switch pauses generated lesson serving."
     },
     {
       "flag": "AIVO_FEATURE_GENERATED_LESSONS",

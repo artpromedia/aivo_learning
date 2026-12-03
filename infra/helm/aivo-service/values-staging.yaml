@@ -79,10 +79,10 @@ env:
   # follows the master gate. Secrets and tenant lists (ANTHROPIC_API_KEY,
   # AIVO_TEST_BRIDGE_TENANTS, AIVO_REDTEAM_VERDICT_SECRET) live in Vault.
   # ---------------------------------------------------------------------------
-  # Interim Anthropic test bridge (Prompt T0 / D7) + generated lessons
+  # Anthropic test bridge (Prompt T0 / D7) and the generated lesson pin.
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_FEATURE_GENERATED_LESSONS: "true"
-  AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
+  AIVO_LESSON_SCRIPT_MODE: "llm_required"
   # Lesson explainers (WS7: deterministic video + captions)
   AIVO_FEATURE_LESSON_EXPLAINERS: "true"
   AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS: "true"

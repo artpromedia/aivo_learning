@@ -6,9 +6,9 @@
  * aivo-enterprise-flags ConfigMap first, container `env` entries winning),
  * and the service's own resolvers are run on it:
  *
- *   - shared staging and production: pinned to the interim `llm_test_bridge`
- *     (production only through 2026-12-16), no scorecard wiring rendered,
- *     the pod boots, and the target stays llm_required;
+ *   - shared staging: `llm_required`, with a scorecard bound to the digest;
+ *   - shared production: the time-boxed `llm_test_bridge` through 2026-12-16,
+ *     without scorecard wiring;
  *   - the candidate overlay: `llm_required`, explicit flag precedence, the
  *     sealed-scorecard mount and LESSON_IMAGE_DIGEST = the image's own
  *     digest; it REFUSES TO BOOT without a sealed scorecard, boots with one,
@@ -77,7 +77,7 @@ interface Rendered {
   volumeMounts: any[];
 }
 
-function render(environment: "staging" | "production", opts: { overlay?: boolean; sets?: string[]; digest?: string | null } = {}): Rendered {
+function render(environment: "staging" | "production", opts: { overlay?: boolean; sets?: string[]; digest?: string | null; omitScorecard?: boolean } = {}): Rendered {
   const args = [
     "template", "learning-svc", CHART,
     "--namespace", `aivo-${environment}`,
@@ -87,6 +87,7 @@ function render(environment: "staging" | "production", opts: { overlay?: boolean
     "--set", "serviceName=learning-svc",
     "--set", "image.repository=ghcr.io/example/aivo-learning-svc",
     ...(opts.digest === null ? ["--set", "image.tag=not-a-digest"] : ["--set", `image.digest=${opts.digest ?? DIGEST}`]),
+    ...(opts.omitScorecard ? ["--set", "lessonScorecard.enabled=false"] : []),
     ...(opts.sets ?? []).flatMap((s) => ["--set-string", s]),
   ];
   const text = execFileSync("helm", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -134,29 +135,42 @@ const noScorecardOnDisk = () => {
   throw new Error("ENOENT: no scorecard mounted");
 };
 
+function assertScorecardWiring(rendered: Rendered): void {
+  assert.equal(rendered.env.LESSON_SCORECARD_PATH, SCORECARD_PATH);
+  assert.equal(rendered.env.LESSON_IMAGE_DIGEST, DIGEST, "the pod is told its own digest");
+  const volume = rendered.volumes.find((v) => v.name === "lesson-scorecard");
+  assert.equal(volume?.secret?.secretName, "lesson-eval-scorecard");
+  assert.deepEqual(volume?.secret?.items, [{ key: "generated-lesson-scorecard.json", path: "generated-lesson-scorecard.json" }]);
+  const mount = rendered.volumeMounts.find((v) => v.name === "lesson-scorecard");
+  assert.equal(mount?.mountPath, "/etc/aivo/lesson-certification");
+  assert.equal(mount?.readOnly, true);
+}
+
 for (const environment of ["staging", "production"] as const) {
-  test(`${environment}: the shared pin renders the expected mode, with no scorecard wiring, and boots honestly`, { skip: SKIP }, () => {
+  test(`${environment}: the shared pin renders the expected mode and enforces its boot gate`, { skip: SKIP }, () => {
     const rendered = render(environment);
-    // Both shared environments run the time-boxed test bridge (production through 2026-12-16).
-    const expectedMode = "llm_test_bridge";
+    const expectedMode = environment === "staging" ? "llm_required" : "llm_test_bridge";
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, expectedMode, `${environment} must keep its approved pin`);
+    assert.equal(rendered.env.AIVO_FEATURE_GENERATED_LESSONS, "true", "the container env overrides the ConfigMap");
     assert.equal(rendered.env.NODE_ENV, environment, "the boot gate binds (prod-like NODE_ENV)");
-    assert.equal(rendered.env.LESSON_SCORECARD_PATH, undefined);
-    assert.equal(rendered.env.LESSON_IMAGE_DIGEST, undefined);
     assert.equal(rendered.env.AIVO_LESSON_CANDIDATE_ID, undefined);
-    assert.ok(!rendered.volumes.some((v) => v.name === "lesson-scorecard"));
-    assert.ok(!rendered.volumeMounts.some((v) => v.name === "lesson-scorecard"));
     assert.ok(rendered.envFromConfigMaps.includes("aivo-enterprise-flags"));
 
     const env = effectiveEnv(rendered);
-    // AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault.
-    const bootEnv = { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" };
-    const boot = verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {});
-    assert.deepEqual(
-      boot,
-      { mode: "llm_test_bridge", certification: "test-bridge", errors: [] },
-      "the pin must keep booting",
-    );
+    if (environment === "staging") {
+      assertScorecardWiring(rendered);
+      assertCertifiedBoot(env);
+    } else {
+      assert.equal(rendered.env.LESSON_SCORECARD_PATH, undefined);
+      assert.equal(rendered.env.LESSON_IMAGE_DIGEST, undefined);
+      assert.ok(!rendered.volumes.some((v) => v.name === "lesson-scorecard"));
+      assert.ok(!rendered.volumeMounts.some((v) => v.name === "lesson-scorecard"));
+      // AIVO_TEST_BRIDGE_TENANTS is injected at runtime from Vault.
+      const bootEnv = { ...env, AIVO_TEST_BRIDGE_TENANTS: "a1b00000-0000-4000-8000-000000000001" };
+      assert.deepEqual(verifyLessonScorecardBoot(bootEnv, noScorecardOnDisk, () => {}), {
+        mode: "llm_test_bridge", certification: "test-bridge", errors: [],
+      });
+    }
     const decision = lessonServingDecision(env);
     assert.equal(decision.state, expectedMode);
     assert.equal(decision.configuredMode, expectedMode);
@@ -169,6 +183,7 @@ for (const environment of ["staging", "production"] as const) {
   test(`${environment}: flipping only the mode, without the sealed-scorecard wiring, would refuse to boot — the reason the CI gate requires both in one file`, { skip: SKIP }, () => {
     const rendered = render(environment, {
       sets: ["env.AIVO_LESSON_SCRIPT_MODE=llm_required", "env.AIVO_FEATURE_GENERATED_LESSONS=true"],
+      omitScorecard: true,
     });
     assert.equal(rendered.env.AIVO_LESSON_SCRIPT_MODE, "llm_required");
     assert.equal(rendered.env.LESSON_IMAGE_DIGEST, undefined);
@@ -186,25 +201,15 @@ test("candidate overlay: llm_required with explicit precedence and the sealed-sc
   assert.equal(rendered.env.AIVO_KILL_GENERATED_LESSONS, "false", "the incident switch is stated, in its released position");
   assert.equal(rendered.env.AIVO_LESSON_CANDIDATE_ID, "generated-lesson-candidate");
   assert.equal(rendered.env.NODE_ENV, "staging", "prod-like: the certification gate binds in the candidate");
-  assert.equal(rendered.env.LESSON_SCORECARD_PATH, SCORECARD_PATH);
-  assert.equal(rendered.env.LESSON_IMAGE_DIGEST, DIGEST, "the pod is told its OWN digest");
-
-  const volume = rendered.volumes.find((v) => v.name === "lesson-scorecard");
-  assert.equal(volume?.secret?.secretName, "lesson-eval-scorecard");
-  assert.deepEqual(volume?.secret?.items, [{ key: "generated-lesson-scorecard.json", path: "generated-lesson-scorecard.json" }]);
-  const mount = rendered.volumeMounts.find((v) => v.name === "lesson-scorecard");
-  assert.equal(mount?.mountPath, "/etc/aivo/lesson-certification");
-  assert.equal(mount?.readOnly, true);
+  assertScorecardWiring(rendered);
 
   // A different release digest flows through; nothing is baked in.
   const other = `sha256:${"b".repeat(64)}`;
   assert.equal(render("staging", { overlay: true, digest: other }).env.LESSON_IMAGE_DIGEST, other);
 });
 
-test("candidate overlay: refuses to boot without a sealed scorecard, boots with one for THIS image only, and serves llm_required", { skip: SKIP }, () => {
-  const env = effectiveEnv(render("staging", { overlay: true }));
-
-  // No scorecard mounted (today's reality): the pod does not start.
+function assertCertifiedBoot(env: Record<string, string | undefined>): void {
+  // No scorecard mounted: the pod does not start.
   assert.throws(() => verifyLessonScorecardBoot({ ...env }, noScorecardOnDisk, () => {}), LessonCertificationBootError);
   // A scorecard sealed for another image: the pod does not start.
   assert.throws(
@@ -223,7 +228,11 @@ test("candidate overlay: refuses to boot without a sealed scorecard, boots with 
   );
   assert.deepEqual(boot, { mode: "llm_required", certification: "verified", errors: [] });
   assert.deepEqual(reads, [SCORECARD_PATH], "boot reads the path the chart mounts");
+}
 
+test("candidate overlay: refuses to boot without a sealed scorecard, boots with one for THIS image only, and serves llm_required", { skip: SKIP }, () => {
+  const env = effectiveEnv(render("staging", { overlay: true }));
+  assertCertifiedBoot(env);
   const decision = lessonServingDecision(env);
   assert.equal(decision.state, "llm_required");
   assert.equal(decision.killSwitch, null);
@@ -271,13 +280,10 @@ test("candidate scope isolation: the overlay changes only the lesson-serving key
   assert.deepEqual(changed, [
     "AIVO_KILL_GENERATED_LESSONS",
     "AIVO_LESSON_CANDIDATE_ID",
-    "AIVO_LESSON_SCRIPT_MODE",
-    "LESSON_IMAGE_DIGEST",
-    "LESSON_SCORECARD_PATH",
   ]);
   assert.deepEqual(candidate.envFromConfigMaps, base.envFromConfigMaps);
-  const addedVolumes = candidate.volumes.filter((v) => !base.volumes.some((b) => b.name === v.name)).map((v) => v.name);
-  assert.deepEqual(addedVolumes, ["lesson-scorecard"]);
+  assert.deepEqual(candidate.volumes, base.volumes);
+  assert.deepEqual(candidate.volumeMounts, base.volumeMounts);
 
   // Not a values-<env>*.yaml file, so no deploy glob can pick it up...
   assert.doesNotMatch(CANDIDATE_OVERLAY.split("/").pop()!, /^values-/);

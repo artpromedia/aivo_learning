@@ -26,9 +26,9 @@
  *   k_lesson_session      the deterministic kindergarten lesson route
  *                         (contract k-lesson/1): pack plans for the K planning
  *                         band only; no flag.
- *   lesson_shell_prepare  the lesson shell: authored templates under
- *                         AIVO_LESSON_SCRIPT_MODE, with the instruction-contract
- *                         enforcement mode it runs in.
+ *   lesson_shell_prepare  the lesson shell's content source under
+ *                         AIVO_LESSON_SCRIPT_MODE and its instruction-contract
+ *                         enforcement mode.
  *   prek_observation      adult-recorded Pre-K observation: no rollout flag.
  *
  * This is a record of committed files. It is not the live configuration of
@@ -250,6 +250,9 @@ export function buildPolicy() {
     const agentOn = rolloutOn && gateOn && tutorsOn;
     const mode = get("AIVO_LESSON_SCRIPT_MODE", environment);
     const enforcement = get("AIVO_INSTRUCTION_CONTRACT_ENFORCEMENT", environment);
+    const lessonSource = mode.value === "llm_required"
+      ? "Fresh lessons require generated content and return a typed refusal when it is unavailable"
+      : "The lesson shell serves authored lesson-shell templates, never a content pack";
     const say = (f) => (f.source === "explicit" ? `= ${f.value}` : "is not set");
     return {
       tutor_agent_plan: {
@@ -260,7 +263,7 @@ export function buildPolicy() {
       },
       lesson_shell_prepare: {
         enabled: true,
-        detail: `AIVO_LESSON_SCRIPT_MODE = ${mode.value} (${mode.source}); instruction-contract enforcement = ${enforcement.value} (${enforcement.source}): ${enforcement.value === "enforce" ? "a hard conformance failure is a typed refusal" : "a serve that fails a hard conformance check proceeds, labelled unqualified_practice, except inside a qualified coverage cell"}. The lesson shell serves authored lesson-shell templates, never a content pack`,
+        detail: `AIVO_LESSON_SCRIPT_MODE = ${mode.value} (${mode.source}); instruction-contract enforcement = ${enforcement.value} (${enforcement.source}): ${enforcement.value === "enforce" ? "a hard conformance failure is a typed refusal" : "a serve that fails a hard conformance check proceeds, labelled unqualified_practice, except inside a qualified coverage cell"}. ${lessonSource}`,
         contentMode: mode.value,
         enforcement: enforcement.value,
       },
