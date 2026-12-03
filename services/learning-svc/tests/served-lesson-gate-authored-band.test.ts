@@ -26,10 +26,13 @@ import assert from "node:assert/strict";
 import {
   composeLesson,
   deriveAdaptationProfile,
+  getScoredLessons,
   getTemplatesForTutor,
   type Lesson,
+  type LessonTemplate,
   type Step,
 } from "@aivo/lesson-shell";
+import { parseGradeSpan } from "@aivo/scoring";
 import { redteamReviewVerdicts } from "@aivo/db";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import type { RedteamReviewerModelClient } from "../src/services/redteam-review-agent.js";
@@ -254,3 +257,58 @@ test("every Nova band and program lesson passes the content gates as authored co
     }
   }
 });
+
+/**
+ * Mobile E2E 1517: learner.alpha (grade 4) with tutor nova was refused with a
+ * non-retryable lesson_gate_failed on Android and iOS. The scored lesson
+ * nova.equivalent-fractions.v1 (grade 3, served by objective or as a bridge
+ * for 4.NF.A.1) failed scaffold-rungs: steps ef-wholes and ef-size had three
+ * choices and no reduced subset. The seven pinned band lessons above did not
+ * cover scored lessons, so this sweeps every Nova lesson a grade 3-5 learner
+ * can be served, templates and scored lessons alike, through the whole served
+ * gate at each grade it shares with that band.
+ */
+test("every Nova lesson a grade 3-5 learner can be served clears the served-lesson gate", async () => {
+  const lessons: Array<{ template: LessonTemplate; source: string }> = [
+    ...getTemplatesForTutor("nova").map((template) => ({ template, source: "template" })),
+    ...getScoredLessons()
+      .filter((definition) => definition.tutorSlug === "nova")
+      .map((definition) => ({ template: definition.template, source: "scored" })),
+  ];
+  const served: string[] = [];
+  const refused: string[] = [];
+  for (const { template, source } of lessons) {
+    const span = parseGradeSpan(template.gradeBand);
+    assert.ok(span, `${template.id} declares a grade band`);
+    for (const grade of [3, 4, 5].filter((g) => g >= span.lo && g <= span.hi).map(String)) {
+      const adaptation = deriveAdaptationProfile({
+        learnerTenantId: "tenant-a",
+        tutorSlug: "nova",
+        brain: null as never,
+        baseline: null,
+        gradeLevel: grade,
+      });
+      const lesson = composeLesson({ template, adaptation }).lesson;
+      const result = await serveAuthored(lesson, grade);
+      served.push(`${template.id}@${grade}`);
+      if (!result.ok) {
+        const notes = result.envelope?.gateReceipts?.checks
+          .filter((c) => c.status === "failed")
+          .map((c) => `${c.gateId}: ${c.note}`)
+          .join("; ");
+        refused.push(`${source} ${template.id} at grade ${grade}: ${notes}`);
+      }
+    }
+  }
+  for (const serve of [
+    "nova.comparing-fractions.v1@3",
+    "nova.fractions-number-line.v1@3",
+    "nova.unit-fractions.v1@3",
+    "nova.right-angles.v1@4",
+    "nova.equivalent-fractions.v1@3",
+  ]) {
+    assert.ok(served.includes(serve), `${serve} is in the sweep (swept: ${served.join(", ")})`);
+  }
+  assert.deepEqual(refused, []);
+});
+

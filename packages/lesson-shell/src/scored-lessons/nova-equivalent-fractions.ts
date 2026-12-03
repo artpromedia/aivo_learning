@@ -374,6 +374,10 @@ const STEPS: Step[] = [
       { t: "No. The strips are different sizes, so the halves are different amounts.", correct: true },
       { t: "Yes. Each strip has one part coloured.", misconception: { id: "ignored_the_size_of_the_whole", feedback: "Both have one part coloured, but the parts are not the same size. Look at how big each whole strip is." } },
     ],
+    // A reduced_choices access plan keeps the key and the misconception the
+    // item targets (the scaffold-rungs gate requires a subset on every step
+    // with more than two choices).
+    reduced: [0, 1],
     hints: ["Picture half of a long strip next to half of a short strip.", "We can only compare fractions of wholes that are the same size."],
     anotherWay: "Half of a big pizza is more pizza than half of a small pizza. The fraction is the same, the whole is not.",
     feedbackRight: "Yes. Fractions are equal only when the wholes are the same size.",
@@ -394,6 +398,8 @@ const STEPS: Step[] = [
       { t: "Yes. The top numbers match.", misconception: { id: "matched_the_top_numbers", feedback: "The top number counts parts. It does not tell how big each part is. Compare the size of a sixth with the size of a third." } },
       { t: "Yes. 6 is double 3, so they match.", misconception: { id: "used_a_rule_without_size", feedback: "Doubling only the bottom number makes each part smaller. Picture both fractions on one line and see where each one stops." } },
     ],
+    // The key and Lena's error, the misconception the item is about.
+    reduced: [0, 1],
     hints: ["Picture one line cut into thirds and the same line cut into sixths.", "Which is the longer hop: one third or one sixth?"],
     anotherWay: "Cut a bar into 3 parts and shade 1. Cut the same bar into 6 parts and shade 1. The second shaded part is half as big.",
     feedbackRight: "Yes. One sixth is a smaller hop than one third, so they are not the same point.",
