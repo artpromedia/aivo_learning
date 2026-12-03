@@ -73,8 +73,10 @@ env:
   # Enables every verified capability required for acceptance steps S1-S16 in
   # STAGING ONLY. Production flag values in values-production*.yaml and base
   # ConfigMaps are NOT changed. Of the Focus flags, only the master gate is on
-  # (see AIVO_FEATURE_FOCUS_SESSIONS below); the device tiers stay off unless
-  # device testing is explicitly scheduled. Secrets and tenant lists (ANTHROPIC_API_KEY,
+  # (see AIVO_FEATURE_FOCUS_SESSIONS below). The three device-tier flags (iOS
+  # shields, Android pinning, managed Android) stay off unless device testing
+  # is explicitly scheduled; the Aivo Pad tier has no flag of its own and
+  # follows the master gate. Secrets and tenant lists (ANTHROPIC_API_KEY,
   # AIVO_TEST_BRIDGE_TENANTS, AIVO_REDTEAM_VERDICT_SECRET) live in Vault.
   # ---------------------------------------------------------------------------
   # Interim Anthropic test bridge (Prompt T0 / D7) + generated lessons

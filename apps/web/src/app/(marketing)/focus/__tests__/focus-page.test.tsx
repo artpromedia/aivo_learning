@@ -14,19 +14,23 @@ vi.mock("@/components/marketing/PlatformPage", () => ({
 import FocusPage from "../page";
 
 /**
- * The public /focus page follows the fleet flag and the global kill switch,
- * and nothing else. The release persona gate (S16, e2e/persona/commercial.ts)
- * checks whichever state its target is declared to be in, so on staging,
- * where the flag is on, it never sees the switched-off notice production
- * serves. Both states are pinned here, with the exact strings S16 looks for.
+ * The public /focus page follows three settings of its environment: the fleet
+ * flag AIVO_FEATURE_FOCUS_SESSIONS, the global kill switch AIVO_KILL_FOCUS and
+ * the flag's own kill switch AIVO_KILL_FOCUS_SESSIONS. The release persona
+ * gate (S16, e2e/persona/commercial.ts) checks whichever state its target is
+ * declared to be in, so on staging, where the flag is on, it never sees the
+ * switched-off notice production serves. Both states are pinned here, with
+ * the exact strings S16 looks for. The product page itself, as the real
+ * layout renders it, is pinned in focus-product-page.test.tsx.
  */
 const UNAVAILABLE_HEADING = "Aivo Focus is not currently available";
 const PRODUCT_HEADING = "Help your child stay with their learning";
 
 function render(env: Record<string, string>): string {
-  // Start from "unset" for both, whatever the shell running the tests exports.
+  // Start from "unset" for all three, whatever the shell running the tests exports.
   vi.stubEnv("AIVO_FEATURE_FOCUS_SESSIONS", "");
   vi.stubEnv("AIVO_KILL_FOCUS", "");
+  vi.stubEnv("AIVO_KILL_FOCUS_SESSIONS", "");
   for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value);
   return renderToStaticMarkup(<FocusPage />);
 }
@@ -58,6 +62,17 @@ describe("public /focus page", () => {
 
   it("shows the notice when the global kill switch is pulled, flag on or not", () => {
     expectUnavailable(render({ AIVO_FEATURE_FOCUS_SESSIONS: "true", AIVO_KILL_FOCUS: "true" }));
+    expectUnavailable(render({ AIVO_KILL_FOCUS: "true" }));
+  });
+
+  it("shows the notice when the flag's own kill switch is pulled while the flag is on", () => {
+    expectUnavailable(render({ AIVO_FEATURE_FOCUS_SESSIONS: "true", AIVO_KILL_FOCUS_SESSIONS: "true" }));
+  });
+
+  it("does not let a kill switch set to false hide the product page", () => {
+    const html = render({ AIVO_FEATURE_FOCUS_SESSIONS: "true", AIVO_KILL_FOCUS: "false", AIVO_KILL_FOCUS_SESSIONS: "false" });
+    expect(html).toContain('data-platform-page="focus"');
+    expect(html).not.toContain(UNAVAILABLE_HEADING);
   });
 
   it("keeps the product page's heading and copy in the words S16 checks", () => {

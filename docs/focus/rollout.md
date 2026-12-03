@@ -110,6 +110,13 @@ platform-wide) and its entry criteria. A step never starts while the
 previous step's exit criteria are unmet — and no step may outrun the
 external-requirements ledger.
 
+Staging has been an exception to step 1 since 2026-12-03 (owner decision):
+its configmaps set `AIVO_FEATURE_FOCUS_SESSIONS` to `true` for the whole
+environment, because the strict-lock journey of Deploy — Staging starts a
+real browser Focus session
+(`infra/k8s/web/overlays/staging/kustomization.yaml`). Production follows the
+table.
+
 | # | Stage | Flag flips | Entry criteria / notes |
 |---|---|---|---|
 | 1 | **Internal test accounts** (staff tenant only) | `AIVO_FEATURE_FOCUS_SESSIONS` → tenant override `true` for the internal tenant(s) only; configmaps stay `false` | Release gate green incl. `audit:focus-truth`; billing in Stripe TEST mode for the internal tenant; v2 protocol flag already `true` (shipped default) |

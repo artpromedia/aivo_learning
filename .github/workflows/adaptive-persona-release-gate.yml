@@ -34,7 +34,7 @@ on:
         options: [sample, full]
         default: sample
       staging_url:
-        description: "Staging base URL with production flags"
+        description: "Staging base URL"
         required: false
         type: string
       lj_acceptance:
@@ -291,6 +291,9 @@ jobs:
           node --test scripts/ops/__tests__/seed-staging-personas.test.mjs
           node scripts/ops/seed-staging-personas-lj.mjs --self-test
           node --test scripts/ops/__tests__/seed-staging-personas-lj.test.mjs
+          # The default of the focus_public_state input above is read from this
+          # ref, and ci.yml does not run on release branches.
+          node --test scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs
 
       - name: Upload WS9 calibration sensitivity report
         if: always()

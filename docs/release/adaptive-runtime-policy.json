@@ -169,7 +169,7 @@
     "value": "deny",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:138"
+    "where": "infra/helm/aivo-service/values-staging.yaml:146"
    },
    "declaredButNotMounted": []
   },
@@ -316,7 +316,7 @@
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:89"
+    "where": "infra/helm/aivo-service/values-staging.yaml:92"
    },
    "declaredButNotMounted": []
   },
@@ -406,7 +406,7 @@
     "value": "false",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:140"
+    "where": "infra/helm/aivo-service/values-staging.yaml:148"
    },
    "declaredButNotMounted": []
   },
@@ -478,7 +478,7 @@
     "value": "deny",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:139"
+    "where": "infra/helm/aivo-service/values-staging.yaml:147"
    },
    "declaredButNotMounted": []
   },

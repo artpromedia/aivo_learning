@@ -86,10 +86,11 @@ the variable once the learning-svc LJ WS1 contract is deployed to staging.
 
 ## What S16 expects of the public Focus page
 
-S16 reads the public `/focus` page. That page follows the fleet flag
-`AIVO_FEATURE_FOCUS_SESSIONS` on the target, and the global kill switch, and
-nothing else: with the flag on it is the product page, with the flag off it
-says Focus is not available.
+S16 reads the public `/focus` page. That page follows three settings of the
+target: the fleet flag `AIVO_FEATURE_FOCUS_SESSIONS`, the global kill switch
+`AIVO_KILL_FOCUS` and the flag's own kill switch `AIVO_KILL_FOCUS_SESSIONS`.
+With the flag on and neither switch pulled it is the product page. Otherwise
+it says Focus is not available.
 
 The staging overlay turns the flag on (`infra/k8s/web/overlays/staging`),
 because the strict-lock journey in the Deploy — Staging fixture lane starts a
@@ -100,10 +101,17 @@ told which state its target is in: the `focus_public_state` dispatch input
 staging overlay gives;
 `scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs` fails when the two
 differ. Pass `-f focus_public_state=unavailable` only for a target that runs
-with the flag off. S16 fails by name when the variable is not set, in a local
-run too.
+with the flag off or a Focus kill switch pulled. S16 fails by name when the
+variable is not set, in a local run too.
 
 A passing S16 with `available` shows that the target serves the Focus product
 page. It says nothing about production's `/focus`, which this gate does not
 visit. The switched-off notice production serves is pinned by
-`apps/web/src/app/(marketing)/focus/__tests__/focus-page.test.tsx`.
+`apps/web/src/app/(marketing)/focus/__tests__/focus-page.test.tsx`, and the
+product page's heading and copy by `focus-product-page.test.tsx` beside it.
+
+With `available`, S16 checks the product page's heading and that the notice is
+absent. It does not compare what the page says about each device tier with the
+target's flags. On staging the three device-tier flags (iOS shields, Android
+pinning, managed Android) are off, and the Aivo Pad tier follows the master
+gate, so the page there describes tiers that staging does not run.

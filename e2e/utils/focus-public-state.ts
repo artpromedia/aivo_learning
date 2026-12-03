@@ -1,9 +1,11 @@
 /**
  * What the public `/focus` page shows on the environment a run targets.
  *
- * The page follows the fleet flag AIVO_FEATURE_FOCUS_SESSIONS and the global
- * kill switch, and nothing else (apps/web/src/app/(marketing)/focus/page.tsx):
- * flag on, it is the product page; flag off, it says Focus is not available.
+ * The page follows three settings of its environment
+ * (apps/web/src/app/(marketing)/focus/page.tsx): the fleet flag
+ * AIVO_FEATURE_FOCUS_SESSIONS, the global kill switch AIVO_KILL_FOCUS and the
+ * flag's own kill switch AIVO_KILL_FOCUS_SESSIONS. Flag on and neither switch
+ * pulled, it is the product page; otherwise it says Focus is not available.
  * The flag differs by environment on purpose. The staging overlay turns it
  * on because the strict-lock journey needs real browser Focus starts; the
  * production values keep it off. A check of that page therefore has to be
