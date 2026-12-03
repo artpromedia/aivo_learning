@@ -11,7 +11,7 @@ import { test } from "node:test";
 import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS, UNSCHEDULED_TAGS,
   DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, PR_MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
-  PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, IOS_READER_QUEUE_SECONDS, LEASE_TTL_SECONDS,
+  PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, IOS_RECOVERY_TIMEOUT_SECONDS, GATE_SKEW_SECONDS, IOS_READER_QUEUE_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
   GATE_POLL_SECONDS, RUN_LEASE_TTL_MINUTES, PRE_ADOPTION_JOB_MINUTES, RUN_LEASE_QUEUE_MARGIN_MINUTES,
   manifestAdoptionChain, assertRunLeaseCoversAdoptions, testPlanRecord,
@@ -883,6 +883,32 @@ test("the iOS shard budget allows for late readers and still reserves the whole 
     assert.ok(elapsed + cap <= segmentBudget, `${flow} fits the reserved segment`);
     elapsed += planSeconds("ios", flow);
   }
+});
+
+test("the iOS gate leaves time for a full simulator recovery and its retried flow", () => {
+  const iosJob = workflowJobs().get("ios-e2e")!.text;
+  const workflowRecoveryTimeout = Number(/--recover-timeout-seconds (\d+)/.exec(iosJob)?.[1]);
+  assert.equal(IOS_RECOVERY_TIMEOUT_SECONDS, workflowRecoveryTimeout);
+
+  const gated = shardsOf(scheduled, "ios").find((s) => s.exclusiveFlows)!;
+  const caps = timeoutsOf(gated);
+  const capOf = (name: string) => caps.get(name) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+  const segment = list(gated.exclusiveFlows).map(stem);
+  const retryReserve = workflowRecoveryTimeout + Math.max(...segment.map(capOf));
+  let elapsed = 0;
+  let guard = 0;
+  for (const flow of segment) {
+    guard = Math.max(guard, elapsed + capOf(flow));
+    elapsed += planSeconds("ios", flow);
+  }
+  const plannedNeed = Math.max(guard, elapsed) + retryReserve;
+  assert.equal(gated.exclusiveSegmentBudgetSeconds, Math.ceil(plannedNeed / 60) * 60);
+
+  const leaseHold = segment.reduce((seconds, flow) => seconds + 2 * capOf(flow) + workflowRecoveryTimeout, 0);
+  assert.ok(gated.leaseWindowSeconds >= leaseHold);
+  const { setupSeconds, teardownSeconds } = overheadFor("ios");
+  const longestCap = Math.max(...list(gated.flows).map(stem).map(capOf));
+  assert.ok(gated.timeoutMinutes * 60 >= setupSeconds + PREFLIGHT_LEASE_WAIT_SECONDS + gated.budgetSeconds + workflowRecoveryTimeout + longestCap + teardownSeconds);
 });
 
 test("planning FAILS CLOSED: an unmeasured flow, or a unit no shard can hold, never becomes a silent budget cut", () => {
