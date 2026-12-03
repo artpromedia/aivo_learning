@@ -24,7 +24,7 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { reassignCaseloadSchema, resolveAccessInvitationSchema } from "./schemas.js";
-import { and, eq, inArray, notInArray, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import {
   learnerAccessGrants,
   accessGrantPermissions,
@@ -277,6 +277,23 @@ async function dispatchAccessInviteEmail(
     return { status: "failed", reason };
   }
 }
+
+/**
+ * Rows one invitation listing returns. The two listings used to return every
+ * invitation ever created for the recipient or the learner, in every status
+ * and with no limit; the staging fixture learner's list had grown to 674 rows
+ * and about 560 KB per read (Deploy — Staging #1266). Every screen that lists
+ * invitations shows the open ones, so those always come first; the ended ones
+ * follow, newest first, until the limit.
+ */
+export const INVITATION_LIST_LIMIT = 100;
+
+/** Open invitations first, then the most recently created; `id` settles ties. */
+const invitationListOrder = [
+  sql`(${accessInvitations.status} = 'PENDING') desc`,
+  desc(accessInvitations.createdAt),
+  desc(accessInvitations.id),
+];
 
 /** Public wire shape for an invitation — never leaks the token hash. */
 function sanitizeInvitation(row: AccessInvitation) {
@@ -766,14 +783,17 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         and(
           ...(includeTerminal ? [] : [eq(accessInvitations.status, "PENDING")]),
           recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
+          // Fail-closed: an email-matched invitation that was pre-bound to a
+          // DIFFERENT account is not this caller's to see. In the query, not
+          // after it, so such rows never use up the limit.
+          isUuid(claims.sub)
+            ? or(isNull(accessInvitations.recipientUserId), eq(accessInvitations.recipientUserId, claims.sub))
+            : isNull(accessInvitations.recipientUserId),
         ),
-      );
-    // Fail-closed: an email-matched invitation that was pre-bound to a
-    // DIFFERENT account is not this caller's to see.
-    const mine = rows.filter(
-      (r) => !r.recipientUserId || r.recipientUserId === claims.sub,
-    );
-    return reply.send({ invitations: mine.map(sanitizeInvitation) });
+      )
+      .orderBy(...invitationListOrder)
+      .limit(INVITATION_LIST_LIMIT);
+    return reply.send({ invitations: rows.map(sanitizeInvitation) });
   });
 
   app.get("/api/access/learner/:learnerId/invitations", async (request, reply) => {
@@ -786,7 +806,9 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const rows = await db
       .select()
       .from(accessInvitations)
-      .where(eq(accessInvitations.learnerId, learnerId));
+      .where(eq(accessInvitations.learnerId, learnerId))
+      .orderBy(...invitationListOrder)
+      .limit(INVITATION_LIST_LIMIT);
     return reply.send({ invitations: rows.map(sanitizeInvitation) });
   });
 

@@ -635,3 +635,95 @@ test(
     );
   },
 );
+
+/**
+ * Deploy — Staging #1266: both listings returned every invitation ever
+ * created, in every status, with no limit. The staging fixture learner's list
+ * was 674 rows and about 560 KB per read, and the accept page read the
+ * recipient's whole history before it enabled Accept.
+ */
+test(
+  "invitation listings: open invitations first, then the newest ended ones, up to the limit",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { accessInvitations } = await import("@aivo/db");
+    const { INVITATION_LIST_LIMIT } = await import("../src/routes/access-grants.js");
+    const { tenantId, parent, learner, mkUser } = await setupFamily(db);
+    const recipient = await mkUser("CAREGIVER", "acc-history");
+    const someoneElse = await mkUser("CAREGIVER", "acc-history-other");
+
+    const at = (minutesAgo: number) => new Date(Date.UTC(2026, 10, 1, 12, 0, 0) - minutesAgo * 60_000);
+    const row = (over: Record<string, unknown>) => ({
+      tenantId,
+      learnerId: learner.id,
+      relationship: "caregiver",
+      invitationSource: "parent_invite",
+      invitedBy: parent.id,
+      recipientEmail: recipient.email,
+      ...over,
+    });
+    const ended = INVITATION_LIST_LIMIT + 20;
+    // The one open invitation is the OLDEST row: recency alone would drop it.
+    const [open] = await db
+      .insert(accessInvitations)
+      .values(row({ status: "PENDING", createdAt: at(ended + 10) }) as any)
+      .returning();
+    await db.insert(accessInvitations).values(
+      Array.from({ length: ended }, (_, i) =>
+        row({ status: i % 2 === 0 ? "CANCELLED" : "ACCEPTED", createdAt: at(ended - i) }),
+      ) as any,
+    );
+    // Addressed to the same email but pre-bound to another account: never the
+    // recipient's to see, and never allowed to use up the recipient's limit.
+    await db.insert(accessInvitations).values(
+      Array.from({ length: INVITATION_LIST_LIMIT }, (_, i) =>
+        row({ status: "CANCELLED", recipientUserId: someoneElse.id, createdAt: at(-1 - i) }),
+      ) as any,
+    );
+
+    const expectBounded = (rows: any[], label: string) => {
+      assert.equal(rows.length, INVITATION_LIST_LIMIT, `${label}: capped at the limit`);
+      assert.equal(rows[0].id, open.id, `${label}: the open invitation comes first, however old`);
+      const endedRows = rows.slice(1);
+      assert.ok(endedRows.every((r) => r.status !== "PENDING"), `${label}: one open invitation only`);
+      const created = endedRows.map((r) => Date.parse(r.createdAt));
+      assert.deepEqual(created, [...created].sort((a, b) => b - a), `${label}: ended rows are newest first`);
+    };
+
+    const parentToken = await tokenFor({ sub: parent.id, tenantId, role: "PARENT", email: parent.email });
+    const forLearner = await app.inject({
+      method: "GET",
+      url: `/api/access/learner/${learner.id}/invitations`,
+      headers: { authorization: `Bearer ${parentToken}` },
+    });
+    assert.equal(forLearner.statusCode, 200, forLearner.body);
+    // The learner's own list includes the rows bound to the other account, and
+    // those are the newest: the open invitation still leads.
+    expectBounded((forLearner.json() as any).invitations, "learner list");
+
+    const recipientToken = await tokenFor({ sub: recipient.id, tenantId, role: "CAREGIVER", email: recipient.email });
+    const mineAll = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me?status=all",
+      headers: { authorization: `Bearer ${recipientToken}` },
+    });
+    assert.equal(mineAll.statusCode, 200, mineAll.body);
+    const mine = (mineAll.json() as any).invitations as any[];
+    expectBounded(mine, "recipient list");
+    // The recipient's newest ended row is the newest of THEIR rows: the rows
+    // bound to the other account were filtered in the query, not after it.
+    assert.equal(Date.parse(mine[1].createdAt), at(1).getTime());
+
+    const minePending = await app.inject({
+      method: "GET",
+      url: "/api/access/invitations/me",
+      headers: { authorization: `Bearer ${recipientToken}` },
+    });
+    assert.deepEqual(
+      ((minePending.json() as any).invitations as any[]).map((r) => r.id),
+      [open.id],
+      "the default list is still the open invitations only",
+    );
+  },
+);
