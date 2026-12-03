@@ -22,6 +22,8 @@ import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
+import { AiUseDisclosure } from "@/components/consent/AiUseDisclosure";
+import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
 
 function LegacyBrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
@@ -119,10 +121,15 @@ function LegacyBrainReviewPage() {
     // session, revocation mid-flow — record it now with the HONEST method:
     // an authenticated guardian's on-screen attestation, never "signed_form",
     // with the surface named as evidence.
+    // The checkbox above sits under the AI-use disclosure (owner decision
+    // 2026-12-03), so the agreement covers third-party AI: record the
+    // enrollment scope when consent is missing OR lacks `third_party_ai`
+    // (recordConsent extends the guardian's decision; it never narrows one).
     const status = await api.getConsentStatus(learnerId);
-    if (!(status.status === "success" && status.data?.active)) {
+    if (!(status.status === "success" && status.data?.active && status.data.thirdPartyAi)) {
       const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
-        evidenceRef: "web/onboarding/brain-review#approve",
+        scope: ENROLLMENT_CONSENT_SCOPE,
+        evidenceRef: aiDisclosureEvidenceRef("web/onboarding/brain-review#approve"),
       });
       if (consentRes.status !== "success") {
         setApproving(false);
@@ -424,6 +431,11 @@ function LegacyBrainReviewPage() {
                 <Lock className="size-[21px] text-action" aria-hidden /> {t("consentTitle")}
               </div>
               <p className="mb-4.5 text-sm leading-relaxed text-muted">{t("consentBody", { name })}</p>
+              <AiUseDisclosure
+                className="mb-4.5 rounded-md bg-surface p-4"
+                headingClassName="text-sm font-extrabold text-ink"
+                listClassName="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted"
+              />
               <button
                 type="button"
                 onClick={() => setConsent((c) => !c)}

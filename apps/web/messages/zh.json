@@ -2087,7 +2087,7 @@
       "changesError": "暂时无法提交你的请求，请重试。",
       "changesRequested": "已请求修改——Aivo 会在应用前修订此档案。",
       "consentBody": "我们需要你的许可才能创建 {name} 的虚拟大脑并提供个性化 AI 辅导。Aivo 遵守 COPPA 和 FERPA 规定。我们仅使用 {name} 的数据来改善其学习体验。我们绝不出售数据。",
-      "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 Aivo 的隐私政策和服务条款。",
+      "consentLabel": "我是 {name} 的父母或法定监护人。我同意创建此虚拟大脑，并同意 Aivo 的隐私政策和服务条款。我也同意上述 AI 使用方式，包括 Anthropic 的 Claude。",
       "consentTitle": "家长同意",
       "contextError": "暂时无法发送你的内容，请重试。",
       "contextPlaceholder": "有哪些地方我们说对了或说错了？例如“其实他很喜欢响亮、欢快的音乐。”",
@@ -10062,6 +10062,24 @@
       "saved": "已保存。",
       "failed": "无法保存，请重试。",
       "unavailable": "现在不可用。"
+    },
+    "aiConsent": {
+      "disclosure": {
+        "heading": "AI 的使用方式",
+        "lessons": "AI 模型会为你的孩子创建课程以及孩子参加的基线评估，也会处理你提供的评估。",
+        "sources": "这些模型会使用孩子的学习档案，以及孩子学习计划所依据的课程：由学校、老师或你上传的课程，或所在学区的课程。",
+        "provider": "在 Aivo 自己的模型通过资格认定之前，我们使用 Claude，它由第三方 AI 提供商 Anthropic 开发。Anthropic 会收到创建这些课程和评估所需的孩子信息。",
+        "permission": "同意即表示你也允许使用这项第三方AI。你可以随时在隐私设置中关闭它。"
+      },
+      "prompt": {
+        "title": "{name} 课程中的第三方AI",
+        "intro": "你之前为 {name} 给出的同意不包括第三方AI。请先了解 AI 的使用方式，再做选择。",
+        "agree": "我同意使用第三方AI",
+        "notNow": "暂不",
+        "notNowHint": "如果你选择“暂不”，不会保存任何内容，我们也不会在此设备上再次询问。你之后可以在隐私设置中开启第三方AI。",
+        "saving": "正在保存…",
+        "error": "你的选择未保存。请重试。"
+      }
     }
   },
   "teacher": {
@@ -23781,7 +23799,7 @@
         "discoverTogether": "我们会一起发现它们",
         "supportAreas": "需要支持的方面",
         "setDuringLessons": "将在最初的课程中确定",
-        "consentText": "我是 {who} 的父母或法定监护人，我同意。",
+        "consentText": "我是 {who} 的父母或法定监护人，我同意。我也同意上述 AI 使用方式，包括 Anthropic 的 Claude。",
         "approvalError": "无法记录批准，请重试。",
         "creating": "正在创建…",
         "approveCreate": "批准并创建虚拟大脑",
@@ -29008,7 +29026,7 @@
         "point1": "我们收集 {name} 的答案和活动选择，用于构建学习档案并挑选下一个活动。",
         "point2": "只有你和你授权的成年人才能查看。绝不出售，也绝不用于训练共享系统。",
         "point3": "你可以随时在隐私设置中改变主意——收集会停止，你始终掌控这些数据。",
-        "attest": "我是 {name} 的父母或法定监护人，同意 Aivo 收集 {name} 的评估回答，以提供其学习档案和个性化学习，具体如隐私政策所述。",
+        "attest": "我是 {name} 的父母或法定监护人，同意 Aivo 收集 {name} 的评估回答，以提供其学习档案和个性化学习，具体如隐私政策所述。我也同意上述 AI 使用方式，包括 Anthropic 的 Claude。",
         "cta": "我同意——继续",
         "saving": "正在保存…",
         "notNow": "暂不——返回首页",
@@ -30715,31 +30733,12 @@
       "never": "绝不投放广告、出售数据或联系您的孩子。永远不会。",
       "policyLink": "阅读完整隐私政策（{version}）",
       "checkbox": "我是 {name} 的父母或监护人，我同意 Aivo 收集此信息以对其进行教学。",
-      "checkboxPreLearner": "我是该孩子的父母或监护人，我同意 Aivo 收集此信息以对其进行教学。",
+      "checkboxPreLearner": "我是该孩子的父母或监护人，我同意 Aivo 收集此信息以对其进行教学。我也同意上述 AI 使用方式，包括 Anthropic 的 Claude。",
       "agree": "同意并继续",
       "notReady": "我还没准备好同意",
       "declinedTitle": "没关系——什么都没有保存",
       "declinedBody": "您可以随时回来。有关您孩子的任何信息均未被收集或存储。",
       "errorAnnounce": "请勾选同意复选框以继续"
-    },
-    "ai": {
-      "title": "还有一个选择：外部 AI 辅助工具",
-      "sub": "部分辅导功能基于合作伙伴的 AI 模型运行。这是可选的——没有它，Aivo 也能完整使用。",
-      "who": "提供方",
-      "whoValue": "经过审核的大型语言模型服务商（详见 设置 → 隐私）",
-      "what": "内容",
-      "whatValue": "课程问题与答案——从不包含您孩子的姓名或联系方式",
-      "why": "原因",
-      "whyValue": "更丰富的讲解和更自然的辅导对话",
-      "kept": "保留方式",
-      "keptValue": "仅作处理、不作存储——合作伙伴将在 30 天内删除",
-      "undo": "撤销方式",
-      "undoValue": "随时可在 设置 → 隐私 中关闭——立即生效",
-      "toggle": "允许合作伙伴 AI 处理",
-      "save": "保存我的选择",
-      "declinedTitle": "没问题——以下是相关说明",
-      "declinedBody": "{name} 依然享有完整体验——所有导师、活动和虚拟大脑（Virtual Brain）都仅在 Aivo 自有模型上运行。您以后可随时在 设置 → 隐私 中允许合作伙伴 AI。",
-      "declinedCta": "明白了——继续"
     },
     "receipt": {
       "title": "您的同意记录",

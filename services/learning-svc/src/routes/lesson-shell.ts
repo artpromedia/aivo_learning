@@ -410,7 +410,9 @@ import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../servic
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
 import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import {
+  RESERVE_CURRENT_OBJECTIVE_LESSONS,
   RESERVE_FILL_SERVICE_NAME,
+  RESERVE_NEXT_OBJECTIVE_LESSONS,
   bindReserveSession,
   boundReserveSession,
   claimShellReserve,
@@ -475,6 +477,7 @@ import {
 } from "../services/lesson-shell-adaptive.js";
 import type { ConceptContentBundle } from "../services/concepts/types.js";
 import {
+  assumedMasteredEvidence,
   deriveSkillEvidenceState,
   generationCurrentMastery,
   masteredSkillIdsFrom,
@@ -879,6 +882,8 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
  * (C04, lib/lesson-shell-answer-persistence.ts) — never through here.
  */
 const RESUME_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** The most skill ids a reserve fill may ask prepare to assume mastered (the filler sends one: the current objective). */
+const RESERVE_ASSUME_MASTERED_MAX = 4;
 
 /**
  * teaching-runtime/v1 (request 5): why a requested session cannot be resumed.
@@ -2182,6 +2187,31 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       request.headers["x-internal-service"] === RESERVE_FILL_SERVICE_NAME &&
       !body.todayCommandId && !body.entrySource && !body.resumeSessionId;
     const reserveFillTrigger = (((request.body as { reserveFillTrigger?: unknown }).reserveFillTrigger as ReserveFillTrigger | undefined) ?? "nightly");
+    // The filler's plan lookahead (lesson-reserve-runner.ts), honoured ONLY
+    // for a reserve fill: `reserveShare` names which share of the store this
+    // fill is for (the current objective's or the next one's), and
+    // `reserveAssumeMastered` the skill ids the planner treats as mastered so
+    // it picks the NEXT objective in the learner's plan. Any other caller's
+    // fields are ignored.
+    let reserveShare: "current" | "next" | null = null;
+    let reserveAssumeMastered: string[] = [];
+    if (reserveFillRequest) {
+      const rawShare = (request.body as { reserveShare?: unknown }).reserveShare;
+      const rawAssumed = (request.body as { reserveAssumeMastered?: unknown }).reserveAssumeMastered;
+      const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next";
+      const assumedOk =
+        rawAssumed === undefined ||
+        (Array.isArray(rawAssumed) &&
+          rawAssumed.length <= RESERVE_ASSUME_MASTERED_MAX &&
+          rawAssumed.every((id) => typeof id === "string" && id.trim().length > 0 && id.length <= 200));
+      if (!shareOk || !assumedOk) {
+        return reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" });
+      }
+      reserveShare = (rawShare as "current" | "next" | undefined) ?? null;
+      reserveAssumeMastered = [...new Set(((rawAssumed as string[] | undefined) ?? []).map((id) => id.trim()))];
+    }
+    const reserveFillTarget =
+      reserveShare === "current" ? RESERVE_CURRENT_OBJECTIVE_LESSONS : reserveShare === "next" ? RESERVE_NEXT_OBJECTIVE_LESSONS : undefined;
     // Gate before assignment replay and idempotent responses, which precede the ordinary setup gates.
     const release = await readDiscoveryRelease(db, tenantId, learnerId);
     const todayRefusal = () => reply.code(409).send({ error: "objective_unconfirmed", code: "objective_unconfirmed" });
@@ -2921,6 +2951,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
       return readyTutors.length ? { readyTutors } : {};
     };
+    /**
+     * The reserve filler's answer for the cell this start planned. Only a
+     * generated-only start fills (llm_required, or the bridge without its
+     * authored fallback; the skip code predates the bridge and is kept for
+     * callers). A lookahead fill (`reserveAssumeMastered`) whose planner has
+     * nothing after the assumed objectives answers `no_next_objective` and
+     * stores nothing. The answer names the cell's objective (skill code), so
+     * the filler knows which objective it filled.
+     */
+    const reserveFillAnswer = async (
+      ctx: ShellReserveContext & { subject: string },
+      opts: { planned: boolean; certified: boolean },
+    ) => {
+      const objectiveId = ctx.cell.skillCode;
+      const share = reserveShare ? { share: reserveShare } : {};
+      if (reserveAssumeMastered.length > 0 && (!opts.planned || reserveAssumeMastered.includes(objectiveId))) {
+        return { status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_next_objective", objectiveId: null, ...share };
+      }
+      if (!generatedOnly) return { status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required", objectiveId, ...share };
+      if (opts.certified) return { status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves", objectiveId, ...share };
+      const filled = await fillShellReserve(db, {
+        ...ctx,
+        trigger: reserveFillTrigger,
+        ...(reserveFillTarget !== undefined ? { targetLessons: reserveFillTarget } : {}),
+      });
+      return { status: "reserve_fill", ...filled, objectiveId, ...share };
+    };
     const reported = (approvedRevision?.synthesisProfile as { reported?: { theme?: unknown } } | null)?.reported;
     const approvedTheme = release.managed && typeof reported?.theme === "string" ? reported.theme : null;
     const preferredTaskResponseMethod = requiredTaskSupportResponseMethod({
@@ -3636,6 +3693,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         recent as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
         { now },
       );
+      // Reserve lookahead (internal fill only, parsed above): plan as if the
+      // learner had mastered the current objective, exactly the state their
+      // own completed sessions produce. The mastered set, the prerequisite
+      // walk's evidence ("met") and the gap set below all derive from this
+      // one map, so the planner picks the NEXT objective in the plan.
+      for (const skillId of reserveAssumeMastered) skillEvidence.set(skillId, assumedMasteredEvidence(skillId, now));
       const masteredSkillIds = masteredSkillIdsFrom(skillEvidence);
       servedSkillEvidence = skillEvidence;
       const recentSkillIds = new Set(
@@ -4645,9 +4708,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             const emptyUsesReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
             if (reserveFillRequest) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
-              if (!generatedOnly) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
-              if (certifiedEmpty) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves" });
-              return reply.send({ status: "reserve_fill", ...(await fillShellReserve(db, { ...emptyReserveCtx, trigger: reserveFillTrigger })) });
+              return reply.send(await reserveFillAnswer(emptyReserveCtx, { planned: true, certified: Boolean(certifiedEmpty) }));
             }
             let generatedEmpty: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
             // Stored first where lessons are generated-only (see the main path).
@@ -4692,7 +4753,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }
             // After a generated serve or a claim, top the reserve back up (background).
             if (!certifiedEmpty && emptyUsesReserve && !gateFallback) {
-              reserveRefill = { ...emptyReserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
+              reserveRefill = { ...emptyReserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve", targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS };
             }
             const resolved =
               certifiedEmpty ??
@@ -4965,11 +5026,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
         if (reserveFillRequest) {
           // The reserve filler stops here: fill, answer, create nothing else.
-          // Only a generated-only start fills (llm_required, or the bridge without its
-          // authored fallback); the skip code predates the bridge and is kept for callers.
-          if (!generatedOnly) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
-          if (certified) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves" });
-          return reply.send({ status: "reserve_fill", ...(await fillShellReserve(db, { ...reserveCtx, trigger: reserveFillTrigger })) });
+          return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));
         }
         // Generated-lesson reserve: under llm_required the fresh generation has
         // a deadline (LESSON_FRESH_DEADLINE_MS). A late result keeps running and
@@ -5022,7 +5079,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           reserveClaim = after.claim;
         }
         if (usesDeadlineAndReserve && !reserveFillRequest && !certified) {
-          reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
+          reserveRefill = { ...reserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve", targetLessons: RESERVE_CURRENT_OBJECTIVE_LESSONS };
         }
         if (scriptMode === "llm_preferred" && authoredBound) {
           learningRouteLog.logger.info(

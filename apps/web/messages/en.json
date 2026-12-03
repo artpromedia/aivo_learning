@@ -2376,7 +2376,7 @@
       "changesError": "We couldn’t submit your request right now — please try again.",
       "consentTitle": "Parental Consent",
       "consentBody": "We need your permission to create {name}’s Virtual Brain and provide personalized AI tutoring. Aivo complies with COPPA and FERPA. We only use {name}’s data to improve their learning experience. We never sell data.",
-      "consentLabel": "I am {name}’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to Aivo’s Privacy Policy and Terms of Service.",
+      "consentLabel": "I am {name}’s parent or legal guardian. I consent to the creation of this Virtual Brain and agree to Aivo’s Privacy Policy and Terms of Service. I also agree to the AI use described above, including Claude from Anthropic.",
       "approve": "Approve & Create Virtual Brain",
       "approving": "Creating Virtual Brain…",
       "approveError": "We couldn’t create the Virtual Brain right now. Please try again.",
@@ -6348,6 +6348,24 @@
       "saved": "Saved.",
       "failed": "Couldn't save. Please try again.",
       "unavailable": "This isn't available right now."
+    },
+    "aiConsent": {
+      "disclosure": {
+        "heading": "How AI is used",
+        "lessons": "AI models create your child's lessons and the baseline assessment your child takes. They also work with the assessments you provide.",
+        "sources": "The models use your child's learning profile and the curriculum behind your child's plan: one uploaded by their school, their teacher or you, or their district's curriculum.",
+        "provider": "Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.",
+        "permission": "Agreeing also gives permission for this third-party AI. You can turn it off at any time in Privacy settings."
+      },
+      "prompt": {
+        "title": "Third-party AI for {name}'s lessons",
+        "intro": "The consent you gave for {name} does not include third-party AI. Please read how AI is used, then choose.",
+        "agree": "I agree to third-party AI",
+        "notNow": "Not now",
+        "notNowHint": "If you choose Not now, nothing is saved and we won't ask again on this device. You can turn third-party AI on later in Privacy settings.",
+        "saving": "Saving…",
+        "error": "Your choice wasn't saved. Please try again."
+      }
     }
   },
   "learner": {
@@ -25030,7 +25048,7 @@
         "discoverTogether": "We’ll discover these together",
         "supportAreas": "Support areas",
         "setDuringLessons": "Set during the first lessons",
-        "consentText": "I am {who}’s parent or legal guardian and I consent.",
+        "consentText": "I am {who}’s parent or legal guardian and I consent. I also agree to the AI use described above, including Claude from Anthropic.",
         "approvalError": "Couldn’t record approval — please try again.",
         "creating": "Creating…",
         "approveCreate": "Approve & Create Virtual Brain",
@@ -29082,7 +29100,7 @@
         "point1": "We collect {name}'s answers and activity choices to build their learning profile and pick the next activity.",
         "point2": "Only you and the adults you authorize can see it. It is never sold or used to train shared systems.",
         "point3": "You can change your mind anytime in Privacy settings — collection stops and you keep control of the data.",
-        "attest": "I am {name}'s parent or legal guardian, and I agree to Aivo collecting {name}'s assessment responses to provide their learning profile and personalized learning, as described in the Privacy Policy.",
+        "attest": "I am {name}'s parent or legal guardian, and I agree to Aivo collecting {name}'s assessment responses to provide their learning profile and personalized learning, as described in the Privacy Policy. I also agree to the AI use described above, including Claude from Anthropic.",
         "cta": "I agree — continue",
         "saving": "Saving…",
         "notNow": "Not now — back to home",
@@ -30767,31 +30785,12 @@
       "never": "Never ads, selling data, or contact with your child. Ever.",
       "policyLink": "Read the full privacy policy ({version})",
       "checkbox": "I'm {name}'s parent or guardian and I consent to Aivo collecting this information to teach them.",
-      "checkboxPreLearner": "I'm this child's parent or guardian and I consent to Aivo collecting this information to teach them.",
+      "checkboxPreLearner": "I'm this child's parent or guardian and I consent to Aivo collecting this information to teach them. I also agree to the AI use described above, including Claude from Anthropic.",
       "agree": "Agree & continue",
       "notReady": "I'm not ready to agree",
       "declinedTitle": "That's okay — nothing was saved",
       "declinedBody": "You can come back anytime. Nothing about your child was collected or stored.",
       "errorAnnounce": "Please confirm the consent checkbox to continue"
-    },
-    "ai": {
-      "title": "One more choice: outside AI helpers",
-      "sub": "Some tutoring runs on partner AI models. It's optional — Aivo works fully without it.",
-      "who": "Who",
-      "whoValue": "Vetted large-language-model providers (listed in Settings → Privacy)",
-      "what": "What",
-      "whatValue": "Lesson questions & answers — never your child's name or contact info",
-      "why": "Why",
-      "whyValue": "Richer explanations and more natural tutoring conversation",
-      "kept": "Kept",
-      "keptValue": "Processed, not stored — deleted from partners within 30 days",
-      "undo": "Undo",
-      "undoValue": "Turn off anytime in Settings → Privacy — takes effect immediately",
-      "toggle": "Allow partner AI processing",
-      "save": "Save my choices",
-      "declinedTitle": "No problem — here's what that means",
-      "declinedBody": "{name} gets the full experience — every tutor, activity, and the Virtual Brain — running on Aivo's own models only. You can allow partner AI later in Settings → Privacy.",
-      "declinedCta": "Got it — continue"
     },
     "receipt": {
       "title": "Your consent record",

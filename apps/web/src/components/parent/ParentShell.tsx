@@ -7,6 +7,7 @@ import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "@/components/shell
 import { AccessRevoked } from "@/components/states/AccessStates";
 import { ParentLearnerProvider, useParentLearners } from "./ParentLearnerContext";
 import { ParentTopbar } from "./ParentTopbar";
+import { ThirdPartyAiConsentPrompt } from "./privacy/ThirdPartyAiConsentPrompt";
 
 /**
  * Parent shell.
@@ -47,6 +48,9 @@ function ParentChrome({ user, children }: { user: User; children: React.ReactNod
             centered float) — max-w only stops ultra-wide stretching. */}
         <main id="main" className={`w-full max-w-[1200px] flex-1 px-4 py-6 sm:px-6 ${CONTENT_BOTTOM_PADDING}`}>
           <RevokedNotice />
+          {/* One-time third-party-AI question for families whose consent
+              predates the AI disclosure (owner decision 2026-12-03). */}
+          <ThirdPartyAiConsentPrompt />
           {children}
         </main>
       </div>

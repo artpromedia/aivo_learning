@@ -1,9 +1,17 @@
 /**
- * Phase B — trust before any learner data (A2 board: B1–B5).
+ * Phase B — trust before any learner data (A2 board: B1, B2, B5).
  * Multi-export screen file (precedent: screens/AuthScreens.tsx).
  * INVARIANT enforced here and in the machine: no learner API call exists on
  * or above these screens; the CTA on B2 stays disabled until the affirmative
- * checkbox is checked; the B3 toggle defaults OFF.
+ * checkbox is checked.
+ *
+ * ONE consent (product owner decision 2026-12-03): B2 states the data use AND
+ * the AI use — AI models create the child's lessons and baseline assessment
+ * and work with the assessments the parent provides, and until Aivo's own
+ * models are qualified this uses Claude from Anthropic, a third-party AI
+ * provider. Agreeing covers third-party AI; the former separate B3 toggle
+ * (and its B4 declined screen) is gone. Parents can still turn third-party AI
+ * off in Privacy settings.
  */
 import * as React from "react";
 import { Pressable, View } from "react-native";
@@ -13,9 +21,11 @@ import { Card } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import type { ActivationApiClient, ConsentAffirmation } from "../api/activationApi";
 import { announce, MIN_TARGET } from "../accessibility/a11y";
+import { scopeIncludesThirdPartyAi } from "@/lib/consent/enrollment-ai-consent";
 import { emitActivationEvent } from "../analytics/events";
 import { ActivationScaffold, StepHeading } from "../components/ActivationScaffold";
-import { ChoiceCard, ConsentCheck, ToggleRow } from "../components/bits";
+import { ChoiceCard, ConsentCheck } from "../components/bits";
+import { AiUseDisclosureNative } from "../../../components/consent/AiUseDisclosureNative";
 
 type Authority = "parent" | "caregiver" | "professional";
 
@@ -28,7 +38,7 @@ export function AuthorityScreen(p: { onConfirmed: (a: Authority) => void; onBack
     <ActivationScaffold
       testID="act-authority-screen"
       onBack={p.onBack}
-      progress={{ current: 1, total: 3, label: t("progress", { current: 1, total: 3 }) }}
+      progress={{ current: 1, total: 2, label: t("progress", { current: 1, total: 2 }) }}
       cta={{ label: t("confirm"), onPress: () => p.onConfirmed(choice), testID: "act-authority-confirm" }}
     >
       <StepHeading title={t("title")} sub={t("sub")} />
@@ -41,7 +51,9 @@ export function AuthorityScreen(p: { onConfirmed: (a: Authority) => void; onBack
   );
 }
 
-/** B2 — COPPA consent with plain-language data-use summary.
+/** B2 — COPPA consent with plain-language data-use summary and the AI-use
+ * disclosure; the one agreement records the enrollment scope, third-party AI
+ * included.
  *
  * ADAPTED (see api/activationApi.ts §1): this screen captures the VERSIONED
  * LOCAL AFFIRMATION — nothing is transmitted here, because no learner exists
@@ -53,13 +65,13 @@ export function AuthorityScreen(p: { onConfirmed: (a: Authority) => void; onBack
 export function CoppaConsentScreen(p: {
   api: Pick<ActivationApiClient, "recordConsentAffirmation" | "getCurrentPolicyVersions">;
   authority: Authority;
-  aiProcessingAllowed?: boolean; // re-affirm path may carry a prior choice
   onGranted: (r: ConsentAffirmation) => void;
   onDeclined: () => void;
   onPolicy: () => void;
   onBack: () => void;
 }) {
   const t = useTranslations("activation.coppa");
+  const tAuthority = useTranslations("activation.authority");
   const [checked, setChecked] = React.useState(false); // affirmative: starts unchecked
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -77,11 +89,8 @@ export function CoppaConsentScreen(p: {
     setBusy(true);
     setError(null);
     try {
-      const res = await p.api.recordConsentAffirmation({
-        authority: p.authority,
-        aiProcessingAllowed: p.aiProcessingAllowed ?? false,
-      });
-      emitActivationEvent("activation_consent_granted", { policyVersion: res.policyVersion, aiAllowed: res.aiProcessingAllowed });
+      const res = await p.api.recordConsentAffirmation({ authority: p.authority });
+      emitActivationEvent("activation_consent_granted", { policyVersion: res.policyVersion });
       p.onGranted(res);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("errorAnnounce"));
@@ -100,7 +109,7 @@ export function CoppaConsentScreen(p: {
     <ActivationScaffold
       testID="act-coppa-screen"
       onBack={p.onBack}
-      progress={{ current: 2, total: 3, label: "2 of 3" }}
+      progress={{ current: 2, total: 2, label: tAuthority("progress", { current: 2, total: 2 }) }}
       cta={{ label: t("agree"), onPress: grant, disabled: !checked, loading: busy, testID: "act-coppa-agree", accessibilityHint: t("errorAnnounce") }}
       secondary={{
         label: t("notReady"),
@@ -120,6 +129,10 @@ export function CoppaConsentScreen(p: {
           </View>
         ))}
       </View>
+      <AiUseDisclosureNative
+        testID="act-coppa-ai-disclosure"
+        style={{ marginTop: 12, backgroundColor: C.slateSurface, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.lg, padding: 12 }}
+      />
       <Pressable onPress={p.onPolicy} accessibilityRole="link" testID="act-coppa-policy" style={{ minHeight: MIN_TARGET, justifyContent: "center" }}>
         <Text style={{ fontSize: 12, fontWeight: "800", color: C.primary }}>{t("policyLink", { version: version || "…" })}</Text>
       </Pressable>
@@ -133,55 +146,6 @@ export function CoppaConsentScreen(p: {
   );
 }
 
-/** B3 — separate third-party AI processing disclosure (toggle OFF by default). */
-export function AiDisclosureScreen(p: { onDecided: (allowed: boolean) => void; onBack?: () => void }) {
-  const t = useTranslations("activation.ai");
-  const [allowed, setAllowed] = React.useState(false);
-  React.useEffect(() => emitActivationEvent("activation_step_viewed", { step: "aiDisclosure" }), []);
-  const rows = ["who", "what", "why", "kept", "undo"] as const;
-  return (
-    <ActivationScaffold
-      testID="act-ai-screen"
-      onBack={p.onBack}
-      progress={{ current: 3, total: 3, label: "3 of 3" }}
-      cta={{
-        label: t("save"),
-        onPress: () => {
-          if (!allowed) emitActivationEvent("activation_consent_declined", { stage: "ai" });
-          p.onDecided(allowed);
-        },
-        testID: "act-ai-save",
-      }}
-    >
-      <StepHeading title={t("title")} sub={t("sub")} />
-      <View style={{ borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.xl, overflow: "hidden", marginTop: 14 }}>
-        {rows.map((k, i) => (
-          <View key={k} style={{ flexDirection: "row", borderTopWidth: i === 0 ? 0 : 1, borderTopColor: C.borderSoft }}>
-            <Text style={{ width: 86, padding: 10, backgroundColor: C.slateSurface, fontSize: 12, fontWeight: "800", color: C.muted }}>{t(k)}</Text>
-            <Text style={{ flex: 1, padding: 10, fontSize: 12, lineHeight: 18, fontWeight: "600", color: C.ink2 }}>{t(`${k}Value`)}</Text>
-          </View>
-        ))}
-      </View>
-      <View style={{ marginTop: 12 }}>
-        <ToggleRow title={t("toggle")} value={allowed} onChange={setAllowed} testID="act-ai-toggle" />
-      </View>
-    </ActivationScaffold>
-  );
-}
-
-/** B4 — declined-AI explanation (full experience, first-party models only). */
-export function AiDeclinedScreen(p: { learnerName: string | null; onContinue: () => void }) {
-  const t = useTranslations("activation.ai");
-  return (
-    <ActivationScaffold
-      testID="act-ai-declined-screen"
-      cta={{ label: t("declinedCta"), onPress: p.onContinue, testID: "act-ai-declined-continue" }}
-    >
-      <StepHeading title={t("declinedTitle")} sub={t("declinedBody", { name: p.learnerName ?? "Your learner" })} />
-    </ActivationScaffold>
-  );
-}
-
 /** B5 — the versioned affirmation record. Honestly labeled: the durable
  * server consent row is written the moment the learner profile is created
  * (C1), and this screen says so — it never presents a local record as one. */
@@ -190,7 +154,7 @@ export function ConsentReceiptScreen(p: { receipt: ConsentAffirmation; onContinu
   const rows: Array<[string, string]> = [
     [t("policyVersion"), `${p.receipt.policyVersion} · ${p.receipt.coppaVersion}`],
     [t("granted"), new Date(p.receipt.affirmedAt).toLocaleString()],
-    [t("partnerAi"), p.receipt.aiProcessingAllowed ? t("allowed") : t("notAllowed")],
+    [t("partnerAi"), scopeIncludesThirdPartyAi(p.receipt.scope) ? t("allowed") : t("notAllowed")],
   ];
   return (
     <ActivationScaffold

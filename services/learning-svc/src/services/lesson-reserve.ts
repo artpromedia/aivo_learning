@@ -33,11 +33,21 @@
  *            the exact grounding key of the current cell. The claimed session
  *            is bound in the session-create transaction; a retry with the same
  *            Idempotency-Key joins the same claim and the same session.
+ *   Lookahead the five per subject are split across the learner's plan:
+ *            RESERVE_CURRENT_OBJECTIVE_LESSONS (3) for the objective the
+ *            planner picks now and RESERVE_NEXT_OBJECTIVE_LESSONS (2) for the
+ *            objective it picks once the current one is mastered, so the
+ *            learner does not wait when they move on. The filler plans both
+ *            through prepare (lesson-reserve-runner.ts) and removes rows of
+ *            an objective that is neither.
  *   Invalidate rows that no longer match are invalidated with a typed reason
  *            and never served: at claim time (the match predicates, plus a
  *            proactive pass over the learner's mismatching rows) and by the
  *            sweep (expiry, version and mode changes, retired artifacts,
- *            profile changes, withdrawn subjects, abandoned claims).
+ *            profile changes, withdrawn subjects, abandoned claims). A
+ *            lesson-shell claim or fill leaves the rows of ANOTHER objective
+ *            alone (the next objective's lessons); the filler removes the
+ *            rows of an objective that left the plan, and expiry the rest.
  *
  * Metering: ai-svc meters a generation at the call by `brain_context`. A
  * reserve generation is sent with the tenant (the tenant's generation budget
@@ -97,6 +107,21 @@ import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated } from 
  * while the depth is below this target (Decision D5's rule, new numbers).
  */
 export const RESERVE_TARGET_LESSONS = 5;
+/**
+ * The split of the five per subject across the learner's plan. Every stored
+ * lesson is generated for ONE objective (the cell the planner picks), so a
+ * store holding only the current objective is empty at exactly the moment
+ * the learner moves on. The current objective keeps this many ready
+ * lessons...
+ */
+export const RESERVE_CURRENT_OBJECTIVE_LESSONS = 3;
+/**
+ * ...and the NEXT objective in the learner's plan (the planner's pick once
+ * the current one is mastered) keeps this many, so the first lessons after
+ * the move are already stored. The two shares add up to
+ * RESERVE_TARGET_LESSONS; the hub and the depth alert count both.
+ */
+export const RESERVE_NEXT_OBJECTIVE_LESSONS = 2;
 /** The floor: below this many ready lessons a learner/subject pair is alerted (LessonReserveDepthLow). */
 export const RESERVE_MIN_LESSONS = 3;
 /** @deprecated Use RESERVE_TARGET_LESSONS (depth is counted in lessons per Decision D5). */
@@ -464,15 +489,41 @@ function matchPredicate(m: ReserveMatch) {
        WHERE g.id::text = r.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve')))`;
 }
 
+/**
+ * The rows `_invalidateMismatched` withdraws besides a version or profile
+ * change. A lesson-shell match only judges rows of ITS OWN objective (a
+ * different grounding key or learner-context digest): the rows of another
+ * objective are the next objective's lessons (RESERVE_NEXT_OBJECTIVE_LESSONS),
+ * and a lesson-shell digest is the cell's learner-context fingerprint, which
+ * differs between two objectives of the same learner (IEP goal alignment,
+ * per-skill scaffold), so it is only comparable within one objective. A
+ * studio match keeps its earlier rule: every row of another objective or
+ * scope is withdrawn.
+ */
+function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql>; where: ReturnType<typeof sql> } {
+  const hasDigest = m.learnerContextDigest !== undefined;
+  if (m.format === "lesson_shell") {
+    return {
+      digestWhen: hasDigest
+        ? sql`WHEN r.objective_id = ${m.objectiveId} AND r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
+        : sql``,
+      where: sql`OR (r.objective_id = ${m.objectiveId} AND (r.grounding_key <> ${m.groundingKey}${
+        hasDigest ? sql` OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}` : sql``
+      }))`,
+    };
+  }
+  return {
+    digestWhen: hasDigest
+      ? sql`WHEN r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
+      : sql``,
+    where: sql`OR r.objective_id <> ${m.objectiveId} OR r.grounding_key <> ${m.groundingKey}${
+      hasDigest ? sql` OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}` : sql``
+    }`,
+  };
+}
+
 async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<string, number>> {
-  const digestWhen =
-    m.learnerContextDigest === undefined
-      ? sql``
-      : sql`WHEN r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`;
-  const digestWhere =
-    m.learnerContextDigest === undefined
-      ? sql``
-      : sql`OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}`;
+  const { digestWhen, where: objectiveWhere } = objectiveMismatch(m);
   const res = await tx.execute(sql`
     UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(),
       invalidated_reason = CASE
@@ -489,8 +540,7 @@ async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<s
        AND (r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
          OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
          OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
-         OR r.objective_id <> ${m.objectiveId} OR r.grounding_key <> ${m.groundingKey}
-         ${digestWhere})
+         ${objectiveWhere})
      RETURNING r.invalidated_reason AS reason`);
   return countReasons(rowsOf(res));
 }
@@ -500,6 +550,8 @@ async function _invalidateMismatched(tx: any, m: ReserveMatch): Promise<Record<s
  * coordinates no longer match the current plan and profile (the claim-time
  * sweep "where events exist": prepare has just computed the current cell).
  * Each row gets the first reason that applies. Returns the count by reason.
+ * For the lesson shell, a row of another objective is withdrawn only on a
+ * profile or version change (see `objectiveMismatch`).
  */
 export async function invalidateMismatched(db: any, m: ReserveMatch): Promise<Record<string, number>> {
   return withReserveTenantContext(db, m.tenantId, (tx) => _invalidateMismatched(tx, m));
@@ -781,6 +833,14 @@ export interface ShellFillInput extends ShellReserveContext {
   subject: string;
   trigger: ReserveFillTrigger;
   now?: Date;
+  /**
+   * How many ready lessons this cell's objective should hold: the plan's
+   * share, RESERVE_CURRENT_OBJECTIVE_LESSONS for the objective the planner
+   * picks now and RESERVE_NEXT_OBJECTIVE_LESSONS for the next one. Defaults
+   * to RESERVE_TARGET_LESSONS, the whole store, for a caller that does not
+   * plan ahead. Clamped to [0, RESERVE_TARGET_LESSONS].
+   */
+  targetLessons?: number;
 }
 
 export interface AuthoredReserveCandidate {
@@ -813,7 +873,14 @@ export interface ShellFillDeps {
 export interface FillResult {
   filled: number;
   refused: number;
+  /** Ready lessons for THIS cell (its objective and grounding) after the fill. */
   depth: number;
+  /**
+   * Ready lessons for the learner and tutor across every objective after the
+   * fill (the current and the next objective): what the hub shows and the
+   * depth alert judges. Absent when the fill stopped before reading the store.
+   */
+  totalDepth?: number;
   skipped?: "not_llm_required" | "paused" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
 }
 
@@ -826,6 +893,25 @@ function platformCostGenerate(params: Parameters<typeof generateLessonContent>[0
 async function readyRows(tx: any, m: ReserveMatch): Promise<ReserveItem[]> {
   const res = await tx.execute(sql`SELECT * FROM lesson_reserve_items r WHERE r.state = 'ready' AND ${matchPredicate(m)} ORDER BY r.plan_day, r.created_at`);
   return rowsOf(res).map(itemOf);
+}
+
+/**
+ * Every ready, unexpired row of this learner, tutor and format, whatever its
+ * objective: the school days already taken (a lookahead row takes a later
+ * day, so it is claimed later and expires later) and the store's total depth.
+ */
+async function readyStoreRows(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">): Promise<Array<{ planDay: string; objectiveId: string }>> {
+  const res = await tx.execute(sql`
+    SELECT r.plan_day, r.objective_id FROM lesson_reserve_items r
+     WHERE r.state = 'ready' AND r.expires_at > now()
+       AND r.tenant_id = ${m.tenantId}::uuid AND r.learner_id = ${m.learnerId}::uuid
+       AND r.tutor_slug = ${m.tutorSlug} AND r.format = ${m.format}`);
+  return rowsOf(res).map((r) => ({ planDay: dateOnly(r.plan_day), objectiveId: String(r.objective_id) }));
+}
+
+function clampTarget(target: number | undefined): number {
+  if (target === undefined || !Number.isFinite(target)) return RESERVE_TARGET_LESSONS;
+  return Math.max(0, Math.min(RESERVE_TARGET_LESSONS, Math.floor(target)));
 }
 
 /**
@@ -930,14 +1016,19 @@ async function defaultMaterializeAuthoredSlot(
 const inflight = new Set<string>();
 
 /**
- * Fill this learner's reserve for one tutor up to `RESERVE_TARGET_LESSONS` (5)
- * in EVERY active serving mode (`llm_required`, `llm_test_bridge`,
+ * Fill this learner's reserve for one tutor and ONE cell (one objective) up to
+ * `input.targetLessons` (default `RESERVE_TARGET_LESSONS`, 5; the plan-aware
+ * callers pass their share: 3 for the current objective, 2 for the next) in
+ * EVERY active serving mode (`llm_required`, `llm_test_bridge`,
  * `llm_preferred`, and `authored_only`). Refill runs whenever ready depth drops
  * below target on every trigger (claim, fresh serve, lesson completion,
  * enrollment, discovery release, hub first fill, nightly). Never under the discovery hold, never while paused.
+ * New rows take school days no ready row of this learner and tutor holds,
+ * whatever its objective. The depth alert judges the whole store.
  * All DB reads/writes run inside `withTenantContext`.
  */
 export async function fillShellReserve(db: any, input: ShellFillInput, deps: ShellFillDeps = {}): Promise<FillResult> {
+  const target = clampTarget(input.targetLessons);
   const decision = deps.decision ?? lessonServingDecision();
   if (decision.state === "paused") return { filled: 0, refused: 0, depth: 0, skipped: "paused" };
 
@@ -963,14 +1054,18 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
 
       await _invalidateMismatched(tx, m);
       const ready = await readyRows(tx, m);
-      // Decision D5: refill whenever ready lesson depth drops below RESERVE_TARGET_LESSONS (5), on every trigger.
-      if (ready.length >= RESERVE_TARGET_LESSONS) return { filled: 0, refused: 0, depth: ready.length, skipped: "at_target" };
+      const store = await readyStoreRows(tx, m);
+      // Decision D5: refill whenever this objective's ready depth drops below its share, on every trigger.
+      if (ready.length >= target) return { filled: 0, refused: 0, depth: ready.length, totalDepth: store.length, skipped: "at_target" };
 
-      const taken = new Set(ready.map((r) => r.planDay));
-      const days = (await upcomingSchoolDays(tx, input.learnerId, RESERVE_TARGET_LESSONS * 3, input.now)).filter((d) => !taken.has(d));
-      const need = RESERVE_TARGET_LESSONS - ready.length;
+      // Days already taken by ANY ready row of this learner and tutor (the
+      // other objective's too), so the next objective's lessons sit on later
+      // school days than the current one's and expire later.
+      const taken = new Set([...store.map((r) => r.planDay), ...ready.map((r) => r.planDay)]);
+      const need = target - ready.length;
+      const days = (await upcomingSchoolDays(tx, input.learnerId, Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + need) * 2), input.now)).filter((d) => !taken.has(d));
       const planDays = days.slice(0, need);
-      if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, skipped: "no_school_days" };
+      if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, totalDepth: store.length, skipped: "no_school_days" };
 
       let filled = 0;
       let refused = 0;
@@ -995,7 +1090,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
             break;
           }
           const depthNow = (await readyRows(tx, m)).length;
-          if (depthNow >= RESERVE_TARGET_LESSONS) break;
+          if (depthNow >= target) break;
           await tx.insert(lessonReserveItems).values({
             tenantId: input.tenantId,
             learnerId: input.learnerId,
@@ -1046,7 +1141,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
         }
         // Re-check against a concurrent fill (another replica) before storing.
         const depthNow = (await readyRows(tx, m)).length;
-        if (depthNow >= RESERVE_TARGET_LESSONS) break;
+        if (depthNow >= target) break;
         await tx.insert(lessonReserveItems).values({
           tenantId: input.tenantId,
           learnerId: input.learnerId,
@@ -1091,11 +1186,13 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
       }
 
       const finalDepth = ready.length + filled;
+      // The alert judges the whole store (current and next objective), as the hub and the sweep's metrics do.
+      const totalDepth = store.length + filled;
       learningRouteLog.logger.info(
-        { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: decision.state, filled, refused, depth: finalDepth },
+        { event: "lesson_reserve.filled", tutorSlug: input.tutorSlug, trigger: input.trigger, mode: decision.state, filled, refused, depth: finalDepth, totalDepth, target },
         "reserve lessons filled",
       );
-      if (finalDepth < RESERVE_MIN_LESSONS) {
+      if (totalDepth < RESERVE_MIN_LESSONS) {
         notifyLowDepthAlert(
           {
             event: "reserve_depth_below_minimum",
@@ -1103,7 +1200,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
             learnerId: input.learnerId,
             tutorSlug: input.tutorSlug,
             subject: input.subject,
-            readyLessons: finalDepth,
+            readyLessons: totalDepth,
             minLessons: RESERVE_MIN_LESSONS,
             targetLessons: RESERVE_TARGET_LESSONS,
             observedAt: new Date().toISOString(),
@@ -1111,11 +1208,38 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
           deps.onLowDepthAlert,
         );
       }
-      return { filled, refused, depth: finalDepth };
+      return { filled, refused, depth: finalDepth, totalDepth };
     });
   } finally {
     inflight.delete(key);
   }
+}
+
+/**
+ * The filler's last step (lesson-reserve-runner.ts): withdraw this learner's
+ * ready lesson-shell rows for the tutor whose objective is no longer the
+ * current or the next one in the plan (`plan_changed`). A claim or a fill no
+ * longer withdraws another objective's rows, so a row the plan has left is
+ * withdrawn here, or expires (plan_day + RESERVE_EXPIRY_DAYS).
+ */
+export async function invalidateOffPlanObjectives(
+  db: any,
+  input: { tenantId: string; learnerId: string; tutorSlug: string; keepObjectiveIds: string[] },
+): Promise<number> {
+  const keep = [...new Set(input.keepObjectiveIds.filter((id) => typeof id === "string" && id.length > 0))];
+  if (keep.length === 0) return 0;
+  const reason: ReserveInvalidationReason = "plan_changed";
+  return withReserveTenantContext(db, input.tenantId, async (tx) => {
+    const rows = rowsOf(
+      await tx.execute(sql`UPDATE lesson_reserve_items r SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason}
+                            WHERE r.state = 'ready' AND r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
+                              AND r.tutor_slug = ${input.tutorSlug} AND r.format = 'lesson_shell'
+                              AND r.objective_id NOT IN (${sql.join(keep.map((id) => sql`${id}`), sql`, `)})
+                            RETURNING ${reason}::text AS reason`),
+    );
+    countReasons(rows);
+    return rows.length;
+  });
 }
 
 /* ------------------------- Background (non-blocking) ---------------------- */
@@ -1180,8 +1304,11 @@ export interface TutorReserveDepth {
 /**
  * Ready, unexpired rows per tutor for one learner, still pinned to the
  * current profile revision and versions (the hub's readiness and the 503's
- * readyTutors). The objective/grounding match is prepare's: the hub cannot
- * plan, so a row for a stale objective is counted until prepare invalidates it.
+ * readyTutors). Every objective counts: the current objective's lessons and
+ * the next objective's (RESERVE_CURRENT_OBJECTIVE_LESSONS +
+ * RESERVE_NEXT_OBJECTIVE_LESSONS). The objective/grounding match is
+ * prepare's: the hub cannot plan, so a row for an objective the plan has left
+ * is counted until the filler withdraws it or it expires.
  */
 export async function reserveDepthByTutor(db: any, input: { tenantId: string; learnerId: string; profileRevision: string }): Promise<Map<string, TutorReserveDepth>> {
   return withReserveTenantContext(db, input.tenantId, async (tx) => {

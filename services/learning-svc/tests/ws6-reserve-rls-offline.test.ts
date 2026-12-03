@@ -415,6 +415,23 @@ function createRlsEnforcingFakeDb(opts: {
           return { rows: vis };
         }
 
+        // 2b. The fill's whole-store read (every objective): days taken and total depth.
+        if (/^SELECT r\.plan_day, r\.objective_id FROM lesson_reserve_items r/i.test(normalized)) {
+          const [tenantId, learnerId, tutorSlug, format] = params.map(String);
+          const now = Date.now();
+          return {
+            rows: visibleRows(currentTenantRef.id).filter(
+              (r) =>
+                r.state === "ready" &&
+                r.expires_at.getTime() > now &&
+                r.tenant_id === tenantId &&
+                r.learner_id === learnerId &&
+                r.tutor_slug === tutorSlug &&
+                r.format === format,
+            ),
+          };
+        }
+
         // 3. SELECT DISTINCT tenant_id, learner_id FROM lesson_reserve_items (sweep)
         if (/SELECT DISTINCT r\.tenant_id, r\.learner_id FROM lesson_reserve_items/i.test(normalized)) {
           const vis = visibleRows(currentTenantRef.id).filter((r) => r.state === "ready");
@@ -685,7 +702,9 @@ test("WS6.1 + D5: fill works in authored_only mode to target depth 5 lessons wit
   assert.equal(refill.skipped, undefined);
   assert.equal(refill.filled, 1);
   assert.equal(refill.depth, 5);
+  assert.equal(refill.totalDepth, 5);
   assert.equal(fake.rows.filter((r) => r.state === "ready").length, 5);
+  assert.equal(new Set(fake.rows.filter((r) => r.state === "ready").map((r) => r.plan_day)).size, 5, "the refill takes a school day no ready row holds");
 });
 
 test("WS6 end-to-end: with model stubbed down and network cut, persona receives 5 personalized lessons from reserve", async () => {

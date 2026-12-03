@@ -34,11 +34,12 @@ export const AI_DISCLOSURE_TEXT_VERSION = "enrollment-ai-disclosure/2026-12-03";
 
 /**
  * The evidence reference recorded with a grant made on the disclosure: the
- * surface the parent acted on plus the disclosure text version. The server
- * stamps its consent policy version on the row separately.
+ * surface the parent acted on plus the disclosure text version (the current
+ * one unless the caller captured the version when the parent agreed). The
+ * server stamps its consent policy version on the row separately.
  */
-export function aiDisclosureEvidenceRef(surface: string): string {
-  return `${surface};policy-text=${AI_DISCLOSURE_TEXT_VERSION}`;
+export function aiDisclosureEvidenceRef(surface: string, textVersion: string = AI_DISCLOSURE_TEXT_VERSION): string {
+  return `${surface};policy-text=${textVersion}`;
 }
 
 /** True when a consent scope string names the third-party-AI token. */

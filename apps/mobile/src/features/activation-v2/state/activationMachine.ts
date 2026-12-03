@@ -10,8 +10,7 @@ export const ACTIVATION_STEPS = [
   "welcome",
   "auth", // delegated to existing ClerkAuth surfaces; terminal events arrive here
   "authority",
-  "coppa",
-  "aiDisclosure",
+  "coppa", // B2: the one consent — data use AND AI use (B3 folded in, 2026-12-03)
   "receipt",
   "learnerBasics", // C1 basics · C2 priorities · C3 sensory (substep)
   "snapshot", // C4 ×6 (questionIndex)
@@ -36,10 +35,10 @@ export type PlanStatus =
 
 export interface ConsentState {
   authority: "parent" | "caregiver" | "professional" | null;
-  /** Version string recorded by the server grant — null means NO consent. */
+  /** Version string recorded by the server grant — null means NO consent.
+   *  The one enrollment consent covers the AI use, third-party AI included
+   *  (product owner decision 2026-12-03): there is no separate AI decision. */
   coppaVersion: string | null;
-  /** Third-party AI processing. Off by default; decline = first-party only. */
-  aiProcessingAllowed: boolean;
   receiptId: string | null;
 }
 
@@ -66,7 +65,7 @@ export const initialActivationState: ActivationState = {
   handoffPhase: "parentStart",
   previewStatus: "idle",
   planStatus: "loading",
-  consent: { authority: null, coppaVersion: null, aiProcessingAllowed: false, receiptId: null },
+  consent: { authority: null, coppaVersion: null, receiptId: null },
   learnerId: null,
   duplicateOf: null,
   offline: false,
@@ -79,7 +78,6 @@ export type ActivationEvent =
   | { type: "AUTHORITY_CONFIRMED"; authority: NonNullable<ConsentState["authority"]> }
   | { type: "COPPA_GRANTED"; version: string; receiptId: string }
   | { type: "COPPA_DECLINED" }
-  | { type: "AI_DECIDED"; allowed: boolean }
   | { type: "RECEIPT_ACKNOWLEDGED" }
   | { type: "BASICS_SUBMITTED"; learnerId: string }
   | { type: "DUPLICATE_FOUND"; existingLearnerId: string }
@@ -134,15 +132,11 @@ export function activationReducer(s: ActivationState, e: ActivationEvent): Activ
       if (e.type === "COPPA_GRANTED")
         return {
           ...s,
-          step: "aiDisclosure",
+          step: "receipt",
           consent: { ...s.consent, coppaVersion: e.version, receiptId: e.receiptId },
         };
       if (e.type === "COPPA_DECLINED") return { ...s, step: "welcome" }; // exit; nothing stored
       return s;
-    case "aiDisclosure":
-      return e.type === "AI_DECIDED"
-        ? { ...s, step: "receipt", consent: { ...s.consent, aiProcessingAllowed: e.allowed } }
-        : s;
     case "receipt":
       return e.type === "RECEIPT_ACKNOWLEDGED" ? { ...s, step: "learnerBasics" } : s;
     case "learnerBasics": {
