@@ -11,7 +11,7 @@ import { test } from "node:test";
 import {
   plan, flowCounts, zeroFlowPlatforms, IOS_EXCLUDED_TAGS, POST_V1_EXCLUDED_TAGS, FLAG_GATED_TAGS, UNSCHEDULED_TAGS,
   DEVICE_OWNER_EXCLUDED_TAGS, shardMatrix, MAX_SHARDS, PR_MAX_SHARDS, TARGET_SHARD_BUDGET_SECONDS, DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
-  PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, LEASE_TTL_SECONDS,
+  PREFLIGHT_LEASE_WAIT_SECONDS, RECOVERY_COMMAND_SECONDS, GATE_SKEW_SECONDS, IOS_READER_QUEUE_SECONDS, LEASE_TTL_SECONDS,
   MAX_LEASE_WINDOW_SECONDS, PLACEHOLDER_SHARD, deviceLanes, DEVICE_PLACEHOLDER_FIELDS, GATE_TRANSITION_SECONDS,
   GATE_POLL_SECONDS, RUN_LEASE_TTL_MINUTES, PRE_ADOPTION_JOB_MINUTES, RUN_LEASE_QUEUE_MARGIN_MINUTES,
   manifestAdoptionChain, assertRunLeaseCoversAdoptions, testPlanRecord,
@@ -643,6 +643,7 @@ type Shard = {
   flowTimeouts: string;
   estimatedSeconds: number;
   gateWaitSeconds: number;
+  exclusiveSegmentBudgetSeconds?: number;
   mainBudgetSeconds: number;
   budgetSeconds: number;
   leaseWindowSeconds: number;
@@ -657,9 +658,10 @@ const timeoutsOf = (s: Shard) =>
 /**
  * Replays run-maestro-flows' guard over a shard at its PLANNED durations:
  * a flow starts only if (budget − elapsed) ≥ its cap — and, before the
- * segment, (mainBudget − elapsed) ≥ its cap; the gate waits
- * min(gateWait, budget − elapsed − first segment cap). `inflateSeconds` is
- * spent up front (the worst place for one infrastructure retry).
+ * segment, (mainBudget − elapsed) ≥ its cap. The planned gate wait leaves
+ * enough budget for the reserved iOS segment or the first segment flow
+ * on Android. `inflateSeconds` is spent up front (the worst place for one
+ * infrastructure retry).
  * Returns how many flows would START.
  */
 function simulateGuard(s: Shard, platform: string, inflateSeconds = 0): number {
@@ -672,7 +674,8 @@ function simulateGuard(s: Shard, platform: string, inflateSeconds = 0): number {
     const cap = timeouts.get(f) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
     if (segment.has(f) && !gated) {
       gated = true;
-      elapsed += Math.max(0, Math.min(s.gateWaitSeconds, s.budgetSeconds - elapsed - cap));
+      const reserved = s.exclusiveSegmentBudgetSeconds ?? cap;
+      elapsed += Math.max(0, Math.min(s.gateWaitSeconds, s.budgetSeconds - elapsed - reserved));
     }
     if (s.budgetSeconds - elapsed < cap) break;
     if (!segment.has(f) && s.mainBudgetSeconds - elapsed < cap) break;
@@ -851,15 +854,34 @@ test("mutual exclusion survives packing: exclusive leases never overlap, and the
   }
 });
 
-test("shard plans are deterministic and never exceed the main-phase target except for ONE unsplittable unit", () => {
-  for (const platform of ["android", "ios"]) {
-    assert.deepEqual(shardsOf(scheduled, platform), shardsOf(scheduled, platform));
-    for (const s of shardsOf(scheduled, platform)) {
+test("shard plans are deterministic and use the main-phase target when capacity permits", () => {
+  for (const [platform, maxShards] of [["android", MAX_SHARDS.android], ["ios", 6]] as const) {
+    const shards: Shard[] = shardMatrix(scheduled, platform, { maxShards, allowOverTarget: false });
+    assert.deepEqual(shards, shardMatrix(scheduled, platform, { maxShards, allowOverTarget: false }));
+    for (const s of shards) {
       if (s.mainBudgetSeconds <= TARGET_SHARD_BUDGET_SECONDS[platform]) continue;
       const mainFlows = list(s.flows).filter((f) => !list(s.exclusiveFlows).includes(f));
       const units = buildUnits(mainFlows);
       assert.equal(units.length, 1, `${platform} shard ${s.id} is over target with ${units.length} splittable units`);
     }
+  }
+});
+
+test("the iOS shard budget allows for late readers and still reserves the whole exclusive segment", () => {
+  const gated = shardsOf(scheduled, "ios").find((s) => s.exclusiveFlows)!;
+  const caps = timeoutsOf(gated);
+  const segment = list(gated.exclusiveFlows).map(stem);
+  const main = list(gated.flows).filter((flow) => !list(gated.exclusiveFlows).includes(flow)).map(stem);
+  const plannedMain = main.reduce((seconds, flow) => seconds + planSeconds("ios", flow), 0);
+  const segmentBudget = gated.exclusiveSegmentBudgetSeconds;
+  assert.ok(segmentBudget);
+  const admittedWait = gated.budgetSeconds - plannedMain - segmentBudget;
+  assert.ok(admittedWait >= gated.gateWaitSeconds + IOS_READER_QUEUE_SECONDS - 59, "allow for separate minute rounding");
+  let elapsed = 0;
+  for (const flow of segment) {
+    const cap = caps.get(flow) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+    assert.ok(elapsed + cap <= segmentBudget, `${flow} fits the reserved segment`);
+    elapsed += planSeconds("ios", flow);
   }
 });
 
@@ -1141,15 +1163,16 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   // after its gate SUCCEEDED, and a gate ends only when the phases before it
   // are over — unless the plan put the lanes behind it on families of their
   // own, which share no leased domain with anyone.
-  const GATES: Record<string, { lanes: string[]; families: string; waitFor: string }> = {
-    "ios-turn": { lanes: ["ios-e2e"], families: "${{ needs.plan.outputs.ios_family }}", waitFor: "android" },
+  const GATES: Record<string, { lanes: string[]; families: string; waitFor: string; needs: string[] }> = {
+    "ios-turn": { lanes: ["ios-e2e"], families: "${{ needs.plan.outputs.ios_family }}", waitFor: "android", needs: ["plan", "seed-preflight"] },
     "device-turn": {
       lanes: DEVICE_JOBS,
-      families: "${{ needs.plan.outputs.android_device_family }} ${{ needs.plan.outputs.ios_device_family }}",
-      waitFor: "android ios",
+      families: "${{ needs.plan.outputs.ios_devices_wait_for_shards == 'true' && 'shared' || format('{0} {1}', needs.plan.outputs.android_device_family, needs.plan.outputs.ios_device_family) }}",
+      waitFor: "${{ needs.plan.outputs.ios_devices_wait_for_shards == 'true' && 'ios' || 'android ios' }}",
+      needs: ["plan", "seed-preflight", "ios-turn"],
     },
   };
-  for (const [gate, { lanes, families, waitFor }] of Object.entries(GATES)) {
+  for (const [gate, { lanes, families, waitFor, needs }] of Object.entries(GATES)) {
     const text = jobs.get(gate)!.text;
     for (const lane of lanes) {
       const job = jobs.get(lane)!;
@@ -1175,8 +1198,11 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
     const cap = Number(/timeout-minutes: (\d+)/.exec(text)![1]);
     const limit = Number(/MAX_WAIT_MINUTES: "(\d+)"/.exec(text)![1]);
     assert.ok(limit + 5 <= cap && cap <= 360, `${gate}: script limit ${limit} must end inside the job cap ${cap}, inside GitHub's 360`);
-    assert.deepEqual(jobs.get(gate)!.needs, ["plan", "seed-preflight"], `${gate} starts as soon as the seed is done`);
+    assert.deepEqual(jobs.get(gate)!.needs, needs);
   }
+  const deviceWait = Number(/MAX_WAIT_MINUTES: "(\d+)"/.exec(jobs.get("device-turn")!.text)![1]);
+  const iosPhase = PRE_ADOPTION_JOB_MINUTES.iosBuild + Math.max(...shardsOf(scheduled, "ios").map((s) => s.timeoutMinutes));
+  assert.ok(deviceWait >= iosPhase, `device-turn has ${deviceWait} min to wait for up to ${iosPhase} min of iOS work`);
   // The iOS shards are one of the phases the device gate waits for, and the
   // iOS gate is how that phase reports it will never run.
   assert.ok(!jobs.get("ios-e2e")!.needs.includes("android-e2e"));
@@ -1187,6 +1213,7 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   for (const output of ["ios_family", "android_device_family", "ios_device_family", "separate_families"]) {
     assert.ok(plan.text.includes(`${output}: \${{ steps.families.outputs.${output} }}`), `the plan publishes ${output}`);
   }
+  assert.ok(plan.text.includes("FIXTURE_FAMILY_MODE: ${{ inputs.fixture_families != '' && inputs.fixture_families != 'default' && inputs.fixture_families || vars.MOBILE_E2E_FIXTURE_FAMILIES || 'shared' }}"));
   assert.match(plan.text, /shared\|split\) ;;\s*\n\s*\*\) echo "::error title=Unknown fixture family mode::[^\n]*exit 1 ;;/, "an unknown mode is an error, never a silent overlap");
   const decide = /- name: Decide the fixture families for this run[\s\S]*?run: \|\n([\s\S]*?)\n\n/.exec(plan.text)![1];
   const decideFamilies = (env: Record<string, string>) => {
@@ -1197,11 +1224,9 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
     return Object.fromEntries(readFileSync(out, "utf8").trim().split("\n").map((line) => line.split("=")));
   };
   const families = (mode: string, android: string, ios: string, devices: string) =>
-    decideFamilies({ IN_FAMILIES: mode, VAR_FAMILIES: "", RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
+    decideFamilies({ FIXTURE_FAMILY_MODE: mode, RUN_ANDROID: android, RUN_IOS: ios, DEVICE_MATRIX: devices });
   const SHARED_ALL = { ios_family: "shared", android_device_family: "shared", ios_device_family: "shared", separate_families: "false" };
   assert.deepEqual(families("shared", "true", "true", "true"), SHARED_ALL);
-  assert.deepEqual(families("default", "true", "true", "true"), SHARED_ALL, "the default is the shared family");
-  assert.deepEqual(families("", "true", "true", "true"), SHARED_ALL, "an event with no input (schedule, pull_request) is shared unless the variable says otherwise");
   assert.deepEqual(families("split", "true", "true", "true"), { ios_family: "ios", android_device_family: "android-dev", ios_device_family: "ios-dev", separate_families: "true" });
   assert.deepEqual(families("split", "true", "true", "false"), { ios_family: "ios", android_device_family: "none", ios_device_family: "none", separate_families: "true" });
   // One platform alone: its shards keep the family they always used; its device lanes still get their own.
@@ -1210,12 +1235,6 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
   assert.deepEqual(families("split", "true", "false", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.deepEqual(families("shared", "true", "true", "false"), { ios_family: "shared", android_device_family: "none", ios_device_family: "none", separate_families: "false" });
   assert.match(families("parallel", "true", "true", "true").error, /Unknown fixture family mode/);
-  // The repository variable is the default's value; an explicit input wins over it.
-  const both = { RUN_ANDROID: "true", RUN_IOS: "true", DEVICE_MATRIX: "true" };
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "split" }).ios_family, "ios");
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "", VAR_FAMILIES: "split" }).ios_family, "ios");
-  assert.equal(decideFamilies({ ...both, IN_FAMILIES: "shared", VAR_FAMILIES: "split" }).ios_family, "shared");
-  assert.match(decideFamilies({ ...both, IN_FAMILIES: "default", VAR_FAMILIES: "yes" }).error, /Unknown fixture family mode/);
 
   // A lane of a separate family is that family everywhere: its accounts, its
   // lease key space and its manifest. Every lane job that can be on one
@@ -1374,7 +1393,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 504 min .*= 549 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to \d+ min .*= \d+ min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -1455,11 +1474,86 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
     encoding: "utf8",
   });
   assert.equal(r.status, 0, r.stderr);
+  const chain = chainOf(scheduled, "schedule");
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 504 min, ios-device-e2e ≤ 504 min; latest \+ 45 min queueing = 549 min ≤ run lease 600 min\./,
+    new RegExp(`Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \\d+ min, android-device-e2e ≤ ${chain.latest.atMinutes} min, ios-device-e2e ≤ ${chain.latest.atMinutes} min; latest \\+ 45 min queueing = ${chain.requiredMinutes} min ≤ run lease 600 min\\.`),
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
+});
+
+test("the planner and iOS strategy share the macOS capacity for each matrix", () => {
+  const jobs = workflowJobs();
+  assert.ok(jobs.get("plan")!.text.includes("IOS_MAX_CONCURRENT_RUNNERS: ${{ vars.IOS_MAX_CONCURRENT_RUNNERS }}"));
+  for (const output of ["ios_max_parallel", "ios_devices_wait_for_shards"]) {
+    assert.ok(jobs.get("plan")!.text.includes(`${output}: \${{ steps.plan.outputs.${output} }}`));
+  }
+  assert.ok(jobs.get("ios-e2e")!.text.includes("max-parallel: ${{ fromJSON(needs.plan.outputs.ios_max_parallel || '5') }}"));
+
+  let androidShards = "";
+  for (const { runners, mode, cap, wait } of [
+    { runners: "", mode: "shared", cap: 5, wait: false },
+    { runners: "7", mode: "split", cap: 5, wait: false },
+    { runners: "5", mode: "split", cap: 5, wait: true },
+  ]) {
+    const r = spawnSync(process.execPath, ["scripts/e2e-plan.mjs", "--event", "schedule"], {
+      cwd: MOBILE_ROOT,
+      encoding: "utf8",
+      env: { ...process.env, IOS_MAX_CONCURRENT_RUNNERS: runners, FIXTURE_FAMILY_MODE: mode },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    const outputs: Record<string, string> = Object.fromEntries(
+      r.stdout.trim().split("\n").map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+    );
+    const shards: Shard[] = JSON.parse(outputs.ios_shards);
+    assert.equal(Number(outputs.ios_max_parallel), cap);
+    assert.ok(shards.length <= cap);
+    assert.equal(outputs.ios_devices_wait_for_shards, String(wait));
+    if (mode === "split" && !wait) {
+      assert.equal(cap + JSON.parse(outputs.ios_devices).length, Number(runners));
+    }
+    assert.deepEqual(
+      shards.flatMap((shard) => list(shard.flows)).sort(),
+      Object.keys(manifest({ suite: "full", platform: "ios" }).flows).sort(),
+    );
+    if (!androidShards) androidShards = outputs.android_shards;
+    assert.equal(outputs.android_shards, androidShards);
+  }
+});
+
+test("iOS releases its account-language reader slot immediately after Maestro", () => {
+  const ios = workflowJobs().get("ios-e2e")!.text;
+  const maestroStart = ios.indexOf("- name: Run this shard's flows");
+  const releaseStart = ios.indexOf("- name: Release the shard's account-language reader lease");
+  const ledgerStart = ios.indexOf("- name: Verify the lesson completion ledger");
+  assert.ok(maestroStart >= 0 && maestroStart < releaseStart && releaseStart < ledgerStart);
+  const release = ios.slice(releaseStart, ledgerStart);
+  const preflight = /- name: Reconverge mutable fixture state \(ios preflight, blocking\)([\s\S]*?)(?=\n      - name:)/.exec(ios)?.[1] ?? "";
+  assert.match(release, /if: always\(\) && .*matrix\.shard\.sharedLeaseResources.*parent\.language-preferences/);
+  assert.match(release, /staging-fixture-controller\.mts cleanup/);
+  assert.match(release, /--lease-shared-resources parent\.language-preferences --only parent\.primary/);
+  assert.doesNotMatch(release, /--lease-resources\b/);
+  for (const flag of ["namespace", "lane"]) {
+    const owner = new RegExp(`--${flag} "([^"\n]+)"`).exec(preflight)?.[1];
+    assert.ok(owner, `preflight defines the shard's ${flag}`);
+    assert.ok(release.includes(`--${flag} "${owner}"`), `cleanup uses the preflight ${flag}`);
+  }
+});
+
+test("a one-runner PR fits the selected iOS smoke coverage in one lease-safe shard", () => {
+  const changedFiles = join(mkdtempSync(join(tmpdir(), "plan-cap-")), "changed-files.txt");
+  writeFileSync(changedFiles, "apps/mobile/src/unknown.tsx\n");
+  const r = spawnSync(process.execPath, ["scripts/e2e-plan.mjs", "--event", "pull_request", "--changed-files", changedFiles], {
+    cwd: MOBILE_ROOT,
+    encoding: "utf8",
+    env: { ...process.env, IOS_MAX_CONCURRENT_RUNNERS: "1", FIXTURE_FAMILY_MODE: "shared" },
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^ios_max_parallel=1$/m);
+  const shards: Shard[] = JSON.parse(/^ios_shards=(.+)$/m.exec(r.stdout)![1]);
+  assert.equal(shards.length, 1);
+  assert.ok(shards[0].leaseWindowSeconds <= MAX_LEASE_WINDOW_SECONDS);
+  assert.deepEqual(list(shards[0].flows).sort(), Object.keys(manifest({ suite: "smoke", platform: "ios" }).flows).sort());
 });
 
 // ── The executed test plan and its digest (P06 "report the test-plan digest"; g4) ──
