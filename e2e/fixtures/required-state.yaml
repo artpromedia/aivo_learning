@@ -301,7 +301,6 @@ mutableLeases:
     - learner.alpha.care-team
     - learner.alpha.entry_check
     - learner.beta.care-team
-    - learner.alpha.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state
     - teacher.curriculum.version

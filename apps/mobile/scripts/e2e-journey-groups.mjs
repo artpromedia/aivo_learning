@@ -134,7 +134,8 @@ export const JOURNEY_GROUPS = {
     flows: ["care-team-invitation-access"],
   },
   iep: {
-    mutates: ["learner.alpha.iep"],
+    // learner.iep_canonical's canonical plan/draft (re-armed by the controller).
+    mutates: ["learner.iep_canonical.iep"],
     reads: [LOCALE_DOMAIN],
     flows: ["iep-lifecycle"],
   },
@@ -450,7 +451,9 @@ export function preflightAliasesForFlows(flowNames) {
   if (exclusive.includes("teacher.curriculum.version")) aliases.push("curriculum.version_publishable");
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
-  if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
+  // learner.iep_canonical: the lane preflight re-proves the chooser offers the
+  // learner and the canonical draft opens — it blocks only this lane.
+  if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted", "learner.iep_canonical");
   if (
     ["classroom-sync", "teacher-journey", "language-family-nonparent", "login-teacher"].some((name) => names.includes(name)) ||
     names.some((name) => name.startsWith("teacher-curriculum-"))

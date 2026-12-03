@@ -26775,6 +26775,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "Este aluno ainda não tem um gestor de casos atribuído. Um administrador de escola atribui um antes que um rascunho de IEP possa ser iniciado. O que você preencheu continua salvo neste dispositivo.",
+          "notCaseManager": "Somente o gestor de caso deste aluno pode iniciar o rascunho do IEP. Peça ao responsável pela educação especial da sua escola para designar um.",
           "planInForce": "O IEP deste aluno está em vigor. As mudanças nele passam por uma recomendação ou emenda, não por um novo rascunho.",
           "underReview": "O rascunho deste aluno está com a equipe para revisão. Reabra-o no espaço de trabalho do IEP antes de editar.",
           "existingDraft": "Já há um rascunho sendo elaborado para este aluno. Continue-o no espaço de trabalho do IEP para que nada seja duplicado.",
@@ -27367,6 +27368,12 @@
           "submitCta": "Enviar para revisão da equipe",
           "notDraft": "Este plano está em \"{state}\" — o envio para revisão da equipe só se aplica a um plano em rascunho.",
           "humansDecide": "A IA elabora rascunhos e sugere; a equipe decide. Nada avança sem uma transição humana registrada."
+        },
+        "refusal": {
+          "noPlanHead": "Este aluno ainda não tem um plano IEP. Um administrador escolar ou o responsável pela educação especial precisa primeiro designar um gestor de caso.",
+          "planInForce": "O IEP deste aluno está em vigor. Altere-o por meio de uma recomendação ou emenda, não de um novo rascunho.",
+          "underReview": "Este rascunho está em revisão pela equipe. Reabra-o antes de editar.",
+          "notAuthorized": "Você não tem autorização para editar este IEP. Somente o gestor de caso ativo do aluno pode redigi-lo — fale com o responsável pela educação especial da sua escola."
         }
       },
       "consent": {
