@@ -57,6 +57,120 @@ export function safeApiPathname(rawUrl: string, tokens: readonly string[]): stri
     .join("/");
 }
 
+/**
+ * The same reduction for a page navigation: pathname only, query dropped,
+ * registered tokens redacted, long opaque segments collapsed. Invitation links
+ * carry their token in the query or in a path segment, so nothing else of a
+ * document URL may reach an attachment.
+ */
+export function safeDocumentPathname(rawUrl: string, tokens: readonly string[]): string | null {
+  let url: URL;
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  return redactTokens(url.pathname, tokens)
+    .split("/")
+    .map((segment) => (segment.length > OPAQUE_SEGMENT_LENGTH && !UUID_SEGMENT.test(segment) ? "[opaque]" : segment))
+    .join("/");
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1000) return `${bytes}B`;
+  if (bytes < 1_000_000) return `${(bytes / 1000).toFixed(1)}kB`;
+  return `${(bytes / 1_000_000).toFixed(1)}MB`;
+}
+
+/**
+ * What a journey's requests did, one line each, without a trace.
+ *
+ * Tracing is off for the invitation journeys (a trace keeps token-bearing URLs
+ * and bodies verbatim), and the summary they attached instead listed only
+ * `<status> <method> <path>` for requests that had answered. On Deploy —
+ * Staging #1266 the page waited more than 15 s on one request, and the summary
+ * could not say which: an unanswered request was absent from it, and an
+ * answered one carried neither its duration nor its size (the slow ones were
+ * 0.5 to 1.2 MB invitation lists).
+ *
+ * Lines keep the `<status> <method> <path>` prefix and add the time from
+ * request start to the end of the body and the encoded body size. A request
+ * that never finished is listed last, with how long it had been outstanding.
+ * Callers pass paths already reduced by `safeApiPathname` /
+ * `safeDocumentPathname`; this ledger never sees a URL.
+ */
+export interface NetworkLedger {
+  started(key: object, method: string, pathname: string): void;
+  answered(key: object, status: number): void;
+  finished(key: object): void;
+  sized(key: object, bodyBytes: number): void;
+  failed(key: object, errorText: string): void;
+  lines(): string[];
+}
+
+export function createNetworkLedger(now: () => number = Date.now): NetworkLedger {
+  interface Entry {
+    method: string;
+    pathname: string;
+    startedAt: number;
+    status: number | null;
+    answeredAt: number | null;
+    endedAt: number | null;
+    bodyBytes: number | null;
+    error: string | null;
+  }
+  const entries = new Map<object, Entry>();
+  const ended: Entry[] = [];
+  const end = (entry: Entry) => {
+    if (entry.endedAt !== null) return;
+    entry.endedAt = now();
+    ended.push(entry);
+  };
+  return {
+    started(key, method, pathname) {
+      entries.set(key, { method, pathname, startedAt: now(), status: null, answeredAt: null, endedAt: null, bodyBytes: null, error: null });
+    },
+    answered(key, status) {
+      const entry = entries.get(key);
+      if (!entry || entry.answeredAt !== null) return;
+      entry.status = status;
+      entry.answeredAt = now();
+    },
+    finished(key) {
+      const entry = entries.get(key);
+      if (entry) end(entry);
+    },
+    sized(key, bodyBytes) {
+      const entry = entries.get(key);
+      if (entry && Number.isFinite(bodyBytes) && bodyBytes >= 0) entry.bodyBytes = bodyBytes;
+    },
+    failed(key, errorText) {
+      const entry = entries.get(key);
+      if (!entry) return;
+      entry.error = errorText || "request failed";
+      end(entry);
+    },
+    lines() {
+      const at = now();
+      const done = ended.map((entry) => {
+        const elapsed = `${entry.endedAt! - entry.startedAt}ms`;
+        if (entry.error) return `ERR ${entry.method} ${entry.pathname} (${entry.error}) after ${elapsed}`;
+        const size = entry.bodyBytes === null ? "" : ` ${formatBytes(entry.bodyBytes)}`;
+        return `${entry.status ?? "???"} ${entry.method} ${entry.pathname} ${elapsed}${size}`;
+      });
+      const open = [...entries.values()]
+        .filter((entry) => entry.endedAt === null)
+        .map((entry) =>
+          entry.answeredAt === null
+            ? `PENDING ${entry.method} ${entry.pathname} unanswered after ${at - entry.startedAt}ms`
+            : `${entry.status} ${entry.method} ${entry.pathname} headers after ${entry.answeredAt - entry.startedAt}ms, body unfinished after ${at - entry.startedAt}ms`,
+        );
+      return [...done, ...open];
+    },
+  };
+}
+
 function tokenFingerprint(token: string): string {
   return createHash("sha256").update(token, "utf8").digest("hex").slice(0, 16);
 }

@@ -1,6 +1,14 @@
 import { expect, type APIResponse, type Browser, type BrowserContext, type Page, type Response, type TestInfo } from "@playwright/test";
 import { fixtureManifest, resolvedId } from "../../utils/fixture-manifest";
 import { test } from "../../utils/invitation-fixtures";
+import {
+  PREPARE_ANSWER_TIMEOUT_MS,
+  PREPARE_RECONCILE_TIMEOUT_MS,
+  nextPrepareOutcome,
+  pathnameOf,
+  type PrepareEnvelope,
+  type PrepareObservation,
+} from "../../utils/prepare-outcome";
 
 const BASE = process.env.E2E_BASE_URL;
 const MANIFEST = process.env.JOURNEY_FIXTURE_MANIFEST;
@@ -13,6 +21,46 @@ const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 const FOCUS_ENTITLEMENT_ALIAS = "focus.entitlement";
 const LEARNER_ALIAS = "learner.alpha";
 const TUTOR_SLUG = "nova";
+// How the stage's prepare reaches its outcome (the POST, or a 202 `preparing`
+// followed by reconcile reads) and the two limits for it: utils/prepare-outcome.ts.
+/**
+ * The shell starts its browser Focus session once it holds a lesson session,
+ * so the waiter armed before navigation has to outlast a resume offer, the
+ * prepare that follows it and that prepare's reconcile. The hook or test
+ * limit ends the wait sooner.
+ */
+const FOCUS_START_TIMEOUT_MS = 2 * PREPARE_ANSWER_TIMEOUT_MS + PREPARE_RECONCILE_TIMEOUT_MS;
+/** The web-local mirror answers in the POST; it has no `preparing` state to follow. */
+const SETUP_DEGRADE_REPREPARE_TIMEOUT_MS = 30_000;
+/** Once the lesson is on screen, how long the start may still take to be answered. */
+const FOCUS_START_AFTER_SHELL_MS = 30_000;
+/**
+ * The setup hook's own limit. A `beforeAll` gets the config's 60 s test
+ * timeout unless it sets one, and this hook signs the parent in twice, signs
+ * the learner in, opens the stage, and waits for the stage's prepare, the
+ * browser Focus start and the parent's listing.
+ *
+ * Deploy — Staging #1266: the first attempt spent 52 s before the stage
+ * requested its prepare and was cut off at 60 s with the prepare in flight,
+ * so it attached no prepare diagnostics; only the retry reported that the
+ * served-lesson gate had refused the lesson.
+ *
+ * A cap, from those timings and the stage's own budget: 60 s to reach the
+ * prepare, 120 s for the prepare to reach its outcome, 60 s for the lesson to
+ * render, the Focus start and the parent's listing poll. The config's 60 s
+ * still applies to every test that does not prepare a lesson.
+ */
+const FOCUS_SETUP_TIMEOUT_MS = 60_000 + PREPARE_RECONCILE_TIMEOUT_MS + 60_000;
+/**
+ * A test that opens or reloads a lesson: the config's 60 s plus one prepare's
+ * reconcile. That covers a prepare answered `preparing` inside learning-svc's
+ * 25 s interactive budget and decided inside its 110 s hard deadline. The
+ * helper's own allowance is longer (60 s for the first answer, then 120 s), so
+ * a prepare that used all of it ends on this limit, without the helper's
+ * message. That takes a fault, not a slow prepare, and the limit stays here
+ * because the spec's worst case already runs to 26 minutes of a 50-minute job.
+ */
+const TEST_WITH_PREPARE_TIMEOUT_MS = 60_000 + PREPARE_RECONCILE_TIMEOUT_MS;
 const missingPrerequisites = [
   ["E2E_BASE_URL", BASE],
   ["JOURNEY_FIXTURE_MANIFEST", MANIFEST],
@@ -79,32 +127,6 @@ async function responseData(response: APIResponse | Response) {
   return json?.data ?? json;
 }
 
-/**
- * The PrepareLessonResponse contract (@aivo/lesson-shell): HTTP 200 carries
- * explicit shell states — `ready` (with a persisted sessionId), `resume`, and
- * the gate denials (missing_brain, baseline_required, empty_curriculum,
- * subscription_needed, weekly_limit_reached, learner_inactive,
- * tutor_unavailable). Only `ready` is lesson readiness.
- */
-interface PrepareEnvelope {
-  status?: string;
-  sessionId?: string;
-  stateContext?: { reason?: string; planId?: string; subject?: string } | null;
-  resume?: { sessionId?: string } | null;
-  /**
-   * The BFF's setup-degrade envelope (`{ status: "error", error: { code } }`),
-   * or, on a typed service refusal, learning-svc's own body, where `error` is
-   * the refusal code itself (`{ error: "lesson_gate_failed", code: "lesson_gate_failed", ... }`).
-   */
-  error?: { code?: string; message?: string } | string | null;
-  /** A typed service refusal's code and its diagnosis (codes only). */
-  code?: string;
-  failedGates?: unknown;
-  reviewFailureReasons?: unknown;
-  verdictOutcome?: unknown;
-  verdictSource?: unknown;
-}
-
 const SAFE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
 const safeCode = (value: unknown): string | null => (typeof value === "string" && SAFE_CODE_RE.test(value) ? value : null);
 const safeCodes = (value: unknown): string[] =>
@@ -140,54 +162,29 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   return parts.join(" ");
 }
 
-const CORRELATION_HEADERS = ["x-request-id", "x-correlation-id", "x-aivo-request-id", "cf-ray"] as const;
+/** What came before a prepare outcome the stage had to read: a POST answered 504, `preparing` answers, or both. */
+function describeReconcile(observed: PrepareObservation): string {
+  if (!observed.reconciled) return "";
+  const after = observed.ambiguousWriteStatus === null ? "" : `a POST answered HTTP ${observed.ambiguousWriteStatus} and `;
+  return `on its reconcile read, after ${after}${observed.pendingAnswers} \`preparing\` answer(s) `;
+}
 
-/**
- * The two prepare authorities the shell's `dual()` client knows: learning-svc
- * through the BFF first; the web-local mirror ONLY when the BFF answers a
- * setup-degrade (unconfigured / unreachable / 502 / 503). The lesson session
- * id the shell binds its browser Focus session to (`sessionRef`) is whatever
- * the authority that answered `ready` persisted — so this spec observes the
- * stage's OWN prepare instead of preparing through a store the stage may
- * never read (Deploy — Staging #928: a web-local pre-prepare produced an id
- * the stage's learning-svc prepare never saw; the lock poll waited on it).
- */
-const PREPARE_PATHS: Record<string, "learning-svc" | "web-local"> = {
-  "/api/bff/learning/api/learning/lesson-shell/prepare": "learning-svc",
-  "/api/lesson-shell/prepare": "web-local",
-};
+/** A prepare outcome that is not `ready`, in one line of states and codes. */
+function describeNotReady(observed: PrepareObservation): string {
+  const envelope = observed.envelope;
+  return (
+    `status=${safeCode(envelope?.status) ?? "missing"} operationState=${safeCode(envelope?.operationState) ?? "n/a"} ` +
+    `reason=${safeCode(envelope?.stateContext?.reason) ?? "n/a"} ` +
+    `${describeReconcile(observed)}` +
+    `(correlation ${observed.correlationId ?? "n/a"})`
+  );
+}
+
 const SETUP_DEGRADE_CODES = new Set(["SERVICE_UNCONFIGURED", "SERVICE_UNREACHABLE", "SVC_502", "SVC_503"]);
 const BROWSER_FOCUS_START_PATH = "/api/learn/focus/browser-session";
 
-function pathnameOf(url: string): string {
-  try {
-    return new URL(url).pathname;
-  } catch {
-    return "";
-  }
-}
-const isPrepareResponse = (response: Response) =>
-  response.request().method() === "POST" && pathnameOf(response.url()) in PREPARE_PATHS;
 const isFocusStartResponse = (response: Response) =>
   response.request().method() === "POST" && pathnameOf(response.url()) === BROWSER_FOCUS_START_PATH;
-
-interface PrepareObservation {
-  authority: "learning-svc" | "web-local";
-  httpStatus: number;
-  envelope: PrepareEnvelope | null;
-  correlationId: string | null;
-}
-
-async function observePrepare(response: Response): Promise<PrepareObservation> {
-  const headers = response.headers();
-  const json = (await response.json().catch(() => null)) as { data?: unknown } | null;
-  return {
-    authority: PREPARE_PATHS[pathnameOf(response.url())] ?? "web-local",
-    httpStatus: response.status(),
-    envelope: ((json && typeof json === "object" && "data" in json ? json.data : json) ?? null) as PrepareEnvelope | null,
-    correlationId: CORRELATION_HEADERS.map((h) => headers[h]).find(Boolean) ?? null,
-  };
-}
 
 /**
  * True when the BFF answered a setup-degrade: `dual()` will now ask the web-local mirror.
@@ -201,6 +198,8 @@ async function observePrepare(response: Response): Promise<PrepareObservation> {
  * refusal.
  */
 function isSetupDegrade(observed: PrepareObservation): boolean {
+  // The mirror is asked only in place of a POST; a reconcile read's answer is final for the stage.
+  if (observed.reconciled) return false;
   if (observed.authority !== "learning-svc" || typedRefusalCode(observed.envelope) !== null) return false;
   return (
     observed.httpStatus === 502 ||
@@ -262,7 +261,13 @@ async function settleFocusStart(
   focusStartPromise: Promise<FocusStartObservation | null>,
   extra: Record<string, unknown> = {},
 ): Promise<FocusStartObservation> {
-  const focusStart = await focusStartPromise;
+  // The lesson is on screen by now, so the start has been sent or is about
+  // to be. Waiting out the whole armed limit here would turn "the shell
+  // never asked" into a test timeout with no attachment.
+  const focusStart = await Promise.race([
+    focusStartPromise,
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), FOCUS_START_AFTER_SHELL_MS).unref?.()),
+  ]);
   await testInfo.attach(`browser-focus-start-${label}`, {
     body: JSON.stringify(
       focusStart
@@ -306,30 +311,37 @@ async function settleFocusStart(
  */
 async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string): Promise<FocusStartObservation> {
   const focusStartPromise = learnerPage
-    .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
+    .waitForResponse(isFocusStartResponse, { timeout: FOCUS_START_TIMEOUT_MS })
     .then(observeFocusStart, () => null);
-  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+  let prepared = nextPrepareOutcome(learnerPage);
   await learnerPage.reload();
-  let observed = await observePrepare(await prepared);
-  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let observed = await prepared;
+  if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
   let resumeOffered = false;
   if (observed.envelope?.status === "resume") {
     resumeOffered = true;
-    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+    prepared = nextPrepareOutcome(learnerPage);
     await learnerPage.getByTestId("lesson-resume-keep-going").click();
-    observed = await observePrepare(await prepared);
-    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+    observed = await prepared;
+    if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
   }
   expect(
+    observed.httpStatus,
+    `after the reload the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
+      `${describeReconcile(observed)}${describeRefusal(observed.envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+  ).toBeLessThan(400);
+  expect(
     observed.envelope?.status,
-    `after the reload the stage's prepare (${observed.authority}) is not ready: status=${observed.envelope?.status ?? "missing"} ` +
-      `reason=${observed.envelope?.stateContext?.reason ?? "n/a"} (correlation ${observed.correlationId ?? "n/a"})`,
+    `after the reload the stage's prepare (${observed.authority}) is not ready: ${describeNotReady(observed)}`,
   ).toBe("ready");
   await expect(learnerPage.getByTestId("lesson-exit")).toBeVisible({ timeout: 60_000 });
   return settleFocusStart(testInfo, label, observed.envelope?.sessionId ?? null, focusStartPromise, {
     reload: true,
     resumeOffered,
     lessonSessionId: observed.envelope?.sessionId ?? null,
+    prepareReconciled: observed.reconciled,
+    preparePendingAnswers: observed.pendingAnswers,
+    prepareAmbiguousWriteStatus: observed.ambiguousWriteStatus,
   });
 }
 
@@ -351,19 +363,19 @@ async function openFreshLesson(
 ): Promise<{ lessonSessionId: string; browserFocusSessionId: string }> {
   // Armed BEFORE navigation: the start fires as soon as the shell holds a session id.
   const focusStartPromise = learnerPage
-    .waitForResponse(isFocusStartResponse, { timeout: 60_000 })
+    .waitForResponse(isFocusStartResponse, { timeout: FOCUS_START_TIMEOUT_MS })
     .then(observeFocusStart, () => null);
-  let prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+  let prepared = nextPrepareOutcome(learnerPage);
   await learnerPage.goto(`/learner/stage/${TUTOR_SLUG}`);
-  let observed = await observePrepare(await prepared);
-  if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+  let observed = await prepared;
+  if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
   let resumeOffered = false;
   if (observed.envelope?.status === "resume") {
     resumeOffered = true;
-    prepared = learnerPage.waitForResponse(isPrepareResponse, { timeout: 60_000 });
+    prepared = nextPrepareOutcome(learnerPage);
     await learnerPage.getByTestId("lesson-resume-start-fresh").click();
-    observed = await observePrepare(await prepared);
-    if (isSetupDegrade(observed)) observed = await observePrepare(await learnerPage.waitForResponse(isPrepareResponse, { timeout: 30_000 }));
+    observed = await prepared;
+    if (isSetupDegrade(observed)) observed = await nextPrepareOutcome(learnerPage, { answerTimeoutMs: SETUP_DEGRADE_REPREPARE_TIMEOUT_MS });
   }
   const envelope = observed.envelope;
   await testInfo.attach(`lesson-shell-prepare-${label}`, {
@@ -375,14 +387,18 @@ async function openFreshLesson(
         authority: observed.authority,
         resumeOffered,
         httpStatus: observed.httpStatus,
-        preparationStatus: envelope?.status ?? null,
+        reconciled: observed.reconciled,
+        pendingAnswers: observed.pendingAnswers,
+        ambiguousWriteStatus: observed.ambiguousWriteStatus,
+        operationState: safeCode(envelope?.operationState),
+        preparationStatus: safeCode(envelope?.status),
         errorCode: typedRefusalCode(envelope) ?? bffErrorCode(envelope),
         failedGates: safeCodes(envelope?.failedGates),
         reviewFailureReasons: safeCodes(envelope?.reviewFailureReasons),
         verdictOutcome: safeCode(envelope?.verdictOutcome),
         verdictSource: safeCode(envelope?.verdictSource),
-        stateContextReason: envelope?.stateContext?.reason ?? null,
-        stateContextPlanId: envelope?.stateContext?.planId ?? null,
+        stateContextReason: safeCode(envelope?.stateContext?.reason),
+        stateContextPlanId: safeCode(envelope?.stateContext?.planId),
         hasSessionId: Boolean(envelope?.sessionId),
         correlationId: observed.correlationId,
       },
@@ -394,14 +410,16 @@ async function openFreshLesson(
   expect(
     observed.httpStatus,
     `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+      `${describeReconcile(observed)}${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
   ).toBeLessThan(400);
   expect(
     envelope?.status,
     `lesson-shell prepare for ${LEARNER_ALIAS}/${TUTOR_SLUG} via ${observed.authority} is not ready: ` +
-      `status=${envelope?.status ?? "missing"} reason=${envelope?.stateContext?.reason ?? "n/a"} ` +
-      `(correlation ${observed.correlationId ?? "n/a"}). The fixture controller must converge this prerequisite ` +
-      `in the store the stage's prepare authority reads; a non-ready state is a fixture gap, not a lock defect.`,
+      `${describeNotReady(observed)}. ` +
+      (envelope?.operationState === "expired"
+        ? "The prepare operation ended without a lesson the stage may open; that is the lesson service's outcome, not a lock defect."
+        : "The fixture controller must converge this prerequisite in the store the stage's prepare authority reads; " +
+          "a shell state other than ready is a fixture gap, not a lock defect."),
   ).toBe("ready");
   expect(envelope?.sessionId, "a ready prepare must carry a persisted sessionId").toBeTruthy();
   const lessonSessionId = envelope!.sessionId!;
@@ -465,6 +483,8 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       !hasVerifiedFocusEntitlement(),
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
+    // Inside a beforeAll this sets the hook's limit, not the tests'.
+    test.setTimeout(FOCUS_SETUP_TIMEOUT_MS);
     learnerId = resolvedId(LEARNER_ALIAS, "learnerId")!;
     learnerName = resolvedId(LEARNER_ALIAS, "learnerName")!;
     parentContext = await browser.newContext({ baseURL: BASE });
@@ -531,6 +551,8 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   });
 
   test("strict terminal release is rejected and the browser session remains active", async ({}, testInfo) => {
+    // Reloads the stage, which prepares again.
+    test.setTimeout(TEST_WITH_PREPARE_TIMEOUT_MS);
     const response = await learnerPage!.request.post(`/api/learn/focus/browser-session/${browserFocusSessionId}/terminal`, {
       data: { learnerId, outcome: "released" },
     });
@@ -686,6 +708,8 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
   });
 
   test("ordinary save-and-exit mode permits terminal release", async ({}, testInfo) => {
+    // Opens a lesson of its own, which prepares again.
+    test.setTimeout(TEST_WITH_PREPARE_TIMEOUT_MS);
     // This journey owns its own policy write, its own lesson and its own
     // browser Focus session: it must not inherit the strict setup above, and
     // it must hand the fixture back the way it found it.

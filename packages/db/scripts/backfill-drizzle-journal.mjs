@@ -40,7 +40,9 @@
  *                      of heal entries, verify the objects appeared,
  *                      then write the bookkeeping — one transaction
  *   --expect-clean     exit 0 iff NO journal entry is newer than the DB head
- *                      (post-migrate verification hook)
+ *                      AND no entry at or below it is recorded under another
+ *                      file's hash with none of its objects in the schema
+ *                      (post-migrate verification hook, pre-deploy gate)
  * Options:
  *   --gate                     (plan mode) exit 1 when any backfill/heal work
  *                              exists — wired as the preflight DRIFT_CMD so
@@ -659,6 +661,50 @@ export function unmatchedRows(rows, entries) {
   return out;
 }
 
+/**
+ * Journal entries whose `when` the bookkeeping holds only under ANOTHER file's
+ * hash: a different migration took the timestamp. The migrator skips such an
+ * entry for good (its `when` is at or below the head), and the head
+ * comparison alone calls the database current although the file never ran.
+ *
+ * Staging, 29 November 2026: an unmerged branch's 0471 was applied with
+ * `when` 1795564800034. Main's 0471 was written three days later at the same
+ * `when`, never ran, and Deploys 1265 and 1266 passed the pending-migration
+ * gate while every read of redteam_review_verdicts failed on a missing column.
+ */
+export function displacedEntries(rows, entries) {
+  const hashesAt = new Map();
+  for (const r of rows) {
+    const at = Number(r.created_at);
+    if (!hashesAt.has(at)) hashesAt.set(at, new Set());
+    hashesAt.get(at).add(r.hash);
+  }
+  return entries.filter((e) => {
+    const hashes = hashesAt.get(Number(e.when));
+    return hashes !== undefined && !hashes.has(e.hash);
+  });
+}
+
+/**
+ * What the live schema says about displaced entries (pure; `classified` is
+ * classifyEntries' output, which probes recorded entries too).
+ *   neverRan  objects are probeable and NONE exists: the file did not run.
+ *   partial   some exist, some do not. Long-lived databases carry rows whose
+ *             file was edited after it was applied, so this is reported and
+ *             left to a reviewed change, not treated as a pending migration.
+ * An entry with nothing probeable, or whose objects all exist, is neither.
+ */
+export function displacedFindings(classified, displaced) {
+  const positions = new Set(displaced.map((e) => e.pos));
+  const neverRan = [];
+  const partial = [];
+  for (const rec of classified) {
+    if (!positions.has(rec.pos) || rec.missing.length === 0) continue;
+    (rec.present.length === 0 ? neverRan : partial).push({ tag: rec.tag, when: rec.when, missing: rec.missing });
+  }
+  return { neverRan, partial };
+}
+
 // ---------------------------------------------------------------------------
 async function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -705,6 +751,26 @@ async function main() {
           `NOT CLEAN: ${pending.length} journal entr${pending.length === 1 ? "y is" : "ies are"} newer than the DB head: ${pending.map((e) => e.tag).join(", ")}`,
         );
         process.exit(1);
+      }
+      // At or below the head is not proof that an entry ran: see
+      // displacedEntries. Ask the catalog about exactly those entries.
+      const displaced = displacedEntries(rows, entries);
+      if (displaced.length) {
+        const { classified } = await classifyEntries(sql, entries, maxDb);
+        const { neverRan, partial } = displacedFindings(classified, displaced);
+        for (const p of partial)
+          console.log(
+            `WARNING: ${p.tag} is recorded under another file's hash and part of what it creates is missing: ${p.missing.join("; ")}`,
+          );
+        if (neverRan.length) {
+          console.error(
+            `NOT CLEAN: ${neverRan.length} journal entr${neverRan.length === 1 ? "y was" : "ies were"} never applied, although the DB head is at or above ${neverRan.length === 1 ? "it" : "them"}: ` +
+              `${neverRan.map((p) => `${p.tag} (missing: ${p.missing.join("; ")})`).join(", ")}. ` +
+              `Another migration is recorded at the same journal \`when\`, so the migrator skips ${neverRan.length === 1 ? "this entry" : "these entries"} and action=migrate will not help. ` +
+              `Add a later migration that reasserts the missing objects (0418 and 0472 are examples), merge it, then run action=migrate.`,
+          );
+          process.exit(1);
+        }
       }
       console.log("clean: every journal entry is at or below the DB head — nothing pending.");
       return;

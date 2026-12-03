@@ -6,9 +6,11 @@
  * when the teaching would give its answer away.
  */
 import { describe, expect, it } from "vitest";
+import { ALL_TUTORS_SCENES, SCENE_SERVER_HELD_ANSWER_FIELDS, SEED_SCENES, sceneAnswerSchema, type SceneAnswer, type SceneSpec } from "@aivo/content-pack";
 import { composeAdaptation, type AdaptiveContext } from "../src/adaptive-insertion.js";
 import { composeLesson } from "../src/compose.js";
 import { initShellState } from "../src/machine.js";
+import { scoredAnswerValues } from "../src/scored-answers.js";
 import { lateScoredAnswers, scoredAnswersOfSteps, teachingAnswerTokens, teachingMaterialOf, teachingShowsAnswer } from "../src/teaching-isolation.js";
 import { getTemplateById } from "../src/templates/index.js";
 import type { Lesson, Step, TutorAdaptationProfile } from "../src/types.js";
@@ -200,5 +202,73 @@ describe("checks inserted mid-session", () => {
     expect(composeAdaptation(ctx({ prerequisite: prerequisite(shown) }), decision("targeted_prerequisite"), { nextPlanVersion: 1 })).toBeNull();
     const ok = composeAdaptation(ctx({ prerequisite: prerequisite("an unrelated answer zz") }), decision("targeted_prerequisite"), { nextPlanVersion: 1 });
     expect(ok?.insertedSteps).toHaveLength(2);
+  });
+});
+
+describe("the scored values of a scene answer", () => {
+  const coordinatePlane = getTemplateById("nova.coordinate-plane.v1")!.lesson;
+  const scoredScene = (scene: SceneSpec): (string | number)[] =>
+    scoredAnswerValues({ ...coordinatePlane, steps: [{ id: "scene-item", stage: "practice", kind: "manipulate", prompt: "Your turn.", hints: [], scene }] });
+  const scored = (answer: unknown) => scoredScene({ ...ALL_TUTORS_SCENES[0]!, answer: sceneAnswerSchema.parse(answer) });
+  const leaves = (value: unknown): unknown[] =>
+    Array.isArray(value) ? value.flatMap(leaves) : value && typeof value === "object" ? Object.values(value).flatMap(leaves) : [value];
+
+  it("the coordinate-plane lesson counts its scene's expected values, and not the word \"values\" that names the answer's kind", () => {
+    const answer = coordinatePlane.steps.find((step) => step.id === "cp5")!.scene!.answer as SceneAnswer;
+    expect(answer.kind).toBe("values");
+    const expected = Object.values((answer as Extract<SceneAnswer, { kind: "values" }>).expected);
+    expect(expected).toEqual([2, 4, 12]);
+    const values = scoredAnswerValues(coordinatePlane);
+    expect(values).not.toContain("values");
+    expect(values).toEqual(expect.arrayContaining(expected));
+  });
+
+  // One row per answer kind: what it scores, and what it leaves out.
+  const rows: readonly [string, Record<string, unknown> & { kind: SceneAnswer["kind"] }, (string | number)[]][] = [
+    ["choice: the correct option, not the distractors, question or reduced indexes", { kind: "choice", options: [4, 5, 6], correct: 5, question: "How many altogether?", reduced: [1, 2] }, [5]],
+    ["count: the target, not how typed numbers and units are read", { kind: "count", target: 300, numericGrammar: { version: "numeric/v1", decimal: ".", grouping: ",", canonicalUnit: "centimeters", units: [{ label: "meters", multiplier: 100 }] } }, [300]],
+    ["range: the target and the tolerance around it", { kind: "range", target: 90, tolerance: 2, numericGrammar: { version: "numeric/v1", decimal: "." } }, [90, 2]],
+    ["values: the expected values, proof steps and stored solution, not the comparison mode", { kind: "values", expected: { x: 2, y: 4, area: 12 }, equivalence: "fraction", proofGraph: { nodes: [{ id: "given", requires: [] }, { id: "conclusion", requires: ["given"] }], goals: ["conclusion"] }, solution: { parts: ["battery", "bulb"] } }, [2, 4, 12, "given", "conclusion", "given", "conclusion", "battery", "bulb"]],
+    ["path: the endpoints, step limit and stops", { kind: "path", from: "0", to: "3", maxSteps: 3, mustVisit: ["1", "2"] }, ["0", "3", 3, "1", "2"]],
+    ["program: the reference program, its statements' ops included, and the hidden tests, not test names", { kind: "program", solution: [{ op: "repeat", times: 4, body: [{ op: "move" }, { op: "turn", dir: "left" }] }, { op: "say", value: { var: "n" } }], hiddenTests: [{ id: "negative", inputs: { n: -2 }, expectSay: [-4] }] }, ["repeat", 4, "move", "turn", "left", "say", "n", -2, -4]],
+    ["assign: every accepted value", { kind: "assign", accepted: { total: [80, 18], evidence: ["record"] } }, [80, 18, "record"]],
+    ["sequence: every accepted order", { kind: "sequence", accept: [["birds", "can", "fly"]] }, ["birds", "can", "fly"]],
+    ["assignments: every accepted value", { kind: "assignments", accept: { claim: ["claim-card"], evidence: ["evidence-card", "data"] }, allowExtra: true }, ["claim-card", "evidence-card", "data"]],
+    ["echo: the pattern to play back", { kind: "echo", pattern: [0, 1, 0, 1] }, [0, 1, 0, 1]],
+    ["placement: nothing, as it is judged against the scene's zones", { kind: "placement" }, []],
+    ["goal: nothing, as it is judged by simulating the learner's plan", { kind: "goal" }, []],
+    ["none: nothing, as it is unscored", { kind: "none" }, []],
+  ];
+  it.each(rows)("%s", (_, answer, expected) => {
+    expect(scored(answer)).toEqual(expected);
+  });
+
+  it("counts every leaf but the top-level tag of an answer kind this build does not know, nested `kind` keys included", () => {
+    const newer = { kind: "match", accept: [{ kind: "mammal", item: "whale" }] } as never;
+    expect(scoredScene({ ...ALL_TUTORS_SCENES[0]!, answer: newer })).toEqual(["mammal", "whale"]);
+  });
+
+  it("covers every answer kind the scene schema has", () => {
+    expect(new Set(rows.map(([, answer]) => answer.kind))).toEqual(new Set(Object.keys(SCENE_SERVER_HELD_ANSWER_FIELDS)));
+  });
+
+  it("keeps every value of the scoring key the server holds back, on every seed scene", () => {
+    // The two answers whose scored target the client sees on purpose.
+    const visibleTargets: Partial<Record<SceneAnswer["kind"], string[]>> = { echo: ["pattern"], range: ["target"] };
+    // A program's hidden tests' names are structure (scored-answers.ts); its
+    // statements, ops included, are the answer and are checked whole.
+    const withoutStructure = (answer: SceneAnswer): Record<string, unknown> =>
+      answer.kind === "program" ? { solution: answer.solution, hiddenTests: answer.hiddenTests?.map(({ id: _id, ...test }) => test) } : answer;
+    let checked = 0;
+    for (const scene of SEED_SCENES) {
+      const answer = withoutStructure(scene.answer);
+      const key = [...SCENE_SERVER_HELD_ANSWER_FIELDS[scene.answer.kind], ...(visibleTargets[scene.answer.kind] ?? [])].flatMap((field) => leaves(answer[field]));
+      const values = new Set(scoredScene(scene));
+      for (const value of key.filter((leaf) => typeof leaf === "string" || typeof leaf === "number")) {
+        expect(values.has(value as string | number), `${scene.sceneId}: ${JSON.stringify(value)}`).toBe(true);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
   });
 });

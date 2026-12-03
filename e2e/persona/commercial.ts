@@ -1,5 +1,6 @@
 import { expect, type Browser, type Page } from "@playwright/test";
 import { button, visitAs, type PersonaData } from "./fixtures";
+import type { FocusPublicState } from "../utils/focus-public-state";
 
 export async function voucherAndPrivacy(browser: Browser, base: string, cfg: PersonaData["p3"]) {
   const learner = encodeURIComponent(cfg.learnerId);
@@ -145,7 +146,12 @@ export async function erasureReceipt(p: Page, requestId: string, siblingId: stri
   await expect(p.locator("#deletion-learner option:checked")).toHaveText(/Synthetic Child Kept/i);
 }
 
-export async function publicTruth(p: Page) {
+/**
+ * `focus` is what the target environment's public `/focus` page must show:
+ * the caller declares it (utils/focus-public-state.ts), because the fleet
+ * Focus flag is on in the staging overlay and off in the production values.
+ */
+export async function publicTruth(p: Page, focus: FocusPublicState) {
   await p.goto("/families/pricing");
   const content = p.locator("main");
   const plans = content.getByTestId("family-plan-cards");
@@ -164,8 +170,19 @@ export async function publicTruth(p: Page) {
   await expect(tutorAnswer).toContainText("Learners practice with authored lessons in English.");
   await expect(tutorAnswer).toContainText("Live speech recording is currently unavailable.");
   await p.goto("/focus");
-  await expect(content.getByRole("heading", { name: "Aivo Focus is not currently available", exact: true })).toBeVisible();
-  await expect(content.getByText(/not available for purchase/i)).toBeVisible();
+  const focusUnavailable = content.getByRole("heading", { name: "Aivo Focus is not currently available", exact: true });
+  const focusProduct = content.getByRole("heading", { level: 1, name: "Help your child stay with their learning", exact: true });
+  if (focus === "available") {
+    // Fleet flag on: the product page, and none of the switched-off notice.
+    await expect(focusProduct).toBeVisible();
+    await expect(focusUnavailable).toHaveCount(0);
+    await expect(content).not.toContainText(/not available for purchase/i);
+  } else {
+    // Fleet flag off: the notice, and no product page behind it.
+    await expect(focusUnavailable).toBeVisible();
+    await expect(content.getByText(/not available for purchase/i)).toBeVisible();
+    await expect(focusProduct).toHaveCount(0);
+  }
   await expect(content).not.toContainText(/\bcoming soon\b/i);
   await p.goto("/for-iep-integration");
   await expect(content).toContainText(/evidence.*team.*recorded.*goal/i);

@@ -21,7 +21,10 @@ name: reusable-db-migrate
 #     deploy pipelines as pre-deploy gate G5; it never applies anything.
 #   - verify_pending=true runs ONLY the general pending-migration gate
 #     (backfill-drizzle-journal --expect-clean): every journal entry must be
-#     at or below the DB head. Same read-only contract as verify_only; it is
+#     at or below the DB head, and an entry recorded under another file's hash
+#     must have at least one of its objects in the schema (a timestamp taken by
+#     a branch migration does not prove main's file ran: staging Deploys 1265
+#     and 1266). Same read-only contract as verify_only; it is
 #     the schema-agnostic successor to per-migration gates like G5 and never
 #     applies anything.
 
@@ -388,6 +391,12 @@ jobs:
               echo ""
               echo "**Dispatch \`migrations.yml\` (environment=${ENVIRONMENT}, action=migrate) first,"
               echo "then re-run this deploy.** This gate never auto-applies migrations."
+              echo ""
+              echo "One case that action=migrate does not fix: the step log says an entry \"was never"
+              echo "applied, although the DB head is at or above it\". Another migration is recorded"
+              echo "at that entry's journal timestamp (a branch migrated ${ENVIRONMENT} before it"
+              echo "merged), so the migrator skips the entry for good. Merge a later migration that"
+              echo "reasserts the objects that log line names, then run action=migrate."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi

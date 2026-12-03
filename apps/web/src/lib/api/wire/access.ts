@@ -103,10 +103,22 @@ export async function inviteTherapist(
   return asJson<CreatedInvitation>(res);
 }
 
+/**
+ * The signed-in recipient's invitations: open ones by default, every status
+ * with `status: "all"`. The listing is bounded to the open and the newest
+ * ended rows, so a caller looking for ONE invitation passes its `id`, and one
+ * looking for a learner's invitations passes `learnerId`; family-svc applies
+ * both before the bound. Callers still match on the rows they get.
+ */
 export async function listMyInvitations(
-  opts?: { status?: "all" },
+  opts?: { status?: "all"; id?: string; learnerId?: string },
 ): Promise<{ invitations: AccessInvitationSummary[] }> {
-  const query = opts?.status === "all" ? "?status=all" : "";
+  const params = new URLSearchParams();
+  if (opts?.status === "all") params.set("status", "all");
+  if (opts?.id) params.set("id", opts.id);
+  if (opts?.learnerId) params.set("learnerId", opts.learnerId);
+  const encoded = params.toString();
+  const query = encoded ? `?${encoded}` : "";
   const res = await fetch(apiUrl(`${BASE}/invitations/me${query}`), fetchOpts());
   return asJson(res);
 }

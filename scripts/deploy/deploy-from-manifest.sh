@@ -256,13 +256,15 @@ helm_preflight() { # release k8sDeployment
   # re-renders it with the chart's handler, and the pod spec is unchanged
   # until that upgrade lands (probe removal alone doesn't restart pods
   # unsafely — kubelet just stops probing until the new template rolls).
-  local stale_handler="tcpSocket" p
+  local stale_handler="tcpSocket" p handler
   [ "${USE_TCP_PROBES}" = "true" ] && stale_handler="httpGet"
   if kubectl -n "${NAMESPACE}" get deployment "${k8s}" >/dev/null 2>&1; then
     for p in livenessProbe readinessProbe startupProbe; do
-      if kubectl -n "${NAMESPACE}" get deployment "${k8s}" \
-           -o "jsonpath={.spec.template.spec.containers[0].${p}.${stale_handler}}" 2>/dev/null \
-           | grep -q .; then
+      # Captured, then tested: piped into `grep -q .`, kubectl could be cut
+      # off after its first line and pipefail would read that as "no handler".
+      if handler="$(kubectl -n "${NAMESPACE}" get deployment "${k8s}" \
+           -o "jsonpath={.spec.template.spec.containers[0].${p}.${stale_handler}}" 2>/dev/null)" \
+         && [ -n "${handler}" ]; then
         echo "    preflight: removing stale ${p} (${stale_handler}) from deployment/${k8s}"
         if ! kubectl -n "${NAMESPACE}" patch deployment "${k8s}" --type=json \
           -p "[{\"op\":\"remove\",\"path\":\"/spec/template/spec/containers/0/${p}\"}]" \

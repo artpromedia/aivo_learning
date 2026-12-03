@@ -1,6 +1,11 @@
 import { act, fireEvent, waitFor, within } from "@testing-library/react-native";
 import { expectEmojiFree, renderMobileScreen } from "./testSupport";
 
+// The first render requires the screen module, and with a cold transform
+// cache that alone took 6.1 s and 7.3 s here (about 1 s warm), past Jest's
+// 5 s default. Same allowance as Baseline.test.tsx.
+jest.setTimeout(15000);
+
 const accessApi = {
   listMyInvitations: jest.fn(),
   acceptInvitation: jest.fn(),

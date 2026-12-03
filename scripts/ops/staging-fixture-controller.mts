@@ -2161,8 +2161,9 @@ export function buildLiveApi(
       },
     },
     invites: {
-      async list(session, learnerId) {
-        const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invitations`, undefined, session);
+      async list(session, learnerId, filter) {
+        const query = filter?.grantId ? `?grantId=${encodeURIComponent(filter.grantId)}` : "";
+        const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invitations${query}`, undefined, session);
         const j = r.json as { invitations?: InviteRecord[] } | InviteRecord[] | null;
         const arr = Array.isArray(j) ? j : (j?.invitations ?? []);
         if (r.status !== 200) throw new Error(`invitation list failed: HTTP ${r.status}`);

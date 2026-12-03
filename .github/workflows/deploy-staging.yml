@@ -117,8 +117,8 @@ jobs:
           }
           is_deployable_run() {
             local names="$1"
-            printf '%s\n' "${names}" | grep -Fxq 'release-manifest' &&
-              printf '%s\n' "${names}" | grep -Fxq 'agent-certification-scorecard'
+            grep -Fxq 'release-manifest' <<< "${names}" &&
+              grep -Fxq 'agent-certification-scorecard' <<< "${names}"
           }
 
           run_id=""
@@ -148,7 +148,7 @@ jobs:
 
           missing=()
           for required in release-manifest agent-certification-scorecard; do
-            if ! printf '%s\n' "${artifact_names}" | grep -Fxq "${required}"; then
+            if ! grep -Fxq "${required}" <<< "${artifact_names}"; then
               missing+=("${required}")
             fi
           done
@@ -1121,8 +1121,16 @@ jobs:
       # SHA, release image digests) and the Clerk decision with its reason and
       # scope. Written even when a lane failed — a red run must still leave a
       # complete, honest record; a lane that never asserted reads as not-run.
+      #
+      # always(), not !cancelled(), on this step and on the upload below: a job
+      # that reaches its timeout-minutes is cancelled, and these two steps are
+      # the record of why. Deploy — Staging #1266 spent 32 minutes in the
+      # fixture lane, hit the 50-minute limit inside the Clerk matrix, and
+      # skipped both: the Playwright report with the failing journeys' traces
+      # and attachments was never uploaded. Neither step can turn the job
+      # green; a cancelled job stays cancelled.
       - name: Journey evidence summary (all lanes, one record)
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         working-directory: e2e
         env:
           E2E_BASE_URL: ${{ vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
@@ -1167,7 +1175,7 @@ jobs:
             --markdown-out journey-evidence-summary.md
           cat journey-evidence-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload journey report
-        if: ${{ !cancelled() }}
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: staging-journey-report

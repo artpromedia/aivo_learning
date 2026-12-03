@@ -7,6 +7,7 @@ import {
   CONTROLLER_TIMEOUT_MS,
   DEFAULT_INVITATION_LEASE_WAIT_SECONDS,
   WEB_INVITATION_LEASE_SCOPE,
+  createNetworkLedger,
   invitationControllerArgs,
   invitationLane,
   invitationLeaseWaitSeconds,
@@ -15,6 +16,7 @@ import {
   maskToken,
   redactTokens,
   safeApiPathname,
+  safeDocumentPathname,
   validateInvitationExpiry,
 } from "./invitation-lease.ts";
 import { FIXTURE_SCHEMA_VERSION } from "../fixtures/schema.ts";
@@ -23,6 +25,83 @@ import { FIXTURE_SCHEMA_VERSION } from "../fixtures/schema.ts";
 const REQUIRED_STATE = ["fixtures/required-state.yaml", "e2e/fixtures/required-state.yaml"]
   .map((rel) => path.resolve(rel))
   .find((abs) => existsSync(abs));
+
+describe("journey network ledger (Deploy — Staging #1266)", () => {
+  function clock() {
+    let t = 0;
+    return { now: () => t, advance: (ms: number) => (t += ms) };
+  }
+
+  it("lists each finished request with its duration and body size, in completion order", () => {
+    const c = clock();
+    const ledger = createNetworkLedger(c.now);
+    const list = {};
+    const small = {};
+    ledger.started(list, "GET", "/api/bff/family/api/access/invitations/me");
+    ledger.started(small, "GET", "/api/public/locale-options");
+    c.advance(120);
+    ledger.answered(small, 200);
+    ledger.finished(small);
+    ledger.sized(small, 412);
+    c.advance(700);
+    ledger.answered(list, 200);
+    c.advance(14_500);
+    ledger.finished(list);
+    ledger.sized(list, 1_184_000);
+    assert.deepEqual(ledger.lines(), [
+      "200 GET /api/public/locale-options 120ms 412B",
+      "200 GET /api/bff/family/api/access/invitations/me 15320ms 1.2MB",
+    ]);
+  });
+
+  it("names the requests that never finished, last, with how long they were outstanding", () => {
+    const c = clock();
+    const ledger = createNetworkLedger(c.now);
+    const unanswered = {};
+    const streaming = {};
+    const done = {};
+    ledger.started(unanswered, "POST", "/api/bff/family/api/access/invitations/resolve");
+    ledger.started(streaming, "GET", "/api/bff/family/api/access/invitations/me");
+    ledger.started(done, "GET", "/api/account/language-preferences");
+    c.advance(300);
+    ledger.answered(streaming, 200);
+    ledger.answered(done, 401);
+    ledger.finished(done);
+    c.advance(15_000);
+    assert.deepEqual(ledger.lines(), [
+      "401 GET /api/account/language-preferences 300ms",
+      "PENDING POST /api/bff/family/api/access/invitations/resolve unanswered after 15300ms",
+      "200 GET /api/bff/family/api/access/invitations/me headers after 300ms, body unfinished after 15300ms",
+    ]);
+  });
+
+  it("records a failed request once and ignores requests it was never told about", () => {
+    const c = clock();
+    const ledger = createNetworkLedger(c.now);
+    const aborted = {};
+    ledger.started(aborted, "GET", "/api/bff/comms/api/comms/threads");
+    c.advance(40);
+    ledger.failed(aborted, "net::ERR_ABORTED");
+    ledger.finished(aborted);
+    ledger.answered({}, 200);
+    ledger.finished({});
+    ledger.failed({}, "net::ERR_FAILED");
+    ledger.sized({}, 10);
+    assert.deepEqual(ledger.lines(), ["ERR GET /api/bff/comms/api/comms/threads (net::ERR_ABORTED) after 40ms"]);
+  });
+
+  it("reduces a navigation to a token-safe pathname", () => {
+    const token = "Zk9q3v8mX1pL7sT2wY5uB0nC4dF6gH8j";
+    assert.equal(
+      safeDocumentPathname(`https://staging.example/accept-invite?token=${token}&email=a%40b`, [token]),
+      "/accept-invite",
+    );
+    assert.equal(safeDocumentPathname(`https://staging.example/invite/${token}`, [token]), "/invite/[REDACTED]");
+    assert.equal(safeDocumentPathname(`https://staging.example/invite/${token}`, []), "/invite/[opaque]");
+    assert.equal(safeDocumentPathname("about:blank", []), null);
+    assert.equal(safeDocumentPathname("not a url", []), null);
+  });
+});
 
 describe("invitation lease secrecy and isolation", () => {
   it("scopes the web cleanup to a lease resource required-state.yaml declares", () => {

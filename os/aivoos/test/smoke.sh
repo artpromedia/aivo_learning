@@ -153,9 +153,13 @@ step "os_version_stamped" "passed"
 say "4/7 device owner is $ADMIN_COMPONENT"
 owner_set() {
   # dpm list-owners is the first-class query; fall back to the device_policy
-  # dump for builds where the subcommand is unavailable.
-  ashell dpm list-owners | grep -q "$ADMIN_COMPONENT" \
-    || ashell dumpsys device_policy | grep -q "$ADMIN_COMPONENT"
+  # dump for builds where the subcommand is unavailable. Each answer is read
+  # in full before grep looks at it: the dump is long, and piped into
+  # `grep -q` it could be cut off at the hit, which pipefail reads as "no
+  # owner".
+  local answer
+  answer="$(ashell dpm list-owners)" && grep -q "$ADMIN_COMPONENT" <<< "$answer" && return 0
+  answer="$(ashell dumpsys device_policy)" && grep -q "$ADMIN_COMPONENT" <<< "$answer"
 }
 
 SELF_PROVISIONED=0

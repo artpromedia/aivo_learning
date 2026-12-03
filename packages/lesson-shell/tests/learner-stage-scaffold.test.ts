@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ALL_TUTORS_SCENES } from "@aivo/content-pack";
 import { LEARNER_ADAPTATION_PATCHES, LEARNER_ADAPTATION_SNAPSHOTS, ScaffoldPatchV1Schema, type ScaffoldPatchV1 } from "@aivo/tutor-surface-protocol";
+import { composeAdaptation, type AdaptiveContext } from "../src/adaptive-insertion.js";
 import { projectLearnerStageScaffold, projectLearnerStageRepresentation, type LearnerStageScaffoldInput } from "../src/learner-stage-scaffold.js";
+import { initShellState } from "../src/machine.js";
 import { scoredAnswersOfSteps, teachingShowsAnswer } from "../src/teaching-isolation.js";
+import { getTemplateById } from "../src/templates/index.js";
 import { NOVA_TEMPLATES } from "../src/templates/nova.js";
 import type { Lesson, Step } from "../src/types.js";
 import { LEARNER_STAGE_CAPABILITIES } from "../src/learner-stage-projection.js";
@@ -150,5 +153,49 @@ describe("learner scaffold projection", () => {
       const copy = [...(value.prompt ?? []).map((cue) => cue.text), ...(value.walkthrough ?? []).map((step) => step.cue.text)];
       expect(teachingShowsAnswer({ ...lesson, steps: [] }, scoredAnswersOfSteps(lesson, lesson.steps), { additionalMaterial: copy })).toBe(false);
     }
+  });
+});
+
+describe("support copy that uses the word naming a scene answer's kind", () => {
+  // nova.coordinate-plane.v1 scores cp5 with a scene answer of kind
+  // "values". The word "values" in support copy is not that answer.
+  const source = getTemplateById("nova.coordinate-plane.v1")!.lesson;
+  const adapted = (lesson: Lesson, stepId: string, action: "smaller_chunks" | "worked_example", representations?: AdaptiveContext["representations"]): LearnerStageScaffoldInput => {
+    const stepIndex = lesson.steps.findIndex((step) => step.id === stepId);
+    const step = lesson.steps[stepIndex]!;
+    const state = { ...initShellState({ now: new Date("2026-12-01T10:00:00.000Z"), mode: "lesson", masteryStart: 50 }), stepIndex };
+    const exposesAnswer = action === "worked_example" && step.isCheck === true;
+    const composed = composeAdaptation({ lesson, state, step, representations, canReadAloud: true, permittedResponseMethods: ["tap", "type", "voice"] }, { action, exposesAnswer } as never, { nextPlanVersion: 1 });
+    expect(composed?.insertedSteps).toHaveLength(1);
+    return { ...base, lesson, step, stepIndex, action, disposition: "inserted", planVersion: 1, supportText: null, insertedSteps: composed!.insertedSteps, exposesAnswer };
+  };
+  // cp3's own chunks are replaced, not extended: the lesson's chunks print
+  // coordinates such as 1, which another step scores, and the stage refuses
+  // those whatever the wording. A walkthrough needs two chunks; the two
+  // variants differ by one word.
+  const withChunk = (chunk: string): Lesson => ({
+    ...source,
+    steps: source.steps.map((step) => (step.id === "cp3" ? { ...step, chunks: ["Each side of the rectangle runs along a grid line.", chunk] } : step)),
+  });
+
+  it("serves smaller pieces of the cp3 teaching when a chunk says to subtract the x values", () => {
+    const served = patch(adapted(withChunk("To find a side's length, subtract the x values."), "cp3", "smaller_chunks"));
+    expect(served).toMatchObject({ support: "walkthrough", exposesAnswer: false });
+    expect(served.walkthrough!.map((beat) => beat.cue.text).join(" ")).toContain("subtract the x values");
+    // Removing the word alone does not change the decision.
+    const without = patch(adapted(withChunk("To find a side's length, subtract the x."), "cp3", "smaller_chunks"));
+    expect({ support: without.support, exposesAnswer: without.exposesAnswer }).toEqual({ support: served.support, exposesAnswer: served.exposesAnswer });
+  });
+
+  it("serves a worked example for the cp6 check whose lines name the x values", () => {
+    const workedExample = [
+      "The x values show where one side starts and ends.",
+      "The y values show where the other side starts and ends.",
+      "Take the smaller from the larger for each side, then multiply.",
+    ];
+    expect(patch(adapted(source, "cp6", "worked_example", { workedExample }))).toMatchObject({ support: "worked-example", exposesAnswer: true });
+    // Copy that prints the check's answer is still refused.
+    const leaking = adapted(source, "cp6", "worked_example", { workedExample: [...workedExample, "So the area is 12 square units."] });
+    expect(projectLearnerStageScaffold(leaking)).toMatchObject({ kind: "support-unavailable", reason: "material-unavailable" });
   });
 });

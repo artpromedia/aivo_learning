@@ -66,7 +66,8 @@ export interface JourneyBindings {
   getHouseholdSummary?: (signal?: AbortSignal) => Promise<unknown>;
   getParentActivityFeed?: (parentId: string, signal?: AbortSignal) => Promise<unknown>;
   listTeacherRoster?: (signal?: AbortSignal) => Promise<unknown>;
-  listMyInvitations?: (options?: { status?: 'all' }) => Promise<unknown>;
+  /** `id` names one invitation; the listing is bounded, so a lookup passes it. */
+  listMyInvitations?: (options?: { status?: 'all'; id?: string }) => Promise<unknown>;
   resolveInvitationByToken?: (token: string) => Promise<unknown>;
   getGuardianRequestStatus?: (token: string, signal?: AbortSignal) => Promise<unknown>;
   createOperationId?: () => string;
@@ -587,7 +588,9 @@ async function loadReceipt(
       return guardianReceipt(t, await b.getGuardianRequestStatus(remembered, signal), route, s, handle);
     if (invitation && !['token', 'consumed_token'].includes(String(invitation.matchedBy))) return deny(t);
   } else if (!remembered && b.listMyInvitations) {
-    const rows = list(object(await b.listMyInvitations({ status: 'all' }))?.invitations);
+    // By id: the recipient's history is bounded to its newest rows, and the
+    // record a link names can be older than that.
+    const rows = list(object(await b.listMyInvitations({ status: 'all', id: handle }))?.invitations);
     if (!rows) return missing(t, journeyDependencies.recipient);
     invitation = rows.find((r) => r.id === handle);
   } else return missing(t, journeyDependencies.recipient);

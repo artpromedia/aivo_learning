@@ -1,9 +1,11 @@
 import { test as base, type Page, type Request, type Response, type TestInfo } from "@playwright/test";
 import {
   CONTROLLER_TIMEOUT_MS,
+  createNetworkLedger,
   leaseInvitation,
   redactTokens,
   safeApiPathname,
+  safeDocumentPathname,
   type InvitationKind,
   type LeasedInvitation,
 } from "./invitation-lease";
@@ -106,27 +108,50 @@ export const test = base.extend<InvitationFixtures>({
         contentType: "text/plain",
       });
     });
-    // Token-safe network summary: `<status> <method> <api pathname>` per API
-    // response, in completion order. Tracing is off for these journeys (it
-    // would record token-bearing URLs and bodies verbatim), so this is the
-    // only record of WHICH request answered 4xx/5xx — a bare "Failed to load
-    // resource: 500" console line cannot say (Deploy — Staging #928).
-    const network: string[] = [];
-    const onResponse = (response: Response) => {
-      const pathname = safeApiPathname(response.url(), tokens);
-      if (pathname) network.push(`${response.status()} ${response.request().method()} ${pathname}`);
+    // Token-safe network summary: `<status> <method> <pathname> <ms> <size>`
+    // per API response and page navigation, in completion order, then every
+    // request that had not finished when the journey ended. Tracing is off
+    // for these journeys (it would record token-bearing URLs and bodies
+    // verbatim), so this is the only record of WHICH request answered
+    // 4xx/5xx (Deploy — Staging #928) and of which one was slow, oversized or
+    // never answered (Deploy — Staging #1266).
+    const ledger = createNetworkLedger();
+    // A navigation of the page itself, not of an embedded frame (a sign-in
+    // widget's iframe has a path of its own that would read as ours).
+    const isPageNavigation = (request: Request) => {
+      try {
+        return request.isNavigationRequest() && request.frame() === page.mainFrame();
+      } catch {
+        return false;
+      }
     };
-    const onRequestFailed = (request: Request) => {
-      const pathname = safeApiPathname(request.url(), tokens);
-      if (pathname) network.push(`ERR ${request.method()} ${pathname} (${request.failure()?.errorText ?? "request failed"})`);
+    const onRequest = (request: Request) => {
+      const pathname =
+        safeApiPathname(request.url(), tokens) ??
+        (isPageNavigation(request) ? safeDocumentPathname(request.url(), tokens) : null);
+      if (pathname) ledger.started(request, request.method(), pathname);
     };
+    const onResponse = (response: Response) => ledger.answered(response.request(), response.status());
+    const onRequestFinished = (request: Request) => {
+      ledger.finished(request);
+      void request.sizes().then(
+        (sizes) => ledger.sized(request, sizes.responseBodySize),
+        () => undefined,
+      );
+    };
+    const onRequestFailed = (request: Request) => ledger.failed(request, request.failure()?.errorText ?? "request failed");
+    page.on("request", onRequest);
     page.on("response", onResponse);
+    page.on("requestfinished", onRequestFinished);
     page.on("requestfailed", onRequestFailed);
     try {
       await use(page);
     } finally {
+      page.off("request", onRequest);
       page.off("response", onResponse);
+      page.off("requestfinished", onRequestFinished);
       page.off("requestfailed", onRequestFailed);
+      const network = ledger.lines();
       if (network.length) {
         await testInfo.attach("network-summary", {
           body: redactTokens(network.join("\n"), tokens),

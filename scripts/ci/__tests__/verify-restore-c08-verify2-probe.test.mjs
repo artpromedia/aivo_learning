@@ -169,16 +169,22 @@ test("C08 verify-2 probe: a drill interrupted by SIGTERM while recovery is still
     let stderr = "";
     child.stderr.on("data", (d) => (stderr += d));
     const exited = new Promise((res) => child.on("exit", (code, signal) => res({ code, signal })));
-    // wait until the recovery instance was launched; the fake pg_ctl logs "start" BEFORE it writes .pids
+    // wait until the recovery instance was launched; the fake pg_ctl logs "start" BEFORE it writes .pids.
+    // Its `printf ... >> .pids` creates the file and writes the PID in two steps, so wait for the whole
+    // line: an empty file read in between gave PID 0, which process.kill(0, 0) always reports alive, and the
+    // "stopped by the cleanup" assertion below then failed (seen once in a full run of the script tests).
     const logFile = join(base, "fake.log");
+    const pidsFile = `${logFile}.pids`;
     let launched = false;
     for (let i = 0; i < 300 && !launched; i += 1) {
       await sleep(100);
-      launched = /^pg_ctl .* start$/m.test(readFileSync(logFile, "utf8")) && existsSync(`${logFile}.pids`);
+      launched =
+        /^pg_ctl .* start$/m.test(readFileSync(logFile, "utf8")) && existsSync(pidsFile) && /^\d+\n/.test(readFileSync(pidsFile, "utf8"));
     }
     assert.ok(launched, `the fake postmaster was never started:\n${stderr}`);
-    const pids = readFileSync(`${logFile}.pids`, "utf8").trim().split("\n").map(Number);
+    const pids = readFileSync(pidsFile, "utf8").trim().split("\n").map(Number);
     assert.equal(pids.length, 1);
+    assert.ok(Number.isInteger(pids[0]) && pids[0] > 0, `the fake postmaster's PID was read whole (got ${pids[0]})`);
     assert.ok(pidAlive(pids[0]), "the launched fake postmaster is running");
     await sleep(500); // the script is now inside its replay-wait loop
     child.kill("SIGTERM");

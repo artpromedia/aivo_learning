@@ -86,8 +86,11 @@ case "${ACTION}" in status|validate|dry-run|migrate|rollback) : ;; *) usage; die
 # Early forward-only refusal (static, runs before any DB access): a destructive
 # 'push' must never be attempted against production. Mirrors guard_forward_only()
 # but fires up-front so an obviously-unsafe command is rejected immediately.
+# The command is read from a here-string, not piped from printf: a command of
+# several lines is more than one write, grep -q exits at its first hit, and
+# under pipefail the cut-off printf would let a push through.
 if [ "${ENVIRONMENT}" = "production" ] && [ "${ACTION}" = "migrate" ] \
-   && printf '%s' "${MIGRATION_CMD:-}" | grep -qiE '(^|[[:space:]])push([[:space:]]|$)|db[ :-]?push'; then
+   && grep -qiE '(^|[[:space:]])push([[:space:]]|$)|db[ :-]?push' <<< "${MIGRATION_CMD:-}"; then
   die "MIGRATION_CMD looks like a destructive 'push' ('${MIGRATION_CMD:-}'). Production requires forward-only versioned migrations (prisma migrate deploy / drizzle-kit migrate). Refusing."
 fi
 
@@ -211,7 +214,7 @@ verify_backup() {
 
 # --- forward-only guard -----------------------------------------------------
 guard_forward_only() {
-  if [ "${ENVIRONMENT}" = "production" ] && printf '%s' "${MIGRATION_CMD:-}" | grep -qiE '(^|[[:space:]])push([[:space:]]|$)|db[ :-]?push'; then
+  if [ "${ENVIRONMENT}" = "production" ] && grep -qiE '(^|[[:space:]])push([[:space:]]|$)|db[ :-]?push' <<< "${MIGRATION_CMD:-}"; then
     die "MIGRATION_CMD looks like a destructive 'push' ('${MIGRATION_CMD}'). Production requires forward-only versioned migrations (prisma migrate deploy / drizzle-kit migrate). Refusing."
   fi
 }

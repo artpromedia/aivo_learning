@@ -82,7 +82,10 @@ else
     case "${LINE}" in *"END PUBLIC KEY"*) break ;; esac
   done
 fi
-printf %s "${JWT_PEM}" | grep -q "BEGIN PUBLIC KEY" || {
+# A here-string, not `printf | grep -q`: the PEM has several lines, printf
+# writes them in more than one write, and grep exits at the first line, so
+# under pipefail a valid key could be refused.
+grep -q "BEGIN PUBLIC KEY" <<< "${JWT_PEM}" || {
   echo "ERROR: input does not look like a PEM public key (BEGIN PUBLIC KEY)" >&2
   exit 1
 }

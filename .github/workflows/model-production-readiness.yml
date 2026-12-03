@@ -145,8 +145,8 @@ jobs:
               --jq '.artifacts[] | select(.expired == false) | .name'
           }
           is_deployable_run() {
-            printf '%s\n' "$1" | grep -Fxq 'release-manifest' &&
-              printf '%s\n' "$1" | grep -Fxq 'agent-certification-scorecard'
+            grep -Fxq 'release-manifest' <<< "$1" &&
+              grep -Fxq 'agent-certification-scorecard' <<< "$1"
           }
           if ! candidates="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "Build & Publish Artifacts" \
             --commit "$CANDIDATE_SHA" --status success --limit 20 \

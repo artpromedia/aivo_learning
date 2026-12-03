@@ -31,5 +31,8 @@ envFrom:
 # as true).
 env:
   AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY: "false"
-  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  # On for staging, in lockstep with the web overlay and values-staging.yaml
+  # (scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs). With it the
+  # Focus add-on checkout is reachable here in Stripe test mode.
+  AIVO_FEATURE_FOCUS_SESSIONS: "true"
   AIVO_FEATURE_FOCUS_SESSION_V2_PROTOCOL: "true"

@@ -15,7 +15,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
-import { classifyEntries, planEntries, unmatchedRows } from "../backfill-drizzle-journal.mjs";
+import {
+  classifyEntries,
+  displacedEntries,
+  displacedFindings,
+  planEntries,
+  unmatchedRows,
+} from "../backfill-drizzle-journal.mjs";
 import { assertThrowawayDbName, dbNameOf } from "../lib/cycle-lib.mjs";
 
 const HEAD = 1794499200000; // 0394_baseline_finalization_state recorded
@@ -140,6 +146,54 @@ test("unmatched bookkeeping rows are reported by when and by hash", () => {
   assert.deepEqual(unmatchedRows([{ created_at: 10, hash: "aa" }], entries), []);
 });
 
+// Staging, 29 November 2026: PR 522's branch was migrated onto staging and its
+// 0471 took `when` 1795564800034. Main's 0471 was written at the same `when`
+// three days later, so the migrator never ran it, the head comparison said
+// "clean", and Deploys 1265 and 1266 shipped code that read two columns the
+// database did not have.
+const TAKEN = 1795564800034;
+const mainJournal = [
+  { pos: 0, tag: "0470_lesson_studio_force_rls", when: TAKEN - 1, hash: "h470" },
+  { pos: 1, tag: "0471_redteam_review_verdict_basis", when: TAKEN, hash: "h471-main" },
+];
+const stagingRows = [
+  { created_at: String(TAKEN - 1), hash: "h470" },
+  { created_at: String(TAKEN), hash: "h471-branch" },
+];
+
+test("an entry whose `when` is recorded only under another file's hash is displaced", () => {
+  assert.deepEqual(tags(displacedEntries(stagingRows, mainJournal)), ["0471_redteam_review_verdict_basis"]);
+  // Recorded under its own hash: applied normally.
+  assert.deepEqual(displacedEntries([...stagingRows.slice(0, 1), { created_at: TAKEN, hash: "h471-main" }], mainJournal), []);
+  // Both files recorded at the timestamp: this entry did run.
+  assert.deepEqual(displacedEntries([...stagingRows, { created_at: String(TAKEN), hash: "h471-main" }], mainJournal), []);
+  // No row at its `when` at all is a different condition (pending or back-journaled), not displacement.
+  assert.deepEqual(displacedEntries(stagingRows.slice(0, 1), mainJournal), []);
+});
+
+test("a displaced entry none of whose objects exist never ran; a partly present one is reported apart", () => {
+  const displaced = [mainJournal[1]];
+  const record = (present, missing) => [
+    { pos: 0, tag: mainJournal[0].tag, when: mainJournal[0].when, status: "recorded", present: ["rls t"], missing: ["rls u"] },
+    { pos: 1, tag: mainJournal[1].tag, when: TAKEN, status: "recorded", present, missing },
+  ];
+  const columns = ["column redteam_review_verdicts.review_basis", "column redteam_review_verdicts.expires_at"];
+
+  const none = displacedFindings(record([], columns), displaced);
+  assert.deepEqual(none.neverRan, [{ tag: mainJournal[1].tag, when: TAKEN, missing: columns }]);
+  assert.deepEqual(none.partial, []);
+
+  const one = displacedFindings(record([columns[0]], [columns[1]]), displaced);
+  assert.deepEqual(one.neverRan, []);
+  assert.deepEqual(one.partial, [{ tag: mainJournal[1].tag, when: TAKEN, missing: [columns[1]] }]);
+
+  // Reconciled by a later migration (0472), or nothing probeable: neither.
+  assert.deepEqual(displacedFindings(record(columns, []), displaced), { neverRan: [], partial: [] });
+  assert.deepEqual(displacedFindings(record([], []), displaced), { neverRan: [], partial: [] });
+  // Entries that are not displaced are not judged here, whatever they miss.
+  assert.deepEqual(displacedFindings(record(columns, []), []), { neverRan: [], partial: [] });
+});
+
 const cycleUrl = process.env.CYCLE_DB_URL;
 
 test("catalog probes distinguish enabled and forced RLS and batch duplicate checks", { skip: !cycleUrl }, async () => {
@@ -186,6 +240,58 @@ test("catalog probes distinguish enabled and forced RLS and batch duplicate chec
       assert.deepEqual(forced.classified.map((record) => record.status), ["applied", "applied", "applied"]);
       assert.deepEqual(planEntries(forced.classified).healSet, []);
       assert.equal(batches.length, 2);
+      throw rollback;
+    }), (error) => error === rollback);
+  } finally {
+    await sql.end();
+  }
+});
+
+test("the catalog tells a displaced entry that never ran from one a later migration reconciled", { skip: !cycleUrl }, async () => {
+  assertThrowawayDbName(dbNameOf(cycleUrl));
+  const sql = postgres(cycleUrl, { max: 1, onnotice: () => {} });
+  const rollback = new Error("rollback displaced-entry fixtures");
+  const table = "CREATE TABLE probe_displaced.verdicts (id integer)";
+  const basis = 'ALTER TABLE probe_displaced.verdicts ADD COLUMN IF NOT EXISTS "review_basis" varchar(64)';
+  const expiry = 'ALTER TABLE probe_displaced.verdicts ADD COLUMN IF NOT EXISTS "expires_at" timestamptz';
+  const entries = [[table], [basis, expiry]].map((units, pos) => ({
+    pos,
+    tag: `displaced-probe-${pos}`,
+    when: TAKEN - 1 + pos,
+    hash: `main-${pos}`,
+    sql: units.join("\n--> statement-breakpoint\n"),
+    units,
+  }));
+  // The table's entry is recorded under its own hash; the columns' `when` is held by another file.
+  const rows = [
+    { created_at: String(TAKEN - 1), hash: "main-0" },
+    { created_at: String(TAKEN), hash: "branch-1" },
+  ];
+  const findings = async (tx) => {
+    const { classified } = await classifyEntries(tx, entries, TAKEN);
+    // Both entries are at or below the head, which is all the old gate looked at.
+    assert.deepEqual(classified.map((record) => record.status), ["recorded", "recorded"]);
+    return displacedFindings(classified, displacedEntries(rows, entries));
+  };
+
+  try {
+    await assert.rejects(sql.begin(async (tx) => {
+      await tx`CREATE SCHEMA probe_displaced`;
+      await tx.unsafe(table);
+
+      const never = await findings(tx);
+      assert.deepEqual(tags(never.neverRan), [entries[1].tag]);
+      assert.equal(never.neverRan[0].missing.length, 2);
+      assert.deepEqual(never.partial, []);
+
+      await tx.unsafe(basis);
+      const half = await findings(tx);
+      assert.deepEqual(half.neverRan, []);
+      assert.deepEqual(tags(half.partial), [entries[1].tag]);
+      assert.equal(half.partial[0].missing.length, 1);
+
+      await tx.unsafe(expiry);
+      assert.deepEqual(await findings(tx), { neverRan: [], partial: [] });
       throw rollback;
     }), (error) => error === rollback);
   } finally {

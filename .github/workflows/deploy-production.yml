@@ -386,8 +386,8 @@ jobs:
           }
           is_deployable_run() {
             local names="$1"
-            printf '%s\n' "${names}" | grep -Fxq 'release-manifest' &&
-              printf '%s\n' "${names}" | grep -Fxq 'agent-certification-scorecard'
+            grep -Fxq 'release-manifest' <<< "${names}" &&
+              grep -Fxq 'agent-certification-scorecard' <<< "${names}"
           }
 
           run_id=""
@@ -521,7 +521,7 @@ jobs:
               candidate_names="$(gh api --paginate \
                 "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
                 --jq '.artifacts[] | select(.expired == false) | .name')"
-              if printf '%s\n' "${candidate_names}" | grep -Fxq "${artifact}"; then
+              if grep -Fxq "${artifact}" <<< "${candidate_names}"; then
                 run_id="${candidate}"
                 break
               fi
@@ -543,7 +543,7 @@ jobs:
               candidate_names="$(gh api --paginate \
                 "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
                 --jq '.artifacts[] | select(.expired == false) | .name')"
-              if printf '%s\n' "${candidate_names}" | grep -Fxq "mobile-release-evidence"; then
+              if grep -Fxq "mobile-release-evidence" <<< "${candidate_names}"; then
                 run_id="${candidate}"
                 break
               fi
@@ -707,7 +707,7 @@ jobs:
             names="$(gh api --paginate \
               "repos/${GITHUB_REPOSITORY}/actions/runs/${candidate}/artifacts?per_page=100" \
               --jq '.artifacts[] | select(.expired == false) | .name')"
-            if printf '%s\n' "${names}" | grep -Fxq 'clerk-method-capabilities-production'; then
+            if grep -Fxq 'clerk-method-capabilities-production' <<< "${names}"; then
               run_id="${candidate}"
               break
             fi

@@ -675,9 +675,11 @@ jobs:
       # breaks one now fails here first.
       #
       # Node builtins, python3 with PyYAML for the suites that read workflow
-      # files, and the packages built by the install above. No database, no
-      # credentials, and no network beyond servers the tests start on
-      # 127.0.0.1. One invocation, so the files run in parallel.
+      # files, unzip, openssl and strings (binutils) for fetch-release-apk
+      # (all four ship on ubuntu-latest), and the packages built by the
+      # install above. No database, no credentials, and no network beyond
+      # servers the tests start on 127.0.0.1. One invocation, so the files
+      # run in parallel.
       #
       # The last line is the one Python suite under scripts/**/__tests__
       # (unittest, standard library only): the staging SSH transport that
@@ -717,6 +719,7 @@ jobs:
             scripts/__tests__/scanner-vanished-file.test.mjs \
             scripts/__tests__/workflow-memory-peaks.test.mjs \
             scripts/__tests__/workflow-postgres-tcp-health.test.mjs \
+            scripts/aivoos/__tests__/fetch-release-apk.test.mjs \
             scripts/ci/__tests__/assert-journeys-ran.test.mjs \
             scripts/ci/__tests__/auth-traceability.test.mjs \
             scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
@@ -736,8 +739,10 @@ jobs:
             scripts/ci/__tests__/release-evidence-manifest.test.mjs \
             scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs \
             scripts/ci/__tests__/reused-db-twice.test.mjs \
+            scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs \
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \

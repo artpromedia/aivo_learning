@@ -24,7 +24,7 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
 import { reassignCaseloadSchema, resolveAccessInvitationSchema } from "./schemas.js";
-import { and, eq, inArray, notInArray, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import {
   learnerAccessGrants,
   accessGrantPermissions,
@@ -277,6 +277,31 @@ async function dispatchAccessInviteEmail(
     return { status: "failed", reason };
   }
 }
+
+/**
+ * Rows one invitation listing returns. The two listings used to return every
+ * invitation ever created for the recipient or the learner, in every status
+ * and with no limit; the staging fixture learner's list had grown to 674 rows
+ * and about 560 KB per read (Deploy — Staging #1266). Every screen that lists
+ * invitations shows the open ones, so those always come first; the ended ones
+ * follow, newest first, until the limit.
+ *
+ * A caller that needs ONE particular invitation must not search this window
+ * for it: an older ended row falls outside it once the history is long. Each
+ * listing therefore takes exact filters that are applied before the limit:
+ * `?id=` on the recipient's listing (the invitation a link names), `?learnerId=`
+ * on the recipient's listing (a legacy link's canonical twin, which shares only
+ * its recipient and learner), and `?grantId=` on the learner's listing (the
+ * invitation that produced a grant).
+ */
+export const INVITATION_LIST_LIMIT = 100;
+
+/** Open invitations first, then the most recently created; `id` settles ties. */
+const invitationListOrder = [
+  sql`(${accessInvitations.status} = 'PENDING') desc`,
+  desc(accessInvitations.createdAt),
+  desc(accessInvitations.id),
+];
 
 /** Public wire shape for an invitation — never leaks the token hash. */
 function sanitizeInvitation(row: AccessInvitation) {
@@ -748,8 +773,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   app.get("/api/access/invitations/me", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const requestedStatus = (request.query as { status?: string } | undefined)?.status;
-    const includeTerminal = requestedStatus === "all";
+    const query = (request.query as { status?: string; id?: string; learnerId?: string } | undefined) ?? {};
+    const includeTerminal = query.status === "all";
+    // `?id=` reads one invitation exactly and `?learnerId=` narrows to one
+    // learner, both under the same recipient scope. A value that cannot be an
+    // id matches nothing.
+    if (query.id !== undefined && !isUuid(query.id)) return reply.send({ invitations: [] });
+    if (query.learnerId !== undefined && !isUuid(query.learnerId)) return reply.send({ invitations: [] });
     // Match on the pre-resolved recipient user id AND on the signed-in email:
     // invitations issued before the invitee had an account carry only the
     // email, so a user-id-only match hid them from the invitee forever.
@@ -765,15 +795,20 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
       .where(
         and(
           ...(includeTerminal ? [] : [eq(accessInvitations.status, "PENDING")]),
+          ...(query.id ? [eq(accessInvitations.id, query.id)] : []),
+          ...(query.learnerId ? [eq(accessInvitations.learnerId, query.learnerId)] : []),
           recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
+          // Fail-closed: an email-matched invitation that was pre-bound to a
+          // DIFFERENT account is not this caller's to see. In the query, not
+          // after it, so such rows never use up the limit.
+          isUuid(claims.sub)
+            ? or(isNull(accessInvitations.recipientUserId), eq(accessInvitations.recipientUserId, claims.sub))
+            : isNull(accessInvitations.recipientUserId),
         ),
-      );
-    // Fail-closed: an email-matched invitation that was pre-bound to a
-    // DIFFERENT account is not this caller's to see.
-    const mine = rows.filter(
-      (r) => !r.recipientUserId || r.recipientUserId === claims.sub,
-    );
-    return reply.send({ invitations: mine.map(sanitizeInvitation) });
+      )
+      .orderBy(...invitationListOrder)
+      .limit(INVITATION_LIST_LIMIT);
+    return reply.send({ invitations: rows.map(sanitizeInvitation) });
   });
 
   app.get("/api/access/learner/:learnerId/invitations", async (request, reply) => {
@@ -783,10 +818,20 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!isParent) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
+    // `?grantId=` reads the invitation that produced one grant, exactly. A
+    // value that cannot be a grant id matches nothing.
+    const { grantId } = (request.query as { grantId?: string } | undefined) ?? {};
+    if (grantId !== undefined && !isUuid(grantId)) return reply.send({ invitations: [] });
     const rows = await db
       .select()
       .from(accessInvitations)
-      .where(eq(accessInvitations.learnerId, learnerId));
+      .where(
+        grantId
+          ? and(eq(accessInvitations.learnerId, learnerId), eq(accessInvitations.grantId, grantId))
+          : eq(accessInvitations.learnerId, learnerId),
+      )
+      .orderBy(...invitationListOrder)
+      .limit(INVITATION_LIST_LIMIT);
     return reply.send({ invitations: rows.map(sanitizeInvitation) });
   });
 

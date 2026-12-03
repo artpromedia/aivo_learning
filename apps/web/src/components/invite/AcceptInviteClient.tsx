@@ -12,6 +12,7 @@ import {
   resolveInvitationByToken,
 } from "@/lib/api/wire/access";
 import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
+import type { Invite } from "@/lib/contracts/types";
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
 import { AivoLogo } from "@/components/brand/AivoLogo";
@@ -219,156 +220,185 @@ export function AcceptInviteClient({
   React.useEffect(() => {
     let cancelled = false;
     if (token || inviteId) setResolving(true);
-    // A resolver FAILURE (transport, 5xx, 401/429) is not "no such invitation":
-    // remembered separately so the composite fallback below never runs on it.
-    let resolveFailure: unknown = null;
-    // Same discipline for the my-invitations listing: a FAILED list is not an
-    // empty list, or a transient outage would show the B05 recipient the
-    // terminal "sent to a different account" state with no retry.
-    let listFailure: unknown = null;
-    void Promise.all([
-      listMyInvitations({ status: "all" }).catch((error: unknown) => {
-        listFailure = error ?? new Error("invitation listing failed");
-        return { invitations: [] as AccessInvitationSummary[] };
-      }),
-      token ? api.getInvite(token) : Promise.resolve({ status: "error" as const }),
+
+    // The hash-keyed preview goes dark once an invitation is accepted or
+    // revoked, and an access invitation's token never had one. It supplies the
+    // inviter's name and the legacy match below, and never holds the buttons.
+    const previewRequest: Promise<Invite | undefined> = token
+      ? api.getInvite(token).then(
+          (result) => (result.status === "success" ? result.data : undefined),
+          () => undefined,
+        )
+      : Promise.resolve(undefined);
+    void previewRequest.then((preview) => {
+      if (!cancelled) setInviterName(preview?.inviterName || null);
+    });
+
+    // Every invitation this account was ever sent, in every status. It is the
+    // only way to find a B05 nudge link's invitation or a legacy row's
+    // canonical twin, so it is read for those two cases only. Accept used to
+    // wait for it on every visit: a recipient with a long history downloaded
+    // all of it (over 1 MB for the staging fixture recipient) before the
+    // button for the one invitation the link names came alive (Deploy —
+    // Staging #1266). A FAILED list is not an empty list, so the failure is
+    // carried alongside.
+    const readMyInvitations = (filter: { id: string } | { learnerId: string }) =>
+      listMyInvitations({ status: "all", ...filter }).then(
+        ({ invitations }) => ({ invitations, listFailure: null as unknown }),
+        (error: unknown) => ({
+          invitations: [] as AccessInvitationSummary[],
+          listFailure: error ?? new Error("invitation listing failed"),
+        }),
+      );
+
+    const resolve = async () => {
       // Exact, recipient-scoped resolution of the access invitation THIS token
-      // names — it survives consumption, which the two reads above do not:
-      // the hash-keyed preview goes dark once the invitation is accepted or
-      // revoked, and the all-status list cannot say which row the link meant.
-      token
-        ? resolveInvitationByToken(token).catch((error: unknown) => {
-            resolveFailure = error ?? new Error("invitation resolution failed");
-            return null;
-          })
-        : Promise.resolve(null),
-    ])
-      .then(([{ invitations }, previewResult, resolved]) => {
+      // names. It survives consumption, and it is all an access invitation
+      // needs: server truth for the invitation and its grant.
+      let resolved: Awaited<ReturnType<typeof resolveInvitationByToken>> = null;
+      // A resolver FAILURE (transport, 5xx, 401/429) is not "no such
+      // invitation": remembered so the composite fallback never runs on it.
+      let resolveFailure: unknown = null;
+      if (token) {
+        try {
+          resolved = await resolveInvitationByToken(token);
+        } catch (error) {
+          resolveFailure = error ?? new Error("invitation resolution failed");
+        }
         if (cancelled) return;
-        const preview = previewResult.status === "success" ? previewResult.data : undefined;
-        setInviterName(preview?.inviterName || null);
+      }
 
-        if (resolved) {
-          // Server truth for the exact invitation + its grant. A recovered
-          // "accepted" screen needs BOTH the accepted invitation and a usable
-          // grant; a URL, a matching email or optimistic state is never enough.
-          const inv = resolved.invitation;
-          const grantUsable =
-            !!resolved.grant && ["ACCEPTED", "ACTIVE", "SUSPENDED"].includes(resolved.grant.status);
-          if (inv.status === "PENDING") {
-            setCanonicalInvitationId(inv.id);
-            setCanonicalLearnerId(inv.learnerId);
-            return;
-          }
-          if (inv.status === "ACCEPTED" && grantUsable) {
-            setGuardianLearnerId(inv.relationship === "guardian" ? inv.learnerId : null);
-            setPhase("accepted");
-            return;
-          }
-          if (inv.status === "ACCEPTED" || inv.status === "CANCELLED") {
-            // Cancelled before acceptance, or accepted and since revoked: the
-            // link grants nothing now, and says so specifically to its recipient.
-            setPhase("revoked");
-            return;
-          }
-          if (inv.status === "DECLINED") {
-            setPhase("declined");
-            return;
-          }
-          if (inv.status === "EXPIRED") {
-            setErrReason("expired");
-            setPhase("error");
-            return;
-          }
-        }
-
-        if (!token && inviteId) {
-          // B05 nudge link: resolve the named invitation among the ones
-          // family-svc lists for THIS signed-in user. Absent means it was
-          // addressed to someone else (or does not exist) — never "accept all".
-          const mine = invitations.find((invitation) => invitation.id === inviteId);
-          if (!mine) {
-            if (listFailure) {
-              // The listing never answered — name the failure and offer the
-              // retry; "sent to a different account" is a verdict the page
-              // may only reach on a real, successful listing.
-              setErrMsg(null);
-              setErrReason(resolveFailureReason(listFailure));
-              setPhase("error");
-              return;
-            }
-            setPhase("other-account");
-            return;
-          }
-          if (mine.status === "PENDING") {
-            setCanonicalInvitationId(mine.id);
-            setCanonicalLearnerId(mine.learnerId);
-            return;
-          }
-          if (mine.status === "ACCEPTED") {
-            setGuardianLearnerId(mine.relationship === "guardian" ? mine.learnerId : null);
-            setPhase("accepted");
-            return;
-          }
-          if (mine.status === "DECLINED") {
-            setPhase("declined");
-            return;
-          }
-          if (mine.status === "EXPIRED") {
-            setErrReason("expired");
-            setPhase("error");
-            return;
-          }
-          setPhase("revoked");
+      if (resolved) {
+        // A recovered "accepted" screen needs BOTH the accepted invitation and
+        // a usable grant; a URL, a matching email or optimistic state is never
+        // enough.
+        const inv = resolved.invitation;
+        const grantUsable =
+          !!resolved.grant && ["ACCEPTED", "ACTIVE", "SUSPENDED"].includes(resolved.grant.status);
+        if (inv.status === "PENDING") {
+          setCanonicalInvitationId(inv.id);
+          setCanonicalLearnerId(inv.learnerId);
           return;
         }
-
-        if (resolveFailure) {
-          // The exact resolver could not answer. Falling through to the
-          // composite path here would claim the wrong thing or, for an access
-          // invitation, answer a misleading 403/empty — so name the failure
-          // and let the recipient retry the RESOLUTION ("Try again" below).
-          setErrMsg(null);
-          setErrReason(resolveFailureReason(resolveFailure));
-          setPhase("error");
-          return;
-        }
-
-        const learnerId = preview?.learnerId || null;
-        const invitationId = preview?.id || null;
-        const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
-        const byRecipientAndLearner = invitations.filter(
-          (invitation) =>
-            !!recipientEmail &&
-            invitation.recipientEmail?.toLowerCase() === recipientEmail.toLowerCase() &&
-            !!learnerId &&
-            invitation.learnerId === learnerId,
-        );
-        const exact = invitationId
-          ? byRecipientAndLearner.filter((invitation) => invitation.id === invitationId)
-          : [];
-        const matching = exact.length > 0 ? exact : byRecipientAndLearner;
-        const pending = matching.find((invitation) => invitation.status === "PENDING");
-        if (pending) {
-          setCanonicalInvitationId(pending.id);
-          setCanonicalLearnerId(pending.learnerId);
-          return;
-        }
-        const accepted = matching.find((invitation) => invitation.status === "ACCEPTED");
-        if (accepted) {
-          setGuardianLearnerId(accepted.relationship === "guardian" ? accepted.learnerId : null);
+        if (inv.status === "ACCEPTED" && grantUsable) {
+          setGuardianLearnerId(inv.relationship === "guardian" ? inv.learnerId : null);
           setPhase("accepted");
           return;
         }
-        if (
-          matching.some(
-            (invitation) =>
-              invitation.status === "CANCELLED",
-          )
-        ) {
+        if (inv.status === "ACCEPTED" || inv.status === "CANCELLED") {
+          // Cancelled before acceptance, or accepted and since revoked: the
+          // link grants nothing now, and says so specifically to its recipient.
           setPhase("revoked");
+          return;
         }
-      })
+        if (inv.status === "DECLINED") {
+          setPhase("declined");
+          return;
+        }
+        if (inv.status === "EXPIRED") {
+          setErrReason("expired");
+          setPhase("error");
+          return;
+        }
+      }
+
+      if (!token && inviteId) {
+        // B05 nudge link: resolve the named invitation among the ones
+        // family-svc lists for THIS signed-in user. Absent means it was
+        // addressed to someone else (or does not exist) — never "accept all".
+        // By id: the history is bounded to its newest rows.
+        const { invitations, listFailure } = await readMyInvitations({ id: inviteId });
+        if (cancelled) return;
+        const mine = invitations.find((invitation) => invitation.id === inviteId);
+        if (!mine) {
+          if (listFailure) {
+            // The listing never answered — name the failure and offer the
+            // retry; "sent to a different account" is a verdict the page
+            // may only reach on a real, successful listing.
+            setErrMsg(null);
+            setErrReason(resolveFailureReason(listFailure));
+            setPhase("error");
+            return;
+          }
+          setPhase("other-account");
+          return;
+        }
+        if (mine.status === "PENDING") {
+          setCanonicalInvitationId(mine.id);
+          setCanonicalLearnerId(mine.learnerId);
+          return;
+        }
+        if (mine.status === "ACCEPTED") {
+          setGuardianLearnerId(mine.relationship === "guardian" ? mine.learnerId : null);
+          setPhase("accepted");
+          return;
+        }
+        if (mine.status === "DECLINED") {
+          setPhase("declined");
+          return;
+        }
+        if (mine.status === "EXPIRED") {
+          setErrReason("expired");
+          setPhase("error");
+          return;
+        }
+        setPhase("revoked");
+        return;
+      }
+
+      if (resolveFailure) {
+        // The exact resolver could not answer. Falling through to the
+        // composite path here would claim the wrong thing or, for an access
+        // invitation, answer a misleading 403/empty — so name the failure
+        // and let the recipient retry the RESOLUTION ("Try again" below).
+        setErrMsg(null);
+        setErrReason(resolveFailureReason(resolveFailure));
+        setPhase("error");
+        return;
+      }
+
+      // A token the exact resolver does not know: a legacy collaboration row.
+      // Its canonical twin, if it has one, is the listed invitation for the
+      // same recipient and learner. Without a preview that names the learner
+      // there is nothing to match, so the history is not read at all. The
+      // listing is narrowed to that learner before family-svc's bound, so an
+      // older twin is not crowded out by the recipient's other invitations.
+      const preview = await previewRequest;
+      if (cancelled) return;
+      const learnerId = preview?.learnerId || null;
+      if (!learnerId) return;
+      const { invitations } = await readMyInvitations({ learnerId });
+      if (cancelled) return;
+      const invitationId = preview?.id || null;
+      const recipientEmail = inviteEmail || preview?.inviteeEmail || null;
+      const byRecipientAndLearner = invitations.filter(
+        (invitation) =>
+          !!recipientEmail &&
+          invitation.recipientEmail?.toLowerCase() === recipientEmail.toLowerCase() &&
+          invitation.learnerId === learnerId,
+      );
+      const exact = invitationId
+        ? byRecipientAndLearner.filter((invitation) => invitation.id === invitationId)
+        : [];
+      const matching = exact.length > 0 ? exact : byRecipientAndLearner;
+      const pending = matching.find((invitation) => invitation.status === "PENDING");
+      if (pending) {
+        setCanonicalInvitationId(pending.id);
+        setCanonicalLearnerId(pending.learnerId);
+        return;
+      }
+      const accepted = matching.find((invitation) => invitation.status === "ACCEPTED");
+      if (accepted) {
+        setGuardianLearnerId(accepted.relationship === "guardian" ? accepted.learnerId : null);
+        setPhase("accepted");
+        return;
+      }
+      if (matching.some((invitation) => invitation.status === "CANCELLED")) {
+        setPhase("revoked");
+      }
+    };
+
+    void resolve()
       .catch(() => {
         // Legacy collaboration rows continue through the composite API below.
       })

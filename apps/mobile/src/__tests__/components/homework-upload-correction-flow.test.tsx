@@ -788,6 +788,8 @@ test("file-picked PDFs opt into confirmation and open the authorized preview", a
     assets: [{ name: "worksheet.pdf", uri: "file:///picked/worksheet.pdf", mimeType: "application/pdf" }],
   });
   const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+  // A cache write that takes a moment, as a device's does, so the review screen is always up first.
+  fileSystemMock.writeAsStringAsync.mockImplementationOnce(() => new Promise((resolve) => setTimeout(resolve, 25)));
 
   render(<Homework />);
   fireEvent.press(screen.getByTestId("homework-opt-file"));
@@ -797,12 +799,15 @@ test("file-picked PDFs opt into confirmation and open the authorized preview", a
     mimeType: "application/pdf",
     confirmationContract: "homework-confirmation/1",
   }, expect.objectContaining({ idempotencyKey: expect.stringMatching(/^hw-upload-/) }));
-  expect(fileSystemMock.writeAsStringAsync).toHaveBeenCalledWith(
+  // The review screen appears before the original page is ready: the artifact
+  // read and the cache write each resolve on a later turn, and the control is
+  // shown only after the write. Asserting either one synchronously raced them.
+  await waitFor(() => expect(fileSystemMock.writeAsStringAsync).toHaveBeenCalledWith(
     "file:///cache/homework-hw-205.pdf",
     "authorized-pdf",
     { encoding: "base64" },
-  );
-  fireEvent.press(screen.getByText("Open the original PDF"));
+  ));
+  fireEvent.press(await screen.findByText("Open the original PDF"));
   await waitFor(() => expect(openURL).toHaveBeenCalledWith("file:///cache/homework-hw-205.pdf"));
 });
 
