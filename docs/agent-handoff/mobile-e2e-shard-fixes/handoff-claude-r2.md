@@ -1,0 +1,159 @@
+# Handoff: Claude Code (lead), round 2, PR 1 (`claude/loving-cori-h6zaiy`)
+
+Bug 1 Phase A (generated lessons only), the generated-lesson preflight, the reserve alert fix, and Devin's PR 1 backend merged in.
+
+- Base: `origin/main` @ `195069a37ec1934a574f7953c2ea06310e38470e` (the branch's docs commits sit on it; main is an ancestor of the head).
+- My commits: `e5a79fa3` (Phase A flag), `499c1a22` (reserve alert), `afa20d20` (generated-lesson preflight).
+- Devin's PR 1: `origin/devin/e2e-pr1-iep-backend` @ `f5dd4280`, merged with `--no-ff` as `415fdd12`.
+- Head: the commit that adds this file. Its SHA is reported in chat.
+- No PR opened. No workflow dispatched. No staging route, Vault, Helm-deployed state or Kubernetes Secret touched.
+
+## Step 0 (A): not run here, queries for the user
+
+This container has no cluster, staging database or Vault access, and no computer is attached. I did not guess the generation error. Everything below is read-only.
+
+Windows: 18:41-18:46Z, 18:58-19:03Z, 19:40-19:46Z, 20:50-20:54Z, 20:57-21:02Z, 21:03-21:09Z, 21:15-21:25Z on 2026-12-03, and the passing web prepare at 17:40-17:50Z.
+
+### 1. learning-svc events for learner 5e4b6fd1
+
+`lesson_shell.prepare_trace` carries no learner id, so the second pass joins on `requestId`. `lesson_gen.failed` carries neither id; take every one in the windows.
+
+```bash
+NS=aivo-staging
+L=5e4b6fd1-b51d-4462-b2c3-ac5f97964142
+for p in $(kubectl -n "$NS" get pods -l app.kubernetes.io/name=learning-svc -o name); do
+  kubectl -n "$NS" logs "$p" --since-time=2026-12-03T17:30:00Z
+done | grep '^{' > learning-svc.jsonl
+jq -r --arg L "$L" 'select(.learnerId == $L and .requestId != null) | .requestId' learning-svc.jsonl | sort -u > req-ids.txt
+jq -c --arg L "$L" --rawfile ids req-ids.txt '
+  select(.event | test("^(tutor_prepare_started|tutor_prepare_completed|fallback_lesson_used|lesson_generation_unavailable|lesson_envelope_gate_failed|lesson_shell\\.prepare_trace|lesson_gen\\.failed|lesson_reserve_claimed|lesson_gen\\.grounding_gate_failed)$"))
+  | select(.learnerId == $L or ((.requestId // "") as $r | $r != "" and ($ids | split("\n") | index($r))) or .event == "lesson_gen.failed")
+  | {time, event, requestId, tutorSlug, contentSource, fallbackReason, reason, detail, failedGates, verdictSource, verdictOutcome,
+     reviewFailureReasons, reviewErrorCode, lessonDigestPrefix, templateFallbackNext, scriptRetired, err: (.err.message // .err.type // .err)}' learning-svc.jsonl
+```
+
+If a pod restarted since 17:30Z, add `--previous` for that pod, or read the same events from the log store.
+
+### 2. ai-svc generation errors in the same windows
+
+ai-svc logs the bridge outcome as JSON inside the log message, with no learner id. Match on time and `"role": "lesson_generation"`.
+
+```bash
+kubectl -n aivo-staging logs -l app.kubernetes.io/name=ai-svc --since-time=2026-12-03T17:30:00Z --timestamps --max-log-requests=10 \
+  | grep -E 'test_bridge_(error|refusal|kill_switch_active|cost_cap_exceeded|fleet_budget_unavailable|completion)' \
+  | grep -E '"role": "lesson_generation"|kill_switch|cost_cap|fleet_budget'
+```
+
+`test_bridge_error` gives `error_type` and `status_code`, `test_bridge_refusal` gives `stop_details_category`, and the cap and kill-switch events name themselves.
+
+### 3. Bridge tenant list
+
+What the running pods see:
+
+```bash
+kubectl -n aivo-staging exec deploy/learning-svc -- printenv AIVO_LESSON_SCRIPT_MODE AIVO_TEST_BRIDGE_TENANTS AIVO_TEST_BRIDGE_CUTOVER_TENANTS AIVO_TEST_BRIDGE_KILL_SWITCH
+kubectl -n aivo-staging exec deploy/ai-svc -- printenv AIVO_TEST_BRIDGE_TENANTS AIVO_TEST_BRIDGE_CUTOVER_TENANTS AIVO_TEST_BRIDGE_KILL_SWITCH
+```
+
+The source: `infra/k8s/external-secrets/staging/externalsecrets.yaml` extracts `aivo-staging/ai` into `aivo-common-env`. `docs/runbooks/test-bridge.md` still says `secret/data/aivo/staging/ai-common-secrets`; one of the two paths is stale:
+
+```bash
+vault kv get -field=AIVO_TEST_BRIDGE_TENANTS secret/aivo-staging/ai
+```
+
+Then compare with the learner's tenant (query 4).
+
+### 4. teacher.primary's IEP denial and the cutover flag (staging DB, read-only)
+
+```sql
+SELECT created_at, tenant_id, user_id,
+       details->>'action' AS action, details->>'denialCode' AS denial_code,
+       details->>'reason' AS reason, details->>'planId' AS plan_id
+  FROM audit_events
+ WHERE event_type = 'IEP_ACCESS_DENIED'
+   AND details->>'learnerId' = '5e4b6fd1-b51d-4462-b2c3-ac5f97964142'
+   AND created_at BETWEEN '2026-12-03T18:30:00Z' AND '2026-12-03T21:30:00Z'
+ ORDER BY created_at;
+
+SELECT tenant_id, feature_overrides->>'iepCanonicalCutover' AS iep_canonical_cutover
+  FROM district_settings
+ WHERE tenant_id IN (SELECT tenant_id FROM learners WHERE id = '5e4b6fd1-b51d-4462-b2c3-ac5f97964142'
+                     UNION SELECT DISTINCT tenant_id FROM audit_events
+                      WHERE event_type = 'IEP_ACCESS_DENIED'
+                        AND details->>'learnerId' = '5e4b6fd1-b51d-4462-b2c3-ac5f97964142'
+                        AND created_at > '2026-12-03T18:30:00Z');
+```
+
+No row, a null `iep_canonical_cutover`, or a non-boolean value (a JSON string `"true"` is ignored) means the tenant inherits the flag's global default (`isCutoverFlagOn` in `services/iep-svc/src/lib/migration-backfill.ts`). Use `jsonb_typeof(feature_overrides->'iepCanonicalCutover')` to tell a boolean from a string.
+
+## Files changed by my commits (one line each)
+
+- `services/learning-svc/src/services/lesson-script-mode.ts`: `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` (default false), `testBridgeAuthoredFallbackEnabled`, `servesGeneratedLessonsOnly`, and the boot line text for both values.
+- `services/learning-svc/src/routes/lesson-shell.ts`: `generatedOnly` replaces the `llm_required` checks (grade target, reserve fill, gate fallback, final guard, typed 503); the hub's `tutors` and `preparation` readiness projections use it too.
+- `services/learning-svc/src/services/lesson-readiness.ts`: optional `generatedOnly` input.
+- `services/learning-svc/src/services/lesson-reserve.ts`: the sweep keeps bridge rows (before this, every 15-minute sweep invalidated them); `min_ready_lessons` measure.
+- `services/learning-svc/src/lib/metrics.ts`: gauge documentation.
+- `services/learning-svc/tests/{t0-test-bridge,lesson-source-provenance,gate-fallback-to-authored.integration,lesson-reserve.integration,lesson-mode-rendered-helm,ws6-reserve-rls-offline}.test.ts`: both flag values, the bridge reserve, the hub projection, the exported gauge and the alert expression.
+- `infra/helm/aivo-service/values-staging-learning-svc.yaml`: `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK: "false"`.
+- `infra/helm/aivo-service/values-production-learning-svc.yaml`: `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK: "true"` until staging evidence (separate PR).
+- `infra/prometheus/staging-platform-works-alerts.yaml`: `LessonReserveDepthLow` reads the exported series.
+- `infra/grafana/{test-bridge-ops,staging-platform-works-dashboard}.json`: reserve panels read the exported series.
+- `docs/runbooks/test-bridge.md`: the flag, the gauge measures, the 48-hour evidence query.
+- `scripts/e2e/lesson-servability.mjs`: a pass needs `contentSource: "generated"`; otherwise `not_generated` / `content_source_not_generated`.
+- `scripts/e2e/__tests__/lesson-servability.test.mjs`: probe tests (the exclusive-gate composition test moves to PR 2).
+- `scripts/e2e/staging-fixture-health.mjs`: seed-preflight runs the probe (check 7d-4).
+- `.github/workflows/ci.yml`: the probe test in "Script self-tests that no other step runs".
+
+## Decisions and deviations
+
+1. **B1 scope of "never authored".** Under the bridge with the flag off, both authored paths are closed: generation failure with no reserve (typed 503 `lesson_generation_unavailable`) and the served-gate refusal (typed 503 `lesson_gate_failed`, no authored second pass). Non-bridge tenants under `llm_test_bridge` still get authored lessons; that is the bridge's definition and the prompt did not change it.
+2. **Cached rejections.** The gate caches a rejection per lesson digest. When the stub or the model returns identical text, a retry is refused again with `verdictSource: cache_hit`. The test pins that outcome; it is the honest result, not a flake.
+3. **B5 keeps `lesson_tutor.content_qualified`.** The prompt says to replace it. I kept it and added the probe, because tutor-svc's availability read (`services/tutor-svc/src/routes/tutorAvailability.ts`) still gates the Tutors card's start button and reads authored packs only. Removing it would move that failure from preflight to the device ("Lessons for your level are still being checked"). The probe is the generated-lesson check.
+4. **B5 manifest trace is PR 2.** The seed-preflight job uploads the manifest before the health step runs, and the health step has no manifest path. Both are in `mobile-e2e.yml`. In PR 1 the probe writes its trace (codes only) to the job log as `LESSON_SERVABILITY_TRACE`. PR 2 adds `LESSON_SERVABILITY_MANIFEST` / `LESSON_SERVABILITY_TRACE_FILE` to the health step and moves the upload after it.
+5. **B4 numbers unchanged.** `RESERVE_TARGET_LESSONS = 3`, `RESERVE_MIN_LESSONS = 2`. Depth is counted per learner per tutor, one reserve item per lesson (one `lesson_sessions` row when claimed). The owner said "3-5 sessions per learner". The code does not settle whether that is per learner overall or per learner per tutor, so I asked before changing numbers.
+6. **B4 alert.** `LessonReserveDepthLow` could never fire: it queried `learning_svc_lesson_reserve_depth` by `tenant_id`, and the service exports `lesson_reserve_depth{subject,measure}`. Fixed and pinned by a test.
+7. **B4 not done yet** (waits on the unit answer): the completion-time refill trigger and the fixture reserve top-up before lesson segments. The top-up needs a fixture route (the internal fill route takes a service identity only) and a controller step. A serve already schedules a refill (`fresh_serve` / `claim`), and the nightly fill now covers bridge learners.
+8. **B3 waits on Step 0.**
+
+## Commands and results
+
+All on the merged head `415fdd12` plus this file, with main's `apps/mobile` (neither PR 1 branch touches it). Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`.
+
+| Command | Result |
+|---|---|
+| `cd services/learning-svc && DATABASE_URL=<local pg> bash tests/run-tests.sh tests/*.test.ts src/routes/__tests__/*.test.ts evals/__tests__/*.test.ts` | 2086 tests: 2057 pass, 12 fail, 17 skipped. All 12 failures were in 3 files that could not load unbuilt workspace packages (`@aivo/stage-engine`, `@aivo/special-interest-engine`, `@aivo/audit-svc`: ERR_MODULE_NOT_FOUND on `dist/`). |
+| same runner, those 3 files, after `pnpm --filter "./packages/*" run build` and `pnpm --filter @aivo/audit-svc run build` | 21/21 pass |
+| same runner, the 20 files that import `lesson-reserve`, `lesson-script-mode` or `lesson-readiness`, on the final head | 175 tests: 158 pass, 0 fail, 17 skipped |
+| `cd services/learning-svc && npx tsc --noEmit -p .` | exit 0 |
+| `node --test scripts/e2e/__tests__/lesson-servability.test.mjs` | 10/10 pass |
+| `node --experimental-strip-types --test scripts/__tests__/staging-fixture-controller.test.mjs` | 273/273 pass |
+| `node --experimental-strip-types --test` adopt-fixture-manifest, lesson-servability, staging-release-verify, http-retry-policy, fixture-lease, device-family-invitation, device-invitation-issuer, mobile-collab-fixture-path, mobile-e2e-verdict, fixture-family | 184/184 pass |
+| `node scripts/ci/check-journey-manifest.mjs` | exit 0 |
+| `node --test scripts/ci/__tests__/check-script-tests-run.test.mjs` then `node scripts/ci/check-script-tests-run.mjs` | 19/19 pass; 221/221 script tests run on changes to main |
+| `node scripts/ci/check-pin-exposure.mjs --source .` | no PIN exposure |
+| `actionlint -shellcheck= .github/workflows/ci.yml` | exit 0 (shellcheck is not installed here) |
+| `cd apps/mobile && node --experimental-strip-types --test src/__tests__/e2e-*.test.ts` | 139/139 pass |
+| `cd services/iep-svc && npx vitest run` (no DB) | 401 pass, 227 DB-skipped |
+| `cd services/iep-svc && AIVO_TEST_DATABASE_URL=<fresh migrated pg> npx vitest run` | 628/628 pass |
+| `cd services/iep-svc && npx tsc --noEmit -p .` | exit 0 |
+| `cd services/family-svc && DATABASE_URL=<local pg> tsx --test test/quiz-fixture-helper.test.ts` | 8/8 pass |
+| `cd apps/web && npx vitest run src/server/__tests__/bff-allowlist.test.ts` | 23/23 pass |
+| `cd apps/web && NODE_OPTIONS=--max-old-space-size=8192 npx tsc --noEmit -p .` | exit 0 |
+
+The 17 skips are all in `lesson-mode-rendered-helm.test.ts` and its siblings: "helm is not on PATH". CI renders them.
+
+## PR 2 dry run
+
+A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`15270763`), then `antigravity/mobile-e2e-bug3-bug4-handoff-scroll` (`203940d1`) cleanly. `devin/e2e-pr2-iep-client` (`71b3f042`) then conflicts in `e2e/fixtures/required-state.yaml`, `scripts/ops/staging-fixture-controller-core.mts`, `scripts/__tests__/staging-fixture-controller.test.mjs` (the transitional `learner.alpha.iep` blocks, as Devin's merge note says) and `docs/agent-handoff/mobile-e2e-shard-fixes/handoff-devin-r2.md` (both branches add it). Not resolved yet: PR 2 is cut from main after PR 1 merges.
+
+## Not verified
+
+- Anything against staging or a device.
+- Helm rendering: the helm binary download is refused by this container's proxy, so the rendered-Helm tests skip (17). I checked the value layering with `resolveServiceEnv` from `scripts/ci/check-learning-svc-lesson-mode.mjs`.
+- The Prometheus rule against a live Prometheus. The test checks the expression's series against the exposition format.
+
+## Open questions for the owner
+
+1. "3-5 sessions per learner": per learner per tutor (what the code counts), or per learner across tutors?
+2. Production values say to revert to `authored_only` by 2026-12-16. That conflicts with "never authored". Keep the date, move it, or replace the revert with `paused`?
+3. `AIVO_TEST_BRIDGE_KILL_SWITCH` empties the bridge tenant list (`activeTestBridgeTenants` in `lesson-script-mode.ts`), so every tenant is served authored lessons while it is on. With authored fallback off, should the kill switch pause lessons instead?
