@@ -4,7 +4,7 @@ Bug 2 (canonical IEP) backend + fixture half. Deploy this to staging BEFORE the
 PR 2 (`devin/e2e-pr2-iep-client`) Mobile E2E run.
 
 - Base: `origin/main` @ `195069a37ec1934a574f7953c2ea06310e38470e`
-- Implementation commit: `b3e0941a1` (this handoff is the commit on top; branch head SHA is reported in chat)
+- Implementation commits: `b3e0941a1` (fixture + backend), `9b0639919` (guard test no longer pins the transitional entry, so PR 2's removal needs no test edit here). The branch head is the handoff commit on top; its SHA is reported in chat.
 - No PR opened, no workflow dispatched, no staging route called.
 
 ## Files changed (one line each)
@@ -26,7 +26,7 @@ PR 2 (`devin/e2e-pr2-iep-client`) Mobile E2E run.
 - `e2e/journeys/journey-manifest.yaml` — `fixtureRevision` follows required-state.
 - `scripts/ops/staging-fixture-controller-core.mts` — alias convergence/verification, `iepCaseManager` fixture API, `aliasBlocksVerb` / `CONVERGE_LANE_SCOPED_ALIASES`, transitional `learner.alpha.iep` in `REPEATABLE_LEASE_RESOURCES`.
 - `scripts/ops/staging-fixture-controller.mts` — live wiring: iep-svc fixture call, `/api/iep/authorable-learners`, `/api/iep-canonical/learners/:id/draft`.
-- `scripts/__tests__/staging-fixture-controller.test.mjs` — refusal cases (403/404/409×2, missing chooser), per-platform, lane-scoped converge, transitional classification.
+- `scripts/__tests__/staging-fixture-controller.test.mjs` — refusal cases (403/404/409×2, missing chooser), per-platform, lane-scoped converge; the transitional lease is checked by the existing exactly-one-map guard.
 - `scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs` — platform-qualified IEP ids in the base manifest.
 - `apps/web/src/lib/services/bff-allowlist.ts` — `iepCanonical` added to `FIXTURE_ROUTE_SERVICES`.
 - `apps/web/src/app/api/bff/[svc]/[...path]/route.ts` — excluded `iepCanonical` passes only for its fixture route under the fixture gate.
@@ -124,6 +124,10 @@ export function aliasBlocksVerb(verb: Verb, alias: FixtureAlias): boolean { ... 
 1. Merge PR 1 and deploy staging before the PR 2 Mobile E2E run.
 2. Confirm iep-svc pods have `IEP_TEST_MODE=1` and `FIXTURE_AUTH_TOKEN`.
 3. Confirm teacher.primary's staging tenant is on the canonical IEP cutover.
+
+## Merge note for PR 2
+
+PR 2 is cut from `origin/main`, so after this PR merges it conflicts in three places: `required-state.yaml`, `staging-fixture-controller-core.mts` and `staging-fixture-controller.test.mjs`. Each is the transitional `learner.alpha.iep` block. Resolve by deleting it: keep `- learner.iep_canonical.iep`, set `REPEATABLE_LEASE_RESOURCES = Object.freeze({})`, and drop `"learner.alpha.iep"` from the released-lease list. The exact resolution was tested locally; see PR 2's handoff.
 
 ## Open questions
 
