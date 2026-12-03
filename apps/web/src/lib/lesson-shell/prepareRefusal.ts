@@ -50,6 +50,62 @@ function readReadyTutors(value: unknown, refusedTutorSlug: string | null): Ready
   return out;
 }
 
+function refusalBody(details: unknown): Record<string, unknown> | null {
+  if (!details || typeof details !== "object") return null;
+  const flat = details as Record<string, unknown>;
+  const nested = flat.error && typeof flat.error === "object" ? (flat.error as Record<string, unknown>) : null;
+  return (
+    [flat, nested].find(
+      (candidate): candidate is Record<string, unknown> =>
+        !!candidate &&
+        [candidate.code, candidate.error].some((code) => typeof code === "string" && REFUSAL_CODES.has(code)),
+    ) ?? null
+  );
+}
+
+const SAFE_CODE = /^[A-Za-z0-9_.:\-]{1,96}$/;
+const MAX_LISTED_CODES = 8;
+
+function safeCode(value: unknown): string | null {
+  return typeof value === "string" && SAFE_CODE.test(value) ? value : null;
+}
+
+function safeCodeList(value: unknown): string | null {
+  if (!Array.isArray(value)) return null;
+  const codes = value.map(safeCode).filter((code): code is string => code !== null).slice(0, MAX_LISTED_CODES);
+  return codes.length > 0 ? codes.join(",") : null;
+}
+
+/**
+ * One line naming why a lesson was refused, built from the refusal body's
+ * diagnostic codes only (gate ids, template id, verdict, request id). It
+ * carries no lesson text, reviewer quotes or learner data, and any value
+ * that is not a safe code is left out. Mobile E2E 1517: a refusal seen only
+ * on a device left no trace of which lesson or gate it was; the hook writes
+ * this line to the console, which a device log keeps.
+ */
+export function describePrepareRefusal(details: unknown): string | null {
+  const body = refusalBody(details);
+  if (!body) return null;
+  const fields: Array<[string, string | null]> = [
+    ["code", safeCode(body.code) ?? safeCode(body.error)],
+    ["retryable", typeof body.retryable === "boolean" ? String(body.retryable) : null],
+    ["template", safeCode(body.templateId)],
+    ["source", safeCode(body.contentSource)],
+    ["gates", safeCodeList(body.failedGates)],
+    ["verdict", safeCode(body.verdictOutcome)],
+    ["verdictSource", safeCode(body.verdictSource)],
+    ["reasons", safeCodeList(body.reviewFailureReasons)],
+    ["fallbacks", safeCodeList(body.fallbacksTried)],
+    ["digest", safeCode(body.lessonDigestPrefix)],
+    ["request", safeCode(body.requestId)],
+  ];
+  return fields
+    .filter((field): field is [string, string] => field[1] !== null)
+    .map(([name, value]) => `${name}=${value}`)
+    .join(" ");
+}
+
 /**
  * Reads a prepare error's `details` (the service body, flat or under the
  * learning-experience `{ error: {...} }` envelope). Returns null when the body
@@ -60,14 +116,7 @@ function readReadyTutors(value: unknown, refusedTutorSlug: string | null): Ready
  * cannot help.
  */
 export function readPrepareRefusal(details: unknown, refusedTutorSlug: string | null = null): PrepareRefusalState | null {
-  if (!details || typeof details !== "object") return null;
-  const flat = details as Record<string, unknown>;
-  const nested = flat.error && typeof flat.error === "object" ? (flat.error as Record<string, unknown>) : null;
-  const body = [flat, nested].find(
-    (candidate): candidate is Record<string, unknown> =>
-      !!candidate &&
-      [candidate.code, candidate.error].some((code) => typeof code === "string" && REFUSAL_CODES.has(code)),
-  );
+  const body = refusalBody(details);
   if (!body) return null;
   return {
     retryable: body.retryable !== false,

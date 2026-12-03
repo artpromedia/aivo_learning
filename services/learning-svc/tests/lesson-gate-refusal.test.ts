@@ -158,3 +158,13 @@ test("ready subjects ride along, capped at three", () => {
   assert.equal(body.readyTutors!.length, 3);
   assert.equal("readyTutors" in refusal(["redteam-review"], telemetry()), false);
 });
+
+test("the refusal names the refused template only when its id is a safe code (Mobile E2E 1517)", () => {
+  const t = telemetry({ verdictOutcome: "passed", verdictFailureReasons: [] });
+  const named = refusal(["scaffold-rungs"], t, { contentSource: "authored", templateId: "nova.equivalent-fractions.v1" });
+  assert.equal(named.templateId, "nova.equivalent-fractions.v1");
+  assert.equal(named.retryable, false);
+  assert.equal(refusal(["scaffold-rungs"], t, { templateId: "a lesson about <b>Ada</b>" }).templateId, null);
+  assert.equal(refusal(["scaffold-rungs"], t, { templateId: "x".repeat(97) }).templateId, null);
+  assert.equal(refusal(["scaffold-rungs"], t).templateId, null);
+});

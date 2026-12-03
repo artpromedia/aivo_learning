@@ -77,7 +77,7 @@ import {
 } from "./pendingAttemptStore";
 import { normalizeStageBeats } from "@/lib/tutor-stage/beatAdapter";
 import { discoveryFailure } from "@/lib/discovery-hold";
-import { readPrepareRefusal, type PrepareRefusalState } from "./prepareRefusal";
+import { describePrepareRefusal, readPrepareRefusal, type PrepareRefusalState } from "./prepareRefusal";
 import {
   answerLessonShellStep,
   closeAgentSession,
@@ -2225,6 +2225,10 @@ export function useLessonSession(options: {
           code === "lesson_gate_failed" || code === "prepare_operation_expired"
             ? "lesson_generation_unavailable"
             : code;
+        if (code === "lesson_gate_failed") {
+          const described = describePrepareRefusal(result.error?.details);
+          if (described) console.warn(`[lesson-shell] prepare refused: ${described}`);
+        }
         setPrepareRefusal(
           code === "lesson_gate_failed" || code === "lesson_generation_unavailable"
             ? readPrepareRefusal(result.error?.details, tutorSlug)

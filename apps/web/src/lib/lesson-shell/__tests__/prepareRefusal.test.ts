@@ -6,7 +6,7 @@
  * retry when the server says it cannot help.
  */
 import { describe, expect, it } from "vitest";
-import { readPrepareRefusal } from "../prepareRefusal";
+import { describePrepareRefusal, readPrepareRefusal } from "../prepareRefusal";
 import { prepareResolverErrorAction } from "../useLessonSession";
 
 const READY = [
@@ -107,3 +107,48 @@ describe("prepareResolverErrorAction with a refusal", () => {
     expect(prepareResolverErrorAction("prepare", stuck)).toBeNull();
   });
 });
+
+describe("describePrepareRefusal", () => {
+  it("names the refused lesson and gates in one line of codes (Mobile E2E 1517)", () => {
+    expect(
+      describePrepareRefusal({
+        error: "lesson_gate_failed",
+        code: "lesson_gate_failed",
+        retryable: false,
+        failedGates: ["scaffold-rungs"],
+        requestId: "req-1",
+        verdictOutcome: "passed",
+        verdictSource: "fresh_review",
+        reviewFailureReasons: [],
+        lessonDigestPrefix: "c59e1b2b3066",
+        contentSource: "authored",
+        templateId: "nova.equivalent-fractions.v1",
+        fallbacksTried: [],
+        readyTutors: READY,
+      }),
+    ).toBe(
+      "code=lesson_gate_failed retryable=false template=nova.equivalent-fractions.v1 source=authored gates=scaffold-rungs " +
+        "verdict=passed verdictSource=fresh_review digest=c59e1b2b3066 request=req-1",
+    );
+  });
+
+  it("reads the nested envelope and leaves out anything that is not a safe code", () => {
+    expect(
+      describePrepareRefusal({
+        error: {
+          code: "lesson_gate_failed",
+          failedGates: ["redteam-review", "<img src=x>", "accommodations"],
+          reviewFailureReasons: ["grade_fit", "Ada Lovelace said no"],
+          templateId: "a lesson about Ada",
+          requestId: "req-2",
+        },
+      }),
+    ).toBe("code=lesson_gate_failed gates=redteam-review,accommodations reasons=grade_fit request=req-2");
+  });
+
+  it("returns null for a body that is not a lesson refusal", () => {
+    expect(describePrepareRefusal({ code: "assignment_changed" })).toBeNull();
+    expect(describePrepareRefusal(null)).toBeNull();
+  });
+});
+

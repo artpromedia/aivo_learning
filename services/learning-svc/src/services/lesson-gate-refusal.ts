@@ -111,6 +111,8 @@ export function classifyServedGateFailure(input: ServedGateFailureInput): Served
 export interface LessonGateRefusalInput extends ServedGateFailureInput {
   requestId: string;
   contentSource: string;
+  /** The refused lesson's template id; reported only when it is a safe code. */
+  templateId?: string | null;
   /** A rejected generated script or reserve lesson was withdrawn in this request. */
   scriptRetired: boolean;
   /** Other content tried through the same gate before refusing. */
@@ -135,6 +137,7 @@ export function buildLessonGateRefusal(input: LessonGateRefusalInput): LessonGat
     verdictId: input.telemetry?.verdictId ?? null,
     lessonDigestPrefix: typeof digest === "string" && /^[0-9a-f]{12,}$/.test(digest) ? digest.slice(0, 12) : null,
     contentSource: input.contentSource,
+    templateId: typeof input.templateId === "string" && SAFE_CODE_RE.test(input.templateId) ? input.templateId : null,
     scriptRetired: input.scriptRetired,
     fallbacksTried: [...input.fallbacksTried],
     ...(input.readyTutors?.length ? { readyTutors: input.readyTutors.slice(0, 3) } : {}),

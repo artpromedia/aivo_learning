@@ -1401,6 +1401,12 @@ export interface LessonGateRefusal {
   lessonDigestPrefix?: string | null;
   /** What was refused: `generated`, `authored`, `authored_variant` or `authored_fallback`. */
   contentSource?: string;
+  /**
+   * The refused lesson's template id, e.g. `nova.equivalent-fractions.v1`, so
+   * a refusal seen only on a device names the lesson. Null when the id is not
+   * a safe code.
+   */
+  templateId?: string | null;
   /** True when a rejected generated lesson was withdrawn, so it is not served or reviewed again. */
   scriptRetired?: boolean;
   /** Other content tried under the same gate before refusing, e.g. `["authored"]`. */
