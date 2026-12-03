@@ -257,6 +257,103 @@ describe("AcceptInviteClient — accept waits for the exact-invitation resolutio
   });
 });
 
+/**
+ * Deploy — Staging #1266: Accept stayed on "Checking your invitation…" for
+ * the whole 15 s the journey allows. The exact resolver had answered; the page
+ * was still downloading every invitation the recipient had ever been sent
+ * (`?status=all`, over 1 MB for the fixture recipient), which it only needs
+ * for a nudge link or a legacy row.
+ */
+describe("AcceptInviteClient — the invitation history never holds a resolved link", () => {
+  const never = () => new Promise<never>(() => {});
+
+  it("enables Accept as soon as the resolver answers, with the history and the preview still unanswered", async () => {
+    resolveInvitationByToken.mockResolvedValue(pendingInvitation());
+    listMyInvitations.mockImplementation(never);
+    getInvite.mockImplementation(never);
+    await mount();
+    await settle();
+
+    expect(cta()!.disabled).toBe(false);
+    expect(cta()!.hasAttribute("aria-busy")).toBe(false);
+    expect(listMyInvitations, "a resolved link does not read the history at all").not.toHaveBeenCalled();
+
+    await act(async () => {
+      cta()!.click();
+    });
+    await settle();
+    expect(acceptInvitation).toHaveBeenCalledWith("inv-1", TOKEN);
+    expect(byTestId("invite-accepted")).toBeTruthy();
+  });
+
+  it("recovers the accepted and the revoked states from the resolver alone", async () => {
+    listMyInvitations.mockImplementation(never);
+    const accepted = pendingInvitation();
+    resolveInvitationByToken.mockResolvedValue({
+      invitation: { ...accepted.invitation, status: "ACCEPTED", grantId: "grant-1", matchedBy: "consumed_token" },
+      grant: { id: "grant-1", status: "ACCEPTED", relationship: "caregiver", learnerId: "learner-1" },
+    });
+    await mount();
+    await settle();
+    expect(byTestId("invite-accepted")).toBeTruthy();
+    expect(cta()).toBeNull();
+    await act(async () => {
+      root?.unmount();
+    });
+    host.remove();
+
+    resolveInvitationByToken.mockResolvedValue({
+      invitation: { ...pendingInvitation().invitation, status: "CANCELLED", matchedBy: "consumed_token" },
+      grant: null,
+    });
+    await mount();
+    await settle();
+    expect(byTestId("invite-unavailable-revoked")).toBeTruthy();
+    expect(cta()).toBeNull();
+    expect(listMyInvitations).not.toHaveBeenCalled();
+  });
+
+  it("a token the resolver does not know reads the history only when the preview names a learner", async () => {
+    // No preview (the default mock): nothing to match, so nothing is listed
+    // and the legacy composite accept stays available.
+    resolveInvitationByToken.mockResolvedValue(null);
+    await mount();
+    await settle();
+    expect(cta()!.disabled).toBe(false);
+    expect(listMyInvitations).not.toHaveBeenCalled();
+    await act(async () => {
+      root?.unmount();
+    });
+    host.remove();
+
+    // A legacy preview that names the learner: its canonical twin is found in
+    // the history and accepted canonically.
+    getInvite.mockResolvedValue({
+      status: "success",
+      data: { id: "legacy-1", learnerId: "learner-1", inviteeEmail: EMAIL, inviterName: "Sam Parent" },
+    });
+    listMyInvitations.mockResolvedValue({ invitations: [pendingInvitation().invitation] });
+    await mount();
+    await settle();
+    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all" });
+    await act(async () => {
+      cta()!.click();
+    });
+    await settle();
+    expect(acceptInvitation).toHaveBeenCalledWith("inv-1", TOKEN);
+    expect(acceptInvite).not.toHaveBeenCalled();
+  });
+
+  it("a resolver failure is named without waiting for the history", async () => {
+    resolveInvitationByToken.mockRejectedValue(wireError(503));
+    listMyInvitations.mockImplementation(never);
+    await mount();
+    await settle();
+    expect(byTestId("invite-unavailable-server_error")).toBeTruthy();
+    expect(listMyInvitations).not.toHaveBeenCalled();
+  });
+});
+
 describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {
   async function mountById(inviteId: string) {
     host = document.createElement("div");
