@@ -745,6 +745,7 @@ jobs:
             scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
+            scripts/e2e/__tests__/lesson-servability.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \
             scripts/ops/__tests__/seed-staging-personas-lj.test.mjs \
             scripts/ops/__tests__/seed-staging-personas.test.mjs \
