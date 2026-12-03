@@ -446,8 +446,10 @@ export const FLOW_TIMEOUT_FLOORS = {
 export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
 /** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds). */
 export const PREFLIGHT_LEASE_WAIT_SECONDS = 900;
-/** iOS recover-cmd (simctl shutdown + bootstatus) is bounded at 180 s by the runner. */
+/** Recovery estimate for packing the main phase against measured timings. */
 export const RECOVERY_COMMAND_SECONDS = { android: 0, ios: 180 };
+/** Hard cap for simulator reboot + driver warm-up in mobile-e2e.yml. */
+export const IOS_RECOVERY_TIMEOUT_SECONDS = 720;
 /** Allowance for the other shards to drain after the gate shard reaches its exclusive segment. */
 export const GATE_SKEW_SECONDS = 600;
 /** Extra runner budget to tolerate the 24-minute iOS shard start skew observed on run 47167137880. */
@@ -492,7 +494,15 @@ export function orderFlows(flows, timeoutOf, secondsOf) {
  * recovery reserve (the recover-cmd plus the longest flow's cap; a hung
  * attempt burns its whole cap).
  */
-export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWaitSeconds = 0, secondsOf, timeoutOf }) {
+export function shardBudget({
+  platform,
+  mainFlows,
+  exclusiveFlows = [],
+  gateWaitSeconds = 0,
+  secondsOf,
+  timeoutOf,
+  recoveryCommandSeconds = RECOVERY_COMMAND_SECONDS[platform],
+}) {
   let elapsed = 0;
   let need = 0;
   for (const f of mainFlows) {
@@ -506,7 +516,7 @@ export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWait
     elapsed += secondsOf(f);
   }
   const all = [...mainFlows, ...exclusiveFlows];
-  const recoverySeconds = all.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...all.map(timeoutOf)) : 0;
+  const recoverySeconds = all.length ? recoveryCommandSeconds + Math.max(...all.map(timeoutOf)) : 0;
   return {
     mainSeconds: mainElapsed,
     plannedSeconds: elapsed,
@@ -585,17 +595,25 @@ export function shardMatrix(p, platform, {
       }
       const b = shardBudget({ platform, mainFlows: d.mainFlows, exclusiveFlows: d.exclusiveFlows, gateWaitSeconds, secondsOf, timeoutOf });
       const mainBudgetSeconds = d.exclusiveFlows.length > 0 ? mainNeed[i].budgetSeconds : b.budgetSeconds;
-      const exclusiveSegmentBudgetSeconds = platform === "ios" && d.exclusiveFlows.length > 0
-        ? shardBudget({ platform, mainFlows: [], exclusiveFlows: d.exclusiveFlows, secondsOf, timeoutOf }).budgetSeconds
+      const timedIosGate = platform === "ios" && d.exclusiveFlows.length > 0;
+      const segmentRecoverySeconds = timedIosGate ? IOS_RECOVERY_TIMEOUT_SECONDS : RECOVERY_COMMAND_SECONDS[platform];
+      const exclusiveSegmentBudgetSeconds = timedIosGate
+        ? shardBudget({
+            platform, mainFlows: [], exclusiveFlows: d.exclusiveFlows, secondsOf, timeoutOf,
+            recoveryCommandSeconds: segmentRecoverySeconds,
+          }).budgetSeconds
         : 0;
-      const budgetSeconds = b.budgetSeconds + (exclusiveSegmentBudgetSeconds > 0 ? IOS_READER_QUEUE_SECONDS : 0);
+      // Keep the original reader allowance after reserving the extra recovery
+      // time. The final retry can also run past the main runner budget.
+      const recoveryMargin = segmentRecoverySeconds - RECOVERY_COMMAND_SECONDS[platform];
+      const budgetSeconds = b.budgetSeconds + (timedIosGate ? IOS_READER_QUEUE_SECONDS + recoveryMargin : 0);
       // Lease windows (leases are not renewed): the preflight's exclusive +
       // reader leases must outlive the main phase — its budget plus the one
       // legitimate overshoot; the gate's lease must outlive the segment,
       // bounded by its flows' caps (two attempts each + the recover-cmd).
       const mainWindow = d.mainFlows.length ? mainBudgetSeconds + overshootSeconds(platform, d.mainFlows, timeoutOf) : 0;
       const segmentWindow = d.exclusiveFlows.reduce(
-        (s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform],
+        (s, f) => s + 2 * timeoutOf(f) + segmentRecoverySeconds,
         0,
       );
       return {
@@ -606,7 +624,7 @@ export function shardMatrix(p, platform, {
         exclusiveSegmentBudgetSeconds,
         mainBudgetSeconds,
         leaseWindowSeconds: Math.max(mainWindow, segmentWindow),
-        overshootSeconds: overshootSeconds(platform, [...d.mainFlows, ...d.exclusiveFlows], timeoutOf),
+        overshootSeconds: overshootSeconds(platform, [...d.mainFlows, ...d.exclusiveFlows], timeoutOf) + recoveryMargin,
       };
     });
   };
