@@ -484,11 +484,18 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
     if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
       return reply.code(404).send({ error: "Not found" });
     }
-    const body = (request.body ?? {}) as { teacherEmail?: string; learnerId?: string };
+    const body = (request.body ?? {}) as { teacherEmail?: string; learnerId?: string; schoolLearnerName?: string };
     const teacherEmail = (body.teacherEmail ?? "").trim().toLowerCase();
     const learnerId = (body.learnerId ?? "").trim();
+    const schoolLearnerName = (body.schoolLearnerName ?? "").trim();
     if (!teacherEmail) {
       return reply.code(422).send({ error: "unprocessable_fixture", detail: "teacher_email_required" });
+    }
+    if (learnerId && schoolLearnerName) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_and_school_learner_name_are_exclusive" });
+    }
+    if (schoolLearnerName.length > 120) {
+      return reply.code(422).send({ error: "unprocessable_fixture", detail: "school_learner_name_too_long" });
     }
     if (learnerId && !UUID_RE.test(learnerId)) {
       return reply.code(422).send({ error: "unprocessable_fixture", detail: "learner_id_must_be_uuid" });
@@ -535,6 +542,49 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
           })
           .returning();
       }
+      // A SCHOOL-rostered learner in the teacher's own tenant, with
+      // learners.schoolId set (canonical IEP's case-manager assignment
+      // requires both). Created like a roster import: a placeholder PARENT
+      // and LEARNER user, never profile data. Reused by (tenant, school, name).
+      let schoolLearnerCreated = false;
+      if (schoolLearnerName) {
+        [learner] = await db
+          .select()
+          .from(learners)
+          .where(
+            and(
+              eq(learners.tenantId, teacher.tenantId),
+              eq(learners.schoolId, school.id),
+              eq(learners.name, schoolLearnerName),
+            ),
+          )
+          .orderBy(learners.createdAt)
+          .limit(1);
+        if (!learner) {
+          learner = await db.transaction(async (tx: any) => {
+            const [parent] = await tx
+              .insert(users)
+              .values({ tenantId: teacher.tenantId, name: `${schoolLearnerName} Family`, role: "PARENT", schoolId: school.id } as any)
+              .returning();
+            const [learnerUser] = await tx
+              .insert(users)
+              .values({ tenantId: teacher.tenantId, name: schoolLearnerName, role: "LEARNER", schoolId: school.id } as any)
+              .returning();
+            const [created] = await tx
+              .insert(learners)
+              .values({
+                tenantId: teacher.tenantId,
+                userId: learnerUser.id,
+                parentId: parent.id,
+                name: schoolLearnerName,
+                schoolId: school.id,
+              } as any)
+              .returning();
+            return created;
+          });
+          schoolLearnerCreated = true;
+        }
+      }
       let enrolled = false;
       if (learner) {
         const [existing] = await db
@@ -553,7 +603,14 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
           enrolled = true;
         }
       }
-      return reply.code(200).send({ classroomId: classroom.id, schoolId: school.id, reused, enrolled, enrollmentSkipped });
+      return reply.code(200).send({
+        classroomId: classroom.id,
+        schoolId: school.id,
+        reused,
+        enrolled,
+        enrollmentSkipped,
+        ...(schoolLearnerName ? { learnerId: learner!.id, learnerName: learner!.name, learnerCreated: schoolLearnerCreated } : {}),
+      });
     } catch (err: unknown) {
       const error = typeof err === "object" && err !== null ? (err as Record<string, unknown>) : undefined;
       const errorMessage = typeof error?.message === "string" ? error.message : undefined;

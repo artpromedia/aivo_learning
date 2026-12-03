@@ -329,6 +329,7 @@ env:
   TUTOR_TEST_MODE: "0"
   LEARNING_TEST_MODE: "0"
   COMMS_TEST_MODE: "0"
+  IEP_TEST_MODE: "0"
 
 # External secrets for production — ENABLED (Sprint: secrets-infra). The
 # control plane (ESO + Vault + k8s-secret-store ClusterSecretStore + Stakater

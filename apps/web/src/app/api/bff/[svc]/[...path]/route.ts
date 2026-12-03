@@ -99,8 +99,11 @@ function routeDenied(svc: string, method: string, segments: string[], reason: st
 }
 
 async function proxy(req: Request, svc: string, segments: string[]): Promise<Response> {
-  // iepCanonical is reachable only through the flag-gated app/api/iep-canonical route.
-  if (GENERIC_PROXY_EXCLUDED.has(svc)) return routeDenied(svc, req.method, segments, "excluded_service");
+  // iepCanonical is reachable only through the flag-gated app/api/iep-canonical route
+  // — except its staging fixture routes, under the same fixture gate as every service.
+  if (GENERIC_PROXY_EXCLUDED.has(svc) && !(isFixtureRoute(svc, segments) && fixtureRequestAllowed(req))) {
+    return routeDenied(svc, req.method, segments, "excluded_service");
+  }
   const base = serviceBaseUrl(svc);
   if (!base) {
     return NextResponse.json(

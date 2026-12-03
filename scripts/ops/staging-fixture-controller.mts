@@ -528,7 +528,8 @@ export const FIXTURE_ROUTE_REPLAY: Readonly<Record<string, ReplayClass>> = Objec
   "lesson-session": "pre-handler-429", // creates a NEW lesson session per call
   "seed-account": "sequential-idempotent", // upsert by email ({created}); unique email
   "quiz-fixture": "sequential-idempotent", // converges one quiz (select-then-insert, no unique key)
-  "teacher-classroom": "sequential-idempotent", // converges one teacher-owned classroom
+  "teacher-classroom": "sequential-idempotent", // converges one teacher-owned classroom (+ its school learner by name)
+  "iep-case-manager": "sequential-idempotent", // converges one open plan + active case manager ({idempotent})
   "therapy-session": "sequential-idempotent", // reuses today's session row ({reused})
   "brain-state": "sequential-idempotent", // converge ({reused})
   "baseline-profile": "sequential-idempotent", // converge ({reused})
@@ -556,6 +557,7 @@ export function buildFixturesApi(
     "tutor-svc": "tutor",
     "learning-svc": "learning",
     "comms-svc": "comms",
+    "iep-svc": "iepCanonical",
   };
   const routeUrl = (svc: FixtureService, route: string): string =>
     svc === "web"
@@ -699,14 +701,40 @@ export function buildFixturesApi(
       };
     },
     async teacherClassroom(input) {
-      const j = await testRoute<{ classroomId?: string; schoolId?: string; reused?: boolean; enrolled?: boolean }>(
+      const j = await testRoute<{ classroomId?: string; schoolId?: string; reused?: boolean; enrolled?: boolean; learnerId?: string; learnerName?: string; learnerCreated?: boolean }>(
         "family-svc",
         "teacher-classroom",
         input,
         [200],
       );
       if (!j.classroomId || !j.schoolId) throw new Error("family-svc teacher-classroom fixture answered without classroomId/schoolId");
-      return { classroomId: j.classroomId, schoolId: j.schoolId, reused: j.reused === true, enrolled: j.enrolled === true };
+      return {
+        classroomId: j.classroomId,
+        schoolId: j.schoolId,
+        reused: j.reused === true,
+        enrolled: j.enrolled === true,
+        ...(typeof j.learnerId === "string" && j.learnerId ? { learnerId: j.learnerId } : {}),
+        ...(typeof j.learnerName === "string" ? { learnerName: j.learnerName } : {}),
+        ...(typeof j.learnerCreated === "boolean" ? { learnerCreated: j.learnerCreated } : {}),
+      };
+    },
+    async iepCaseManager(input) {
+      const j = await testRoute<{ planId?: string; membershipId?: string; caseManagerId?: string; createdPlan?: boolean; createdMembership?: boolean; archivedPlanIds?: unknown; idempotent?: boolean }>(
+        "iep-svc",
+        "iep-case-manager",
+        input,
+        [200, 201],
+      );
+      if (!j.planId || !j.membershipId || !j.caseManagerId) throw new Error("iep-svc iep-case-manager fixture answered without planId/membershipId/caseManagerId");
+      return {
+        planId: j.planId,
+        membershipId: j.membershipId,
+        caseManagerId: j.caseManagerId,
+        createdPlan: j.createdPlan === true,
+        createdMembership: j.createdMembership === true,
+        archivedPlanIds: Array.isArray(j.archivedPlanIds) ? j.archivedPlanIds.filter((id): id is string => typeof id === "string") : [],
+        idempotent: j.idempotent === true,
+      };
     },
     async therapySession(input) {
       const j = await testRoute<{ sessionId?: string; learnerId?: string; discipline?: string; reused?: boolean }>(
@@ -2005,6 +2033,31 @@ export function buildLiveApi(
               entryCheck: { available: entryCheck.available, status: entryCheck.status, sessionId: entryCheck.sessionId },
             };
           }),
+        };
+      },
+    },
+    iep: {
+      // The teacher's IEP wizard routes, called with the fixture teacher's
+      // Bearer session exactly as the mobile IEP screens do.
+      async authorableLearners(session) {
+        const r = await req("GET", "/api/iep/authorable-learners", undefined, session);
+        const j = r.json as { data?: Array<{ id?: unknown; name?: unknown }> } | null;
+        if (r.status !== 200 || !Array.isArray(j?.data)) throw new Error(`IEP authorable-learners read failed: HTTP ${r.status}`);
+        return j.data
+          .filter((l): l is { id: string; name?: unknown } => typeof l?.id === "string" && l.id.length > 0)
+          .map((l) => ({ id: l.id, ...(typeof l.name === "string" ? { name: l.name } : {}) }));
+      },
+      async openDraft(session, learnerId) {
+        // The wizard's own create-or-resume: never replayed (a timeout may
+        // still have created the version; the next run resumes it).
+        const r = await req("POST", `/api/iep-canonical/learners/${encodeURIComponent(learnerId)}/draft`, {}, session);
+        const j = r.json as { code?: unknown; error?: { code?: unknown }; plan?: { id?: unknown }; version?: { id?: unknown } } | null;
+        const code = typeof j?.code === "string" ? j.code : typeof j?.error?.code === "string" ? j.error.code : undefined;
+        return {
+          status: r.status,
+          ...(code ? { code } : {}),
+          ...(typeof j?.plan?.id === "string" ? { planId: j.plan.id } : {}),
+          ...(typeof j?.version?.id === "string" ? { versionId: j.version.id } : {}),
         };
       },
     },

@@ -2367,6 +2367,14 @@ export const getIepCaseManagerSchema = {
   response: { 200: passthroughObject, 403: errorResponse },
 } as const;
 
+export const getIepCaseManagerCaseloadSchema = {
+  tags: ["Team"],
+  operationId: "getIepCaseManagerCaseload",
+  summary: "Learners on whose open plan the caller holds the ACTIVE case_manager membership",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughObject },
+} as const;
+
 /* ---------------------- Implementation responsibilities ------------------- */
 
 const responsibilitySubjectKind = {

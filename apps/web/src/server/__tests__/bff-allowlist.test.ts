@@ -186,6 +186,34 @@ describe("BFF proxy — hard denials 404 without an upstream request", () => {
       expect(allowlist.isFixtureRoute("family", ["api", "__test__", "..", "internal"])).toBe(false);
       expect(allowlist.isFixtureRoute("family", ["api", "family", "__test__"])).toBe(false);
     });
+
+    it("open iepCanonical only for its fixture route, under the same gate", async () => {
+      vi.spyOn(console, "warn").mockImplementation(() => {});
+      const route = await import("../../app/api/bff/[svc]/[...path]/route");
+      const iepCall = (path: string[], headers: Record<string, string>) =>
+        route.POST(
+          new Request(`http://localhost/api/bff/iepCanonical/${path.join("/")}`, { method: "POST", body: "{}", headers }),
+          { params: Promise.resolve({ svc: "iepCanonical", path }) },
+        );
+      const FIXTURE_PATH = ["api", "__test__", "iep-case-manager"];
+      for (const key of ["WEB_TEST_MODE", "AIVO_DEPLOY_ENV", "FIXTURE_AUTH_TOKEN"]) delete process.env[key];
+      await expectDenied(await iepCall(FIXTURE_PATH, { "x-fixture-auth": "fixture-secret" }));
+      process.env.WEB_TEST_MODE = "1";
+      process.env.AIVO_DEPLOY_ENV = "staging";
+      process.env.FIXTURE_AUTH_TOKEN = "fixture-secret";
+      await expectDenied(await iepCall(FIXTURE_PATH, { "x-fixture-auth": "wrong" }));
+      // A non-fixture iepCanonical path stays excluded even with the token.
+      await expectDenied(await iepCall(["api", "iep", "learners", LEARNER, "draft"], { "x-fixture-auth": "fixture-secret" }));
+      expect(upstream).not.toHaveBeenCalled();
+      const res = await iepCall(FIXTURE_PATH, { "x-fixture-auth": "fixture-secret" });
+      expect(res.status).toBe(200);
+      const [target, init] = upstream.mock.calls[0] as unknown as [string, RequestInit];
+      expect(target).toBe("http://iep_svc_url.internal/api/__test__/iep-case-manager");
+      expect((init.headers as Headers).get("x-fixture-auth")).toBe("fixture-secret");
+      upstream.mockClear();
+      process.env.AIVO_DEPLOY_ENV = "production";
+      await expectDenied(await iepCall(FIXTURE_PATH, { "x-fixture-auth": "fixture-secret" }));
+    });
   });
 
   it("a hard-denied name in a `:param` position still loses to the denial", () => {

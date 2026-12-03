@@ -29,13 +29,12 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { spedIepPlans, spedTeamMemberships, users, type Database } from "@aivo/db";
-import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
-import { reconcilePrePlanEvidence } from "../lib/pre-plan-evidence.js";
+import { createEvidenceCollectingPlanHead } from "../lib/plan-head-bootstrap.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
-import { assignIepCaseManagerSchema, getIepCaseManagerSchema } from "./schemas.js";
+import { assignIepCaseManagerSchema, getIepCaseManagerCaseloadSchema, getIepCaseManagerSchema } from "./schemas.js";
 
 /** Staff identities that may hold case management. Never a family, admin, or platform role. */
 const CASE_MANAGER_IDENTITY_ROLES: ReadonlySet<string> = new Set(["TEACHER", "THERAPIST", "SPED_LEAD"]);
@@ -103,31 +102,18 @@ export function registerCaseManagerRoutes(app: FastifyInstance, db: Database): v
       const result = await db.transaction(async (tx) => {
         let createdPlan = false;
         if (!plan) {
-          const [head] = await tx
-            .insert(spedIepPlans)
-            .values({
-              tenantId: learner.tenantId,
-              districtId: learner.tenantId,
-              schoolId: learner.schoolId!,
-              learnerId,
-              lifecycleState: "evidence_collecting",
-              createdBy: claims.sub,
-              source: "human_entry",
-            })
-            .returning();
-          plan = head!;
-          createdPlan = true;
-          await enqueueOutboxEvent(tx, {
-            eventType: EVENTS.IEP_PLAN_CREATED,
-            tenantId: learner.tenantId,
-            learnerId,
-            correlationId: req.id,
-            payload: { planId: plan.id, learnerId, lifecycleState: plan.lifecycleState, createdVia: "case_manager_bootstrap" },
-          });
           // This is a first-plan path too: bring the learner's pre-plan
           // canonical evidence onto the new plan head exactly as plan
           // creation does (`lib/pre-plan-evidence.ts`).
-          await reconcilePrePlanEvidence(tx, { tenantId: learner.tenantId, learnerId, planId: plan.id, correlationId: req.id });
+          plan = await createEvidenceCollectingPlanHead(tx, {
+            tenantId: learner.tenantId,
+            schoolId: learner.schoolId!,
+            learnerId,
+            createdBy: claims.sub,
+            correlationId: req.id,
+            createdVia: "case_manager_bootstrap",
+          });
+          createdPlan = true;
         }
 
         const current = await tx
@@ -223,6 +209,36 @@ export function registerCaseManagerRoutes(app: FastifyInstance, db: Database): v
           at: result.membership.createdAt,
         },
       });
+    },
+  );
+
+  /**
+   * The caller's OWN canonical caseload: learner ids whose open plan names
+   * the caller as the ACTIVE case manager — exactly the learners
+   * `version.create` admits them for. The web/mobile IEP wizard narrows its
+   * learner chooser to this set on cut-over tenants.
+   */
+  app.get(
+    "/api/iep/case-manager/caseload",
+    { schema: getIepCaseManagerCaseloadSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const rows = await db
+        .select({ learnerId: spedTeamMemberships.learnerId, lifecycleState: spedIepPlans.lifecycleState })
+        .from(spedTeamMemberships)
+        .innerJoin(spedIepPlans, eq(spedIepPlans.id, spedTeamMemberships.planId))
+        .where(
+          and(
+            eq(spedTeamMemberships.tenantId, claims.tenantId ?? ""),
+            eq(spedTeamMemberships.personId, claims.sub),
+            eq(spedTeamMemberships.role, "case_manager"),
+            eq(spedTeamMemberships.state, "active"),
+          ),
+        );
+      const learnerIds = [
+        ...new Set(rows.filter((r) => !(OPEN_PLAN_STATES_EXCLUDED as readonly string[]).includes(r.lifecycleState)).map((r) => r.learnerId)),
+      ];
+      return reply.send({ learnerIds });
     },
   );
 
