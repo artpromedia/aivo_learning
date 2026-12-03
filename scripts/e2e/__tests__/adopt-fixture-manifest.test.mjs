@@ -27,7 +27,11 @@ const SHA = "74f74879fb77de2316f9446d614751b0090b1cbd";
 const OWNER = "artpromedia/aivo_learning/424242/1";
 
 function baseManifest(overrides = {}) {
-  const resolvedEnv = { MAESTRO_LEARNER_ID: "5e4b6fd1-b51d-4462-b2c3-ac5f97964142" };
+  const resolvedEnv = {
+    MAESTRO_LEARNER_ID: "5e4b6fd1-b51d-4462-b2c3-ac5f97964142",
+    MAESTRO_IEP_LEARNER_ID_ANDROID: "8f0b2c6e-3d1a-4e7b-9c5f-2a6d4e8b1c3f",
+    MAESTRO_IEP_LEARNER_ID_IOS: "2c4e6a8b-1d3f-4b5a-8c7e-9f0a1b2c3d4e",
+  };
   return {
     schemaVersion: FIXTURE_SCHEMA_VERSION,
     fixtureRevision: LOCAL_REVISION,

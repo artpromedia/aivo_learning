@@ -42,6 +42,7 @@ import {
   parseYamlSubset,
   REARMED_RESOURCES,
   REPEATABLE_LEASE_RESOURCES,
+  aliasBlocksVerb,
   ALIAS_WRITE_LEASES,
   isLegacyDebrisName,
   fingerprint,
@@ -230,6 +231,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     seedAccount: [],
     quizFixture: [],
     teacherClassroom: [],
+    iepCaseManager: [],
+    iepOpenDraft: [],
     therapySession: [],
     homeworkAssignment: [],
     lessonSession: [],
@@ -743,11 +746,36 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       },
       async teacherClassroom(input) {
         calls.teacherClassroom.push({ ...input });
+        // schoolLearnerName: a school learner in the TEACHER's tenant, reused by name.
+        let school = {};
+        if (input.schoolLearnerName) {
+          state.iepSchoolLearners ??= new Map();
+          const had = state.iepSchoolLearners.get(input.schoolLearnerName);
+          const learner = had ?? { id: uuidish("iep-learner"), name: input.schoolLearnerName };
+          state.iepSchoolLearners.set(learner.name, learner);
+          school = { learnerId: learner.id, learnerName: learner.name, learnerCreated: !had };
+        }
         const existing = (state.classrooms ?? []).find((c) => c.teacherEmail === input.teacherEmail);
-        if (existing) return { classroomId: existing.id, schoolId: existing.schoolId, reused: true, enrolled: false };
+        if (existing) return { classroomId: existing.id, schoolId: existing.schoolId, reused: true, enrolled: false, ...school };
         const classroom = { id: id("classroom"), schoolId: id("school"), teacherEmail: input.teacherEmail, name: "E2E Fixture Classroom" };
         (state.classrooms ??= []).push(classroom);
-        return { classroomId: classroom.id, schoolId: classroom.schoolId, reused: false, enrolled: Boolean(input.learnerId) };
+        return { classroomId: classroom.id, schoolId: classroom.schoolId, reused: false, enrolled: Boolean(input.learnerId || input.schoolLearnerName), ...school };
+      },
+      async iepCaseManager(input) {
+        calls.iepCaseManager.push({ ...input });
+        const teacher = state.accounts.get(input.teacherEmail);
+        state.iepPlans ??= new Map();
+        const prior = state.iepPlans.get(input.learnerId);
+        // Re-arm: a plan whose draft was opened is archived for a fresh one.
+        if (prior && prior.caseManagerId === teacher?.userId && !prior.draftOpened) {
+          return { planId: prior.id, membershipId: prior.membershipId, caseManagerId: prior.caseManagerId, createdPlan: false, createdMembership: false, archivedPlanIds: [], idempotent: true };
+        }
+        const plan = { id: uuidish("iep-plan"), membershipId: uuidish("iep-membership"), learnerId: input.learnerId, caseManagerId: teacher?.userId, draftOpened: false };
+        state.iepPlans.set(input.learnerId, plan);
+        return {
+          planId: plan.id, membershipId: plan.membershipId, caseManagerId: plan.caseManagerId,
+          createdPlan: true, createdMembership: true, archivedPlanIds: prior ? [prior.id] : [], idempotent: false,
+        };
       },
       async therapySession(input) {
         calls.therapySession.push({ ...input });
@@ -928,6 +956,26 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
     });
     doc.parseJob = { status: "succeeded", resultVersionId: versionId, lastError: null };
   };
+  // The teacher's canonical IEP wizard routes: the chooser offers the learner
+  // only while the teacher is its active case manager (canonical cut-over),
+  // and the draft open refuses with the service's own code otherwise.
+  api.iep = {
+    async authorableLearners(session) {
+      return [...(state.iepSchoolLearners?.values() ?? [])]
+        .filter((l) => state.iepPlans?.get(l.id)?.caseManagerId === session.userId)
+        .map((l) => ({ id: l.id, name: l.name }));
+    },
+    async openDraft(session, learnerId) {
+      calls.iepOpenDraft.push({ learnerId });
+      if (state.iepDraftRefusal) return { ...state.iepDraftRefusal };
+      const plan = state.iepPlans?.get(learnerId);
+      if (!plan) return { status: 404, code: "no_plan_head" };
+      if (plan.caseManagerId !== session.userId) return { status: 403, code: "IEP_CAPABILITY_REQUIRED" };
+      const created = !plan.draftOpened;
+      plan.draftOpened = true;
+      return { status: created ? 201 : 200, planId: plan.id, versionId: `${plan.id}-v1` };
+    },
+  };
   api.teacherCurriculum = {
     // family-svc GET /api/teacher/curriculum/versions: since D13 an
     // unfiltered list leaves out ARCHIVED; `status` lists exactly that status.
@@ -1067,6 +1115,7 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       seedAccount: async () => { throw new FixtureRouteDarkError("identity-svc"); },
       quizFixture: async () => { throw new FixtureRouteDarkError("family-svc"); },
       teacherClassroom: async () => { throw new FixtureRouteDarkError("family-svc"); },
+      iepCaseManager: async () => { throw new FixtureRouteDarkError("iep-svc"); },
       homeworkAssignment: async () => { throw new FixtureRouteDarkError("tutor-svc"); },
       lessonSession: async () => { throw new FixtureRouteDarkError("learning-svc"); },
       brainState: async () => { throw new FixtureRouteDarkError("learning-svc"); },
@@ -3835,10 +3884,11 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
     "learner.alpha.care-team",
     "learner.alpha.entry_check",
     "learner.alpha.focus",
-    "learner.alpha.iep",
+    "learner.alpha.iep", // TRANSITIONAL until the client PR retires it
     "learner.alpha.progress",
     "learner.baseline_handoff.baseline",
     "learner.beta.care-team",
+    "learner.iep_canonical.iep",
     "lesson_run.beta",
     "parent.billing",
     "parent.language-preferences",
@@ -5150,8 +5200,9 @@ test("a 404 on the entry-check reset route fails the lane with the not-deployed 
 // ─────────────────────────────────────────────────────────────────────────────
 // REARMED_RESOURCES guard: every leaseable mutable domain a journey group's
 // `mutates` can hand a lane MUST have a re-arm in the controller — a mutable
-// domain without one can only ever satisfy a flow once (learner.alpha.iep
-// taught this via entry_check; the map is the anti-regression).
+// domain without one can only ever satisfy a flow once (entry_check taught
+// this; canonical IEP's persistent plan/draft re-taught it — the map is the
+// anti-regression).
 // ─────────────────────────────────────────────────────────────────────────────
 
 test("every lease resource a journey group mutates is re-armed OR repeatable — never neither, never both", async () => {
@@ -6766,6 +6817,10 @@ const CONTROLLER_READ_OPS = {
   learning: ["adaptiveDomains"],
   // The teacher's own curriculum reads; uploadDocument (a new document + parse job) is a write.
   teacherCurriculum: ["versions", "version", "objectiveSource", "documents"],
+  // openDraft is the wizard's own create-or-resume: once converge opened the
+  // draft it only resumes it (200). It is the preflight postcondition
+  // (learner.iep_canonical) every verb runs as the teacher.
+  iep: ["authorableLearners", "openDraft"],
   // The REAL product preview route (GET /api/auth/invite/:token) — the only
   // member of the fixtures group that is not a /api/__test__ write.
   fixtures: ["previewInvite"],
@@ -6917,7 +6972,7 @@ test("the write tripwire is live: the same drifted staging DOES draw fixture and
   await runController(...opts("converge", api, { env }));
   for (const expected of [
     "fixtures.inAppNotification", "fixtures.entryCheckReset", "fixtures.focusEntitlement", "fixtures.learnerReadiness",
-    "fixtures.quizFixture", "fixtures.mintInvite", "fixtures.seedAccount", "fixtures.teacherClassroom",
+    "fixtures.quizFixture", "fixtures.mintInvite", "fixtures.seedAccount", "fixtures.teacherClassroom", "fixtures.iepCaseManager",
     "billing.putSubjects", "language.set", "pin.set", "lessonShell.prepare", "team.revokeCareMember", "team.removeMember",
     "teacherCurriculum.uploadDocument",
   ]) {
@@ -6937,8 +6992,8 @@ test("the read allow-list names only operations the ControllerApi fake actually 
   const tripwired = Object.keys(api.fixtures).filter((op) => !CONTROLLER_READ_OPS.fixtures.includes(op));
   assert.deepEqual(tripwired.sort(), [
     "baselineProfile", "brainState", "brainStateLocal", "entryCheckReset", "focusEntitlement", "homeworkAssignment",
-    "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement", "proEntitlementLocal",
-    "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
+    "iepCaseManager", "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement",
+    "proEntitlementLocal", "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
   ]);
 });
 
@@ -8396,4 +8451,112 @@ test("the sanitized diagnostics carry the refusal codes, the attempt count and t
   assert.ok(!serialized.includes(FIXTURE_TOKEN));
   assert.ok(!serialized.includes(PARENT_PW));
   assert.ok(!serialized.includes("parent-bearer-SECRET"));
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Bug 2 — learner.iep_canonical: the mobile IEP wizard writes CANONICAL IEP,
+// whose draft open admits only the learner's ACTIVE case manager. Preflight
+// proves the same teacher routes the flow uses (chooser + draft open) and
+// fails on the refusal states the device would otherwise land on.
+// ─────────────────────────────────────────────────────────────────────────────
+test("learner.iep_canonical: canonical plan/draft state is RE-ARMED, never classified repeatable", () => {
+  assert.ok(REARMED_RESOURCES["learner.iep_canonical.iep"], "canonical IEP plan/draft persists — the controller must re-arm it");
+  assert.equal(REPEATABLE_LEASE_RESOURCES["learner.iep_canonical.iep"], undefined);
+  // The legacy learner.alpha.iep domain is never re-armed; whether it is still
+  // leased at all (transitional) is enforced by the exactly-one-map guard.
+  assert.equal(REARMED_RESOURCES["learner.alpha.iep"], undefined);
+  assert.deepEqual(ALIAS_WRITE_LEASES["learner.iep_canonical"], ["learner.iep_canonical.iep"]);
+  assert.deepEqual(ALIAS_ENV_BRIDGE["learner.iep_canonical"], [{ env: "MAESTRO_IEP_LEARNER_ID", secret: false, perPlatform: true }]);
+});
+
+test("learner.iep_canonical: converge creates ONE teacher-tenant learner + case-manager plan PER PLATFORM, verifies each draft opens, and bridges MAESTRO_IEP_LEARNER_ID per platform", async () => {
+  const { calls, state, first, api, env } = await convergedFixture();
+  const entry = entryOf(first.manifest, "learner.iep_canonical");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.match(entry.verification.detail, /opens the canonical IEP draft for android .* \(HTTP 201\), ios .* \(HTTP 201\)/);
+  const android = state.iepSchoolLearners.get("IEP Canonical E2E Android");
+  const ios = state.iepSchoolLearners.get("IEP Canonical E2E iOS");
+  assert.ok(android && ios);
+  assert.notEqual(android.id, ios.id, "the two lanes of one run never share a plan");
+  assert.equal(entry.resolvedIds.androidLearnerId, android.id);
+  assert.equal(entry.resolvedIds.iosLearnerId, ios.id);
+  assert.equal(first.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID_ANDROID, android.id);
+  assert.equal(first.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID_IOS, ios.id);
+  assert.equal(first.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID, undefined, "only the platform-qualified names are in the manifest");
+  assert.deepEqual(calls.iepCaseManager.map((c) => c.learnerId).sort(), [android.id, ios.id].sort());
+  assert.ok(calls.teacherClassroom.filter((c) => c.schoolLearnerName && !c.learnerId).length === 2);
+
+  // The drafts the first run opened are archived by the next converge: the
+  // wizard starts from an empty plan every run, on the same learners.
+  const firstPlans = [state.iepPlans.get(android.id).id, state.iepPlans.get(ios.id).id];
+  const second = await runController(...opts("converge", api, { env }));
+  const again = entryOf(second.manifest, "learner.iep_canonical");
+  assert.equal(again.verification.status, "verified", again.verification.detail);
+  assert.notEqual(state.iepPlans.get(android.id).id, firstPlans[0], "re-armed onto a fresh plan");
+  assert.notEqual(state.iepPlans.get(ios.id).id, firstPlans[1], "re-armed onto a fresh plan");
+  assert.equal(again.resolvedIds.androidLearnerId, android.id, "the same learner is reused");
+});
+
+test("learner.iep_canonical: a platform lane's preflight judges only its own adopted learner", async () => {
+  const { api, calls, first, env } = await convergedFixture();
+  const iosId = first.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID_IOS;
+  calls.iepOpenDraft.length = 0;
+  const r = await runController(...opts("preflight", api, { env: { ...env, MAESTRO_IEP_LEARNER_ID: iosId }, platform: "ios" }));
+  const entry = entryOf(r.manifest, "learner.iep_canonical");
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.deepEqual(calls.iepOpenDraft.map((c) => c.learnerId), [iosId]);
+  assert.match(entry.verification.detail, /ios .* \(HTTP 200\)/, "the in-lane open resumes the converged draft");
+});
+
+for (const [status, code, detail] of [
+  [403, "IEP_CAPABILITY_REQUIRED", /not the learner's active case manager/],
+  [404, "no_plan_head", /no canonical plan head/],
+  [409, "plan_in_force", /refusal, not an empty draft/],
+  [409, "draft_under_review", /refusal, not an empty draft/],
+]) {
+  test(`learner.iep_canonical: a draft open answering ${status} ${code} FAILS preflight (never accepted as ready)`, async () => {
+    const { api, state, env } = await convergedFixture();
+    state.iepDraftRefusal = { status, code };
+    const r = await runController(...opts("preflight", api, { env }));
+    const entry = entryOf(r.manifest, "learner.iep_canonical");
+    assert.equal(entry.verification.status, "failed");
+    assert.match(entry.verification.detail, new RegExp(`HTTP ${status} ${code}`));
+    assert.match(entry.verification.detail, detail);
+    assert.equal(r.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID_ANDROID, undefined, "an unverified alias bridges nothing");
+    assert.equal(r.manifest.resolvedEnv.MAESTRO_IEP_LEARNER_ID_IOS, undefined, "an unverified alias bridges nothing");
+  });
+}
+
+test("learner.iep_canonical: a refused draft open does NOT block the shared converge (lane-scoped), but blocks the iep lane's preflight", async () => {
+  assert.equal(aliasBlocksVerb("converge", "learner.iep_canonical"), false);
+  assert.equal(aliasBlocksVerb("converge", "learner.alpha"), true, "every other selected alias still blocks converge");
+  assert.equal(aliasBlocksVerb("preflight", "learner.iep_canonical"), true);
+  assert.equal(aliasBlocksVerb("provision", "learner.iep_canonical"), true);
+
+  const { api, state, env } = await convergedFixture();
+  state.iepDraftRefusal = { status: 403, code: "IEP_CAPABILITY_REQUIRED" };
+  const shared = await runController(...opts("converge", api, { env }));
+  assert.equal(entryOf(shared.manifest, "learner.iep_canonical").verification.status, "failed");
+  assert.equal(
+    shared.blockingFailures.filter((f) => f.alias === "learner.iep_canonical").length,
+    0,
+    "the shared converge reports it; it never blocks every lane of the run",
+  );
+  assert.ok(!shared.manifest.readiness.failedAliases.includes("learner.iep_canonical"));
+  assert.ok(shared.failures.some((f) => f.alias === "learner.iep_canonical"), "still recorded honestly in the manifest");
+
+  const lane = await runController(...opts("preflight", api, { env }));
+  assert.ok(
+    lane.blockingFailures.some((f) => f.alias === "learner.iep_canonical" && /IEP_CAPABILITY_REQUIRED/.test(f.detail)),
+    "the lane that runs iep-lifecycle stops before Maestro",
+  );
+});
+
+test("learner.iep_canonical: a chooser that does not offer the learner fails preflight", async () => {
+  const { api, state, env } = await convergedFixture();
+  for (const plan of state.iepPlans.values()) plan.caseManagerId = "someone-else";
+  const r = await runController(...opts("preflight", api, { env }));
+  const entry = entryOf(r.manifest, "learner.iep_canonical");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /chooser offers no "IEP Canonical E2E Android"/);
 });

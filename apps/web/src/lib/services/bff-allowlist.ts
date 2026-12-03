@@ -1091,8 +1091,11 @@ export const HARNESS_ROUTES: Record<ServiceKey, BffRoute[]> = {
  * the web fixture triple gate (server/core/fixture-gate.ts: WEB_TEST_MODE=1,
  * AIVO_DEPLOY_ENV != production, x-fixture-auth). The proxy applies that
  * gate; production always refuses.
+ *
+ * iepCanonical is otherwise GENERIC_PROXY_EXCLUDED: only its fixture-route
+ * shape passes, under the same gate (the canonical-IEP case-manager fixture).
  */
-const FIXTURE_ROUTE_SERVICES = new Set(["identity", "family", "tutor", "learning", "comms"]);
+const FIXTURE_ROUTE_SERVICES = new Set(["identity", "family", "tutor", "learning", "comms", "iepCanonical"]);
 
 /**
  * MANUAL_REVIEW: call sites whose path or method is only known at runtime.
