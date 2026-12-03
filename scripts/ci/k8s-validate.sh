@@ -103,7 +103,10 @@ echo "### legacy overlay guard"
 # and its patches target Deployments that no longer exist). It must never become a
 # deploy path again without being made to render first.
 # Only a USE counts (build/apply/edit/overlay_path); comments may mention it.
-if grep -rhsE '^[^#]*(kustomize (build|edit)|-k |overlay_path:|kubectl apply).*overlays/hetzner' .github/workflows/ | grep -q .; then
+# grep -q reads the files itself. Piped into a second `grep -q .`, the first
+# grep could be cut off at its first hit, and under pipefail this guard would
+# then pass.
+if grep -rqsE '^[^#]*(kustomize (build|edit)|-k |overlay_path:|kubectl apply).*overlays/hetzner' .github/workflows/; then
   FAILURES+=("a workflow references infra/k8s/overlays/hetzner, which does not render — wire a real overlay instead")
 else
   echo "  OK no workflow references the legacy hetzner overlay"

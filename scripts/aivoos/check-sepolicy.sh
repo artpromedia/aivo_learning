@@ -56,7 +56,7 @@ done < <(find "$AIVOOS" -name '*.te' -type f | sort)
 while IFS= read -r hit; do
   file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; content="${rest#*:}"
   code="${content%%#*}"
-  if printf '%s' "$code" | grep -Eq '(androidboot\.)?selinux=permissive'; then
+  if grep -Eq '(androidboot\.)?selinux=permissive' <<< "$code"; then
     violate "kernel-cmdline permissive: ${file#"$REPO_ROOT"/}:$line: $code"
   fi
 done < <(grep -RIn --exclude-dir=.git --exclude='*.md' \
@@ -70,8 +70,8 @@ done < <(grep -RIn --exclude-dir=.git --exclude='*.md' \
 while IFS= read -r hit; do
   file="${hit%%:*}"; rest="${hit#*:}"; line="${rest%%:*}"; content="${rest#*:}"
   code="${content%%#*}"
-  if printf '%s' "$code" | grep -Eq \
-      '(BOARD_KERNEL_CMDLINE|BOARD_BOOTCONFIG|PRODUCT_DEFAULT_PROPERTY_OVERRIDES).*permissive'; then
+  if grep -Eq \
+      '(BOARD_KERNEL_CMDLINE|BOARD_BOOTCONFIG|PRODUCT_DEFAULT_PROPERTY_OVERRIDES).*permissive' <<< "$code"; then
     violate "board/kernel SELinux weakening in product config: ${file#"$REPO_ROOT"/}:$line: $code"
   fi
 done < <(grep -RIn --include='*.mk' -E \
@@ -79,8 +79,11 @@ done < <(grep -RIn --include='*.mk' -E \
           "$AIVOOS" || true)
 
 # ---- 4. sanity: the guarded bring-up permissive still exists (informational)
-if ! grep -RIn -A2 'userdebug_or_eng(' "$AIVOOS/device/aivo/pad/sepolicy" 2>/dev/null \
-     | grep -q 'permissive aivoos_provision'; then
+# Captured, then searched: piped into `grep -q`, the first grep could be cut
+# off at the hit, and pipefail would print the note for a permissive that is
+# there.
+guarded="$(grep -RIn -A2 'userdebug_or_eng(' "$AIVOOS/device/aivo/pad/sepolicy" 2>/dev/null || true)"
+if ! grep -q 'permissive aivoos_provision' <<< "$guarded"; then
   say "note: no userdebug_or_eng-guarded bring-up permissive found (fine if the"
   say "      domain has been fully tightened; smoke.sh enforcing gate still applies)"
 fi

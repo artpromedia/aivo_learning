@@ -106,9 +106,13 @@ else
 fi
 
 # ---- basic shape ------------------------------------------------------------
-head -c 2 "$APK" | grep -q '^PK' || fail "not a zip/APK (bad magic)"
-unzip -l "$APK" >/dev/null 2>&1 || fail "corrupt zip/APK"
-unzip -l "$APK" | grep -q 'AndroidManifest.xml' || fail "no AndroidManifest.xml — not an APK"
+# A listing or a string dump is read in full before grep looks at it. Piped
+# into `grep -q`, the writer is cut off at the first hit and dies of SIGPIPE,
+# and under pipefail that reads as "not found". AndroidManifest.xml is an
+# early entry, so a real APK's listing was refused that way.
+[ "$(head -c 2 "$APK" | tr -d '\000')" = "PK" ] || fail "not a zip/APK (bad magic)"
+apk_listing="$(unzip -l "$APK" 2>/dev/null)" || fail "corrupt zip/APK"
+grep -q 'AndroidManifest.xml' <<< "$apk_listing" || fail "no AndroidManifest.xml — not an APK"
 
 apk_sha256="$(sha256sum "$APK" | awk '{print $1}')"
 say "candidate sha256=$apk_sha256"
@@ -192,13 +196,13 @@ else
   # attribute — so this branch reports what it found and still fails closed.
   in_manifest=no; in_arsc=no
   if command -v strings >/dev/null 2>&1; then
-    if unzip -p "$APK" AndroidManifest.xml | strings -e l | grep -qx "$PKG" \
-       || unzip -p "$APK" AndroidManifest.xml | strings | grep -qx "$PKG"; then
+    if grep -qx "$PKG" <<< "$(unzip -p "$APK" AndroidManifest.xml | strings -e l)" \
+       || grep -qx "$PKG" <<< "$(unzip -p "$APK" AndroidManifest.xml | strings)"; then
       in_manifest=yes
     fi
-    if unzip -l "$APK" | grep -q resources.arsc; then
-      if unzip -p "$APK" resources.arsc | strings -e l | grep -qx "$PKG" \
-         || unzip -p "$APK" resources.arsc | strings | grep -qx "$PKG"; then
+    if grep -q resources.arsc <<< "$apk_listing"; then
+      if grep -qx "$PKG" <<< "$(unzip -p "$APK" resources.arsc | strings -e l)" \
+         || grep -qx "$PKG" <<< "$(unzip -p "$APK" resources.arsc | strings)"; then
         in_arsc=yes
       fi
     fi

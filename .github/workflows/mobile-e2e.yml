@@ -756,7 +756,9 @@ jobs:
               esac
               # printenv, not eval: the names come from parsed YAML, and a
               # discovered name must never be executed as shell.
-              printenv "$v" | grep -q . || missing="${missing} ${v}(${platform})"
+              # Tested as a captured value, not piped into `grep -q .`, which
+              # can cut printenv off and read as missing under pipefail.
+              [ -n "$(printenv "$v")" ] || missing="${missing} ${v}(${platform})"
             done
           done
           missing=$(echo "$missing" | tr ' ' '\n' | sort -u | tr '\n' ' ')
@@ -3812,7 +3814,10 @@ jobs:
           printf 'block return out quick proto udp from any to any port 443\n' > /tmp/pf-quic.conf
           sudo pfctl -f /tmp/pf-quic.conf 2>/dev/null || true
           sudo pfctl -E 2>/dev/null || true
-          if sudo pfctl -s rules 2>/dev/null | grep -q "udp from any to any port = 443"; then
+          # The rule list is read in full, then checked. Piped into `grep -q`,
+          # pfctl can be cut off at the first hit, which reads as "not
+          # applied" once pipefail is on; this step does not set it today.
+          if rules="$(sudo pfctl -s rules 2>/dev/null)" && grep -q "udp from any to any port = 443" <<< "${rules}"; then
             # Deliberately NOT claiming fallback: run #105 proved the app's
             # QUIC-only connections to the Clerk host sit in nw's "waiting"
             # state under this block instead of falling back to TCP. The block
@@ -4785,9 +4790,12 @@ jobs:
           printf 'block return out quick proto udp from any to any port 443\n' > /tmp/pf-quic.conf
           sudo pfctl -f /tmp/pf-quic.conf 2>/dev/null || true
           sudo pfctl -E 2>/dev/null || true
-          sudo pfctl -s rules 2>/dev/null | grep -q "udp from any to any port = 443" \
-            && echo "UDP/443 egress: BLOCKED at the packet filter" \
-            || echo "::warning title=QUIC block not applied::pfctl refused the rule."
+          # Read in full, then checked (see the ios-e2e step of the same name).
+          if rules="$(sudo pfctl -s rules 2>/dev/null)" && grep -q "udp from any to any port = 443" <<< "${rules}"; then
+            echo "UDP/443 egress: BLOCKED at the packet filter"
+          else
+            echo "::warning title=QUIC block not applied::pfctl refused the rule."
+          fi
 
       # The shared warm-up also runs again after a recovery reboot, before
       # the one diagnostic retry.

@@ -55,8 +55,12 @@ state="$(getprop "$MARKER")"
 if [ -n "$state" ]; then
     log_i "provisioning already settled ($state)"
 else
-    # Respect an existing owner instead of failing loudly forever.
-    if dumpsys device_policy | grep -q "Device Owner:"; then
+    # Respect an existing owner instead of failing loudly forever. The dump
+    # is read in full, then searched, rather than piped into `grep -q`, which
+    # stops reading at the hit and cuts dumpsys off.
+    owner_present=0
+    case "$(dumpsys device_policy)" in *"Device Owner:"*) owner_present=1 ;; esac
+    if [ "$owner_present" = 1 ]; then
         log_i "a device owner already exists; marking settled without changes"
         setprop "$MARKER" preowned
         setprop "$SETTLED_AT" "$(date +%s)"
