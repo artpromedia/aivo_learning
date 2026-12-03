@@ -13,6 +13,22 @@ const REQUIRE_FULL_MATRIX = process.env.E2E_REQUIRE_STAGING_CREDS === "1";
 const FOCUS_ENTITLEMENT_ALIAS = "focus.entitlement";
 const LEARNER_ALIAS = "learner.alpha";
 const TUTOR_SLUG = "nova";
+/**
+ * The setup hook's own slot. A `beforeAll` gets the config's 60 s test
+ * timeout unless it sets one, and this hook holds far more than a test body
+ * does: two parent sign-ins, the learner sign-in, the stage navigation, the
+ * stage's prepare, the browser Focus start and the parent's listing poll.
+ * Deploy — Staging #1266: the first attempt spent 52 s before the stage even
+ * requested its prepare, and the prepare took 18 s to answer, so the hook was
+ * cut off at 60 s with no prepare diagnostics attached; only the retry could
+ * say that the served-lesson gate had refused the lesson.
+ *
+ * The parts, each already bounded by a wait of its own below: 60 s for the
+ * sign-ins and navigation, 60 s for the prepare, 30 s for one re-prepare
+ * after a setup degrade, 30 s for the parent's listing poll. The config's
+ * 60 s still applies to every test in this file.
+ */
+const FOCUS_SETUP_TIMEOUT_MS = 60_000 + 60_000 + 30_000 + 30_000;
 const missingPrerequisites = [
   ["E2E_BASE_URL", BASE],
   ["JOURNEY_FIXTURE_MANIFEST", MANIFEST],
@@ -465,6 +481,8 @@ test.describe("strict browser Focus lesson lock (real staging browser)", () => {
       !hasVerifiedFocusEntitlement(),
       `fixture alias "${FOCUS_ENTITLEMENT_ALIAS}" is not present and verified; refusing to fabricate Focus entitlement`,
     );
+    // Inside a beforeAll this sets the hook's limit, not the tests'.
+    test.setTimeout(FOCUS_SETUP_TIMEOUT_MS);
     learnerId = resolvedId(LEARNER_ALIAS, "learnerId")!;
     learnerName = resolvedId(LEARNER_ALIAS, "learnerName")!;
     parentContext = await browser.newContext({ baseURL: BASE });
