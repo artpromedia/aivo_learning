@@ -116,6 +116,18 @@ B4 commit (reserve sizing, owner direction 2026-12-03):
 - `docs/runbooks/test-bridge.md`, `docs/mobile-app/04-data-and-offline-sync.md`: sizing and triggers.
 - `infra/grafana/staging-platform-works-dashboard.json`: panel title "floor 3, target 5".
 
+Stored-first commit (`bdf285bb`, owner direction 2026-12-03):
+
+- `services/learning-svc/src/routes/lesson-shell.ts`: under generated-only tenants, prepare claims a matching ready reserve lesson before any fresh generation, on the main path and the empty-authored-cell path; the claim is recorded with cause `stored_first`. With the bridge's authored fallback on (production today), the order stays fresh first with the 8-second deadline.
+- `services/learning-svc/src/lib/metrics.ts`: `stored_first` in the `lesson_reserve_claimed_total` cause label.
+- `services/learning-svc/tests/lesson-reserve.integration.test.ts`: six tests updated to the stored-first order with exact assertions (no model call on a stored serve); the deadline test runs under the bridge with authored fallback on, where fresh-first remains.
+
+Rollover commit (`30094a86`, owner decision 2026-12-03):
+
+- `infra/helm/aivo-service/values-production-{learning-svc,ai-svc}.yaml`: comments only. The window is extended before each expiry until the owned models are qualified; lessons do not revert to `authored_only`. Date (2026-12-16) and the 14-day guard unchanged.
+- `docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md`: the decision, the next extension's timing, the lessons row after the date, DV-1a limited to incidents.
+- `scripts/ci/check-hosted-vendor-window.mjs`, `.github/workflows/hosted-vendor-window-reminder.yml`: messages point to the extension first.
+
 ## Decisions and deviations
 
 1. **B1 scope of "never authored".** Under the bridge with the flag off, both authored paths are closed: generation failure with no reserve (typed 503 `lesson_generation_unavailable`) and the served-gate refusal (typed 503 `lesson_gate_failed`, no authored second pass). Non-bridge tenants under `llm_test_bridge` still get authored lessons; that is the bridge's definition and the prompt did not change it.
@@ -130,12 +142,15 @@ B4 commit (reserve sizing, owner direction 2026-12-03):
    - A subject with no authored lesson at the learner's grade could not have a reserve at all before this commit. Its prepare path generated a lesson, threw it away and answered `no_generated_path`. That would have made the nightly expansion burn one model call per such subject per night.
    - That path now fills and claims like the main path. It applies the 8-second fresh deadline only when a reserve lesson is ready, so with an empty reserve it still waits for the generation as before.
    - Still not done: the fixture reserve top-up before lesson segments (needs a fixture route and a controller step), and the mobile offline cache, which stays at 3 envelopes (`MOBILE_RESERVE_TARGET_LESSONS` in `apps/mobile`, outside PR 1).
-   - The serving order is unchanged: fresh first, then the reserve on a failure or a missed deadline.
+   - The serving order in this commit was fresh first, then the reserve on a failure or a missed deadline. Decision 10 changes it.
 8. **B3 waits on Step 0.**
 9. **Production cost of the reserve.** In production (`AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` "true"), a generated serve to a bridge tenant still schedules the post-serve refill, as on main. The completion refill and the nightly expansion run only for generated-only tenants, so they do not run in production yet.
    - On main, that refill made 3 lessons and the 15-minute sweep wiped them.
    - With this PR the rows are kept, and the refill tops each subject up to 5. That includes subjects on the empty-cell path.
    - Steady state is about the target per active subject per week: rows expire 7 days after their plan day. After that it is one lesson per claim or completion.
+
+10. **Stored first (owner direction 2026-12-03).** The owner explained that lessons are generated ahead so a learner never waits on the network or the model at start time. Where lessons are generated-only, prepare now serves a ready stored lesson first and the post-serve refill replaces it. Reserve rows are made for the learner's current objective and grounding, so this changes latency and model cost, not what is taught. Production keeps fresh first while `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` is "true".
+11. **Rollover (owner decision 2026-12-03).** "Extend before expiry": keep the 14-day guard; each extension is a reviewed release deployed before the date; never fall back to authored lessons on the date. The next extension must be deployed before the end of 2026-12-16 UTC. Stored lessons keep serving through a short gap because serving one makes no model call.
 
 ## Commands and results
 
@@ -164,6 +179,18 @@ All on the merged head `415fdd12` plus this file, with main's `apps/mobile` (nei
 
 The 17 skips are all in `lesson-mode-rendered-helm.test.ts` and its siblings: "helm is not on PATH". CI renders them.
 
+Later commits, same local setup:
+
+| Head | Command | Result |
+|---|---|---|
+| `5f0b734f` (B4) | full learning-svc suite (`bash tests/run-tests.sh`, packages built) | 2113 tests: 2096 pass, 0 fail, 17 skipped |
+| `bdf285bb` (stored first) | `lesson-reserve.integration.test.ts` | 20/20 pass |
+| `bdf285bb` | the 20 reserve files plus the 5 empty-cell files | 183 tests: 166 pass, 0 fail, 17 skipped |
+| `bdf285bb` | `npx tsc --noEmit -p .` in learning-svc | exit 0 |
+| `30094a86` (rollover) | `node scripts/ci/check-hosted-vendor-window.mjs`; same with `--now 2026-12-14` | OK; FAIL HOSTED-WINDOW-CLOSING with the new "extend it now" message, as intended |
+| `30094a86` | `node --test scripts/ci/__tests__/check-hosted-vendor-window.test.mjs`, `check-learning-svc-lesson-mode.test.mjs`; `node scripts/ci/check-learning-svc-lesson-mode.mjs` | 12/12, 13/13 pass; exit 0 |
+| `30094a86` | `actionlint .github/workflows/hosted-vendor-window-reminder.yml` | exit 0 |
+
 ## PR 2 dry run
 
 A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`15270763`), then `antigravity/mobile-e2e-bug3-bug4-handoff-scroll` (`203940d1`) cleanly. `devin/e2e-pr2-iep-client` (`71b3f042`) then conflicts in `e2e/fixtures/required-state.yaml`, `scripts/ops/staging-fixture-controller-core.mts`, `scripts/__tests__/staging-fixture-controller.test.mjs` (the transitional `learner.alpha.iep` blocks, as Devin's merge note says) and `docs/agent-handoff/mobile-e2e-shard-fixes/handoff-devin-r2.md` (both branches add it). Not resolved yet: PR 2 is cut from main after PR 1 merges.
@@ -176,8 +203,8 @@ A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`152707
 
 ## Open questions for the owner
 
-1. Serving order: the reserve is served only when a fresh generation fails or misses its deadline. Should a ready reserve lesson be served first, with fresh generation replacing it in the background? Reserve rows are made for the learner's current objective, so serving them first does not change what is taught, only latency and model cost.
-2. Production values say to revert to `authored_only` by 2026-12-16. That conflicts with "never authored". Keep the date, move it, or replace the revert with `paused`?
+1. Answered 2026-12-03: serve a stored lesson first (decision 10).
+2. Answered 2026-12-03: extend before each expiry, never revert lessons to `authored_only` (decision 11).
 3. `AIVO_TEST_BRIDGE_KILL_SWITCH` empties the bridge tenant list (`activeTestBridgeTenants` in `lesson-script-mode.ts`), so every tenant is served authored lessons while it is on. With authored fallback off, should the kill switch pause lessons instead?
 4. Tenants not in the Vault `AIVO_TEST_BRIDGE_TENANTS` list get `authored_only` under `llm_test_bridge`. If every lesson is generated, either every tenant is listed (`*`, each call still gated on guardian third-party AI consent) or unlisted tenants get the typed 503 instead of an authored lesson.
 5. Self-hosted models by 2026-12-15: learning-svc has no per-tenant owned-model generation path. `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` makes `isTestBridgeTenant` false, so a cut-over tenant is served `authored_only`. Generated lessons on owned models need `llm_required`, which needs a sealed eval scorecard for the release image (`pnpm lesson:eval` with `SEAL=1`, `lesson:eval:verify`, the Secret and `lessonScorecard` wiring; content-certification, Phase B). That needs the owner's go-ahead.
