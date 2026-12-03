@@ -82,3 +82,24 @@ Admin and QA views (`/platform/model-readiness` in `apps/platform-admin`) render
 
 - Grafana dashboard: `infra/grafana/test-bridge-ops.json` (traffic, 24h spend, refusals by `stop_details.category`, SDK errors, daily cap / kill-switch degradations).
 - Live operator snapshot: `GET /api/ai/routing/status` (`testBridge` key).
+- Alert `LessonReserveDepthLow` (`infra/prometheus/staging-platform-works-alerts.yaml`): fires when any learner/tutor pair in a subject has fewer ready reserve lessons than `RESERVE_MIN_LESSONS` for 30 minutes. learning-svc exports the gauge as `lesson_reserve_depth{subject,measure}`, with no service prefix and no tenant or learner label. Every 15-minute reserve sweep refreshes it.
+
+### Reserve depth and the Phase A production evidence
+
+With `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` off, a bridge learner whose fresh generation fails is served from their reserve of generated lessons, or gets the typed 503 when the reserve is empty. The reserve is filled when a lesson is served (`fresh_serve` / `claim` triggers), on the hub's first fill, and by the nightly fill. Ready rows expire seven days after their plan day.
+
+The gauge's measures:
+
+| measure | meaning |
+|---|---|
+| `ready_lessons` (`ready_days` is a legacy alias) | ready lessons summed over every learner/tutor pair in the subject |
+| `pairs_below_floor` | learner/tutor pairs below `RESERVE_MIN_LESSONS` |
+| `min_ready_lessons` | the lowest ready depth of any single learner/tutor pair in the subject |
+
+The production PR for Phase A needs every active staging learner's reserve at 3 or more lessons for at least 48 hours. In staging Prometheus:
+
+```promql
+min_over_time(min(lesson_reserve_depth{measure="min_ready_lessons"})[48h:15m]) >= 3
+```
+
+An empty result means the condition failed at some point in the window. The gauge only counts learner/tutor pairs that have had at least one reserve row. A learner who never had a reserve fill is not in it, so also check `lesson_reserve_empty_total` (fresh failures with nothing in reserve) over the same window.

@@ -40,7 +40,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "min(learning_svc_lesson_reserve_depth)"
+          "expr": "min(lesson_reserve_depth{measure=\"min_ready_lessons\"})"
         }
       ]
     },
@@ -100,13 +100,13 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Lesson Reserve Depth by Tenant & Subject",
+      "title": "Lowest Learner Reserve Depth by Subject",
       "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
       "targets": [
         {
           "refId": "A",
-          "legendFormat": "{{tenant_id}} / {{subject}}",
-          "expr": "min by (tenant_id, subject) (learning_svc_lesson_reserve_depth)"
+          "legendFormat": "{{subject}}",
+          "expr": "max by (subject) (lesson_reserve_depth{measure=\"min_ready_lessons\"})"
         }
       ]
     },

@@ -36,6 +36,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { getTemplatesForTutor, type LessonTemplate } from "@aivo/lesson-shell";
+import { exportMetrics } from "@aivo/observability";
 import {
   RESERVE_INVALIDATION_REASONS,
   RESERVE_MIN_DAYS,
@@ -1015,6 +1016,41 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
   assert.equal(alertsLow[0]!.readyLessons, 1);
   assert.equal(alertsLow[0]!.minLessons, 2);
   assert.equal(alertsLow[0]!.targetLessons, 3);
+
+  // The gauge the LessonReserveDepthLow alert and the Phase A evidence query
+  // read: exported WITHOUT a service prefix, labelled by subject and measure
+  // only (no tenant or learner id), with the lowest single-pair depth.
+  assert.deepEqual(m2.subjects, [{ subject: "Mathematics", readyItems: 1, pairs: 1, pairsBelowFloor: 1, minReadyLessons: 1 }]);
+  const exposition = exportMetrics();
+  assert.match(exposition, /^lesson_reserve_depth\{measure="pairs_below_floor",subject="Mathematics"\} 1$/m);
+  assert.match(exposition, /^lesson_reserve_depth\{measure="min_ready_lessons",subject="Mathematics"\} 1$/m);
+  assert.doesNotMatch(exposition, /learning_svc_lesson_reserve_depth/);
+  assert.doesNotMatch(exposition, new RegExp(LEARNER_A));
+  // The repo's alert rule reads the series this service exports.
+  const rules = readFileSync(path.join(REPO_ROOT, "infra/prometheus/staging-platform-works-alerts.yaml"), "utf8");
+  const rule = /- alert: LessonReserveDepthLow\n\s+expr: \|\n\s+(.+)\n/.exec(rules);
+  assert.ok(rule, "LessonReserveDepthLow rule present");
+  assert.match(rule[1]!, /\blesson_reserve_depth\{measure="pairs_below_floor"\}/);
+  assert.doesNotMatch(rule[1]!, /learning_svc_lesson_reserve_depth|tenant_id/);
+
+  // A second learner at depth 3 in the same subject: the sum rises, the minimum does not.
+  await fillShellReserve(
+    fake.db,
+    {
+      tenantId: TENANT_A,
+      learnerId: LEARNER_B,
+      tutorSlug: "nova",
+      subject: "Mathematics",
+      profileRevision: "rev:1",
+      learnerContextDigest: "sha256:d2",
+      cell,
+      trigger: "enrollment",
+      now: new Date("2026-11-30T12:00:00Z"),
+    },
+    { decision: AUTHORED_DECISION },
+  );
+  const m3 = await emitReserveDepthMetrics(fake.db, { tenantId: TENANT_A });
+  assert.deepEqual(m3.subjects, [{ subject: "Mathematics", readyItems: 4, pairs: 2, pairsBelowFloor: 1, minReadyLessons: 1 }]);
 });
 
 test("WS6.5 web service worker reserve script and client wrapper enforce TTL expiry, gate receipts, and PURGE_LEARNER_RESERVE", async () => {

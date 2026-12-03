@@ -1505,6 +1505,12 @@ export interface ReserveHealthRow {
   readyItems: number;
   pairs: number;
   pairsBelowFloor: number;
+  /**
+   * The lowest ready depth of any one learner/tutor pair in this subject. The
+   * sum (`readyItems`) hides a learner at 0 behind others at 5; this does not,
+   * and it carries no learner id.
+   */
+  minReadyLessons: number;
 }
 
 export interface EmitReserveDepthMetricsOptions {
@@ -1586,8 +1592,10 @@ export async function emitReserveDepthMetrics(
       readyItems: 0,
       pairs: 0,
       pairsBelowFloor: 0,
+      minReadyLessons: rec.readyLessons,
     };
     existing.readyItems += rec.readyLessons;
+    existing.minReadyLessons = Math.min(existing.minReadyLessons, rec.readyLessons);
     existing.pairs += 1;
     if (rec.belowMinimum) {
       existing.pairsBelowFloor += 1;
@@ -1614,6 +1622,7 @@ export async function emitReserveDepthMetrics(
     lessonReserveDepth.set(row.readyItems, { subject: row.subject, measure: "ready_lessons" });
     lessonReserveDepth.set(row.readyItems, { subject: row.subject, measure: "ready_days" });
     lessonReserveDepth.set(row.pairsBelowFloor, { subject: row.subject, measure: "pairs_below_floor" });
+    lessonReserveDepth.set(row.minReadyLessons, { subject: row.subject, measure: "min_ready_lessons" });
   }
   return { observed, alerts, subjects };
 }
