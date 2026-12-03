@@ -1,12 +1,18 @@
 import * as React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { Linking, Share } from "react-native";
+import { Share } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 
 const mockScope = { learner: "a", actor: "adult-a", role: "parent", intent: null as { params: Record<string, string>; query: Record<string, string> } | null };
 const mockNavigate = jest.fn();
 const mockBack = jest.fn();
 const mockRead = jest.fn();
 const mockAck = jest.fn();
+const mockCreateWebHandoff = jest.fn();
+jest.mock("expo-web-browser", () => ({
+  openBrowserAsync: jest.fn(),
+  getCustomTabsSupportingBrowsersAsync: jest.fn(),
+}));
 jest.mock("@mobile/AppContext", () => ({
   useSessionUserId: () => mockScope.actor,
   useApp: () => ({ activeLearnerId: mockScope.learner, currentUser: { userId: mockScope.actor }, role: mockScope.role, intent: mockScope.intent, navigate: mockNavigate, goBack: mockBack, canGoBack: true }),
@@ -17,7 +23,7 @@ jest.mock("@mobile/i18n", () => ({
 }));
 jest.mock("@mobile/shared", () => ({
   api: {
-    createWebHandoff: jest.fn().mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } }),
+    createWebHandoff: (...args: unknown[]) => mockCreateWebHandoff(...args),
     getWebHandoff: jest.fn(),
   },
 }));
@@ -27,6 +33,8 @@ jest.mock("@/lib/api/learning-experience/learner-voice", () => ({
 }));
 import { ParentSupportRequests } from "@mobile/screens/ParentSupportRequests";
 import { WebHandoff } from "@mobile/screens/WebHandoff";
+const openBrowser = jest.mocked(WebBrowser.openBrowserAsync);
+const getCustomTabsBrowsers = jest.mocked(WebBrowser.getCustomTabsSupportingBrowsersAsync);
 const s = (key: string) => `learningExperience.supportRequests.${key}`;
 const h = (key: string) => `mobile.pages.webHandoff.${key}`;
 const share = (id = "share-a", text = "A private request", ackStatus = "pending") => ({ id, subjectKind: "support_card", status: "active", ackStatus, preview: { requests: [{ expression: { value: text } }] } });
@@ -39,6 +47,14 @@ function deferred() {
 }
 beforeEach(() => {
   jest.clearAllMocks(); mockRead.mockReset(); mockAck.mockReset();
+  mockCreateWebHandoff.mockReset().mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } });
+  openBrowser.mockReset().mockResolvedValue({ type: "opened" } as WebBrowser.WebBrowserResult);
+  getCustomTabsBrowsers.mockReset().mockResolvedValue({
+    preferredBrowserPackage: "com.android.chrome",
+    defaultBrowserPackage: "com.android.chrome",
+    browserPackages: ["com.android.chrome"],
+    servicePackages: ["com.android.chrome"],
+  });
   mockScope.learner = "a"; mockScope.actor = "adult-a"; mockScope.role = "parent";
   mockScope.intent = { params: { path: "/teacher/review-queue" }, query: {} };
   mockRead.mockResolvedValue(ok());
@@ -104,46 +120,49 @@ describe("D10 native inbox (deterministic component fixtures)", () => {
 
 describe("D10 native browser handoff (mock OS bridge, not device evidence)", () => {
   it("makes browser refusal observable and retries only the approved URL", async () => {
-    const launch = jest.spyOn(Linking, "openURL").mockRejectedValueOnce(new Error("OS refused")).mockResolvedValue(undefined);
+    openBrowser.mockRejectedValueOnce(new Error("OS refused")).mockResolvedValue({ type: "opened" } as WebBrowser.WebBrowserResult);
     const page = render(<WebHandoff />); fireEvent.press(screen.getByRole("button", { name: h("open") }));
     await screen.findByText(h("launchFailed"));
-    expect(screen.getByText("https://aivolearning.com/teacher/review-queue")).toBeTruthy();
+    expect(screen.getByText("https://app.aivolearning.com/teacher/review-queue")).toBeTruthy();
     fireEvent.press(screen.getByRole("button", { name: h("retry") })); await screen.findByText(h("opened"));
-    expect(launch.mock.calls).toEqual([["https://aivolearning.com/teacher/review-queue"], ["https://aivolearning.com/teacher/review-queue"]]);
+    expect(openBrowser.mock.calls).toEqual([["https://app.aivolearning.com/teacher/review-queue"], ["https://app.aivolearning.com/teacher/review-queue"]]);
     page.rerender(<WebHandoff />);
     expect(screen.getByText(h("opened"))).toBeTruthy();
   });
   it("shares the exact approved link and does not call dismissal a website success", async () => {
-    jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("cancelled"));
+    openBrowser.mockRejectedValue(new Error("cancelled"));
     const sharing = jest.spyOn(Share, "share").mockResolvedValue({ action: Share.dismissedAction });
     render(<WebHandoff />); fireEvent.press(screen.getByRole("button", { name: h("open") })); await screen.findByText(h("launchFailed"));
     fireEvent.press(screen.getByRole("button", { name: h("shareLink") }));
-    await waitFor(() => expect(sharing).toHaveBeenCalledWith({ message: "https://aivolearning.com/teacher/review-queue" }));
+    await waitFor(() => expect(sharing).toHaveBeenCalledWith({ message: "https://app.aivolearning.com/teacher/review-queue" }));
     expect(screen.queryByText(h("opened"))).toBeNull();
   });
   it("reports share failure while preserving the selectable link", async () => {
-    jest.spyOn(Linking, "openURL").mockRejectedValue(new Error("refused")); jest.spyOn(Share, "share").mockRejectedValue(new Error("share refused"));
+    openBrowser.mockRejectedValue(new Error("refused")); jest.spyOn(Share, "share").mockRejectedValue(new Error("share refused"));
     render(<WebHandoff />); fireEvent.press(screen.getByRole("button", { name: h("open") })); await screen.findByText(h("launchFailed"));
     fireEvent.press(screen.getByRole("button", { name: h("shareLink") })); await screen.findByText(h("shareFailed"));
-    expect(screen.getByText("https://aivolearning.com/teacher/review-queue").props.selectable).toBe(true);
+    expect(screen.getByText("https://app.aivolearning.com/teacher/review-queue").props.selectable).toBe(true);
   });
   it("suppresses duplicate launches and discards a late result after context change", async () => {
-    const late = deferred(); const launch = jest.spyOn(Linking, "openURL").mockReturnValue(late.promise);
+    const late = deferred();
+    mockCreateWebHandoff.mockReturnValue(late.promise);
     const page = render(<WebHandoff />); const button = screen.getByRole("button", { name: h("open") });
     fireEvent.press(button); fireEvent.press(button);
-    await waitFor(() => expect(launch).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(mockCreateWebHandoff).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: h("opening") })).toBeDisabled();
     mockScope.actor = "adult-b"; page.rerender(<WebHandoff />);
-    await act(async () => late.resolve(undefined)); expect(screen.queryByText(h("opened"))).toBeNull();
+    await act(async () => late.resolve({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } }));
+    expect(openBrowser).not.toHaveBeenCalled();
+    expect(screen.queryByText(h("opened"))).toBeNull();
   });
   it.each(["https://evil.test/teacher/review-queue", "/not-approved", "/teacher/review-queue?next=https://evil.test", "/teacher/access/../../privacy", "/teacher/review-queue#fragment"])("keeps unapproved paths closed: %s", (path) => {
-    mockScope.intent = { params: { path }, query: {} }; const launch = jest.spyOn(Linking, "openURL");
+    mockScope.intent = { params: { path }, query: {} };
     render(<WebHandoff />); expect(screen.getByRole("button", { name: h("open") })).toBeDisabled();
-    fireEvent.press(screen.getByRole("button", { name: h("open") })); expect(launch).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByRole("button", { name: h("open") })); expect(openBrowser).not.toHaveBeenCalled();
   });
   it.each(["/teacher/quizzes/quiz-a/submissions/submission-a?learner=a", "/teacher/access?learner=a&grant=grant-a", "/therapist/iep-input/request-a?learner=a"])("still opens an approved route: %s", async (path) => {
-    mockScope.intent = { params: { path }, query: {} }; const launch = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    mockScope.intent = { params: { path }, query: {} };
     render(<WebHandoff />); fireEvent.press(screen.getByRole("button", { name: h("open") })); await screen.findByText(h("opened"));
-    expect(launch).toHaveBeenCalledWith(`https://aivolearning.com${path}`);
+    expect(openBrowser).toHaveBeenCalledWith(`https://app.aivolearning.com${path}`);
   });
 });

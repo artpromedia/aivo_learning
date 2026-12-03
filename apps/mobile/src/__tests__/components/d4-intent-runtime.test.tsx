@@ -1,6 +1,11 @@
 import * as React from "react";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import * as WebBrowser from "expo-web-browser";
+
+jest.mock("expo-web-browser", () => ({
+  openBrowserAsync: jest.fn(),
+  getCustomTabsSupportingBrowsersAsync: jest.fn(),
+}));
 
 const route = { current: null as { screen: string; params: Record<string, string>; query: Record<string, string>; subview?: string } | null };
 const active = { current: "learner-a" };
@@ -184,17 +189,17 @@ describe("D4 mounted intent consumers", () => {
       params: { path: "/teacher/review-queue?learner=learner-a&status=confirmed&filter=all" },
       query: { learner: "learner-a" },
     };
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
+    const openBrowser = jest.mocked(WebBrowser.openBrowserAsync);
+    openBrowser.mockReset().mockResolvedValue({ type: "opened" } as WebBrowser.WebBrowserResult);
     render(<WebHandoff />);
 
     expect(screen.getByText('mobile.pages.webHandoff.learner {"learner":"learner-a"}')).toBeTruthy();
     const openButton = screen.getByRole("button", { name: "mobile.pages.webHandoff.open" });
     expect(openButton.props.accessibilityState?.disabled).not.toBe(true);
     await act(async () => fireEvent.press(openButton));
-    expect(openURL).toHaveBeenCalledWith(
-      "https://aivolearning.com/teacher/review-queue?learner=learner-a&pendingOnly=1",
+    expect(openBrowser).toHaveBeenCalledWith(
+      "https://app.aivolearning.com/teacher/review-queue?learner=learner-a&pendingOnly=1",
     );
-    openURL.mockRestore();
   });
 
   it("marks a pending-only notice when a decision filter arrives in the route intent query", async () => {
@@ -204,14 +209,14 @@ describe("D4 mounted intent consumers", () => {
       params: { path: "/teacher/review-queue" },
       query: { status: "confirmed" },
     };
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
+    const openBrowser = jest.mocked(WebBrowser.openBrowserAsync);
+    openBrowser.mockReset().mockResolvedValue({ type: "opened" } as WebBrowser.WebBrowserResult);
     render(<WebHandoff />);
 
     await act(async () => fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" })));
-    expect(openURL).toHaveBeenCalledWith(
-      "https://aivolearning.com/teacher/review-queue?pendingOnly=1",
+    expect(openBrowser).toHaveBeenCalledWith(
+      "https://app.aivolearning.com/teacher/review-queue?pendingOnly=1",
     );
-    openURL.mockRestore();
   });
 
   it("distinguishes unavailable this-week evidence from confirmed empty evidence", async () => {

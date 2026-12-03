@@ -44,12 +44,14 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
  */
 
 const mockSetScreen = jest.fn();
+const mockNavigate = jest.fn();
 const mockFocusExit = jest.fn(async () => {});
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     scenario: "populated",
     setScreen: mockSetScreen,
+    navigate: mockNavigate,
     currentUser: { userId: "l-1", role: "learner" },
     stageTutor: "nova",
   }),
@@ -466,28 +468,60 @@ test.each([
   result.unmount();
 });
 
-test("a lesson the server will keep refusing offers Go back, never Try again", () => {
+test("a lesson the server will keep refusing offers Go back and ready tutors, never Try again or a template", () => {
+  mockSetScreen.mockClear();
+  mockNavigate.mockClear();
+  const start = jest.fn();
   mockView = viewAt({
     status: "error",
+    lesson: null,
+    step: null,
     errorCode: "lesson_generation_unavailable" as never,
-    prepareRefusal: { retryable: false, readyTutors: [] },
+    prepareRefusal: {
+      retryable: false,
+      readyTutors: [{ tutorSlug: "sage", subject: "Reading", nextLessonTitle: "Main idea" }],
+    },
+    start,
   } as never);
   const result = render(<TutorStage />);
+  expect(screen.getByTestId("lesson-prepare-refusal")).toBeTruthy();
   expect(screen.getByText("This lesson isn't ready yet. Your work is saved. Pick something else for now.")).toBeTruthy();
-  expect(screen.getByText("Go back")).toBeTruthy();
+  expect(screen.getByText("You can start one of these now")).toBeTruthy();
   expect(screen.queryByText("Try again")).toBeNull();
+  expect(screen.queryByTestId("lesson-root-welcome")).toBeNull();
+  expect(screen.queryByTestId("lesson-next")).toBeNull();
+
+  fireEvent.press(screen.getByTestId("lesson-ready-tutor-sage"));
+  expect(mockNavigate).toHaveBeenCalledWith(
+    "stage",
+    expect.objectContaining({ stageTutor: "sage" }),
+  );
+
+  fireEvent.press(screen.getByText("Go back"));
+  expect(mockSetScreen).toHaveBeenCalledWith("home");
+  expect(start).not.toHaveBeenCalled();
   result.unmount();
 });
 
-test("a refusal the server calls retryable keeps Try again", () => {
+test("a refusal the server calls retryable keeps Try again and never renders a template", () => {
+  const start = jest.fn();
   mockView = viewAt({
     status: "error",
+    lesson: null,
+    step: null,
     errorCode: "lesson_generation_unavailable" as never,
     prepareRefusal: { retryable: true, readyTutors: [] },
+    start,
   } as never);
   const result = render(<TutorStage />);
+  expect(screen.getByTestId("lesson-prepare-refusal")).toBeTruthy();
   expect(screen.getByText("We couldn't get this lesson ready. Your work is saved. Please try again soon.")).toBeTruthy();
-  expect(screen.getByText("Try again")).toBeTruthy();
+  expect(screen.queryByText("Go back")).toBeNull();
+  expect(screen.queryByTestId("lesson-root-welcome")).toBeNull();
+  expect(screen.queryByTestId("lesson-next")).toBeNull();
+
+  fireEvent.press(screen.getByText("Try again"));
+  expect(start).toHaveBeenCalledTimes(1);
   result.unmount();
 });
 

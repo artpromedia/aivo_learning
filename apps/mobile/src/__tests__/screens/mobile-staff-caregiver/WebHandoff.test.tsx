@@ -107,6 +107,43 @@ describe("WebHandoff", () => {
     }
   });
 
+  it("shows launchFailed with selectable link and Share action when Android has no Custom Tabs browser", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    getCustomTabsBrowsers.mockResolvedValueOnce({
+      preferredBrowserPackage: undefined,
+      defaultBrowserPackage: undefined,
+      browserPackages: [],
+      servicePackages: [],
+    });
+    try {
+      render(<WebHandoff />);
+      fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" }));
+      expect(await screen.findByText("mobile.pages.webHandoff.launchFailed")).toBeTruthy();
+      expect(screen.getByText("https://app.aivolearning.com/teacher/review-queue?learner=learner-1")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "mobile.pages.webHandoff.shareLink" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "mobile.pages.webHandoff.retry" })).toBeTruthy();
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
+  it("shows launchFailed with next action when Android Custom Tabs browser lookup throws", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    getCustomTabsBrowsers.mockRejectedValueOnce(new Error("PackageManager unavailable"));
+    try {
+      render(<WebHandoff />);
+      fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" }));
+      expect(await screen.findByText("mobile.pages.webHandoff.launchFailed")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "mobile.pages.webHandoff.shareLink" })).toBeTruthy();
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
   it("shows launchFailed when openBrowserAsync rejects", async () => {
     openBrowser.mockRejectedValueOnce(new Error("no browser"));
     render(<WebHandoff />);

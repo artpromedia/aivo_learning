@@ -36,7 +36,7 @@ test("teacher classroom-sync parity row renders TeacherWeekly", () => {
 
 test("TeacherWeekly web handoff is a working link carrying the class context", () => {
   const src = read("apps/mobile/src/screens/TeacherWeekly.tsx");
-  assert.match(src, /Linking\.openURL/);
+  assert.match(src, /WebBrowser\.openBrowserAsync/);
   assert.match(src, /\/teacher\/classroom-sync\?classId=/);
   // Refresh-on-return: the screen re-reads after the web hop.
   assert.match(src, /AppState\.addEventListener/);
