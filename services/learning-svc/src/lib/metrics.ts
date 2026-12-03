@@ -213,7 +213,7 @@ const lessonReserveFilledTotal = createCounter("lesson_reserve_filled_total", ["
  */
 export const lessonReserveDepth = createGauge("lesson_reserve_depth", ["subject", "measure"]);
 
-export function recordReserveClaimed(args: { tutorSlug: string; format: string; cause: "fresh_failed" | "fresh_deadline" }): void {
+export function recordReserveClaimed(args: { tutorSlug: string; format: string; cause: "fresh_failed" | "fresh_deadline" | "stored_first" }): void {
   lessonReserveClaimedTotal.increment(1, { tutor: args.tutorSlug, format: args.format, cause: args.cause });
 }
 
