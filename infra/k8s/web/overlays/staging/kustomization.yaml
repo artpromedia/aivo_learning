@@ -114,8 +114,8 @@ patches:
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS, value: "true" }
-      # Focus flags explicitly OFF in Phase 1 unless device testing is scheduled.
-      - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "false" }
+      # Web Browser Focus enabled on staging for deployment testing; native mobile/device tiers stay OFF.
+      - { op: replace, path: /data/AIVO_FEATURE_FOCUS_SESSIONS, value: "true" }
       # Marketing approval flags for STAGING — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
       # owner, and legal sign-off for trust.* / named partners; see
