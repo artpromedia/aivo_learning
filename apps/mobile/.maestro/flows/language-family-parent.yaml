@@ -23,14 +23,32 @@ tags:
 # the scroll content (navchrome.tsx) and Maestro counts an element under it
 # as 100% visible. Nightly 34080823767 (android shard 2): the scroll settled
 # with the button at y=2203–2319 under the tab bar (y=2211–2337), so the tap
-# at (540,2261) landed on the IEP tab and the sheet never opened. The flow
-# has died on this same sheet wait in every nightly since 2026-08-30.
-- scrollUntilVisible:
-    element:
-      id: "family-language-action"
-    direction: DOWN
-    timeout: 20000
-    centerElement: true
+# at (540,2261) landed on the IEP tab and the sheet never opened.
+# On iOS (run 47167137880 shard 5), the Security card directly below loads
+# sessions asynchronously, so centering retries never settle even while
+# family-language-action is on screen. Keep centerElement on Android only and
+# let the scroll settle for 500 ms on both platforms.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "family-language-action"
+          direction: DOWN
+          timeout: 20000
+          waitToSettleTimeoutMs: 500
+          centerElement: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "family-language-action"
+          direction: DOWN
+          timeout: 20000
+          waitToSettleTimeoutMs: 500
 - assertVisible: "Set the family learning language"
 - tapOn:
     id: "family-language-action"

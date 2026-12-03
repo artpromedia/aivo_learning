@@ -1,6 +1,7 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
-import { AppState, Linking, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { Text } from "../components/ApprovedType";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, TARGET, useResponsive, SPACE } from "@mobile/theme";
@@ -739,7 +740,36 @@ function standardTone(status: EditableStandard["validationStatus"]): Tone {
 type ReviewSubView = "editor" | { source: { objectiveKey: string } };
 
 const webOrigin = () =>
-  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
+  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com").replace(/\/+$/, "");
+
+/**
+ * Open a web handoff inside an in-app browser session (Custom Tab on Android,
+ * SFSafariViewController on iOS). On Android we resolve the Custom Tabs browser
+ * package explicitly so Android's verified App Link for app.aivolearning.com
+ * does not intercept the implicit ACTION_VIEW intent and bounce back into this
+ * app. Calls `onLaunched` immediately after initiating the browser because iOS
+ * resolves `openBrowserAsync` only when the user closes the sheet.
+ */
+async function openHandoffBrowser(url: string, onLaunched: () => void): Promise<void> {
+  let options: WebBrowser.WebBrowserOpenOptions | undefined;
+  if (Platform.OS === "android" && typeof WebBrowser.getCustomTabsSupportingBrowsersAsync === "function") {
+    try {
+      const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
+      const browserPackage =
+        browsers?.preferredBrowserPackage ||
+        browsers?.defaultBrowserPackage ||
+        browsers?.browserPackages?.[0];
+      if (browserPackage) options = { browserPackage };
+    } catch {
+      /* Fall back to default Custom Tabs resolution. */
+    }
+  }
+  const browserPromise = options
+    ? WebBrowser.openBrowserAsync(url, options)
+    : WebBrowser.openBrowserAsync(url);
+  onLaunched();
+  await browserPromise;
+}
 
 /**
  * The exact version-bound web deep link (CONTRACT §3) as an absolute URL, or
@@ -1359,10 +1389,12 @@ function ReviewView({
       /* No receipt: the exact link still opens; the web signs the teacher in itself. */
     }
     try {
-      await Linking.openURL(url);
-      handoffPending.current = counts;
-      setHandoff("opened");
+      await openHandoffBrowser(url, () => {
+        handoffPending.current = counts;
+        setHandoff("opened");
+      });
     } catch {
+      handoffPending.current = null;
       setHandoff("failed");
     }
   };

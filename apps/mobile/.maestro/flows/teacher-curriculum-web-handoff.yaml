@@ -139,14 +139,19 @@ tags:
 - tapOn:
     text: "No thanks"
     optional: true
+# Chrome Custom Tabs (WebBrowser.openBrowserAsync) renders only the host in its
+# toolbar (and on the DNS error page for this non-resolving test origin), never
+# the path or query string. Assert the Custom Tab host, its Close control, and
+# that the app did not foreground again; the exact path, versionId, and handoff
+# receipt query are verified by unit tests and Android logcat capture.
 - extendedWaitUntil:
     visible:
-      text: '.*web.aivo-handoff.test/teacher/syllabus\?versionId=${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}.*'
+      text: '.*web\.aivo-handoff\.test.*'
     timeout: 20000
-- extendedWaitUntil:
-    visible:
-      text: ".*handoff=.*"
-    timeout: 10000
+- assertVisible:
+    text: ".*Close.*"
+- assertNotVisible:
+    id: "source-view"
 - takeScreenshot: teacher-curriculum-web-handoff-chrome
 - pressKey: Back
 - extendedWaitUntil:

@@ -1373,6 +1373,7 @@ jobs:
       # so the flows drive the app against the STAGING seed the MAESTRO_* vars
       # describe.
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      EXPO_PUBLIC_WEB_ORIGIN: https://web.aivo-handoff.test
       # Clerk dual mode (ADR 0022): the staging-instance PUBLISHABLE key is
       # public by design; the fixed test-mode OTP only works for +clerk_test
       # addresses on the dev instance.
@@ -3276,6 +3277,7 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      EXPO_PUBLIC_WEB_ORIGIN: https://web.aivo-handoff.test
       # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-build.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
