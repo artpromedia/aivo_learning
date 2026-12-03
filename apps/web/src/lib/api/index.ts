@@ -83,7 +83,7 @@ import type {
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { accessMutationHeaders, type AccessMutationOptions } from "./stepup";
 import { parseAccessMutation, parseInviteRevocation, strictAccessResult } from "./mutation-receipt";
-import { parseConsentStatus } from "./consent-status";
+import { parseConsentStatus, parseThirdPartyAiDecisionStatus } from "./consent-status";
 import { parseWebHandoffResult, type WebHandoffReceipt } from "./web-handoffs";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./wire/timeout";
 import { normalizeFreeActivation } from "./wire/free-activation";
@@ -7072,6 +7072,20 @@ export const getConsentStatus = async (learnerId: ID): Promise<Result<ConsentSta
   const result = await call<unknown>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`);
   if (result.status !== "success") return { status: result.status, error: result.error };
   const data = parseConsentStatus(result.data, learnerId);
+  return data ? { status: "success", data } : { status: "error", error: { code: "INVALID_CONSENT_STATUS", message: "Consent status unavailable" } };
+};
+/** The consent status plus the facts the one-time third-party-AI question
+ * reads (owner decision 2026-12-03; lib/consent/enrollment-ai-consent.ts):
+ * whether an active GUARDIAN decision exists, and whether any consent for the
+ * learner ever carried `third_party_ai`. */
+export interface ThirdPartyAiDecisionStatus extends ConsentStatus {
+  guardianActive: boolean;
+  thirdPartyAiEverGranted: boolean;
+}
+export const getThirdPartyAiDecisionStatus = async (learnerId: ID): Promise<Result<ThirdPartyAiDecisionStatus>> => {
+  const result = await call<unknown>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}&include=third_party_ai_decision`);
+  if (result.status !== "success") return { status: result.status, error: result.error };
+  const data = parseThirdPartyAiDecisionStatus(result.data, learnerId);
   return data ? { status: "success", data } : { status: "error", error: { code: "INVALID_CONSENT_STATUS", message: "Consent status unavailable" } };
 };
 export const revokeConsent = (learnerId: ID) =>
