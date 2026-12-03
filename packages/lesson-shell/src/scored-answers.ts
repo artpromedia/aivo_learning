@@ -15,9 +15,6 @@ function pushLeaves(value: unknown, push: Push, skip: ReadonlySet<string> = NO_K
 }
 
 const NO_KEYS: ReadonlySet<string> = new Set();
-const ANSWER_TAG: ReadonlySet<string> = new Set(["kind"]);
-/** A pixel program statement's `op` names the statement, as `kind` names an answer. */
-const PIXEL_STATEMENT_TAG: ReadonlySet<string> = new Set(["op"]);
 
 /**
  * The values of a scene answer that decide a verdict.
@@ -31,14 +28,15 @@ const PIXEL_STATEMENT_TAG: ReadonlySet<string> = new Set(["op"]);
  * `solution` of a values answer; the `accepted` / `accept` lists of assign,
  * sequence and assignments answers; a path's `from`, `to`, `mustVisit` and
  * `maxSteps`; an echo's `pattern`; and a program's reference `solution` and
- * hidden tests (inputs and the output they expect).
+ * hidden tests (inputs and the output they expect). A program's statements
+ * count whole, `op` included: the ops ("move", "turnLeft") are the cards the
+ * learner places, so for a program they are the answer, not a tag.
  *
  * Not counted, because none of it is a value a learner gives or the server
  * holds back:
- * - `kind` on every answer, and `op` on each statement of a program, are
- *   discriminator tags ("values", "range", "repeat"). The text guards match
- *   by substring, so a tag refused any copy with the ordinary word in it:
- *   "the x values", "arrange", "repeat it".
+ * - `kind` on every answer is a discriminator tag ("values", "range"). The
+ *   text guards match by substring, so the tag refused any copy with the
+ *   ordinary word in it: "the x values", "arrange".
  * - a choice's `options`, `question` and `reduced` are its stimulus: the
  *   options other than `correct` are distractors, as on a step's own
  *   choices, and `reduced` is a list of option indexes for a render flag.
@@ -62,7 +60,7 @@ function pushSceneAnswerValues(answer: SceneAnswer, push: Push): void {
       pushLeaves(answer.mustVisit, push);
       return;
     case "program":
-      pushLeaves(answer.solution, push, PIXEL_STATEMENT_TAG);
+      pushLeaves(answer.solution, push);
       for (const test of answer.hiddenTests ?? []) {
         pushLeaves(test.inputs, push);
         pushLeaves(test.expectSay, push);
@@ -97,10 +95,11 @@ function pushSceneAnswerValues(answer: SceneAnswer, push: Push): void {
     default: {
       // A new answer kind must decide above what it scores: this line stops
       // compiling until it does. At run time a stored answer of a kind this
-      // build does not know counts every leaf but its tag, so the guards
-      // refuse too much rather than miss an answer.
+      // build does not know counts every leaf but its own tag, so the guards
+      // refuse too much rather than miss an answer. Only the top-level `kind`
+      // is the tag; a `kind` nested inside the answer may be a scored value.
       const unknown: never = answer;
-      pushLeaves(unknown, push, ANSWER_TAG);
+      for (const [key, item] of Object.entries(unknown as object)) if (key !== "kind") pushLeaves(item, push);
     }
   }
 }

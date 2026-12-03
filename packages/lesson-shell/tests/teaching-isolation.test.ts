@@ -230,7 +230,7 @@ describe("the scored values of a scene answer", () => {
     ["range: the target and the tolerance around it", { kind: "range", target: 90, tolerance: 2, numericGrammar: { version: "numeric/v1", decimal: "." } }, [90, 2]],
     ["values: the expected values, proof steps and stored solution, not the comparison mode", { kind: "values", expected: { x: 2, y: 4, area: 12 }, equivalence: "fraction", proofGraph: { nodes: [{ id: "given", requires: [] }, { id: "conclusion", requires: ["given"] }], goals: ["conclusion"] }, solution: { parts: ["battery", "bulb"] } }, [2, 4, 12, "given", "conclusion", "given", "conclusion", "battery", "bulb"]],
     ["path: the endpoints, step limit and stops", { kind: "path", from: "0", to: "3", maxSteps: 3, mustVisit: ["1", "2"] }, ["0", "3", 3, "1", "2"]],
-    ["program: the reference program's values and the hidden tests, not statement tags or test names", { kind: "program", solution: [{ op: "repeat", times: 4, body: [{ op: "move" }, { op: "turn", dir: "left" }] }, { op: "say", value: { var: "n" } }], hiddenTests: [{ id: "negative", inputs: { n: -2 }, expectSay: [-4] }] }, [4, "left", "n", -2, -4]],
+    ["program: the reference program, its statements' ops included, and the hidden tests, not test names", { kind: "program", solution: [{ op: "repeat", times: 4, body: [{ op: "move" }, { op: "turn", dir: "left" }] }, { op: "say", value: { var: "n" } }], hiddenTests: [{ id: "negative", inputs: { n: -2 }, expectSay: [-4] }] }, ["repeat", 4, "move", "turn", "left", "say", "n", -2, -4]],
     ["assign: every accepted value", { kind: "assign", accepted: { total: [80, 18], evidence: ["record"] } }, [80, 18, "record"]],
     ["sequence: every accepted order", { kind: "sequence", accept: [["birds", "can", "fly"]] }, ["birds", "can", "fly"]],
     ["assignments: every accepted value", { kind: "assignments", accept: { claim: ["claim-card"], evidence: ["evidence-card", "data"] }, allowExtra: true }, ["claim-card", "evidence-card", "data"]],
@@ -243,6 +243,11 @@ describe("the scored values of a scene answer", () => {
     expect(scored(answer)).toEqual(expected);
   });
 
+  it("counts every leaf but the top-level tag of an answer kind this build does not know, nested `kind` keys included", () => {
+    const newer = { kind: "match", accept: [{ kind: "mammal", item: "whale" }] } as never;
+    expect(scoredScene({ ...ALL_TUTORS_SCENES[0]!, answer: newer })).toEqual(["mammal", "whale"]);
+  });
+
   it("covers every answer kind the scene schema has", () => {
     expect(new Set(rows.map(([, answer]) => answer.kind))).toEqual(new Set(Object.keys(SCENE_SERVER_HELD_ANSWER_FIELDS)));
   });
@@ -250,11 +255,10 @@ describe("the scored values of a scene answer", () => {
   it("keeps every value of the scoring key the server holds back, on every seed scene", () => {
     // The two answers whose scored target the client sees on purpose.
     const visibleTargets: Partial<Record<SceneAnswer["kind"], string[]>> = { echo: ["pattern"], range: ["target"] };
-    // A program's statement tags and its hidden tests' names are structure (scored-answers.ts).
+    // A program's hidden tests' names are structure (scored-answers.ts); its
+    // statements, ops included, are the answer and are checked whole.
     const withoutStructure = (answer: SceneAnswer): Record<string, unknown> =>
-      answer.kind === "program"
-        ? { solution: JSON.parse(JSON.stringify(answer.solution ?? []), (key, value) => (key === "op" ? undefined : value)), hiddenTests: answer.hiddenTests?.map(({ id: _id, ...test }) => test) }
-        : answer;
+      answer.kind === "program" ? { solution: answer.solution, hiddenTests: answer.hiddenTests?.map(({ id: _id, ...test }) => test) } : answer;
     let checked = 0;
     for (const scene of SEED_SCENES) {
       const answer = withoutStructure(scene.answer);
