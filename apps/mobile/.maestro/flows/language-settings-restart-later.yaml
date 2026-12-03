@@ -84,19 +84,42 @@ onFlowComplete:
         # so re-selecting Settings keeps its offset: a death below the row
         # (reminder scrolled to the bottom, or centered) leaves the row ABOVE
         # the viewport. Search up first, then down.
-        - scrollUntilVisible:
-            element:
-              id: "language-row-uiLocale"
-            direction: UP
-            timeout: 20000
-            centerElement: true
-            optional: true
-        - scrollUntilVisible:
-            element:
-              id: "language-row-uiLocale"
-            direction: DOWN
-            timeout: 20000
-            centerElement: true
+        - runFlow:
+            when:
+              platform: Android
+            commands:
+              - scrollUntilVisible:
+                  element:
+                    id: "language-row-uiLocale"
+                  direction: UP
+                  timeout: 20000
+                  waitToSettleTimeoutMs: 500
+                  centerElement: true
+                  optional: true
+              - scrollUntilVisible:
+                  element:
+                    id: "language-row-uiLocale"
+                  direction: DOWN
+                  timeout: 20000
+                  waitToSettleTimeoutMs: 500
+                  centerElement: true
+        - runFlow:
+            when:
+              platform: iOS
+            commands:
+              - scrollUntilVisible:
+                  element:
+                    id: "language-row-uiLocale"
+                  direction: UP
+                  timeout: 20000
+                  waitToSettleTimeoutMs: 500
+                  optional: true
+              - scrollUntilVisible:
+                  element:
+                    id: "language-row-uiLocale"
+                  direction: DOWN
+                  timeout: 20000
+                  waitToSettleTimeoutMs: 500
         - tapOn:
             id: "language-row-uiLocale"
         - extendedWaitUntil:
@@ -141,6 +164,7 @@ onFlowComplete:
       id: "language-row-uiLocale"
     direction: DOWN
     timeout: 20000
+    waitToSettleTimeoutMs: 500
     centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
@@ -177,13 +201,29 @@ onFlowComplete:
 # y=2211–2337, so the "restart-reoffer" tap at (539,2286) landed on the IEP
 # tab instead — the flow died on the next prompt wait, on the IEP tab's
 # learner picker, with the account left Arabic. Centering scrolls it clear
-# of the bar.
-- scrollUntilVisible:
-    element:
-      id: "restart-reminder"
-    direction: DOWN
-    timeout: 15000
-    centerElement: true
+# of the bar on Android; on iOS the Security card directly below loads
+# sessions asynchronously, so keep centerElement Android-only with settle wait.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "restart-reminder"
+          direction: DOWN
+          timeout: 15000
+          waitToSettleTimeoutMs: 500
+          centerElement: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "restart-reminder"
+          direction: DOWN
+          timeout: 15000
+          waitToSettleTimeoutMs: 500
 # …and its re-offer button reopens the prompt.
 - tapOn:
     id: "restart-reoffer"
@@ -204,6 +244,7 @@ onFlowComplete:
       id: "language-row-uiLocale"
     direction: UP
     timeout: 20000
+    waitToSettleTimeoutMs: 500
     centerElement: true
 - tapOn:
     id: "language-row-uiLocale"
@@ -223,11 +264,26 @@ onFlowComplete:
 # Look where the reminder LIVED before asserting it is gone: with the row
 # centered, its slot (directly below family-language-action inside the same
 # card) may sit below the fold, where a not-visible assert proves nothing.
-- scrollUntilVisible:
-    element:
-      id: "family-language-action"
-    direction: DOWN
-    timeout: 20000
-    centerElement: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "family-language-action"
+          direction: DOWN
+          timeout: 20000
+          waitToSettleTimeoutMs: 500
+          centerElement: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "family-language-action"
+          direction: DOWN
+          timeout: 20000
+          waitToSettleTimeoutMs: 500
 - assertNotVisible:
     id: "restart-reminder"

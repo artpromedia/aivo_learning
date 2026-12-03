@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Pressable, StyleSheet, Linking, AppState } from "react-native";
+import { View, Pressable, StyleSheet, Platform, AppState } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { createWeeklyPlan, correctWeeklyPlan, getLearningContexts, listWeeklyPlans, resolveWeeklyPlanConflict, withdrawWeeklyPlan, type LearningContext, type WeeklyPlan } from "@/lib/api/weekly-plans";
@@ -26,7 +27,7 @@ import { MobileField, MobileState } from "@mobile/components/mobile-foundation";
 
 /** Web origin for the handoff (same env contract as clerkErrors.webSignupUrl). */
 const webOrigin = () =>
-  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
+  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com").replace(/\/+$/, "");
 
 export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("teacher.weekly");
@@ -78,7 +79,23 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
 
   const openOnWeb = (path: string) => {
     wentToWeb.current = true;
-    void Linking.openURL(`${webOrigin()}${path}`);
+    const url = `${webOrigin()}${path}`;
+    void (async () => {
+      let options: WebBrowser.WebBrowserOpenOptions | undefined;
+      if (Platform.OS === "android" && typeof WebBrowser.getCustomTabsSupportingBrowsersAsync === "function") {
+        try {
+          const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
+          const browserPackage =
+            browsers?.preferredBrowserPackage ||
+            browsers?.defaultBrowserPackage ||
+            browsers?.browserPackages?.[0];
+          if (browserPackage) options = { browserPackage };
+        } catch {
+          /* Fall back to default Custom Tabs resolution. */
+        }
+      }
+      await (options ? WebBrowser.openBrowserAsync(url, options) : WebBrowser.openBrowserAsync(url));
+    })().catch(() => {});
   };
   const openClassSyncOnWeb = (classId: string) =>
     openOnWeb(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`);
