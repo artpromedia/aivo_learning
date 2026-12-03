@@ -8462,9 +8462,8 @@ test("the sanitized diagnostics carry the refusal codes, the attempt count and t
 test("learner.iep_canonical: canonical plan/draft state is RE-ARMED, never classified repeatable", () => {
   assert.ok(REARMED_RESOURCES["learner.iep_canonical.iep"], "canonical IEP plan/draft persists — the controller must re-arm it");
   assert.equal(REPEATABLE_LEASE_RESOURCES["learner.iep_canonical.iep"], undefined);
-  // TRANSITIONAL: main's mobile journey groups still lease learner.alpha.iep
-  // until the client PR; it stays classified (repeatable, never re-armed).
-  assert.ok(REPEATABLE_LEASE_RESOURCES["learner.alpha.iep"], "legacy lease domain stays valid until the client PR");
+  // The legacy learner.alpha.iep domain is never re-armed; whether it is still
+  // leased at all (transitional) is enforced by the exactly-one-map guard.
   assert.equal(REARMED_RESOURCES["learner.alpha.iep"], undefined);
   assert.deepEqual(ALIAS_WRITE_LEASES["learner.iep_canonical"], ["learner.iep_canonical.iep"]);
   assert.deepEqual(ALIAS_ENV_BRIDGE["learner.iep_canonical"], [{ env: "MAESTRO_IEP_LEARNER_ID", secret: false, perPlatform: true }]);
