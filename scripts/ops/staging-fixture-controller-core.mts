@@ -1236,6 +1236,17 @@ export interface ControllerApi {
    * pipeline; it never writes a version row, a status or a publication
    * around the teacher's draft/save/validate/publish authority.
    */
+  /**
+   * Canonical IEP as the TEACHER (Bearer session), through the same routes
+   * the mobile IEP wizard uses: the authorable-learner chooser and the
+   * canonical draft open/resume (`POST /api/iep-canonical/learners/:id/draft`
+   * — returns the learner's single open draft, creating the empty one the
+   * wizard would create on open).
+   */
+  iep?: {
+    authorableLearners(session: Session): Promise<Array<{ id: string; name?: string }>>;
+    openDraft(session: Session, learnerId: string): Promise<{ status: number; code?: string; planId?: string; versionId?: string }>;
+  };
   teacherCurriculum?: {
     /**
      * GET /api/teacher/curriculum/versions — the teacher's versions, newest
@@ -1334,7 +1345,21 @@ export interface ControllerApi {
      * when the deployed family-svc does not report it.
      */
     quizFixture(input: { teacherEmail: string; learnerId: string; title?: string }): Promise<{ quizId: string; linked: boolean; published: boolean; questionCount: number; submissionsCleared: boolean; availableToLearner?: boolean | null; unavailableReason?: string }>;
-    teacherClassroom(input: { teacherEmail: string; learnerId?: string }): Promise<{ classroomId: string; schoolId: string; reused: boolean; enrolled: boolean }>;
+    /**
+     * family-svc POST /api/__test__/teacher-classroom. With `schoolLearnerName`
+     * (exclusive with `learnerId`) it also converges a SCHOOL-rostered learner
+     * of that name in the teacher's own tenant, enrolled in the classroom with
+     * learners.schoolId set — the canonical-IEP learner (learner.iep_canonical).
+     */
+    teacherClassroom(input: { teacherEmail: string; learnerId?: string; schoolLearnerName?: string }): Promise<{ classroomId: string; schoolId: string; reused: boolean; enrolled: boolean; learnerId?: string; learnerName?: string; learnerCreated?: boolean }>;
+    /**
+     * iep-svc POST /api/__test__/iep-case-manager → converges an
+     * evidence_collecting canonical plan head for the learner and the
+     * teacher's ACTIVE case_manager membership (idempotent: 200 unchanged,
+     * 201 changed). A previous run's draft is archived so the next wizard
+     * open starts from an empty version.
+     */
+    iepCaseManager(input: { learnerId: string; teacherEmail: string }): Promise<{ planId: string; membershipId: string; caseManagerId: string; createdPlan: boolean; createdMembership: boolean; archivedPlanIds: string[]; idempotent: boolean }>;
     /** family-svc POST /api/__test__/therapy-session → one TODAY therapy_sessions row for (learner, accepted therapist link) so the note-write path has a session. */
     therapySession(input: { therapistEmail: string; learnerId: string; discipline?: string }): Promise<{ sessionId: string; learnerId: string; discipline: string; reused: boolean }>;
     /** tutor-svc POST /api/__test__/homework-assignment → 201 READY assignment with adapted problems. */
@@ -1432,6 +1457,9 @@ export const FIXTURE_SERVICES = {
   "tutor-svc": "TUTOR_TEST_MODE",
   "learning-svc": "LEARNING_TEST_MODE",
   "comms-svc": "COMMS_TEST_MODE",
+  // Canonical IEP plane: reached through the BFF's `iepCanonical` segment,
+  // fixture routes only (the generic proxy never forwards anything else).
+  "iep-svc": "IEP_TEST_MODE",
   // The web app itself (learner-readiness + the web-local pro-entitlement
   // twin). Reached DIRECTLY at {base}/api/__test__/* — the web app IS the
   // BFF, there is no proxy hop — and flag-gated by the kustomize overlay,
@@ -1461,6 +1489,22 @@ export function stagingTestModeDetail(svc: FixtureService): string {
  * (test mode off or wrong shared secret). The per-alias catch blocks surface
  * `message` verbatim as the alias's failure detail.
  */
+/** The lease resource the iep journey group mutates (canonical IEP plan/draft of learner.iep_canonical). */
+export const IEP_CANONICAL_LEASE_RESOURCE = "learner.iep_canonical.iep";
+
+/** The school-rostered canonical-IEP learner's stored name (teacher.primary's tenant, E2E Fixture School). */
+export const IEP_CANONICAL_LEARNER_NAME = "IEP Canonical E2E";
+
+/** The per-platform canonical IEP learner (Android and iOS lanes never share a plan). */
+export function iepCanonicalLearnerName(platform: BridgePlatform): string {
+  return `${IEP_CANONICAL_LEARNER_NAME} ${platform === "ios" ? "iOS" : "Android"}`;
+}
+
+/** resolvedIds key of a platform's canonical IEP learner. */
+export function iepCanonicalResolvedIdKey(platform: BridgePlatform): string {
+  return `${platform}LearnerId`;
+}
+
 /**
  * Lease resource → the fixture/postcondition that re-arms it. A resource a
  * lane can hold EXCLUSIVELY while mutating is only safe to lease when the
@@ -1485,6 +1529,11 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
   "parent.notifications.read-state": "notification.destination_rows — inAppNotification + depth/read-state converge",
   "teacher.curriculum.version":
     "curriculum.version_publishable — a published (or flow-edited) fixture version is replaced by a fresh draft through the teacher's own upload + parse routes",
+  // Canonical IEP state persists (iep-svc keeps ONE open plan per learner and
+  // its draft carries what the last run typed), so the lifecycle flow can
+  // never be "fresh state every run" against it.
+  [IEP_CANONICAL_LEASE_RESOURCE]:
+    "learner.iep_canonical — iepCaseManager archives the previous run's plan/draft and converges a fresh evidence_collecting plan with teacher.primary as active case manager",
 });
 
 /**
@@ -1494,15 +1543,7 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
  * on neither (a mutable domain shipped without a re-arm story) and on both
  * (a double classification).
  */
-export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
-  // Verified: /api/iep/authorable-learners lists every readable learner with
-  // hasIep/hasDraft flags (it never removes the learner), and POST
-  // /api/iep/create inserts a new iep_profiles draft unconditionally — no
-  // duplicate check. Prior IEPs can neither hide the learner from
-  // iep-create-learner-<id> nor reject the next draft.
-  "learner.alpha.iep":
-    "iep-lifecycle creates a NEW draft IEP each run; prior IEPs never hide the learner from iep-create or block the draft → eligibility → living path",
-});
+export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({});
 
 /**
  * Alias → the lease resource(s) whose EXCLUSIVE hold licenses its writes (O33).
@@ -1571,6 +1612,8 @@ export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly 
   "teacher.primary": ["teacher.curriculum.version"],
   "classroom.teacher_primary": ["teacher.curriculum.version"],
   "curriculum.version_publishable": ["teacher.curriculum.version"],
+  // The school learner, its canonical plan head and case-manager membership.
+  "learner.iep_canonical": [IEP_CANONICAL_LEASE_RESOURCE],
 });
 
 // ── curriculum.version_publishable (teacher.curriculum.version re-arm) ──────
@@ -5900,6 +5943,113 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
+  // ── learner.iep_canonical (canonical IEP lifecycle learner) ──────────────
+  // The mobile IEP wizard writes canonical IEP: iep-svc admits the draft open
+  // (`version.create`) only for the learner's ACTIVE case manager, and a case
+  // manager must be same-tenant staff of the learner's school. learner.alpha
+  // lives in the parent's tenant, so teacher.primary can never manage it;
+  // this alias is a school-rostered learner in the TEACHER's tenant, enrolled
+  // in the fixture classroom. A mutating verb holding the lease converges it
+  // and re-arms the plan (the previous run's draft is archived); every verb
+  // then proves, AS THE TEACHER, that the chooser offers the learner and the
+  // canonical draft opens (200/201) — a 403/404/409 is the blocked state the
+  // flow would hit, so it fails here, before a device boots.
+  diagAlias("learner.iep_canonical");
+  const iepLearnerDetail = (status: number, code: string | undefined): string =>
+    `canonical IEP draft open answered HTTP ${status}${code ? ` ${code}` : ""} for teacher.primary — ` +
+    (code === "IEP_CAPABILITY_REQUIRED"
+      ? "the teacher is not the learner's active case manager"
+      : code === "no_plan_head"
+        ? "the learner has no canonical plan head"
+        : code === "IEP_CANONICAL_NOT_ENABLED"
+          ? "the teacher's tenant is not cut over to canonical IEP"
+          : "the wizard would land on a refusal, not an empty draft");
+  if (!sel("learner.iep_canonical")) {
+    /* excluded by --only */
+  } else if (!teacherEmail || !teacherPassword) {
+    put("learner.iep_canonical", "reused", failedV("blocked: teacher credentials unavailable"));
+  } else if (!api.iep) {
+    put(
+      "learner.iep_canonical",
+      "reused",
+      failedV("unimplemented-api: canonical IEP teacher routes are not wired (GET /api/iep/authorable-learners, POST /api/iep-canonical/learners/:id/draft)"),
+    );
+  } else {
+    const iep = api.iep;
+    // One learner per platform: iep-lifecycle saves the draft it opens, so the
+    // Android and iOS lanes of one run must never share a plan. A platform
+    // lane (preflight --platform android|ios) judges only its own learner.
+    const platforms: readonly BridgePlatform[] =
+      opts.platform === "android" || opts.platform === "ios" ? [opts.platform] : BRIDGE_PLATFORMS;
+    try {
+      let action: FixtureEntry["action"] = "reused";
+      const ids: Record<string, string> = {};
+      const converged: Record<string, string | number | boolean> = {};
+      const passed: string[] = [];
+      let failure = "";
+      let teacherSession: Awaited<ReturnType<typeof api.family.tokenSession>> | null = null;
+      for (const platform of platforms) {
+        const name = iepCanonicalLearnerName(platform);
+        const envKey = platformEnvName("MAESTRO_IEP_LEARNER_ID", platform);
+        let learnerId =
+          nonBlank(env[envKey])?.trim() ??
+          (opts.platform === platform ? nonBlank(env.MAESTRO_IEP_LEARNER_ID)?.trim() : undefined) ??
+          "";
+        if (mutating && mayWrite("learner.iep_canonical", IEP_CANONICAL_LEASE_RESOURCE)) {
+          if (!api.fixtures) {
+            failure = fixturesAbsentDetail;
+            break;
+          }
+          const c = await api.fixtures.teacherClassroom({ teacherEmail, schoolLearnerName: name });
+          if (!c.learnerId) {
+            failure = "family-svc teacher-classroom fixture answered without the school learner (deploy family-svc with schoolLearnerName support)";
+            break;
+          }
+          learnerId = c.learnerId;
+          const a = await api.fixtures.iepCaseManager({ learnerId, teacherEmail });
+          if (c.learnerCreated || !a.idempotent) action = "created";
+          converged[`${platform}PlanCreated`] = a.createdPlan;
+          converged[`${platform}MembershipCreated`] = a.createdMembership;
+          converged[`${platform}ArchivedPlans`] = a.archivedPlanIds.length;
+        }
+        teacherSession ??= await api.family.tokenSession(teacherEmail, teacherPassword);
+        // Re-read after this platform's converge: the chooser must offer it now.
+        const offered = await iep.authorableLearners(teacherSession);
+        const listed = learnerId ? offered.find((l) => l.id === learnerId) : offered.find((l) => l.name === name);
+        if (!listed) {
+          if (learnerId) ids[iepCanonicalResolvedIdKey(platform)] = learnerId;
+          failure = learnerId
+            ? `${platform}: the teacher's IEP chooser does not offer learner ${learnerId} (iep-create-learner-<id> would never render)`
+            : mutating
+              ? `${platform}: the teacher's IEP chooser offers no "${name}" — this run does not hold the ${IEP_CANONICAL_LEASE_RESOURCE} lease, so it converges none`
+              : `${platform}: the teacher's IEP chooser offers no "${name}" — verb=${verb} cannot create one (run provision or converge)`;
+          break;
+        }
+        ids[iepCanonicalResolvedIdKey(platform)] = listed.id;
+        const opened = await iep.openDraft(teacherSession, listed.id);
+        if (opened.planId) ids[`${platform}PlanId`] = opened.planId;
+        if (opened.status !== 200 && opened.status !== 201) {
+          failure = `${platform}: ${iepLearnerDetail(opened.status, opened.code)}`;
+          break;
+        }
+        passed.push(`${platform} ${listed.id} (HTTP ${opened.status})`);
+      }
+      if (failure) {
+        put("learner.iep_canonical", "reused", failedV(failure), ids);
+      } else {
+        put(
+          "learner.iep_canonical",
+          action,
+          verified(`teacher.primary opens the canonical IEP draft for ${passed.join(", ")}`),
+          ids,
+          converged,
+        );
+      }
+    } catch (err) {
+      put("learner.iep_canonical", "reused", failedV(darkOr(err, "canonical IEP learner convergence errored")));
+    }
+  }
+
   // ── curriculum.version_publishable — fresh, unpublished fixture drafts ────
   // Each teacher-curriculum flow opens ITS OWN draft from the teacher's Mine
   // list (CURRICULUM_DRAFT_SLOTS: dirty-publish-blocked, revision-publish,
@@ -6480,6 +6630,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   });
   putResolvedEnv("quiz.assigned_unsubmitted", { MAESTRO_QUIZ_ID: rid("quiz.assigned_unsubmitted", "quizId") });
   putResolvedEnv("classroom.teacher_primary", { MAESTRO_CLASSROOM_ID: rid("classroom.teacher_primary", "classroomId") });
+  // One learner per platform, under the platform-qualified manifest name;
+  // adoption exports the lane's own value as the plain MAESTRO_IEP_LEARNER_ID.
+  putResolvedEnv(
+    "learner.iep_canonical",
+    Object.fromEntries(
+      BRIDGE_PLATFORMS.map((platform) => [
+        platformEnvName("MAESTRO_IEP_LEARNER_ID", platform),
+        rid("learner.iep_canonical", iepCanonicalResolvedIdKey(platform)),
+      ]),
+    ),
+  );
   putResolvedEnv("homework.ready", { MAESTRO_ASSIGNMENT_ID: rid("homework.ready", "assignmentId") });
   // The EXACT not-started lesson run this generation provisioned: the health
   // gate re-reads THIS session id (never "any ready run"), and a consumed run

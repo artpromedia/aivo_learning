@@ -67,6 +67,7 @@ export const FIXTURE_ALIASES = [
   "billing.catalog", // plan catalog present (tolerates the staging "AIVO " prefix)
   "teacher.primary", // seeded teacher with the required role relationships
   "classroom.teacher_primary", // teacher-owned classroom context for classroom sync
+  "learner.iep_canonical", // school-rostered learner in teacher.primary's tenant whose canonical IEP plan names the teacher as active case manager (iep-lifecycle; writes learner.iep_canonical.iep)
   "curriculum.version_publishable", // one fresh, unpublished teacher-owned curriculum draft PER teacher-curriculum flow and platform (writes teacher.curriculum.version)
   "therapist.primary", // seeded therapist with authorized learner access
   "caregiver.primary", // seeded caregiver with the granted scope
@@ -176,6 +177,9 @@ export const ALIAS_ENV_BRIDGE: Record<FixtureAlias, AliasEnvBridge[]> = {
   ],
   "classroom.teacher_primary": [
     { env: "MAESTRO_CLASSROOM_ID", secret: false },
+  ],
+  "learner.iep_canonical": [
+    { env: "MAESTRO_IEP_LEARNER_ID", secret: false, perPlatform: true },
   ],
   // The EXACT drafts this manifest generation converged: a published version is
   // immutable, so an id changes whenever the re-arm prepares a fresh draft —

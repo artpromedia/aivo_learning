@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-11-14.2
+revision: r2026-12-03.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -301,7 +301,7 @@ mutableLeases:
     - learner.alpha.care-team
     - learner.alpha.entry_check
     - learner.beta.care-team
-    - learner.alpha.iep
+    - learner.iep_canonical.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state
     - teacher.curriculum.version
@@ -627,6 +627,30 @@ aliases:
       - MAESTRO_CLASSROOM_ID bridges the classroom id (classroom-sync taps
         weekly-context-<id>, so the class-sync card is the classroom's, never
         the first context's)
+
+  learner.iep_canonical:
+    kind: learner
+    subject: teacher.primary
+    writes: [learner.iep_canonical.iep]
+    dependsOn: [teacher.primary]
+    converge:
+      - ONE SCHOOL-rostered learner PER PLATFORM ("IEP Canonical E2E Android",
+        "IEP Canonical E2E iOS") in teacher.primary's OWN tenant, enrolled in
+        E2E Fixture Classroom (E2E Fixture School) with learners.schoolId set -
+        learner.alpha lives in the parent's tenant, so teacher.primary can
+        never be its case manager; iep-lifecycle saves the draft it opens, so
+        the two lanes of one run never share a plan
+      - ONE open canonical plan in evidence_collecting (source human_entry,
+        IEP_PLAN_CREATED emitted) naming teacher.primary as ACTIVE case_manager;
+        the previous run's plan/draft is archived so the wizard starts empty
+    verify:
+      - teacher.primary's IEP chooser (GET /api/iep/authorable-learners) offers
+        the learner
+      - teacher.primary's canonical draft open (POST
+        /api/iep-canonical/learners/:id/draft) answers 200 or 201 - a 403
+        IEP_CAPABILITY_REQUIRED, 404 or 409 is the refusal the flow would hit
+      - MAESTRO_IEP_LEARNER_ID bridges the learner id (iep-lifecycle taps
+        iep-create-learner-<id>)
 
   curriculum.version_publishable:
     kind: content

@@ -24,11 +24,11 @@ tags:
     timeout: 30000
 - scrollUntilVisible:
     element:
-      id: "iep-create-learner-${MAESTRO_LEARNER_ID}"
+      id: "iep-create-learner-${MAESTRO_IEP_LEARNER_ID}"
     direction: DOWN
     timeout: 20000
 - tapOn:
-    id: "iep-create-learner-${MAESTRO_LEARNER_ID}"
+    id: "iep-create-learner-${MAESTRO_IEP_LEARNER_ID}"
 - scrollUntilVisible:
     element:
       id: "iep-draft-saved"

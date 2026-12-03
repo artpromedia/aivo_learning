@@ -134,7 +134,8 @@ export const JOURNEY_GROUPS = {
     flows: ["care-team-invitation-access"],
   },
   iep: {
-    mutates: ["learner.alpha.iep"],
+    // learner.iep_canonical's canonical plan/draft (re-armed by the controller).
+    mutates: ["learner.iep_canonical.iep"],
     reads: [LOCALE_DOMAIN],
     flows: ["iep-lifecycle"],
   },
