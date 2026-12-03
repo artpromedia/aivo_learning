@@ -57,8 +57,11 @@
 //     grep -m1, awk with exit);
 //   - grep started through xargs, a function or an alias;
 //   - shell outside the files above (Dockerfiles, Makefiles, package.json
-//     scripts, Kubernetes manifests);
-//   - a pipe written inside a quoted string that is never run.
+//     scripts, Kubernetes manifests).
+//
+// What it flags although it never runs: a writer piped into a quiet grep
+// that is only text, inside a quoted string (an echo, a message) or after
+// `#` on a line that starts with a command. Reword such text.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -97,9 +100,9 @@ function shellSources(root) {
 
 /**
  * Physical lines joined into commands: a line that ends in a backslash or in
- * a single pipe continues on the next one. A YAML block header (`run: |`)
- * ends in a pipe too and is left alone. Each entry keeps its first line's
- * number.
+ * a single pipe continues on the next one. A YAML block header ends in a pipe
+ * too and is left alone: a key (`run: |`, `check.sh: |`), a sequence item
+ * (`- |`) or both (`- run: |`). Each entry keeps its first line's number.
  */
 export function logicalLines(text) {
   const lines = text.split("\n");
@@ -110,7 +113,7 @@ export function logicalLines(text) {
     while (
       i + 1 < lines.length &&
       !/^\s*#/.test(joined) &&
-      !/^\s*(?:-\s+)?[\w-]+:\s*[|>][+-]?\d*\s*$/.test(joined) &&
+      !/^\s*(?:-\s*(?:[\w./-]+:\s*)?|[\w./-]+:\s*)[|>][+-]?\d*\s*$/.test(joined) &&
       /(?:\\|(?<!\|)\|)\s*$/.test(joined)
     ) {
       joined = `${joined.replace(/\\\s*$/, "")} ${lines[++i].trim()}`;
@@ -281,6 +284,17 @@ test("a pipe split over two lines is read as one command", () => {
       [3, ""],
     ],
   );
+  // Nor must a bare sequence item or a dotted key: joined to the next line,
+  // the header's own pipe read as a pipe into that line's grep, and a comment
+  // after it was scanned as code.
+  for (const header of ["- |", "  - |", "- >-", "check.sh: |", "  - run: |"]) {
+    for (const next of ["  # not: psql ... | grep -q 1", "  grep -qs . /etc/hostname || exit 1"]) {
+      const lines = logicalLines(`${header}\n${next}\n`);
+      assert.equal(lines[0].text, header, `${JSON.stringify(header)} stays on its own line`);
+      const found = lines.filter(({ text: t }) => !/^\s*#/.test(t) && pipesIntoQuietGrep(t));
+      assert.deepEqual(found, [], `${JSON.stringify(header)} then ${JSON.stringify(next)}`);
+    }
+  }
 });
 
 test("no workflow, composite action or shell script pipes a writer into a quiet grep", () => {
