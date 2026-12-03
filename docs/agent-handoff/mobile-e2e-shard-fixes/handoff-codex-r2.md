@@ -40,4 +40,6 @@ npx --yes --package=node@22.22.1 node --experimental-strip-types --test src/__te
 
 From the repo root, `node apps/mobile/scripts/e2e-plan.mjs --event schedule` produced identical output on this branch and on the scratch merge. `/workspace/scratch/actionlint/actionlint .github/workflows/mobile-e2e.yml` passed in both worktrees. `node --check apps/mobile/scripts/e2e-plan.mjs` and `git diff --check` passed.
 
+From `apps/mobile`, the initial `npx tsc --noEmit` was killed with exit 137 while other branch checks were running. `NODE_OPTIONS=--max-old-space-size=8192 npx tsc --noEmit` passed on retry.
+
 The scratch merge was created locally with `git merge --no-ff --no-edit origin/antigravity/mobile-e2e-bug3-bug4-handoff-scroll`. Only the Codex branch is delivered. This follow-up changes no round-two shared workflow or gate-script hunks. The lead owns the lesson servability check and its alias scope. No staging fixture or workflow was run for this verification.
