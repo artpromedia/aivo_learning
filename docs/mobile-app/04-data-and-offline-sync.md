@@ -39,27 +39,30 @@ Flushing happens on foreground transitions and after a manual retry.
 `startOutboxAutoFlush()` is armed **before** any copy promising background
 retry is shown, so the promise is true.
 
-**Lookahead lesson reserve (WS6 — target 3 lessons, minimum 2, Decision D5)**:
+**Lookahead lesson reserve (WS6, Decision D5; owner direction 2026-12-03: target 5 lessons per enrolled subject, alert below 3)**:
 - Backend routes in `services/learning-svc/src/routes/lesson-reserve.ts`
   (allowlisted in `apps/web/src/lib/services/bff-allowlist.ts`):
   - `GET /api/learning/lesson-reserve/envelopes`: relationship-checked and
     tenant-scoped inside `withReserveTenantContext` (`FORCE ROW LEVEL SECURITY`
-    on `lesson_reserve_items`); returns up to 3 unexpired, gate-verified
-    envelopes per subject with all answer keys stripped.
+    on `lesson_reserve_items`); returns up to 5 (`RESERVE_TARGET_LESSONS`)
+    unexpired, gate-verified envelopes per subject with all answer keys
+    stripped.
   - `POST /api/learning/lesson-reserve/responses`: idempotently replays queued
     offline responses and marks completed reserve items `claimed` with learner
     metering attribution.
 - **Mobile (`apps/mobile/src/lib/offline.ts` + `reserveOfflineSync.ts`)**:
   `TutorStage` invokes `syncMobileReserveEnvelopes` after each completed online
-  session, persisting envelopes encrypted at rest with a per-learner 256-bit
+  session (at most `MOBILE_RESERVE_TARGET_LESSONS`, still 3 per subject; raising
+  it to 5 is a mobile change outside the backend PR), persisting envelopes
+  encrypted at rest with a per-learner 256-bit
   key in `secureKeyValueStore` and ciphertext in `chunkedSecureKeyValueStore`
   (7-day TTL). Queued offline responses flush automatically via
   `flushAccountDurableQueues()`, `startOutboxAutoFlush()`, and
   `beginSignOutTeardown()`.
 - **Web (`apps/web/src/components/learner/LearnerAppShell.tsx` +
   `apps/web/src/lib/offline/reserveServiceWorker.ts` + `/sw-lesson-reserve.js`)**:
-  registers the reserve Service Worker on learner mount, prefetches up to 3
-  valid envelopes into the worker cache, and dispatches `PURGE_LEARNER_RESERVE`
+  registers the reserve Service Worker on learner mount, prefetches the valid
+  envelopes the server returns (up to 5 per subject) into the worker cache, and dispatches `PURGE_LEARNER_RESERVE`
   on learner exit/sign-out.
 
 **Offline-readable**: content already fetched and cached, including prepared

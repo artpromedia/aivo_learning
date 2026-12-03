@@ -35,7 +35,7 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Min Lesson Reserve Depth (Target >= 3)",
+      "title": "Min Lesson Reserve Depth (floor 3, target 5)",
       "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 },
       "targets": [
         {

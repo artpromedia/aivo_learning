@@ -1,11 +1,12 @@
 # Handoff: Claude Code (lead), round 2, PR 1 (`claude/loving-cori-h6zaiy`)
 
-Bug 1 Phase A (generated lessons only), the generated-lesson preflight, the reserve alert fix, and Devin's PR 1 backend merged in.
+Bug 1 Phase A (generated lessons only), the generated-lesson preflight, the reserve alert fix, the reserve sizing the owner set on 2026-12-03 (B4), and Devin's PR 1 backend merged in.
 
 - Base: `origin/main` @ `195069a37ec1934a574f7953c2ea06310e38470e` (the branch's docs commits sit on it; main is an ancestor of the head).
 - My commits: `e5a79fa3` (Phase A flag), `499c1a22` (reserve alert), `afa20d20` (generated-lesson preflight).
 - Devin's PR 1: `origin/devin/e2e-pr1-iep-backend` @ `f5dd4280`, merged with `--no-ff` as `415fdd12`.
-- Head: the commit that adds this file. Its SHA is reported in chat.
+- B4 reserve sizing: the commit after the merge (SHA reported in chat).
+- Head: the latest commit touching this file. Its SHA is reported in chat.
 - No PR opened. No workflow dispatched. No staging route, Vault, Helm-deployed state or Kubernetes Secret touched.
 
 ## Step 0 (A): not run here, queries for the user
@@ -104,16 +105,37 @@ No row, a null `iep_canonical_cutover`, or a non-boolean value (a JSON string `"
 - `scripts/e2e/staging-fixture-health.mjs`: seed-preflight runs the probe (check 7d-4).
 - `.github/workflows/ci.yml`: the probe test in "Script self-tests that no other step runs".
 
+B4 commit (reserve sizing, owner direction 2026-12-03):
+
+- `services/learning-svc/src/services/lesson-reserve.ts`: `RESERVE_TARGET_LESSONS` 5, `RESERVE_MIN_LESSONS` 3, the `completion` trigger.
+- `services/learning-svc/src/services/lesson-reserve-runner.ts`: `entitledReserveTutors`; a per-event `dedupeKey` on `requestReserveFill`; the nightly pass adds every entitled subject of each active learner, only for generated-only tenants, bounded per run (`bounded` in its stats, `lesson_reserve.nightly_bounded` log).
+- `services/learning-svc/src/routes/lesson-reserve.ts`: the internal fill route uses `entitledReserveTutors`.
+- `services/learning-svc/src/routes/lesson-shell.ts`: `requestCompletionReserveRefill` after a committed completion; the empty-authored-cell path gets the reserve fill (before any fresh generation), the fresh deadline when a reserve lesson is ready, the claim, and the post-serve refill.
+- `services/learning-svc/src/index.ts`, `services/learning-svc/src/services/lesson-studio-reserve.ts`, `packages/db/src/schema/lesson-reserve.ts`: comments.
+- `services/learning-svc/tests/{lesson-reserve.integration,ws6-reserve-rls-offline,ws6-reserve-envelopes-sync}.test.ts`: the 5/3 numbers with exact counts, the floor boundary (3 ready raises no alert, 2 does), the completion refill, and the nightly pass (an unopened ELA subject filled, then served from the reserve on a fresh failure).
+- `docs/runbooks/test-bridge.md`, `docs/mobile-app/04-data-and-offline-sync.md`: sizing and triggers.
+- `infra/grafana/staging-platform-works-dashboard.json`: panel title "floor 3, target 5".
+
 ## Decisions and deviations
 
 1. **B1 scope of "never authored".** Under the bridge with the flag off, both authored paths are closed: generation failure with no reserve (typed 503 `lesson_generation_unavailable`) and the served-gate refusal (typed 503 `lesson_gate_failed`, no authored second pass). Non-bridge tenants under `llm_test_bridge` still get authored lessons; that is the bridge's definition and the prompt did not change it.
 2. **Cached rejections.** The gate caches a rejection per lesson digest. When the stub or the model returns identical text, a retry is refused again with `verdictSource: cache_hit`. The test pins that outcome; it is the honest result, not a flake.
 3. **B5 keeps `lesson_tutor.content_qualified`.** The prompt says to replace it. I kept it and added the probe, because tutor-svc's availability read (`services/tutor-svc/src/routes/tutorAvailability.ts`) still gates the Tutors card's start button and reads authored packs only. Removing it would move that failure from preflight to the device ("Lessons for your level are still being checked"). The probe is the generated-lesson check.
 4. **B5 manifest trace is PR 2.** The seed-preflight job uploads the manifest before the health step runs, and the health step has no manifest path. Both are in `mobile-e2e.yml`. In PR 1 the probe writes its trace (codes only) to the job log as `LESSON_SERVABILITY_TRACE`. PR 2 adds `LESSON_SERVABILITY_MANIFEST` / `LESSON_SERVABILITY_TRACE_FILE` to the health step and moves the upload after it.
-5. **B4 numbers unchanged.** `RESERVE_TARGET_LESSONS = 3`, `RESERVE_MIN_LESSONS = 2`. Depth is counted per learner per tutor, one reserve item per lesson (one `lesson_sessions` row when claimed). The owner said "3-5 sessions per learner". The code does not settle whether that is per learner overall or per learner per tutor, so I asked before changing numbers.
+5. **B4 numbers (owner direction 2026-12-03).** "The lessons for each learner enrolled subjects ... should be pregenerated to cover up to 3-5 lessons for all subjects as the learner completes a lesson the system should generate another lesson for that subject." I read that as per learner per enrolled subject: refill to 5, alert below 3. One tutor backs each subject (Sage is ELA, Nova math, Echo speech), and depth was already counted per learner per tutor.
 6. **B4 alert.** `LessonReserveDepthLow` could never fire: it queried `learning_svc_lesson_reserve_depth` by `tenant_id`, and the service exports `lesson_reserve_depth{subject,measure}`. Fixed and pinned by a test.
-7. **B4 not done yet** (waits on the unit answer): the completion-time refill trigger and the fixture reserve top-up before lesson segments. The top-up needs a fixture route (the internal fill route takes a service identity only) and a controller step. A serve already schedules a refill (`fresh_serve` / `claim`), and the nightly fill now covers bridge learners.
+7. **B4 done in this commit.**
+   - Completing a lesson queues one refill for that subject, deduplicated per session.
+   - The nightly pass covers every entitled subject, not only those the learner has opened.
+   - A subject with no authored lesson at the learner's grade could not have a reserve at all before this commit. Its prepare path generated a lesson, threw it away and answered `no_generated_path`. That would have made the nightly expansion burn one model call per such subject per night.
+   - That path now fills and claims like the main path. It applies the 8-second fresh deadline only when a reserve lesson is ready, so with an empty reserve it still waits for the generation as before.
+   - Still not done: the fixture reserve top-up before lesson segments (needs a fixture route and a controller step), and the mobile offline cache, which stays at 3 envelopes (`MOBILE_RESERVE_TARGET_LESSONS` in `apps/mobile`, outside PR 1).
+   - The serving order is unchanged: fresh first, then the reserve on a failure or a missed deadline.
 8. **B3 waits on Step 0.**
+9. **Production cost of the reserve.** In production (`AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` "true"), a generated serve to a bridge tenant still schedules the post-serve refill, as on main. The completion refill and the nightly expansion run only for generated-only tenants, so they do not run in production yet.
+   - On main, that refill made 3 lessons and the 15-minute sweep wiped them.
+   - With this PR the rows are kept, and the refill tops each subject up to 5. That includes subjects on the empty-cell path.
+   - Steady state is about the target per active subject per week: rows expire 7 days after their plan day. After that it is one lesson per claim or completion.
 
 ## Commands and results
 
@@ -154,6 +176,8 @@ A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`152707
 
 ## Open questions for the owner
 
-1. "3-5 sessions per learner": per learner per tutor (what the code counts), or per learner across tutors?
+1. Serving order: the reserve is served only when a fresh generation fails or misses its deadline. Should a ready reserve lesson be served first, with fresh generation replacing it in the background? Reserve rows are made for the learner's current objective, so serving them first does not change what is taught, only latency and model cost.
 2. Production values say to revert to `authored_only` by 2026-12-16. That conflicts with "never authored". Keep the date, move it, or replace the revert with `paused`?
 3. `AIVO_TEST_BRIDGE_KILL_SWITCH` empties the bridge tenant list (`activeTestBridgeTenants` in `lesson-script-mode.ts`), so every tenant is served authored lessons while it is on. With authored fallback off, should the kill switch pause lessons instead?
+4. Tenants not in the Vault `AIVO_TEST_BRIDGE_TENANTS` list get `authored_only` under `llm_test_bridge`. If every lesson is generated, either every tenant is listed (`*`, each call still gated on guardian third-party AI consent) or unlisted tenants get the typed 503 instead of an authored lesson.
+5. Self-hosted models by 2026-12-15: learning-svc has no per-tenant owned-model generation path. `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` makes `isTestBridgeTenant` false, so a cut-over tenant is served `authored_only`. Generated lessons on owned models need `llm_required`, which needs a sealed eval scorecard for the release image (`pnpm lesson:eval` with `SEAL=1`, `lesson:eval:verify`, the Secret and `lessonScorecard` wiring; content-certification, Phase B). That needs the owner's go-ahead.

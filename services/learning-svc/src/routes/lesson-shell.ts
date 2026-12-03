@@ -417,6 +417,7 @@ import {
   fillShellReserve,
   freshGenerationHealthy,
   lessonFreshDeadlineMs,
+  readyReserveCount,
   readyTutorsFor,
   recordFreshOutcome,
   releaseReserveClaim,
@@ -1046,6 +1047,35 @@ function wholeLearnerSessionLocale(lesson: unknown, qualityGateResult?: unknown)
 function readinessGeneratedOnly(scriptModeNow: LessonScriptMode, tenantId: string | null | undefined): boolean {
   if (scriptModeNow === "llm_required") return true;
   return scriptModeNow === "llm_test_bridge" && servesGeneratedLessonsOnly(effectiveLessonScriptModeForTenant(tenantId));
+}
+
+/**
+ * Owner direction 2026-12-03: as a learner completes a lesson, the system
+ * generates another for that subject. Queues one background reserve fill per
+ * completed session (deduplicated by session id, so a replayed completion
+ * asks once) where this tenant's lessons are generated-only. The filler still
+ * refuses a pause, the discovery hold and a subject the learner is no longer
+ * entitled to, and does nothing when the reserve is already at its target.
+ */
+export function requestCompletionReserveRefill(
+  app: FastifyInstance,
+  db: any,
+  row: { id: string; tenantId: string | null; learnerId: string; status: string | null; sessionData: unknown } | undefined,
+): boolean {
+  if (!row || row.status !== "COMPLETED" || !row.tenantId) return false;
+  const tutorSlug = (row.sessionData as { lessonShell?: { tutorSlug?: unknown } } | null)?.lessonShell?.tutorSlug;
+  if (typeof tutorSlug !== "string" || !tutorSlug) return false;
+  if (!backgroundRefillEnabled()) return false;
+  if (!servesGeneratedLessonsOnly(effectiveLessonScriptModeForTenant(row.tenantId))) return false;
+  const queued = requestReserveFill(app, db, {
+    tenantId: row.tenantId,
+    learnerId: row.learnerId,
+    tutorSlugs: [tutorSlug],
+    trigger: "completion",
+    studio: false,
+    dedupeKey: `completion:${row.id}`,
+  });
+  return queued > 0;
 }
 
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
@@ -4579,13 +4609,114 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerContext: await generationLearnerContextFor!({ skillCode: nextSkill.skillId, standardCodes: instructionContract?.curriculum.standardCodes ?? [] }),
             } as const;
             const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
-            const generatedEmpty = certifiedEmpty
-              ? null
-              : await resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger);
+            // Owner direction 2026-12-03: every enrolled subject keeps its
+            // reserve of generated lessons, including a subject with no
+            // authored lesson at this learner's grade. The same fill, fresh
+            // deadline and claim as the path with an authored selection below.
+            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell };
+            const emptyUsesReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
+            if (reserveFillRequest) {
+              // The filler stops here, before any fresh generation: fill, answer, create nothing else.
+              if (!generatedOnly) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
+              if (certifiedEmpty) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves" });
+              return reply.send({ status: "reserve_fill", ...(await fillShellReserve(db, { ...emptyReserveCtx, trigger: reserveFillTrigger })) });
+            }
+            let generatedEmpty: Awaited<ReturnType<typeof resolveLeveledTemplate>> | null = null;
+            // The fresh deadline applies only when a reserve lesson is ready to
+            // take over; with none, this path waits for the generation as before.
+            const emptyReserveReady =
+              !certifiedEmpty && emptyUsesReserve && !gateFallback
+                ? (await readyReserveCount(db, { tenantId, learnerId, tutorSlug }).catch(() => 0)) > 0
+                : false;
+            if (emptyReserveReady) {
+              const deadlineMs = lessonFreshDeadlineMs();
+              const raced = await withFreshDeadline(resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger), deadlineMs);
+              if (raced.timedOut) {
+                freshDeadlineMissed = true;
+                void raced.late.then((late) => {
+                  recordFreshOutcome(tutorSlug, late.outcome === "generated");
+                  learningRouteLog.logger.info(
+                    { event: "lesson_shell.late_fresh_result", tutorSlug, outcome: late.outcome },
+                    "a fresh generation answered after its deadline; kept as a cached artifact, never swapped into an open session",
+                  );
+                });
+                generatedEmpty = { outcome: "failed", reason: "fresh_deadline_exceeded", detail: `deadline ${deadlineMs}ms` };
+              } else {
+                generatedEmpty = raced.value;
+                recordFreshOutcome(tutorSlug, generatedEmpty.outcome === "generated");
+              }
+              if (generatedEmpty.outcome === "failed") {
+                try {
+                  reserveClaim = await claimShellReserve(db, emptyReserveCtx, { requestKey: prepareIdempotencyKey });
+                } catch (err) {
+                  learningRouteLog.logger.warn({ event: "lesson_reserve.claim_failed", tutorSlug, err }, "reserve claim failed; answering the typed refusal");
+                  reserveClaim = null;
+                }
+                if (reserveClaim?.joined) {
+                  // A retry with the same Idempotency-Key: the same claim, the same session.
+                  const bound = await boundReserveSession(db, reserveClaim.item.id);
+                  if (bound) {
+                    const replayed = await replayStoredSession(bound);
+                    if (replayed) return replayed;
+                  }
+                }
+              }
+            } else if (!certifiedEmpty) {
+              generatedEmpty = await resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger);
+            }
+            // After a generated serve or a claim, top the reserve back up (background).
+            if (!certifiedEmpty && emptyUsesReserve && !gateFallback) {
+              reserveRefill = { ...emptyReserveCtx, trigger: reserveClaim ? "claim" : "fresh_serve" };
+            }
             const resolved =
               certifiedEmpty ??
               (generatedEmpty && generatedEmpty.outcome === "generated" ? generatedEmpty : null);
-            if (resolved) {
+            if (!resolved && reserveClaim) {
+              // A lesson generated ahead for this learner, plan and profile:
+              // an ordinary generated lesson with its own provenance.
+              emptyCellGenerated = true;
+              selection = {
+                template: reserveClaim.template,
+                context: {
+                  tutorSlug,
+                  subject: adaptation.subject,
+                  skillCode: reserveClaim.template.skillCode,
+                  templateId: reserveClaim.template.id,
+                  lessonVersion: reserveClaim.template.version,
+                  difficultyBand: adaptation.difficultyBand,
+                  objectiveBinding: "target" as const,
+                  rationale: `empty authored cell served from the learner's reserve (target ${nextSkill.skillId})`,
+                  learnerRationale: "This is the next step in what your class is learning.",
+                },
+              };
+              provenance = {
+                contentSource: "generated",
+                generationMode: scriptMode,
+                generatedScriptId: reserveClaim.item.generationId,
+                contentModel: reserveClaim.item.model,
+                promptVersion: reserveClaim.item.promptVersion,
+                modelPolicyVersion: reserveClaim.item.modelPolicyVersion,
+                qualityGateResult: mergeServeExtras(reserveClaim.item.qualityGateResult, {
+                  groundingReceipt: reserveClaim.item.groundingReceipt,
+                  servingReceipt: reserveClaim.servingReceipt,
+                  activityPlan: reserveClaim.item.activityPlan,
+                  reserve: {
+                    itemId: reserveClaim.item.id,
+                    planDay: reserveClaim.item.planDay,
+                    cause: freshDeadlineMissed ? "fresh_deadline" : "fresh_failed",
+                    freshReason: generatedEmpty && generatedEmpty.outcome === "failed" ? generatedEmpty.reason : null,
+                  },
+                }),
+                safetyGateResult: reserveClaim.item.safetyGateResult,
+                fallbackReason: null,
+                contentGeneratedAt: reserveClaim.item.createdAt,
+                contentHash: reserveClaim.item.contentHash,
+              };
+              learningRouteLog.logger.info(
+                { event: "lesson_shell.empty_cell_reserve_serve", learnerId, tutorSlug, skillCode: nextSkill.skillId, reserveItemId: reserveClaim.item.id },
+                "empty authored cell: the fresh generation failed; served a reserve lesson generated ahead",
+              );
+            } else if (resolved) {
               emptyCellGenerated = true;
               selection = {
                 template: resolved.template,
@@ -10845,6 +10976,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ?.settlementSuppressedReason) ?? null;
     const learnerRecognition = await projectLearnerCompletion(db, completedRow, echoRecognitionGrant);
     if (!learnerRecognition) return reply.code(409).send({ error: "completion_not_committed", sessionId });
+    // The completed lesson is replaced in the learner's reserve for this
+    // subject (background; never delays or changes the completion).
+    requestCompletionReserveRefill(app, db, completedRow);
     const learnerRecognitionV2 = await projectLearnerCompletionV2(db, completedRow, echoRecognitionGrant);
     return {
       sessionId,

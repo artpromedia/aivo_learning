@@ -5,14 +5,14 @@
  *   1. Migration 0458 enforces `FORCE ROW LEVEL SECURITY`, adds
  *      `learner_context_digest`, indexes `(tenant_id, learner_id, state)`,
  *      and permits `learner_context_digest_changed` in the invalidation check.
- *   2. Decision D5: reserve depth is counted in LESSONS (`RESERVE_TARGET_LESSONS = 3`,
- *      `RESERVE_MIN_LESSONS = 2`) with backward-compat aliases, and refills
- *      whenever depth drops below 3 on every trigger (claim, fresh_serve, etc.).
- *   3. Fill works in `authored_only` mode (WS6.1) up to target depth 3 lessons
+ *   2. Decision D5: reserve depth is counted in LESSONS (`RESERVE_TARGET_LESSONS = 5`,
+ *      `RESERVE_MIN_LESSONS = 3`) with backward-compat aliases, and refills
+ *      whenever depth drops below 5 on every trigger (claim, fresh_serve, etc.).
+ *   3. Fill works in `authored_only` mode (WS6.1) up to target depth 5 lessons
  *      using certified variants / authored planner outputs with
  *      `learnerContextDigest` attached, and `sweepReserveOnce` does NOT
  *      invalidate `authored_only` rows on `serving_mode_changed`.
- *   4. Model stubbed down + network cut: persona still receives 3 personalized
+ *   4. Model stubbed down + network cut: persona still receives 5 personalized
  *      lessons from the reserve (each served at most once).
  *   5. WS4.8: `sweepReserveOnce` invalidates ready rows with reason
  *      `learner_context_digest_changed` when the learner's IEP/profile context
@@ -24,7 +24,7 @@
  *      other's reserve rows.
  *   7. WS6.6: `emitReserveDepthMetrics` emits per-learner/subject depth and
  *      fires `reserve_depth_below_minimum` alert whenever any active learner
- *      drops below `RESERVE_MIN_LESSONS` (2).
+ *      drops below `RESERVE_MIN_LESSONS` (3).
  *   8. WS6.5: Web service worker (`/sw-lesson-reserve.js` + `reserveServiceWorker.ts`)
  *      caches unexpired gate-certified envelopes with TTL, rejects expired or
  *      uncertified ones, and handles `PURGE_LEARNER_RESERVE` on sign-out.
@@ -591,10 +591,10 @@ function createRlsEnforcingFakeDb(opts: {
 
 test("WS6 migration 0458 and constants satisfy D5, FORCE RLS, and WS4.8 constraints", () => {
   // Decision D5 lesson counts + backward-compatible aliases
-  assert.equal(RESERVE_TARGET_LESSONS, 3);
-  assert.equal(RESERVE_MIN_LESSONS, 2);
-  assert.equal(RESERVE_TARGET_DAYS, 3);
-  assert.equal(RESERVE_MIN_DAYS, 2);
+  assert.equal(RESERVE_TARGET_LESSONS, 5);
+  assert.equal(RESERVE_MIN_LESSONS, 3);
+  assert.equal(RESERVE_TARGET_DAYS, 5);
+  assert.equal(RESERVE_MIN_DAYS, 3);
   assert.ok(
     (RESERVE_INVALIDATION_REASONS as readonly string[]).includes("learner_context_digest_changed"),
     "RESERVE_INVALIDATION_REASONS must include learner_context_digest_changed",
@@ -617,7 +617,7 @@ test("WS6 migration 0458 and constants satisfy D5, FORCE RLS, and WS4.8 constrai
   );
 });
 
-test("WS6.1 + D5: fill works in authored_only mode to target depth 3 lessons without calling model, and refills below target on claim trigger", async () => {
+test("WS6.1 + D5: fill works in authored_only mode to target depth 5 lessons without calling model, and refills below target on claim trigger", async () => {
   const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A] });
   const cell = makeCell();
   const iepDigest = "sha256:maya-iep-accommodations-v1";
@@ -647,14 +647,14 @@ test("WS6.1 + D5: fill works in authored_only mode to target depth 3 lessons wit
 
   assert.equal(modelCalled, false);
   assert.equal(fill1.skipped, undefined);
-  assert.equal(fill1.filled, 3);
-  assert.equal(fill1.depth, 3);
-  assert.equal(fake.rows.length, 3);
+  assert.equal(fill1.filled, 5);
+  assert.equal(fill1.depth, 5);
+  assert.equal(fake.rows.length, 5);
   assert.ok(fake.rows.every((r) => r.learner_context_digest === iepDigest));
   assert.ok(fake.rows.every((r) => r.state === "ready"));
   assert.ok(fake.setTenantCalls.includes(TENANT_A), "fillShellReserve must set app.tenant_id via withTenantContext");
 
-  // Claim 1 lesson -> depth drops to 2 (still >= min 2, but < target 3).
+  // Claim 1 lesson -> depth drops to 4 (still >= min 3, but < target 5).
   const claimed1 = await claimShellReserve(fake.db, {
     tenantId: TENANT_A,
     learnerId: LEARNER_A,
@@ -664,9 +664,9 @@ test("WS6.1 + D5: fill works in authored_only mode to target depth 3 lessons wit
     cell,
   });
   assert.ok(claimed1);
-  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 2);
+  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 4);
 
-  // Refill on "claim" trigger MUST top back up to 3 (not skip with above_floor!).
+  // Refill on "claim" trigger MUST top back up to 5 (not skip with above_floor!).
   const refill = await fillShellReserve(
     fake.db,
     {
@@ -684,18 +684,18 @@ test("WS6.1 + D5: fill works in authored_only mode to target depth 3 lessons wit
   );
   assert.equal(refill.skipped, undefined);
   assert.equal(refill.filled, 1);
-  assert.equal(refill.depth, 3);
-  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 3);
+  assert.equal(refill.depth, 5);
+  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 5);
 });
 
-test("WS6 end-to-end: with model stubbed down and network cut, persona receives 3 personalized lessons from reserve", async () => {
+test("WS6 end-to-end: with model stubbed down and network cut, persona receives 5 personalized lessons from reserve", async () => {
   const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A] });
   const cell = makeCell();
   const iepDigest = "sha256:persona-maya-iep-v1";
   const templates = getTemplatesForTutor("nova");
   assert.ok(templates.length > 0);
 
-  // Pre-fill 3 personalized reserve lessons in authored_only mode.
+  // Pre-fill 5 personalized reserve lessons in authored_only mode.
   const filled = await fillShellReserve(
     fake.db,
     {
@@ -737,7 +737,7 @@ test("WS6 end-to-end: with model stubbed down and network cut, persona receives 
       },
     },
   );
-  assert.equal(filled.filled, 3);
+  assert.equal(filled.filled, 5);
 
   // Stub model down AND cut outbound network completely.
   const realFetch = globalThis.fetch;
@@ -748,7 +748,7 @@ test("WS6 end-to-end: with model stubbed down and network cut, persona receives 
   try {
     const servedTitles: string[] = [];
     const servedIds = new Set<string>();
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 5; i += 1) {
       const claimed = await claimShellReserve(fake.db, {
         tenantId: TENANT_A,
         learnerId: LEARNER_A,
@@ -764,13 +764,15 @@ test("WS6 end-to-end: with model stubbed down and network cut, persona receives 
       servedIds.add(claimed.item.id);
       servedTitles.push(claimed.template.lesson.title);
     }
-    assert.equal(servedTitles.length, 3);
+    assert.equal(servedTitles.length, 5);
     assert.match(servedTitles[0]!, /Personalized Reserve Lesson 1/);
     assert.match(servedTitles[1]!, /Personalized Reserve Lesson 2/);
     assert.match(servedTitles[2]!, /Personalized Reserve Lesson 3/);
+    assert.match(servedTitles[3]!, /Personalized Reserve Lesson 4/);
+    assert.match(servedTitles[4]!, /Personalized Reserve Lesson 5/);
 
-    // 4th claim returns null once all 3 lessons are consumed.
-    const fourth = await claimShellReserve(fake.db, {
+    // 6th claim returns null once all 5 lessons are consumed.
+    const sixth = await claimShellReserve(fake.db, {
       tenantId: TENANT_A,
       learnerId: LEARNER_A,
       tutorSlug: "nova",
@@ -778,7 +780,7 @@ test("WS6 end-to-end: with model stubbed down and network cut, persona receives 
       learnerContextDigest: iepDigest,
       cell,
     });
-    assert.equal(fourth, null);
+    assert.equal(sixth, null);
   } finally {
     globalThis.fetch = realFetch;
   }
@@ -807,7 +809,7 @@ test("WS4.8 + WS6.1: sweep keeps authored_only rows intact and invalidates rows 
     },
     { decision: AUTHORED_DECISION },
   );
-  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 3);
+  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 5);
 
   // Sweep in authored_only mode with unchanged digest -> ZERO invalidations (never serving_mode_changed!).
   const sweep1 = await sweepReserveOnce(fake.db, {
@@ -817,9 +819,9 @@ test("WS4.8 + WS6.1: sweep keeps authored_only rows intact and invalidates rows 
   });
   assert.equal(sweep1.invalidated.serving_mode_changed ?? 0, 0, "authored_only must NOT invalidate on serving_mode_changed");
   assert.equal(sweep1.invalidated.learner_context_digest_changed ?? 0, 0);
-  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 3);
+  assert.equal(fake.rows.filter((r) => r.state === "ready").length, 5);
 
-  // IEP is amended -> digest changes! Sweep MUST invalidate all 3 rows with learner_context_digest_changed.
+  // IEP is amended -> digest changes! Sweep MUST invalidate all 5 rows with learner_context_digest_changed.
   activeDigest = "sha256:iep-v2-after-amendment";
   const alerts: ReserveLowDepthAlert[] = [];
   const sweep2 = await sweepReserveOnce(fake.db, {
@@ -828,14 +830,14 @@ test("WS4.8 + WS6.1: sweep keeps authored_only rows intact and invalidates rows 
     resolveLearnerContextDigest: async () => activeDigest,
     onLowDepthAlert: (alert) => alerts.push(alert),
   });
-  assert.equal(sweep2.invalidated.learner_context_digest_changed, 3);
-  assert.equal(fake.rows.filter((r) => r.state === "invalidated" && r.invalidated_reason === "learner_context_digest_changed").length, 3);
+  assert.equal(sweep2.invalidated.learner_context_digest_changed, 5);
+  assert.equal(fake.rows.filter((r) => r.state === "invalidated" && r.invalidated_reason === "learner_context_digest_changed").length, 5);
   assert.equal(fake.rows.filter((r) => r.state === "ready").length, 0);
-  // Since ready depth dropped to 0 (< 2), low-depth alert must have fired!
+  // Since ready depth dropped to 0 (< 3), low-depth alert must have fired!
   assert.equal(alerts.length, 1);
   assert.equal(alerts[0]!.event, "reserve_depth_below_minimum");
   assert.equal(alerts[0]!.readyLessons, 0);
-  assert.equal(alerts[0]!.minLessons, 2);
+  assert.equal(alerts[0]!.minLessons, 3);
 });
 
 test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows while tenant-scoped fill, claim, and multi-tenant sweep succeed", async () => {
@@ -877,9 +879,9 @@ test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows 
     },
     { decision: AUTHORED_DECISION },
   );
-  assert.equal(fillA.filled, 3);
-  assert.equal(fillB.filled, 3);
-  assert.equal(fake.rows.length, 6);
+  assert.equal(fillA.filled, 5);
+  assert.equal(fillB.filled, 5);
+  assert.equal(fake.rows.length, 10);
 
   // Querying WITHOUT tenant context (simulating app_runtime with FORCE RLS) MUST return 0 rows!
   const unscoped = await fake.db.execute({ queryChunks: [{ value: ["SELECT * FROM lesson_reserve_items"] }] });
@@ -909,7 +911,7 @@ test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows 
   });
   assert.ok(claimedA);
   assert.equal(claimedA.item.tenantId, TENANT_A);
-  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_B && r.state === "ready").length, 3);
+  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_B && r.state === "ready").length, 5);
 
   // Multi-tenant sweep iterates BOTH tenants and runs each inside withTenantContext!
   fake.setTenantCalls.length = 0;
@@ -920,10 +922,10 @@ test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows 
   assert.equal(sweep.tenantsSwept, 2);
   assert.ok(fake.setTenantCalls.includes(TENANT_A), "sweep must set app.tenant_id for Tenant A");
   assert.ok(fake.setTenantCalls.includes(TENANT_B), "sweep must set app.tenant_id for Tenant B");
-  // Tenant A's remaining 2 rows stay ready; Tenant B's 3 rows are invalidated because Tenant B's digest changed.
-  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_A && r.state === "ready").length, 2);
-  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_B && r.state === "invalidated").length, 3);
-  assert.equal(sweep.invalidated.learner_context_digest_changed, 3);
+  // Tenant A's remaining 4 rows stay ready; Tenant B's 5 rows are invalidated because Tenant B's digest changed.
+  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_A && r.state === "ready").length, 4);
+  assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_B && r.state === "invalidated").length, 5);
+  assert.equal(sweep.invalidated.learner_context_digest_changed, 5);
 });
 
 test("STU-01: authored_only fills no studio reserve rows and creates no studio assignments", async () => {
@@ -948,15 +950,15 @@ test("STU-03: an authored_only sweep invalidates hollow studio rows and keeps le
     { tenantId: TENANT_A, learnerId: LEARNER_A, tutorSlug: "nova", subject: "Mathematics", profileRevision: "rev:prof-1", learnerContextDigest: digest, cell: makeCell(), trigger: "enrollment", now: new Date("2026-11-30T12:00:00Z") },
     { decision: AUTHORED_DECISION },
   );
-  assert.equal(fake.rows.length, 3);
+  assert.equal(fake.rows.length, 5);
   fake.rows.push({ ...fake.rows[0]!, id: "studio-hollow-1", format: "lesson_studio_v1", state: "ready" });
   const sweep = await sweepReserveOnce(fake.db, { tenantId: TENANT_A, decision: AUTHORED_DECISION, resolveLearnerContextDigest: async () => digest });
   assert.equal(sweep.invalidated.serving_mode_changed, 1);
   assert.equal(fake.rows.find((r) => r.id === "studio-hollow-1")!.state, "invalidated");
-  assert.equal(fake.rows.filter((r) => r.format === "lesson_shell" && r.state === "ready").length, 3);
+  assert.equal(fake.rows.filter((r) => r.format === "lesson_shell" && r.state === "ready").length, 5);
 });
 
-test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESERVE_MIN_LESSONS (2)", async () => {
+test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESERVE_MIN_LESSONS (3)", async () => {
   const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A] });
   const cell = makeCell();
 
@@ -976,17 +978,17 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
     { decision: AUTHORED_DECISION },
   );
 
-  // At depth 3 -> healthy, zero alerts.
+  // At depth 5 (the target) -> healthy, zero alerts.
   const alertsHealthy: ReserveLowDepthAlert[] = [];
   const m1 = await emitReserveDepthMetrics(fake.db, {
     tenantId: TENANT_A,
     onLowDepthAlert: (a) => alertsHealthy.push(a),
   });
   assert.equal(alertsHealthy.length, 0);
-  assert.equal(m1.observed[0]!.readyLessons, 3);
+  assert.equal(m1.observed[0]!.readyLessons, 5);
   assert.equal(m1.observed[0]!.belowMinimum, false);
 
-  // Claim 2 lessons -> depth drops to 1 (< RESERVE_MIN_LESSONS = 2) -> alert fires!
+  // Claim 2 lessons -> depth 3, exactly RESERVE_MIN_LESSONS: below target, not below the floor, no alert.
   await claimShellReserve(fake.db, {
     tenantId: TENANT_A,
     learnerId: LEARNER_A,
@@ -995,6 +997,25 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
     learnerContextDigest: "sha256:d1",
     cell,
   });
+  await claimShellReserve(fake.db, {
+    tenantId: TENANT_A,
+    learnerId: LEARNER_A,
+    tutorSlug: "nova",
+    profileRevision: "rev:1",
+    learnerContextDigest: "sha256:d1",
+    cell,
+  });
+
+  const alertsAtFloor: ReserveLowDepthAlert[] = [];
+  const mFloor = await emitReserveDepthMetrics(fake.db, {
+    tenantId: TENANT_A,
+    onLowDepthAlert: (a) => alertsAtFloor.push(a),
+  });
+  assert.equal(mFloor.observed[0]!.readyLessons, 3);
+  assert.equal(mFloor.observed[0]!.belowMinimum, false);
+  assert.equal(alertsAtFloor.length, 0);
+
+  // Claim 1 more -> depth drops to 2 (< RESERVE_MIN_LESSONS = 3) -> alert fires!
   await claimShellReserve(fake.db, {
     tenantId: TENANT_A,
     learnerId: LEARNER_A,
@@ -1009,21 +1030,21 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
     tenantId: TENANT_A,
     onLowDepthAlert: (a) => alertsLow.push(a),
   });
-  assert.equal(m2.observed[0]!.readyLessons, 1);
+  assert.equal(m2.observed[0]!.readyLessons, 2);
   assert.equal(m2.observed[0]!.belowMinimum, true);
   assert.equal(alertsLow.length, 1);
   assert.equal(alertsLow[0]!.event, "reserve_depth_below_minimum");
-  assert.equal(alertsLow[0]!.readyLessons, 1);
-  assert.equal(alertsLow[0]!.minLessons, 2);
-  assert.equal(alertsLow[0]!.targetLessons, 3);
+  assert.equal(alertsLow[0]!.readyLessons, 2);
+  assert.equal(alertsLow[0]!.minLessons, 3);
+  assert.equal(alertsLow[0]!.targetLessons, 5);
 
   // The gauge the LessonReserveDepthLow alert and the Phase A evidence query
   // read: exported WITHOUT a service prefix, labelled by subject and measure
   // only (no tenant or learner id), with the lowest single-pair depth.
-  assert.deepEqual(m2.subjects, [{ subject: "Mathematics", readyItems: 1, pairs: 1, pairsBelowFloor: 1, minReadyLessons: 1 }]);
+  assert.deepEqual(m2.subjects, [{ subject: "Mathematics", readyItems: 2, pairs: 1, pairsBelowFloor: 1, minReadyLessons: 2 }]);
   const exposition = exportMetrics();
   assert.match(exposition, /^lesson_reserve_depth\{measure="pairs_below_floor",subject="Mathematics"\} 1$/m);
-  assert.match(exposition, /^lesson_reserve_depth\{measure="min_ready_lessons",subject="Mathematics"\} 1$/m);
+  assert.match(exposition, /^lesson_reserve_depth\{measure="min_ready_lessons",subject="Mathematics"\} 2$/m);
   assert.doesNotMatch(exposition, /learning_svc_lesson_reserve_depth/);
   assert.doesNotMatch(exposition, new RegExp(LEARNER_A));
   // The repo's alert rule reads the series this service exports.
@@ -1033,7 +1054,7 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
   assert.match(rule[1]!, /\blesson_reserve_depth\{measure="pairs_below_floor"\}/);
   assert.doesNotMatch(rule[1]!, /learning_svc_lesson_reserve_depth|tenant_id/);
 
-  // A second learner at depth 3 in the same subject: the sum rises, the minimum does not.
+  // A second learner at depth 5 in the same subject: the sum rises, the minimum does not.
   await fillShellReserve(
     fake.db,
     {
@@ -1050,7 +1071,7 @@ test("WS6.6 emitReserveDepthMetrics alerts when active learner drops below RESER
     { decision: AUTHORED_DECISION },
   );
   const m3 = await emitReserveDepthMetrics(fake.db, { tenantId: TENANT_A });
-  assert.deepEqual(m3.subjects, [{ subject: "Mathematics", readyItems: 4, pairs: 2, pairsBelowFloor: 1, minReadyLessons: 1 }]);
+  assert.deepEqual(m3.subjects, [{ subject: "Mathematics", readyItems: 7, pairs: 2, pairsBelowFloor: 1, minReadyLessons: 2 }]);
 });
 
 test("WS6.5 web service worker reserve script and client wrapper enforce TTL expiry, gate receipts, and PURGE_LEARNER_RESERVE", async () => {

@@ -121,7 +121,7 @@ let reserveGenerator: ReturnType<typeof createLessonStudioReserveGenerator> | nu
 
 /**
  * Fill a learner's studio reserve: authorized ACTIVE occurrences with no
- * generation yet, up to `RESERVE_TARGET_LESSONS` (3, Decision D5) per tutor
+ * generation yet, up to `RESERVE_TARGET_LESSONS` (5) per tutor
  * and per call, only where the studio can serve the tenant (STU-01: never
  * under `authored_only`). Never under the discovery hold, never while paused,
  * never for an unentitled tutor. All DB reads/writes run inside `withTenantContext`.

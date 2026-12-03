@@ -2,9 +2,9 @@
  * The generated-lesson reserve (owner-approved design; generated lessons only).
  *
  * Goal: a child is never kept waiting when a fresh generation fails. Each
- * learner keeps two to three SCHOOL DAYS of generated lessons ready per
- * subject (tutor), and prepare serves one when a fresh lesson cannot be
- * produced in time.
+ * learner keeps three to five SCHOOL DAYS of generated lessons ready per
+ * enrolled subject (tutor), and prepare serves one when a fresh lesson cannot
+ * be produced in time.
  *
  *   Store    `lesson_reserve_items` (migration 0453). One row = one prepared
  *            lesson for one planned school day.
@@ -13,15 +13,18 @@
  *            for the learner's current profile revision), stored through
  *            `reserveScriptStore` (a generated_lesson_scripts row with status
  *            'reserve', never selected by the serving lookup) and copied into
- *            the reserve row. A failed gate stores nothing. Target 3 school
+ *            the reserve row. A failed gate stores nothing. Target 5 school
  *            days from the Today planner's calendar (weekends, family rest /
  *            offline days and the effective school breaks skipped); refill
- *            when fewer than 2 are ready. Triggers: after every claim and
- *            every generated serve (async, never blocking the request), a
- *            nightly pass per active learner, and an internal route for
+ *            whenever fewer than 5 are ready, alert below 3. Triggers: after every claim and
+ *            every generated serve (async, never blocking the request), after
+ *            every completed lesson, a nightly pass over every entitled
+ *            subject of each active learner, and an internal route for
  *            enrollment and the first fill after discovery release (plus the
  *            hub's lazy first fill). Never for a learner under the discovery
- *            hold, never while lessons are paused, never outside llm_required.
+ *            hold, never while lessons are paused, and only where lessons are
+ *            generated-only (llm_required, or the test bridge without its
+ *            authored fallback).
  *   Claim    on a fresh failure or a missed deadline (LESSON_FRESH_DEADLINE_MS,
  *            default 8000): `UPDATE … WHERE state = 'ready' … RETURNING` over
  *            the oldest matching row, `FOR UPDATE SKIP LOCKED` (one winner),
@@ -86,10 +89,16 @@ import { lessonReserveDepth, recordReserveFill, recordReserveInvalidated } from 
 
 /* --------------------------------- Config --------------------------------- */
 
-/** Target reserve depth per learner per subject/tutor, counted in lessons (Decision D5). */
-export const RESERVE_TARGET_LESSONS = 3;
-/** Minimum healthy reserve depth per learner per subject/tutor, counted in lessons (Decision D5). */
-export const RESERVE_MIN_LESSONS = 2;
+/**
+ * Target reserve depth per learner per enrolled subject (one tutor backs each
+ * subject; Sage backs ELA), counted in generated lessons. Owner direction
+ * 2026-12-03: every enrolled subject keeps 3-5 lessons generated ahead, and
+ * each completed or served lesson is replaced. Refill runs on every trigger
+ * while the depth is below this target (Decision D5's rule, new numbers).
+ */
+export const RESERVE_TARGET_LESSONS = 5;
+/** The floor: below this many ready lessons a learner/subject pair is alerted (LessonReserveDepthLow). */
+export const RESERVE_MIN_LESSONS = 3;
 /** @deprecated Use RESERVE_TARGET_LESSONS (depth is counted in lessons per Decision D5). */
 export const RESERVE_TARGET_DAYS = RESERVE_TARGET_LESSONS;
 /** @deprecated Use RESERVE_MIN_LESSONS (depth is counted in lessons per Decision D5). */
@@ -759,7 +768,14 @@ export async function claimShellReserve(db: any, ctx: ShellReserveContext, opts:
 
 /* ---------------------------------- Fill ---------------------------------- */
 
-export type ReserveFillTrigger = "claim" | "fresh_serve" | "nightly" | "enrollment" | "discovery_release" | "hub_first_fill";
+export type ReserveFillTrigger =
+  | "claim"
+  | "fresh_serve"
+  | "completion"
+  | "nightly"
+  | "enrollment"
+  | "discovery_release"
+  | "hub_first_fill";
 
 export interface ShellFillInput extends ShellReserveContext {
   subject: string;
@@ -790,7 +806,7 @@ export interface ShellFillDeps {
     cell: LeveledCell;
     learnerContextDigest: string | null;
   }) => Promise<AuthoredReserveCandidate | null>;
-  /** Optional callback invoked if the learner's depth remains below `RESERVE_MIN_LESSONS` (2). */
+  /** Optional callback invoked if the learner's depth remains below `RESERVE_MIN_LESSONS` (3). */
   onLowDepthAlert?: (alert: ReserveLowDepthAlert) => void;
 }
 
@@ -914,11 +930,11 @@ async function defaultMaterializeAuthoredSlot(
 const inflight = new Set<string>();
 
 /**
- * Fill this learner's reserve for one tutor up to `RESERVE_TARGET_LESSONS` (3,
- * Decision D5) in EVERY active serving mode (`llm_required`, `llm_preferred`,
- * and `authored_only`). Refill runs whenever ready depth drops below target
- * (3) on every trigger (claim, fresh serve, enrollment, discovery release,
- * hub first fill, nightly). Never under the discovery hold, never while paused.
+ * Fill this learner's reserve for one tutor up to `RESERVE_TARGET_LESSONS` (5)
+ * in EVERY active serving mode (`llm_required`, `llm_test_bridge`,
+ * `llm_preferred`, and `authored_only`). Refill runs whenever ready depth drops
+ * below target on every trigger (claim, fresh serve, lesson completion,
+ * enrollment, discovery release, hub first fill, nightly). Never under the discovery hold, never while paused.
  * All DB reads/writes run inside `withTenantContext`.
  */
 export async function fillShellReserve(db: any, input: ShellFillInput, deps: ShellFillDeps = {}): Promise<FillResult> {
@@ -947,7 +963,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
 
       await _invalidateMismatched(tx, m);
       const ready = await readyRows(tx, m);
-      // Decision D5: refill whenever ready lesson depth drops below RESERVE_TARGET_LESSONS (3), on every trigger.
+      // Decision D5: refill whenever ready lesson depth drops below RESERVE_TARGET_LESSONS (5), on every trigger.
       if (ready.length >= RESERVE_TARGET_LESSONS) return { filled: 0, refused: 0, depth: ready.length, skipped: "at_target" };
 
       const taken = new Set(ready.map((r) => r.planDay));
@@ -1354,7 +1370,7 @@ export interface SweepOptions {
    * digest. When omitted, reads the learner's effective IEP digest from the DB.
    */
   resolveLearnerContextDigest?: (tx: any, tenantId: string, learnerId: string) => Promise<string | null>;
-  /** Optional alert callback for active learners whose ready depth is below `RESERVE_MIN_LESSONS` (2). */
+  /** Optional alert callback for active learners whose ready depth is below `RESERVE_MIN_LESSONS` (3). */
   onLowDepthAlert?: ReserveLowDepthAlertHandler;
 }
 
@@ -1531,7 +1547,7 @@ export interface EmitReserveDepthMetricsResult {
  * WS6.6: Emit per-learner/subject reserve depth metrics across tenants (each
  * queried inside `withTenantContext`), update the `lesson_reserve_depth` gauge,
  * and trigger `reserve_depth_below_minimum` alerts whenever any active learner's
- * ready lesson depth drops below `RESERVE_MIN_LESSONS` (2).
+ * ready lesson depth drops below `RESERVE_MIN_LESSONS` (3).
  */
 export async function emitReserveDepthMetrics(
   db: any,

@@ -15,9 +15,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, asc, eq, gt } from "drizzle-orm";
-import { ALL_TUTOR_KEYS, getSubjectsForTutor, type TutorKey } from "@aivo/billing-entitlements";
+import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
 import { appendAudit, auditEvents, lessonReserveItems } from "@aivo/db";
-import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import { requireLearnerAccessTyped } from "../lib/tenant.js";
 import {
   measureReserveDepth,
@@ -27,7 +26,7 @@ import {
   RESERVE_TARGET_LESSONS,
   withReserveTenantContext,
 } from "../services/lesson-reserve.js";
-import { requestReserveFill } from "../services/lesson-reserve-runner.js";
+import { entitledReserveTutors, requestReserveFill } from "../services/lesson-reserve-runner.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -165,18 +164,7 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     let tutorSlugs = body.tutorSlugs ?? [];
     if (tutorSlugs.length === 0) {
       // Every subject the learner is entitled to (quota is a usage window, still entitled).
-      const entitled: string[] = [];
-      for (const slug of ALL_TUTOR_KEYS) {
-        const subjectId = getSubjectsForTutor(slug as TutorKey)[0] ?? null;
-        if (!subjectId) continue;
-        try {
-          const { access } = await resolveSessionAccess(db, { learnerId: body.learnerId, tenantId: caller.tenantId, tutorKey: slug as TutorKey, subjectId, requestedAt: new Date() });
-          if (access.allowed || access.denialReason === "quota_exhausted") entitled.push(slug);
-        } catch {
-          /* unreadable entitlement: not filled now; the nightly pass retries */
-        }
-      }
-      tutorSlugs = entitled;
+      tutorSlugs = await entitledReserveTutors(db, { tenantId: caller.tenantId, learnerId: body.learnerId });
     }
     // Persist the request before scheduling. The queue may deduplicate it or be full.
     try {
