@@ -396,6 +396,7 @@ jobs:
             scripts/__tests__/device-invitation-issuer.test.mjs \
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
+            scripts/e2e/__tests__/lesson-servability.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
@@ -1129,23 +1130,6 @@ jobs:
             ' "$MAN"
           fi
 
-      # The generated fixture manifest travels with the run (Prompt 2 #2):
-      # device jobs and the same-SHA closure aggregator consume it by artifact
-      # — on the trusted PR lane too (its android shards adopt this exact
-      # manifest generation; there is no repo-var path any more).
-      - name: Upload journey-fixture manifest
-        if: >-
-          always() && (github.event_name != 'pull_request' ||
-          github.event.pull_request.head.repo.full_name == github.repository)
-        uses: actions/upload-artifact@v4
-        with:
-          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/journey-fixture-manifest.json
-            ${{ runner.temp }}/journey-fixture-audit.jsonl
-          retention-days: 30
-          if-no-files-found: warn
-
       # SEMANTIC health, not just presence (directive Phase 2.7): the seeded
       # identities must actually authenticate against staging, learners must
       # belong to the parent and be past Setup, the quiz must be
@@ -1207,7 +1191,28 @@ jobs:
           MAESTRO_LESSON_TUTOR_SLUG: ${{ env.RESOLVED_MAESTRO_LESSON_TUTOR_SLUG }}
           MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
           MAESTRO_CLERK_OTP: "424242"
+          # The lesson servability probe (7d-4) appends its gate codes here, so
+          # the manifest artifact every lane adopts shows the verdict.
+          LESSON_SERVABILITY_MANIFEST: ${{ runner.temp }}/journey-fixture-manifest.json
         run: node scripts/e2e/staging-fixture-health.mjs
+
+      # The generated fixture manifest travels with the run (Prompt 2 #2):
+      # device jobs and the same-SHA closure aggregator consume it by artifact
+      # — on the trusted PR lane too (its android shards adopt this exact
+      # manifest generation; there is no repo-var path any more). Uploaded
+      # after the health step so it carries the lesson servability trace.
+      - name: Upload journey-fixture manifest
+        if: >-
+          always() && (github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@v4
+        with:
+          name: journey-fixture-manifest-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/journey-fixture-manifest.json
+            ${{ runner.temp }}/journey-fixture-audit.jsonl
+          retention-days: 30
+          if-no-files-found: warn
 
       # ── Separate fixture families (parallel device phases) ─────────────────
       # Everything above converged the family the Android shards sign in as,

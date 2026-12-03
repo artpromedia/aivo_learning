@@ -18,6 +18,12 @@
  *   the session the quiz/homework contracts need — the same budget class as
  *   any single flow execution.)
  *
+ * One check writes, and says so: the lesson servability probe (7d-4,
+ * scripts/e2e/lesson-servability.mjs) prepares the lesson the mobile stage
+ * prepares for learner ONE and abandons the session it gets. Reads alone
+ * cannot see the served-lesson gate's verdict, and run 47167137880 lost every
+ * lesson lane to a verdict no read here could detect.
+ *
  * Exit 0 = every applicable check passed. Exit 1 = at least one VERIFIED or
  * SHAPE check failed (fixtures are broken — device flows would fail with
  * misleading symptoms; directive: do not turn this into a silent success).
@@ -25,6 +31,9 @@
  * Usage: EXPO_PUBLIC_API_URL=https://staging.aivolearning.com \
  *        MAESTRO_...=... node scripts/e2e/staging-fixture-health.mjs
  */
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
 const BASE = (process.env.EXPO_PUBLIC_API_URL || "https://staging.aivolearning.com").replace(/\/$/, "");
 const NATIVE = { "x-aivo-client": "native", accept: "application/json" };
 
@@ -397,6 +406,62 @@ if (parentToken && foreignLearner) {
               (qualified
                 ? "— the Tutors card can start a lesson"
                 : `— the card renders "Lessons for your level are still being checked"; publish a reviewed "${lessonTutorSlug}" pack covering this band or add a seeded one`),
+        "MAESTRO_LESSON_TUTOR_SLUG");
+    }
+    // 7d-4. The lesson the MOBILE STAGE prepares clears the served-lesson
+    //       gate. Unlocked and qualified (7d-2, 7d-3) is still not servable:
+    //       in run 47167137880 both passed, the controller's own prepare
+    //       (parent session, no client capabilities) passed, and every lesson
+    //       lane then stopped on "This lesson isn't ready yet" because the
+    //       gate refused the prepare the app sends. The probe sends that exact
+    //       request with this learner session, abandons the session a pass
+    //       creates, and reports a refusal as gate codes only. It runs as a
+    //       child process because it reuses the fixture controller's refusal
+    //       parser (TypeScript); the token travels in the child's environment,
+    //       never on argv.
+    if (learnerToken && lessonTutorSlug) {
+      const probe = spawnSync(
+        process.execPath,
+        [
+          "--experimental-strip-types",
+          fileURLToPath(new URL("./lesson-servability.mjs", import.meta.url)),
+          "--phase", "seed-preflight",
+          "--learner-alias", "learner.alpha",
+          ...(process.env.LESSON_SERVABILITY_MANIFEST ? ["--manifest", process.env.LESSON_SERVABILITY_MANIFEST] : []),
+          ...(process.env.LESSON_SERVABILITY_TRACE_FILE ? ["--trace-file", process.env.LESSON_SERVABILITY_TRACE_FILE] : []),
+        ],
+        {
+          env: { ...process.env, LESSON_PROBE_BASE: BASE, LESSON_PROBE_LEARNER_TOKEN: learnerToken, MAESTRO_LEARNER_ID: learner1, MAESTRO_LESSON_TUTOR_SLUG: lessonTutorSlug },
+          encoding: "utf8",
+          stdio: ["ignore", "pipe", "inherit"],
+          timeout: 10 * 60 * 1000,
+        },
+      );
+      const line = (probe.stdout ?? "").split("\n").find((l) => l.startsWith("LESSON_SERVABILITY_TRACE "));
+      let traced = null;
+      try {
+        traced = line ? JSON.parse(line.slice("LESSON_SERVABILITY_TRACE ".length)) : null;
+      } catch {
+        traced = null;
+      }
+      const codes = traced
+        ? traced.servable
+          ? `passed (content: ${traced.contentSource ?? "unknown"}${traced.sessionAbandoned === false ? "; probe session NOT abandoned" : ""})`
+          : [
+              `${traced.outcome} HTTP ${traced.httpStatus ?? "none"} ${traced.code ?? ""}`.trim(),
+              traced.failedGates?.length ? `failedGates: ${traced.failedGates.join(", ")}` : "",
+              traced.refusal?.reviewFailureReasons?.length ? `reviewFailureReasons: ${traced.refusal.reviewFailureReasons.join(", ")}` : "",
+              traced.refusal?.verdictSource ? `verdictSource: ${traced.refusal.verdictSource}` : "",
+              traced.refusal?.lessonDigestPrefix ? `digest: ${traced.refusal.lessonDigestPrefix}` : "",
+              traced.refusal?.contentSource ? `content: ${traced.refusal.contentSource}` : "",
+              traced.refusal?.fallbacksTried?.length ? `fallbacksTried: ${traced.refusal.fallbacksTried.join(", ")}` : "",
+              traced.requestId ? `requestId: ${traced.requestId}` : "",
+            ].filter(Boolean).join("; ")
+        : `probe produced no trace (exit ${probe.status ?? probe.signal ?? "none"})`;
+      record("VERIFIED", "lesson the mobile stage prepares clears the served-lesson gate", probe.status === 0 && traced?.servable === true,
+        probe.status === 0 && traced?.servable === true
+          ? `"${lessonTutorSlug}" for learner ONE: ${codes}`
+          : `"${lessonTutorSlug}" for learner ONE: ${codes} — learner-lesson-complete would stop on "This lesson isn't ready yet"`,
         "MAESTRO_LESSON_TUTOR_SLUG");
     }
   } else if (wantsLearnerReads) {

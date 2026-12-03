@@ -1,0 +1,383 @@
+#!/usr/bin/env node
+/**
+ * Lesson servability probe (mobile E2E shard fixes, Bug 1).
+ *
+ * The lesson flows (learner-lesson-complete, -recovery) failed on every
+ * Android, iOS and device lane of run 47167137880 behind "This lesson isn't
+ * ready yet": learning-svc's served-lesson gate refused the lesson the MOBILE
+ * stage prepared for learner.alpha + nova. Nothing upstream of the device
+ * checked that verdict. seed-preflight proved the tutor was unlocked and had
+ * content for the learner's band, and the controller's own prepare (parent
+ * session, no client capabilities) passed, yet the app's prepare was refused
+ * about an hour later. The device lanes' exclusive-gate preflight then
+ * reported READY and spent 3-6 minutes each on a lesson the gate had refused.
+ *
+ * This probe issues the prepare the mobile stage issues and reads the gate's
+ * verdict:
+ *   - the learner's own session (PIN sign-in), not the parent's;
+ *   - the native client header;
+ *   - the request body the shared stage hook sends from React Native
+ *     (apps/web/src/lib/lesson-shell/useLessonSession.ts prepareFresh, with
+ *     clientCapabilities from clientCapabilities.ts's ReactNative branch plus
+ *     useLearnerStageSession's evidence_form, and acceptsStatuses from
+ *     OPT_IN_PREPARE_STATUSES plus "preparing" added by prepareLessonShell);
+ *   - startFresh: true, which is what the app sends once the flow declines a
+ *     resume offer (a resume answer carries no gate verdict).
+ *
+ * A passed prepare commits a session; the probe abandons it at once (POST
+ * /lesson-shell/:id/abandon) so the flow that follows starts from the same
+ * state. Each probe still leaves one ABANDONED lesson_sessions row, which the
+ * parent Sessions list shows.
+ *
+ * A refusal is reduced to codes by the fixture controller's own parser
+ * (parsePrepareRefusal in scripts/ops/staging-fixture-controller.mts): no
+ * lesson text, no learner id, no token ever reaches a log line, the manifest
+ * or the trace file.
+ *
+ * CLI (run with --experimental-strip-types; it imports the controller):
+ *   node --experimental-strip-types scripts/e2e/lesson-servability.mjs \
+ *     --phase seed-preflight|exclusive-gate [--learner-alias learner.alpha] \
+ *     [--manifest <journey-fixture-manifest.json>] [--trace-file <jsonl>]
+ * Env (credentials never on argv):
+ *   LESSON_PROBE_BASE | FIXTURE_BASE | EXPO_PUBLIC_API_URL   staging origin
+ *   LESSON_PROBE_LEARNER_TOKEN   an already minted learner session (health step)
+ *   otherwise: E2E_STAGING_PARENT_EMAIL/PASSWORD or MAESTRO_PARENT_EMAIL/PASSWORD,
+ *              MAESTRO_LEARNER_PIN or MAESTRO_LEARNER_PIN_D1..D4
+ *   MAESTRO_LEARNER_ID, MAESTRO_LESSON_TUTOR_SLUG
+ * Exit: 0 servable · 4 not servable (refused or failed) · 2 misconfigured.
+ */
+import { randomUUID } from "node:crypto";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  LESSON_SHELL_PREPARE_GATE_RETRIES,
+  LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS,
+  LESSON_SHELL_PREPARE_POLL_MS,
+  LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS,
+  LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS,
+  describePrepareRefusal,
+  parsePrepareRefusal,
+  prepareRefusalHint,
+} from "../ops/staging-fixture-controller.mts";
+
+export const TRACE_SCHEMA = "aivo.lesson-servability/v1";
+export const EXIT_SERVABLE = 0;
+export const EXIT_MISCONFIGURED = 2;
+export const EXIT_NOT_SERVABLE = 4;
+
+const PREPARE_PATH = "/api/bff/learning/api/learning/lesson-shell/prepare";
+const NATIVE_HEADERS = Object.freeze({ "x-aivo-client": "native", accept: "application/json" });
+
+/**
+ * What the React Native stage declares (clientCapabilities.ts, ReactNative
+ * branch, merged with useLearnerStageSession's evidence_form). A drift test
+ * reads both sources and fails when this copy stops matching them.
+ */
+export const MOBILE_STAGE_CLIENT_CAPABILITIES = Object.freeze({
+  tts: true,
+  audio_output: true,
+  captions: true,
+  keyboard: true,
+  evidence_form: true,
+});
+
+/** OPT_IN_PREPARE_STATUSES (packages/lesson-shell/src/types.ts) + "preparing" (prepareLessonShell acceptPreparing). */
+export const MOBILE_STAGE_ACCEPTS_STATUSES = Object.freeze(["placement_deferred", "resume_unavailable", "preparing"]);
+
+/** The fresh-prepare body the mobile stage sends for a plain lesson launch. */
+export function mobileStagePrepareBody({ learnerId, tutorSlug }) {
+  return {
+    learnerId,
+    tutorSlug,
+    mode: "lesson",
+    clientCapabilities: { ...MOBILE_STAGE_CLIENT_CAPABILITIES },
+    acceptsStatuses: [...MOBILE_STAGE_ACCEPTS_STATUSES],
+    startFresh: true,
+  };
+}
+
+const SAFE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+const safeCode = (raw) => (typeof raw === "string" && SAFE_CODE_RE.test(raw) ? raw : null);
+const safeGates = (raw) =>
+  Array.isArray(raw) ? [...new Set(raw.map(safeCode).filter(Boolean))].slice(0, 8) : [];
+
+const abortableSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function readJson(res) {
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Prepare the lesson the mobile stage would prepare and report the gate's
+ * verdict as codes. Never throws for an HTTP or network outcome: every path
+ * ends in a trace.
+ */
+export async function probeLessonServability({
+  base,
+  token,
+  learnerId,
+  tutorSlug,
+  fetchImpl = (...a) => fetch(...a),
+  now = () => Date.now(),
+  sleep = abortableSleep,
+  newKey = () => `lesson-prep-probe-${randomUUID()}`,
+  newRequestId = () => `lsp-${randomUUID().replace(/-/g, "").slice(0, 12)}`,
+  requestTimeoutMs = LESSON_SHELL_PREPARE_REQUEST_TIMEOUT_MS,
+  reconcileBudgetMs = LESSON_SHELL_PREPARE_RECONCILE_BUDGET_MS,
+  pollMs = LESSON_SHELL_PREPARE_POLL_MS,
+  gateRetries = LESSON_SHELL_PREPARE_GATE_RETRIES,
+  gateRetryWaitMs = LESSON_SHELL_PREPARE_GATE_RETRY_WAIT_MS,
+}) {
+  const origin = String(base).replace(/\/$/, "");
+  const startedAt = now();
+  const auth = { ...NATIVE_HEADERS, authorization: `Bearer ${token}` };
+  const call = async (url, init) => {
+    try {
+      return { res: await fetchImpl(url, { ...init, signal: AbortSignal.timeout(requestTimeoutMs) }) };
+    } catch (err) {
+      const timeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+      return { err: timeout ? "request-timeout" : "network-error" };
+    }
+  };
+  const trace = (fields) => ({
+    schemaVersion: TRACE_SCHEMA,
+    requestShape: "mobile-stage",
+    tutorSlug: safeCode(tutorSlug),
+    elapsedMs: Math.max(0, now() - startedAt),
+    ...fields,
+  });
+  const refusedTrace = (status, body, extra) => {
+    const failedGates = safeGates(body?.failedGates);
+    const refusal = parsePrepareRefusal(body);
+    return trace({
+      outcome: "refused",
+      servable: false,
+      httpStatus: status,
+      code: safeCode(body?.code) ?? safeCode(body?.error) ?? `http_${status}`,
+      failedGates,
+      refusal,
+      hint: prepareRefusalHint(failedGates, refusal),
+      ...extra,
+    });
+  };
+
+  const maxAttempts = 1 + Math.max(0, gateRetries);
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const key = newKey();
+    const requestId = newRequestId();
+    const ids = { attempt, requestId };
+    const post = await call(`${origin}${PREPARE_PATH}`, {
+      method: "POST",
+      headers: { ...auth, "content-type": "application/json", "idempotency-key": key, "x-request-id": requestId },
+      body: JSON.stringify(mobileStagePrepareBody({ learnerId, tutorSlug })),
+    });
+    let status = post.res?.status ?? null;
+    let body = post.res ? await readJson(post.res) : null;
+    const pending = (s, b) => s === 202 && (b?.status === "preparing" || b?.operationState === "pending");
+    // A timeout, a dropped connection or a 504 leaves the write ambiguous.
+    const ambiguous = Boolean(post.err) || status === 504;
+
+    // 202 `preparing` or an ambiguous POST: reconcile through the authorized
+    // GET with the same key, exactly as the app does; never replay the POST.
+    if (ambiguous || pending(status, body)) {
+      const query = `learnerId=${encodeURIComponent(learnerId)}&tutorSlug=${encodeURIComponent(tutorSlug)}`;
+      const reconcileStart = now();
+      let wait = ambiguous ? 0 : Math.min(5_000, Math.max(500, Number(body?.retryAfterMs) || pollMs));
+      let settled = false;
+      while (now() - reconcileStart < reconcileBudgetMs) {
+        if (wait > 0) await sleep(wait);
+        const got = await call(`${origin}${PREPARE_PATH}?${query}`, {
+          method: "GET",
+          headers: { ...auth, "idempotency-key": key, "x-request-id": requestId },
+        });
+        if (got.err) {
+          wait = pollMs;
+          continue;
+        }
+        status = got.res.status;
+        body = await readJson(got.res);
+        if (pending(status, body) || (status === 200 && (body?.operationState === "pending" || body?.status === "preparing"))) {
+          wait = Math.min(5_000, Math.max(500, Number(body?.retryAfterMs) || pollMs));
+          continue;
+        }
+        settled = true;
+        break;
+      }
+      if (!settled) {
+        return trace({ outcome: "error", servable: false, httpStatus: status, code: "prepare_reconcile_timeout", failedGates: [], refusal: null, hint: null, ...ids });
+      }
+    }
+
+    if (status === 200 && typeof body?.sessionId === "string" && body.sessionId) {
+      // The gate runs before a session is published (AIVO_UNIFIED_ENVELOPE_GATES),
+      // so a session means the served lesson passed. Abandon it so the flow
+      // that follows starts from the state it would have had without the probe.
+      const abandon = await call(`${origin}/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(body.sessionId)}/abandon`, {
+        method: "POST",
+        headers: { ...auth, "content-type": "application/json", "x-request-id": requestId },
+        body: "{}",
+      });
+      return trace({
+        outcome: "passed",
+        servable: true,
+        httpStatus: 200,
+        code: null,
+        failedGates: [],
+        refusal: null,
+        hint: null,
+        contentSource: safeCode(body?.contentSource),
+        sessionAbandoned: Boolean(abandon.res?.ok),
+        ...ids,
+      });
+    }
+    if (status === 503 || status === 409) {
+      const result = refusedTrace(status, body, ids);
+      if (result.refusal.retryable === true && attempt < maxAttempts) {
+        await sleep(gateRetryWaitMs[attempt - 1] ?? gateRetryWaitMs[gateRetryWaitMs.length - 1] ?? 0);
+        continue;
+      }
+      return result;
+    }
+    return trace({
+      outcome: "error",
+      servable: false,
+      httpStatus: status,
+      code: status === 200 ? `unexpected_prepare_state:${safeCode(body?.status) ?? "no_session"}` : (safeCode(body?.code) ?? safeCode(body?.error) ?? `http_${status}`),
+      failedGates: [],
+      refusal: null,
+      hint: null,
+      ...ids,
+    });
+  }
+  /* c8 ignore next */
+  return trace({ outcome: "error", servable: false, httpStatus: null, code: "probe_exhausted", failedGates: [], refusal: null, hint: null });
+}
+
+/** One line for a log or a health-check detail. Codes only. */
+export function describeServability(t) {
+  if (t.servable) {
+    return `passed — the lesson the mobile stage prepares cleared the served-lesson gate (content: ${t.contentSource ?? "unknown"}${t.sessionAbandoned === false ? "; probe session NOT abandoned" : ""})`;
+  }
+  const parts = [`${t.outcome} — HTTP ${t.httpStatus ?? "none"} ${t.code ?? ""}`.trim()];
+  if (t.failedGates?.length) parts.push(`failedGates: ${t.failedGates.join(", ")}`);
+  const diagnosis = t.refusal ? describePrepareRefusal(t.refusal) : "";
+  if (diagnosis) parts.push(diagnosis);
+  if (t.requestId) parts.push(`requestId: ${t.requestId}`);
+  if (t.attempt > 1) parts.push(`attempt ${t.attempt}`);
+  if (t.hint) parts.push(`hint: ${t.hint}`);
+  return parts.join("; ");
+}
+
+/**
+ * Record a trace where an operator will look: appended to the manifest's
+ * `lessonServability` list (the manifest's checksums cover resolvedEnv and
+ * required-state only, so adoption is unaffected) and to a JSONL trace file.
+ */
+export function recordServabilityTrace(entry, { manifestPath, traceFile } = {}) {
+  const written = [];
+  if (manifestPath && existsSync(manifestPath)) {
+    const doc = JSON.parse(readFileSync(manifestPath, "utf8"));
+    doc.lessonServability = [...(Array.isArray(doc.lessonServability) ? doc.lessonServability : []), entry];
+    const tmp = `${manifestPath}.lesson-servability.tmp`;
+    writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`);
+    renameSync(tmp, manifestPath);
+    written.push(manifestPath);
+  }
+  if (traceFile) {
+    mkdirSync(path.dirname(traceFile), { recursive: true });
+    appendFileSync(traceFile, `${JSON.stringify(entry)}\n`);
+    written.push(traceFile);
+  }
+  return written;
+}
+
+// ── CLI ──────────────────────────────────────────────────────────────────────
+
+const NATIVE = { ...NATIVE_HEADERS, "content-type": "application/json" };
+
+async function mintLearnerToken(base, env) {
+  const email = env.E2E_STAGING_PARENT_EMAIL || env.MAESTRO_PARENT_EMAIL;
+  const password = env.E2E_STAGING_PARENT_PASSWORD || env.MAESTRO_PARENT_PASSWORD;
+  const pin =
+    env.MAESTRO_LEARNER_PIN ??
+    ["MAESTRO_LEARNER_PIN_D1", "MAESTRO_LEARNER_PIN_D2", "MAESTRO_LEARNER_PIN_D3", "MAESTRO_LEARNER_PIN_D4"].map((k) => env[k] ?? "").join("");
+  if (!email || !password) return { error: "parent credentials are not in this step's environment" };
+  if (!/^\d{4}$/.test(pin)) return { error: "the learner PIN is not in this step's environment as four digits" };
+  const signIn = await fetch(`${base}/api/auth/token`, { method: "POST", headers: NATIVE, body: JSON.stringify({ email, password }) }).catch(() => null);
+  const parent = signIn ? await readJson(signIn) : null;
+  const parentId = parent?.data?.userId;
+  if (!signIn?.ok || !parent?.data?.accessToken || !parentId) return { error: `parent sign-in failed: HTTP ${signIn?.status ?? "none"}` };
+  const pinRes = await fetch(`${base}/api/bff/identity/api/auth/pin-login`, {
+    method: "POST",
+    headers: NATIVE,
+    body: JSON.stringify({ parentId, learnerId: env.MAESTRO_LEARNER_ID, pin }),
+  }).catch(() => null);
+  const learner = pinRes ? await readJson(pinRes) : null;
+  if (!pinRes?.ok || !learner?.accessToken) return { error: `learner PIN sign-in failed: HTTP ${pinRes?.status ?? "none"}` };
+  return { token: learner.accessToken };
+}
+
+function argOf(argv, name) {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 ? argv[i + 1] : undefined;
+}
+
+export async function runCli(argv = process.argv.slice(2), env = process.env, out = console) {
+  const phase = argOf(argv, "phase") ?? "manual";
+  const learnerAlias = argOf(argv, "learner-alias") ?? "learner.alpha";
+  const manifestPath = argOf(argv, "manifest");
+  const traceFile = argOf(argv, "trace-file");
+  const base = String(env.LESSON_PROBE_BASE || env.FIXTURE_BASE || env.EXPO_PUBLIC_API_URL || "https://staging.aivolearning.com").replace(/\/$/, "");
+  const learnerId = env.MAESTRO_LEARNER_ID;
+  const tutorSlug = env.MAESTRO_LESSON_TUTOR_SLUG;
+  const misconfigured = (why) => {
+    out.error(`::error title=Lesson servability probe misconfigured (${phase})::${why}`);
+    return EXIT_MISCONFIGURED;
+  };
+  if (!learnerId) return misconfigured("MAESTRO_LEARNER_ID is not set");
+  if (!tutorSlug) return misconfigured("MAESTRO_LESSON_TUTOR_SLUG is not set");
+
+  let token = env.LESSON_PROBE_LEARNER_TOKEN;
+  if (!token) {
+    const minted = await mintLearnerToken(base, env);
+    if (!minted.token) return misconfigured(minted.error);
+    token = minted.token;
+  }
+
+  const result = await probeLessonServability({ base, token, learnerId, tutorSlug });
+  const entry = { ...result, phase, learner: learnerAlias, checkedAt: new Date().toISOString() };
+  try {
+    recordServabilityTrace(entry, { manifestPath, traceFile });
+  } catch (err) {
+    out.error(`[lesson-servability] could not record the trace: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  // The JSON line is the machine-readable result (staging-fixture-health.mjs
+  // reads it); job logs keep it when artifacts are out of reach.
+  out.log(`LESSON_SERVABILITY_TRACE ${JSON.stringify(entry)}`);
+  const line = `${learnerAlias} + ${tutorSlug}: ${describeServability(result)}`;
+  if (result.servable) {
+    out.error(`[lesson-servability] ${phase}: ${line}`);
+    return EXIT_SERVABLE;
+  }
+  out.error(
+    `::error title=Lesson not servable (${phase})::${line} — learner-lesson-complete would stop on "This lesson isn't ready yet". ` +
+      "Fix the lesson or the gate input; changing the flow is not a fix.",
+  );
+  return EXIT_NOT_SERVABLE;
+}
+
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  runCli().then(
+    (code) => process.exit(code),
+    (err) => {
+      console.error(`::error title=Lesson servability probe crashed::${err instanceof Error ? err.message : String(err)}`);
+      process.exit(EXIT_NOT_SERVABLE);
+    },
+  );
+}
