@@ -51,7 +51,15 @@ const FOCUS_START_AFTER_SHELL_MS = 30_000;
  * still applies to every test that does not prepare a lesson.
  */
 const FOCUS_SETUP_TIMEOUT_MS = 60_000 + PREPARE_RECONCILE_TIMEOUT_MS + 60_000;
-/** A test that opens or reloads a lesson: the config's 60 s plus one prepare's reconcile. */
+/**
+ * A test that opens or reloads a lesson: the config's 60 s plus one prepare's
+ * reconcile. That covers a prepare answered `preparing` inside learning-svc's
+ * 25 s interactive budget and decided inside its 110 s hard deadline. The
+ * helper's own allowance is longer (60 s for the first answer, then 120 s), so
+ * a prepare that used all of it ends on this limit, without the helper's
+ * message. That takes a fault, not a slow prepare, and the limit stays here
+ * because the spec's worst case already runs to 26 minutes of a 50-minute job.
+ */
 const TEST_WITH_PREPARE_TIMEOUT_MS = 60_000 + PREPARE_RECONCILE_TIMEOUT_MS;
 const missingPrerequisites = [
   ["E2E_BASE_URL", BASE],
@@ -154,13 +162,20 @@ function describeRefusal(envelope: PrepareEnvelope | null): string {
   return parts.join(" ");
 }
 
+/** What came before a prepare outcome the stage had to read: a POST answered 504, `preparing` answers, or both. */
+function describeReconcile(observed: PrepareObservation): string {
+  if (!observed.reconciled) return "";
+  const after = observed.ambiguousWriteStatus === null ? "" : `a POST answered HTTP ${observed.ambiguousWriteStatus} and `;
+  return `on its reconcile read, after ${after}${observed.pendingAnswers} \`preparing\` answer(s) `;
+}
+
 /** A prepare outcome that is not `ready`, in one line of states and codes. */
 function describeNotReady(observed: PrepareObservation): string {
   const envelope = observed.envelope;
   return (
-    `status=${envelope?.status ?? "missing"} operationState=${safeCode(envelope?.operationState) ?? "n/a"} ` +
-    `reason=${envelope?.stateContext?.reason ?? "n/a"} ` +
-    `${observed.reconciled ? `after ${observed.pendingAnswers} \`preparing\` answer(s) ` : ""}` +
+    `status=${safeCode(envelope?.status) ?? "missing"} operationState=${safeCode(envelope?.operationState) ?? "n/a"} ` +
+    `reason=${safeCode(envelope?.stateContext?.reason) ?? "n/a"} ` +
+    `${describeReconcile(observed)}` +
     `(correlation ${observed.correlationId ?? "n/a"})`
   );
 }
@@ -313,7 +328,7 @@ async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string)
   expect(
     observed.httpStatus,
     `after the reload the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `${describeRefusal(observed.envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+      `${describeReconcile(observed)}${describeRefusal(observed.envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
   ).toBeLessThan(400);
   expect(
     observed.envelope?.status,
@@ -326,6 +341,7 @@ async function reloadShell(learnerPage: Page, testInfo: TestInfo, label: string)
     lessonSessionId: observed.envelope?.sessionId ?? null,
     prepareReconciled: observed.reconciled,
     preparePendingAnswers: observed.pendingAnswers,
+    prepareAmbiguousWriteStatus: observed.ambiguousWriteStatus,
   });
 }
 
@@ -373,15 +389,16 @@ async function openFreshLesson(
         httpStatus: observed.httpStatus,
         reconciled: observed.reconciled,
         pendingAnswers: observed.pendingAnswers,
+        ambiguousWriteStatus: observed.ambiguousWriteStatus,
         operationState: safeCode(envelope?.operationState),
-        preparationStatus: envelope?.status ?? null,
+        preparationStatus: safeCode(envelope?.status),
         errorCode: typedRefusalCode(envelope) ?? bffErrorCode(envelope),
         failedGates: safeCodes(envelope?.failedGates),
         reviewFailureReasons: safeCodes(envelope?.reviewFailureReasons),
         verdictOutcome: safeCode(envelope?.verdictOutcome),
         verdictSource: safeCode(envelope?.verdictSource),
-        stateContextReason: envelope?.stateContext?.reason ?? null,
-        stateContextPlanId: envelope?.stateContext?.planId ?? null,
+        stateContextReason: safeCode(envelope?.stateContext?.reason),
+        stateContextPlanId: safeCode(envelope?.stateContext?.planId),
         hasSessionId: Boolean(envelope?.sessionId),
         correlationId: observed.correlationId,
       },
@@ -393,7 +410,7 @@ async function openFreshLesson(
   expect(
     observed.httpStatus,
     `the stage's lesson-shell prepare (${observed.authority}) answered HTTP ${observed.httpStatus} ` +
-      `${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
+      `${describeReconcile(observed)}${describeRefusal(envelope)} (correlation ${observed.correlationId ?? "n/a"})`,
   ).toBeLessThan(400);
   expect(
     envelope?.status,

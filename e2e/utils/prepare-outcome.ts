@@ -10,8 +10,13 @@ import type { Page, Response } from "@playwright/test";
  * `preparing`, the work goes on, and the stage reads the outcome from
  * `GET .../lesson-shell/prepare` with the same Idempotency-Key until it is no
  * longer pending, for up to 120 s from the POST (PREPARE_RECONCILE_BUDGET_MS
- * in apps/web/src/lib/api/lesson-shell.ts). The stage also falls back to that
- * read when the POST itself goes unanswered for 45 s.
+ * in apps/web/src/lib/api/lesson-shell.ts). The stage falls back to that read
+ * as well when the POST goes unanswered for 45 s or is answered HTTP 504.
+ *
+ * Only a prepare that sends an Idempotency-Key and opts in can be answered
+ * 202. Plain navigation and "Start fresh" do both. "Keep going" (a prepare
+ * with a resumeSessionId) does neither, so learning-svc answers it in the
+ * POST, however long that takes.
  *
  * The 202 is the ordinary answer whenever the served-lesson gate has to
  * review a lesson it holds no verdict for: on Deploy — Staging #1266 a
@@ -22,7 +27,7 @@ import type { Page, Response } from "@playwright/test";
 
 /** How long the stage's POST, or its first reconcile read, may take to be answered. */
 export const PREPARE_ANSWER_TIMEOUT_MS = 60_000;
-/** How long a prepare that answered `preparing` may take to reach its outcome. */
+/** How long a prepare may take to reach its outcome once the stage has been sent to its reconcile read. */
 export const PREPARE_RECONCILE_TIMEOUT_MS = 120_000;
 
 /**
@@ -93,6 +98,11 @@ export interface PrepareObservation {
   reconciled: boolean;
   /** Answers that said `preparing` before this one: the POST's 202 and every pending read. */
   pendingAnswers: number;
+  /**
+   * The HTTP status of a POST the stage did not take as the outcome (504)
+   * before it read this one; null when the POST was not answered that way.
+   */
+  ambiguousWriteStatus: number | null;
 }
 
 export async function observePrepare(response: Response): Promise<PrepareObservation> {
@@ -105,6 +115,7 @@ export async function observePrepare(response: Response): Promise<PrepareObserva
     correlationId: CORRELATION_HEADERS.map((h) => headers[h]).find(Boolean) ?? null,
     reconciled: response.request().method() === "GET",
     pendingAnswers: 0,
+    ambiguousWriteStatus: null,
   };
 }
 
@@ -112,17 +123,31 @@ export async function observePrepare(response: Response): Promise<PrepareObserva
  * The prepare is still running, decided the way the stage's client decides it
  * (`prepareLessonShell` in apps/web/src/lib/api/lesson-shell.ts): a POST is
  * pending only as HTTP 202 whose body says `preparing` or `pending`; a
- * reconcile read is pending whenever its body says so.
+ * reconcile read is pending only as a 2xx whose body says so. Any other read
+ * ends the client's loop, so it is the outcome here as well.
  */
 export function isPreparing(observed: PrepareObservation): boolean {
   const says = observed.envelope?.status === "preparing" || observed.envelope?.operationState === "pending";
-  return observed.reconciled ? says : observed.httpStatus === 202 && says;
+  if (!says) return false;
+  return observed.reconciled ? observed.httpStatus >= 200 && observed.httpStatus < 300 : observed.httpStatus === 202;
+}
+
+/**
+ * A POST the stage's client does not take as the outcome. HTTP 504 tells it
+ * the write may or may not have happened, so it reads the outcome with the
+ * same Idempotency-Key (`ambiguous` in `postPrepareWithDeadline`). A read
+ * answered 404 after that means the write was never recorded: the client then
+ * reports the 504, and the 404 is the outcome here, with
+ * `ambiguousWriteStatus` saying what came before it.
+ */
+export function isAmbiguousWrite(observed: PrepareObservation): boolean {
+  return !observed.reconciled && observed.httpStatus === 504;
 }
 
 export interface PrepareOutcomeTimeouts {
   /** Limit for the first answer. Default PREPARE_ANSWER_TIMEOUT_MS. */
   answerTimeoutMs?: number;
-  /** Limit from the first `preparing` answer to the outcome. Default PREPARE_RECONCILE_TIMEOUT_MS. */
+  /** Limit from the first `preparing` answer, or a POST answered 504, to the outcome. Default PREPARE_RECONCILE_TIMEOUT_MS. */
   reconcileTimeoutMs?: number;
 }
 
@@ -131,11 +156,11 @@ export interface PrepareOutcomeTimeouts {
  * sends the request (navigation, reload, a resume choice): it listens from
  * that moment, so no answer is missed.
  *
- * The POST's answer is the outcome unless it says `preparing`; then the
- * outcome is the first reconcile read that no longer does. A reconcile read
- * with no observed POST answer (the stage gave up on a silent POST) counts
- * the same way. Rejects, naming how far the prepare got, when no outcome
- * arrives in time or the page closes first.
+ * The POST's answer is the outcome unless it says `preparing` or is HTTP
+ * 504; then the outcome is the first reconcile read that is not pending. A
+ * reconcile read with no observed POST answer (the stage gave up on a silent
+ * POST) counts the same way. Rejects, naming how far the prepare got, when no
+ * outcome arrives in time or the page closes first.
  */
 export function nextPrepareOutcome(page: Page, timeouts: PrepareOutcomeTimeouts = {}): Promise<PrepareObservation> {
   const answerTimeoutMs = timeouts.answerTimeoutMs ?? PREPARE_ANSWER_TIMEOUT_MS;
@@ -143,6 +168,8 @@ export function nextPrepareOutcome(page: Page, timeouts: PrepareOutcomeTimeouts 
   const outcome = new Promise<PrepareObservation>((resolve, reject) => {
     let pendingAnswers = 0;
     let lastPending: PrepareObservation | null = null;
+    let ambiguousWrite: PrepareObservation | null = null;
+    let reconciling = false;
     let done = false;
     let chain: Promise<void> = Promise.resolve();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -159,26 +186,37 @@ export function nextPrepareOutcome(page: Page, timeouts: PrepareOutcomeTimeouts 
       timer = setTimeout(() => finish(() => reject(new Error(message()))), ms);
       timer.unref?.();
     };
+    // This limit runs from the first answer that sends the stage to its reconcile read, and later pending
+    // answers do not extend it. The stage's own budget runs from the moment it sends the POST, so the stage
+    // stops reading before this limit ends, by however long that first answer took.
+    const followReconcile = (first: PrepareObservation) => {
+      if (reconciling) return;
+      reconciling = true;
+      deadline(
+        reconcileTimeoutMs,
+        () =>
+          `the stage's lesson-shell prepare (${first.authority}) ` +
+          `${ambiguousWrite ? `was answered HTTP ${ambiguousWrite.httpStatus}` : "answered `preparing`"} and reached no outcome within ` +
+          `${reconcileTimeoutMs} ms: ${pendingAnswers} answer(s) said it was still running ` +
+          `(correlation ${(lastPending ?? ambiguousWrite)?.correlationId ?? "n/a"})`,
+      );
+    };
     const handle = async (response: Response) => {
       if (done) return;
       const observed = await observePrepare(response);
       if (done) return;
+      if (isAmbiguousWrite(observed)) {
+        ambiguousWrite = observed;
+        followReconcile(observed);
+        return;
+      }
       if (!isPreparing(observed)) {
-        finish(() => resolve({ ...observed, pendingAnswers }));
+        finish(() => resolve({ ...observed, pendingAnswers, ambiguousWriteStatus: ambiguousWrite?.httpStatus ?? null }));
         return;
       }
       pendingAnswers += 1;
       lastPending = observed;
-      // The first `preparing` starts the stage's reconcile budget; later ones do not extend it.
-      if (pendingAnswers === 1) {
-        deadline(
-          reconcileTimeoutMs,
-          () =>
-            `the stage's lesson-shell prepare (${observed.authority}) answered \`preparing\` and reached no outcome within ` +
-            `${reconcileTimeoutMs} ms: ${pendingAnswers} answer(s) said it was still running ` +
-            `(correlation ${lastPending?.correlationId ?? "n/a"})`,
-        );
-      }
+      followReconcile(observed);
     };
     // One response at a time, in arrival order: a body read must not let a later answer overtake an earlier one.
     const onResponse = (response: Response) => {

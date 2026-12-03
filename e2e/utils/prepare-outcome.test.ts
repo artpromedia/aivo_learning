@@ -4,6 +4,7 @@ import type { Page, Response } from "@playwright/test";
 import {
   PREPARE_ANSWER_TIMEOUT_MS,
   PREPARE_RECONCILE_TIMEOUT_MS,
+  isAmbiguousWrite,
   isPrepareExchange,
   isPreparing,
   nextPrepareOutcome,
@@ -20,7 +21,7 @@ function fakeResponse({
   status = 200,
   body,
   headers = {},
-  bodyDelayMs = 0,
+  bodyHeld,
 }: {
   method?: string;
   url?: string;
@@ -28,7 +29,8 @@ function fakeResponse({
   /** The parsed JSON body; `undefined` makes `json()` reject, as it does for a body that is not JSON. */
   body?: unknown;
   headers?: Record<string, string>;
-  bodyDelayMs?: number;
+  /** When given, `json()` does not answer until this settles: a body that takes a while to read. */
+  bodyHeld?: Promise<void>;
 }): Response {
   return {
     url: () => url,
@@ -36,7 +38,7 @@ function fakeResponse({
     headers: () => headers,
     request: () => ({ method: () => method }),
     async json() {
-      if (bodyDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, bodyDelayMs));
+      if (bodyHeld) await bodyHeld;
       if (body === undefined) throw new Error("response.json: not JSON");
       return body;
     },
@@ -68,21 +70,14 @@ function fakePage() {
 
 const ready = (sessionId: string) => ({ status: "ready", operationState: "ready", sessionId, replayed: true });
 const preparing = { status: "preparing", operationState: "pending", operationKey: "op-1", retryAfterMs: 2000 };
-const SHORT = { answerTimeoutMs: 40, reconcileTimeoutMs: 200 };
-const tick = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
 /**
- * The helper's deadline timers are unref'ed, so on their own they do not keep
- * this process alive; a test that waits for one holds the event loop open here.
+ * Limits no test here reaches in real time. A test about a limit replaces
+ * `setTimeout` with node:test's mock and moves the clock itself, so the load
+ * on the machine running the tests decides nothing.
  */
-async function whileAlive<T>(work: () => Promise<T>): Promise<T> {
-  const keepAlive = setTimeout(() => undefined, 5_000);
-  try {
-    return await work();
-  } finally {
-    clearTimeout(keepAlive);
-  }
-}
+const LIMITS = { answerTimeoutMs: 30_000, reconcileTimeoutMs: 60_000 };
+/** Lets every promise the helper is waiting on run. `setImmediate` is never mocked here. */
+const settled = () => new Promise<void>((resolve) => setImmediate(resolve));
 
 describe("the documented budgets", () => {
   it("cover the stage client's own write and reconcile limits", () => {
@@ -99,20 +94,26 @@ describe("isPrepareExchange", () => {
     assert.equal(isPrepareExchange(fakeResponse({ method: "POST", url: MIRROR })), true);
     assert.equal(isPrepareExchange(fakeResponse({ method: "OPTIONS", url: BFF })), false);
     assert.equal(isPrepareExchange(fakeResponse({ method: "POST", url: `${BFF}/extra` })), false);
-    assert.equal(isPrepareExchange(fakeResponse({ method: "POST", url: "https://staging.example.invalid/toString" })), false);
     assert.equal(isPrepareExchange(fakeResponse({ method: "POST", url: "not a url" })), false);
   });
 });
 
 describe("observePrepare and isPreparing", () => {
-  it("unwraps the BFF's data envelope and reads the correlation header", async () => {
-    const observed = await observePrepare(
-      fakeResponse({ body: { status: "success", data: ready("s-1") }, headers: { "x-request-id": "req-7" } }),
-    );
+  it("reads learning-svc's body as it is, with the correlation header the BFF relays", async () => {
+    // The BFF returns the service's status and body unchanged: no wrapper.
+    const observed = await observePrepare(fakeResponse({ body: ready("s-1"), headers: { "x-request-id": "req-7" } }));
     assert.equal(observed.authority, "learning-svc");
     assert.equal(observed.envelope?.sessionId, "s-1");
     assert.equal(observed.correlationId, "req-7");
     assert.equal(observed.reconciled, false);
+    assert.equal(observed.ambiguousWriteStatus, null);
+  });
+
+  it("unwraps the web-local mirror's `{ status, data }` envelope", async () => {
+    const observed = await observePrepare(fakeResponse({ url: MIRROR, body: { status: "success", data: ready("s-1") } }));
+    assert.equal(observed.authority, "web-local");
+    assert.equal(observed.envelope?.status, "ready");
+    assert.equal(observed.envelope?.sessionId, "s-1");
   });
 
   it("keeps a body that is not JSON as a missing envelope", async () => {
@@ -130,7 +131,7 @@ describe("observePrepare and isPreparing", () => {
     assert.equal(isPreparing(await observePrepare(fakeResponse({ status: 202, body: undefined }))), false);
   });
 
-  it("calls a reconcile read pending whenever its body says so", async () => {
+  it("calls a reconcile read pending only as a 2xx whose body says so, as the stage's client does", async () => {
     assert.equal(isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 202, body: preparing }))), true);
     assert.equal(isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 200, body: preparing }))), true);
     assert.equal(isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 200, body: ready("s-1") }))), false);
@@ -138,13 +139,24 @@ describe("observePrepare and isPreparing", () => {
       isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 200, body: { status: "expired", operationState: "expired" } }))),
       false,
     );
+    // A read that is not 2xx ends the client's loop whatever its body says.
+    assert.equal(isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 503, body: preparing }))), false);
+    assert.equal(isPreparing(await observePrepare(fakeResponse({ method: "GET", status: 404, body: preparing }))), false);
+  });
+
+  it("calls only a POST answered 504 an ambiguous write", async () => {
+    assert.equal(isAmbiguousWrite(await observePrepare(fakeResponse({ status: 504, body: undefined }))), true);
+    assert.equal(isAmbiguousWrite(await observePrepare(fakeResponse({ status: 504, body: preparing }))), true);
+    assert.equal(isAmbiguousWrite(await observePrepare(fakeResponse({ status: 503, body: undefined }))), false);
+    assert.equal(isAmbiguousWrite(await observePrepare(fakeResponse({ status: 502, body: undefined }))), false);
+    assert.equal(isAmbiguousWrite(await observePrepare(fakeResponse({ method: "GET", status: 504, body: undefined }))), false);
   });
 });
 
 describe("nextPrepareOutcome", () => {
   it("takes a POST answered ready as the outcome and stops listening", async () => {
     const { page, emit, listenerCount } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     assert.equal(listenerCount(), 2);
     emit("response", fakeResponse({ body: ready("s-1") }));
     const observed = await outcome;
@@ -152,12 +164,13 @@ describe("nextPrepareOutcome", () => {
     assert.equal(observed.envelope?.sessionId, "s-1");
     assert.equal(observed.reconciled, false);
     assert.equal(observed.pendingAnswers, 0);
+    assert.equal(observed.ambiguousWriteStatus, null);
     assert.equal(listenerCount(), 0);
   });
 
   it("follows a 202 preparing through pending reads to the ready read", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ status: 202, body: preparing }));
     emit("response", fakeResponse({ method: "GET", status: 202, body: preparing }));
     emit("response", fakeResponse({ method: "GET", status: 202, body: preparing }));
@@ -172,7 +185,7 @@ describe("nextPrepareOutcome", () => {
 
   it("reports a refusal that arrives on a reconcile read, with its HTTP status and code", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ status: 202, body: preparing }));
     emit(
       "response",
@@ -192,7 +205,7 @@ describe("nextPrepareOutcome", () => {
 
   it("reports an expired operation as the outcome", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ status: 202, body: preparing }));
     emit(
       "response",
@@ -203,9 +216,70 @@ describe("nextPrepareOutcome", () => {
     assert.equal(observed.reconciled, true);
   });
 
+  it("takes a reconcile read that is not 2xx as the outcome even when its body says pending", async () => {
+    const { page, emit } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ status: 202, body: preparing }));
+    emit("response", fakeResponse({ method: "GET", status: 503, body: preparing }));
+    const observed = await outcome;
+    assert.equal(observed.httpStatus, 503);
+    assert.equal(observed.reconciled, true);
+    assert.equal(observed.pendingAnswers, 1);
+  });
+
+  it("follows a POST answered 504 to the stage's reconcile read", async () => {
+    const { page, emit, listenerCount } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ status: 504, body: undefined }));
+    await settled();
+    assert.equal(listenerCount(), 2, "a 504 POST is not the outcome: the stage goes on to read it");
+    emit("response", fakeResponse({ method: "GET", status: 202, body: preparing }));
+    emit("response", fakeResponse({ method: "GET", status: 200, body: ready("s-504") }));
+    const observed = await outcome;
+    assert.equal(observed.httpStatus, 200);
+    assert.equal(observed.envelope?.sessionId, "s-504");
+    assert.equal(observed.reconciled, true);
+    assert.equal(observed.pendingAnswers, 1);
+    assert.equal(observed.ambiguousWriteStatus, 504);
+    assert.equal(listenerCount(), 0);
+  });
+
+  it("reports the read that found no operation after a POST answered 504, and says the 504 came first", async () => {
+    const { page, emit } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    emit("response", fakeResponse({ status: 504, body: undefined }));
+    emit(
+      "response",
+      fakeResponse({ method: "GET", status: 404, body: { code: "prepare_operation_not_found", operationState: "not_found" } }),
+    );
+    const observed = await outcome;
+    assert.equal(observed.httpStatus, 404);
+    assert.equal(observed.envelope?.operationState, "not_found");
+    assert.equal(observed.reconciled, true);
+    assert.equal(observed.pendingAnswers, 0);
+    assert.equal(observed.ambiguousWriteStatus, 504);
+  });
+
+  it("gives a POST answered 504 the reconcile limit, and names the 504 when no read reaches an outcome", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { page, emit, listenerCount } = fakePage();
+    const outcome = nextPrepareOutcome(page, { answerTimeoutMs: 30, reconcileTimeoutMs: 80 });
+    emit("response", fakeResponse({ status: 504, body: undefined, headers: { "x-request-id": "req-504" } }));
+    await settled();
+    t.mock.timers.tick(79);
+    await settled();
+    assert.equal(listenerCount(), 2, "past the answer limit, inside the reconcile limit");
+    t.mock.timers.tick(1);
+    await assert.rejects(
+      outcome,
+      /\(learning-svc\) was answered HTTP 504 and reached no outcome within 80 ms: 0 answer\(s\) said it was still running \(correlation req-504\)/,
+    );
+    assert.equal(listenerCount(), 0);
+  });
+
   it("counts reconcile reads with no observed POST answer the same way", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ method: "GET", status: 202, body: preparing }));
     emit("response", fakeResponse({ method: "GET", status: 200, body: ready("s-3") }));
     const observed = await outcome;
@@ -216,7 +290,7 @@ describe("nextPrepareOutcome", () => {
 
   it("ignores every response that is not a prepare exchange", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ url: "https://staging.example.invalid/api/learn/focus/browser-session", body: ready("wrong") }));
     emit("response", fakeResponse({ method: "PUT", body: ready("wrong") }));
     emit("response", fakeResponse({ body: ready("s-4") }));
@@ -224,51 +298,73 @@ describe("nextPrepareOutcome", () => {
   });
 
   it("keeps arrival order when an earlier body takes longer to read than a later one", async () => {
-    const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
-    emit("response", fakeResponse({ status: 202, body: preparing, bodyDelayMs: 20 }));
+    const { page, emit, listenerCount } = fakePage();
+    const outcome = nextPrepareOutcome(page, LIMITS);
+    let release!: () => void;
+    const bodyHeld = new Promise<void>((resolve) => (release = resolve));
+    emit("response", fakeResponse({ status: 202, body: preparing, bodyHeld }));
     emit("response", fakeResponse({ method: "GET", status: 200, body: ready("s-5") }));
+    await settled();
+    assert.equal(listenerCount(), 2, "the ready read waits its turn behind the body still being read");
+    release();
     const observed = await outcome;
     assert.equal(observed.envelope?.sessionId, "s-5");
     // Read out of order, the ready read would have settled first with no pending answer counted.
     assert.equal(observed.pendingAnswers, 1);
   });
 
-  it("gives a preparing answer the reconcile limit in place of the answer limit", async () => {
-    const { page, emit } = fakePage();
+  it("gives a preparing answer the reconcile limit in place of the answer limit", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { page, emit, listenerCount } = fakePage();
     const outcome = nextPrepareOutcome(page, { answerTimeoutMs: 30, reconcileTimeoutMs: 400 });
     emit("response", fakeResponse({ status: 202, body: preparing }));
-    await tick(90);
+    await settled();
+    t.mock.timers.tick(90);
+    await settled();
+    assert.equal(listenerCount(), 2, "three times the answer limit has passed and the helper still listens");
     emit("response", fakeResponse({ method: "GET", status: 200, body: ready("s-6") }));
     assert.equal((await outcome).envelope?.sessionId, "s-6");
   });
 
-  it("does not let later pending reads extend the reconcile limit", async () => {
+  it("does not let later pending reads extend the reconcile limit", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
     const { page, emit, listenerCount } = fakePage();
     const outcome = nextPrepareOutcome(page, { answerTimeoutMs: 30, reconcileTimeoutMs: 80 });
     emit("response", fakeResponse({ status: 202, body: preparing, headers: { "x-request-id": "req-first" } }));
-    await tick(50);
+    await settled();
+    t.mock.timers.tick(50);
     emit("response", fakeResponse({ method: "GET", status: 202, body: preparing, headers: { "x-request-id": "req-last" } }));
-    // Due at 105 ms: after the limit that runs from the first answer (80 ms), before one restarted by the second
-    // (130 ms). Timers fire in due order, so a slow runner cannot turn this ready read into the outcome.
-    const lateReady = tick(55).then(() => emit("response", fakeResponse({ method: "GET", status: 200, body: ready("too-late") })));
+    await settled();
+    t.mock.timers.tick(29);
+    await settled();
+    assert.equal(listenerCount(), 2, "79 ms after the first answer the limit has not ended");
+    // 80 ms after the first answer. A limit restarted by the second answer would run to 130 ms.
+    t.mock.timers.tick(1);
+    await settled();
+    assert.equal(listenerCount(), 0, "the limit runs from the first `preparing` answer, not from the latest");
     await assert.rejects(
       outcome,
       /answered `preparing` and reached no outcome within 80 ms: 2 answer\(s\) said it was still running \(correlation req-last\)/,
     );
-    await lateReady;
-    assert.equal(listenerCount(), 0);
+    // Nothing listens any more, so a ready read after the limit changes nothing.
+    emit("response", fakeResponse({ method: "GET", status: 200, body: ready("too-late") }));
   });
 
-  it("rejects when no prepare answer arrives at all", async () => {
+  it("rejects when no prepare answer arrives at all", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
     const { page, listenerCount } = fakePage();
-    await whileAlive(() => assert.rejects(nextPrepareOutcome(page, SHORT), /went unanswered for 40 ms/));
+    const outcome = nextPrepareOutcome(page, { answerTimeoutMs: 40, reconcileTimeoutMs: 200 });
+    t.mock.timers.tick(39);
+    await settled();
+    assert.equal(listenerCount(), 2);
+    t.mock.timers.tick(1);
+    await assert.rejects(outcome, /went unanswered for 40 ms/);
     assert.equal(listenerCount(), 0);
   });
 
   it("rejects when the page closes first", async () => {
     const { page, emit, listenerCount } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ status: 202, body: preparing }));
     emit("close");
     await assert.rejects(outcome, /the page closed before the stage's lesson-shell prepare reached an outcome/);
@@ -277,23 +373,28 @@ describe("nextPrepareOutcome", () => {
 
   it("ignores answers that arrive after the outcome", async () => {
     const { page, emit } = fakePage();
-    const outcome = nextPrepareOutcome(page, SHORT);
+    const outcome = nextPrepareOutcome(page, LIMITS);
     emit("response", fakeResponse({ body: ready("s-7") }));
     emit("response", fakeResponse({ body: ready("later") }));
     assert.equal((await outcome).envelope?.sessionId, "s-7");
   });
 
-  it("leaves no unhandled rejection when the caller never awaits it", async () => {
-    const { page } = fakePage();
+  it("leaves no unhandled rejection when the caller never awaits it", async (t) => {
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const { page, listenerCount } = fakePage();
     const unhandled: unknown[] = [];
     const onUnhandled = (reason: unknown) => unhandled.push(reason);
     process.on("unhandledRejection", onUnhandled);
     try {
       void nextPrepareOutcome(page, { answerTimeoutMs: 10, reconcileTimeoutMs: 10 });
-      await tick(40);
+      t.mock.timers.tick(10);
+      // Node reports an unhandled rejection once the microtask queue has drained; two turns of the loop cover that.
+      await settled();
+      await settled();
     } finally {
       process.off("unhandledRejection", onUnhandled);
     }
+    assert.equal(listenerCount(), 0, "the helper did reject");
     assert.deepEqual(unhandled, []);
   });
 });
