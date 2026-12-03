@@ -739,6 +739,7 @@ jobs:
             scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs \
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
+            scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \

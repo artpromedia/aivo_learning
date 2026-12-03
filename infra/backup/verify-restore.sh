@@ -757,7 +757,7 @@ pgbackrest_local_repo_paths() { # every POSIX/CIFS repository path pgBackRest co
     else
       conf_types="$(pgbackrest_conf_value "${conf_key}-type")"
       if [ -z "$conf_types" ]; then local_repo=1
-      elif printf '%s\n' "$conf_types" | grep -qx 'posix\|cifs'; then local_repo=1
+      elif grep -qx 'posix\|cifs' <<< "$conf_types"; then local_repo=1
       fi
     fi
     [ "$local_repo" = 1 ] || continue

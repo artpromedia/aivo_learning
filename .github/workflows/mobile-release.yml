@@ -177,7 +177,7 @@ jobs:
           found=""
           for run_id in $runs; do
             names=$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts?per_page=100" --jq '.artifacts[].name')
-            if printf '%s\n' "$names" | grep -qx "e2e-certification-android" && printf '%s\n' "$names" | grep -qx "e2e-certification-ios"; then
+            if grep -qx "e2e-certification-android" <<< "$names" && grep -qx "e2e-certification-ios" <<< "$names"; then
               found="$run_id"
               break
             fi

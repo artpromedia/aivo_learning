@@ -117,8 +117,8 @@ jobs:
           }
           is_deployable_run() {
             local names="$1"
-            printf '%s\n' "${names}" | grep -Fxq 'release-manifest' &&
-              printf '%s\n' "${names}" | grep -Fxq 'agent-certification-scorecard'
+            grep -Fxq 'release-manifest' <<< "${names}" &&
+              grep -Fxq 'agent-certification-scorecard' <<< "${names}"
           }
 
           run_id=""
@@ -148,7 +148,7 @@ jobs:
 
           missing=()
           for required in release-manifest agent-certification-scorecard; do
-            if ! printf '%s\n' "${artifact_names}" | grep -Fxq "${required}"; then
+            if ! grep -Fxq "${required}" <<< "${artifact_names}"; then
               missing+=("${required}")
             fi
           done
