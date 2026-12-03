@@ -506,7 +506,7 @@ const BALANCE_EQUATIONS = bandLesson({
 // resource_content_accessibility):
 //   - guided (cp4):   (1, 2), (4, 2), (4, 6), solved together;
 //   - practice (cp5): the scene's own corners, on the grid;
-//   - check (cp6):    x 3..8 by y 2..5, a fresh one.
+//   - check (cp6):    x 2..9 by y 3..7, a fresh one.
 // The check used to ask for the area of the practice rectangle, which the
 // learner had just entered, and the guided step gave away the x of the
 // practice corner. The practice prompt names the plotted corners in words,
@@ -515,8 +515,15 @@ const BALANCE_EQUATIONS = bandLesson({
 // The practice and the check both ask for an area from coordinates, so the
 // teach step works one: a fourth rectangle, 6 by 3, whose sides come from
 // subtracting addresses (cp3). Its area, 18, is neither the practice's (12)
-// nor the check's (15). The corner rule is stated for rectangles whose sides
+// nor the check's (28). The corner rule is stated for rectangles whose sides
 // run along the grid lines, which is the only kind the lesson uses.
+//
+// The check's key must need the subtraction. With x 3..8 by y 2..5 the area,
+// 15, was also 3 × 5, the first and last numbers of the prompt, so a learner
+// who multiplied two printed numbers was marked right. With 2..9 by 3..7 no
+// sum or product of two printed numbers is 28, and the two wrong choices are
+// the two usual slips: adding the side lengths (11) and multiplying the end
+// values (63).
 // ---------------------------------------------------------------------------
 
 const COORDPLOT = bandScene("band-coordplot");
@@ -537,7 +544,7 @@ const COORDINATE_PLANE = bandLesson({
   scene: COORDPLOT,
   title: "Points on the coordinate plane",
   objective: "Read and plot points as (x, y), then use them to find a rectangle's area.",
-  why: "Maps, screens and graphs all find a spot the same way: across first, then up.",
+  why: "Graphs and map grids find a spot the same way: across first, then up.",
   already: ["Number lines", "Area of a rectangle as length × width"],
   byEnd: "You'll complete a rectangle from three corners and work out its area.",
   nextUp: "Distance between two points on the plane",
@@ -557,7 +564,7 @@ const COORDINATE_PLANE = bandLesson({
       choices: [{ t: "3", correct: true }, { t: "5" }, { t: "Both of them" }],
       reduced: [0, 1],
       hints: ["Across comes first, then up — x before y, like the alphabet."],
-      anotherWay: "Read (3, 5) out loud as an instruction: walk 3 across, then 5 up.",
+      anotherWay: "Try a different point first: (2, 7) reads as walk 2 across, then 7 up. Now read (3, 5) the same way.",
       feedbackRight: "The first number is the across one. Order matters here.",
       brainWhy: "Everything else today rests on reading the pair in the right order.",
     },
@@ -565,64 +572,68 @@ const COORDINATE_PLANE = bandLesson({
       id: "cp3", stage: "learn", kind: "teach",
       title: "Across, then up",
       prompt: "Here's the idea for today.",
-      vocab: ["coordinate — one number of a point's address", "origin — the point (0, 0), where counting across and counting up both begin"],
+      vocab: [
+        "coordinate plane — the grid you plot points on",
+        "coordinate — one number of a point's address",
+        "origin — the point (0, 0), where counting across and counting up both begin",
+      ],
       chunks: [
-        "Every point has an address written (x, y). The first number walks you across from 0. The second walks you up.",
+        "Every point has an address: a pair of numbers written (x, y). The first number, x, walks you across from 0. The second number, y, walks you up.",
         "Today's rectangles sit straight on the grid: their sides run along the grid lines. So two corners one above the other share an x. Two corners side by side on the same level share a y.",
         "That means a missing corner is never a guess: it takes its x from the corner above or below it, and its y from the corner beside it.",
-        "The addresses give the side lengths too. A side from (1, 5) to (7, 5) is 7 − 1 = 6 units long. The next side, from (7, 5) to (7, 8), is 8 − 5 = 3 units long.",
-        "Area is length × width, so that rectangle covers 6 × 3 = 18 square units.",
+        "The addresses give the side lengths too. A side from (1, 5) to (7, 5) is 7 − 1 = 6 units long: only the x changes, so subtract the x values. The next side, from (7, 5) to (7, 8), is 8 − 5 = 3 units long: there only the y changes.",
+        "Area is length × width: one side length times the other. So that rectangle covers 6 × 3 = 18 square units.",
       ],
       visual: { type: "scene", emoji: "📍", caption: "The point (3, 1): three across, one up." },
       readAloud:
-        "Every point has an address written x then y. The first number walks you across from zero, the second walks you up. On a rectangle that sits straight on the grid, corners share parts of their address, so a missing corner is never a guess. Subtract along a side to get its length, then multiply the two lengths for the area.",
+        "Every point has an address: a pair of numbers, written x then y. The first number, x, walks you across from zero. The second number, y, walks you up. On a rectangle that sits straight on the grid, two corners one above the other share an x, and two corners side by side share a y. So a missing corner is never a guess: it takes its x from the corner above or below it, and its y from the corner beside it. A side's length comes from its two ends. The side from 1 across to 7 across is 7 minus 1, which is 6 units long. The next side, from 5 up to 8 up, is 8 minus 5, which is 3 units long. Multiply the two side lengths for the area: 6 times 3 is 18 square units.",
       hints: [],
       brainWhy: "One rule about order, one about corners, one about side lengths. Then you do the plotting.",
     },
     {
       id: "cp4", stage: "guided", kind: "guided",
       prompt: "Let's find one together. Three corners of a rectangle sit at (1, 2), (4, 2) and (4, 6). The missing corner is straight above (1, 2). What is its x?",
-      simplePrompt: "A rectangle's missing corner is straight above (1, 2). What is its x?",
+      simplePrompt: "A rectangle has corners at (1, 2), (4, 2) and (4, 6). The missing corner is straight above (1, 2). What is its x?",
       choices: [{ t: "1", correct: true }, { t: "4" }, { t: "6" }],
       reduced: [0, 1],
       hints: ["Straight above means you never moved across.", "Two corners one above the other share an x."],
-      anotherWay: "Trace it with a finger: straight up from (1, 2), straight across from (4, 6). Where the two paths cross is the corner.",
+      anotherWay: "Picture the grid, or sketch it on paper. Go straight up from (1, 2) and straight across from (4, 6). Where the two paths cross is the corner.",
       feedbackRight: "x stays at 1 — moving straight up never changes how far across you are. Its y is 6, level with (4, 6), so the corner is (1, 6).",
       masteryDelta: 10,
       brainWhy: "One together, then one on your own. That's the plan every time.",
     },
     {
       id: "cp5", stage: "practice", kind: "manipulate",
-      prompt: `Your turn on the grid. Three corners of a rectangle are plotted at ${plottedCorners(COORDPLOT)}. Place the missing corner, then work out the rectangle's area.`,
-      simplePrompt: `Corners at ${plottedCorners(COORDPLOT)}. Tap the missing corner, then give the area.`,
+      prompt: `Your turn on the grid. Three corners of a rectangle are plotted at ${plottedCorners(COORDPLOT)}. Place the missing corner, then enter the rectangle's area in square units.`,
+      simplePrompt: `A rectangle has corners at ${plottedCorners(COORDPLOT)}. Place the missing corner, then enter the area.`,
       scene: COORDPLOT,
       hints: [],
-      feedbackRight: "Corner placed and area worked out. You read the plane the way a mapmaker does.",
+      feedbackRight: "Corner placed and area worked out. You read the grid the way a mapmaker does.",
       masteryDelta: 12,
       brainWhy: "Plotting a point and using it are two steps. This one asks for both.",
     },
     {
       id: "cp5b", stage: "practice", kind: "order",
-      prompt: "Plot (4, 3): tap the moves in order.",
-      simplePrompt: "Steps to plot (4, 3).",
+      prompt: "Plot (4, 3) the way you read it, first number first. Tap the moves in order.",
+      simplePrompt: "Plot (4, 3), first number first. Tap the moves in order.",
       items: [{ t: "Go up 3" }, { t: "Start at (0, 0)" }, { t: "Go across 4" }, { t: "Mark the point" }],
       answer: [1,  2,  0,  3],
-      hints: ["Across comes first, up comes second.", "Start at 0, go across 4, go up 3, then mark it."],
+      hints: ["Across comes first, up comes second.", "You start at (0, 0) and you mark the point last. Which move does the first number, 4, give you?"],
       feedbackRight: "Across, then up, then mark. That is (4, 3).",
       masteryDelta: 10,
     },
     {
       id: "cp6", stage: "show", kind: "mcq",
-      prompt: "Show what you know: a rectangle runs from x = 3 to x = 8, and from y = 2 to y = 5. What is its area?",
-      simplePrompt: "Rectangle: x from 3 to 8, y from 2 to 5. What is its area?",
-      choices: [{ t: "15 square units", correct: true }, { t: "8 square units" }, { t: "40 square units" }],
+      prompt: "Show what you know: a rectangle runs from x = 2 to x = 9, and from y = 3 to y = 7. What is its area?",
+      simplePrompt: "Rectangle: x from 2 to 9, y from 3 to 7. What is its area?",
+      choices: [{ t: "28 square units", correct: true }, { t: "11 square units" }, { t: "63 square units" }],
       reduced: [0, 1],
       hints: [
-        "Subtract to get each side: the two x values give the width, the two y values give the height. Then multiply.",
-        "Width is 8 − 3. Height is 5 − 2. Then multiply.",
+        "The x values show where one side starts and ends. The y values do the same for the other side. Find each side length, then multiply.",
+        "One side is 9 − 2 long. The other is 7 − 3 long. Multiply the two side lengths.",
       ],
-      anotherWay: "5 wide and 3 tall. Count the little squares row by row: 5, 10, 15.",
-      feedbackRight: "5 × 3 = 15 square units. You got the side lengths from the addresses.",
+      anotherWay: "Picture the rectangle on the grid, filled with the grid's little squares. One side length tells you how many squares are in a row. The other tells you how many rows. Count the squares row by row.",
+      feedbackRight: "9 − 2 = 7 and 7 − 3 = 4, so the area is 7 × 4 = 28 square units. You got each side length by subtracting.",
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,
@@ -640,7 +651,7 @@ const COORDINATE_PLANE = bandLesson({
       prompt: "Exit ticket: which point is 5 across and 2 up?",
       choices: [{ t: "(5, 2)", correct: true }, { t: "(2, 5)" }, { t: "(5, 0)" }],
       hints: ["Across is the first number."],
-      anotherWay: "(2, 5) would be 2 across and 5 up — a different spot entirely.",
+      anotherWay: "Try a different point first: 4 across and 1 up is written (4, 1). Write yours the same way.",
       feedbackRight: "(5, 2). Exit ticket: clean.",
       masteryDelta: 6,
     },

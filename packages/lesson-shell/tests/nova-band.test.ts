@@ -382,12 +382,154 @@ describe("nova.coordinate-plane.v1 gives the guided step, the practice and the c
     // The shorter wording describes the same rectangle, and calls a range a range:
     // "Width 3 to 8" named an x range a width, when the width is 5.
     expect(check.simplePrompt).toBe(`Rectangle: x from ${x0} to ${x1}, y from ${y0} to ${y1}. What is its area?`);
-    // The first hint is the one a reviewer reads. It names the method and sets up no numbers.
-    expect(check.hints[0]).toMatch(/subtract/i);
+    // The first hint is the one a reviewer reads. It points at the method and sets up no numbers.
+    expect(check.hints[0]).toMatch(/find each side length, then multiply/i);
     expect(check.hints[0], "the first hint works the sum for the learner").not.toMatch(/\d/);
-    expect(check.hints[1]).toBe(`Width is ${x1} − ${x0}. Height is ${y1} − ${y0}. Then multiply.`);
+    expect(check.hints[1]).toBe(`One side is ${x1} − ${x0} long. The other is ${y1} − ${y0} long. Multiply the two side lengths.`);
+    // The feedback shows which subtraction gives which side: one side length here equals a number the prompt prints.
+    expect(check.feedbackRight).toContain(`${x1} − ${x0} = ${x1 - x0} and ${y1} − ${y0} = ${y1 - y0}`);
     expect(check.feedbackRight).toContain(`${x1 - x0} × ${y1 - y0} = ${area} square units`);
-    expect(check.anotherWay).toContain(`${x1 - x0} wide and ${y1 - y0} tall`);
+  });
+
+  // With x 3..8 by y 2..5 the area, 15, was also 3 × 5: the first and the last
+  // number of the prompt. A learner who multiplied two printed numbers and never
+  // subtracted was marked right, and then told they had subtracted.
+  it("the check cannot be answered by adding or multiplying two numbers its prompt prints", () => {
+    const span = /from x = (\d+) to x = (\d+), and from y = (\d+) to y = (\d+)/.exec(check.prompt)!;
+    const printed = span.slice(1).map(Number);
+    const [x0, x1, y0, y1] = printed as [number, number, number, number];
+    const area = (x1 - x0) * (y1 - y0);
+    for (let i = 0; i < printed.length; i += 1) {
+      for (let j = i + 1; j < printed.length; j += 1) {
+        const [a, b] = [printed[i]!, printed[j]!];
+        expect(a * b, `${a} × ${b} is the keyed area`).not.toBe(area);
+        expect(a + b, `${a} + ${b} is the keyed area`).not.toBe(area);
+      }
+    }
+    // Each wrong choice is one known slip: adding the two side lengths, and multiplying the end values.
+    const wrong = (check.choices ?? []).filter((c) => c.correct !== true).map((c) => c.t);
+    expect(wrong).toEqual([`${x1 - x0 + (y1 - y0)} square units`, `${x1 * y1} square units`]);
+    expect(new Set([area, x1 - x0 + (y1 - y0), x1 * y1]).size, "the three choices are three numbers").toBe(3);
+  });
+
+  // "Another way" can be opened before the learner answers. On the scored check it
+  // used to give both side lengths and count up to the key.
+  it("the other explanations a learner can open before answering do not hand over the answer", () => {
+    expect(check.anotherWay, "the check's other explanation is a method, with no numbers").not.toMatch(/\d/);
+    // "unit squares" on a screen whose three choices end in "square units" invites a mix-up.
+    expect(check.anotherWay).not.toMatch(/unit squares/i);
+    // "N across and M up" is how the lesson names a point's position, so side lengths are not put that way.
+    expect(check.anotherWay).not.toMatch(/\d+ across and \d+ up/);
+    const warmup = steps.find((s) => s.id === "cp2")!;
+    expect(warmup.anotherWay, "the warm-up asks which number of (3, 5) is across").not.toMatch(/3 across/);
+    const order = steps.find((s) => s.kind === "order")!;
+    const point = /Plot \((\d+), (\d+)\)/.exec(order.prompt)!;
+    for (const hint of order.hints) {
+      // The tile says "Start at (0, 0)"; the hints use the tile's verb.
+      expect(hint).not.toMatch(/\bbegin\b/i);
+      // Across before up is the whole question. A hint may say where the walk starts and ends; it never gives both moves.
+      const givesBoth = new RegExp(`across ${point[1]}\\b[\\s\\S]*\\bup ${point[2]}\\b`, "i").test(hint);
+      expect(givesBoth, `"${hint}" reads out the order`).toBe(false);
+    }
+    const exit = steps.find((s) => s.kind === "exit")!;
+    for (const choice of exit.choices ?? []) expect(exit.anotherWay, `the exit ticket's other explanation names a choice`).not.toContain(choice.t);
+  });
+
+  // The guided step's shorter wording dropped the three corners. Its wrong
+  // choices, 4 and 6, and its feedback ("level with (4, 6)") then came from nowhere.
+  it("the guided step's shorter wording keeps the three corners", () => {
+    const corners = pairsIn(guided.prompt.split("The missing corner")[0]!);
+    expect(pairsIn((guided.simplePrompt ?? "").split("The missing corner")[0]!)).toEqual(corners);
+    expect((guided.simplePrompt ?? "").length).toBeLessThan(guided.prompt.length);
+    // There is no picture on this step, so nothing to trace with a finger.
+    expect(guided.anotherWay).not.toMatch(/finger/i);
+  });
+
+  // The teach step says "Area is length × width" of a rectangle whose across side
+  // it calls the length. A hint that then said "the two x values give the width,
+  // the two y values give the height" gave one side two names; four of six
+  // readings of the reviewer's rubric prompt named it as a defect.
+  it("the check never renames the sides the teach step named", () => {
+    const teach = steps.find((s) => s.kind === "teach")!;
+    expect((teach.chunks ?? []).join(" ")).toContain("Area is length × width");
+    for (const text of [...check.hints, check.anotherWay ?? "", check.prompt, check.simplePrompt ?? ""]) {
+      expect(text).not.toMatch(/\b(width|height|wide|tall)\b/i);
+    }
+    // The teach step subtracts "the x values"; the check's hints use the same name, and say "side length" both times.
+    expect((teach.chunks ?? []).join(" ")).toContain("subtract the x values");
+    expect(check.hints[0]).toMatch(/^The x values .* The y values /);
+    for (const hint of check.hints) expect(hint).not.toMatch(/\b[xy] numbers\b/);
+  });
+
+  it("the practice prompt says how the area is given, in words that hold on a grid of buttons and on steppers", () => {
+    expect(practice.prompt).toMatch(/Place the missing corner, then enter the rectangle's area in square units\.$/);
+    expect(practice.simplePrompt).toMatch(/Place the missing corner, then enter the area\.$/);
+    // The web grid is tapped; the mobile one is set with steppers. "Tap" is true of one only.
+    for (const text of [practice.prompt, practice.simplePrompt ?? ""]) expect(text).not.toMatch(/\btap\b/i);
+  });
+
+  // A reading of every learner-facing string found these. Three corners with no
+  // shape named read as a triangle, whose area here is 6 and not the keyed 12.
+  it("the practice says its corners belong to a rectangle, in both wordings", () => {
+    expect(practice.prompt).toMatch(/Three corners of a rectangle are plotted at/);
+    expect(practice.simplePrompt).toMatch(/^A rectangle has corners at /);
+  });
+
+  // Going up 3 and then across 4 also lands on (4, 3). The key is across first,
+  // so the task has to ask for the order the address is read in. Every reading
+  // of the reviewer's rubric prompt named this under unkeyed_order_solution.
+  it("the ordering task asks for the order the address is read in, in both wordings", () => {
+    const order = steps.find((s) => s.kind === "order")!;
+    expect(order.prompt).toMatch(/first number first/);
+    expect(order.simplePrompt).toMatch(/first number first/);
+    const point = /Plot \((\d+), (\d+)\)/.exec(order.prompt);
+    expect(point, order.prompt).not.toBeNull();
+    const keyed = (order.answer ?? []).map((index) => order.items![index]!.t);
+    expect(keyed).toEqual(["Start at (0, 0)", `Go across ${point![1]}`, `Go up ${point![2]}`, "Mark the point"]);
+    expect(order.simplePrompt).toContain(`(${point![1]}, ${point![2]})`);
+  });
+
+  it("the teach step says which number is x and which is y, on the screen and in the spoken version", () => {
+    const teach = steps.find((s) => s.kind === "teach")!;
+    expect(teach.chunks![0]).toMatch(/The first number, x, walks you across from 0\. The second number, y, walks you up\./);
+    expect(teach.readAloud).toMatch(/The first number, x, walks you across from zero\. The second number, y, walks you up\./);
+  });
+
+  // The spoken version left out which part of the address two corners share and
+  // the whole worked sum, so a learner who listens did not get the method.
+  it("the spoken version of the teach step carries the corner rule and the worked area", () => {
+    const teach = steps.find((s) => s.kind === "teach")!;
+    const spoken = teach.readAloud ?? "";
+    expect(spoken).toMatch(/one above the other share an x/);
+    expect(spoken).toMatch(/side by side share a y/);
+    // The rule the guided step and the grid step rely on, not only the promise that the corner can be found.
+    expect(spoken).toContain("it takes its x from the corner above or below it, and its y from the corner beside it");
+    expect((teach.chunks ?? []).join(" ")).toContain("it takes its x from the corner above or below it, and its y from the corner beside it");
+    const sums = [...(teach.chunks ?? []).join(" ").matchAll(/(\d+) − (\d+) = (\d+) units long/g)].map((m) => m.slice(1));
+    expect(sums).toHaveLength(2);
+    for (const [a, b, c] of sums) expect(spoken).toContain(`${a} minus ${b}, which is ${c} units long`);
+    const product = /(\d+) × (\d+) = (\d+) square units/.exec((teach.chunks ?? []).join(" "))!;
+    expect(spoken).toContain(`${product[1]} times ${product[2]} is ${product[3]} square units`);
+    expect(spoken, "a screen reader would say the minus and times signs unevenly").not.toMatch(/[−×]/);
+  });
+
+  it("names only real uses of across-then-up, and ties the title's name for the grid to the steps' name", () => {
+    // A screen counts across and then down from its top-left corner. Latitude and longitude put up-and-down first,
+    // so "maps" alone is not true either; a map's grid reference is across first.
+    expect(template.lesson.why).not.toMatch(/screens?/i);
+    expect(template.lesson.why).not.toMatch(/\bmaps\b/i);
+    expect(template.lesson.why).toMatch(/map grids/);
+    expect(template.lesson.why).toMatch(/across first, then up/);
+    // The title says "coordinate plane" and every step says "grid". One vocabulary entry says they are the same thing.
+    const teach = steps.find((s) => s.kind === "teach")!;
+    const tie = "coordinate plane — the grid you plot points on";
+    expect(template.lesson.title).toMatch(/coordinate plane/);
+    expect(teach.vocab).toContain(tie);
+    for (const step of steps) {
+      for (const text of copyOf(step)) if (text !== tie) expect(text, `${step.id}: "${text}"`).not.toMatch(/\bplane\b/i);
+    }
+    // The check-in and the warm-up call (x, y) a pair; the teach step calls it an address, and says both once.
+    expect(teach.chunks![0]).toMatch(/^Every point has an address: a pair of numbers written \(x, y\)\./);
   });
 
   // A panel run of the reviewer's own rubric prompt failed the lesson on
