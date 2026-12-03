@@ -151,6 +151,16 @@ describe("resolveStudioReadingDemand: with simplified copy", () => {
     expect(row(CHRONO, 4)).toEqual({ resolution: "alternate_copy", withStudio: 5.81, withoutStudio: 3.33, withStudioFullCopy: 5.74, withVariant: 4.97, withVariantFullCopy: 4.54 });
     expect(row(CHRONO, 3)).toEqual({ resolution: "withheld", withStudio: 5.81, withoutStudio: 3.33, withStudioFullCopy: 5.74, withVariant: 4.97, withVariantFullCopy: 4.54 });
   });
+
+  it("copy that uses the word naming the kind of a scene answer is still served", () => {
+    // The lesson's scene answer is { kind: "echo", pattern }: "echo" names its kind, and is no answer.
+    const c = composed(CADENCE);
+    expect(scoredAnswerValues(c.lesson)).not.toContain("echo");
+    const variant = reworded(c.teachingAttachment, "Inspect this separate idea of four notes in C. Its lengths are 4, 4, 4, 4 small boxes.", "Look at this new idea. It has four notes, like an echo. Each note is 4 small boxes long.");
+    const r = decide(c, 2, { variantFor: () => variant });
+    expect(r.resolution).toBe("alternate_copy");
+    expect(r.alternateCopy).toMatchObject({ status: "applied", reason: null, check: null });
+  });
 });
 
 describe("resolveStudioReadingDemand: a grade 7 learner using a grade 5 reading support", () => {
@@ -314,11 +324,11 @@ describe("resolveStudioReadingDemand: a variant that changes meaning is refused,
   });
 
   it("words that show an answer to the lesson's scored work", () => {
-    const c = composed(CADENCE);
-    expect(scoredAnswerValues(c.lesson)).toContain("echo");
-    const variant = reworded(c.teachingAttachment, "Inspect this separate idea of four notes in C. Its lengths are 4, 4, 4, 4 small boxes.", "Look at this new idea. It has four notes, like an echo. Each note is 4 small boxes long.");
-    const r = decide(c, 2, { variantFor: () => variant });
-    expectWithheldAsBefore(c, r, 2);
+    const c = composed(CHRONO);
+    expect(scoredAnswerValues(c.lesson)).toContain("walk to school");
+    const variant = reworded(c.teachingAttachment, "Read the note before deciding what it can show.", "Read the note first. Then think about why children walk to school.");
+    const r = decide(c, 4, { variantFor: () => variant });
+    expectWithheldAsBefore(c, r, 4);
     expect(r.alternateCopy).toMatchObject({ status: "rejected", reason: "answer_shown", check: "scored_answer" });
   });
 });
