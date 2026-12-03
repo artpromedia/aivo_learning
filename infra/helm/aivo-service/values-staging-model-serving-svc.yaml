@@ -82,12 +82,16 @@ envFrom:
       name: aivo-svc-urls
 
 env:
-  # Route preparation must not activate existing registry bindings.
-  # aivo-tutor is lifted in STAGING ONLY for the supervised Serverless
-  # qualification campaign: its signed ceiling (internal_eval, max stage
-  # shadow) still refuses every non-synthetic request, so only the
-  # internal-eval lane opens. Production keeps all three models held.
-  AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-reasoner"
+  # Staging lesson qualification uses the tutor and reasoner pools. Their
+  # signed serving ceilings and registry bindings continue to govern traffic.
+  AIVO_MODEL_KILL_SWITCH: "aivo-educore"
+  # Admission counts UTF-8 bytes across prompt values and request metadata.
+  # Allow the ~10.8 KB lesson prompt plus goal and concept context. ai-svc
+  # requests up to 4096 output tokens for LESSON_SHELL. The combined context
+  # cap leaves room for the prompt and output ceilings plus schema overhead.
+  AIVO_GATEWAY_MAX_PROMPT_TOKENS: "15360"
+  AIVO_GATEWAY_MAX_OUTPUT_TOKENS: "4608"
+  AIVO_GATEWAY_MAX_CONTEXT_TOKENS: "20480"
   # Code-half mirror of the NetworkPolicy: only the in-plane replicas' proxy
   # hosts are reachable runtime targets. The hosted-provider denylist in
   # egress.py still wins over this list.
