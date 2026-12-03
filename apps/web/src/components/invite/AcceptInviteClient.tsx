@@ -242,8 +242,8 @@ export function AcceptInviteClient({
     // button for the one invitation the link names came alive (Deploy —
     // Staging #1266). A FAILED list is not an empty list, so the failure is
     // carried alongside.
-    const readMyInvitations = (id?: string) =>
-      listMyInvitations({ status: "all", ...(id ? { id } : {}) }).then(
+    const readMyInvitations = (filter: { id: string } | { learnerId: string }) =>
+      listMyInvitations({ status: "all", ...filter }).then(
         ({ invitations }) => ({ invitations, listFailure: null as unknown }),
         (error: unknown) => ({
           invitations: [] as AccessInvitationSummary[],
@@ -307,7 +307,7 @@ export function AcceptInviteClient({
         // family-svc lists for THIS signed-in user. Absent means it was
         // addressed to someone else (or does not exist) — never "accept all".
         // By id: the history is bounded to its newest rows.
-        const { invitations, listFailure } = await readMyInvitations(inviteId);
+        const { invitations, listFailure } = await readMyInvitations({ id: inviteId });
         if (cancelled) return;
         const mine = invitations.find((invitation) => invitation.id === inviteId);
         if (!mine) {
@@ -360,12 +360,14 @@ export function AcceptInviteClient({
       // A token the exact resolver does not know: a legacy collaboration row.
       // Its canonical twin, if it has one, is the listed invitation for the
       // same recipient and learner. Without a preview that names the learner
-      // there is nothing to match, so the history is not read at all.
+      // there is nothing to match, so the history is not read at all. The
+      // listing is narrowed to that learner before family-svc's bound, so an
+      // older twin is not crowded out by the recipient's other invitations.
       const preview = await previewRequest;
       if (cancelled) return;
       const learnerId = preview?.learnerId || null;
       if (!learnerId) return;
-      const { invitations } = await readMyInvitations();
+      const { invitations } = await readMyInvitations({ learnerId });
       if (cancelled) return;
       const invitationId = preview?.id || null;
       const recipientEmail = inviteEmail || preview?.inviteeEmail || null;

@@ -335,7 +335,9 @@ describe("AcceptInviteClient — the invitation history never holds a resolved l
     listMyInvitations.mockResolvedValue({ invitations: [pendingInvitation().invitation] });
     await mount();
     await settle();
-    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all" });
+    // Narrowed to the preview's learner, so family-svc applies it before the
+    // listing's bound and an older twin is not crowded out.
+    expect(listMyInvitations).toHaveBeenCalledWith({ status: "all", learnerId: "learner-1" });
     await act(async () => {
       cta()!.click();
     });

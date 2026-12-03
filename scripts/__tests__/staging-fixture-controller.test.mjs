@@ -6655,6 +6655,41 @@ test("caregiver.primary holder binding falls back to the ACCEPTED invitation, an
   assert.ok(unresolved.blockingFailures.length > 0, "an unresolvable holder blocks the run instead of passing on another holder's grant");
 });
 
+test("caregiver.primary holder binding reads the grant's invitation by grantId, so an invitation older than the bounded listing still binds", async () => {
+  // PR 538 review: family-svc lists a learner's invitations open-first, then
+  // newest-first, up to 100 rows. Without a holder id the binding rests on the
+  // caregiver's ACCEPTED invitation, which later rows can push out of that window.
+  const { api, calls, state, env } = await convergedFixture();
+  const own = state.grants.find((g) => g.relationship === "caregiver" && g.status === "ACCEPTED");
+  const caregiverEmail = derive(PARENT_EMAIL, "e2e-caregiver");
+  const realTokenSession = api.family.tokenSession.bind(api.family);
+  api.family.tokenSession = async (email, password) => {
+    if (email === caregiverEmail) throw new Error("native token sign-in failed: HTTP 503");
+    return realTokenSession(email, password);
+  };
+  const producing = state.invites.find((i) => i.grantId === own.id);
+  assert.ok(
+    producing && producing.status === "ACCEPTED" && producing.recipientEmail.toLowerCase() === caregiverEmail.toLowerCase(),
+    "precondition: the caregiver's ACCEPTED invitation produced the grant",
+  );
+  for (let i = 0; i < 120; i++) {
+    state.invites.push({ id: `inv-alpha-ended-${i}`, publicRef: `ref-alpha-ended-${i}`, status: "CANCELLED", relationship: "caregiver", recipientEmail: COLLAB_EMAIL });
+  }
+  state.inviteListLimit = 100;
+  const bounded = await api.invites.list(null, own.learnerId);
+  assert.ok(!bounded.some((i) => i.id === producing.id), "precondition: the invitation is outside the bounded listing");
+  calls.listInvites.length = 0;
+
+  const lane = { env, leaseStore: new InMemoryLeaseStore(), lane: "web-shard1" };
+  const result = await runController(...opts("preflight", api, lane));
+
+  const primary = entryOf(result.manifest, "caregiver.primary");
+  assert.equal(primary.verification.status, "verified");
+  assert.equal(primary.resolvedIds.grantId, own.id, "bound through the grant's own invitation");
+  assert.ok(calls.listInvites.some((c) => c.grantId === own.id), "the invitation is read exactly, by the grant it produced");
+  assert.equal(pcOf(result, "grants.exact").status, "pass");
+});
+
 test("verify never calls fixture writes, including notification creation and depth top-up", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });

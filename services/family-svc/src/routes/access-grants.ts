@@ -288,9 +288,11 @@ async function dispatchAccessInviteEmail(
  *
  * A caller that needs ONE particular invitation must not search this window
  * for it: an older ended row falls outside it once the history is long. Each
- * listing therefore takes an exact filter that is applied before the limit:
- * `?id=` on the recipient's listing (the invitation a link names) and
- * `?grantId=` on the learner's listing (the invitation that produced a grant).
+ * listing therefore takes exact filters that are applied before the limit:
+ * `?id=` on the recipient's listing (the invitation a link names), `?learnerId=`
+ * on the recipient's listing (a legacy link's canonical twin, which shares only
+ * its recipient and learner), and `?grantId=` on the learner's listing (the
+ * invitation that produced a grant).
  */
 export const INVITATION_LIST_LIMIT = 100;
 
@@ -771,11 +773,13 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
   app.get("/api/access/invitations/me", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const query = (request.query as { status?: string; id?: string } | undefined) ?? {};
+    const query = (request.query as { status?: string; id?: string; learnerId?: string } | undefined) ?? {};
     const includeTerminal = query.status === "all";
-    // `?id=` reads one invitation exactly, under the same recipient scope. A
-    // value that cannot be an invitation id matches nothing.
+    // `?id=` reads one invitation exactly and `?learnerId=` narrows to one
+    // learner, both under the same recipient scope. A value that cannot be an
+    // id matches nothing.
     if (query.id !== undefined && !isUuid(query.id)) return reply.send({ invitations: [] });
+    if (query.learnerId !== undefined && !isUuid(query.learnerId)) return reply.send({ invitations: [] });
     // Match on the pre-resolved recipient user id AND on the signed-in email:
     // invitations issued before the invitee had an account carry only the
     // email, so a user-id-only match hid them from the invitee forever.
@@ -792,6 +796,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         and(
           ...(includeTerminal ? [] : [eq(accessInvitations.status, "PENDING")]),
           ...(query.id ? [eq(accessInvitations.id, query.id)] : []),
+          ...(query.learnerId ? [eq(accessInvitations.learnerId, query.learnerId)] : []),
           recipientMatch.length === 1 ? recipientMatch[0] : or(...recipientMatch),
           // Fail-closed: an email-matched invitation that was pre-bound to a
           // DIFFERENT account is not this caller's to see. In the query, not

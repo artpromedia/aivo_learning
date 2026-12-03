@@ -737,7 +737,7 @@ test(
  * applied before the limit and inside the same scope.
  */
 test(
-  "invitation listings: ?grantId= and ?id= find one invitation beyond the limit, inside the caller's scope",
+  "invitation listings: ?grantId=, ?id= and ?learnerId= reach beyond the limit, inside the caller's scope",
   { skip: SKIP },
   async () => {
     const { app, db } = await bootstrap();
@@ -838,5 +838,36 @@ test(
     const malformedId = await asRecipient("/api/access/invitations/me?status=all&id=not-a-uuid");
     assert.equal(malformedId.statusCode, 200, malformedId.body);
     assert.deepEqual((malformedId.json() as any).invitations, [], "a value that is not an invitation id matches nothing");
+
+    // ?learnerId= (a legacy link's canonical twin shares only recipient and
+    // learner): the recipient's older invitation on the sibling learner is
+    // crowded out of the bounded history by the newer rows on the first one.
+    const [twin] = await db
+      .insert(accessInvitations)
+      .values(row({ learnerId: sibling.id, status: "ACCEPTED", createdAt: at(newer + 20) }) as any)
+      .returning();
+    const mineAllAgain = await asRecipient("/api/access/invitations/me?status=all");
+    assert.ok(
+      !((mineAllAgain.json() as any).invitations as any[]).some((r) => r.id === twin.id),
+      "precondition: the sibling learner's invitation is outside the recipient's bounded history",
+    );
+    const mineByLearner = await asRecipient(`/api/access/invitations/me?status=all&learnerId=${sibling.id}`);
+    assert.equal(mineByLearner.statusCode, 200, mineByLearner.body);
+    assert.deepEqual(
+      ((mineByLearner.json() as any).invitations as any[]).map((r) => [r.id, r.learnerId]),
+      [[twin.id, sibling.id]],
+      "?learnerId= narrows to that learner before the limit",
+    );
+    const openByLearner = await asRecipient(`/api/access/invitations/me?learnerId=${sibling.id}`);
+    assert.deepEqual((openByLearner.json() as any).invitations, [], "?learnerId= keeps the default open-only scope");
+    const theirsByLearner = await app.inject({
+      method: "GET",
+      url: `/api/access/invitations/me?status=all&learnerId=${sibling.id}`,
+      headers: { authorization: `Bearer ${strangerToken}` },
+    });
+    assert.deepEqual((theirsByLearner.json() as any).invitations, [], "another account sees none of the recipient's invitations");
+    const malformedLearner = await asRecipient("/api/access/invitations/me?status=all&learnerId=not-a-uuid");
+    assert.equal(malformedLearner.statusCode, 200, malformedLearner.body);
+    assert.deepEqual((malformedLearner.json() as any).invitations, [], "a value that is not a learner id matches nothing");
   },
 );

@@ -1099,8 +1099,9 @@ export interface ControllerApi {
      * housekeeping reads. The listing is bounded (open invitations, then the
      * newest ended ones), so an older row is not in it; `grantId` asks for the
      * invitation that produced one grant exactly (`?grantId=`). A family-svc
-     * that predates the filter ignores it and answers the bounded listing, so
-     * callers still match `grantId` on the rows they get.
+     * that predates the filter ignores it and answers its full listing
+     * (bounded or, before the bound, every row), so callers still match
+     * `grantId` on the rows they get.
      */
     list(session: Session, learnerId: string, filter?: { grantId?: string }): Promise<InviteRecord[]>;
     /** DELETE /api/access/invitations/:id — revoke a pending invitation. */
@@ -5585,11 +5586,25 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             caregiverUserId = "";
           }
         }
+        // The set is consulted only for an active canonical grant that the
+        // holder id cannot decide, so only those grants are bound here. Each
+        // one's invitation is read exactly by grantId: the learner's listing
+        // is bounded, and the invitation behind a long-lived grant can be
+        // older than its window.
         const boundGrantIds = new Set<string>();
-        if (api.invites) {
+        if (api.invites && api.grants) {
           try {
-            for (const inv of await api.invites.list(session, alphaId)) {
-              if (inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, email) && inv.grantId) boundGrantIds.add(inv.grantId);
+            const undecided = (await api.grants.list(session, alphaId)).filter(
+              (g) =>
+                g.relationship === canonical.grants.relationship &&
+                (g.status ?? "") === canonical.grants.status &&
+                !(caregiverUserId && g.userId),
+            );
+            for (const grant of undecided) {
+              const rows = await api.invites.list(session, alphaId, { grantId: grant.id });
+              if (rows.some((inv) => inv.grantId === grant.id && inv.status === "ACCEPTED" && sameAddress(inv.recipientEmail, email))) {
+                boundGrantIds.add(grant.id);
+              }
             }
           } catch {
             /* invitation binding is the secondary key; the holder id is primary */
