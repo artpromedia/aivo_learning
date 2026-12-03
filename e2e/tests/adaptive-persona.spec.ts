@@ -21,6 +21,7 @@ import { assertFirstMathLessonAtFunctionalLevel, assertParentSummaryTruthful, ty
 import { captions, firstLesson, offline, openPreparedStudio, reviseWork, scanLesson, uploadHomework, verifyHomework } from "../persona/learner-journeys";
 import { approveDistrictBrain, districtRoster, iepLifecycle, inviteDistrictPlacementParent, schoolBadge } from "../persona/district";
 import { erasureReceipt, erasureReceiptTimeoutMs, leaving, publicTruth, voucherAndPrivacy } from "../persona/commercial";
+import { focusPublicState } from "../utils/focus-public-state";
 
 test.describe("P1–P5 staging acceptance @persona-ui", () => {
   test.setTimeout(240_000);
@@ -214,7 +215,10 @@ test.describe("P1–P5 staging acceptance @persona-ui", () => {
       await erasureReceipt(p, cfg.deletionRequestId ?? requestId, cfg.siblingId);
     });
   });
-  test("S16 public product and billing pages describe available capabilities", async ({ page }) => { await publicTruth(page); });
+  test("S16 public product and billing pages describe available capabilities", async ({ page }) => {
+    // Resolved here, not at import: a run that was not told the target's Focus state fails this check by name.
+    await publicTruth(page, focusPublicState());
+  });
 });
 
 test.describe("LJ WS1 Persona 1 functional-level lessons @persona-ui @lj-acceptance", () => {

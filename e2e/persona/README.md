@@ -13,6 +13,8 @@ Run the browser journeys from `e2e` against a staging deployment containing this
 
 Set `E2E_BASE_URL` to the staging origin. Supply `E2E_PERSONA_FIXTURES_JSON` using the `PersonaData` type in `fixtures.ts`.
 
+Set `E2E_FOCUS_PUBLIC_STATE` to `available` or `unavailable`: what the public `/focus` page shows on that origin. It is `available` where the fleet flag `AIVO_FEATURE_FOCUS_SESSIONS` is on, as the staging overlay has it, and `unavailable` where it is off. S16 fails when the variable is not set.
+
 To produce it:
 
 1. Seed the platform database: `DATABASE_URL=... AIVO_PERSONA_SEED_TARGET=staging STAGING_PERSONA_PASSWORD=... pnpm --filter @aivo/identity-svc run seed:staging-personas`. Running it again resets the personas, including the P3 voucher.

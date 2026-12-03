@@ -736,6 +736,7 @@ jobs:
             scripts/ci/__tests__/release-evidence-manifest.test.mjs \
             scripts/ci/__tests__/release-persona-gate-ruleset.test.mjs \
             scripts/ci/__tests__/reused-db-twice.test.mjs \
+            scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs \
             scripts/ci/__tests__/staging-journeys-expected.test.mjs \
             scripts/ci/__tests__/verify-agent-scorecard.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \

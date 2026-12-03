@@ -12,6 +12,7 @@ name: Adaptive Persona Release Gate (WS8)
 #   (adaptive-persona-staging-e2e) once the release SHA and owned model
 #   bindings are deployed to staging. `lj_acceptance` (or the repository
 #   variable AIVO_LJ_ACCEPTANCE=1) also runs the LJ WS1 Persona 1 assertions.
+#   `focus_public_state` tells S16 what the target's public /focus page shows.
 # - adaptive-persona-staging-receipt is the check release/* rulesets require
 #   (.github/rulesets/release-persona-gate.json). In a dispatch run it passes
 #   only when the staging job passed. On push / pull_request it passes only
@@ -40,6 +41,17 @@ on:
         description: "Also run the LJ WS1 Persona 1 assertions (needs the LJ served contract on staging)"
         type: boolean
         default: false
+      # S16 reads the public /focus page, which follows the fleet flag
+      # AIVO_FEATURE_FOCUS_SESSIONS on the target. The default is the committed
+      # staging overlay's state (infra/k8s/web/overlays/staging); choose
+      # "unavailable" for a target that runs with the flag off, as production
+      # does. scripts/ci/__tests__/staging-focus-flag-lockstep.test.mjs keeps
+      # the default equal to the overlay.
+      focus_public_state:
+        description: "What the target's public /focus page shows (available: fleet Focus flag on; unavailable: off)"
+        type: choice
+        options: [available, unavailable]
+        default: available
 
 permissions:
   contents: read
@@ -150,6 +162,8 @@ jobs:
           E2E_BASE_URL: ${{ inputs.staging_url || vars.STAGING_BASE_URL || 'https://staging.aivolearning.com' }}
           E2E_PERSONA_FIXTURES_JSON: ${{ secrets.E2E_PERSONA_FIXTURES_JSON }}
           AIVO_LJ_ACCEPTANCE: ${{ (inputs.lj_acceptance || vars.AIVO_LJ_ACCEPTANCE == '1') && '1' || '' }}
+          # No fallback here: S16 fails by name when the state was not declared.
+          E2E_FOCUS_PUBLIC_STATE: ${{ inputs.focus_public_state }}
         run: npx playwright test --config=playwright.adaptive-persona.config.ts --grep @persona-ui
 
       - name: Run the existing WS8 service diagnostics
