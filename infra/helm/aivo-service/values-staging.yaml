@@ -106,8 +106,8 @@ env:
   AIVO_FEATURE_CLASSROOM_SYNC_SUBMISSIONS: "true"
   AIVO_FEATURE_CLASSROOM_SYNC_NOTIFICATIONS: "true"
   AIVO_FEATURE_CLASSROOM_SYNC_CALENDARS: "true"
-  # Focus flags explicitly OFF in Phase 1 unless device testing is scheduled
-  AIVO_FEATURE_FOCUS_SESSIONS: "false"
+  # Web Browser Focus enabled on staging; native mobile/device tiers stay OFF until hardware certification.
+  AIVO_FEATURE_FOCUS_SESSIONS: "true"
   AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
   AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
   AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
