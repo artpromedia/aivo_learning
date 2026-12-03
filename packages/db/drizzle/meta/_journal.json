@@ -3298,6 +3298,13 @@
       "when": 1795564800034,
       "tag": "0471_redteam_review_verdict_basis",
       "breakpoints": true
+    },
+    {
+      "idx": 471,
+      "version": "7",
+      "when": 1795564800035,
+      "tag": "0472_reconcile_redteam_review_verdict_basis",
+      "breakpoints": true
     }
   ]
 }
