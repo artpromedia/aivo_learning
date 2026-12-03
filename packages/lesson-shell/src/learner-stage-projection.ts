@@ -1,4 +1,4 @@
-import { LearnerStageEnvelopeSchema, SpatialSceneSchema, type SpatialScene, type LearnerStageCapabilities, type LearnerStageEnvelope, type Workspace } from "@aivo/tutor-surface-protocol";
+import { LearnerStageEnvelopeSchema, LessonRefSchema, SpatialSceneSchema, type SpatialScene, type LearnerStageCapabilities, type LearnerStageEnvelope, type Workspace } from "@aivo/tutor-surface-protocol";
 import type { ClientStep } from "./types.js";
 
 export const LEARNER_STAGE_CAPABILITIES: LearnerStageCapabilities = {
@@ -18,11 +18,22 @@ export function isLearnerStageSpeechStep(step: ClientStep | null | undefined, ca
   if (!step || step.kind !== "speak" || step.scene || step.domainTask || step.teaching || step.teachingModel) return false;
   return !!capabilities?.inputKinds.includes("voice-ref") && !!step.prompt?.trim();
 }
+type StageSurface = "spatial" | "speech" | "choices";
+const stageId = LessonRefSchema.shape.problemId;
+/**
+ * The snapshot names the step from its id: `ref.problemId` and `skillId` are the id itself, the
+ * prompt cue is `<id>:prompt` and the workspace is `<id>:<surface>`. A compiled id the protocol
+ * refuses, such as `uf-explain~say`, can never be staged, so the lesson shell keeps the step.
+ */
+function stageAddressable(stepId: string, surface: StageSurface): boolean {
+  return [stepId, `${stepId}:prompt`, `${stepId}:${surface}`].every((id) => stageId.safeParse(id).success);
+}
 export function isLearnerStageStep(step: ClientStep | null | undefined, capabilities?: LearnerStageCapabilities | null): boolean {
-  if (learnerSpatialScene(step)) return true;
-  if (isLearnerStageSpeechStep(step, capabilities)) return true;
-  if (!step || step.scene || step.domainTask || step.teaching || step.teachingModel) return false;
-  return ["mcq", "guided", "reflect"].includes(step.kind) && (step.choices?.length ?? 0) >= 2;
+  if (!step) return false;
+  if (learnerSpatialScene(step)) return stageAddressable(step.id, "spatial");
+  if (isLearnerStageSpeechStep(step, capabilities)) return stageAddressable(step.id, "speech");
+  if (step.scene || step.domainTask || step.teaching || step.teachingModel) return false;
+  return ["mcq", "guided", "reflect"].includes(step.kind) && (step.choices?.length ?? 0) >= 2 && stageAddressable(step.id, "choices");
 }
 export function projectLearnerStage(input: {
   sessionId: string; step: ClientStep; planVersion: number; locale: string;
