@@ -301,9 +301,6 @@ mutableLeases:
     - learner.alpha.care-team
     - learner.alpha.entry_check
     - learner.beta.care-team
-    # TRANSITIONAL: main's mobile journey groups still lease learner.alpha.iep;
-    # the client PR moves iep-lifecycle to learner.iep_canonical.iep and drops it.
-    - learner.alpha.iep
     - learner.iep_canonical.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state

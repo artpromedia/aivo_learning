@@ -182,6 +182,9 @@ test("IEP preflight leases its teacher and quiz fixtures", () => {
   const iepAliases = preflightAliasesForFlows(["iep-lifecycle.yaml"]);
   assert.ok(iepAliases.includes("teacher.primary"));
   assert.ok(iepAliases.includes("quiz.assigned_unsubmitted"));
+  assert.ok(iepAliases.includes("learner.iep_canonical"), "the iep lane preflight proves the canonical draft opens");
+  assert.ok(!preflightAliasesForFlows(["activation-happy-path.yaml"]).includes("learner.iep_canonical"), "no other lane is gated on it");
+  assert.deepEqual(GROUPS.iep.mutates, ["learner.iep_canonical.iep"]);
 });
 
 test("CareTeam invitation preflight converges Beta's free Premium teacher seat", () => {

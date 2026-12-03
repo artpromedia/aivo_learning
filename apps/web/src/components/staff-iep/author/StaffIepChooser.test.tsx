@@ -84,4 +84,28 @@ describe("StaffIepChooser", () => {
     expect(link?.getAttribute("href")).toBe("/learners/l1/iep/ingestion");
     expect(container.textContent).toContain("Jordan Mills");
   });
+
+  it("renders exactly the narrowed canonical caseload the roster route returns", async () => {
+    listAuthorableLearners.mockResolvedValue({
+      status: "success",
+      data: [{ id: "l2", name: "Casey Ortiz", grade: "Grade 5", avatarColor: "#0EA5E9", initials: "CO", hasIep: true, hasActive: false, hasDraft: true }],
+    });
+    await renderChooser();
+    await act(async () => {
+      (container.querySelector('[data-chooser-entry="import"]') as HTMLButtonElement).click();
+    });
+    const links = Array.from(container.querySelectorAll("a")).filter((a) => a.getAttribute("href")?.includes("/ingestion"));
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/learners/l2/iep/ingestion"]);
+    expect(container.textContent).not.toContain("Jordan Mills");
+  });
+
+  it("an empty caseload renders the honest empty state, not an error", async () => {
+    listAuthorableLearners.mockResolvedValue({ status: "success", data: [] });
+    await renderChooser();
+    await act(async () => {
+      (container.querySelector('[data-chooser-entry="import"]') as HTMLButtonElement).click();
+    });
+    expect(container.textContent).toContain("No learners are available for IEP authoring on your caseload.");
+    expect(Array.from(container.querySelectorAll("a")).some((a) => a.getAttribute("href")?.includes("/ingestion"))).toBe(false);
+  });
 });
