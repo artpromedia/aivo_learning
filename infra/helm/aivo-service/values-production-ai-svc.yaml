@@ -71,8 +71,12 @@ env:
   # this only until AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL (inclusive, UTC, at
   # most 14 days ahead): afterwards ai-svc refuses to boot with these settings
   # and the running pods stop bridge, speech and (D1) legacy-fallback egress.
-  # Revert by 2026-12-16 (extended on 2026-12-02 from 2026-12-05): delete these
-  # five keys (the owned providers from values-production.yaml apply again);
+  # Current last day 2026-12-16 (extended on 2026-12-02 from 2026-12-05).
+  # Rollover (owner decision 2026-12-03): until the owned models are qualified
+  # for learner serving, extend this date before it passes, one reviewed
+  # release at a time, at most 14 days ahead of the deploy day
+  # (HOSTED_VENDOR_WINDOW_RUNBOOK.md, DV-1b). Removing these five keys (DV-1a)
+  # is for an incident that requires hosted calls to stop, not for the date;
   # without the window the legacy fallback above is inert: set it to "false".
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_TEST_BRIDGE_MODEL: "claude-opus-5-5"
