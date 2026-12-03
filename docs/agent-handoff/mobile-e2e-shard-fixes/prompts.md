@@ -21,7 +21,7 @@ Edit only the files you own. If you need a change outside your list, describe it
 
 | Area | Owner |
 |---|---|
-| `services/learning-svc/**`, `packages/lesson-shell/**`, `apps/web/src/lib/lesson-shell/**`, `scripts/e2e/staging-fixture-health.mjs`, `scripts/evals/**`, prepare-tracer region of `scripts/ops/staging-fixture-controller.mts` (about lines 320-1045) and the journey manifest writer | Claude Code |
+| `services/learning-svc/**`, `packages/lesson-shell/**`, `apps/web/src/lib/lesson-shell/**`, `scripts/e2e/staging-fixture-health.mjs`, the `--only` alias list and lesson servability check in `apps/mobile/scripts/e2e-exclusive-gate.mjs`, `scripts/evals/**`, prepare-tracer region of `scripts/ops/staging-fixture-controller.mts` (about lines 320-1045) and the journey manifest writer | Claude Code |
 | `services/iep-svc/**`, `services/family-svc/src/routes/test-helpers.ts`, `e2e/fixtures/required-state.yaml`, `e2e/fixtures/schema.ts`, `scripts/ops/staging-fixture-controller-core.mts`, fixtures API + IEP postcondition in `scripts/ops/staging-fixture-controller.mts`, `scripts/__tests__/staging-fixture-controller.test.mjs`, `apps/mobile/scripts/e2e-journey-groups.mjs` (only the `learner.alpha.iep` rename), `apps/mobile/.maestro/flows/iep-lifecycle.yaml`, `apps/mobile/src/screens/IepCreate.tsx`, `apps/mobile/src/lib/iepCanonicalAuthoring.ts`, `apps/web/messages/*.json`, `apps/web/src/app/api/iep/authorable-learners/route.ts`, related tests | Devin |
 | `apps/mobile/scripts/e2e-plan.mjs`, `apps/mobile/scripts/run-maestro-flows.mjs`, their tests, `apps/mobile/src/__tests__/e2e-exclusive-gate.test.ts`, structural changes to `.github/workflows/mobile-e2e.yml` (plan job, `ios-e2e` strategy, timeouts, reader-release step) | Codex |
 | `apps/mobile/src/screens/{TeacherSyllabus,WebHandoff,TeacherWeekly}.tsx`, `apps/mobile/src/__tests__/screens/mobile-staff-caregiver/{TeacherSyllabus,TeacherSyllabusReview,WebHandoff,TeacherWeekly}.test.tsx`, `apps/mobile/.maestro/flows/teacher-curriculum-web-handoff.yaml`, `apps/mobile/.maestro/flows/language-family-*.yaml` and other adult Settings flows that use `centerElement` | Antigravity |
@@ -29,6 +29,7 @@ Edit only the files you own. If you need a change outside your list, describe it
 Shared hotspots that the lead resolves at integration:
 - `.github/workflows/mobile-e2e.yml`: Codex makes structural edits. Devin adds only the `MAESTRO_IEP_LEARNER_ID` export line(s). Antigravity adds only the `EXPO_PUBLIC_WEB_ORIGIN` build env line(s). Keep hunks minimal and list them in the handoff note.
 - `scripts/ops/staging-fixture-controller.mts`: Claude Code (prepare tracer, manifest) and Devin (fixtures API, IEP postcondition) edit different regions.
+- `apps/mobile/scripts/e2e-exclusive-gate.mjs`: Claude Code changes only the preflight alias list and adds the lesson servability check. Codex may change the acquire/wait logic. Both list their hunks.
 
 ## Corrections to the plan found during review
 
@@ -41,7 +42,8 @@ These are already folded into the prompts below.
 5. **Bug 5 cap:** the `ios-e2e` matrix (about line 3593) has no `max-parallel` today. The cap must subtract every macOS job that can overlap (`small-iphone`, `ipad`, and `ios-turn` if it overlaps), and the longer gate wait must still fit under the job's `timeout-minutes`.
 6. **Bug 1 branch 2 is confirmed shared code.** Mobile `tsconfig.json` maps `@/*` to `apps/web/src/*`, and `apps/mobile/src/screens/TutorStage.tsx:32` imports `useLearnerStageSession` at runtime. A change there affects web and mobile together.
 7. **Staging log access is not confirmed for any agent.** If the lead cannot read staging logs, the owner runs the Step 1 query. The branch-independent parts of Bug 1 can start meanwhile.
-8. Line numbers drift slightly (the gate-wait formula is at `e2e-plan.mjs:576`, `GATE_SKEW_SECONDS` at 453). All 29 files the plan names exist at `195069a3`.
+8. **Device lanes (added after the first review):** small-phone-api30, tablet-api36 and small-iphone all failed only on `learner-lesson-complete`, which is Bug 1. Their exclusive-gate preflight is hard-coded to `--only parent.primary` (`apps/mobile/scripts/e2e-exclusive-gate.mjs:70`), so it reported READY without checking `learner.alpha` or the lesson verdict. Bug 1's servability check has to run there too. Details and log windows are in the update section of plan.md.
+9. Line numbers drift slightly (the gate-wait formula is at `e2e-plan.mjs:576`, `GATE_SKEW_SECONDS` at 453). All 29 files the plan names exist at `195069a3`.
 
 ## Rules every agent follows
 
@@ -83,13 +85,14 @@ Each leaves docs/agent-handoff/mobile-e2e-shard-fixes/handoff-<agent>.md.
 Your own work:
 
 A. Step 1 diagnosis (before Bug 1 code).
-   - If you can read staging learning-svc logs, pull `redteam_review_refused` / `lesson_gate_failed` for learner 5e4b6fd1-b51d-4462-b2c3-ac5f97964142 between 2026-12-03 18:41-18:46Z and 18:58-19:03Z, and the 17:4xZ web Focus prepare for the same learner. Record failedGates, verdictSource, reviewFailureReasons, lessonDigestPrefix, contentSource, fallbacksTried for each.
+   - If you can read staging learning-svc logs, pull `redteam_review_refused` / `lesson_gate_failed` for learner 5e4b6fd1-b51d-4462-b2c3-ac5f97964142 on 2026-12-03 in these mobile windows: 18:41-18:46Z and 18:58-19:03Z (Android shard 2), about 19:40-19:46Z (iOS shard 2), 20:50-20:54Z (small-phone-api30), 20:57-21:02Z (tablet-api36), 21:03-21:09Z (small-iphone), plus the ipad lane once it finishes. Compare with the 17:4xZ web Focus prepare for the same learner. If all mobile prepares share one digest and one reason, that settles the branch. Record failedGates, verdictSource, reviewFailureReasons, lessonDigestPrefix, contentSource, fallbacksTried for each.
    - Also pull the iep-svc denial line (denialCode) for teacher.primary on learner 5e4b6fd1 around 18:5xZ and send it to Devin's handoff thread via the user.
    - If you cannot reach staging logs, stop and ask the user to run the query; give them the exact filter. Do not guess the branch.
    - Ask the user for the owner decision: should lesson flows run on generated EduCore lessons (bridge tenant or llm_required) instead of authored templates? Record the answer in your handoff.
 
 B. Bug 1, branch-independent part (start now, in parallel with A):
    - Preflight servability check: in scripts/e2e/staging-fixture-health.mjs or the controller's lesson postcondition, issue the same prepare the mobile stage issues for learner.alpha + nova. Find the mobile request shape from apps/mobile/src/screens/TutorStage.tsx and apps/web/src/lib/lesson-shell/useLearnerStageSession.ts (mobile imports it at runtime through the @/* alias). Reuse the sanitized prepare tracer in scripts/ops/staging-fixture-controller.mts (about lines 320-1045). Fail seed-preflight with the gate codes when the verdict is not `passed`.
+   - Run the same check in the exclusive-gate preflight before any segment that takes learner.alpha.progress (the learner-work group). Today apps/mobile/scripts/e2e-exclusive-gate.mjs:70 passes `--only parent.primary`, so the device lanes reported READY and then spent 3-6 minutes each on a refused lesson. A verdict can change between seed time and segment time, so the seed-time check alone is not enough.
    - Write the prepare trace (codes only, no content, no PII) into the journey fixture manifest so each shard artifact shows failedGates and reviewFailureReasons.
    - Tests for both.
 
@@ -194,7 +197,7 @@ Do both fixes:
 4. Tests: extend apps/mobile/src/__tests__/e2e-exclusive-gate.test.ts and the e2e-plan tests with (a) the plan never exceeds the runner cap and max-parallel equals it, (b) a reader shard that starts late: the gate keeps waiting for a same-run reader until release or expiry, (c) a reader from another run still fails at the planned wait, (d) the gate never waits past the remaining budget.
 5. Run `cd apps/mobile && npx tsc --noEmit && npx jest <touched tests>` and any node tests for e2e-plan.mjs. If actionlint is available, run it on mobile-e2e.yml.
 
-Shared file rules: you own structural changes in mobile-e2e.yml. Devin adds a MAESTRO_IEP_LEARNER_ID export and Antigravity adds EXPO_PUBLIC_WEB_ORIGIN build env lines; do not add those yourself. Do not edit apps/mobile/scripts/e2e-journey-groups.mjs (Devin renames learner.alpha.iep there to learner.iep_canonical.iep; make sure your planner logic does not depend on that literal name).
+Shared file rules: you own structural changes in mobile-e2e.yml. Devin adds a MAESTRO_IEP_LEARNER_ID export and Antigravity adds EXPO_PUBLIC_WEB_ORIGIN build env lines; do not add those yourself. In apps/mobile/scripts/e2e-exclusive-gate.mjs you may change acquire/wait behavior, but leave the `--only` alias list and any lesson servability check to Claude Code. Do not edit apps/mobile/scripts/e2e-journey-groups.mjs (Devin renames learner.alpha.iep there to learner.iep_canonical.iep; make sure your planner logic does not depend on that literal name).
 
 Acceptance (verified later by the lead): in the next run every iOS shard starts within a minute of the others, or the gate waits for the late reader, and language-signin-reconciliation, language-settings-restart-later and language-settings-change run and pass.
 
