@@ -125,7 +125,9 @@ spec:
           command: ["/bin/sh", "-ceu"]
           args:
             - |
-              if psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname = '\${DBNAME}'" | grep -q 1; then
+              # The query prints 1 or nothing; its answer is compared whole
+              # rather than piped into grep -q.
+              if [ "\$(psql "\${ADMIN_URL}" -v ON_ERROR_STOP=1 -tAc "SELECT 1 FROM pg_database WHERE datname = '\${DBNAME}'")" = "1" ]; then
                 echo "database \${DBNAME} already exists"
               else
                 # Default ownership follows the connected services role from

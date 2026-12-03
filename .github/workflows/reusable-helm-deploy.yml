@@ -215,9 +215,18 @@ jobs:
           # Defense in depth: the deploy script also enforces digest pinning,
           # but reject early if any string that looks like an image ref is not
           # pinned by @sha256:.
-          if grep -E "ghcr\.io/artpromedia/[^\"[:space:]]+:" "${MANIFEST}" | grep -vq "@sha256:"; then
+          #
+          # The refs are read in full before they are checked. Piped into
+          # `grep -vq`, the first grep could be cut off at the first unpinned
+          # ref and die of SIGPIPE; pipefail then made the `if` false and the
+          # step passed. grep exits 1 when the manifest names no image; any
+          # other failure, such as an unreadable manifest, stops the step.
+          refs="$(grep -E "ghcr\.io/artpromedia/[^\"[:space:]]+:" "${MANIFEST}")" || [ "$?" -eq 1 ]
+          # A here-string of an empty value is one empty line, which
+          # `grep -v` would select, so "no refs" is decided first.
+          if [ -n "${refs}" ] && grep -vq "@sha256:" <<< "${refs}"; then
             echo "::error title=Mutable image rejected::Manifest contains an image ref not pinned by @sha256: digest."
-            grep -E "ghcr\.io/artpromedia/[^\"[:space:]]+:" "${MANIFEST}" | grep -v "@sha256:" || true
+            grep -v "@sha256:" <<< "${refs}" || true
             exit 1
           fi
           echo "Manifest image refs are digest-pinned (or none present)."
