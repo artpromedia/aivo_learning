@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Pressable, StyleSheet, Platform, AppState } from "react-native";
+import { View, Pressable, StyleSheet, Platform, Share, AppState } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
@@ -77,25 +77,32 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
     return () => sub.remove();
   }, []);
 
+  const [handoffFailedUrl, setHandoffFailedUrl] = React.useState<string | null>(null);
   const openOnWeb = (path: string) => {
-    wentToWeb.current = true;
     const url = `${webOrigin()}${path}`;
+    setHandoffFailedUrl(null);
     void (async () => {
       let options: WebBrowser.WebBrowserOpenOptions | undefined;
-      if (Platform.OS === "android" && typeof WebBrowser.getCustomTabsSupportingBrowsersAsync === "function") {
-        try {
-          const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
-          const browserPackage =
-            browsers?.preferredBrowserPackage ||
-            browsers?.defaultBrowserPackage ||
-            browsers?.browserPackages?.[0];
-          if (browserPackage) options = { browserPackage };
-        } catch {
-          /* Fall back to default Custom Tabs resolution. */
+      if (Platform.OS === "android") {
+        if (typeof WebBrowser.getCustomTabsSupportingBrowsersAsync !== "function") {
+          throw new Error("no_custom_tabs_browser");
         }
+        const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
+        const browserPackage =
+          browsers?.preferredBrowserPackage ||
+          browsers?.defaultBrowserPackage ||
+          browsers?.browserPackages?.[0];
+        if (!browserPackage) {
+          throw new Error("no_custom_tabs_browser");
+        }
+        options = { browserPackage };
       }
+      wentToWeb.current = true;
       await (options ? WebBrowser.openBrowserAsync(url, options) : WebBrowser.openBrowserAsync(url));
-    })().catch(() => {});
+    })().catch(() => {
+      wentToWeb.current = false;
+      setHandoffFailedUrl(url);
+    });
   };
   const openClassSyncOnWeb = (classId: string) =>
     openOnWeb(`/teacher/classroom-sync?classId=${encodeURIComponent(classId)}`);
@@ -125,7 +132,10 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
                 <Pressable
                   testID={`weekly-context-${context.id}`}
                   key={context.id}
-                  onPress={() => setSelectedId(context.id)}
+                  onPress={() => {
+                    setSelectedId(context.id);
+                    setHandoffFailedUrl(null);
+                  }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isActive }}
                   style={[s.chip, isActive && s.chipActive]}
@@ -147,6 +157,7 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
                 <ClassFocusCard
                   overview={overview}
                   onOpenWeb={() => openClassSyncOnWeb(active.id)}
+                  handoffFailedUrl={handoffFailedUrl}
                 />
               ) : null}
 
@@ -181,12 +192,20 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
 function ClassFocusCard({
   overview,
   onOpenWeb,
+  handoffFailedUrl,
 }: {
   overview: { status: "loading" | "error" | "success"; data?: ClassSyncOverviewData | null; reload: () => void };
   onOpenWeb: () => void;
+  handoffFailedUrl: string | null;
 }) {
   const tcs = useTranslations("teacher.classSync");
   const tm = useTranslations("mobile.pages.teacherWeekly");
+  const twh = useTranslations("mobile.pages.webHandoff");
+  const [shareFailed, setShareFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setShareFailed(false);
+  }, [handoffFailedUrl]);
 
   if (overview.status === "loading") return <MobileState kind="loading" />;
   if (overview.status === "error") {
@@ -235,11 +254,31 @@ function ClassFocusCard({
         testID="class-sync-open-web"
         onPress={onOpenWeb}
         accessibilityRole="link"
-        accessibilityLabel={tm("openOnWeb")}
+        accessibilityLabel={handoffFailedUrl ? twh("retry") : tm("openOnWeb")}
         style={{ minHeight: TARGET.min, justifyContent: "center" }}
       >
-        <Text style={s.link}>{tm("openOnWeb")} ↗</Text>
+        <Text style={s.link}>{handoffFailedUrl ? twh("retry") : `${tm("openOnWeb")} ↗`}</Text>
       </Pressable>
+      {handoffFailedUrl ? (
+        <View style={{ gap: 6, marginTop: 4 }} testID="class-sync-handoff-failed">
+          <Text accessibilityRole="alert" style={s.errorText}>
+            {shareFailed ? twh("shareFailed") : twh("launchFailed")}
+          </Text>
+          <Text selectable style={s.cardBody}>
+            {handoffFailedUrl}
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              setShareFailed(false);
+              void Share.share({ message: handoffFailedUrl }).catch(() => setShareFailed(true));
+            }}
+            style={s.ghostBtn}
+          >
+            <Text style={s.ghostBtnText}>{twh("shareLink")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
     </View>
   );
 }

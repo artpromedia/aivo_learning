@@ -611,6 +611,42 @@ describe("5c — where a goal came from; web handoff", () => {
     }
   });
 
+  test("shows launchFailed and does not launch implicitly when Android has no Custom Tabs browser", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    (WebBrowser.getCustomTabsSupportingBrowsersAsync as jest.Mock).mockResolvedValueOnce({
+      preferredBrowserPackage: undefined,
+      defaultBrowserPackage: undefined,
+      browserPackages: [],
+      servicePackages: [],
+    });
+    try {
+      await openSource();
+      mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+      fireEvent.press(screen.getByTestId("web-handoff-open"));
+      await screen.findByText("mobile.pages.webHandoff.launchFailed");
+      expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+      expect(screen.getByTestId("web-handoff-open")).toBeTruthy();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
+  test("shows launchFailed and does not launch implicitly when Android browser lookup throws", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    (WebBrowser.getCustomTabsSupportingBrowsersAsync as jest.Mock).mockRejectedValueOnce(new Error("PackageManager error"));
+    try {
+      await openSource();
+      mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+      fireEvent.press(screen.getByTestId("web-handoff-open"));
+      await screen.findByText("mobile.pages.webHandoff.launchFailed");
+      expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
   test("marks opened and arms return refresh even while openBrowserAsync is still open", async () => {
     await openSource();
     mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));

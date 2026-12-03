@@ -128,6 +128,45 @@ describe("TeacherWeekly", () => {
     }
   });
 
+  it.each([
+    ["returns no browser", () => getCustomTabsBrowsers.mockResolvedValueOnce({ preferredBrowserPackage: undefined, defaultBrowserPackage: undefined, browserPackages: [], servicePackages: [] })],
+    ["throws", () => getCustomTabsBrowsers.mockRejectedValueOnce(new Error("PackageManager unavailable"))],
+  ])("shows launchFailed with selectable link, Share link, and Retry when Android browser lookup %s", async (_label, setup) => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    setup();
+    try {
+      const classroomContext = {
+        kind: "classroom" as const,
+        id: "class-42",
+        name: "Grade 4 Math",
+        subject: "math",
+        setting: "school" as const,
+      };
+      const overviewData = {
+        provider: "none" as const,
+        syllabus: null,
+        focus: null,
+        counts: { needsLook: 0 },
+      };
+      mockUseData.mockImplementation((_loader: unknown, deps: unknown[], initial: unknown) => {
+        if (initial === null) return { status: "success", data: overviewData, reload: jest.fn() };
+        if (Array.isArray(deps) && deps.length === 0) return { status: "success", data: [classroomContext], reload: jest.fn() };
+        return { status: "success", data: [], reload: jest.fn() };
+      });
+
+      render(<TeacherWeekly />);
+      fireEvent.press(screen.getByTestId("class-sync-open-web"));
+      expect(await screen.findByText("mobile.pages.webHandoff.launchFailed")).toBeTruthy();
+      expect(screen.getByText("https://app.aivolearning.com/teacher/classroom-sync?classId=class-42")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "mobile.pages.webHandoff.shareLink" })).toBeTruthy();
+      expect(screen.getByTestId("class-sync-open-web")).toHaveTextContent("mobile.pages.webHandoff.retry");
+      expect(openBrowser).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
   it("sends both plan revisions when resolving a conflict", async () => {
     const existing = weeklyPlan({ id: "plan-old", revision: 5 });
     const conflicted = weeklyPlan({

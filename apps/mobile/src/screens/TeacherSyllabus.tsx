@@ -752,17 +752,19 @@ const webOrigin = () =>
  */
 async function openHandoffBrowser(url: string, onLaunched: () => void): Promise<void> {
   let options: WebBrowser.WebBrowserOpenOptions | undefined;
-  if (Platform.OS === "android" && typeof WebBrowser.getCustomTabsSupportingBrowsersAsync === "function") {
-    try {
-      const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
-      const browserPackage =
-        browsers?.preferredBrowserPackage ||
-        browsers?.defaultBrowserPackage ||
-        browsers?.browserPackages?.[0];
-      if (browserPackage) options = { browserPackage };
-    } catch {
-      /* Fall back to default Custom Tabs resolution. */
+  if (Platform.OS === "android") {
+    if (typeof WebBrowser.getCustomTabsSupportingBrowsersAsync !== "function") {
+      throw new Error("no_custom_tabs_browser");
     }
+    const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
+    const browserPackage =
+      browsers?.preferredBrowserPackage ||
+      browsers?.defaultBrowserPackage ||
+      browsers?.browserPackages?.[0];
+    if (!browserPackage) {
+      throw new Error("no_custom_tabs_browser");
+    }
+    options = { browserPackage };
   }
   const browserPromise = options
     ? WebBrowser.openBrowserAsync(url, options)

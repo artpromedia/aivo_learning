@@ -2244,6 +2244,28 @@ jobs:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
             MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "$SHARD_FLOW_TIMEOUTS" --budget-seconds "$SHARD_BUDGET_SECONDS" --main-budget-seconds "$SHARD_MAIN_BUDGET_SECONDS" --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
+      # Chrome Custom Tabs displays only the host in its toolbar (never the path
+      # or query), so prove the exact syllabus path, versionId, and handoff UUID
+      # left the app via Android's ActivityTaskManager intent record in logcat.
+      - name: Verify teacher curriculum web handoff URL in Android logcat
+        if: contains(format(',{0},{1},', matrix.shard.flows, matrix.shard.exclusiveFlows), ',teacher-curriculum-web-handoff,')
+        run: |
+          set -euo pipefail
+          if [ -z "${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID:-}" ]; then
+            echo "::error title=Missing handoff version id::MAESTRO_CURRICULUM_HANDOFF_VERSION_ID is empty in android-e2e job env"
+            exit 1
+          fi
+          if [ ! -f "$RUNNER_TEMP/logcat.txt" ]; then
+            echo "::error title=Missing logcat::expected $RUNNER_TEMP/logcat.txt after teacher-curriculum-web-handoff"
+            exit 1
+          fi
+          EXPECTED_URL_PATTERN="https://web\\.aivo-handoff\\.test/teacher/syllabus\\?versionId=${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}&handoff=[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+          if ! grep -Eq "$EXPECTED_URL_PATTERN" "$RUNNER_TEMP/logcat.txt"; then
+            echo "::error title=Web handoff URL missing from logcat::did not find ${EXPECTED_URL_PATTERN} in $RUNNER_TEMP/logcat.txt"
+            exit 1
+          fi
+          echo "Verified teacher curriculum web handoff URL with versionId and handoff UUID in Android logcat."
+
       # P04: a lesson-completion flow that passed on the device certifies only
       # when the SERVER agrees — the fixture parent sees the lesson (summaries
       # read) and its completion receipt says every effect landed exactly
