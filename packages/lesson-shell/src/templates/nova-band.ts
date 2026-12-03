@@ -500,9 +500,28 @@ const BALANCE_EQUATIONS = bandLesson({
 
 // ---------------------------------------------------------------------------
 // 4 · CoordinatePlane — "Points on the coordinate plane" (6-8 · Grade 6)
+//
+// Three rectangles, one per task, and none shared (Deploy — Staging #1266:
+// the served review rejected this lesson on transfer_novelty and
+// resource_content_accessibility):
+//   - guided (cp4):   (1, 2), (4, 2), (4, 6), solved together;
+//   - practice (cp5): the scene's own corners, on the grid;
+//   - check (cp6):    x 3..8 by y 2..5, a fresh one.
+// The check used to ask for the area of the practice rectangle, which the
+// learner had just entered, and the guided step gave away the x of the
+// practice corner. The practice prompt names the plotted corners in words,
+// from the scene, so the task does not depend on seeing the grid.
 // ---------------------------------------------------------------------------
 
 const COORDPLOT = bandScene("band-coordplot");
+
+/** The scene's plotted corners in words: "(2, 1), (6, 1) and (6, 4)". */
+function plottedCorners(scene: SceneSpec): string {
+  const activity = scene.bandActivity;
+  if (activity?.kind !== "coordplot") throw new Error(`nova-band: scene "${scene.sceneId}" is not a coordinate plot`);
+  const points = activity.given.map(([x, y]) => `(${x}, ${y})`);
+  return `${points.slice(0, -1).join(", ")} and ${points[points.length - 1]}`;
+}
 
 const COORDINATE_PLANE = bandLesson({
   id: "nova.coordinate-plane.v1",
@@ -546,7 +565,7 @@ const COORDINATE_PLANE = bandLesson({
         "Corners of a rectangle share parts of their address. Two corners on the same side share an x. Two corners on the same level share a y.",
         "So a missing corner is never a guess: it takes its x from one neighbour and its y from the other.",
       ],
-      visual: { type: "scene", emoji: "📍", caption: "The point (2, 4): two across, four up." },
+      visual: { type: "scene", emoji: "📍", caption: "The point (3, 1): three across, one up." },
       readAloud:
         "Every point has an address written x then y. The first number walks you across from zero, the second walks you up. Corners of a rectangle share parts of their address, so a missing corner is never a guess.",
       hints: [],
@@ -554,20 +573,20 @@ const COORDINATE_PLANE = bandLesson({
     },
     {
       id: "cp4", stage: "guided", kind: "guided",
-      prompt: "Let's find one together. Three corners sit at (2, 1), (6, 1) and (6, 4). The missing corner is straight above (2, 1). What is its x?",
-      simplePrompt: "The missing corner is above (2, 1). What is its x?",
-      choices: [{ t: "2", correct: true }, { t: "6" }, { t: "4" }],
+      prompt: "Let's find one together. Three corners sit at (1, 2), (4, 2) and (4, 6). The missing corner is straight above (1, 2). What is its x?",
+      simplePrompt: "The missing corner is above (1, 2). What is its x?",
+      choices: [{ t: "1", correct: true }, { t: "4" }, { t: "6" }],
       reduced: [0, 1],
       hints: ["Straight above means you never moved across.", "Corners on the same side of a rectangle sit at the same x."],
-      anotherWay: "Trace it with a finger: straight up from (2, 1), straight across from (6, 4). Where the two paths cross is the corner.",
-      feedbackRight: "x stays at 2 — moving straight up never changes how far across you are.",
+      anotherWay: "Trace it with a finger: straight up from (1, 2), straight across from (4, 6). Where the two paths cross is the corner.",
+      feedbackRight: "x stays at 1 — moving straight up never changes how far across you are.",
       masteryDelta: 10,
       brainWhy: "One together, then one on your own. That's the plan every time.",
     },
     {
       id: "cp5", stage: "practice", kind: "manipulate",
-      prompt: "Your turn on the grid: place the missing corner, then work out the rectangle's area.",
-      simplePrompt: "Tap the missing corner, then give the area.",
+      prompt: `Your turn on the grid. Three corners of a rectangle are plotted at ${plottedCorners(COORDPLOT)}. Place the missing corner, then work out the rectangle's area.`,
+      simplePrompt: `Corners at ${plottedCorners(COORDPLOT)}. Tap the missing corner, then give the area.`,
       scene: COORDPLOT,
       hints: [],
       feedbackRight: "Corner placed and area counted. You read the plane the way a mapmaker does.",
@@ -586,13 +605,13 @@ const COORDINATE_PLANE = bandLesson({
     },
     {
       id: "cp6", stage: "show", kind: "mcq",
-      prompt: "Show what you know: a rectangle runs from x = 2 to x = 6, and from y = 1 to y = 4. What is its area?",
-      simplePrompt: "Width 2 to 6, height 1 to 4. What is the area?",
-      choices: [{ t: "12 square units", correct: true }, { t: "7 square units" }, { t: "24 square units" }],
+      prompt: "Show what you know: a rectangle runs from x = 3 to x = 8, and from y = 2 to y = 5. What is its area?",
+      simplePrompt: "Width 3 to 8, height 2 to 5. What is the area?",
+      choices: [{ t: "15 square units", correct: true }, { t: "8 square units" }, { t: "40 square units" }],
       reduced: [0, 1],
-      hints: ["Width is 6 − 2. Height is 4 − 1. Then multiply."],
-      anotherWay: "4 wide and 3 tall. Count the little squares row by row: 4, 8, 12.",
-      feedbackRight: "4 × 3 = 12 square units. You got the side lengths from the addresses.",
+      hints: ["Width is 8 − 3. Height is 5 − 2. Then multiply."],
+      anotherWay: "5 wide and 3 tall. Count the little squares row by row: 5, 10, 15.",
+      feedbackRight: "5 × 3 = 15 square units. You got the side lengths from the addresses.",
       masteryDelta: 12,
       noHintPenalty: true,
       isCheck: true,

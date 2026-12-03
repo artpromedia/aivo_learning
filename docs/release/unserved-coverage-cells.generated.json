@@ -5,7 +5,7 @@
     "workOrderSha256": "03f07e2fcd7b9e3d9dc32b121ef5432d8f2ee4eb410fa4028ff65e98cea00d37",
     "bandSequenceSha256": "01dd71e111bc9256acaa1f7df022fb31417dbcc60a6fe5c8e5eb02c343ff315c",
     "hsMathCourseInventorySha256": "f2201fc1935329a4ba1e282ac8938b5af17a8ea442ceab58358c0d7b136a707e",
-    "lessonCoverageRegisterSha256": "e470026a31bad7ded558b2adff409b0cfe07e5ce3a394c87b19ed83b4425ea12",
+    "lessonCoverageRegisterSha256": "01b3f7855a1540a0715ba1bb3df44de500e7b96e19dabd92224576abc53432f9",
     "studioKindChecklistSha256": "127b4d9cf1c04957f31ca5f539d881e023461f7e78dd26e13833028fbff31746",
     "adaptiveRuntimePolicySha256": "6bf1e6300b1562ceeb07f6d652cf5365f4480ea18ea7f965dafeaf3d9e55e333"
   },

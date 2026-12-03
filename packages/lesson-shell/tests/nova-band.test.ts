@@ -304,3 +304,85 @@ describe("band lesson copy", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------------------
+// Coordinate plane: one rectangle per task (Deploy — Staging #1266)
+//
+// The served review rejected this lesson on transfer_novelty and
+// resource_content_accessibility. Its check asked for the area of the
+// rectangle the learner had just solved on the grid, its guided step and its
+// teach picture gave away the corner the practice asks for, and its practice
+// prompt pointed at a grid without saying which corners were on it.
+// ---------------------------------------------------------------------------
+
+describe("nova.coordinate-plane.v1 gives the guided step, the practice and the check a rectangle each", () => {
+  const template = NOVA_BAND_TEMPLATES.find((t) => t.id === "nova.coordinate-plane.v1")!;
+  const steps = template.lesson.steps;
+  const practice = bandStep(template);
+  const scene = bandScene(template);
+  const activity = scene.bandActivity!;
+  if (activity.kind !== "coordplot") throw new Error("the coordinate-plane lesson must be built on a coordplot scene");
+  const guided = steps.find((s) => s.kind === "guided")!;
+  const check = steps.find((s) => s.isCheck === true)!;
+
+  const pair = ([x, y]: readonly [number, number]) => `(${x}, ${y})`;
+  const pairsIn = (text: string): string[] => [...text.matchAll(/\(\s*(-?\d+)\s*,\s*(-?\d+)\s*\)/g)].map((m) => `(${m[1]}, ${m[2]})`);
+  /** Every string of a step that reaches the learner before or while they answer it. */
+  const copyOf = (s: Step): string[] => [
+    s.prompt, s.simplePrompt ?? "", s.title ?? "", s.readAloud ?? "", s.brainWhy ?? "", s.anotherWay ?? "", s.feedbackRight ?? "",
+    ...s.hints, ...(s.chunks ?? []), ...(s.vocab ?? []), ...(s.choices ?? []).map((c) => c.t), ...(s.items ?? []).map((i) => i.t),
+    s.visual && "caption" in s.visual ? s.visual.caption : "",
+  ];
+  const bounds = (corners: ReadonlyArray<readonly [number, number]>) => {
+    const xs = corners.map(([x]) => x);
+    const ys = corners.map(([, y]) => y);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+  };
+  const practiceBox = bounds([...activity.given, activity.missing]);
+  const practiceArea = (practiceBox.x1 - practiceBox.x0) * (practiceBox.y1 - practiceBox.y0);
+
+  it("the practice prompt names every plotted corner in words, in both wordings, and never the hidden one", () => {
+    for (const text of [practice.prompt, practice.simplePrompt ?? ""]) {
+      expect(pairsIn(text).sort(), text).toEqual(activity.given.map(pair).sort());
+      expect(text, "the missing corner is the answer").not.toContain(pair(activity.missing));
+    }
+  });
+
+  it("no step of the lesson states the corner the practice asks for", () => {
+    const hidden = pair(activity.missing);
+    for (const step of steps) {
+      for (const text of copyOf(step)) expect(pairsIn(text), `${step.id}: "${text}"`).not.toContain(hidden);
+    }
+  });
+
+  it("the guided step solves a different rectangle, and its key is the x of the corner it names", () => {
+    const corners = pairsIn(guided.prompt.split("The missing corner")[0]!);
+    expect(corners, guided.prompt).toHaveLength(3);
+    expect(new Set(corners), "the guided corners are not the practice corners").not.toEqual(new Set(activity.given.map(pair)));
+    for (const corner of corners) expect(activity.given.map(pair), `${corner} is on the practice grid`).not.toContain(corner);
+    const below = /straight above \((-?\d+), (-?\d+)\)/.exec(guided.prompt);
+    expect(below, guided.prompt).not.toBeNull();
+    const keyed = (guided.choices ?? []).filter((c) => c.correct === true).map((c) => c.t);
+    expect(keyed).toEqual([below![1]]);
+  });
+
+  it("the check asks for the area of a rectangle the learner has not met, and keys width times height", () => {
+    const span = /from x = (\d+) to x = (\d+), and from y = (\d+) to y = (\d+)/.exec(check.prompt);
+    expect(span, check.prompt).not.toBeNull();
+    const [x0, x1, y0, y1] = span!.slice(1).map(Number) as [number, number, number, number];
+    expect({ x0, x1, y0, y1 }, "the check repeats the practice rectangle").not.toEqual(practiceBox);
+    const guidedCorners = pairsIn(guided.prompt.split("The missing corner")[0]!);
+    for (const corner of [pair([x0, y0]), pair([x1, y0]), pair([x1, y1]), pair([x0, y1])]) {
+      expect(guidedCorners, `${corner} is a corner of the guided rectangle`).not.toContain(corner);
+    }
+    const area = (x1 - x0) * (y1 - y0);
+    expect(area, "the learner has just typed this number on the grid").not.toBe(practiceArea);
+    const keyed = (check.choices ?? []).filter((c) => c.correct === true).map((c) => c.t);
+    expect(keyed).toEqual([`${area} square units`]);
+    // The shorter wording and the worked support describe the same rectangle.
+    expect(check.simplePrompt).toBe(`Width ${x0} to ${x1}, height ${y0} to ${y1}. What is the area?`);
+    expect(check.hints[0]).toBe(`Width is ${x1} − ${x0}. Height is ${y1} − ${y0}. Then multiply.`);
+    expect(check.feedbackRight).toContain(`${x1 - x0} × ${y1 - y0} = ${area} square units`);
+    expect(check.anotherWay).toContain(`${x1 - x0} wide and ${y1 - y0} tall`);
+  });
+});

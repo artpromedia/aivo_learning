@@ -277,6 +277,39 @@ test("every Nova band lesson still clears the whole gate with the fuller project
   }
 });
 
+/**
+ * Deploy — Staging #1266. The served review rejected nova.coordinate-plane.v1
+ * (digest 9f1217d53008) on transfer_novelty and
+ * resource_content_accessibility, and both were faults of the lesson. What
+ * the reviewer was shown: an on-screen activity whose prompt said "place the
+ * missing corner" with no word about which corners were plotted, and a fresh
+ * application task on the rectangle an earlier step had already used.
+ */
+test("the coordinate-plane lesson reaches the reviewer with its grid in words and a fresh rectangle to apply the skill to", () => {
+  const { lesson } = shellLessonForRedteamReview(composedNova("nova.coordinate-plane.v1", "5"));
+  const pairsIn = (text: string) => [...text.matchAll(/\(\s*\d+\s*,\s*\d+\s*\)/g)].map((m) => m[0]);
+
+  // The grid activity: no options, and the plotted corners are in what the learner reads.
+  const activity = lesson.steps.filter((s) => s.tool === "observe" && /grid/i.test(s.prompt));
+  assert.equal(activity.length, 1, "one on-screen grid activity");
+  assert.deepEqual(pairsIn(activity[0]!.prompt), ["(2, 1)", "(6, 1)", "(6, 4)"]);
+  assert.deepEqual(pairsIn(activity[0]!.access), ["(2, 1)", "(6, 1)", "(6, 4)"], "the shorter wording names them too");
+
+  // The fresh application task is one task, on a rectangle no other step uses.
+  const transfers = lesson.steps.map((s) => s.transfer).filter(Boolean);
+  assert.equal(transfers.length, 1);
+  const span = /from x = (\d+) to x = (\d+), and from y = (\d+) to y = (\d+)/.exec(transfers[0]!);
+  assert.ok(span, transfers[0]);
+  const [x0, x1, y0, y1] = span.slice(1).map(Number) as [number, number, number, number];
+  const corners = [`(${x0}, ${y0})`, `(${x1}, ${y0})`, `(${x1}, ${y1})`, `(${x0}, ${y1})`];
+  for (const step of lesson.steps) {
+    if (step.prompt === transfers[0]) continue; // the check step itself carries the same task
+    const named = pairsIn([step.prompt, ...step.materials, ...step.options, step.hint, step.access].join(" "));
+    const shared = corners.filter((corner) => named.includes(corner));
+    assert.ok(shared.length < 2, `"${step.prompt}" works on the transfer rectangle (${shared.join(", ")})`);
+  }
+});
+
 /* ---------------------- 2. confidence means one thing ---------------------- */
 
 test("the judging stages are told what confidence means and how it is used", async () => {
