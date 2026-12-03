@@ -43,6 +43,7 @@ export function makeLiveGenerator(env: NodeJS.ProcessEnv = process.env): Generat
         // the activity-contract gate.
         ...(params.activityPlan ? { activity_plan: params.activityPlan } : {}),
         ...(params.learnerContext ? { learner_context: params.learnerContext } : {}),
+        ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
         traffic_data_class: EVAL_TRAFFIC_DATA_CLASS,
       }),
     });

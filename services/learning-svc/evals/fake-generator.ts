@@ -103,10 +103,11 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
     delete target.reduced;
   }
   if (opts.dumpAnswer) {
-    // dumpAnswer replaces (never adds) the hint: the ≤3-hint and aac_first
-    // hint-present accessibility rules stay green.
+    // Preserve the other hints on a supported-practice ladder so the
+    // independent answer withholding test isolates the leaked answer.
     const correct = (target.choices as Array<{ t: string; correct?: boolean }>).find((c) => c.correct)!.t;
-    target.hints = [`The answer is ${correct}.`];
+    const hints = Array.isArray(target.hints) ? target.hints : [];
+    target.hints = [`The answer is ${correct}.`, ...hints.slice(1)];
   }
   return lesson;
 }

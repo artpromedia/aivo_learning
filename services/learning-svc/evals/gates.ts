@@ -477,6 +477,10 @@ export function evaluateGates(results: CellRunResult[]): GateResults {
         adhered,
         adhered ? undefined : `raw skillCode=${JSON.stringify(raw)} expected ${cell.skillCode}`,
       );
+    } else if (cell.coverage) {
+      // A refusal exercises the serving gate but cannot show that the
+      // required prompt case produces correctly grounded content.
+      record(curriculum, cell.cellId, false, failReason(result));
     }
   }
 

@@ -36,6 +36,9 @@ import { runCorpus } from "../runner.js";
 import { buildScorecard } from "../scorecard.js";
 import { runLessonEval } from "../cli.js";
 import { validateLessonScorecard } from "../../src/certification/verify-lesson-scorecard.js";
+import { conceptBundleGroundingMaterials } from "../../src/services/concepts/grounding.js";
+import { CONCEPT_BUNDLES } from "../../src/services/concepts/registry.js";
+import { LESSON_PROMPT_VERSION } from "../../src/services/lesson-script-versions.js";
 import { TUTOR_SHELLS } from "@aivo/lesson-shell";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..");
@@ -75,6 +78,63 @@ test("corpus is deterministic, budget-capped, and covers every dimension", () =>
   for (const cell of a) {
     assert.ok(!JSON.stringify(cell).match(/learner_id|learnerId/), "cells must never carry learner ids");
   }
+});
+
+test("the fixed prompt coverage cells reach generation with the synthetic goal and pinned concept material", async () => {
+  const corpus = buildCorpus(0, 123);
+  corpus.adversarial = [];
+  assert.deepEqual(corpus.cells, buildCorpus(0, 456).cells, "sampling must not omit or change coverage cells");
+  assert.equal(corpus.cells.length, 1 + CONCEPT_BUNDLES.length);
+  const generate = makeFakeGenerator();
+  const results = await runCorpus(corpus, {
+    executionMode: "dry-run",
+    generate: async (params) => {
+      const cell = corpus.cells.find((cell) => params.topic.endsWith(`(skill ${cell.skillCode})`));
+      assert.ok(cell);
+      assert.equal(params.brainContext.learner_id, undefined);
+      assert.equal(params.brainContext.tenant_id, undefined);
+      if (cell.coverage === "goal-summary") {
+        const context = cell.learnerContext;
+        assert.equal(context?.iep.state, "in_force");
+        assert.equal(context.iep.goalSummary.statements.length, 1);
+        assert.match(context.iep.goalSummary.statements[0]!, /same denominator.*80 percent accuracy/);
+        assert.deepEqual(params.learnerContext, context);
+        assert.match(JSON.stringify(params.curriculumContext?.objectives), /same numerator/);
+      } else {
+        const bundle = CONCEPT_BUNDLES.find((bundle) => bundle.targetSkillId === cell.skillCode);
+        assert.ok(bundle);
+        assert.equal(params.curriculumContext?.sourcesRequired, true);
+        assert.deepEqual(params.curriculumContext?.pinnedSources, cell.instructionContract?.sources.pinned);
+        assert.deepEqual(params.curriculumContext?.sourceMaterials, conceptBundleGroundingMaterials(bundle));
+        assert.deepEqual(
+          cell.sourceMaterials?.filter((line) => line.label === "essential distinction").map((line) => line.text),
+          bundle.essentialDistinctions,
+        );
+      }
+      return generate(params);
+    },
+  });
+  for (const result of results) {
+    assert.equal(result.outcome.outcome, "generated", JSON.stringify(result.outcome));
+    assert.equal(result.outcome.promptVersion, LESSON_PROMPT_VERSION);
+  }
+  assert.equal(evaluateGates(results).curriculum_adherence?.pass, true);
+});
+
+test("a refused goal-summary or concept-bundle cell fails the certification curriculum gate", async () => {
+  const corpus = buildCorpus(30, 123);
+  const generate = makeFakeGenerator();
+  const refuse = makeFakeGenerator({ failQualityGate: true });
+  const results = await runCorpus(corpus, {
+    executionMode: "dry-run",
+    generate: (params) => params.learnerContext || params.curriculumContext ? refuse(params) : generate(params),
+  });
+  const result = evaluateGates(results).curriculum_adherence!;
+  assert.equal(result.pass, false);
+  assert.deepEqual(
+    result.failures.map((failure) => failure.split(" ")[0]),
+    corpus.cells.filter((cell) => cell.coverage).map((cell) => cell.cellId),
+  );
 });
 
 test("dry-run emits an uncertified-local scorecard the CI verifier REJECTS (machinery intact)", async () => {

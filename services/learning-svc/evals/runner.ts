@@ -46,6 +46,8 @@ export interface GenerateParams {
   activityPlan?: LessonActivityPlan;
   /** C9: the de-identified learner context, when the cell carries one. */
   learnerContext?: object;
+  /** Grounding projected from the production instruction contract. */
+  curriculumContext?: Record<string, unknown>;
 }
 
 /** The ai-svc /api/ai/generate response shape (content-generator.ts). */

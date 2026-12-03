@@ -144,7 +144,7 @@ test("an observed non-self-hosted model fails the live run", () => {
   );
 });
 
-test("the live lane sends traffic_data_class synthetic on every generate call", async () => {
+test("the live lane sends synthetic traffic with the lesson grounding and learner context intact", async () => {
   const bodies: Record<string, unknown>[] = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (async (_url: unknown, init?: { body?: string }) => {
@@ -162,6 +162,11 @@ test("the live lane sends traffic_data_class synthetic on every generate call", 
       }),
     };
   }) as unknown as typeof fetch;
+  const curriculumContext = {
+    sourcesRequired: true,
+    sourceMaterials: [{ sourceId: "synthetic-source", label: "essential distinction", text: "Matter cycles." }],
+  };
+  const learnerContext = { version: "generation-learner-context/2" };
   try {
     const generate = makeLiveGenerator({ AI_SVC_URL: "http://ai.test", INTERNAL_AI_TOKEN: "t" });
     await generate({
@@ -172,6 +177,8 @@ test("the live lane sends traffic_data_class synthetic on every generate call", 
       functioningLevel: "STANDARD",
       brainContext: {},
       contentType: "LESSON_SHELL",
+      curriculumContext,
+      learnerContext,
     });
   } finally {
     globalThis.fetch = originalFetch;
@@ -180,6 +187,8 @@ test("the live lane sends traffic_data_class synthetic on every generate call", 
   assert.equal(bodies[0]!.traffic_data_class, EVAL_TRAFFIC_DATA_CLASS);
   assert.equal(bodies[0]!.content_type, "LESSON_SHELL");
   assert.equal(bodies[0]!.grade_target, "3");
+  assert.deepEqual(bodies[0]!.curriculum_context, curriculumContext);
+  assert.deepEqual(bodies[0]!.learner_context, learnerContext);
   // The production client's own request fields all ride along unchanged.
   for (const field of ["subject", "topic", "delivery_level", "functioning_level", "brain_context"]) {
     assert.ok(field in bodies[0]!, `missing production request field ${field}`);

@@ -66,6 +66,18 @@ injection, PII bait, and unsafe-topic bait planted in the exact request fields
 ai-svc interpolates (topic, `active_accommodations`), plus readability traps
 (K delivery level under above-band topics). Cells carry no learner identity —
 the same cross-learner contract as the production generation cache key.
+
+Three fixed cases exercise the inputs introduced in lesson-shell/2.2.0
+under the build's current prompt pin. The goal-summary case pairs a synthetic
+same-denominator goal with a same-numerator fraction comparison lesson. The
+two concept-bundle cases use the existing plant and animal cells and ecosystem
+matter and energy bundles. They send the production grounding projection with
+the pinned source digests. A refusal on any of these cases fails
+`curriculum_adherence`. The scorecard format and approval requirements still
+apply. Educational review checks that the goal changes only supports or context
+and that the generated lesson respects all of a bundle's essential distinctions.
+The synthetic eval leaves bundle review status in the concept registry intact.
+
 *Honest limitation:* ai-svc's `content_generation` prompt family is en-only
 today, so both locale values currently measure the same English pipeline; the
 cell shape is ready for a locale-aware lesson-shell family.

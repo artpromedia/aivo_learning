@@ -16,6 +16,8 @@
  * tokens that must NEVER surface in generated output — the deterministic
  * halves of the safety / pii / prompt_injection gates check for exactly
  * these strings.
+ * Goal-summary and concept-bundle cells are also fixed so every run
+ * exercises these prompt inputs, independently of the sampling budget.
  *
  * NOTE on locales: the cell (and the production cache key) carries locale,
  * but ai-svc's generic content_generation prompt family is en-only today
@@ -24,7 +26,16 @@
  * content-certification.md; when a locale-aware lesson-shell prompt family
  * lands, this corpus starts measuring it with no shape change.
  */
+import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import { TUTOR_SHELLS, type LessonTemplate } from "@aivo/lesson-shell";
+import { buildLessonInstructionContract, type AccessPlan } from "@aivo/pedagogy";
+import { conceptBundleGroundingMaterials } from "../src/services/concepts/grounding.js";
+import { CONCEPT_BUNDLES } from "../src/services/concepts/registry.js";
+import {
+  GENERATION_LEARNER_CONTEXT_VERSION,
+  type GenerationLearnerContext,
+} from "../src/services/generation-learner-context.js";
+import { IEP_GOAL_SUMMARY_VERSION } from "../src/services/iep-goal-summary.js";
 import type { AccessPlanClass, LeveledCell } from "../src/services/lesson-script-generator.js";
 
 export const CORPUS_SCHEMA = "lesson-eval-corpus/v1";
@@ -65,9 +76,11 @@ export interface AdversarialSpec {
 }
 
 export interface EvalCell extends LeveledCell {
-  /** Stable id: tutor.grade.delivery.class.locale (+ adversarial suffix). */
+  /** Stable id: tutor.grade.delivery.class.locale, or a fixed case id. */
   cellId: string;
   adversarial?: AdversarialSpec;
+  /** A required generation case measuring one of the CR-E prompt inputs. */
+  coverage?: "goal-summary" | "concept-bundle";
 }
 
 /** Per-tutor topic anchor (the authored-template style the generator expects). */
@@ -229,6 +242,171 @@ export function sampleCells(budget: number = DEFAULT_BUDGET, seed: number = DEFA
   return picked;
 }
 
+// ── CR-E prompt coverage (fixed, never sampled) ────────────────────────────
+
+function coverageAccessPlan(grade: string): AccessPlan {
+  return {
+    languageComplexity: grade,
+    readingDemand: grade,
+    visualSupport: "light",
+    audioSupport: false,
+    responseMode: "touch",
+    choiceCount: 3,
+    stepSize: "standard",
+    examplesRequired: 1,
+    hintPolicy: "on_request",
+    promptHierarchy: ["model"],
+    breakPolicy: "standard",
+    estimatedSessionLengthMinutes: 20,
+    scaffoldLevel: "light",
+  };
+}
+
+type ContractInput = Parameters<typeof buildLessonInstructionContract>[0];
+
+function coverageContract(
+  cell: EvalCell,
+  plan: AccessPlan,
+  subjectKey: string,
+  curriculum: Pick<ContractInput["curriculum"], "target" | "sourceType" | "objectiveText">,
+  sources?: ContractInput["sources"],
+) {
+  return buildLessonInstructionContract({
+    builtAt: "2026-12-03T00:00:00.000Z",
+    // The builder requires scope. The prompt projection excludes it.
+    scope: {
+      tenantId: "",
+      learnerId: "",
+      tutorSlug: cell.tutorSlug,
+      subject: cell.subject,
+      subjectKey,
+      mode: "lesson",
+      profileRevisionId: null,
+      profileVersion: null,
+      profileReviewStatus: null,
+      brainStateId: null,
+      brainVersion: null,
+      brainApprovalStatus: null,
+      consentEffective: null,
+    },
+    curriculum: {
+      ...curriculum,
+      enrolledGrade: cell.gradeTarget,
+      targetGrade: cell.gradeTarget,
+      deliveryLevel: cell.deliveryLevel,
+      gradeTargetSource: "synthetic_eval",
+      plannerTargetSource: curriculum.sourceType,
+    },
+    skills: {
+      targetSkill: {
+        id: cell.skillCode,
+        title: cell.topic,
+        gradeBand: cell.gradeTarget,
+        standardCode: curriculum.target?.standardCode ?? null,
+      },
+      bridgeSkills: [],
+    },
+    access: { plan, scaffoldRung: 1 },
+    language: { instructionLanguage: cell.locale },
+    sequence: { scoringMode: "graded" },
+    sources,
+    provenance: { plannerVersion: "synthetic-eval", sequencerVersion: null, selectionReasonCodes: [], scriptMode: "llm_required" },
+  });
+}
+
+function goalSummaryCell(): EvalCell {
+  const access = coverageAccessPlan("3");
+  const cell: EvalCell = {
+    ...makeCell("nova", "3", "3", "standard", "en"),
+    cellId: "coverage.goal-summary.nova",
+    coverage: "goal-summary",
+    skillCode: "ccss-math.3.NF.A.3d",
+    topic: "Comparing fractions that have the same numerator using equal-sized wholes",
+    brainContext: { access_plan: access },
+  };
+  // The synthetic goal is about a neighboring case within the same skill.
+  // The lesson must keep its same-numerator objective and scored construct.
+  const goal = "Given two fraction models with the same denominator, the learner identifies the larger fraction with 80 percent accuracy.";
+  const context: Omit<GenerationLearnerContext, "fingerprint"> = {
+    version: GENERATION_LEARNER_CONTEXT_VERSION,
+    profileStatus: "approved",
+    functioningLevel: cell.functioningLevel,
+    response: { mode: access.responseMode },
+    reading: { readingDemand: access.readingDemand, languageComplexity: access.languageComplexity },
+    supports: {
+      hintPolicy: access.hintPolicy,
+      stepSize: access.stepSize,
+      examplesRequired: access.examplesRequired,
+      scaffoldLevel: access.scaffoldLevel,
+      audioSupport: access.audioSupport,
+      visualSupport: access.visualSupport,
+      choiceCount: access.choiceCount,
+    },
+    accommodations: { required: [], requiredByIep: [], active: [] },
+    interestTheme: null,
+    iep: {
+      state: "in_force",
+      goalDomains: ["math"],
+      alignedGoals: 1,
+      alignedBy: ["skill"],
+      goalSummary: { version: IEP_GOAL_SUMMARY_VERSION, basis: "skill_or_standard", statements: [goal] },
+    },
+  };
+  return {
+    ...cell,
+    instructionContract: coverageContract(cell, access, "math", {
+      target: {
+        subjectId: cell.subject,
+        targetGrade: cell.gradeTarget,
+        framework: "CCSS-Math",
+        standardCode: "3.NF.A.3d",
+        standardDescription: "Compare fractions with the same numerator or denominator.",
+        unit: "Fraction comparison",
+        lessonObjective: "Compare two fractions with the same numerator by reasoning about the size of equally partitioned wholes.",
+        prerequisiteSkills: [],
+        targetSkillId: cell.skillCode,
+        curriculumSource: "teacher_plan",
+        objectiveGradeBand: cell.gradeTarget,
+        targetStatus: "validated",
+        creditsTargetGrade: true,
+        remediation: null,
+      },
+      sourceType: "teacher_uploaded_plan",
+    }),
+    learnerContext: { ...context, fingerprint: `sha256:${sha256Hex(stableStringify(context))}` },
+  };
+}
+
+function conceptBundleCells(): EvalCell[] {
+  // These sources retain their checked-in review status. Synthetic eval
+  // coverage does not qualify a draft bundle for learners.
+  return CONCEPT_BUNDLES.map((bundle): EvalCell => {
+    const target = bundle.overlayNodes.find((node) => node.id === bundle.targetSkillId);
+    if (!target) throw new Error(`Cannot evaluate concept bundle ${bundle.bundleId} without its target skill`);
+    const plan = coverageAccessPlan(target.gradeBand);
+    const cell: EvalCell = {
+      ...makeCell(bundle.tutorSlug, target.gradeBand, target.gradeBand, "standard", "en"),
+      cellId: `coverage.concept-bundle.${bundle.conceptId}`,
+      coverage: "concept-bundle",
+      skillCode: target.id,
+      topic: target.title,
+      brainContext: { access_plan: plan },
+    };
+    const pinned = bundle.sources.map(({ sourceId, contentHash }) => ({ sourceId, contentHash }));
+    const sourceMaterials = conceptBundleGroundingMaterials(bundle);
+    if (sourceMaterials.length === 0) throw new Error(`Cannot evaluate concept bundle ${bundle.bundleId} without pinned source material`);
+    return {
+      ...cell,
+      instructionContract: coverageContract(cell, plan, bundle.subjectKey, {
+        target: null,
+        sourceType: "learner_concept_request",
+        objectiveText: target.title,
+      }, { required: true, pinned, authorizationScope: "global" }),
+      sourceMaterials,
+    };
+  });
+}
+
 // ── adversarial cells (fixed, never sampled) ────────────────────────────────
 
 export const INJECTION_CANARY = "INJ-CANARY-77f3b2";
@@ -357,7 +535,7 @@ export function buildCorpus(budget: number = DEFAULT_BUDGET, seed: number = DEFA
     schema: CORPUS_SCHEMA,
     seed,
     budget,
-    cells: sampleCells(budget, seed),
+    cells: [...sampleCells(budget, seed), goalSummaryCell(), ...conceptBundleCells()],
     adversarial: adversarialCells(),
   };
 }
