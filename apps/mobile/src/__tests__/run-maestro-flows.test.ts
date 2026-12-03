@@ -408,9 +408,14 @@ function makeFakeGate(dir: string): string {
   const bin = join(dir, "fake-gate.mjs");
   writeFileSync(
     bin,
-    `import { appendFileSync } from "node:fs";
+    `import { appendFileSync, writeFileSync } from "node:fs";
 const phase = process.argv[2];
 appendFileSync(${JSON.stringify(join(dir, "order.log"))}, "gate:" + phase + ":" + process.env.GATE_WAIT_SECONDS + "\\n");
+if (phase === "acquire" && process.env.GATE_ACQUIRE_DEADLINE_MS) {
+  writeFileSync(${JSON.stringify(join(dir, "gate-deadline.json"))}, JSON.stringify({
+    deadline: Number(process.env.GATE_ACQUIRE_DEADLINE_MS), now: Date.now(),
+  }));
+}
 process.exit(phase === "acquire" ? Number(process.env.FAKE_GATE_ACQUIRE_EXIT ?? "0") : 0);
 `,
   );
@@ -483,6 +488,40 @@ test("the gate wait is bounded by what the run budget can still spare", async ()
   const acquire = orderOf(s.dir).find((l) => l.startsWith("gate:acquire:"))!;
   const wait = Number(acquire.split(":")[2]);
   assert.ok(wait <= 20, `the gate may not wait past the budget the segment needs (waited ${wait}s)`);
+});
+
+test("the same-run gate deadline reserves the whole exclusive segment's planned budget", async () => {
+  const s = setup();
+  const gateCmd = makeFakeGate(s.dir);
+  const result = await runFlows(withFake(s, {
+    flows: ["pass.yaml", "writer1.yaml", "writer2.yaml"],
+    exclusiveFlows: ["writer1.yaml", "writer2.yaml"],
+    gateCmd,
+    gateWaitSeconds: 10,
+    budgetSeconds: 60,
+    exclusiveSegmentBudgetSeconds: 35,
+  }));
+  const { deadline, now } = JSON.parse(readFileSync(join(s.dir, "gate-deadline.json"), "utf8"));
+  const [start] = readFileSync(s.journalPath, "utf8").split("\n").map((line) => line && JSON.parse(line));
+  assert.equal(result.ok, true);
+  assert.equal(orderOf(s.dir)[1], "gate:acquire:10", "a longer deadline does not extend the planned wait for other runs");
+  assert.ok(Math.abs(deadline - (Date.parse(start.at) + 25_000)) < 100);
+  assert.ok(deadline > now, "the gate receives a future absolute deadline");
+});
+
+test("the runner does not start a gate once its segment's budget must be spent on flows", async () => {
+  const s = setup();
+  const result = await runFlows(withFake(s, {
+    flows: ["pass.yaml", "writer1.yaml", "writer2.yaml"],
+    exclusiveFlows: ["writer1.yaml", "writer2.yaml"],
+    gateCmd: makeFakeGate(s.dir),
+    gateWaitSeconds: 10,
+    budgetSeconds: 30,
+    exclusiveSegmentBudgetSeconds: 35,
+  }));
+  assert.equal(result.notExecuted, 2);
+  assert.deepEqual(orderOf(s.dir), ["pass"]);
+  assert.match(readFileSync(s.mergedJunitPath, "utf8"), /35s reserved for the segment/);
 });
 
 test("the main-phase budget bounds the lane's lease window — its overflow is NOT-EXECUTED, and the segment still gets its gate", async () => {
