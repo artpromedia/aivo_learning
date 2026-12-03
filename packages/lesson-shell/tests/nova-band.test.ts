@@ -22,8 +22,9 @@ import { describe, expect, it } from "vitest";
 import { evaluateSceneAnswer, type SceneResponse } from "@aivo/content-pack/scene-answer";
 import { validateSceneSpec, type SceneSpec } from "@aivo/content-pack/scene-spec";
 import { correctAnswerFor } from "../src/answer-key.js";
+import { projectLearnerStageScaffold } from "../src/learner-stage-scaffold.js";
 import { getTutorShell } from "../src/registry.js";
-import { scoreAnswer } from "../src/score.js";
+import { effectiveScaffolds, scoreAnswer } from "../src/score.js";
 import { getTemplatesForTutor } from "../src/templates/index.js";
 import { BAND_TO_DIFFICULTY, NOVA_BAND_TEMPLATES } from "../src/templates/nova-band.js";
 import { isScoredKind, LESSON_STAGES, lessonSchema } from "../src/types.js";
@@ -433,6 +434,37 @@ describe("nova.coordinate-plane.v1 gives the guided step, the practice and the c
     }
     const exit = steps.find((s) => s.kind === "exit")!;
     for (const choice of exit.choices ?? []) expect(exit.anotherWay, `the exit ticket's other explanation names a choice`).not.toContain(choice.t);
+  });
+
+  // The learner stage serves "another way" as a scaffold cue, and refuses a cue
+  // that prints a number some step of the lesson scores (here 1, 2, 4 and 12),
+  // answering "support unavailable" in its place. An example point of (2, 7) on
+  // the warm-up did that, and the learning-loop lane's scaffold journey failed
+  // on it; the guided step's line had done the same since its corners became
+  // (1, 2), (4, 2) and (4, 6).
+  it("every other explanation can be served as a scaffold on the learner stage", () => {
+    const withOne = steps.filter((s) => effectiveScaffolds(s).anotherWay);
+    expect(withOne.map((s) => s.id)).toEqual(["cp2", "cp4", "cp6", "cp8"]);
+    for (const step of withOne) {
+      const result = projectLearnerStageScaffold({
+        sessionId: "session",
+        lesson: template.lesson,
+        step,
+        stepIndex: steps.indexOf(step),
+        basePlanVersion: 1,
+        planVersion: 2,
+        locale: "en",
+        requestId: "request",
+        revisionId: "revision",
+        action: "alternate_explanation",
+        disposition: "in_place",
+        supportText: effectiveScaffolds(step).anotherWay,
+        policyId: "policy",
+      });
+      expect(result, `${step.id}: "${step.anotherWay}"`).toMatchObject({ problemId: step.id, support: "hint" });
+    }
+    // The guided step has no picture and its corners' numbers are scored elsewhere, so its line names no coordinates.
+    expect(guided.anotherWay).not.toMatch(/\d/);
   });
 
   // The guided step's shorter wording dropped the three corners. Its wrong
