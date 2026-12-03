@@ -143,6 +143,40 @@ function hasActiveTestBridgeTenants(env: EnvSource = defaultEnv()): boolean {
   return activeTestBridgeTenants(env).size > 0;
 }
 
+/**
+ * Whether a test-bridge tenant may still be served an AUTHORED template when
+ * its generated lesson cannot be served (generation failed with no reserve
+ * lesson ready, or the served-lesson gate refused the generated lesson).
+ *
+ * Default false (owner direction 2026-12-03, Phase A): lessons are generated,
+ * never authored. A bridge tenant then gets the learner's reserve of lessons
+ * generated earlier, and after that the typed 503
+ * `lesson_generation_unavailable` — exactly what `llm_required` answers.
+ * "true" keeps the earlier bridge behaviour (reserve, then authored) for a
+ * deployment that has not yet shown generated lessons holding up.
+ */
+export const TEST_BRIDGE_AUTHORED_FALLBACK_ENV = "AIVO_TEST_BRIDGE_AUTHORED_FALLBACK";
+
+/** AIVO_TEST_BRIDGE_AUTHORED_FALLBACK, default false. */
+export function testBridgeAuthoredFallbackEnabled(env: EnvSource = defaultEnv()): boolean {
+  return readBooleanFromSource(env, TEST_BRIDGE_AUTHORED_FALLBACK_ENV, false);
+}
+
+/**
+ * True when a lesson-mode start served under `mode` gets a generated lesson
+ * or a typed unavailable state, never an authored template. `mode` is the
+ * tenant's effective mode (effectiveLessonScriptModeForTenant), so a tenant
+ * the bridge does not list (authored_only) is not generated-only.
+ *
+ *   llm_required    → always.
+ *   llm_test_bridge → unless AIVO_TEST_BRIDGE_AUTHORED_FALLBACK is on.
+ *   anything else   → never.
+ */
+export function servesGeneratedLessonsOnly(mode: LessonScriptMode, env: EnvSource = defaultEnv()): boolean {
+  if (mode === "llm_required") return true;
+  return mode === "llm_test_bridge" && !testBridgeAuthoredFallbackEnabled(env);
+}
+
 export type ParsedLessonScriptMode =
   | { ok: true; mode: LessonScriptMode; source: "env" | "default" }
   | { ok: false; raw: string };
@@ -205,8 +239,11 @@ export function lessonScriptMode(env: EnvSource = defaultEnv()): LessonScriptMod
 /**
  * Resolve the effective lesson script mode for one tenant (Prompt T0 item 4).
  * Under `llm_test_bridge`, explicitly allow-listed test-bridge tenants generate
- * through ai-svc (falling back to reserve, then authored), while every other
- * tenant receives `authored_only` with zero Anthropic traffic.
+ * through ai-svc and fall back to the learner's reserve of earlier generated
+ * lessons, then to the typed 503 (or, only with
+ * AIVO_TEST_BRIDGE_AUTHORED_FALLBACK on, to the authored template; see
+ * servesGeneratedLessonsOnly). Every other tenant receives `authored_only`
+ * with zero Anthropic traffic.
  */
 export function effectiveLessonScriptModeForTenant(
   tenantId: string | null | undefined,
@@ -362,7 +399,7 @@ export function generationOwnsLessonStart(start: {
 }
 
 /** The one-line statement of the serving state for the boot log. */
-export function describeLessonServing(decision: LessonServingDecision): string {
+export function describeLessonServing(decision: LessonServingDecision, env: EnvSource = defaultEnv()): string {
   switch (decision.state) {
     case "paused":
       return (
@@ -378,7 +415,11 @@ export function describeLessonServing(decision: LessonServingDecision): string {
     case "llm_test_bridge":
       return (
         "lesson serving: llm_test_bridge — interim Anthropic test bridge (D7 / Prompt T0). " +
-        "Allow-listed bridge tenants generate through ai-svc (falling back to reserve, then authored); " +
+        (testBridgeAuthoredFallbackEnabled(env)
+          ? "Allow-listed bridge tenants generate through ai-svc (falling back to reserve, then authored: " +
+            `${TEST_BRIDGE_AUTHORED_FALLBACK_ENV} is on); `
+          : "Allow-listed bridge tenants generate through ai-svc, falling back to the learner's reserve of " +
+            "generated lessons, then a typed unavailable state (never an authored substitute); ") +
         "every non-bridge tenant receives authored templates with zero Anthropic traffic."
       );
     case "llm_preferred":

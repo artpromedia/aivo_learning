@@ -1395,12 +1395,16 @@ export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promis
         add(countReasons(rows));
       };
 
-      // WS6.1: Every active serving mode (`llm_required`, `authored_only`,
-      // `llm_preferred`) keeps and uses its reserve; `paused` retains ready
-      // rows for when serving resumes. Never invalidate on `serving_mode_changed`
-      // in `authored_only` mode.
+      // WS6.1: Every active serving mode (`llm_required`, `llm_test_bridge`,
+      // `authored_only`, `llm_preferred`) keeps and uses its reserve; `paused`
+      // retains ready rows for when serving resumes. Never invalidate on
+      // `serving_mode_changed` in `authored_only` mode. The bridge claims the
+      // reserve when a fresh generation fails (Phase A: before the typed 503),
+      // so sweeping it away under llm_test_bridge would leave a bridge learner
+      // with nothing generated ahead.
       const keepReserveInMode =
         decision.state === "llm_required" ||
+        decision.state === "llm_test_bridge" ||
         decision.state === "authored_only" ||
         decision.state === "llm_preferred" ||
         decision.state === "paused";

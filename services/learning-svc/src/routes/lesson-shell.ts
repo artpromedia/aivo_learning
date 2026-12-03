@@ -526,6 +526,7 @@ import {
   effectiveLessonScriptModeForTenant,
   lessonScriptMode,
   lessonServingDecision,
+  servesGeneratedLessonsOnly,
   type LessonScriptMode,
 } from "../services/lesson-script-mode.js";
 import { buildLessonServingDecisionReceipt } from "../services/lesson-serving-receipt.js";
@@ -1035,6 +1036,18 @@ function wholeLearnerSessionLocale(lesson: unknown, qualityGateResult?: unknown)
   return answerNumeralLocale(lesson, qualityGateResult).answerLocale ?? null;
 }
 
+/**
+ * Whether a readiness projection under `scriptModeNow` (readinessScriptMode,
+ * the configured mode) describes generated-only serving for this tenant:
+ * llm_required, or the test bridge for a bridge tenant without the authored
+ * fallback (Phase A). A paused bridge resolves to authored_only for the tenant
+ * and reads false; the pause block of each projection covers it.
+ */
+function readinessGeneratedOnly(scriptModeNow: LessonScriptMode, tenantId: string | null | undefined): boolean {
+  if (scriptModeNow === "llm_required") return true;
+  return scriptModeNow === "llm_test_bridge" && servesGeneratedLessonsOnly(effectiveLessonScriptModeForTenant(tenantId));
+}
+
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // abc-design §A: banked itemRef steps get their learner-visible payload
   // from the approved bank row at serve time (answer_key never leaves it).
@@ -1148,6 +1161,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // authored inventory, so it is not projected as if it did; the
     // `lessonServing: paused` block below tells the hub lessons are paused.
     const scriptModeNow = readinessScriptMode();
+    // Generated-lesson reserve on the hub: under llm_required, and under the
+    // bridge for a bridge tenant served generated lessons only (Phase A, no
+    // authored fallback), a tutor is startable when its fresh path is healthy
+    // or a reserve lesson is ready, and an empty reserve is filled. A paused
+    // bridge reads authored_only here and is left to the pause block below.
+    const reserveServingNow = readinessGeneratedOnly(scriptModeNow, access.tenantId);
     // studio-practice/v1: the same tenant verdict /prepare reads, so a grade
     // the serve fills with practice lessons is not listed as unavailable.
     const studioPracticeNow = await studioPracticeLessonsEnabledForTenant(db, access.tenantId);
@@ -1240,7 +1259,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // when its fresh path is healthy OR a reserve lesson is ready for the
     // learner's current profile revision. Adults also see the depth.
     const reserveByTutor =
-      scriptModeNow === "llm_required"
+      reserveServingNow
         ? await reserveDepthByTutor(db, {
             tenantId: access.tenantId,
             learnerId,
@@ -1322,6 +1341,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           hasEvidence: evidence.hasEvidence,
           evidenceFingerprint: evidence.fingerprint,
           scriptMode: scriptModeNow,
+          generatedOnly: reserveServingNow,
           studioPracticeLessons: studioPracticeNow,
           servingDecision,
           entitlement,
@@ -1381,7 +1401,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // nullable); the parent's hub keeps the child's delivery level.
         let readinessV2: ReadinessV2 & { reserve?: { readyDays: number; oldestCreatedAt: string | null } } = decision.readinessV2;
         let legacyReadiness = decision.readiness;
-        if (scriptModeNow === "llm_required") {
+        if (reserveServingNow) {
           const reserve = reserveByTutor.get(slug) ?? null;
           const reserveReady = Boolean(reserve && reserve.readyDays > 0);
           if (readinessV2.state === "ready" && !reserveReady && !freshGenerationHealthy(slug)) {
@@ -1409,7 +1429,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const tutorsLessonServing = lessonServingDecision();
     // The hub's lazy first fill (a learner just released from discovery, or
     // newly enrolled, has no reserve yet): a background fill, never awaited.
-    if (firstFillTutors.length && tutorsLessonServing.state === "llm_required" && backgroundRefillEnabled()) {
+    if (
+      firstFillTutors.length &&
+      (tutorsLessonServing.state === "llm_required" || (tutorsLessonServing.state === "llm_test_bridge" && reserveServingNow)) &&
+      backgroundRefillEnabled()
+    ) {
       // Subjects the learner already works in first; at most three per read.
       const ordered = [...firstFillTutors].sort((a, b) => Number(b.worked) - Number(a.worked)).map((t) => t.slug);
       requestReserveFill(app, db, { tenantId: access.tenantId, learnerId, tutorSlugs: ordered.slice(0, 3), trigger: "hub_first_fill", studio: true });
@@ -1472,6 +1496,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // a request made during a pause is judged against generated-lesson
     // serving, not against authored inventory the deployment does not serve.
     const preparationScriptMode = readinessScriptMode();
+    const preparationGeneratedOnly = readinessGeneratedOnly(preparationScriptMode, access.tenantId);
     const preparationPaused = lessonServingDecision().state === "paused";
     const decision = decideLessonReadiness({
       tutorSlug,
@@ -1484,6 +1509,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       hasEvidence: evidence.hasEvidence,
       evidenceFingerprint: evidence.fingerprint,
       scriptMode: preparationScriptMode,
+      generatedOnly: preparationGeneratedOnly,
       servingDecision: null,
       entitlement: "entitled",
       baselineCompleted: true,
@@ -1549,6 +1575,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             hasEvidence: evidence.hasEvidence,
             evidenceFingerprint: evidence.fingerprint,
             scriptMode: preparationScriptMode,
+            generatedOnly: preparationGeneratedOnly,
             servingDecision: null,
             entitlement: "entitled",
             baselineCompleted: true,
@@ -3464,6 +3491,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let emptyCellGenerated = false;
     const scriptMode = effectiveLessonScriptModeForTenant(tenantId);
     /**
+     * A lesson-mode start under this tenant's mode gets a generated lesson or
+     * a typed unavailable state, never an authored template: llm_required,
+     * and llm_test_bridge unless AIVO_TEST_BRIDGE_AUTHORED_FALLBACK is on
+     * (owner direction 2026-12-03, Phase A). Every "generated or typed 503"
+     * branch below reads this, not the mode name.
+     */
+    const generatedOnly = servesGeneratedLessonsOnly(scriptMode);
+    /**
      * CR-E: under llm_required a concept request with a bundle is answered
      * with a GENERATED lesson for the concept's target, grounded in the
      * bundle's reviewed content and pinned to its digest. The bundle's own
@@ -3756,7 +3791,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // band-selected authored template. An authored_only deployment
         // (pending certification) is unchanged, as is llm_preferred, the
         // development mode whose authored fallback is its definition.
-        if (!adaptivePlan && scriptMode === "llm_required") {
+        if (!adaptivePlan && generatedOnly) {
           const refusal = { code: LESSON_PLAN_UNAVAILABLE_REASON, reason: LESSON_PLAN_MISSING_GRADE_TARGET };
           recordLessonServingRefusal({ ...refusal, tutorSlug });
           learningRouteLog.logger.warn(
@@ -4497,6 +4532,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             hasEvidence: recent.length > 0,
             evidenceFingerprint: null,
             scriptMode,
+            generatedOnly,
             servingDecision: null,
             entitlement: "entitled",
             baselineCompleted: true,
@@ -4772,7 +4808,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
         if (reserveFillRequest) {
           // The reserve filler stops here: fill, answer, create nothing else.
-          if (scriptMode !== "llm_required") return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
+          // Only a generated-only start fills (llm_required, or the bridge without its
+          // authored fallback); the skip code predates the bridge and is kept for callers.
+          if (!generatedOnly) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "not_llm_required" });
           if (certified) return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "certified_serves" });
           return reply.send({ status: "reserve_fill", ...(await fillShellReserve(db, { ...reserveCtx, trigger: reserveFillTrigger })) });
         }
@@ -4842,7 +4880,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "authored template already teaches the objective; generation not consulted (BX03 selection order)",
           );
         } else if (certified) {
-          gateFallbackEligible = scriptMode !== "llm_required";
+          gateFallbackEligible = !generatedOnly;
           template = certified.template;
           effectiveSkillCode = certified.template.skillCode;
           provenance = {
@@ -4874,7 +4912,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentHash: certified.contentHash,
           };
         } else if (generated && generated.outcome === "generated") {
-          gateFallbackEligible = scriptMode !== "llm_required";
+          gateFallbackEligible = !generatedOnly;
           template = generated.template;
           effectiveSkillCode = generated.template.skillCode;
           provenance = {
@@ -4905,7 +4943,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // ahead for this learner, plan and profile. Its own generation id,
           // hash and generation time are the provenance; same checks, evidence,
           // mastery and XP rules as any generated lesson.
-          gateFallbackEligible = scriptMode !== "llm_required";
+          gateFallbackEligible = !generatedOnly;
           template = reserveClaim.template;
           effectiveSkillCode = reserveClaim.template.skillCode;
           provenance = {
@@ -4926,10 +4964,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentGeneratedAt: reserveClaim.item.createdAt,
             contentHash: reserveClaim.item.contentHash,
           };
-        } else if (generated && scriptMode === "llm_required") {
-          // llm_required is a promise: no generated script, no lesson —
-          // an honest, retryable "preparing" state instead of a silent
-          // authored substitution. No session row is created.
+        } else if (generated && generatedOnly) {
+          // llm_required (and the bridge without its authored fallback) is a
+          // promise: no generated script, no lesson — an honest, retryable
+          // "preparing" state instead of a silent authored substitution. No
+          // session row is created.
           recordLessonServingRefusal({ code: "lesson_generation_unavailable", reason: generated.reason, tutorSlug });
           learningRouteLog.logger.warn(
             {
@@ -4946,7 +4985,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 refusal: { code: "lesson_generation_unavailable", reason: generated.reason },
               }),
             },
-            "llm_required lesson generation failed; returning explicit 503 preparing state",
+            `${scriptMode} lesson generation failed and no reserve lesson was ready; returning explicit 503 preparing state`,
           );
           recordReserveEmpty({ tutorSlug, format: "lesson_shell" });
           learningRouteLog.logger.info({ event: "lesson_reserve_empty", tutorSlug, freshReason: generated.reason }, "no matching reserve lesson was ready");
@@ -5117,7 +5156,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // concept, an empty cell, authored-only): nothing to reserve.
         return reply.send({ status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_generated_path" });
       }
-      if (mode === "lesson" && scriptMode === "llm_required" && provenance.contentSource !== "generated") {
+      if (mode === "lesson" && generatedOnly && provenance.contentSource !== "generated") {
         const refusal = { code: "lesson_generation_unavailable", reason: NO_GENERATED_LESSON_REASON };
         recordLessonServingRefusal({ ...refusal, tutorSlug });
         learningRouteLog.logger.warn(
@@ -5129,7 +5168,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             wouldHaveServed: provenance.contentSource,
             receipt: buildLessonServingDecisionReceipt({ decision: lessonServing, tenantId, start: { mode, tutorSlug }, refusal }),
           },
-          "llm_required: content selection ended without a generated lesson; refusing instead of serving an authored template",
+          `${scriptMode} (generated lessons only): content selection ended without a generated lesson; refusing instead of serving an authored template`,
         );
         return reply.code(503).send({
           error: "lesson_generation_unavailable",

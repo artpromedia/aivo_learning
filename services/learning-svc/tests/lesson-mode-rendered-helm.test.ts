@@ -40,8 +40,10 @@ import {
 } from "../src/certification/verify-lesson-scorecard.js";
 import {
   LessonScriptModeBootError,
+  TEST_BRIDGE_AUTHORED_FALLBACK_ENV,
   describeLessonServing,
   lessonServingDecision,
+  servesGeneratedLessonsOnly,
 } from "../src/services/lesson-script-mode.js";
 import {
   LESSON_PROMPT_VERSION,
@@ -164,6 +166,11 @@ for (const environment of ["staging", "production"] as const) {
     assert.equal(decision.targetMode, "llm_required");
     // Both shared values set the flag "true" in `env`, which beats the ConfigMap's "false".
     assert.equal(decision.killSwitch, null);
+    // Phase A staged rollout: staging serves bridge tenants generated lessons
+    // only; production keeps the authored fallback until its own PR.
+    const expectedFallback = environment === "staging" ? "false" : "true";
+    assert.equal(rendered.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV], expectedFallback, `${environment} states the bridge's authored fallback`);
+    assert.equal(servesGeneratedLessonsOnly("llm_test_bridge", env), environment === "staging");
   });
 
   test(`${environment}: flipping only the mode, without the sealed-scorecard wiring, would refuse to boot — the reason the CI gate requires both in one file`, { skip: SKIP }, () => {

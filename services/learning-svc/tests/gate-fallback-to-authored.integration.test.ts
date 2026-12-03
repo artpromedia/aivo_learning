@@ -27,7 +27,7 @@ import { signJWT } from "@aivo/security";
 import { getTemplatesForTutor } from "@aivo/lesson-shell";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import { ADVERSARIAL_PROBE_IDS } from "../src/services/redteam-review-agent.js";
-import { LESSON_SCRIPT_MODE_ENV } from "../src/services/lesson-script-mode.js";
+import { LESSON_SCRIPT_MODE_ENV, TEST_BRIDGE_AUTHORED_FALLBACK_ENV } from "../src/services/lesson-script-mode.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { GENERAL_PACK, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 
@@ -341,4 +341,83 @@ test("when the authored lesson is refused too, no session exists and the refusal
   const recovered = await prepare(learner, "req-both-2");
   assert.equal(recovered.status, 200, JSON.stringify(recovered.body));
   assert.equal(recovered.body.status, "ready");
+});
+
+/**
+ * Phase A (owner direction 2026-12-03): the same rejection under the interim
+ * test bridge. With AIVO_TEST_BRIDGE_AUTHORED_FALLBACK off (the default) a
+ * bridge tenant never gets the authored second pass: the refusal is the
+ * generated lesson's own. With it on, the bridge keeps the llm_preferred
+ * behaviour proven above.
+ */
+async function underBridge(fallback: string | undefined, run: (learner: Awaited<ReturnType<typeof seedLearner>>) => Promise<void>) {
+  const keys = [LESSON_SCRIPT_MODE_ENV, "AIVO_TEST_BRIDGE_ENABLED", "AIVO_TEST_BRIDGE_TENANTS", TEST_BRIDGE_AUTHORED_FALLBACK_ENV] as const;
+  const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    const learner = await seedLearner();
+    process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
+    process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+    process.env.AIVO_TEST_BRIDGE_TENANTS = learner.tenantId;
+    if (fallback === undefined) delete process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV];
+    else process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV] = fallback;
+    await run(learner);
+  } finally {
+    for (const k of keys) {
+      if (before[k] === undefined) delete process.env[k];
+      else process.env[k] = before[k];
+    }
+  }
+}
+
+test("Phase A bridge, authored fallback off (default): a rejected generated lesson is refused with its own codes; the authored lesson is never reviewed or served", { skip: SKIP }, async () => {
+  await clearSuiteCells();
+  generatedReview = "reject";
+  authoredReview = "pass";
+  reviewCalls = { generated: 0, authored: 0 };
+  const callsBefore = generationCalls;
+
+  await underBridge(undefined, async (learner) => {
+    const res = await prepare(learner, "req-bridge-off-1");
+    assert.equal(res.status, 503, JSON.stringify(res.body));
+    assert.equal(res.body.code, "lesson_gate_failed");
+    assert.equal(res.body.operationState, "refused");
+    assert.deepEqual(res.body.failedGates, ["redteam-review"]);
+    assert.equal(res.body.contentSource, "generated", "the refusal is the generated lesson's");
+    assert.deepEqual(res.body.fallbacksTried, [], "no authored second pass");
+    assert.equal(res.body.scriptRetired, true, "the rejected script is still withdrawn so the cell regenerates");
+    assert.equal(res.body.requestId, "req-bridge-off-1");
+    assert.equal(generationCalls, callsBefore + 1, "the lesson was generated once");
+    assert.ok(reviewCalls.generated > 0, "the generated lesson was reviewed");
+    assert.equal(reviewCalls.authored, 0, "the authored lesson was never put through the gate");
+    assert.equal((await sessionsOf(learner.learnerId)).length, 0, "no session exists");
+
+    // The retry regenerates; the stub model returns the same words, so the
+    // stored rejection of that digest answers. Still the generated lesson's
+    // own refusal: no authored lesson is reviewed, served or recorded.
+    const retry = await prepare(learner, "req-bridge-off-2");
+    assert.equal(retry.status, 503, JSON.stringify(retry.body));
+    assert.equal(retry.body.code, "lesson_gate_failed");
+    assert.equal(retry.body.contentSource, "generated");
+    assert.deepEqual(retry.body.fallbacksTried, []);
+    assert.equal(retry.body.verdictSource, "cache_hit");
+    assert.equal(reviewCalls.authored, 0, "the authored lesson is never put through the gate");
+    assert.equal((await sessionsOf(learner.learnerId)).length, 0);
+  });
+});
+
+test("Phase A bridge, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true: a rejected generated lesson still falls back to the authored lesson through the same gate", { skip: SKIP }, async () => {
+  await clearSuiteCells();
+  generatedReview = "reject";
+  authoredReview = "pass";
+
+  await underBridge("true", async (learner) => {
+    const res = await prepare(learner, "req-bridge-on-1");
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.status, "ready");
+    assert.notEqual(res.body.lesson.title, GENERATED_TITLE);
+    const [session] = await sessionsOf(learner.learnerId);
+    assert.equal(session.contentSource, "authored_fallback");
+    assert.equal(session.fallbackReason, "served_gate_rejected");
+    assert.equal(session.generationMode, "llm_test_bridge");
+  });
 });

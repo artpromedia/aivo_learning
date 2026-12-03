@@ -130,6 +130,14 @@ export interface LessonReadinessInput {
    * into the etag so a lesson completion invalidates cached readiness. */
   evidenceFingerprint: string | null;
   scriptMode: LessonScriptMode;
+  /**
+   * True when `/prepare` serves this tenant generated lessons only (CR-E).
+   * Omitted, it reads `scriptMode === "llm_required"`. The prepare route and
+   * the projections pass it so a test-bridge tenant without the authored
+   * fallback (Phase A, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK off) is projected
+   * the way it is served.
+   */
+  generatedOnly?: boolean;
   /** The serving-coverage verdict for this cell, when the caller resolved it. */
   servingDecision: { cellState: "supported" | "evaluated-limited" | "unsupported" } | null;
   entitlement: "entitled" | "not_entitled";
@@ -288,7 +296,7 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
   // generate FOR: a resolvable grade target, and either the walk's next
   // objective or (the walk has nothing new) a lesson in the learner's range
   // whose skill the generated lesson reinforces.
-  const generatedOnly = input.scriptMode === "llm_required";
+  const generatedOnly = input.generatedOnly ?? input.scriptMode === "llm_required";
   const generatable = generatedOnly && resolvedBand.ok && (target !== null || inBand.length > 0);
   const inventory: ReadinessV2["inventory"] = generatedOnly
     ? input.certifiedAvailable

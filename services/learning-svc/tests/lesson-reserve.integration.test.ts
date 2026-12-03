@@ -22,7 +22,7 @@ import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import { bootHarness, complete, prepare, readiness, runCorrect, seedFamily, sessionCount, sessionRow, storedShell, call, type Family, type Harness } from "./helpers/k12-7-harness.js";
 import { STUB_GENERATION_LABEL, stubLessonForWireBody } from "./helpers/c9-stub-lesson.js";
 import { manageDiscovery } from "./helpers/discovery-release.js";
-import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV } from "../src/services/lesson-script-mode.js";
+import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV, TEST_BRIDGE_AUTHORED_FALLBACK_ENV } from "../src/services/lesson-script-mode.js";
 
 assert.match(STUB_GENERATION_LABEL, /no model/);
 
@@ -42,7 +42,16 @@ let aiBehavior: "ok" | "fail" = "ok";
 let failNext = 0;
 let generationHold: Promise<void> | undefined;
 const learnersSeeded: string[] = [];
-const TOUCHED_ENV = [LESSON_SCRIPT_MODE_ENV, GENERATED_LESSONS_KILL_ENV, GENERATED_LESSONS_FLAG_ENV, "LESSON_FRESH_DEADLINE_MS", "AIVO_LESSON_RESERVE_REFILL"];
+const TOUCHED_ENV = [
+  LESSON_SCRIPT_MODE_ENV,
+  GENERATED_LESSONS_KILL_ENV,
+  GENERATED_LESSONS_FLAG_ENV,
+  "LESSON_FRESH_DEADLINE_MS",
+  "AIVO_LESSON_RESERVE_REFILL",
+  "AIVO_TEST_BRIDGE_ENABLED",
+  "AIVO_TEST_BRIDGE_TENANTS",
+  TEST_BRIDGE_AUTHORED_FALLBACK_ENV,
+];
 const SAVED_ENV: Record<string, string | undefined> = {};
 let reserve: typeof import("../src/services/lesson-reserve.js");
 let runner: typeof import("../src/services/lesson-reserve-runner.js");
@@ -52,6 +61,20 @@ function configure(config: "llm_required" | "paused") {
   process.env[GENERATED_LESSONS_FLAG_ENV] = "true";
   if (config === "paused") process.env[GENERATED_LESSONS_KILL_ENV] = "true";
   else delete process.env[GENERATED_LESSONS_KILL_ENV];
+  delete process.env.AIVO_TEST_BRIDGE_ENABLED;
+  delete process.env.AIVO_TEST_BRIDGE_TENANTS;
+  delete process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV];
+}
+
+/** The interim test bridge for one tenant (Phase A). `authoredFallback` undefined = the default (off). */
+function configureBridge(tenantId: string, authoredFallback?: "true" | "false") {
+  process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
+  process.env[GENERATED_LESSONS_FLAG_ENV] = "true";
+  delete process.env[GENERATED_LESSONS_KILL_ENV];
+  process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+  process.env.AIVO_TEST_BRIDGE_TENANTS = tenantId;
+  if (authoredFallback === undefined) delete process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV];
+  else process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV] = authoredFallback;
 }
 
 const rowsOf = (res: any): any[] => (Array.isArray(res) ? res : res.rows);
@@ -519,4 +542,67 @@ test("[stub generation] the fill route: service identity only, typed refusals, a
   while ((await items(fam)).length === 0 && Date.now() < deadline) await new Promise((r) => setTimeout(r, 200));
   assert.ok((await items(fam)).length > 0, "the queued fill stored reserve lessons");
   await clearSuiteCache();
+});
+
+test("[stub generation] Phase A bridge, authored fallback off: the filler fills, the sweep keeps the rows, a fresh failure serves the reserve, and an empty reserve answers the typed 503", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  configureBridge(fam.tenantId);
+  const r = await fill(fam);
+  assert.equal(r.statusCode, 200, JSON.stringify(r));
+  assert.equal(r.status, "reserve_fill");
+  assert.equal(r.filled, 3, "a bridge learner gets generated lessons ahead, like llm_required");
+
+  // The 15-minute sweep used to invalidate every ready row under the bridge.
+  const swept = await reserve.sweepReserveOnce(h.db, { tenantId: fam.tenantId });
+  assert.equal(swept.invalidated.serving_mode_changed ?? 0, 0);
+  const ready = (await items(fam)).filter((x) => x.state === "ready");
+  assert.equal(ready.length, 3);
+
+  aiBehavior = "fail";
+  aiRequests.length = 0;
+  const served = await start(fam);
+  assert.equal(served.status, 200, served.raw.slice(0, 500));
+  assert.deepEqual([served.body.status, served.body.contentSource, served.body.serveState], ["ready", "generated", "reserve"]);
+  assert.equal(aiRequests.length, 1, "the fresh generation was attempted first");
+  assert.equal(served.body.servingReceipt.reserveItemId, ready[0].id, "the oldest reserve lesson");
+  const row = await sessionRow(h, served.body.sessionId);
+  assert.equal(row.contentSource, "generated");
+  assert.equal(row.generationMode, "llm_test_bridge");
+  assert.equal(row.generatedScriptId, ready[0].generation_id);
+
+  // Nothing ready ahead any more: the typed 503, never an authored template.
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET expires_at = now() - interval '1 minute' WHERE learner_id = ${fam.learnerId}::uuid AND state = 'ready'`);
+  const sessionsBefore = await sessionCount(h, fam.learnerId);
+  const refused = await start(fam);
+  assert.equal(refused.status, 503, refused.raw.slice(0, 400));
+  assert.deepEqual([refused.body.code, refused.body.state, refused.body.retryable], ["lesson_generation_unavailable", "preparing", true]);
+  assert.ok(!refused.body.lesson, "no authored lesson leaks through");
+  assert.equal(await sessionCount(h, fam.learnerId), sessionsBefore, "a refused start creates no session");
+});
+
+test("[stub generation] Phase A bridge, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true: the earlier bridge behaviour, the filler does not fill and a failure serves the authored fallback", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  configureBridge(fam.tenantId, "true");
+  const r = await fill(fam);
+  assert.equal(r.statusCode, 200, JSON.stringify(r));
+  assert.deepEqual([r.status, r.filled, r.skipped], ["reserve_fill", 0, "not_llm_required"]);
+  aiBehavior = "fail";
+  const res = await start(fam);
+  assert.equal(res.status, 200, res.raw.slice(0, 500));
+  const row = await sessionRow(h, res.body.sessionId);
+  assert.equal(row.contentSource, "authored_fallback");
+  assert.equal(row.generationMode, "llm_test_bridge");
+});
+
+test("[stub generation] Phase A bridge hub: adults see the reserve depth for a bridge learner served generated lessons only; with the authored fallback on, the hub reads no reserve", { skip: SKIP }, async () => {
+  const fam = await seedLearner();
+  configureBridge(fam.tenantId);
+  await fill(fam);
+  const adult = await readiness(h, fam, TUTOR);
+  assert.equal(adult.readinessV2.state, "ready");
+  assert.equal(adult.readinessV2.reserve.readyDays, 3);
+
+  configureBridge(fam.tenantId, "true");
+  const withFallback = await readiness(h, fam, TUTOR);
+  assert.equal(withFallback.readinessV2.reserve, undefined, "the earlier bridge behaviour: no reserve projection");
 });

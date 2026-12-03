@@ -28,7 +28,8 @@ All secrets and tenant lists live in Vault (never in Helm values files):
 | `AIVO_TEST_BRIDGE_MODEL` | `ai-svc` | `claude-opus-5-5` | Default model ID for all 6 roles. |
 | `AIVO_TEST_BRIDGE_MODEL_<ROLE>` | `ai-svc` | inherits `AIVO_TEST_BRIDGE_MODEL` | Per-role override for `TUTOR`, `HOMEWORK`, `LESSON_GENERATION`, `LEVELING`, `REVIEWER`, `VISION_OCR`. |
 | `AIVO_TEST_BRIDGE_EFFORT_<ROLE>` | `ai-svc` | `low` (tutor/homework/vision_ocr), `medium` (lesson_generation/leveling/reviewer) | Explicit `output_config.effort` per role (adaptive thinking; no temperature/top_p/top_k sent). |
-| `AIVO_LESSON_SCRIPT_MODE` | `learning-svc` | `authored_only` | Set to `llm_test_bridge` in staging to generate for bridge tenants (falling back to reserve, then authored) while serving authored lessons to non-bridge tenants. |
+| `AIVO_LESSON_SCRIPT_MODE` | `learning-svc` | `authored_only` | Set to `llm_test_bridge` in staging to generate for bridge tenants (falling back to the learner's reserve of generated lessons, then to the typed 503 `lesson_generation_unavailable`) while serving authored lessons to non-bridge tenants. |
+| `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` | `learning-svc` | `false` | Phase A (owner direction 2026-12-03). `false`: a bridge tenant whose generated lesson cannot be served (generation failed with no reserve lesson ready, or the served-lesson gate refused it) gets the typed 503, never an authored template, as under `llm_required`; the reserve is filled and kept for bridge tenants. `true`: the earlier bridge behaviour (reserve, then authored). Staging `false`; production `true` until staging evidence, then its own PR. |
 | `ANTHROPIC_API_KEY` | `ai-svc` | required when enabled | Sourced from `ai-common-secrets` in Vault. |
 
 ---

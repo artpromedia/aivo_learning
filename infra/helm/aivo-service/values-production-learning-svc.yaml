@@ -48,6 +48,14 @@ env:
   AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_FEATURE_GENERATED_LESSONS: "true"
+  # Staged rollout of Phase A (owner direction 2026-12-03): production keeps the
+  # bridge's earlier fallback (reserve, then authored) until staging has shown
+  # generated lessons passing and every active staging learner's reserve at 3 or
+  # more lessons for at least 48 hours (evidence query in
+  # docs/runbooks/test-bridge.md). A separate PR sets this to "false" (the code
+  # default). The 2026-12-16 authored_only revert noted above conflicts with
+  # "never authored" and is an open owner decision.
+  AIVO_TEST_BRIDGE_AUTHORED_FALLBACK: "true"
   # LJ WS1 (A-03): the unified envelope gate in MEASURE-ONLY mode on served
   # lesson-shell lessons. When "true", learning-svc runs the gate, records
   # verdicts and metrics, and never refuses or changes a serve. Stated "false"
