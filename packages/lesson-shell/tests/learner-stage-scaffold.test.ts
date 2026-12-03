@@ -169,15 +169,19 @@ describe("support copy that uses the word naming a scene answer's kind", () => {
     expect(composed?.insertedSteps).toHaveLength(1);
     return { ...base, lesson, step, stepIndex, action, disposition: "inserted", planVersion: 1, supportText: null, insertedSteps: composed!.insertedSteps, exposesAnswer };
   };
+  // cp3's own chunks are replaced, not extended: the lesson's chunks print
+  // coordinates such as 1, which another step scores, and the stage refuses
+  // those whatever the wording. A walkthrough needs two chunks; the two
+  // variants differ by one word.
   const withChunk = (chunk: string): Lesson => ({
     ...source,
-    steps: source.steps.map((step) => (step.id === "cp3" ? { ...step, chunks: [...step.chunks!, chunk] } : step)),
+    steps: source.steps.map((step) => (step.id === "cp3" ? { ...step, chunks: ["Each side of the rectangle runs along a grid line.", chunk] } : step)),
   });
 
   it("serves smaller pieces of the cp3 teaching when a chunk says to subtract the x values", () => {
     const served = patch(adapted(withChunk("To find a side's length, subtract the x values."), "cp3", "smaller_chunks"));
     expect(served).toMatchObject({ support: "walkthrough", exposesAnswer: false });
-    expect(served.walkthrough![0].cue.text).toContain("subtract the x values");
+    expect(served.walkthrough!.map((beat) => beat.cue.text).join(" ")).toContain("subtract the x values");
     // Removing the word alone does not change the decision.
     const without = patch(adapted(withChunk("To find a side's length, subtract the x."), "cp3", "smaller_chunks"));
     expect({ support: without.support, exposesAnswer: without.exposesAnswer }).toEqual({ support: served.support, exposesAnswer: served.exposesAnswer });
