@@ -379,10 +379,100 @@ describe("nova.coordinate-plane.v1 gives the guided step, the practice and the c
     expect(area, "the learner has just typed this number on the grid").not.toBe(practiceArea);
     const keyed = (check.choices ?? []).filter((c) => c.correct === true).map((c) => c.t);
     expect(keyed).toEqual([`${area} square units`]);
-    // The shorter wording and the worked support describe the same rectangle.
-    expect(check.simplePrompt).toBe(`Width ${x0} to ${x1}, height ${y0} to ${y1}. What is the area?`);
-    expect(check.hints[0]).toBe(`Width is ${x1} − ${x0}. Height is ${y1} − ${y0}. Then multiply.`);
+    // The shorter wording describes the same rectangle, and calls a range a range:
+    // "Width 3 to 8" named an x range a width, when the width is 5.
+    expect(check.simplePrompt).toBe(`Rectangle: x from ${x0} to ${x1}, y from ${y0} to ${y1}. What is its area?`);
+    // The first hint is the one a reviewer reads. It names the method and sets up no numbers.
+    expect(check.hints[0]).toMatch(/subtract/i);
+    expect(check.hints[0], "the first hint works the sum for the learner").not.toMatch(/\d/);
+    expect(check.hints[1]).toBe(`Width is ${x1} − ${x0}. Height is ${y1} − ${y0}. Then multiply.`);
     expect(check.feedbackRight).toContain(`${x1 - x0} × ${y1 - y0} = ${area} square units`);
     expect(check.anotherWay).toContain(`${x1 - x0} wide and ${y1 - y0} tall`);
+  });
+
+  // A panel run of the reviewer's own rubric prompt failed the lesson on
+  // objective_teaching_quality ("skips explanation/modeling"): the practice
+  // and the check asked for an area from coordinates, and no step showed how
+  // to get a side length from two addresses.
+  describe("the teach step models what the practice and the check ask for", () => {
+    const teach = steps.find((s) => s.kind === "teach")!;
+    const chunks = teach.chunks ?? [];
+    const worked = chunks.filter((chunk) => /−/.test(chunk)).join(" ");
+    const sides = [...worked.matchAll(/from \((\d+), (\d+)\) to \((\d+), (\d+)\),? is (\d+) − (\d+) = (\d+) units long/g)].map((m) =>
+      m.slice(1).map(Number) as [number, number, number, number, number, number, number],
+    );
+    const guidedCorners = pairsIn(guided.prompt.split("The missing corner")[0]!);
+    const checkSpan = /from x = (\d+) to x = (\d+), and from y = (\d+) to y = (\d+)/.exec(check.prompt)!.slice(1).map(Number) as [number, number, number, number];
+
+    it("comes before the first step that asks for an area", () => {
+      const firstAreaTask = steps.findIndex((s) => s.kind !== "teach" && /area/i.test(s.prompt));
+      expect(firstAreaTask).toBeGreaterThan(steps.indexOf(teach));
+    });
+
+    it("works two sides of one rectangle by subtracting along each, with correct sums", () => {
+      expect(sides, worked).toHaveLength(2);
+      const [across, up] = sides as [typeof sides[number], typeof sides[number]];
+      // A side across keeps its y and subtracts the x values.
+      expect(across[1]).toBe(across[3]);
+      expect([across[4], across[5], across[6]]).toEqual([across[2], across[0], across[2] - across[0]]);
+      // The next side starts at the corner the first one ended on, keeps its x and subtracts the y values.
+      expect([up[0], up[1]]).toEqual([across[2], across[3]]);
+      expect(up[0]).toBe(up[2]);
+      expect([up[4], up[5], up[6]]).toEqual([up[3], up[1], up[3] - up[1]]);
+    });
+
+    it("multiplies those two lengths into an area that is neither the practice's nor the check's", () => {
+      const [across, up] = sides as [typeof sides[number], typeof sides[number]];
+      const area = across[6] * up[6];
+      expect(chunks.join(" ")).toContain(`${across[6]} × ${up[6]} = ${area} square units`);
+      expect(area, "the worked example gives away the area the learner enters on the grid").not.toBe(practiceArea);
+      expect(area, "the worked example gives away the check's answer").not.toBe((checkSpan[1] - checkSpan[0]) * (checkSpan[3] - checkSpan[2]));
+      for (const choice of check.choices ?? []) expect(choice.t, "the worked area is one of the check's options").not.toBe(`${area} square units`);
+    });
+
+    it("uses a rectangle of its own: none of its corners belongs to the guided, practice or check rectangle", () => {
+      const [across, up] = sides as [typeof sides[number], typeof sides[number]];
+      const workedCorners = [pair([across[0], across[1]]), pair([across[2], across[3]]), pair([up[2], up[3]]), pair([across[0], up[3]])];
+      const [x0, x1, y0, y1] = checkSpan;
+      const taken = new Set([
+        ...guidedCorners,
+        ...activity.given.map(pair),
+        pair(activity.missing),
+        pair([x0, y0]), pair([x1, y0]), pair([x1, y1]), pair([x0, y1]),
+      ]);
+      // The guided rectangle's fourth corner, which its feedback names.
+      const guidedBox = bounds(guidedCorners.map((c) => c.slice(1, -1).split(", ").map(Number) as [number, number]));
+      for (const x of [guidedBox.x0, guidedBox.x1]) for (const y of [guidedBox.y0, guidedBox.y1]) taken.add(pair([x, y]));
+      for (const corner of workedCorners) expect(taken.has(corner), `${corner} belongs to another rectangle of the lesson`).toBe(false);
+    });
+
+    it("states the corner rule for rectangles whose sides run along the grid lines, without the word that made it false", () => {
+      const rule = chunks.join(" ");
+      expect(rule).toMatch(/sides run along the grid lines/);
+      expect(rule).toMatch(/one above the other share an x/);
+      expect(rule).toMatch(/side by side on the same level share a y/);
+      // "Two corners on the same side share an x" is false for the top and bottom sides.
+      for (const text of steps.flatMap(copyOf)) expect(text).not.toMatch(/on the same side/i);
+    });
+
+    it("defines origin without pointing at lines the lesson never names", () => {
+      const origin = (teach.vocab ?? []).find((entry) => entry.startsWith("origin"));
+      expect(origin).toBeDefined();
+      expect(origin).toContain("(0, 0)");
+      expect(origin).not.toMatch(/\blines?\b|\bax[ie]s\b/i);
+    });
+
+    it("says the guided corners belong to a rectangle, in both wordings", () => {
+      expect(guided.prompt).toMatch(/Three corners of a rectangle sit at/);
+      expect(guided.simplePrompt).toMatch(/rectangle/i);
+    });
+
+    it("offers for reflection only strategies a step taught", () => {
+      const reflect = steps.find((s) => s.kind === "reflect")!;
+      const options = (reflect.choices ?? []).map((c) => c.t);
+      expect(options).toEqual(["Across, then up", "Corners sharing an x or a y", "Subtracting to get a side length"]);
+      // The lesson teaches subtracting along a side; counting squares appears only as the check's "another way".
+      expect(options.join(" ")).not.toMatch(/count/i);
+    });
   });
 });

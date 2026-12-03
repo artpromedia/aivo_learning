@@ -511,6 +511,12 @@ const BALANCE_EQUATIONS = bandLesson({
 // learner had just entered, and the guided step gave away the x of the
 // practice corner. The practice prompt names the plotted corners in words,
 // from the scene, so the task does not depend on seeing the grid.
+//
+// The practice and the check both ask for an area from coordinates, so the
+// teach step works one: a fourth rectangle, 6 by 3, whose sides come from
+// subtracting addresses (cp3). Its area, 18, is neither the practice's (12)
+// nor the check's (15). The corner rule is stated for rectangles whose sides
+// run along the grid lines, which is the only kind the lesson uses.
 // ---------------------------------------------------------------------------
 
 const COORDPLOT = bandScene("band-coordplot");
@@ -559,27 +565,29 @@ const COORDINATE_PLANE = bandLesson({
       id: "cp3", stage: "learn", kind: "teach",
       title: "Across, then up",
       prompt: "Here's the idea for today.",
-      vocab: ["coordinate — one number of a point's address", "origin — the point (0, 0) where both lines start"],
+      vocab: ["coordinate — one number of a point's address", "origin — the point (0, 0), where counting across and counting up both begin"],
       chunks: [
         "Every point has an address written (x, y). The first number walks you across from 0. The second walks you up.",
-        "Corners of a rectangle share parts of their address. Two corners on the same side share an x. Two corners on the same level share a y.",
-        "So a missing corner is never a guess: it takes its x from one neighbour and its y from the other.",
+        "Today's rectangles sit straight on the grid: their sides run along the grid lines. So two corners one above the other share an x. Two corners side by side on the same level share a y.",
+        "That means a missing corner is never a guess: it takes its x from the corner above or below it, and its y from the corner beside it.",
+        "The addresses give the side lengths too. A side from (1, 5) to (7, 5) is 7 − 1 = 6 units long. The next side, from (7, 5) to (7, 8), is 8 − 5 = 3 units long.",
+        "Area is length × width, so that rectangle covers 6 × 3 = 18 square units.",
       ],
       visual: { type: "scene", emoji: "📍", caption: "The point (3, 1): three across, one up." },
       readAloud:
-        "Every point has an address written x then y. The first number walks you across from zero, the second walks you up. Corners of a rectangle share parts of their address, so a missing corner is never a guess.",
+        "Every point has an address written x then y. The first number walks you across from zero, the second walks you up. On a rectangle that sits straight on the grid, corners share parts of their address, so a missing corner is never a guess. Subtract along a side to get its length, then multiply the two lengths for the area.",
       hints: [],
-      brainWhy: "One rule about order, one rule about corners. Then you do the plotting.",
+      brainWhy: "One rule about order, one about corners, one about side lengths. Then you do the plotting.",
     },
     {
       id: "cp4", stage: "guided", kind: "guided",
-      prompt: "Let's find one together. Three corners sit at (1, 2), (4, 2) and (4, 6). The missing corner is straight above (1, 2). What is its x?",
-      simplePrompt: "The missing corner is above (1, 2). What is its x?",
+      prompt: "Let's find one together. Three corners of a rectangle sit at (1, 2), (4, 2) and (4, 6). The missing corner is straight above (1, 2). What is its x?",
+      simplePrompt: "A rectangle's missing corner is straight above (1, 2). What is its x?",
       choices: [{ t: "1", correct: true }, { t: "4" }, { t: "6" }],
       reduced: [0, 1],
-      hints: ["Straight above means you never moved across.", "Corners on the same side of a rectangle sit at the same x."],
+      hints: ["Straight above means you never moved across.", "Two corners one above the other share an x."],
       anotherWay: "Trace it with a finger: straight up from (1, 2), straight across from (4, 6). Where the two paths cross is the corner.",
-      feedbackRight: "x stays at 1 — moving straight up never changes how far across you are.",
+      feedbackRight: "x stays at 1 — moving straight up never changes how far across you are. Its y is 6, level with (4, 6), so the corner is (1, 6).",
       masteryDelta: 10,
       brainWhy: "One together, then one on your own. That's the plan every time.",
     },
@@ -589,7 +597,7 @@ const COORDINATE_PLANE = bandLesson({
       simplePrompt: `Corners at ${plottedCorners(COORDPLOT)}. Tap the missing corner, then give the area.`,
       scene: COORDPLOT,
       hints: [],
-      feedbackRight: "Corner placed and area counted. You read the plane the way a mapmaker does.",
+      feedbackRight: "Corner placed and area worked out. You read the plane the way a mapmaker does.",
       masteryDelta: 12,
       brainWhy: "Plotting a point and using it are two steps. This one asks for both.",
     },
@@ -606,10 +614,13 @@ const COORDINATE_PLANE = bandLesson({
     {
       id: "cp6", stage: "show", kind: "mcq",
       prompt: "Show what you know: a rectangle runs from x = 3 to x = 8, and from y = 2 to y = 5. What is its area?",
-      simplePrompt: "Width 3 to 8, height 2 to 5. What is the area?",
+      simplePrompt: "Rectangle: x from 3 to 8, y from 2 to 5. What is its area?",
       choices: [{ t: "15 square units", correct: true }, { t: "8 square units" }, { t: "40 square units" }],
       reduced: [0, 1],
-      hints: ["Width is 8 − 3. Height is 5 − 2. Then multiply."],
+      hints: [
+        "Subtract to get each side: the two x values give the width, the two y values give the height. Then multiply.",
+        "Width is 8 − 3. Height is 5 − 2. Then multiply.",
+      ],
       anotherWay: "5 wide and 3 tall. Count the little squares row by row: 5, 10, 15.",
       feedbackRight: "5 × 3 = 15 square units. You got the side lengths from the addresses.",
       masteryDelta: 12,
@@ -620,7 +631,7 @@ const COORDINATE_PLANE = bandLesson({
     {
       id: "cp7", stage: "reflect", kind: "reflect",
       prompt: "Which part did the work for you?",
-      choices: [{ t: "Across, then up", e: "➡️" }, { t: "Corners sharing an x or a y", e: "🔲" }, { t: "Counting the units", e: "🔢" }],
+      choices: [{ t: "Across, then up", e: "➡️" }, { t: "Corners sharing an x or a y", e: "🔲" }, { t: "Subtracting to get a side length", e: "📏" }],
       reduced: [0, 1],
       hints: [],
     },

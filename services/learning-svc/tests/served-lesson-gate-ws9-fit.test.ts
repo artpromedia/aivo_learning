@@ -295,6 +295,15 @@ test("the coordinate-plane lesson reaches the reviewer with its grid in words an
   assert.deepEqual(pairsIn(activity[0]!.prompt), ["(2, 1)", "(6, 1)", "(6, 4)"]);
   assert.deepEqual(pairsIn(activity[0]!.access), ["(2, 1)", "(6, 1)", "(6, 4)"], "the shorter wording names them too");
 
+  // The grid activity and the check both ask for an area from coordinates.
+  // The reviewer is shown the step that models it, before either: a side
+  // length from two addresses, then length times width. A panel run of the
+  // rubric prompt failed the lesson on objective_teaching_quality without it.
+  const modelled = lesson.steps.slice(0, lesson.steps.indexOf(activity[0]!)).flatMap((s) => s.materials).join(" ");
+  assert.match(modelled, /from \(\d+, \d+\) to \(\d+, \d+\),? is \d+ − \d+ = \d+ units long/);
+  assert.match(modelled, /\d+ × \d+ = \d+ square units/);
+  assert.match(modelled, /sides run along the grid lines/);
+
   // The fresh application task is one task, on a rectangle no other step uses.
   const transfers = lesson.steps.map((s) => s.transfer).filter(Boolean);
   assert.equal(transfers.length, 1);
