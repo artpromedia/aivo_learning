@@ -570,13 +570,20 @@ reachable gateway nothing is scored.
 Honesty box:
 
 * `aivo-reasoner` is refused on the served path by name (release rung adaptation-only);
-  use §1's offline runner for it.
+  use §1's offline runner for it — unless the release reviewer signs a
+  measurement-only authority bound to its approved snapshot
+  (`ml/scripts/authorize_serving_evaluation.py sign`, synthetic content, nothing above
+  shadow, at most 30 days) and the run passes it as `--serving-evaluation-authority`.
+  The authority is re-verified against the measured candidate with the training keyring
+  held in the run's shell; it lifts no ceiling.
 * `membership_inference` needs a loss surface; the gateway exposes none, so pass
   `--loss-surface-url` (the runtime's loopback OpenAI surface; only evaluation-asset
   documents are sent to it) or the category records `not_run` (blocking).
 * The document is evidence for a NEW signed verdict set
-  (`ml/scripts/review_serving_scorecards.py`, four roles); it lifts no ceiling, and a FAIL
-  leaves the ceiling exactly where it is.
+  (`ml/scripts/review_serving_scorecards.py review-qualification --document <doc>`, four
+  roles; it refuses a document whose signature does not verify or that is not PASS with
+  no blockers, and the release role names the stage and traffic classes it accepts); it
+  lifts no ceiling, and a FAIL leaves the ceiling exactly where it is.
 * Today the invoke route serves only canary/production bindings and the tutor pool is
   capped at `shadow`: the gateway's internal-eval lane (scope `internal-eval` held beside
   `invoke`, request `trafficDataClass: synthetic`) resolves the newest active EVALUATION
