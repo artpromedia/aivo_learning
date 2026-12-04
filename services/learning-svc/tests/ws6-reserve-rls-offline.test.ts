@@ -43,10 +43,13 @@ import {
   RESERVE_MIN_LESSONS,
   RESERVE_TARGET_DAYS,
   RESERVE_TARGET_LESSONS,
+  bindReserveSession,
+  boundReserveSession,
   claimReserveItem,
   claimShellReserve,
   emitReserveDepthMetrics,
   fillShellReserve,
+  releaseReserveClaim,
   sweepReserveOnce,
   type ReserveLowDepthAlert,
 } from "../src/services/lesson-reserve.js";
@@ -588,6 +591,31 @@ function createRlsEnforcingFakeDb(opts: {
           return { rows: [] };
         }
 
+        // 8b. UPDATE bind the claimed session (bindReserveSession)
+        if (/UPDATE lesson_reserve_items SET claimed_session_id = \$1::uuid/i.test(normalized)) {
+          const sessionId = String(params[0]);
+          const itemId = String(params[1]);
+          const row = visibleRows(currentTenantRef.id).find(
+            (r) => r.id === itemId && r.state === "claimed" && r.claimed_session_id === null,
+          );
+          if (!row) return { rows: [] };
+          row.claimed_session_id = sessionId;
+          return { rows: [{ id: row.id }] };
+        }
+
+        // 8c. UPDATE put one sessionless claim back (releaseReserveClaim)
+        if (/UPDATE lesson_reserve_items SET state = 'ready', claimed_at = NULL, claim_request_key = NULL/i.test(normalized)) {
+          const itemId = String(params[0]);
+          const row = visibleRows(currentTenantRef.id).find(
+            (r) => r.id === itemId && r.state === "claimed" && r.claimed_session_id === null,
+          );
+          if (!row) return { rows: [] };
+          row.state = "ready";
+          row.claimed_at = null;
+          row.claim_request_key = null;
+          return { rows: [] };
+        }
+
         // 9. UPDATE release abandoned claims
         if (/UPDATE lesson_reserve_items r SET state = 'ready', claimed_at = NULL/i.test(normalized)) {
           return { rows: [] };
@@ -945,6 +973,52 @@ test("WS6.3 RLS enforcement (app_runtime semantics): unscoped query sees 0 rows 
   assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_A && r.state === "ready").length, 4);
   assert.equal(fake.rows.filter((r) => r.tenant_id === TENANT_B && r.state === "invalidated").length, 5);
   assert.equal(sweep.invalidated.learner_context_digest_changed, 5);
+});
+
+test("Staging 1270: a claimed reserve lesson binds its session and releases under FORCE RLS from an unscoped session transaction", async () => {
+  const fake = createRlsEnforcingFakeDb({ tenants: [TENANT_A], profileRevisions: { [TENANT_A]: "rev:a1" } });
+  const cellA = makeCell({ brainContext: { tenant_id: TENANT_A, learner_id: LEARNER_A } });
+  await fillShellReserve(
+    fake.db,
+    {
+      tenantId: TENANT_A,
+      learnerId: LEARNER_A,
+      tutorSlug: "nova",
+      subject: "Mathematics",
+      profileRevision: "rev:a1",
+      learnerContextDigest: "sha256:a-v1",
+      cell: cellA,
+      trigger: "enrollment",
+      now: new Date("2026-11-30T12:00:00Z"),
+    },
+    { decision: AUTHORED_DECISION },
+  );
+  const match = {
+    tenantId: TENANT_A,
+    learnerId: LEARNER_A,
+    tutorSlug: "nova",
+    profileRevision: "rev:a1",
+    learnerContextDigest: "sha256:a-v1",
+    cell: cellA,
+  };
+
+  const served = await claimShellReserve(fake.db, match);
+  assert.ok(served);
+  const sessionId = randomUUID();
+  // The session-create transaction carries no app.tenant_id of its own: an
+  // unscoped bind (what prepare did before tenantId became required) sees no row.
+  const unscoped = await fake.db.transaction((tx: any) => bindReserveSession(tx, served.item.id, sessionId, undefined as any));
+  assert.equal(unscoped, false);
+  const bound = await fake.db.transaction((tx: any) => bindReserveSession(tx, served.item.id, sessionId, TENANT_A));
+  assert.equal(bound, true, "the bind must see the claimed row, or prepare throws RESERVE_JOINED");
+  assert.equal(await boundReserveSession(fake.db, served.item.id, TENANT_A), sessionId);
+
+  const abandoned = await claimShellReserve(fake.db, match);
+  assert.ok(abandoned);
+  await releaseReserveClaim(fake.db, abandoned.item.id, TENANT_A);
+  const released = fake.rows.find((r) => r.id === abandoned.item.id);
+  assert.equal(released?.state, "ready", "an abandoned claim must go back to ready, not stay claimed forever");
+  assert.equal(released?.claim_request_key, null);
 });
 
 test("STU-01: authored_only fills no studio reserve rows and creates no studio assignments", async () => {

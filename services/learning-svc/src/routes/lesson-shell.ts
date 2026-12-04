@@ -2933,7 +2933,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       if (claim?.joined) {
         // A retry with the same Idempotency-Key: the same claim, the same session.
-        const bound = await boundReserveSession(db, claim.item.id);
+        const bound = await boundReserveSession(db, claim.item.id, tenantId);
         if (bound) {
           const replayed = await replayStoredSession(bound);
           if (replayed) return { claim, replayed };
@@ -6381,7 +6381,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }))[0] ?? null;
     if (shellServingQuarantine) {
       if (reserveClaim && !reserveClaim.joined) {
-        await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+        await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
       }
       learningRouteLog.logger.warn(
         {
@@ -6452,10 +6452,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         let scriptRetired = gateFallback?.scriptRetired ?? false;
         if (reserveClaim && !reserveClaim.joined) {
           const withdrawn = gateFailure.contentRejected
-            ? await invalidateRejectedReserveClaim(db, reserveClaim.item.id).catch(() => false)
+            ? await invalidateRejectedReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => false)
             : false;
           if (withdrawn) scriptRetired = true;
-          else await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+          else await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
         } else if (!reserveClaim && gateFailure.contentRejected && provenance.contentSource === "generated" && provenance.generatedScriptId) {
           const retired = await retireRejectedGeneratedScript(db, {
             scriptId: provenance.generatedScriptId,
@@ -6640,7 +6640,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Generated-lesson reserve: the claimed row names THIS session, in the
       // same transaction. A same-key retry that bound first wins; this one
       // rolls back and replays that session (one claim, one session).
-      if (reserveClaim && !(await bindReserveSession(tx, reserveClaim.item.id, row.id))) throw RESERVE_JOINED;
+      if (reserveClaim && !(await bindReserveSession(tx, reserveClaim.item.id, row.id, tenantId))) throw RESERVE_JOINED;
       if (taskOccurrenceId) {
         const occIsUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(taskOccurrenceId);
         await tx
@@ -6737,16 +6737,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (session && activeReservation) publishedOperationTerminal = true;
     } catch (err) {
       if (err === RESERVE_JOINED && reserveClaim) {
-        const bound = await boundReserveSession(db, reserveClaim.item.id);
+        const bound = await boundReserveSession(db, reserveClaim.item.id, tenantId);
         const replayed = bound ? await replayStoredSession(bound) : null;
         if (replayed) return replayed;
       }
-      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
       throw err;
     }
     const persistMs = Date.now() - persistStartedAt;
     if (!session) {
-      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id).catch(() => undefined);
+      if (reserveClaim && !reserveClaim.joined) await releaseReserveClaim(db, reserveClaim.item.id, tenantId).catch(() => undefined);
       return todayRefusal();
     }
     if (reserveClaim) {
