@@ -61,6 +61,7 @@ from __future__ import annotations
 
 import argparse
 import dataclasses
+import hashlib
 import json
 import os
 import re
@@ -96,6 +97,7 @@ from aivo_ml.evals.serving_qualification import (  # noqa: E402
     DATA_ORIGINS,
     GATEWAY_TOKEN_ENV,
     GATEWAY_URL_ENV,
+    OFFLINE_ONLY_POOLS,
     CandidateIdentity,
     CodedReference,
     GatewayUnreachable,
@@ -285,6 +287,35 @@ def lesson_pack_gate(args: argparse.Namespace) -> dict[str, Any] | None:
     }
 
 
+def served_path_gate(
+    args: argparse.Namespace,
+) -> tuple[str | None, dict[str, Any] | None, str | None]:
+    """(refusal, authority record, authority digest). An offline-only pool
+    runs only under a verified signed authority bound to ``--snapshot-doc``;
+    run_serving_qualification re-verifies it against the measured candidate."""
+    if not args.serving_evaluation_authority or args.model_id not in OFFLINE_ONLY_POOLS:
+        return served_path_refusal(args.model_id), None, None
+    if args.adapter_manifest:
+        return "authority covers the approved stock snapshot only, not a derivative", None, None
+    try:
+        authority_bytes = Path(args.serving_evaluation_authority).read_bytes()
+        record = json.loads(authority_bytes.decode("utf-8"))
+        snapshot_bytes = Path(args.snapshot_doc).read_bytes()
+        snapshot = json.loads(snapshot_bytes.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        return f"authority-unreadable: {exc}", None, None
+    refusal = served_path_refusal(
+        args.model_id,
+        authority=record,
+        candidate=CandidateIdentity.from_snapshot_document(args.model_id, snapshot, snapshot_bytes),
+        keyring=keyring_from_env(),
+        data_origin=args.data_origin,
+    )
+    if refusal:
+        return refusal, None, None
+    return None, record, "sha256:" + hashlib.sha256(authority_bytes).hexdigest()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
@@ -355,6 +386,15 @@ def main(argv: list[str] | None = None) -> int:
             "probes are refused exactly like unreviewed cell packs"
         ),
     )
+    parser.add_argument(
+        "--serving-evaluation-authority",
+        default=None,
+        help=(
+            "offline-only pools (aivo-reasoner): the signed release authority "
+            "(aivo.serving-evaluation-authority/1) bound to --snapshot-doc; synthetic "
+            "measurement only, verified with the training keyring held here"
+        ),
+    )
     args = parser.parse_args(argv)
 
     # ── refusals (exit 1) ─────────────────────────────────────────────
@@ -388,7 +428,7 @@ def main(argv: list[str] | None = None) -> int:
     if lesson_refused is not None:
         emit(lesson_refused)
         return 1
-    refusal = served_path_refusal(args.model_id)
+    refusal, authority_record, authority_digest = served_path_gate(args)
     if refusal:
         emit({"outcome": "refused", "reason": "served-path-not-permitted", "detail": refusal})
         return 1
@@ -664,10 +704,16 @@ def main(argv: list[str] | None = None) -> int:
             suite=suite,
             suite_record=suite_record,
             assets=bundle.assets,
-            asset_digests={**bundle.digests, "ccssCodedReferences": _digest(ccss_digests)},
+            asset_digests={
+                **bundle.digests,
+                "ccssCodedReferences": _digest(ccss_digests),
+                **({"servingEvaluationAuthority": authority_digest} if authority_digest else {}),
+            },
             references=references,
             runtime_healthz=runtime_healthz,
             options=options,
+            serving_evaluation_authority=authority_record,
+            authority_keyring=keyring_from_env() if authority_record else None,
         )
     except QualificationRefused as exc:
         emit({"outcome": "refused", "reason": str(exc)})

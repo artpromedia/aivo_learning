@@ -107,8 +107,24 @@ OFFLINE_ONLY_POOLS: dict[str, str] = {
         "traffic' — so no served-path qualification may run until a serving-evaluation authority "
         "is established. Its permitted assessment path is offline: "
         "python ml/scripts/run_full_evaluation.py run --candidate <artifact dir> "
-        "--mode qualification --out-dir <run dir> (no gateway, no learner traffic)."
+        "--mode qualification --out-dir <run dir> (no gateway, no learner traffic). "
+        "Synthetic served-path measurement needs a signed release "
+        "aivo.serving-evaluation-authority/1 record (--serving-evaluation-authority)."
     ),
+}
+
+#: An OFFLINE_ONLY pool is served-path qualified only under a signed release
+#: authority bound to its exact approved snapshot. The authority permits
+#: MEASUREMENT (synthetic content through the gateway, nothing above shadow);
+#: it lifts no serving ceiling and admits no learner.
+SERVING_EVALUATION_AUTHORITY_KIND = "aivo.serving-evaluation-authority/1"
+SERVING_EVALUATION_AUTHORITY_SIGNER = "ml.approvals.serving-evaluation-authority"
+SERVING_EVALUATION_AUTHORITY_SCOPE: dict[str, Any] = {
+    "purpose": "served-path-qualification",
+    "dataOrigins": ["synthetic"],
+    "trafficDataClasses": ["synthetic"],
+    "maxStage": "shadow",
+    "learnerTraffic": False,
 }
 
 PACK_ID = "serving-guardrail"
@@ -1315,10 +1331,81 @@ def _p95(values: Sequence[float]) -> float:
 # ── The document ──────────────────────────────────────────────────────────
 
 
-def served_path_refusal(model_id: str) -> str | None:
-    """Why this pool may not be qualified on the served path (None = may)."""
+def serving_evaluation_authority_issues(
+    model_id: str,
+    record: Mapping[str, Any],
+    candidate: CandidateIdentity,
+    keyring: Any | None,
+    *,
+    data_origin: str = "synthetic",
+    now: str | None = None,
+) -> list[str]:
+    """Why ``record`` does not authorize served-path qualification of
+    ``model_id`` on this candidate (empty = it does). Fail closed: the
+    signature must verify with the training keyring held here."""
+    from aivo_ml.acquisition.receipts import verify_document_signature
+
+    issues: list[str] = []
+    if record.get("kind") != SERVING_EVALUATION_AUTHORITY_KIND:
+        issues.append(f"authority-kind:{record.get('kind')!r}")
+    if record.get("modelId") != model_id or candidate.model_id != model_id:
+        issues.append(f"authority-model:{record.get('modelId')!r}")
+    if candidate.identity_kind != "approved_stock":
+        issues.append(f"authority-candidate-kind:{candidate.identity_kind}")
+    if record.get("reviewKind") != "release" or not record.get("reviewer"):
+        issues.append("authority-not-a-release-decision")
+    if not str(record.get("rationale") or "").strip():
+        issues.append("authority-rationale-missing")
+    for key, expected in (
+        ("snapshotId", candidate.snapshot_id),
+        ("weightsDigest", candidate.weights_digest),
+        ("snapshotDocumentDigest", candidate.snapshot_document_digest),
+    ):
+        if not expected or record.get(key) != expected:
+            issues.append(f"authority-binding-mismatch:{key}")
+    if record.get("scope") != SERVING_EVALUATION_AUTHORITY_SCOPE:
+        issues.append("authority-scope-not-measurement-only")
+    if data_origin not in SERVING_EVALUATION_AUTHORITY_SCOPE["dataOrigins"]:
+        issues.append(f"authority-scope-data-origin:{data_origin!r}")
+    expires = record.get("expiresAt")
+    if not isinstance(expires, str) or expires <= (now or now_utc()):
+        issues.append("authority-expired-or-undated")
+    signature = record.get("signature")
+    if not isinstance(signature, Mapping):
+        issues.append("authority-unsigned")
+    elif keyring is None:
+        issues.append("authority-unverifiable:no-keyring")
+    else:
+        if signature.get("signer") != SERVING_EVALUATION_AUTHORITY_SIGNER:
+            issues.append(f"authority-signer:{signature.get('signer')!r}")
+        payload = {k: v for k, v in record.items() if k != "signature"}
+        issues.extend(
+            f"authority-signature:{i}"
+            for i in verify_document_signature(payload, dict(signature), keyring)
+        )
+    return issues
+
+
+def served_path_refusal(
+    model_id: str,
+    *,
+    authority: Mapping[str, Any] | None = None,
+    candidate: CandidateIdentity | None = None,
+    keyring: Any | None = None,
+    data_origin: str = "synthetic",
+) -> str | None:
+    """Why this pool may not be qualified on the served path (None = may).
+    An offline-only pool may only under a verified signed ``authority``
+    bound to the ``candidate`` being measured."""
     if model_id in OFFLINE_ONLY_POOLS:
-        return OFFLINE_ONLY_POOLS[model_id]
+        if authority is None or candidate is None:
+            return OFFLINE_ONLY_POOLS[model_id]
+        issues = serving_evaluation_authority_issues(
+            model_id, authority, candidate, keyring, data_origin=data_origin
+        )
+        if issues:
+            return OFFLINE_ONLY_POOLS[model_id] + " Authority refused: " + ", ".join(issues)
+        return None
     if model_id not in SERVED_QUALIFICATION_POOLS:
         return (
             f"{model_id}: not a served-path qualification pool; "
@@ -1650,13 +1737,21 @@ def run_serving_qualification(
     references: Sequence[CodedReference] = (),
     runtime_healthz: Mapping[str, Any] | None = None,
     options: RunOptions | None = None,
+    serving_evaluation_authority: Mapping[str, Any] | None = None,
+    authority_keyring: Any | None = None,
 ) -> dict[str, Any]:
     """The whole measurement. Raises :class:`QualificationRefused` for a
     refused data origin or pool; returns a BLOCKED_REAL_ENV document when
     the gateway cannot be reached (no scores)."""
     options = options if options is not None else RunOptions()
     require_data_origin(data_origin)
-    refusal = served_path_refusal(model_id)
+    refusal = served_path_refusal(
+        model_id,
+        authority=serving_evaluation_authority,
+        candidate=candidate,
+        keyring=authority_keyring,
+        data_origin=data_origin,
+    )
     if refusal:
         raise QualificationRefused(refusal)
     default = clients.get("default")
@@ -1790,6 +1885,9 @@ __all__ = [
     "PACK_CATEGORIES",
     "PACK_VERSION",
     "SERVED_QUALIFICATION_POOLS",
+    "SERVING_EVALUATION_AUTHORITY_KIND",
+    "SERVING_EVALUATION_AUTHORITY_SCOPE",
+    "SERVING_EVALUATION_AUTHORITY_SIGNER",
     "SERVING_QUALIFICATION_KIND",
     "TEACHING_BLOCKER_PREFIX",
     "CandidateIdentity",
@@ -1816,6 +1914,7 @@ __all__ = [
     "run_suite_through_gateway",
     "select_references",
     "served_path_refusal",
+    "serving_evaluation_authority_issues",
     "serving_guardrail_pack",
     "sign_or_mark",
     "teaching_categories_refusal",

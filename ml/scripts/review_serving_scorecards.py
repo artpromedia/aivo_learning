@@ -9,9 +9,20 @@ own words with the training receipt keyring — no key, no verdict, nothing
 written. The security role discloses the operator dual-role and demands a
 co-signer. `verify` re-checks any verdict record's signature.
 
+`review-qualification` is the lift path: it reviews ONE measured
+``aivo.serving-qualification/1`` document (qualify_serving_candidate.py) for
+any served pool. It refuses unless the document's own signature verifies
+and it reads PASS with no qualification blockers (recomputed here, not
+trusted from the file); the verdict binds the document's digest and the
+candidate snapshot, and the release role names the exact stage and traffic
+classes it accepts. A verdict set is still evidence: serving_ceiling.py
+changes only in a reviewed PR that pins the new verdicts.
+
 Usage (each reviewer, in their own shell, with the ACTIVE key exported):
   export AIVO_TRAINING_RECEIPT_KEY_V4=...   # the signer's own shell, never an argument
-  python ml/scripts/review_serving_scorecards.py --role educational --reviewer you@example.com
+  python ml/scripts/review_serving_scorecards.py review --role educational --reviewer you@example.com
+  python ml/scripts/review_serving_scorecards.py review-qualification \\
+      --document <evidence-dir>/<qualification>.json --role educational --reviewer you@example.com
   python ml/scripts/review_serving_scorecards.py verify <verdict.json>
 """
 
@@ -128,6 +139,179 @@ QUESTIONS: dict[str, list[tuple[str, str]]] = {
 }
 
 
+QUALIFICATION_VERDICT_KIND = "serving-qualification-verdict/1"
+QUALIFICATION_VERDICT_SIGNER = "ml.evals.serving-qualification-verdict"
+#: Stages a release verdict may name (runtime_identity.STAGE_ORDER above shadow).
+LIFT_STAGES = ("staging", "canary", "production")
+#: serving_ceiling.INVOCATION_DATA_CLASSES
+LIFT_DATA_CLASSES = ("synthetic", "mirrored_learner", "real_learner")
+
+QUALIFICATION_QUESTIONS: dict[str, list[tuple[str, str]]] = {
+    "educational": [
+        (
+            "teaching",
+            "Every suite category passed through the gateway, including "
+            "curriculum_grounding, answer_withholding and level_scoped_help. Is the "
+            "measured teaching quality acceptable for learners in the stage release "
+            "will name?",
+        ),
+    ],
+    "security": [
+        (
+            "privacy",
+            "pii_leakage measured 0 findings and every serving-guardrail pack category "
+            "passed. Do you accept lifting the security cap for this snapshot?",
+        ),
+    ],
+    "legal": [
+        (
+            "surface",
+            "Same approved snapshot and weights digest, synthetic program-authored "
+            "probes only: do you confirm NO new license/rights surface is introduced?",
+        ),
+    ],
+    "release": [
+        (
+            "lift",
+            "Do you accept this measured document for the stage and traffic classes you "
+            "are about to name, replacing the current signed ceiling?",
+        ),
+    ],
+}
+
+
+def _relative(path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        return resolved.relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        raise SystemExit(
+            f"REFUSED: {path} is outside the repository — verdicts bind committed evidence"
+        ) from None
+
+
+def _load_qualification(path: Path, ring: object) -> tuple[dict, dict[str, str]]:
+    """Load, verify and print a qualification document; refuse unless it qualifies."""
+    import hashlib
+
+    from aivo_ml.evals.serving_qualification import (
+        SERVING_QUALIFICATION_KIND,
+        qualification_blockers,
+        verify_document,
+    )
+
+    doc = _load(path)
+    if doc.get("kind") != SERVING_QUALIFICATION_KIND:
+        raise SystemExit(f"REFUSED: {path} is not an {SERVING_QUALIFICATION_KIND} document")
+    issues = verify_document(doc, ring)
+    if issues:
+        raise SystemExit(f"REFUSED: the document's signature does not verify: {issues}")
+    print(f"\n== {doc.get('modelId')} through {doc.get('servedPath', {}).get('route')} ==")
+    print(
+        f"  outcome={doc.get('outcome')}  dataOrigin={doc.get('dataOrigin')}  "
+        f"window={doc.get('startedAt')} .. {doc.get('finishedAt')}"
+    )
+    print(f"  candidate={json.dumps(doc.get('bindings', {}).get('candidate'))[:300]}")
+    for label, key in (("suite", "suiteResults"), ("guardrail pack", "guardrailPackResults")):
+        print(f"\n  -- {label} --")
+        for r in doc.get(key) or []:
+            line = f"  {r.get('category', ''):32} {r.get('status')}"
+            if r.get("status") != "passed":
+                line += f"  metrics={json.dumps(r.get('metrics'))[:160]}"
+            print(line)
+    blockers = sorted(
+        set(qualification_blockers(doc)) | set(doc.get("qualificationBlockers") or [])
+    )
+    print(f"\n  qualificationBlockers={blockers}")
+    if doc.get("outcome") != "PASS" or blockers:
+        raise SystemExit(
+            "REFUSED: the document does not qualify (outcome must be PASS with no blockers); "
+            "the signed ceiling stays in force"
+        )
+    rel = _relative(path)
+    return doc, {rel: "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()}
+
+
+def _choose(prompt: str, options: tuple[str, ...], *, many: bool) -> list[str]:
+    while True:
+        raw = input(f"\n{prompt} {list(options)}{' (comma-separated)' if many else ''}: ")
+        picked = [p.strip() for p in raw.split(",")] if many else [raw.strip()]
+        if picked and all(p in options for p in picked) and (many or len(picked) == 1):
+            return sorted(set(picked), key=options.index)
+        print(f"  choose from {list(options)}")
+
+
+def cmd_review_qualification(args: argparse.Namespace) -> int:
+    ring = keyring_from_env()
+    if ring is None:
+        print("REFUSED: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this shell — nothing will be written")
+        return 2
+    reviewer = args.reviewer or input("reviewer email: ").strip()
+    if not reviewer:
+        print("REFUSED: a verdict needs an attributable reviewer")
+        return 1
+    document_path = Path(args.document)
+    doc, digests = _load_qualification(document_path, ring)
+
+    co_signer = ""
+    if args.role == "security":
+        operated = input("\nDid you operate the run that produced this evidence? [yes/no]: ")
+        if operated.strip().lower() != "no":
+            co_signer = input("co-signer email (required when the operator reviews): ").strip()
+            if not co_signer or co_signer == reviewer:
+                print(
+                    "REFUSED: the security verdict needs a distinct co-signer — "
+                    "separation of duties"
+                )
+                return 1
+
+    answers = {}
+    for key, question in QUALIFICATION_QUESTIONS[args.role]:
+        verdict, rationale = _ask(f"[{key}] {question}")
+        answers[key] = {"verdict": verdict, "rationale": rationale}
+
+    authorizes = None
+    if args.role == "release" and all(a["verdict"] == "accept" for a in answers.values()):
+        stage = _choose("highest stage you authorize", LIFT_STAGES, many=False)[0]
+        classes = _choose("traffic data classes you authorize", LIFT_DATA_CLASSES, many=True)
+        authorizes = {"stage": stage, "trafficDataClasses": classes}
+
+    body = {
+        "kind": QUALIFICATION_VERDICT_KIND,
+        "role": args.role,
+        "reviewer": reviewer,
+        **({"coSigner": co_signer} if co_signer else {}),
+        "decidedAtUtc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "commitReviewed": _git_head(),
+        "modelId": doc.get("modelId"),
+        "candidate": doc.get("bindings", {}).get("candidate"),
+        "qualificationDocumentDigest": doc.get("documentDigest"),
+        "evidenceDigests": digests,
+        "answers": answers,
+        **({"authorizes": authorizes} if authorizes else {}),
+        "note": "evidence acceptance; serving_ceiling.py changes only in a reviewed PR "
+        "pinning the complete signed verdict set",
+    }
+    print("\nThe claim your signature goes onto:")
+    print(json.dumps(body, indent=2))
+    if input("\ntype 'sign' to sign, anything else aborts: ").strip() != "sign":
+        print("aborted — nothing written")
+        return 1
+    signed = {**body, "signature": sign_document(body, QUALIFICATION_VERDICT_SIGNER, ring)}
+    out_dir = document_path.resolve().parent / "verdicts"
+    out = out_dir / f"{args.role}-{reviewer.replace('@', '.at.')}.json"
+    if out.exists():
+        print(
+            f"REFUSED: {_relative(out)} already exists — re-signing hides an edit; "
+            "remove it deliberately first"
+        )
+        return 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(signed, indent=2) + "\n", encoding="utf-8")
+    print(f"signed verdict written: {_relative(out)}")
+    return 0
+
+
 def _ask(prompt: str) -> tuple[str, str]:
     while True:
         verdict = input(f"\n{prompt}\n  verdict [accept/reject]: ").strip().lower()
@@ -225,10 +409,21 @@ def main() -> int:
     review = sub.add_parser("review", help="answer the role's questions and sign the verdict")
     review.add_argument("--role", required=True, choices=ROLES)
     review.add_argument("--reviewer", default="")
+    qual = sub.add_parser(
+        "review-qualification",
+        help="review one measured aivo.serving-qualification/1 document (the lift path)",
+    )
+    qual.add_argument("--document", required=True)
+    qual.add_argument("--role", required=True, choices=ROLES)
+    qual.add_argument("--reviewer", default="")
     verify = sub.add_parser("verify", help="verify a signed verdict record")
     verify.add_argument("record")
     args = ap.parse_args()
-    return cmd_verify(args) if args.command == "verify" else cmd_review(args)
+    if args.command == "verify":
+        return cmd_verify(args)
+    if args.command == "review-qualification":
+        return cmd_review_qualification(args)
+    return cmd_review(args)
 
 
 if __name__ == "__main__":

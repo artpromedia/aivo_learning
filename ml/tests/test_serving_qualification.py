@@ -565,6 +565,85 @@ def test_reasoner_is_refused_on_the_served_path_with_the_offline_path_named():
         )
 
 
+def _reasoner_authority(monkeypatch, **overrides):
+    import dataclasses
+
+    from aivo_ml.acquisition.receipts import sign_document
+    from aivo_ml.receipts import keyring_from_env
+
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "serving-authority-test-key-0123456789")
+    keyring = keyring_from_env()
+    reasoner = dataclasses.replace(candidate(), model_id="aivo-reasoner", bundle_digest=None)
+    body = {
+        "kind": sq.SERVING_EVALUATION_AUTHORITY_KIND,
+        "modelId": "aivo-reasoner",
+        "reviewKind": "release",
+        "reviewer": "release@example.invalid",
+        "snapshotId": reasoner.snapshot_id,
+        "weightsDigest": reasoner.weights_digest,
+        "snapshotDocumentDigest": reasoner.snapshot_document_digest,
+        "scope": dict(sq.SERVING_EVALUATION_AUTHORITY_SCOPE),
+        "expiresAt": "2999-01-01T00:00:00Z",
+        "rationale": "measure the served path on synthetic content",
+        **overrides,
+    }
+    record = {
+        **body,
+        "signature": sign_document(body, sq.SERVING_EVALUATION_AUTHORITY_SIGNER, keyring),
+    }
+    return record, reasoner, keyring
+
+
+def test_reasoner_served_path_opens_only_under_a_verified_bound_authority(monkeypatch):
+    record, reasoner, keyring = _reasoner_authority(monkeypatch)
+    assert (
+        sq.served_path_refusal(
+            "aivo-reasoner", authority=record, candidate=reasoner, keyring=keyring
+        )
+        is None
+    )
+    # the library re-verifies: it runs (here: gateway down → BLOCKED_REAL_ENV), not refused
+    document = sq.run_serving_qualification(
+        clients={"default": sq.GatewayClient(_down, {})},
+        model_id="aivo-reasoner",
+        data_origin="synthetic",
+        candidate=reasoner,
+        suite=get_suite("edu-eval/1.0.0"),
+        suite_record=None,
+        assets=assets(),
+        asset_digests={},
+        serving_evaluation_authority=record,
+        authority_keyring=keyring,
+    )
+    assert document["outcome"] == "BLOCKED_REAL_ENV"
+
+    import dataclasses
+
+    refusals = {
+        "unverifiable": {"keyring": None},
+        "other-snapshot": {"candidate": dataclasses.replace(reasoner, weights_digest="sha256:x")},
+        "public-content": {"data_origin": "public"},
+    }
+    for label, change in refusals.items():
+        kwargs = {"authority": record, "candidate": reasoner, "keyring": keyring, **change}
+        assert sq.served_path_refusal("aivo-reasoner", **kwargs), label
+    edited = {**record, "scope": {**record["scope"], "maxStage": "production"}}
+    reason = sq.served_path_refusal(
+        "aivo-reasoner", authority=edited, candidate=reasoner, keyring=keyring
+    )
+    assert "authority-scope-not-measurement-only" in reason
+    assert "payload-digest-mismatch" in reason
+    for overrides in ({"expiresAt": "2000-01-01T00:00:00Z"}, {"reviewKind": "security"}):
+        stale, _, _ = _reasoner_authority(monkeypatch, **overrides)
+        assert sq.served_path_refusal(
+            "aivo-reasoner", authority=stale, candidate=reasoner, keyring=keyring
+        )
+
+
+def _down(*_args):
+    raise sq.GatewayUnreachable("ConnectionRefused")
+
+
 def test_unreachable_gateway_is_blocked_real_env_with_named_inputs():
     def down(*_args):
         raise sq.GatewayUnreachable("ConnectionRefused")
