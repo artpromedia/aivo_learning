@@ -8,20 +8,39 @@
  * and the new ChoiceShell ("after") layout with all required fixtures, asserts
  * zero bounding-box overflow and zero label-speaker collision on ChoiceShell,
  * asserts confirm + skip visibility above the fold at 390x844, and saves
- * before/after screenshots under .agent-handoff/screenshots/.
+ * before/after screenshots.
+ *
+ * The page it renders mirrors ChoiceShell's markup with the real CSS module
+ * class names; it does not mount the React component. A markup change in
+ * ChoiceShell.tsx needs the same change here.
+ *
+ *   node apps/web/scripts/choice-shell-overflow.mjs [screenshot-dir]
+ *
+ * Screenshots go to the directory given, else $CHOICE_SHELL_SCREENSHOT_DIR,
+ * else a folder in the system temp directory. Exits 1 on any overflow.
  */
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(__dirname, "../../../../../..");
+const repoRoot = path.resolve(__dirname, "../../..");
 
 const require = createRequire(import.meta.url);
-const playwrightPath = path.join(repoRoot, "node_modules/.pnpm/node_modules/playwright");
-const { chromium } = require(playwrightPath);
+function loadChromium() {
+  for (const id of ["playwright", "@playwright/test", path.join(repoRoot, "node_modules/.pnpm/node_modules/playwright")]) {
+    try {
+      return require(id).chromium;
+    } catch {
+      // try the next resolution
+    }
+  }
+  throw new Error("Playwright is not installed: run `pnpm install` or `npm install` in e2e/.");
+}
+const chromium = loadChromium();
 
 const tokensCss = fs.readFileSync(
   path.join(repoRoot, "packages/design-tokens/src/generated/tokens.css"),
@@ -32,7 +51,7 @@ const flowSurfaceCss = fs.readFileSync(
   "utf8",
 );
 const choiceShellCss = fs.readFileSync(
-  path.join(__dirname, "choice-shell.module.css"),
+  path.join(repoRoot, "apps/web/src/components/assessment/choice-shell/choice-shell.module.css"),
   "utf8",
 );
 const companionPng = fs.readFileSync(
@@ -335,7 +354,9 @@ async function measureGeometry(page) {
 }
 
 async function main() {
-  const outDir = path.join(repoRoot, ".agent-handoff/screenshots");
+  const outDir = path.resolve(
+    process.argv[2] ?? process.env.CHOICE_SHELL_SCREENSHOT_DIR ?? path.join(os.tmpdir(), "choice-shell-overflow"),
+  );
   fs.mkdirSync(outDir, { recursive: true });
 
   const server = http.createServer((req, res) => {
@@ -455,7 +476,7 @@ async function main() {
   for (const b of beforeIssues) {
     console.log(`  ${b.width}px: ${b.collisions.length ? b.collisions.join("; ") : "no overlap"}`);
   }
-  console.log(`Saved ${screenshots.length} screenshots to .agent-handoff/screenshots/`);
+  console.log(`Saved ${screenshots.length} screenshots to ${outDir}`);
 
   if (failures.length > 0) {
     console.error("ChoiceShell visual check FAILED:");
