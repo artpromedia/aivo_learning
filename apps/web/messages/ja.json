@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "スキャンは自動で進みます。スペースキーまたは Enter キーで選択します。",
     "switch2": "右矢印キーで進み、スペースキーまたは Enter キーで選択します。"
+  },
+  "choiceShell": {
+    "groupLabel": "こたえの選択肢",
+    "speakChoice": "こたえ {letter} をきく: {label}",
+    "selected": "選択中",
+    "heldBadge": "保存済み",
+    "heldHint": "再接続中も、選んだこたえは保存されています。",
+    "keyboardHint": "矢印キーで移動し、スペースかEnterで選択、または1から4のキーで選べます。"
   }
 }

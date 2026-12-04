@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "El barrido avanza automáticamente. Pulsa Espacio o Intro para seleccionar.",
     "switch2": "Pulsa la flecha derecha para avanzar y Espacio o Intro para seleccionar."
+  },
+  "choiceShell": {
+    "groupLabel": "Opciones de respuesta",
+    "speakChoice": "Escuchar la respuesta {letter}: {label}",
+    "selected": "Seleccionada",
+    "heldBadge": "Guardada",
+    "heldHint": "Tu respuesta queda guardada mientras volvemos a conectarnos.",
+    "keyboardHint": "Usa las flechas para moverte, Espacio o Intro para elegir, o las teclas 1 a 4."
   }
 }

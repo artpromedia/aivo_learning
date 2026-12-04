@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "Le balayage avance automatiquement. Appuyez sur Espace ou Entrée pour sélectionner.",
     "switch2": "Appuyez sur Flèche droite pour avancer, puis sur Espace ou Entrée pour sélectionner."
+  },
+  "choiceShell": {
+    "groupLabel": "Choix de réponse",
+    "speakChoice": "Écouter la réponse {letter} : {label}",
+    "selected": "Sélectionnée",
+    "heldBadge": "Enregistrée",
+    "heldHint": "Ta réponse est enregistrée pendant la reconnexion.",
+    "keyboardHint": "Utilise les flèches pour te déplacer, Espace ou Entrée pour choisir, ou les touches 1 à 4."
   }
 }

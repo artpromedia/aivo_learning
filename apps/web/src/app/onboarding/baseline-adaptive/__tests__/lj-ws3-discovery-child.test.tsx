@@ -156,8 +156,9 @@ describe("LJ WS3: the discovery runner a child uses", () => {
     });
     expect(spoken).toEqual(["2 green apples"]);
     // The speaker is a sibling of the tile, so hearing a choice never selects it.
-    const tile = [...view.container.querySelectorAll("button[aria-pressed]")].find((b) => b.textContent === "2 green apples");
-    expect(tile?.getAttribute("aria-pressed")).toBe("false");
+    const tile = view.container.querySelector('[data-testid="baseline-choice-b"]');
+    expect(tile?.getAttribute("role")).toBe("radio");
+    expect(tile?.getAttribute("aria-checked")).toBe("false");
     view.unmount();
   });
 
