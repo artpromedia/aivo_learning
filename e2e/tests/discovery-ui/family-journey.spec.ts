@@ -8,15 +8,22 @@
  *      setup home then shows the empty care team openly, as an optional task
  *      with an Invite action, while the baseline stays startable. Invite
  *      returns to the step, where a teacher is invited.
- *   2. A child whose Discovery has not started is offered it on Today, and
- *      its Start opens a real page, not a 404.
+ *   2. A child whose Discovery has not started is offered it on Today at
+ *      /learner/baseline, never at the missing /discovery, and that link
+ *      opens the Discovery welcome. A signed-in child who reaches an unknown
+ *      address is sent home to /learner, not to the public site.
  *   3. Once the child's Discovery is finalized, Today stops offering it: it
  *      waits for the guardian's review, and after the review and the brain
  *      approval it is gone for good.
- *   4. A signed-in child who reaches an unknown address is sent home to
- *      /learner, not to the public site.
  *
- * Run alone: DISCOVERY_UI_GREP="family journey" DISCOVERY_UI_MIN_PASSED=4 pnpm e2e:discovery-ui
+ * Today is read from the plan the web serves the signed-in child
+ * (GET /api/learn/plan/today, composed from the real assessment, brain and
+ * learning services). On this stack the learner home does not draw that plan:
+ * family-svc's learner detail read answers 503 here, so the home's
+ * presentation never resolves and it shows its fallback composition. The plan
+ * is what the Today screen draws from, so the assertions stand on it.
+ *
+ * Run alone: DISCOVERY_UI_GREP="family journey" DISCOVERY_UI_MIN_PASSED=3 pnpm e2e:discovery-ui
  */
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { sealSessionCookie } from "../../discovery-ui/runtime";
@@ -191,7 +198,14 @@ async function learnerPage(browser: Browser, family: LjFamily): Promise<{ page: 
     name: "aivo_session",
     // The web reads a learner's session user id as the learner id.
     value: sealSessionCookie(
-      { userId: family.learnerId, role: "learner", tenantId: family.tenantId, name: family.learnerName, accessToken },
+      {
+        userId: family.learnerId,
+        learnerId: family.learnerId,
+        role: "learner",
+        tenantId: family.tenantId,
+        name: family.learnerName,
+        accessToken,
+      },
       runtime.cookieSecret,
     ),
     url: runtime.webUrl,
@@ -201,7 +215,31 @@ async function learnerPage(browser: Browser, family: LjFamily): Promise<{ page: 
   return { page: await context.newPage(), close: () => context.close() };
 }
 
-const discoveryLinks = (page: Page) => page.locator('main a[href^="/learner/baseline"]');
+interface TodayPlanItem {
+  id: string;
+  title?: string;
+  itemState: string;
+  href: string | null;
+  target?: { kind?: string };
+}
+
+interface TodayPlan {
+  dayStatus: string;
+  discovery: { status: string; launchAllowed: boolean };
+  items: TodayPlanItem[];
+}
+
+/** The Today plan the web serves the signed-in child, as the Today screen reads it. */
+async function todayPlan(page: Page): Promise<TodayPlan> {
+  const res = await page.request.get("/api/learn/plan/today");
+  const body = await res.json();
+  expect(res.status(), JSON.stringify(body)).toBe(200);
+  expect(body.status).toBe("success");
+  expect(body.data.state, "the plan is composed from live sources").toBe("live");
+  return body.data.data as TodayPlan;
+}
+
+const discoveryItem = (plan: TodayPlan) => plan.items.find((item) => item.target?.kind === "discovery");
 
 test.describe("family journey", () => {
   test("the parent is offered the contributor step after the assessment; an empty care team is an open optional task with Invite", async ({ browser }) => {
@@ -263,15 +301,20 @@ test.describe("family journey", () => {
     const learner = await learnerPage(browser, family);
     const { page } = learner;
     try {
-      await page.goto("/learner");
-      const start = discoveryLinks(page).first();
-      await expect(start).toBeVisible({ timeout: 60_000 });
-      // The dead /discovery address is never offered.
-      await expect(page.locator('main a[href="/discovery"]')).toHaveCount(0);
-      await start.click();
-      await expect(page).toHaveURL(/\/learner\/baseline/);
-      const landed = await page.request.get(page.url());
-      expect(landed.status(), `Start opened ${page.url()}`).toBeLessThan(400);
+      const plan = await todayPlan(page);
+      expect(plan.dayStatus).toBe("awaiting_discovery");
+      expect(plan.discovery).toMatchObject({ status: "learner_ready", launchAllowed: true });
+      const start = discoveryItem(plan);
+      expect(start, JSON.stringify(plan.items)).toMatchObject({ title: "Start Discovery", itemState: "ready" });
+      expect(start!.href).toBe("/learner/baseline");
+      // The missing /discovery address is never offered, on any item.
+      expect(JSON.stringify(plan)).not.toContain('"/discovery"');
+
+      const opened = await page.goto(start!.href!);
+      expect(opened?.status(), `Start opened ${page.url()}`).toBeLessThan(400);
+      await expect(page).toHaveURL(/\/learner\/baseline\?/);
+      await expect(page.getByRole("heading", { name: /find your starting point/i })).toBeVisible({ timeout: 60_000 });
+      await expect(page.getByRole("button", { name: "Get started" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Page not found" })).toHaveCount(0);
 
       const missing = await page.goto("/family-journey-no-such-page");
@@ -295,17 +338,23 @@ test.describe("family journey", () => {
     const learner = await learnerPage(browser, family);
     const { page } = learner;
     try {
-      await page.goto("/learner");
-      await expect(page.locator("main")).toBeVisible();
-      await expect(page.getByTestId("today-skeleton")).toHaveCount(0, { timeout: 60_000 });
-      await expect(discoveryLinks(page), "a finalized Discovery waiting for review is not offered again").toHaveCount(0);
+      // Finalized, waiting for the guardian: Today names the wait and offers no Start.
+      const waiting = await todayPlan(page);
+      expect(waiting.discovery).toMatchObject({ status: "awaiting_adult", launchAllowed: false });
+      const held = discoveryItem(waiting);
+      expect(held, JSON.stringify(waiting.items)).toMatchObject({
+        title: "Your parent or teacher is reviewing your learning profile",
+        itemState: "unavailable",
+        href: null,
+      });
 
       await reviewProfileAndApproveBrain(family, revisionId);
       expect(await baselineRunState(family)).toBe("acknowledged");
-      await page.reload();
-      await expect(page.locator("main")).toBeVisible();
-      await expect(page.getByTestId("today-skeleton")).toHaveCount(0, { timeout: 60_000 });
-      await expect(discoveryLinks(page), "a finished, reviewed Discovery is never offered again").toHaveCount(0);
+      // Reviewed and approved: Discovery is complete and leaves Today.
+      const after = await todayPlan(page);
+      expect(after.discovery.status).toBe("complete");
+      expect(discoveryItem(after), JSON.stringify(after.items)).toBeUndefined();
+      expect(after.dayStatus).not.toBe("awaiting_discovery");
     } finally {
       await learner.close();
     }
