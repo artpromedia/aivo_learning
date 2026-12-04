@@ -418,6 +418,12 @@ async function mountPads() {
   });
   await settle();
   await settle();
+  // RhythmPads is a next/dynamic import, like the Stage above: on a loaded
+  // runner its module can land after the two settles, so wait for every pad
+  // the echo pattern presses before the test touches them.
+  await waitFor(() => {
+    expect(padButtons().length, "the rhythm pads rendered").toBeGreaterThan(Math.max(...PATTERN));
+  }, { timeout: 10000 });
 }
 
 async function echoPattern() {
