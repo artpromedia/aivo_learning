@@ -31,6 +31,7 @@ import { signJWT } from "@aivo/security";
 import {
   LESSON_SCRIPT_MODE_ENV,
   GENERATED_LESSONS_FLAG_ENV,
+  TEST_BRIDGE_AUTHORED_FALLBACK_ENV,
   LessonScriptModeBootError,
   assertLessonScriptModeBoot,
   lessonScriptMode,
@@ -556,15 +557,19 @@ test("llm_required + generation failure → typed 503 preparing state, NO sessio
   assert.equal((await sourceEventsFor(fam.learnerId)).length, 0);
 });
 
-test("DV-1: llm_test_bridge after the hosted-vendor window closes → bridge tenant opens an authored_fallback lesson with a typed reason; a retry opens again", { skip: SKIP }, async () => {
+test("DV-1: llm_test_bridge with AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true after the hosted-vendor window closes → bridge tenant opens an authored_fallback lesson with a typed reason; a retry opens again", { skip: SKIP }, async () => {
   const saved = {
     mode: process.env[LESSON_SCRIPT_MODE_ENV],
     enabled: process.env.AIVO_TEST_BRIDGE_ENABLED,
     tenants: process.env.AIVO_TEST_BRIDGE_TENANTS,
+    fallback: process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV],
   };
   try {
     process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
     process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+    // The earlier bridge behaviour, kept behind the flag for a deployment
+    // that has not yet shown generated lessons holding up (Phase A).
+    process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV] = "true";
     aiMode = "bridge_closed";
     const fam = await seedFamily("7");
     process.env.AIVO_TEST_BRIDGE_TENANTS = fam.tenantId;
@@ -597,6 +602,64 @@ test("DV-1: llm_test_bridge after the hosted-vendor window closes → bridge ten
       [LESSON_SCRIPT_MODE_ENV, saved.mode],
       ["AIVO_TEST_BRIDGE_ENABLED", saved.enabled],
       ["AIVO_TEST_BRIDGE_TENANTS", saved.tenants],
+      [TEST_BRIDGE_AUTHORED_FALLBACK_ENV, saved.fallback],
+    ] as const) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test("Phase A: llm_test_bridge with the authored fallback off (default) → generation failure answers the typed 503 preparing state, NO session row, NO authored serve; a retry answers the same", { skip: SKIP }, async () => {
+  const saved = {
+    mode: process.env[LESSON_SCRIPT_MODE_ENV],
+    enabled: process.env.AIVO_TEST_BRIDGE_ENABLED,
+    tenants: process.env.AIVO_TEST_BRIDGE_TENANTS,
+    fallback: process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV],
+  };
+  try {
+    process.env[LESSON_SCRIPT_MODE_ENV] = "llm_test_bridge";
+    process.env.AIVO_TEST_BRIDGE_ENABLED = "true";
+    delete process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV];
+    aiMode = "bridge_closed";
+    // Same cell as DV-1 (grade 7, an unbound authored selection), so the
+    // only difference from DV-1 is the flag.
+    const fam = await seedFamily("7");
+    process.env.AIVO_TEST_BRIDGE_TENANTS = fam.tenantId;
+    await clearNovaCells("7");
+    const callsBefore = aiCalls;
+
+    const first = await prepare(fam);
+    assert.equal(first.status, 503, JSON.stringify(first.body));
+    assert.equal(first.body.error, "lesson_generation_unavailable");
+    assert.equal(first.body.code, "lesson_generation_unavailable");
+    assert.equal(first.body.retryable, true);
+    assert.equal(first.body.state, "preparing");
+    assert.equal(first.body.reason, "ai_unreachable");
+    assert.ok(!first.body.lesson, "no authored lesson may leak through a bridge failure");
+    assert.ok(aiCalls > callsBefore, "generation was attempted through ai-svc");
+    assert.equal((await sessionRowsFor(fam.learnerId)).length, 0, "a refused prepare creates no session");
+    assert.equal((await sourceEventsFor(fam.learnerId)).length, 0, "nothing was served, so nothing is evented");
+
+    // The retry is refused the same way: it never degrades to a template.
+    const retry = await prepare(fam);
+    assert.equal(retry.status, 503, JSON.stringify(retry.body));
+    assert.equal(retry.body.code, "lesson_generation_unavailable");
+    assert.equal((await sessionRowsFor(fam.learnerId)).length, 0);
+
+    // Explicit "false" behaves as unset.
+    process.env[TEST_BRIDGE_AUTHORED_FALLBACK_ENV] = "false";
+    const explicit = await prepare(fam);
+    assert.equal(explicit.status, 503, JSON.stringify(explicit.body));
+    assert.equal(explicit.body.code, "lesson_generation_unavailable");
+    assert.equal((await sessionRowsFor(fam.learnerId)).length, 0);
+  } finally {
+    aiMode = "ok";
+    for (const [key, value] of [
+      [LESSON_SCRIPT_MODE_ENV, saved.mode],
+      ["AIVO_TEST_BRIDGE_ENABLED", saved.enabled],
+      ["AIVO_TEST_BRIDGE_TENANTS", saved.tenants],
+      [TEST_BRIDGE_AUTHORED_FALLBACK_ENV, saved.fallback],
     ] as const) {
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;

@@ -2087,7 +2087,7 @@
       "changesError": "Nous n'avons pas pu envoyer votre demande pour le moment. Veuillez réessayer.",
       "changesRequested": "Modifications demandées — Aivo révisera ce profil avant son application.",
       "consentBody": "Nous avons besoin de votre autorisation pour créer le cerveau virtuel de {name} et fournir un tutorat par IA personnalisé. Aivo est conforme à COPPA et FERPA. Nous utilisons les données de {name} uniquement pour améliorer son expérience d’apprentissage. Nous ne vendons jamais de données.",
-      "consentLabel": "Je suis le parent ou le tuteur légal de {name}. Je consens à la création de ce cerveau virtuel et j’accepte la politique de confidentialité et les conditions d’utilisation d’Aivo.",
+      "consentLabel": "Je suis le parent ou le tuteur légal de {name}. Je consens à la création de ce cerveau virtuel et j’accepte la politique de confidentialité et les conditions d’utilisation d’Aivo. J’accepte également l’utilisation de l’IA décrite ci-dessus, y compris le fournisseur d’IA tiers.",
       "consentTitle": "Consentement parental",
       "contextError": "Nous n'avons pas pu envoyer votre contexte pour le moment. Veuillez réessayer.",
       "contextPlaceholder": "Y a-t-il quelque chose que nous avons bien ou mal compris ? Par ex. « En fait, il adore la musique forte et entraînante. »",
@@ -10062,6 +10062,24 @@
       "saved": "Enregistré.",
       "failed": "Impossible d’enregistrer. Réessayez.",
       "unavailable": "Ce n’est pas disponible pour le moment."
+    },
+    "aiConsent": {
+      "disclosure": {
+        "heading": "Comment l'IA est utilisée",
+        "lessons": "Des modèles d'IA créent les leçons de votre enfant et l'évaluation initiale qu'il passe. Ils utilisent aussi les évaluations que vous fournissez.",
+        "sources": "Les modèles s'appuient sur le profil d'apprentissage de votre enfant et sur le programme suivi par son plan : un programme téléversé par son école, son enseignant ou vous, ou celui de son district scolaire.",
+        "provider": "Tant que les propres modèles d'Aivo ne sont pas qualifiés, un fournisseur d'IA tiers exécute ces modèles. Il reçoit les informations sur votre enfant nécessaires pour créer ces leçons et ces évaluations. Notre liste de sous-traitants indique le nom de ce fournisseur.",
+        "permission": "En acceptant, vous autorisez aussi cette IA tierce. Vous pouvez la désactiver à tout moment dans les paramètres de confidentialité."
+      },
+      "prompt": {
+        "title": "IA tierce dans les leçons de {name}",
+        "intro": "Le consentement que vous avez donné pour {name} n'inclut pas l'IA tierce. Lisez comment l'IA est utilisée, puis faites votre choix.",
+        "agree": "J'accepte l'IA tierce",
+        "notNow": "Pas maintenant",
+        "notNowHint": "Si vous choisissez Pas maintenant, rien n'est enregistré et nous ne vous reposerons pas la question sur cet appareil. Vous pourrez activer l'IA tierce plus tard dans les paramètres de confidentialité.",
+        "saving": "Enregistrement…",
+        "error": "Votre choix n'a pas été enregistré. Veuillez réessayer."
+      }
     }
   },
   "teacher": {
@@ -23781,7 +23799,7 @@
         "discoverTogether": "Nous les découvrirons ensemble",
         "supportAreas": "Domaines de soutien",
         "setDuringLessons": "Définis lors des premières leçons",
-        "consentText": "Je suis le parent ou le tuteur légal de {who} et je donne mon consentement.",
+        "consentText": "Je suis le parent ou le tuteur légal de {who} et je donne mon consentement. J’accepte également l’utilisation de l’IA décrite ci-dessus, y compris le fournisseur d’IA tiers.",
         "approvalError": "Impossible d’enregistrer l’approbation — veuillez réessayer.",
         "creating": "Création…",
         "approveCreate": "Approuver et créer le Cerveau Virtuel",
@@ -29008,7 +29026,7 @@
         "point1": "Nous recueillons les réponses et les choix d'activité de {name} pour construire son profil d'apprentissage et choisir l'activité suivante.",
         "point2": "Vous seul et les adultes que vous autorisez pouvez y accéder. Ces données ne sont jamais vendues ni utilisées pour entraîner des systèmes partagés.",
         "point3": "Vous pouvez changer d'avis à tout moment dans les paramètres de confidentialité : la collecte s'arrête et vous gardez le contrôle des données.",
-        "attest": "Je suis le parent ou le tuteur légal de {name} et j'accepte qu'Aivo recueille les réponses de l'évaluation de {name} afin de fournir son profil d'apprentissage et un apprentissage personnalisé, comme décrit dans la Politique de confidentialité.",
+        "attest": "Je suis le parent ou le tuteur légal de {name} et j'accepte qu'Aivo recueille les réponses de l'évaluation de {name} afin de fournir son profil d'apprentissage et un apprentissage personnalisé, comme décrit dans la Politique de confidentialité. J'accepte également l'utilisation de l'IA décrite ci-dessus, y compris le fournisseur d'IA tiers.",
         "cta": "J'accepte — continuer",
         "saving": "Enregistrement…",
         "notNow": "Pas maintenant — retour à l'accueil",
@@ -30715,31 +30733,12 @@
       "never": "Jamais de publicité, de vente de données ou de contact avec votre enfant. Jamais.",
       "policyLink": "Lire la politique de confidentialité complète ({version})",
       "checkbox": "Je suis le parent ou le tuteur de {name} et je consens à ce qu'Aivo collecte ces informations pour lui enseigner.",
-      "checkboxPreLearner": "Je suis le parent ou le tuteur de cet enfant et je consens à ce qu'Aivo collecte ces informations pour lui enseigner.",
+      "checkboxPreLearner": "Je suis le parent ou le tuteur de cet enfant et je consens à ce qu'Aivo collecte ces informations pour lui enseigner. J'accepte également l'utilisation de l'IA décrite ci-dessus, y compris le fournisseur d'IA tiers.",
       "agree": "Accepter & continuer",
       "notReady": "Je ne suis pas prêt à accepter",
       "declinedTitle": "C'est tout à fait normal — rien n'a été enregistré",
       "declinedBody": "Vous pouvez revenir à tout moment. Aucune donnée concernant votre enfant n'a été collectée ou stockée.",
       "errorAnnounce": "Veuillez cocher la case de consentement pour continuer"
-    },
-    "ai": {
-      "title": "Un dernier choix : les assistants IA externes",
-      "sub": "Certains tutorats reposent sur des modèles d'IA partenaires. C'est facultatif — Aivo fonctionne pleinement sans eux.",
-      "who": "Qui",
-      "whoValue": "Fournisseurs de grands modèles de langage vérifiés (listés dans Paramètres → Confidentialité)",
-      "what": "Quoi",
-      "whatValue": "Questions et réponses des leçons — jamais le nom ou les coordonnées de votre enfant",
-      "why": "Pourquoi",
-      "whyValue": "Des explications plus riches et une conversation de tutorat plus naturelle",
-      "kept": "Conservation",
-      "keptValue": "Traité, non stocké — supprimé chez les partenaires sous 30 jours",
-      "undo": "Annuler",
-      "undoValue": "Désactivez à tout moment dans Paramètres → Confidentialité — effet immédiat",
-      "toggle": "Autoriser le traitement par l'IA partenaire",
-      "save": "Enregistrer mes choix",
-      "declinedTitle": "Pas de problème — voici ce que cela signifie",
-      "declinedBody": "{name} bénéficie de l'expérience complète — chaque tuteur, chaque activité et le Cerveau Virtuel — fonctionnant uniquement sur les modèles d'Aivo. Vous pourrez autoriser l'IA partenaire plus tard dans Paramètres → Confidentialité.",
-      "declinedCta": "Compris — continuer"
     },
     "receipt": {
       "title": "Votre registre de consentement",

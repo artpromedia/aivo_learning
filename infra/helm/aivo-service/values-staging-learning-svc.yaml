@@ -24,10 +24,17 @@ envFrom:
 env:
   NODE_OPTIONS: "--max-old-space-size=1024"
   # staging: platform works (INFRA-0 / Prompt T0) — bridge tenants generate via
-  # ai-svc (falling back to reserve, then authored); all other tenants get authored.
+  # ai-svc, falling back to the learner's reserve of generated lessons, then to
+  # the typed 503 lesson_generation_unavailable; all other tenants get authored.
   AIVO_TEST_BRIDGE_ENABLED: "true"
   AIVO_FEATURE_GENERATED_LESSONS: "true"
   AIVO_LESSON_SCRIPT_MODE: "llm_test_bridge"
+  # Phase A (owner direction 2026-12-03): lessons are generated, never authored.
+  # "false" = a bridge tenant never gets an authored template when its generated
+  # lesson cannot be served. This is the code default; stated so the rollout is
+  # visible. Production keeps "true" until staging shows generated lessons
+  # passing and every active learner's reserve holding (its own small PR).
+  AIVO_TEST_BRIDGE_AUTHORED_FALLBACK: "false"
   # Defect #11: the unified envelope gate (WS4 + readability/grounding + WS9)
   # on the served lesson-shell envelope, failing closed. Phase 1 bridge only:
   # the Anthropic reviewer may clear the same-family check (verdicts carry
@@ -94,7 +101,9 @@ resources:
 
 # -----------------------------------------------------------------------------
 # AIVO_LESSON_SCRIPT_MODE above is "llm_test_bridge": Vault-listed bridge
-# tenants generate through ai-svc, every other tenant gets authored lessons.
+# tenants generate through ai-svc (no authored fallback while
+# AIVO_TEST_BRIDGE_AUTHORED_FALLBACK is "false"), every other tenant gets
+# authored lessons.
 # Staging is still PENDING CERTIFICATION for the steady state, and
 # "llm_test_bridge" is not that state either. TARGET: "llm_required" — every
 # lesson generated for the learner (learning profile, and IEP goals where the

@@ -20,7 +20,6 @@ const CONSENTED = [
   { type: "AUTH_SIGNED_IN" },
   { type: "AUTHORITY_CONFIRMED", authority: "parent" },
   { type: "COPPA_GRANTED", version: "privacy-3.2", receiptId: "rcpt_1" },
-  { type: "AI_DECIDED", allowed: false },
   { type: "RECEIPT_ACKNOWLEDGED" },
 ] as const;
 
@@ -31,6 +30,20 @@ test("consent precedes any learner-write step (acceptance: permission before pro
   // No event can put the machine on learnerBasics without COPPA_GRANTED:
   s = r(s, { type: "BASICS_SUBMITTED", learnerId: "l1" });
   assert.equal(s.step, "coppa");
+});
+
+test("the one consent (AI included) goes straight to the receipt: no separate AI step", () => {
+  let s = run([
+    { type: "GET_STARTED" },
+    { type: "AUTH_SIGNED_IN" },
+    { type: "AUTHORITY_CONFIRMED", authority: "parent" },
+    { type: "COPPA_GRANTED", version: "privacy-3.2", receiptId: "rcpt_1" },
+  ]);
+  assert.equal(s.step, "receipt");
+  assert.equal(s.consent.coppaVersion, "privacy-3.2");
+  assert.equal(s.consent.receiptId, "rcpt_1");
+  s = r(s, { type: "RECEIPT_ACKNOWLEDGED" });
+  assert.equal(s.step, "learnerBasics");
 });
 
 test("COPPA decline exits with nothing stored", () => {

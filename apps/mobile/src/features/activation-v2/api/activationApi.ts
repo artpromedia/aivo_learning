@@ -51,7 +51,15 @@ export interface ConsentAffirmation {
   policyVersion: string;
   coppaVersion: string;
   authority: "parent" | "caregiver" | "professional";
-  aiProcessingAllowed: boolean;
+  /**
+   * The exact consent scope the adult agreed to on B2, granted verbatim at
+   * learner creation. The one enrollment consent covers the AI use, so this
+   * is `ai_tutoring,data_processing,third_party_ai` (product owner decision
+   * 2026-12-03; there is no separate third-party-AI step).
+   */
+  scope: string;
+  /** Version of the AI-use disclosure text shown on B2 (recorded in the evidenceRef). */
+  disclosureVersion: string;
   affirmedAt: string;
 }
 
@@ -72,7 +80,6 @@ export interface ActivationApiClient {
   /** Capture the versioned adult decision. LOCAL — transmits nothing. */
   recordConsentAffirmation(args: {
     authority: "parent" | "caregiver" | "professional";
-    aiProcessingAllowed: boolean;
   }): Promise<ConsentAffirmation>;
 
   /**

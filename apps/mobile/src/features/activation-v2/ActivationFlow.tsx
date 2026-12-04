@@ -49,8 +49,6 @@ import {
 } from "./state/activationProgress";
 import { emitActivationEvent } from "./analytics/events";
 import {
-  AiDeclinedScreen,
-  AiDisclosureScreen,
   AuthorityScreen,
   ConsentReceiptScreen,
   CoppaConsentScreen,
@@ -185,7 +183,6 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
     () => ({ ...initialActivationState, step: "authority" as const }),
   );
   const [affirmation, setAffirmation] = React.useState<ConsentAffirmation | null>(null);
-  const [aiDeclinedSeen, setAiDeclinedSeen] = React.useState<"no" | "pending" | "done">("no");
   const [learnerName, setLearnerName] = React.useState<string>("");
   const [preview, setPreview] = React.useState<StarterPreview | null>(null);
   const [activityDone, setActivityDone] = React.useState(false);
@@ -314,31 +311,10 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
           onBack={deps.onExitToParentHome}
         />
       );
-    case "aiDisclosure":
-      if (aiDeclinedSeen === "pending")
-        return (
-          <AiDeclinedScreen
-            learnerName={learnerName || null}
-            onContinue={() => {
-              setAiDeclinedSeen("done");
-              liveDispatch({ type: "AI_DECIDED", allowed: false });
-            }}
-          />
-        );
-      return (
-        <AiDisclosureScreen
-          // No onBack: the consent-order invariant forbids backing out of the
-          // AI decision — the scaffold renders no dead chevron (clicks:audit).
-          onDecided={(allowed) => {
-            if (allowed) liveDispatch({ type: "AI_DECIDED", allowed: true });
-            else setAiDeclinedSeen("pending"); // show B4 once, then commit
-          }}
-        />
-      );
     case "receipt":
       return affirmation ? (
         <ConsentReceiptScreen
-          receipt={{ ...affirmation, aiProcessingAllowed: s.consent.aiProcessingAllowed }}
+          receipt={affirmation}
           onContinue={() => liveDispatch({ type: "RECEIPT_ACKNOWLEDGED" })}
         />
       ) : null;
@@ -357,7 +333,7 @@ export function ActivationFlow(deps: ActivationFlowDeps) {
         return (
           <LearnerBasicsScreen
             api={deps.api}
-            affirmation={{ ...affirmation, aiProcessingAllowed: s.consent.aiProcessingAllowed }}
+            affirmation={affirmation}
             onCreated={(learnerId, nickname) => {
               setLearnerName(nickname);
               liveDispatch({ type: "BASICS_SUBMITTED", learnerId });

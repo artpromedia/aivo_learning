@@ -559,6 +559,36 @@ export async function hasThirdPartyAiConsent(db: Db, tenantId: string, learnerId
 }
 
 /**
+ * The facts the parent-side third-party-AI question reads (product owner
+ * decision 2026-12-03: an existing family whose guardian consent lacks
+ * `third_party_ai` never saw the AI disclosure and is asked once).
+ *
+ *   guardianActive          an active GUARDIAN decision exists — the only
+ *                           kind `setThirdPartyAiConsent` can extend.
+ *   thirdPartyAiEverGranted some consent row for this learner, active or
+ *                           not, carried `third_party_ai`: the parent already
+ *                           made a third-party-AI decision (a later "off" in
+ *                           Privacy settings is respected, never re-asked).
+ *
+ * Read-only; superseded and revoked rows are kept by recordConsent /
+ * setThirdPartyAiConsent / revokeConsent, so the history is on file.
+ */
+export async function getThirdPartyAiDecisionFacts(
+  db: Db,
+  tenantId: string,
+  learnerId: string,
+): Promise<{ guardianActive: boolean; thirdPartyAiEverGranted: boolean }> {
+  const rows = await db
+    .select({ scope: consents.scope, status: consents.status, revokedAt: consents.revokedAt, decisionAuthority: consents.decisionAuthority })
+    .from(consents)
+    .where(and(eq(consents.tenantId, tenantId), eq(consents.learnerId, learnerId)));
+  return {
+    guardianActive: rows.some((r) => r.status === "active" && r.revokedAt === null && r.decisionAuthority === "guardian"),
+    thirdPartyAiEverGranted: rows.some((r) => scopeTokens(r.scope).includes(THIRD_PARTY_AI_SCOPE)),
+  };
+}
+
+/**
  * Set the third-party-AI permission WITHOUT touching the base COPPA grant.
  *
  * A GUARDIAN's decision. The token lives on the guardian's active decision:

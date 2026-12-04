@@ -62,7 +62,7 @@
       "gridPos": { "x": 0, "y": 16, "w": 12, "h": 6 },
       "targets": [
         {
-          "expr": "min(learning_svc_lesson_reserve_depth)",
+          "expr": "min(lesson_reserve_depth{measure=\"min_ready_lessons\"})",
           "legendFormat": "min reserve depth"
         }
       ]

@@ -126,6 +126,30 @@ export function deriveSkillEvidenceState(
   return out;
 }
 
+/**
+ * The generated-lesson reserve's lookahead (lesson-reserve-runner.ts): the
+ * evidence state of a skill the reserve filler ASSUMES mastered so prepare
+ * plans the NEXT objective ahead of time. Current mastery at the policy's
+ * threshold and minimum observation count, observed `now`: the state the
+ * learner's own completed sessions produce when they master the skill.
+ * Honoured only for the filler's internal identity; never persisted.
+ */
+export function assumedMasteredEvidence(skillId: string, now: Date, policy: ProgressionPolicy = PROGRESSION_POLICY): SkillEvidenceState {
+  return {
+    skillId,
+    latestScore: policy.masteryScoreThreshold,
+    latestAt: now.toISOString(),
+    bestScore: policy.masteryScoreThreshold,
+    observations: policy.masteryMinObservations,
+    masteryObservations: policy.masteryMinObservations,
+    recencyDays: 0,
+    status: "mastered_current",
+    masteredCurrent: true,
+    needsRetentionCheck: false,
+    policyVersion: policy.version,
+  };
+}
+
 /** The sequencer's mastered set — CURRENT mastery only. */
 export function masteredSkillIdsFrom(state: ReadonlyMap<string, SkillEvidenceState>): Set<string> {
   return new Set([...state.values()].filter((s) => s.masteredCurrent).map((s) => s.skillId));

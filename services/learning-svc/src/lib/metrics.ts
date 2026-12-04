@@ -202,10 +202,18 @@ const lessonReserveEmptyTotal = createCounter("lesson_reserve_empty_total", ["tu
 const lessonReserveInvalidatedTotal = createCounter("lesson_reserve_invalidated_total", ["reason"]);
 /** Reserve lessons generated (stored) or refused by a gate (not stored), by trigger. */
 const lessonReserveFilledTotal = createCounter("lesson_reserve_filled_total", ["outcome", "trigger", "format"]);
-/** Ready reserve lessons per subject, and learner/tutor pairs below the two-day floor (platform health view). */
+/**
+ * Reserve depth per subject (platform health view; no learner ids in any label).
+ * Rendered WITHOUT a service prefix as `lesson_reserve_depth{subject,measure}`:
+ *  - ready_lessons (and its legacy alias ready_days): ready lessons summed over pairs;
+ *  - pairs_below_floor: learner/tutor pairs below RESERVE_MIN_LESSONS
+ *    (the LessonReserveDepthLow alert);
+ *  - min_ready_lessons: the lowest ready depth of any one learner/tutor pair.
+ * Updated by every reserve sweep (15 min) and by the platform health route.
+ */
 export const lessonReserveDepth = createGauge("lesson_reserve_depth", ["subject", "measure"]);
 
-export function recordReserveClaimed(args: { tutorSlug: string; format: string; cause: "fresh_failed" | "fresh_deadline" }): void {
+export function recordReserveClaimed(args: { tutorSlug: string; format: string; cause: "fresh_failed" | "fresh_deadline" | "stored_first" }): void {
   lessonReserveClaimedTotal.increment(1, { tutor: args.tutorSlug, format: args.format, cause: args.cause });
 }
 

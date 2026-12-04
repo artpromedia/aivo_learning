@@ -3,8 +3,10 @@ name: hosted-vendor-window-reminder
 # DV-1 (E2E-01): opens one issue 5 days before the production hosted-vendor
 # window (AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL) closes while hosted settings
 # remain in infra/helm/aivo-service/values-production*.yaml. ci.yml fails the
-# same check at 3 days. The fix is a reviewed rollback or a single extension of
-# at most 14 days: docs/aivo-model-program/serve-today-2026-11-28/
+# same check at 3 days. The fix (owner decision 2026-12-03) is a reviewed
+# extension of at most 14 days, deployed before the date, until the owned
+# models are qualified; a rollback is only for an incident that requires hosted
+# calls to stop: docs/aivo-model-program/serve-today-2026-11-28/
 # HOSTED_VENDOR_WINDOW_RUNBOOK.md. Read-only on code; writes issues only.
 on:
   workflow_dispatch:
@@ -47,7 +49,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          title="Hosted-vendor production window closes within 5 days: roll back or extend"
+          title="Hosted-vendor production window closes within 5 days: extend before the date"
           existing="$(gh issue list --state open --search "\"$title\" in:title" --json number --jq 'length')"
           if [ "$existing" != "0" ]; then
             echo "An open reminder issue already exists."
@@ -60,9 +62,10 @@ jobs:
             cat window.txt
             echo '```'
             echo
-            echo "Pick one reviewed change (decision D1) and deploy it before the date:"
-            echo "- roll back: delete the time-boxed keys and set AIVO_LESSON_SCRIPT_MODE=authored_only"
-            echo "- extend once: move AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL forward by at most 14 days"
+            echo "Owner decision (2026-12-03): until the owned models are qualified, extend the window before every expiry. Lessons do not go back to authored_only on the date."
+            echo
+            echo "- extend (DV-1b): move AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL to at most 14 days after the production deploy day, and deploy it before the date"
+            echo "- roll back (DV-1a): only for an incident that requires hosted calls to stop; get the owner's decision on the learning-svc lesson mode first"
             echo
             echo "Runbook: docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md"
           } > body.md

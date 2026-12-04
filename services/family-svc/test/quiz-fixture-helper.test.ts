@@ -535,3 +535,56 @@ test("teacher classroom fixture: a cross-tenant learner skips enrollment, the cl
     await app.close();
   }
 });
+
+test("teacher classroom fixture: schoolLearnerName converges ONE learner in the teacher's tenant and school", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap({ fixtureToken: FIXTURE_TOKEN });
+  const { eq, and } = await import("drizzle-orm");
+  const { classrooms, classroomEnrollments, schools, learners, users, tenants } = await import("@aivo/db");
+  const stamp = Date.now();
+  const { t, teacher, learner } = await seedActors(db, stamp);
+  const call = (payload: Record<string, unknown>) =>
+    app.inject({
+      method: "POST",
+      url: "/api/__test__/teacher-classroom",
+      headers: { "x-fixture-auth": FIXTURE_TOKEN },
+      payload,
+    });
+  try {
+    const exclusive = await call({ teacherEmail: teacher.email, learnerId: learner.id, schoolLearnerName: "IEP Canonical E2E" });
+    assert.equal(exclusive.statusCode, 422);
+    assert.equal((exclusive.json() as any).detail, "learner_id_and_school_learner_name_are_exclusive");
+
+    const first = await call({ teacherEmail: teacher.email, schoolLearnerName: "IEP Canonical E2E" });
+    assert.equal(first.statusCode, 200, first.body);
+    const f = first.json() as any;
+    assert.equal(f.learnerCreated, true);
+    assert.equal(f.enrolled, true);
+    assert.equal(f.learnerName, "IEP Canonical E2E");
+    const [created] = await db.select().from(learners).where(eq(learners.id, f.learnerId));
+    assert.equal(created.tenantId, t.id, "the learner lives in the teacher's tenant");
+    assert.equal(created.schoolId, f.schoolId, "learners.schoolId is the fixture school");
+
+    const second = await call({ teacherEmail: teacher.email, schoolLearnerName: "IEP Canonical E2E" });
+    assert.equal(second.statusCode, 200, second.body);
+    const s2 = second.json() as any;
+    assert.equal(s2.learnerId, f.learnerId);
+    assert.equal(s2.learnerCreated, false);
+    assert.equal(
+      (await db.select().from(learners).where(and(eq(learners.tenantId, t.id), eq(learners.name, "IEP Canonical E2E")))).length,
+      1,
+    );
+    assert.equal(
+      (await db.select().from(classroomEnrollments).where(eq(classroomEnrollments.learnerId, f.learnerId))).length,
+      1,
+    );
+  } finally {
+    const owned = await db.select({ id: classrooms.id }).from(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    for (const c of owned) await db.delete(classroomEnrollments).where(eq(classroomEnrollments.classroomId, c.id));
+    await db.delete(classrooms).where(eq(classrooms.teacherId, teacher.id));
+    await db.delete(learners).where(eq(learners.tenantId, t.id));
+    await db.delete(users).where(eq(users.tenantId, t.id));
+    await db.delete(schools).where(eq(schools.tenantId, t.id));
+    await db.delete(tenants).where(eq(tenants.id, t.id));
+    await app.close();
+  }
+});

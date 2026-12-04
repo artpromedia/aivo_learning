@@ -6,7 +6,9 @@
  *       it is checked (affirmative consent — never pre-ticked)
  *   B2  nothing is transmitted from the consent screen except the local
  *       affirmation (recordConsentAffirmation), and only after the check
- *   B3  the third-party AI toggle defaults OFF
+ *   B2  the ONE consent states the AI use (a third-party AI provider,
+ *       named in the subprocessor list) above the agreement; there is no separate
+ *       AI step (product owner decision 2026-12-03)
  *   F1  Free renders FIRST, is selectable in ONE action, and resolves only
  *       on the server-confirmed activation (no fake success)
  *   F1  an already-entitled learner sees the no-resell surface (journey 4)
@@ -14,9 +16,10 @@
 import * as React from "react";
 import { render, fireEvent, waitFor } from "@testing-library/react-native";
 import {
-  AiDisclosureScreen,
+  ConsentReceiptScreen,
   CoppaConsentScreen,
 } from "@mobile/features/activation-v2/screens/ConsentScreens";
+import * as ConsentScreens from "@mobile/features/activation-v2/screens/ConsentScreens";
 import { PlanScreen } from "@mobile/features/activation-v2/screens/PlanScreen";
 import { AlreadyCoveredError } from "@mobile/features/activation-v2/api/activationApi";
 
@@ -30,7 +33,8 @@ const affirmation = {
   policyVersion: "August 26, 2026",
   coppaVersion: "August 15, 2026",
   authority: "parent" as const,
-  aiProcessingAllowed: false,
+  scope: "ai_tutoring,data_processing,third_party_ai",
+  disclosureVersion: "enrollment-ai-disclosure/2026-12-04",
   affirmedAt: "2026-08-26T00:00:00.000Z",
 };
 
@@ -73,10 +77,28 @@ describe("B2 — COPPA consent", () => {
     expect(getByTestId("act-coppa-checkbox").props.accessibilityState.checked).toBe(true);
     fireEvent.press(getByTestId("act-coppa-agree"));
     await waitFor(() => expect(onGranted).toHaveBeenCalledWith(affirmation));
-    expect(apiMock.recordConsentAffirmation).toHaveBeenCalledWith({
-      authority: "parent",
-      aiProcessingAllowed: false,
-    });
+    expect(apiMock.recordConsentAffirmation).toHaveBeenCalledTimes(1);
+    expect(apiMock.recordConsentAffirmation).toHaveBeenCalledWith({ authority: "parent" });
+  });
+
+  it("states the AI use, third-party provider included, above the agreement", () => {
+    const { getByTestId, getByText } = mount();
+    expect(getByTestId("act-coppa-ai-disclosure")).toBeTruthy();
+    expect(getByText("How AI is used")).toBeTruthy();
+    expect(
+      getByText(
+        "AI models create your child's lessons and the baseline assessment your child takes. They also work with the assessments you provide.",
+      ),
+    ).toBeTruthy();
+    expect(
+      getByText(
+        "Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.",
+      ),
+    ).toBeTruthy();
+    // The agreement line the checkbox carries points back to that disclosure.
+    expect(getByText(/I also agree to the AI use described above, including the third-party AI provider\./)).toBeTruthy();
+    // Still affirmative: the checkbox starts unchecked even with the AI text.
+    expect(getByTestId("act-coppa-checkbox").props.accessibilityState.checked).toBe(false);
   });
 
   it("offers decline as a real, visible path", () => {
@@ -85,23 +107,21 @@ describe("B2 — COPPA consent", () => {
   });
 });
 
-describe("B3 — third-party AI disclosure", () => {
-  it("the toggle defaults OFF and saving without touching it decides false", () => {
-    const onDecided = jest.fn();
-    const { getByTestId } = render(<AiDisclosureScreen onDecided={onDecided} onBack={jest.fn()} />);
-    expect(getByTestId("act-ai-toggle").props.value).toBe(false);
-    fireEvent.press(getByTestId("act-ai-save"));
-    // Declined path shows B4 first (onDecided fires from there) — the save
-    // itself must NOT have decided true.
-    expect(onDecided).not.toHaveBeenCalledWith(true);
+describe("B3 folded into B2 — no separate AI step", () => {
+  it("the separate AI disclosure and declined screens no longer exist", () => {
+    expect(Object.keys(ConsentScreens).sort()).toEqual([
+      "AuthorityScreen",
+      "ConsentReceiptScreen",
+      "CoppaConsentScreen",
+    ]);
   });
 
-  it("an explicit opt-in decides true", () => {
-    const onDecided = jest.fn();
-    const { getByTestId } = render(<AiDisclosureScreen onDecided={onDecided} onBack={jest.fn()} />);
-    fireEvent(getByTestId("act-ai-toggle"), "valueChange", true);
-    fireEvent.press(getByTestId("act-ai-save"));
-    expect(onDecided).toHaveBeenCalledWith(true);
+  it("the receipt reports third-party AI from the recorded scope", () => {
+    const { getByTestId, getByText } = render(
+      <ConsentReceiptScreen receipt={affirmation} onContinue={jest.fn()} />,
+    );
+    expect(getByTestId("act-receipt-card")).toBeTruthy();
+    expect(getByText("Allowed")).toBeTruthy();
   });
 });
 

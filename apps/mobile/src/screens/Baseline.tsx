@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Pressable, StyleSheet } from "react-native";
+import { View, Pressable, ScrollView, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
@@ -29,6 +29,8 @@ import {
 } from "@aivo/aivo-intelligence-contracts";
 import { listProfileRevisions } from "@/lib/api/profile-revisions";
 import { getConsentStatus, grantConsent } from "@/lib/api";
+import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
+import { AiUseDisclosureNative } from "@mobile/components/consent/AiUseDisclosureNative";
 import { isBaselinePrereqIncomplete } from "@mobile/lib/assessmentSubmission";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { BaselineResult } from "@mobile/components/BaselineResult";
@@ -475,9 +477,12 @@ function BaselineRunner({
     setConsentBusy(true);
     setConsentErr(false);
     // The honest method for an authenticated guardian's on-screen
-    // affirmation — never recorded as a signed form (M06).
+    // affirmation — never recorded as a signed form (M06). The ONE
+    // enrollment consent covers the AI use the card discloses, third-party AI
+    // included (product owner decision 2026-12-03).
     const res = await grantConsent(learnerId, undefined, "in_app_attestation", {
-      evidenceRef: "mobile/onboarding/baseline#guardian-consent",
+      scope: ENROLLMENT_CONSENT_SCOPE,
+      evidenceRef: aiDisclosureEvidenceRef("mobile/onboarding/baseline#guardian-consent"),
     });
     setConsentBusy(false);
     if (res.status === "success") {
@@ -503,9 +508,11 @@ function BaselineRunner({
   };
 
   if (phase === "guardianConsent") {
+    // Scrolls: with the AI-use disclosure the card can be taller than a
+    // phone screen, and the agreement and its buttons must stay reachable.
     return (
       <MobileThemeProvider tone={tone}>
-        <View style={s.center}>
+        <ScrollView contentContainerStyle={s.centerScroll} testID="baseline-consent-scroll">
           <MobileCard style={s.card}>
             <Text style={s.eyebrow}>{tae("consentGate.kicker")}</Text>
             <Text style={s.title} accessibilityRole="header">{tae("consentGate.title", { name })}</Text>
@@ -513,6 +520,11 @@ function BaselineRunner({
             {(["point1", "point2", "point3"] as const).map((k) => (
               <Text key={k} style={s.sub}>{tae(`consentGate.${k}`, { name })}</Text>
             ))}
+            <AiUseDisclosureNative
+              testID="baseline-consent-ai-disclosure"
+              style={{ marginTop: SPACE.xs, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: SPACE.md }}
+              textStyle={{ fontSize: 14, lineHeight: 21 }}
+            />
             <Pressable
               testID="baseline-consent-attest"
               accessibilityRole="checkbox"
@@ -543,7 +555,7 @@ function BaselineRunner({
             />
             <MobileButton label={tae("consentGate.notNow")} onPress={() => onOutcome({ kind: "consentDeclined", learnerId })} variant="outline" testID="baseline-consent-not-now" />
           </MobileCard>
-        </View>
+        </ScrollView>
       </MobileThemeProvider>
     );
   }
@@ -859,6 +871,7 @@ function DiscoveryProgress({
 
 const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, gap: SPACE.md },
+  centerScroll: { flexGrow: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, gap: SPACE.md },
   itemWrap: { flex: 1, justifyContent: "center", padding: SPACE.lg, gap: SPACE.md },
   card: { width: "100%", maxWidth: 560, alignSelf: "center", borderRadius: RADIUS.panel, padding: SPACE.xl, gap: SPACE.sm },
   eyebrow: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep, letterSpacing: 1.2 },

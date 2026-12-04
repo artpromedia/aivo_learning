@@ -21,7 +21,10 @@
  *
  * The fix is one of the two reviewed changes in
  * docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md:
- * roll back (delete the time-boxed keys) or extend once (at most 14 days).
+ * extend (at most 14 days), which the owner decision of 2026-12-03 makes the
+ * answer to every expiry until the owned models are qualified, or roll back
+ * (delete the time-boxed keys), only for an incident that requires hosted calls
+ * to stop.
  *
  * Usage: node scripts/ci/check-hosted-vendor-window.mjs [--now YYYY-MM-DD]
  *          [--warn-days N] [--json | --active-ai-svc-env]
@@ -121,7 +124,7 @@ export function checkHostedVendorWindow(layers, { today, warnDays = DEFAULT_WARN
         } else if (daysLeft <= warnDays) {
           findings.push({
             rule: "HOSTED-WINDOW-CLOSING",
-            message: `${UNTIL_KEY}=${until} closes in ${daysLeft} day(s) (limit ${warnDays}): roll back or extend now`,
+            message: `${UNTIL_KEY}=${until} closes in ${daysLeft} day(s) (limit ${warnDays}): extend it now (runbook DV-1b)`,
           });
         } else if (daysLeft > MAX_WINDOW_DAYS) {
           findings.push({

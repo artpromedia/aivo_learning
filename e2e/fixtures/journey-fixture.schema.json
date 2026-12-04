@@ -223,6 +223,7 @@
               "learner.setup_incomplete",
               "learner.collaboration",
               "learner.baseline_handoff",
+              "learner.iep_canonical",
               "learner.foreign",
               "quiz.assigned_unsubmitted",
               "homework.ready",

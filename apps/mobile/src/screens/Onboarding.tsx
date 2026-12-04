@@ -38,6 +38,8 @@ import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learne
 import { parsePendingLearnerCreate, serializePendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
+import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
+import { AiUseDisclosureNative } from "@mobile/components/consent/AiUseDisclosureNative";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
@@ -522,8 +524,12 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
     // authenticated in-app attestation, never a signed form (M06). Without a
     // persisted consent row the orchestrator rejects every tutor turn with
     // coppa_consent_required (409), so both writes must succeed before advancing.
+    // The ONE enrollment consent covers the AI use disclosed above the check,
+    // third-party AI included (product owner decision 2026-12-03); the server
+    // unions scopes, so a consent already on file is never narrowed.
     const consentRes = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
-      evidenceRef: "mobile/onboarding#consent",
+      scope: ENROLLMENT_CONSENT_SCOPE,
+      evidenceRef: aiDisclosureEvidenceRef("mobile/onboarding#consent"),
     });
     if (consentRes.status !== "success") {
       setBusy(false);
@@ -565,6 +571,10 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
           </View>
         )}
 
+        <AiUseDisclosureNative
+          testID="onboarding-ai-disclosure"
+          style={{ marginTop: 14, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 12 }}
+        />
         <Pressable onPress={() => setConsent((c) => !c)} style={s.consent}>
           <View style={[s.check, consent && { backgroundColor: C.primary, borderColor: C.primary }]}>{consent ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}</View>
           <Text style={s.consentText}>{t("consentText", { who })}</Text>

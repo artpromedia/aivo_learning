@@ -9,7 +9,9 @@
  *   learner + consent → api.createLearner + api.grantConsent(learnerId,
  *                       "in_app_attestation", {scope, evidenceRef}) — the same pair
  *                       the legacy flow calls, ordered as one retry-idempotent
- *                       operation; `third_party_ai` scope iff the adult opted in
+ *                       operation; the scope is the one the adult agreed to on
+ *                       B2: `ai_tutoring,data_processing,third_party_ai` (the
+ *                       enrollment consent covers AI — owner decision 2026-12-03)
  *   priorities        → patchAssessmentSection(learnerId, "goals", …)   — real section
  *   access prefs      → patchAssessmentSection(learnerId, "accommodations", …)
  *   snapshot answers  → patchAssessmentSection per canonical `${section}.${field}`
@@ -24,16 +26,17 @@ import { LEGAL_PUBLICATION } from "@/content/legal/publication";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import {
+  AI_DISCLOSURE_TEXT_VERSION,
+  aiDisclosureEvidenceRef,
+  ENROLLMENT_CONSENT_SCOPE,
+} from "@/lib/consent/enrollment-ai-consent";
+import {
   AlreadyCoveredError,
   isCoveringPlan,
   type ActivationApiClient,
   type ConsentAffirmation,
   type StarterPreview,
 } from "./activationApi";
-
-/** Consent scope tokens (server default + the activation-v2 addition). */
-const BASE_CONSENT_SCOPE = "ai_tutoring,data_processing";
-const THIRD_PARTY_AI_SCOPE = "third_party_ai";
 
 function throwResult(where: string, error?: { code: string; message: string }): never {
   const code = error?.code ?? "UNKNOWN";
@@ -72,13 +75,16 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
       };
     },
 
-    async recordConsentAffirmation({ authority, aiProcessingAllowed }) {
+    async recordConsentAffirmation({ authority }) {
       return {
         affirmationId: affirmationId(),
         policyVersion: LEGAL_PUBLICATION.privacy.lastUpdated,
         coppaVersion: LEGAL_PUBLICATION.coppa.lastUpdated,
         authority,
-        aiProcessingAllowed,
+        // B2 shows the AI-use disclosure above the agreement: the one
+        // enrollment consent covers third-party AI.
+        scope: ENROLLMENT_CONSENT_SCOPE,
+        disclosureVersion: AI_DISCLOSURE_TEXT_VERSION,
         affirmedAt: new Date().toISOString(),
       } satisfies ConsentAffirmation;
     },
@@ -121,16 +127,17 @@ export function bindRealActivationApi(deps: BindDeps): ActivationApiClient {
         pendingCreated = { key, learnerId };
       }
 
-      const scope = affirmation.aiProcessingAllowed
-        ? `${BASE_CONSENT_SCOPE},${THIRD_PARTY_AI_SCOPE}`
-        : BASE_CONSENT_SCOPE;
       // The guardian's on-screen affirmative check is recorded with its
       // HONEST method — an authenticated in-app attestation, not a signed
-      // form (M06). evidenceRef binds the row to the exact policy revision
-      // the adult saw.
+      // form (M06). The scope is exactly what the adult agreed to on B2;
+      // evidenceRef binds the row to the exact policy revision and AI-use
+      // disclosure text the adult saw.
       const granted = await api.grantConsent(learnerId, undefined, "in_app_attestation", {
-        scope,
-        evidenceRef: `activation-v2:${affirmation.affirmationId}:coppa=${affirmation.coppaVersion}`,
+        scope: affirmation.scope,
+        evidenceRef: aiDisclosureEvidenceRef(
+          `activation-v2:${affirmation.affirmationId}:coppa=${affirmation.coppaVersion}`,
+          affirmation.disclosureVersion,
+        ),
       });
       if (granted.status !== "success" || !granted.data) {
         // Learner exists but is INERT: the orchestrator refuses tutoring

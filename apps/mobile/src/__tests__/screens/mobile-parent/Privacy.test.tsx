@@ -29,7 +29,11 @@ jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ setScreen: jest.fn() }),
   useSessionUserId: () => "adult-1",
 }));
-jest.mock("@mobile/features/activation-v2/flag", () => ({ activationV2Enabled: () => true }));
+// The third-party-AI switch is not tied to the activation-v2 rollout: every
+// enrollment consent includes third-party AI (product owner decision
+// 2026-12-03), so parents on legacy builds must be able to turn it off too.
+// The flag is OFF here to prove the switch does not depend on it.
+jest.mock("@mobile/features/activation-v2/flag", () => ({ activationV2Enabled: () => false }));
 
 import { Privacy } from "@mobile/screens/Privacy";
 
