@@ -22,7 +22,7 @@ import {
   unclaimedSweepOutcome,
 } from "./services/unclaimed-completion-sweeper.js";
 import { registerLessonReserveRoutes } from "./routes/lesson-reserve.js";
-import { nightlyReserveFillOnce } from "./services/lesson-reserve-runner.js";
+import { nightlyReserveFillOnce, nightlyReservePairLimit } from "./services/lesson-reserve-runner.js";
 import { sweepReserveOnce } from "./services/lesson-reserve.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
@@ -292,6 +292,10 @@ export async function buildApp() {
     // prepare route itself (bounded per run); the sweep expires,
     // invalidates on version / mode / profile / artifact changes, releases
     // abandoned claims and re-measures the depth gauge. Both fleet-safe.
+    // AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT bounds the pairs per pass
+    // (default 500; "0" turns the pass off); read here so a bad value stops
+    // the boot instead of the first run.
+    const reserveNightlyPairLimit = nightlyReservePairLimit();
     const reserveNightlyHandle = startSafeCron({
       jobName: "lesson-reserve-nightly-fill",
       periodMs: 24 * 60 * 60 * 1000,
@@ -300,7 +304,7 @@ export async function buildApp() {
       ledger: createDrizzleLedger(dbAny),
       log: learningRouteLog.logger as never,
       run: async () => {
-        const stats = await nightlyReserveFillOnce(app, db, { limit: 500 });
+        const stats = await nightlyReserveFillOnce(app, db, { limit: reserveNightlyPairLimit });
         return { status: stats.failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.filled, failed: stats.failed };
       },
     });

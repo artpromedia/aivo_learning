@@ -76,6 +76,15 @@ env:
   AIVO_OWNED_TTS_ENABLED: "true"
   AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
   EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
+  # Nightly reserve fill bound (2026-12-04, owner to confirm). A pair is one
+  # learner and one subject, and the pass generates up to five lessons for it.
+  # On the test bridge a lesson costs about 11 to 25 cents, and the bridge caps
+  # each tenant at $50 a day (AIVO_TEST_BRIDGE_DAILY_CAP_CENTS), which tutoring
+  # and the E2E runs share. 10 pairs keeps a night with every store empty to
+  # about $12.50. Hub reads, claims and completions still fill outside this
+  # bound. Production leaves it unset (500): with the authored fallback on,
+  # production's prepare route answers a fill with not_llm_required.
+  AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT: "10"
 
 readinessProbe:
   httpGet:
