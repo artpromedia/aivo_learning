@@ -4,7 +4,9 @@
  * What MUST hold (and what each test pins):
  *   1. CONSENT ORDER: createConsentedLearner calls the real createLearner and
  *      then the real grantConsent — one logical operation — and the grant
- *      carries the `third_party_ai` scope token ONLY when the adult opted in.
+ *      records exactly the scope the adult agreed to on B2: the ONE
+ *      enrollment consent, `ai_tutoring,data_processing,third_party_ai`
+ *      (owner decision 2026-12-03), with the disclosure text version.
  *   2. RETRY IDEMPOTENCY: a failed grant retried does NOT mint a second
  *      learner; it finishes the grant on the one already created.
  *   3. DUPLICATE GUARD: an existing same-named learner on the real roster
@@ -38,7 +40,8 @@ const AFFIRMATION = {
   policyVersion: "August 26, 2026",
   coppaVersion: "August 15, 2026",
   authority: "parent" as const,
-  aiProcessingAllowed: false,
+  scope: "ai_tutoring,data_processing,third_party_ai",
+  disclosureVersion: "enrollment-ai-disclosure/2026-12-03",
   affirmedAt: "2026-08-26T00:00:00.000Z",
 };
 
@@ -52,7 +55,7 @@ beforeEach(() => {
 });
 
 describe("createConsentedLearner", () => {
-  it("creates then grants as one operation, with the base scope when AI was declined", async () => {
+  it("creates then grants as one operation, with exactly the enrollment scope (third-party AI included)", async () => {
     (mocked.createLearner as jest.Mock).mockResolvedValue({ status: "success", data: { id: "l-1" } });
     (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
 
@@ -75,25 +78,39 @@ describe("createConsentedLearner", () => {
     expect(guardianId).toBeUndefined();
     // M06: the guardian's on-screen affirmation is recorded honestly.
     expect(method).toBe("in_app_attestation");
-    expect(opts.scope).toBe("ai_tutoring,data_processing");
-    expect(opts.scope).not.toContain("third_party_ai");
-    // The evidence reference binds the row to the exact policy the adult saw.
-    expect(opts.evidenceRef).toContain("activation-v2:affirmation-test-1");
-    expect(opts.evidenceRef).toContain("coppa=August 15, 2026");
+    expect(opts.scope).toBe("ai_tutoring,data_processing,third_party_ai");
+    // The evidence reference binds the row to the exact policy and the exact
+    // AI-use disclosure text the adult saw.
+    expect(opts.evidenceRef).toBe(
+      "activation-v2:affirmation-test-1:coppa=August 15, 2026;policy-text=enrollment-ai-disclosure/2026-12-03",
+    );
   });
 
-  it("adds the third_party_ai scope token ONLY when the adult opted in", async () => {
+  it("records the disclosure version captured at agreement, not whatever is current at grant time", async () => {
     (mocked.createLearner as jest.Mock).mockResolvedValue({ status: "success", data: { id: "l-1" } });
     (mocked.grantConsent as jest.Mock).mockResolvedValue({ status: "success", data: { id: "c-1", status: "active" } });
 
     await bind().createConsentedLearner({
       nickname: "Alex",
       grade: "3",
-      affirmation: { ...AFFIRMATION, aiProcessingAllowed: true },
+      affirmation: { ...AFFIRMATION, disclosureVersion: "enrollment-ai-disclosure/earlier" },
     });
 
     const opts = (mocked.grantConsent as jest.Mock).mock.calls[0][3];
     expect(opts.scope).toBe("ai_tutoring,data_processing,third_party_ai");
+    expect(opts.evidenceRef).toBe(
+      "activation-v2:affirmation-test-1:coppa=August 15, 2026;policy-text=enrollment-ai-disclosure/earlier",
+    );
+  });
+
+  it("the local affirmation itself carries the enrollment scope and the disclosure version", async () => {
+    const affirmation = await bind().recordConsentAffirmation({ authority: "parent" });
+    expect(affirmation.scope).toBe("ai_tutoring,data_processing,third_party_ai");
+    expect(affirmation.disclosureVersion).toBe("enrollment-ai-disclosure/2026-12-03");
+    expect(affirmation.authority).toBe("parent");
+    // Local only: nothing is transmitted before a learner exists.
+    expect(mocked.grantConsent).not.toHaveBeenCalled();
+    expect(mocked.createLearner).not.toHaveBeenCalled();
   });
 
   it("retries a failed grant WITHOUT minting a second learner", async () => {

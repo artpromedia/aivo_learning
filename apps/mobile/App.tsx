@@ -171,6 +171,7 @@ import { IepImport } from "@mobile/screens/IepImport";
 import { Onboarding } from "@mobile/screens/Onboarding";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 import { AdultJourneyEntry, AdultJourneyWorkspace } from "@mobile/screens/AdultJourneyWorkspace";
+import { ThirdPartyAiConsentPrompt } from "@mobile/components/consent/ThirdPartyAiConsentPrompt";
 import { GuestAdultWorkspace } from "@mobile/adultJourney/GuestAdultWorkspace";
 import type { Route as AdultWorkspaceRoute } from "@aivo/adult-journeys";
 import { SignedInAdultInvitation } from "@mobile/screens/SignedInAdultInvitation";
@@ -592,6 +593,10 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
       </View>
     </View>
   );
+  // Parent home also carries the one-time third-party-AI question for
+  // families whose consent predates the AI disclosure. It renders nothing for
+  // everyone else. It sits after the home content, so it never moves the
+  // learner cards and calls to action a parent (or a Maestro flow) looks for.
   if (tablet) {
     return (
       <View style={{ flex: 1, flexDirection: "row", backgroundColor: C.slateSurface }}>
@@ -604,7 +609,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
               and must not gate sign-in flows (run #78: login-parent signed in
               fine, then timed out on Learners-tab-only copy). */}
           <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 28, paddingBottom: 48, maxWidth: contentWidth(screen), width: "100%", alignSelf: "center" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
-            <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}</ScreenBody>
+            <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}{role==="parent" && screen==="home" && <ThirdPartyAiConsentPrompt/>}</ScreenBody>
           </KeyboardAwareScrollView>
         </View>
       </View>
@@ -616,7 +621,7 @@ function AdultApp({ tablet, invitation }: { tablet: boolean; invitation:Incoming
       {header}
       <KeyboardAwareScrollView testID={`shell-body-${role}`} contentContainerStyle={{ padding: 18, paddingBottom: 120, width: "100%" }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} bottomOffset={24}>
         {screen==="home" && !["parent","caregiver","learner","teacher","therapist"].includes(role) ? <RequestInbox /> : null}
-        <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}</ScreenBody>
+        <ScreenBody screen={screen}>{screen==="home" && <AdultJourneyEntry/>}{body}{role==="parent" && screen==="home" && <ThirdPartyAiConsentPrompt/>}</ScreenBody>
       </KeyboardAwareScrollView>
       <BottomTabs role={role} onMore={() => setMenu(true)} />
       <NavSheet role={role} open={menu} onClose={() => setMenu(false)} />

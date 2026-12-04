@@ -24,8 +24,11 @@ vi.mock("next/link", () => ({
   }) => <a href={href}>{children}</a>,
 }));
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }));
+const grantConsentMock = vi.hoisted(() =>
+  vi.fn(async (..._args: unknown[]) => ({ status: "success" as const })),
+);
 vi.mock("@/lib/api", () => ({
-  grantConsent: async () => ({ status: "success" }),
+  grantConsent: grantConsentMock,
 }));
 vi.mock("@/components/brand/AivoLogo", () => ({
   AivoLogo: () => <img alt="Aivo Learning" />,
@@ -196,6 +199,60 @@ describe("generated discovery web journeys", () => {
     }));
     await mount(learner);
     assert.doesNotMatch(host.textContent!, /Historical|Governed/);
+  });
+  it("the guardian consent gate states the AI use and records exactly the enrollment scope, third-party AI included", async () => {
+    grantConsentMock.mockClear();
+    mockService(() => ({
+      status: "unavailable",
+      reason: "consent",
+      message: "Consent required",
+      retryable: false,
+    }));
+    await mount(
+      <DiscoveryLearner
+        learnerId="child"
+        name="Mira"
+        context="parent"
+        home="/parent"
+        preparation={{}}
+        legacy={<p>Historical session</p>}
+        alternate={<p>Governed pathway</p>}
+      />,
+    );
+    // The AI-use disclosure sits above the agreement, every line of it.
+    const disclosure = host.querySelector('[data-testid="ai-use-disclosure"]');
+    assert.ok(disclosure, "missing AI-use disclosure");
+    assert.deepEqual(
+      [...disclosure.querySelectorAll("li")].map((li) => li.textContent),
+      ["lessons", "sources", "provider", "permission"],
+    );
+    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"]');
+    assert.ok(checkbox);
+    assert.equal(checkbox.checked, false, "the agreement starts unchecked");
+    assert.equal(
+      Boolean(disclosure.compareDocumentPosition(checkbox) & Node.DOCUMENT_POSITION_FOLLOWING),
+      true,
+      "the disclosure comes before the agreement",
+    );
+    const cta = button("consentGate.cta");
+    assert.equal(cta.disabled, true);
+    await click(cta);
+    assert.equal(grantConsentMock.mock.calls.length, 0);
+
+    await click(checkbox);
+    await click(button("consentGate.cta"));
+    assert.deepEqual(grantConsentMock.mock.calls, [
+      [
+        "child",
+        undefined,
+        "in_app_attestation",
+        {
+          scope: "ai_tutoring,data_processing,third_party_ai",
+          evidenceRef:
+            "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+        },
+      ],
+    ]);
   });
   it("pins approval to the displayed report, prints the report alone and requires an explicit adult review", async () => {
     const posts: unknown[] = [];

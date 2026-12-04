@@ -61,7 +61,7 @@ export function ChoiceCard(p: {
   );
 }
 
-/** Labeled switch row (C3 sensory prefs, B3 AI toggle). */
+/** Labeled switch row (C3 sensory prefs). */
 export function ToggleRow(p: {
   title: string;
   sub?: string;

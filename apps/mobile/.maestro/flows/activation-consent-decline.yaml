@@ -1,6 +1,7 @@
-# Activation v2 — consent decline paths. COPPA decline exits clean (to the
-# parent home — nothing stored, no learner exists); partner-AI decline keeps
-# the FULL first-party experience and the receipt records the choice.
+# Activation v2 — consent decline path. COPPA decline ("not ready") exits
+# clean (to the parent home — nothing stored, no learner exists). The ONE
+# consent covers AI (owner decision 2026-12-03): there is no separate
+# partner-AI step to decline; parents turn third-party AI off in Privacy.
 appId: com.aivo.mobile
 name: activation-consent-decline
 tags:

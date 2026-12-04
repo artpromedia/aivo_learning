@@ -3101,7 +3101,7 @@ test("baseline guardian consent uses the ordinary scoped parent route with synth
     action: "grant",
     learnerId: LEARNER_UUID,
     method: "in_app_attestation",
-    scope: "ai_tutoring,data_processing",
+    scope: "ai_tutoring,data_processing,third_party_ai",
     evidenceRef: "e2e-fixture:android-1-1:baseline-handoff",
   });
 });

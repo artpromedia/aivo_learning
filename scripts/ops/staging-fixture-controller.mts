@@ -1331,10 +1331,13 @@ export function buildLiveApi(
         return env.data.active;
       },
       async grantGuardianConsent(session, learnerId, evidenceRef) {
+        // The enrollment scope mobile activation grants since the one consent
+        // covers AI (owner decision 2026-12-03), third-party AI included, so a
+        // fixture learner is never one the parent's ask-once question is for.
         const r = await req(
           "POST",
           "/api/compliance/consent",
-          { action: "grant", learnerId, method: "in_app_attestation", scope: "ai_tutoring,data_processing", evidenceRef },
+          { action: "grant", learnerId, method: "in_app_attestation", scope: "ai_tutoring,data_processing,third_party_ai", evidenceRef },
           session,
         );
         const env = r.json as Envelope<{ id?: string; status?: string }> | null;

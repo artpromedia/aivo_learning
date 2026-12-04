@@ -27,6 +27,11 @@ const get = async (learnerId: string) => {
   const { GET } = await import("../../app/api/compliance/consent/route");
   return GET(new Request(`http://localhost/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`));
 };
+const getDecision = async (learnerId: string) => {
+  const { GET } = await import("../../app/api/compliance/consent/route");
+  return GET(new Request(`http://localhost/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}&include=third_party_ai_decision`));
+};
+type DecisionData = StatusData & { guardianActive: boolean; thirdPartyAiEverGranted: boolean };
 const post = async (body: unknown) => {
   const { POST } = await import("../../app/api/compliance/consent/route");
   return POST(new Request("http://localhost/api/compliance/consent", { method: "POST", body: JSON.stringify(body) }));
@@ -43,6 +48,8 @@ beforeAll(async () => {
   await db.insert(s.learners).values([
     { id: "cs-ari", tenantId: T, firstName: "Ari", lastName: "Stone", grade: "Grade 2", guardianIds: ["cs-parent"] },
     { id: "cs-other", tenantId: T, firstName: "Bea", lastName: "Lopez", grade: "Grade 4", guardianIds: ["cs-stranger"] },
+    { id: "cs-cal", tenantId: T, firstName: "Cal", lastName: "Stone", grade: "Grade 3", guardianIds: ["cs-parent"] },
+    { id: "cs-dee", tenantId: T, firstName: "Dee", lastName: "Stone", grade: "Grade 1", guardianIds: ["cs-parent"] },
   ]).onConflictDoNothing();
   const { sealSession } = await import("../../lib/auth/cookie-crypto");
   currentCookie = await sealSession({ userId: "cs-parent", role: "parent", tenantId: T });
@@ -97,6 +104,51 @@ describe("GET /api/compliance/consent?learnerId=", () => {
     const rows = await (await getDb()).select().from(s.consents).where(and(eq(s.consents.learnerId, "cs-ari"), eq(s.consents.status, "active")));
     expect(rows).toHaveLength(1);
     expect(rows[0].scope).not.toContain("third_party_ai");
+  });
+
+  it("include=third_party_ai_decision reports the facts the one-time question needs; the default shape is unchanged", async () => {
+    // Nothing on file: no guardian decision, so nothing to ask about.
+    let decision = await json<DecisionData>(await getDecision("cs-cal"));
+    expect(decision.data).toEqual({ learnerId: "cs-cal", active: false, thirdPartyAi: false, guardianActive: false, thirdPartyAiEverGranted: false });
+
+    // A consent from before the AI disclosure (base scope only): ask.
+    expect((await post({ action: "grant", learnerId: "cs-cal", method: "in_app_attestation" })).status).toBe(200);
+    decision = await json<DecisionData>(await getDecision("cs-cal"));
+    expect(decision.data).toEqual({ learnerId: "cs-cal", active: true, thirdPartyAi: false, guardianActive: true, thirdPartyAiEverGranted: false });
+    // The plain read keeps its exact legacy shape.
+    expect((await json<StatusData>(await get("cs-cal"))).data).toEqual({ learnerId: "cs-cal", active: true, thirdPartyAi: false });
+
+    // Agreeing on the question (the existing grant path) records it ...
+    const agreed = await json<{ updated: boolean; allowed?: boolean }>(await post({
+      action: "set_ai_processing", learnerId: "cs-cal", allowed: true,
+      evidenceRef: "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-03",
+    }));
+    expect(agreed.data).toMatchObject({ updated: true, allowed: true });
+    decision = await json<DecisionData>(await getDecision("cs-cal"));
+    expect(decision.data).toEqual({ learnerId: "cs-cal", active: true, thirdPartyAi: true, guardianActive: true, thirdPartyAiEverGranted: true });
+
+    // ... and turning it off later in Privacy settings never brings the question back.
+    await post({ action: "set_ai_processing", learnerId: "cs-cal", allowed: false });
+    decision = await json<DecisionData>(await getDecision("cs-cal"));
+    expect(decision.data).toEqual({ learnerId: "cs-cal", active: true, thirdPartyAi: false, guardianActive: true, thirdPartyAiEverGranted: true });
+  });
+
+  it("an enrollment grant records exactly ai_tutoring,data_processing,third_party_ai; nothing is left to ask", async () => {
+    const granted = await post({
+      action: "grant", learnerId: "cs-dee", method: "in_app_attestation",
+      scope: "ai_tutoring,data_processing,third_party_ai",
+      evidenceRef: "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+    });
+    expect(granted.status).toBe(200);
+    const { getDb } = await import("../db/client");
+    const s = await import("../db/schema");
+    const { and, eq } = await import("drizzle-orm");
+    const rows = await (await getDb()).select().from(s.consents).where(and(eq(s.consents.learnerId, "cs-dee"), eq(s.consents.status, "active")));
+    expect(rows).toHaveLength(1);
+    expect(rows[0].scope).toBe("ai_tutoring,data_processing,third_party_ai");
+    expect(rows[0].evidenceRef).toBe("web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03");
+    const decision = await json<DecisionData>(await getDecision("cs-dee"));
+    expect(decision.data).toEqual({ learnerId: "cs-dee", active: true, thirdPartyAi: true, guardianActive: true, thirdPartyAiEverGranted: true });
   });
 
   it("refuses anonymous callers", async () => {

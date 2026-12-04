@@ -7040,12 +7040,13 @@ export const grantConsent = (
   method: "signed_form" | "credit_card" | "gov_id" | "district_authority" | "in_app_attestation" = "district_authority",
   // Optional consent SCOPE tokens (comma-separated) — the route already
   // accepts them; the server defaults to "ai_tutoring,data_processing" when
-  // absent. Activation v2 passes "third_party_ai" here iff the adult
-  // affirmatively opted in on the AI-disclosure step (B3), following the same
-  // per-scope structural-gate pattern as `speech_capture`
-  // (apps/web/src/server/services/compliance/consent.ts). `evidenceRef`
-  // carries the versioned affirmation reference (policy revision + surface),
-  // so the row records WHICH policy text the adult saw.
+  // absent. Every enrollment consent surface shows the AI-use disclosure and
+  // passes ENROLLMENT_CONSENT_SCOPE ("ai_tutoring,data_processing,
+  // third_party_ai"; lib/consent/enrollment-ai-consent.ts, owner decision
+  // 2026-12-03), following the same per-scope structural-gate pattern as
+  // `speech_capture` (apps/web/src/server/services/compliance/consent.ts).
+  // `evidenceRef` carries the versioned affirmation reference (surface +
+  // disclosure text version), so the row records WHICH text the adult saw.
   opts?: { scope?: string; evidenceRef?: string },
 ) =>
   call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method, ...(opts?.scope ? { scope: opts.scope } : {}), ...(opts?.evidenceRef ? { evidenceRef: opts.evidenceRef } : {}) }) });
