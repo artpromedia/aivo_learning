@@ -15,7 +15,10 @@ Design invariants (Prompt T0 / D7):
     ``vision_ocr``.
   * Adaptive thinking (``thinking`` omitted) with explicit
     ``output_config.effort`` per role (``low`` for tutor/homework/vision_ocr,
-    ``medium`` for lesson_generation/leveling/reviewer).
+    ``medium`` for lesson_generation/leveling/reviewer). ``max_tokens`` bounds
+    thinking AND the answer together, so each request gets the caller's
+    answer budget plus a thinking headroom for its effort
+    (``THINKING_HEADROOM_TOKENS``, the same allowance as the legacy fallback).
   * NEVER sends ``temperature``, ``top_p``, ``top_k``, assistant prefill, or
     forced ``tool_choice`` (all return HTTP 400 on current models).
   * Structured outputs use ``output_config.format``.
@@ -101,6 +104,19 @@ _STREAMING_ROLES: frozenset[str] = frozenset({"lesson_generation", "leveling"})
 _STREAMING_MAX_TOKENS_THRESHOLD = 2048
 #: Requests with at least this many max_tokens are streamed (SDK HTTP timeouts).
 STREAMING_MAX_TOKENS_THRESHOLD = _STREAMING_MAX_TOKENS_THRESHOLD
+
+#: Extra max_tokens per effort. Adaptive thinking spends from ``max_tokens``
+#: before the answer does, so a caller's answer budget sent as is comes back
+#: cut off (``stop_reason: max_tokens``) once the model thinks: a 4096-token
+#: lesson reply did on every staging lesson generation. The caller's budget
+#: stays the answer's and thinking spends from this headroom instead. Shared
+#: with the legacy fallback (``llm_gateway.FALLBACK_THINKING_HEADROOM_TOKENS``).
+THINKING_HEADROOM_TOKENS: dict[str, int] = {"low": 2048, "medium": 8192}
+
+
+def with_thinking_headroom(max_tokens: int, effort: str) -> int:
+    """The ``max_tokens`` to send: the caller's answer budget plus the thinking headroom for ``effort``."""
+    return max_tokens + THINKING_HEADROOM_TOKENS.get(effort, THINKING_HEADROOM_TOKENS["medium"])
 
 
 class TestBridgeError(RuntimeError):
@@ -577,14 +593,19 @@ def _build_request_kwargs(
     max_tokens: int,
     response_format: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    """Assemble Messages API kwargs strictly adhering to Prompt T0 constraints."""
+    """Assemble Messages API kwargs strictly adhering to Prompt T0 constraints.
+
+    ``max_tokens`` is the caller's answer budget; the request carries it plus
+    the thinking headroom for the role's effort (``with_thinking_headroom``).
+    """
+    effort = config.effort_for_role(role)
     return build_messages_kwargs(
         model=config.model_for_role(role),
-        effort=config.effort_for_role(role),
+        effort=effort,
         system_prompt=system_prompt,
         user_prompt=user_prompt,
         messages=messages,
-        max_tokens=max_tokens,
+        max_tokens=with_thinking_headroom(max_tokens, effort),
         response_format=response_format,
     )
 
@@ -753,10 +774,17 @@ async def invoke_test_bridge(
         response_format=response_format,
     )
     model = kwargs["model"]
+    # A non-streamed request waits for the whole reply on one read
+    # (timeout_seconds). Streamed: the long roles, a large answer budget, and
+    # any effort above ``low``, whose thinking headroom alone is 8192 tokens.
     use_stream = (
         stream
         if stream is not None
-        else (role in _STREAMING_ROLES or max_tokens >= _STREAMING_MAX_TOKENS_THRESHOLD)
+        else (
+            role in _STREAMING_ROLES
+            or max_tokens >= _STREAMING_MAX_TOKENS_THRESHOLD
+            or config.effort_for_role(role) != "low"
+        )
     )
     sdk_client = client if client is not None else _create_client(config)
     started = time.monotonic()
@@ -924,6 +952,7 @@ __all__ = [
     "PROVIDER_ANTHROPIC",
     "SERVED_BY_TEST_BRIDGE",
     "SERVER_SIDE_FALLBACK_BETA",
+    "THINKING_HEADROOM_TOKENS",
     "HostedMediaForbidden",
     "TestBridgeBudgetUnavailable",
     "TestBridgeConfig",
@@ -940,4 +969,5 @@ __all__ = [
     "resolve_bridge_role",
     "test_bridge_config",
     "test_bridge_status_snapshot",
+    "with_thinking_headroom",
 ]

@@ -281,6 +281,63 @@ async def test_bridge_allows_lesson_generation_and_uses_official_sdk_without_sam
 
 
 @pytest.mark.asyncio
+async def test_max_tokens_carries_thinking_headroom_so_a_full_lesson_is_not_cut_off(bridge_env):
+    """Opus 5.5 always thinks (adaptive) and ``max_tokens`` bounds thinking AND
+    the answer. Sent as is, the 4096-token lesson budget came back at
+    ``stop_reason: max_tokens`` on staging (2026-12-04), so every lesson was
+    withheld. The caller's budget stays the answer's; thinking gets the
+    headroom for the role's effort, the same table as the legacy fallback."""
+    schema = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "lesson_unit",
+            "schema": {
+                "type": "object",
+                "required": ["title"],
+                "properties": {"title": {"type": "string"}},
+            },
+        },
+    }
+    bridge_env.client.message = _fake_sdk_message('{"title":"Equivalent Fractions"}')
+    lesson_routing = RoutingContext(
+        signals=RoutingSignals(task_type="lesson_generation"),
+        learner_ref="persona-ws8-grade7-soccer",
+    )
+    await gateway.generate_completion(
+        "Write a grade-4 readable math lesson.",
+        "Teach equivalent fractions.",
+        max_tokens=4096,
+        tenant_id="tenant-ws8-family",
+        prompt_version="lesson_studio_v1/1",
+        response_format=schema,
+        routing=lesson_routing,
+        purpose="lesson_generation",
+    )
+    (lesson_call,) = bridge_env.client.stream_calls
+    assert lesson_call["output_config"]["effort"] == "medium"
+    assert lesson_call["max_tokens"] == 4096 + tb.THINKING_HEADROOM_TOKENS["medium"] == 12288
+
+    # A low-effort tutor turn gets the small headroom and, as before, is not streamed.
+    bridge_env.client.message = _fake_sdk_message()
+    tutor_routing = RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"),
+        learner_ref="persona-ws8-grade7-soccer",
+    )
+    await gateway.generate_chat_completion(
+        [{"role": "user", "content": "Explain unit rate."}],
+        max_tokens=300,
+        tenant_id="tenant-ws8-family",
+        routing=tutor_routing,
+    )
+    (tutor_call,) = bridge_env.client.create_calls
+    assert tutor_call["output_config"]["effort"] == "low"
+    assert tutor_call["max_tokens"] == 300 + tb.THINKING_HEADROOM_TOKENS["low"]
+
+    # The legacy fallback spends from the same table, so the two paths cannot drift.
+    assert gateway.FALLBACK_THINKING_HEADROOM_TOKENS is tb.THINKING_HEADROOM_TOKENS
+
+
+@pytest.mark.asyncio
 async def test_non_bridge_tenant_never_uses_bridge_for_lesson_generation(bridge_env, monkeypatch):
     # Even if legacy fallback is enabled for another tenant, lesson_generation stays excluded!
     monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "true")

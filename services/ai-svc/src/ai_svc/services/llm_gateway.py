@@ -25,6 +25,7 @@ from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_conf
 from .anthropic_test_bridge import (
     SERVED_BY_TEST_BRIDGE,
     STREAMING_MAX_TOKENS_THRESHOLD,
+    THINKING_HEADROOM_TOKENS,
     TestBridgeBudgetUnavailable,
     TestBridgeConfig,
     TestBridgeDegraded,
@@ -253,8 +254,9 @@ def _thinking_config(model: str) -> dict | None:
 
 #: Extra max_tokens per effort for the Anthropic fallback. `max_tokens` bounds
 #: adaptive thinking AND the answer together, so the caller's answer budget is
-#: kept intact and thinking spends from this headroom instead (A1).
-FALLBACK_THINKING_HEADROOM_TOKENS = {"low": 2048, "medium": 8192}
+#: kept intact and thinking spends from this headroom instead (A1). The test
+#: bridge applies the same table (anthropic_test_bridge.with_thinking_headroom).
+FALLBACK_THINKING_HEADROOM_TOKENS = THINKING_HEADROOM_TOKENS
 
 
 def _fallback_effort(routing: RoutingContext | None, response_format: dict | None) -> str:
