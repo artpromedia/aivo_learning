@@ -88,6 +88,10 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // teacher/teaching-preview. The served learner surface is
     // studio/[occurrenceId] above.
     "studio-preview": { mobileScreen: "web-handoff", component: "WebHandoff" },
+    // Enrichment activity (web /learner/enrichment/[id]): the Today launcher
+    // links an enrichment offer here. Mobile has no enrichment runner yet, so
+    // the link opens the web page instead of a dead native destination.
+    "enrichment/[id]": { mobileScreen: "web-handoff", component: "WebHandoff" },
     // Learner quiz list (web /learner/quizzes). The take surface is the GLOBAL
     // /quiz/[id] route (GLOBAL_ROUTE_PARITY below) which the same screen hosts
     // by consuming intent.params.id.
