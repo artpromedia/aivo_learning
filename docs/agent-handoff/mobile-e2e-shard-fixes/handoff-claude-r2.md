@@ -128,6 +128,20 @@ Rollover commit (`30094a86`, owner decision 2026-12-03):
 - `docs/aivo-model-program/serve-today-2026-11-28/HOSTED_VENDOR_WINDOW_RUNBOOK.md`: the decision, the next extension's timing, the lessons row after the date, DV-1a limited to incidents.
 - `scripts/ci/check-hosted-vendor-window.mjs`, `.github/workflows/hosted-vendor-window-reminder.yml`: messages point to the extension first.
 
+Lookahead (in `d9af1d6f`, a work-in-progress snapshot I could not rewrite because force-push is not permitted here; reviewed afterwards, see decision 12):
+
+- `services/learning-svc/src/services/lesson-reserve.ts`: `RESERVE_CURRENT_OBJECTIVE_LESSONS` 3 and `RESERVE_NEXT_OBJECTIVE_LESSONS` 2; `fillShellReserve` takes `targetLessons` (default 5); plan days across the whole store; `totalDepth` and the alert on the whole store; `_invalidateMismatched` spares other objectives' lesson-shell rows; `invalidateOffPlanObjectives`.
+- `services/learning-svc/src/services/lesson-reserve-runner.ts`: `driveShellReserveFill` fills the current objective, then the next one (`reserveAssumeMastered: [s0]`, share next), then withdraws rows of objectives that are neither.
+- `services/learning-svc/src/routes/lesson-shell.ts`: `reserveShare` and `reserveAssumeMastered`, honoured only for the filler's identity (400 `invalid_reserve_fill_request` otherwise malformed); fill answers carry `objectiveId`; the post-serve refill targets 3.
+- `services/learning-svc/src/services/skill-evidence-state.ts`: `assumedMasteredEvidence`.
+- `services/learning-svc/tests/{lesson-reserve.integration,ws6-reserve-rls-offline}.test.ts`: the 3 + 2 split, the acceptance test (a next-objective row served with no model call once the learner reaches it), claims keep the next objective's rows, the runner follows the plan, totals, field validation.
+
+Consent (`af9b2660` and `d9af1d6f` snapshots, completed in `ac936520`):
+
+- Web: `apps/web/src/lib/consent/{enrollment-ai-consent,useThirdPartyAiPrompt}.ts`, `components/consent/AiUseDisclosure.tsx`, `components/parent/privacy/ThirdPartyAiConsentPrompt.tsx` (mounted in `ParentShell`), the enrollment grants in `DiscoveryLearner.tsx`, `AdaptiveBaselineRunner.tsx` and `onboarding/brain-review/page.tsx`, `GET /api/compliance/consent?include=third_party_ai_decision` (`getThirdPartyAiDecisionFacts`), `messages/*.json` (10 locales), `docs/i18n/platform-i18n-matrix.json`, tests.
+- Mobile: activation v2 B2 carries the disclosure and grants the enrollment scope; B3/B4 removed (`activationMachine.ts`, `ActivationFlow.tsx`, `ConsentScreens.tsx`, `bindRealApi.ts`, `activationApi.ts`, analytics); `Baseline.tsx` and `Onboarding.tsx` grants; `components/consent/{AiUseDisclosureNative,ThirdPartyAiConsentPrompt}.tsx` (parent home, after the home content); `Privacy.tsx` switch no longer behind the activation v2 flag; Maestro `activation-happy-path`, `activation-resume-after-kill`, `activation-consent-decline`; tests.
+- `scripts/ops/staging-fixture-controller.mts` and its test: the fixture guardian grant uses the enrollment scope, as activation now does.
+
 ## Decisions and deviations
 
 1. **B1 scope of "never authored".** Under the bridge with the flag off, both authored paths are closed: generation failure with no reserve (typed 503 `lesson_generation_unavailable`) and the served-gate refusal (typed 503 `lesson_gate_failed`, no authored second pass). Non-bridge tenants under `llm_test_bridge` still get authored lessons; that is the bridge's definition and the prompt did not change it.
@@ -151,6 +165,10 @@ Rollover commit (`30094a86`, owner decision 2026-12-03):
 
 10. **Stored first (owner direction 2026-12-03).** The owner explained that lessons are generated ahead so a learner never waits on the network or the model at start time. Where lessons are generated-only, prepare now serves a ready stored lesson first and the post-serve refill replaces it. Reserve rows are made for the learner's current objective and grounding, so this changes latency and model cost, not what is taught. Production keeps fresh first while `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` is "true".
 11. **Rollover (owner decision 2026-12-03).** "Extend before expiry": keep the 14-day guard; each extension is a reviewed release deployed before the date; never fall back to authored lessons on the date. The next extension must be deployed before the end of 2026-12-16 UTC. Stored lessons keep serving through a short gap because serving one makes no model call.
+
+12. **Lookahead (owner direction 2026-12-03, "each learner have their learning plan").** Of the five per subject, three are for the objective the planner picks now and two for the one it picks after that. The acceptance test proves the next objective's stored lesson is served, with no model call, when the learner reaches it through the real path (start, answer, complete, start again). The agent limited the learner-context digest check to rows of the same objective, because that digest differs per objective (IEP goal alignment, per-skill scaffold); otherwise every claim for an IEP learner would wipe the next objective's rows. A stale row of another objective is never served (the claim still requires the digest) and is removed by the runner or expiry. I accepted this.
+13. **One consent covers AI (owner decision 2026-12-03).** Every enrollment consent surface shows the AI use disclosure (models create lessons and the baseline assessment and work with parent-provided assessments; Claude by Anthropic until Aivo's models are qualified) above the agreement and records `third_party_ai`. Existing families whose active guardian consent never carried it are asked once; "Not now" saves nothing on the server and is remembered on the device; a parent who turned it off is never asked again.
+14. **Where the mobile question sits.** The agent put it above the parent home content. A full disclosure there is about a screen tall and would push `parent-home-learner-*` and `parent-home-baseline-start-cta` (asserted by `parent-learner-switch` and `baseline-handoff`) below the fold for any fixture parent with a base-scope learner. I moved it after the home content and made the fixture grant use the enrollment scope. Web keeps it at the top of `<main>`.
 
 ## Commands and results
 
@@ -195,11 +213,31 @@ Later commits, same local setup:
 
 A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`15270763`), then `antigravity/mobile-e2e-bug3-bug4-handoff-scroll` (`203940d1`) cleanly. `devin/e2e-pr2-iep-client` (`71b3f042`) then conflicts in `e2e/fixtures/required-state.yaml`, `scripts/ops/staging-fixture-controller-core.mts`, `scripts/__tests__/staging-fixture-controller.test.mjs` (the transitional `learner.alpha.iep` blocks, as Devin's merge note says) and `docs/agent-handoff/mobile-e2e-shard-fixes/handoff-devin-r2.md` (both branches add it). Not resolved yet: PR 2 is cut from main after PR 1 merges.
 
+Lookahead and consent (agents' runs, then mine where noted):
+
+| Command | Result |
+|---|---|
+| `bash tests/run-tests.sh tests/lesson-reserve.integration.test.ts` | 25/25 pass |
+| the other 20 reserve and empty-cell files | 163 tests: 146 pass, 0 fail, 17 skipped (helm) |
+| full learning-svc suite on the shared `aivo_test` DB | 2118 tests: 2098 pass, 3 fail, 17 skipped. The 3 failures are `completion-reconciler.test.ts` (2) and the `db-certification-gate` case that re-runs it: the reconciler scans the 500 newest completed lesson-shell sessions in 96 hours and the shared DB held 681 newer ones (I counted), so the planted row is never scanned. On a copy with those sessions aged 30 days both files pass 5/5. |
+| `npx tsc --noEmit -p .` (learning-svc) | exit 0 |
+| `cd apps/web && npx vitest run` (17 consent-related files) | 173/173 pass |
+| `cd apps/web && npx tsc --noEmit -p .` | exit 0 |
+| `cd apps/mobile && npx jest` (19 consent-related suites) | 167/167 pass |
+| `cd apps/mobile && npm test` (node tests) | 1543/1543 pass |
+| `cd apps/mobile && npx tsc --noEmit -p .` | exit 0 |
+| i18n audits (`i18n-audit`, call sites, mobile consumption, term consistency, `i18n:check`) | 0 findings |
+| mine, after moving the mobile question: `npx jest third-party-ai-consent-prompt App-shell`; `npx tsc --noEmit -p .` | 12/12 pass; exit 0 |
+| mine: `node --experimental-strip-types --test scripts/__tests__/staging-fixture-controller.test.mjs` | 273/273 pass |
+
 ## Not verified
 
 - Anything against staging or a device.
 - Helm rendering: the helm binary download is refused by this container's proxy, so the rendered-Helm tests skip (17). I checked the value layering with `resolveServiceEnv` from `scripts/ci/check-learning-svc-lesson-mode.mjs`.
 - The Prometheus rule against a live Prometheus. The test checks the expression's series against the exposition format.
+
+- Maestro and Playwright for the consent changes (activation flows, the parent-home question). No device or browser run here.
+- Whether existing staging fixture learners hold base-scope consents. The fixture now grants the enrollment scope for new grants only; a reused learner with a base-scope consent will show the question at the bottom of that parent's home.
 
 ## Open questions for the owner
 
@@ -208,3 +246,7 @@ A scratch worktree on this head merged `codex/mobile-e2e-bug5-ios-gate` (`152707
 3. `AIVO_TEST_BRIDGE_KILL_SWITCH` empties the bridge tenant list (`activeTestBridgeTenants` in `lesson-script-mode.ts`), so every tenant is served authored lessons while it is on. With authored fallback off, should the kill switch pause lessons instead?
 4. Tenants not in the Vault `AIVO_TEST_BRIDGE_TENANTS` list get `authored_only` under `llm_test_bridge`. If every lesson is generated, either every tenant is listed (`*`, each call still gated on guardian third-party AI consent) or unlisted tenants get the typed 503 instead of an authored lesson.
 5. Self-hosted models by 2026-12-15: learning-svc has no per-tenant owned-model generation path. `AIVO_TEST_BRIDGE_CUTOVER_TENANTS` makes `isTestBridgeTenant` false, so a cut-over tenant is served `authored_only`. Generated lessons on owned models need `llm_required`, which needs a sealed eval scorecard for the release image (`pnpm lesson:eval` with `SEAL=1`, `lesson:eval:verify`, the Secret and `lessonScorecard` wiring; content-certification, Phase B). That needs the owner's go-ahead.
+6. `docs` trust copy (`trust.md`) says Anthropic is not used for lesson generation and receives no learner names. The new disclosure says the opposite, accurately for the bridge. Legal and trust copy need the owner's and counsel's update; I did not edit it. `parent.privacy.aiProcessingHint` and `aiProcessingStateOn` may also need new wording.
+7. The nine non-English disclosure translations were written by an agent and need native-speaker and legal review before production.
+8. The mobile offline cache holds at most 3 lessons in total and, after a session, only that subject's (`MOBILE_RESERVE_TARGET_LESSONS` and `syncAfterSession` in `apps/mobile/src/lib/reserveOfflineSync.ts`). Matching the server's 5 per subject changes what `persona-s8-reserve.yaml` sees, and its fixture is set in `mobile-e2e.yml`, so it is left for a follow-up.
+9. `completion-reconciler.test.ts` depends on fewer than 500 newer completed sessions in the shared test DB. A separate fix should isolate it.
