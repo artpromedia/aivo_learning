@@ -228,26 +228,6 @@ export function requestReserveFill(
   return queued;
 }
 
-/** Pairs per nightly pass when AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT is unset. */
-export const DEFAULT_NIGHTLY_RESERVE_PAIR_LIMIT = 500;
-
-/**
- * The nightly pass's pair bound, from AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT.
- * Each pair generates up to five lessons, so where generation is metered
- * (the test bridge's daily cap) this bounds what one night can spend. "0"
- * turns the nightly pass off; claims, completions and hub reads still fill.
- * Anything but a whole number refuses at boot, so a typo cannot fall back to
- * the larger default.
- */
-export function nightlyReservePairLimit(env: Record<string, string | undefined> = process.env): number {
-  const raw = env.AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT?.trim();
-  if (raw === undefined || raw === "") return DEFAULT_NIGHTLY_RESERVE_PAIR_LIMIT;
-  if (!/^\d+$/.test(raw)) {
-    throw new Error(`AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT must be a whole number of pairs; got "${raw}"`);
-  }
-  return Number(raw);
-}
-
 export interface NightlyStats {
   pairs: number;
   /**
@@ -278,8 +258,6 @@ export async function nightlyReserveFillOnce(
   opts: { limit?: number; tenantId?: string; entitledTutors?: typeof entitledReserveTutors } = {},
 ): Promise<NightlyStats> {
   const limit = opts.limit ?? 200;
-  // A bound of 0 is the nightly pass turned off: nothing is read or generated.
-  if (limit <= 0) return { pairs: 0, bounded: false, filled: 0, refused: 0, failed: 0 };
   const active = await activeReservePairs(db, { ...opts, limit });
   const entitledFor = opts.entitledTutors ?? entitledReserveTutors;
   const pairs: typeof active = [];

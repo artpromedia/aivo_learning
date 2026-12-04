@@ -94,7 +94,7 @@ Sizing (owner direction 2026-12-03): each learner keeps up to 5 generated lesson
 - a lesson completed (`completion`, once per completed session);
 - the hub's first fill;
 - the enrollment and discovery-release fill route;
-- the nightly pass. It covers every active pair, then every other subject the learner is entitled to, at most `AIVO_LESSON_RESERVE_NIGHTLY_PAIR_LIMIT` pairs per run (default 500; "0" turns the pass off; `lesson_reserve.nightly_bounded` is logged when it stops early). Staging sets 10: each pair generates up to five lessons at about 11 to 25 cents each, and the bridge's $50 per tenant per day cap also has to cover tutoring and the E2E runs. Production leaves it unset, and its fills generate nothing while the authored fallback is on (`not_llm_required`).
+- the nightly pass. It covers every active pair, then every other subject the learner is entitled to, at most 500 pairs per run (`lesson_reserve.nightly_bounded` is logged when it stops early).
 
 A subject with no authored lesson at the learner's grade (the "empty authored cell" path) is filled and served from the reserve the same way. Ready rows expire seven days after their plan day. The serve-time and completion refills run only where `AIVO_LESSON_RESERVE_REFILL` is on (the default outside tests).
 
