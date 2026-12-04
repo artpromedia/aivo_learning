@@ -651,7 +651,6 @@ jobs:
             scripts/__tests__/device-invitation-issuer.test.mjs \
             scripts/__tests__/mobile-collab-fixture-path.test.mjs \
             scripts/e2e/__tests__/adopt-fixture-manifest.test.mjs \
-            scripts/e2e/__tests__/lesson-servability.test.mjs \
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
@@ -746,6 +745,7 @@ jobs:
             scripts/ci/__tests__/workflow-list-membership-pipe.test.mjs \
             scripts/ci/__tests__/write-kubeconfig.test.mjs \
             scripts/e2e/__tests__/clerk-journeys-isolation.test.mjs \
+            scripts/e2e/__tests__/lesson-servability.test.mjs \
             scripts/focus/__tests__/check-certification-evidence.test.mjs \
             scripts/ops/__tests__/seed-staging-personas-lj.test.mjs \
             scripts/ops/__tests__/seed-staging-personas.test.mjs \
@@ -2521,6 +2521,14 @@ jobs:
 
       - name: K12-7 committed runtime policy fresh
         run: pnpm release:adaptive-policy:check
+
+      # The 672-journey coverage ledger copies the runtime defaults, policy
+      # digest included, from unserved-coverage-cells.generated.json. Its unit
+      # suite above never compares the committed copy, so a policy change left
+      # the ledger stale on main. This rebuilds it from the built lesson-shell
+      # and fails on any drift in the ledger, its summary or its shards.
+      - name: K12-7 grade learner coverage ledger fresh
+        run: node scripts/curriculum/grade-learner-coverage.mjs --check
 
       - name: K12-7 release scope matrix fresh; statuses computed, never declared
         run: |

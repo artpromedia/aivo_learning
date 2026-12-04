@@ -20,19 +20,6 @@
  *      expiry restarts for the segment (leases are never renewed by time).
  *      A reader slot that lapsed while the lane waited is taken back only if
  *      no writer got in; otherwise the gate fails and nothing runs unguarded.
- *   3. only when the segment takes learner.alpha.progress (the learner-work
- *      group, whose flows start a lesson): the lesson servability probe
- *      (scripts/e2e/lesson-servability.mjs) prepares the lesson the mobile
- *      stage prepares, with the lane's own learner session, and reads the
- *      served-lesson gate's verdict. The controller preflight above proves
- *      the account, not the lesson: run 47167137880's device lanes reported
- *      READY here and then spent 3-6 minutes each on a lesson the gate had
- *      already refused. Runs only once step 2 holds the domains (no other
- *      lane is mid-lesson on this learner), and is required: a refused
- *      lesson exits 4 with the gate codes in the log and in
- *      maestro-report/lesson-servability.jsonl. The verdict is re-read here
- *      rather than trusted from seed-preflight because it can change
- *      between seed time and segment time.
  * release:
  *   `cleanup --lease-resources <domains>` — the controller restores the
  *   domain canonical (restore on release) and only then releases it, so a
@@ -47,13 +34,7 @@
  *   GATE_PLATFORM       android | ios
  *   GATE_WAIT_SECONDS   bounded wait (set by the runner from the plan + budget)
  *   FIXTURE_BASE, RELEASE_SHA, RUNNER_TEMP, FIXTURE_AUTH_TOKEN and the
- *   parent credentials the controller reads; for the servability probe also
- *   MAESTRO_LEARNER_ID, MAESTRO_LESSON_TUTOR_SLUG and the learner PIN digits
- *   the runner already carries for the flows.
- * Exit: 0 acquired · 1 not acquired · 4 acquired but the lesson is not
- * servable · 2 the probe is misconfigured (no learner, tutor or PIN in the
- * environment). The runner calls release after any of them, which frees
- * the domains.
+ *   parent credentials the controller reads.
  */
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -61,11 +42,6 @@ import { join, resolve } from "node:path";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 export const CONTROLLER = join(REPO_ROOT, "scripts", "ops", "staging-fixture-controller.mts");
-export const SERVABILITY_PROBE = join(REPO_ROOT, "scripts", "e2e", "lesson-servability.mjs");
-/** The domain a lesson-starting segment writes (e2e-journey-groups.mjs learner-work). */
-export const LESSON_PROGRESS_DOMAIN = "learner.alpha.progress";
-/** Exit code for "acquired, but the lesson the segment starts is not servable". */
-export const EXIT_LESSON_NOT_SERVABLE = 4;
 
 /**
  * The controller invocations for one gate phase. Pure — unit-tested.
@@ -97,7 +73,7 @@ export function gateCommands(phase, env) {
   if (phase === "acquire") {
     const wait = Number(env.GATE_WAIT_SECONDS ?? "0");
     if (!Number.isFinite(wait) || wait < 0) throw new Error(`GATE_WAIT_SECONDS must be a non-negative number, got "${env.GATE_WAIT_SECONDS}"`);
-    const steps = [
+    return [
       {
         args: ["cleanup", ...common, "--lease-shared-resources", resources],
         required: false,
@@ -118,23 +94,6 @@ export function gateCommands(phase, env) {
           : "take the segment's domains exclusively once every reader lane drained",
       },
     ];
-    if (exclusiveSet.has(LESSON_PROGRESS_DOMAIN)) {
-      steps.push({
-        script: SERVABILITY_PROBE,
-        args: [
-          "--phase", "exclusive-gate",
-          "--learner-alias", "learner.alpha",
-          "--manifest", join(temp, "exclusive-gate-manifest.json"),
-          "--trace-file", join(temp, "maestro-report", "lesson-servability.jsonl"),
-        ],
-        required: true,
-        onlyIfAcquired: true,
-        // The gate exits with the probe's own code: 4 not servable, 2 misconfigured.
-        exitWithStepStatus: true,
-        why: "prove the lesson this segment starts clears the served-lesson gate (the mobile stage's own prepare)",
-      });
-    }
-    return steps;
   }
   if (phase === "release") {
     return [
@@ -159,24 +118,16 @@ if (isMain) {
     process.exit(2);
   }
   let failed = false;
-  let exitCode = 0;
   for (const step of steps) {
-    if (step.onlyIfAcquired && failed) {
-      console.error(`[exclusive-gate] ${phase}: skipped (${step.why}) — the domains were not acquired`);
-      continue;
-    }
     console.error(`[exclusive-gate] ${phase}: ${step.why}`);
-    const res = spawnSync(process.execPath, ["--experimental-strip-types", step.script ?? CONTROLLER, ...step.args], {
+    const res = spawnSync(process.execPath, ["--experimental-strip-types", CONTROLLER, ...step.args], {
       stdio: "inherit",
       env: process.env,
     });
-    if (res.status !== 0 && step.required) {
-      failed = true;
-      if (!exitCode) exitCode = step.exitWithStepStatus && res.status ? res.status : 1;
-    }
+    if (res.status !== 0 && step.required) failed = true;
     if (res.status !== 0 && !step.required) {
       console.error(`[exclusive-gate] best-effort step exited ${res.status}; continuing`);
     }
   }
-  process.exit(failed ? exitCode || 1 : 0);
+  process.exit(failed ? 1 : 0);
 }

@@ -28,7 +28,8 @@ All secrets and tenant lists live in Vault (never in Helm values files):
 | `AIVO_TEST_BRIDGE_MODEL` | `ai-svc` | `claude-opus-5-5` | Default model ID for all 6 roles. |
 | `AIVO_TEST_BRIDGE_MODEL_<ROLE>` | `ai-svc` | inherits `AIVO_TEST_BRIDGE_MODEL` | Per-role override for `TUTOR`, `HOMEWORK`, `LESSON_GENERATION`, `LEVELING`, `REVIEWER`, `VISION_OCR`. |
 | `AIVO_TEST_BRIDGE_EFFORT_<ROLE>` | `ai-svc` | `low` (tutor/homework/vision_ocr), `medium` (lesson_generation/leveling/reviewer) | Explicit `output_config.effort` per role (adaptive thinking; no temperature/top_p/top_k sent). |
-| `AIVO_LESSON_SCRIPT_MODE` | `learning-svc` | `authored_only` | Set to `llm_test_bridge` in staging to generate for bridge tenants (falling back to reserve, then authored) while serving authored lessons to non-bridge tenants. |
+| `AIVO_LESSON_SCRIPT_MODE` | `learning-svc` | `authored_only` | Set to `llm_test_bridge` in staging to generate for bridge tenants (falling back to the learner's reserve of generated lessons, then to the typed 503 `lesson_generation_unavailable`) while serving authored lessons to non-bridge tenants. |
+| `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` | `learning-svc` | `false` | Phase A (owner direction 2026-12-03). `false`: a bridge tenant whose generated lesson cannot be served (generation failed with no reserve lesson ready, or the served-lesson gate refused it) gets the typed 503, never an authored template, as under `llm_required`; the reserve is filled and kept for bridge tenants. `true`: the earlier bridge behaviour (reserve, then authored). Staging `false`; production `true` until staging evidence, then its own PR. |
 | `ANTHROPIC_API_KEY` | `ai-svc` | required when enabled | Sourced from `ai-common-secrets` in Vault. |
 
 ---
@@ -81,3 +82,34 @@ Admin and QA views (`/platform/model-readiness` in `apps/platform-admin`) render
 
 - Grafana dashboard: `infra/grafana/test-bridge-ops.json` (traffic, 24h spend, refusals by `stop_details.category`, SDK errors, daily cap / kill-switch degradations).
 - Live operator snapshot: `GET /api/ai/routing/status` (`testBridge` key).
+- Alert `LessonReserveDepthLow` (`infra/prometheus/staging-platform-works-alerts.yaml`): fires when any learner/tutor pair in a subject has fewer ready reserve lessons than `RESERVE_MIN_LESSONS` for 30 minutes. learning-svc exports the gauge as `lesson_reserve_depth{subject,measure}`, with no service prefix and no tenant or learner label. Every 15-minute reserve sweep refreshes it.
+
+### Reserve depth and the Phase A production evidence
+
+With `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK` off, a bridge learner whose fresh generation fails is served from their reserve of generated lessons, or gets the typed 503 when the reserve is empty.
+
+Sizing (owner direction 2026-12-03): each learner keeps up to 5 generated lessons (`RESERVE_TARGET_LESSONS`) ready per enrolled subject, and a pair below 3 (`RESERVE_MIN_LESSONS`) is alerted. Any trigger refills a pair that is below 5:
+
+- a lesson served fresh or from the reserve (`fresh_serve` / `claim`);
+- a lesson completed (`completion`, once per completed session);
+- the hub's first fill;
+- the enrollment and discovery-release fill route;
+- the nightly pass. It covers every active pair, then every other subject the learner is entitled to, at most 500 pairs per run (`lesson_reserve.nightly_bounded` is logged when it stops early).
+
+A subject with no authored lesson at the learner's grade (the "empty authored cell" path) is filled and served from the reserve the same way. Ready rows expire seven days after their plan day. The serve-time and completion refills run only where `AIVO_LESSON_RESERVE_REFILL` is on (the default outside tests).
+
+The gauge's measures:
+
+| measure | meaning |
+|---|---|
+| `ready_lessons` (`ready_days` is a legacy alias) | ready lessons summed over every learner/tutor pair in the subject |
+| `pairs_below_floor` | learner/tutor pairs below `RESERVE_MIN_LESSONS` |
+| `min_ready_lessons` | the lowest ready depth of any single learner/tutor pair in the subject |
+
+The production PR for Phase A needs every active staging learner's reserve at 3 or more lessons for at least 48 hours. In staging Prometheus:
+
+```promql
+min_over_time(min(lesson_reserve_depth{measure="min_ready_lessons"})[48h:15m]) >= 3
+```
+
+An empty result means the condition failed at some point in the window. The gauge only counts learner/tutor pairs that have had at least one reserve row. A learner who never had a reserve fill is not in it, so also check `lesson_reserve_empty_total` (fresh failures with nothing in reserve) over the same window.

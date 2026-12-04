@@ -83,7 +83,7 @@ import type {
 import { viaService, viaServiceWrite, fixtureFallbackEnabled } from "./wire/transport";
 import { accessMutationHeaders, type AccessMutationOptions } from "./stepup";
 import { parseAccessMutation, parseInviteRevocation, strictAccessResult } from "./mutation-receipt";
-import { parseConsentStatus } from "./consent-status";
+import { parseConsentStatus, parseThirdPartyAiDecisionStatus } from "./consent-status";
 import { parseWebHandoffResult, type WebHandoffReceipt } from "./web-handoffs";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./wire/timeout";
 import { normalizeFreeActivation } from "./wire/free-activation";
@@ -7040,12 +7040,13 @@ export const grantConsent = (
   method: "signed_form" | "credit_card" | "gov_id" | "district_authority" | "in_app_attestation" = "district_authority",
   // Optional consent SCOPE tokens (comma-separated) — the route already
   // accepts them; the server defaults to "ai_tutoring,data_processing" when
-  // absent. Activation v2 passes "third_party_ai" here iff the adult
-  // affirmatively opted in on the AI-disclosure step (B3), following the same
-  // per-scope structural-gate pattern as `speech_capture`
-  // (apps/web/src/server/services/compliance/consent.ts). `evidenceRef`
-  // carries the versioned affirmation reference (policy revision + surface),
-  // so the row records WHICH policy text the adult saw.
+  // absent. Every enrollment consent surface shows the AI-use disclosure and
+  // passes ENROLLMENT_CONSENT_SCOPE ("ai_tutoring,data_processing,
+  // third_party_ai"; lib/consent/enrollment-ai-consent.ts, owner decision
+  // 2026-12-03), following the same per-scope structural-gate pattern as
+  // `speech_capture` (apps/web/src/server/services/compliance/consent.ts).
+  // `evidenceRef` carries the versioned affirmation reference (surface +
+  // disclosure text version), so the row records WHICH text the adult saw.
   opts?: { scope?: string; evidenceRef?: string },
 ) =>
   call<{ id: string; status: string }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "grant", learnerId, ...(guardianId ? { guardianId } : {}), method, ...(opts?.scope ? { scope: opts.scope } : {}), ...(opts?.evidenceRef ? { evidenceRef: opts.evidenceRef } : {}) }) });
@@ -7072,6 +7073,20 @@ export const getConsentStatus = async (learnerId: ID): Promise<Result<ConsentSta
   const result = await call<unknown>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}`);
   if (result.status !== "success") return { status: result.status, error: result.error };
   const data = parseConsentStatus(result.data, learnerId);
+  return data ? { status: "success", data } : { status: "error", error: { code: "INVALID_CONSENT_STATUS", message: "Consent status unavailable" } };
+};
+/** The consent status plus the facts the one-time third-party-AI question
+ * reads (owner decision 2026-12-03; lib/consent/enrollment-ai-consent.ts):
+ * whether an active GUARDIAN decision exists, and whether any consent for the
+ * learner ever carried `third_party_ai`. */
+export interface ThirdPartyAiDecisionStatus extends ConsentStatus {
+  guardianActive: boolean;
+  thirdPartyAiEverGranted: boolean;
+}
+export const getThirdPartyAiDecisionStatus = async (learnerId: ID): Promise<Result<ThirdPartyAiDecisionStatus>> => {
+  const result = await call<unknown>(`/api/compliance/consent?learnerId=${encodeURIComponent(learnerId)}&include=third_party_ai_decision`);
+  if (result.status !== "success") return { status: result.status, error: result.error };
+  const data = parseThirdPartyAiDecisionStatus(result.data, learnerId);
   return data ? { status: "success", data } : { status: "error", error: { code: "INVALID_CONSENT_STATUS", message: "Consent status unavailable" } };
 };
 export const revokeConsent = (learnerId: ID) =>

@@ -48,18 +48,24 @@ tags:
     id: "act-coppa-agree"
 - assertVisible:
     id: "act-coppa-screen"
+# The ONE consent states the AI use (third-party provider included) above the
+# agreement; there is no separate AI step any more (owner decision 2026-12-03).
+- scrollUntilVisible:
+    element:
+      id: "act-coppa-ai-disclosure"
+    direction: DOWN
+    timeout: 20000
+- assertVisible: "How AI is used"
+- scrollUntilVisible:
+    element:
+      id: "act-coppa-checkbox"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "act-coppa-checkbox"
 - tapOn:
     id: "act-coppa-agree"
-# B3 partner-AI disclosure — allow (the decline path is its own flow).
-- assertVisible:
-    id: "act-ai-screen"
-- tapOn:
-    id: "act-ai-toggle"
-- tapOn:
-    id: "act-ai-save"
-# B5 receipt.
+# B5 receipt (agreeing to B2 goes straight here).
 - assertVisible:
     id: "act-receipt-card"
 - tapOn:

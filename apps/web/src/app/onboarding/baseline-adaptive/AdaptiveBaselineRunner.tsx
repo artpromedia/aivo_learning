@@ -75,6 +75,8 @@ import { DiscoveryProgress } from "./DiscoveryProgress";
 import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
 import { learnerNameParam } from "@/lib/onboarding/learner-name";
 import { getConsentStatus, grantConsent } from "@/lib/api";
+import { AiUseDisclosure } from "@/components/consent/AiUseDisclosure";
+import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
 
 /** Break-offer cadence — mirrors @aivo/adaptive-baseline BASELINE_BREAK_EVERY. */
 const BREAK_EVERY = 5;
@@ -319,8 +321,12 @@ function LegacyAdaptiveBaselineRunner({
     if (consentBusy || !attested) return;
     setConsentBusy(true);
     setConsentErr(false);
+    // The one enrollment consent (owner decision 2026-12-03): the AI-use
+    // disclosure sits above the agreement, so the grant records
+    // `third_party_ai` with the base scope and names the text version.
     const res = await grantConsent(learnerId, undefined, "in_app_attestation", {
-      evidenceRef: "web/onboarding/baseline-adaptive#guardian-consent",
+      scope: ENROLLMENT_CONSENT_SCOPE,
+      evidenceRef: aiDisclosureEvidenceRef("web/onboarding/baseline-adaptive#guardian-consent"),
     });
     setConsentBusy(false);
     if (res.status === "success") {
@@ -1202,6 +1208,11 @@ function LegacyAdaptiveBaselineRunner({
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-action" aria-hidden />{t("consentGate.point2")}</li>
             <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-action" aria-hidden />{t("consentGate.point3")}</li>
           </ul>
+          <AiUseDisclosure
+            className="mt-5 rounded-lg bg-surface p-4"
+            headingClassName="text-sm font-extrabold text-ink"
+            listClassName="mt-2 list-disc space-y-1.5 ps-5 text-sm leading-relaxed text-muted"
+          />
           <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border-2 border-[#E5E0F2] p-4 text-sm font-semibold leading-relaxed text-ink">
             <input
               type="checkbox"

@@ -6,6 +6,7 @@ import { getDb } from "@/server/db/client";
 import {
   ConsentValidationError,
   getSpeechCaptureConsentRecord,
+  getThirdPartyAiDecisionFacts,
   hasActiveConsent,
   hasSpeechCaptureConsent,
   hasThirdPartyAiConsent,
@@ -34,6 +35,10 @@ async function currentAccessToken(): Promise<string | null> {
  * the third-party-AI and speech-capture permissions as they actually are (never
  * pre-checked from a guess). Scoped exactly like POST: a parent sees only their
  * own learner.
+ *
+ * `include=third_party_ai_decision` adds `guardianActive` and
+ * `thirdPartyAiEverGranted`: what the parent's one-time third-party-AI question
+ * reads (lib/consent/enrollment-ai-consent.ts). The default shape is unchanged.
  */
 export async function GET(req: Request) {
   return guard(async () => {
@@ -41,7 +46,8 @@ export async function GET(req: Request) {
     if (auth instanceof NextResponse) return auth;
     const url = new URL(req.url);
     const learnerId = url.searchParams.get("learnerId")?.trim() ?? "";
-    const includeSpeech = url.searchParams.get("include") === "speech_capture";
+    const include = url.searchParams.get("include");
+    const includeSpeech = include === "speech_capture";
     if (!learnerId) return fail("VALIDATION", "learnerId required", 400);
     const db = await getDb();
     if (!(await assertCanReadLearner(db, auth.actor, learnerId))) return fail("FORBIDDEN", "Not permitted for this learner", 403);
@@ -49,6 +55,10 @@ export async function GET(req: Request) {
       hasActiveConsent(db, auth.actor.tenantId, learnerId),
       hasThirdPartyAiConsent(db, auth.actor.tenantId, learnerId),
     ]);
+    if (include === "third_party_ai_decision") {
+      const decisionFacts = await getThirdPartyAiDecisionFacts(db, auth.actor.tenantId, learnerId);
+      return ok({ learnerId, active, thirdPartyAi, ...decisionFacts });
+    }
     if (!includeSpeech) {
       return ok({ learnerId, active, thirdPartyAi });
     }

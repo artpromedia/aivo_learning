@@ -14,7 +14,7 @@ What happens after the date if nobody acts:
 | Legacy Anthropic fallback (D1 commit) | Config is inert. Same 503. | Boots. The fallback stays inert. |
 | Speech Buddy, typed turn | Answers as text. `buddyAudioBase64` is empty and `audioUnavailableReason` is set. | ai-svc refuses to boot while `SPEECH_BUDDY_TTS_PROVIDER=openai`. |
 | Speech Buddy, spoken turn | Typed 503 `speech_transcription_unavailable` with `textInput: true`. | Same as above. |
-| Lessons (`llm_test_bridge`) | Bridge tenants get the reserve, then `authored_fallback` with `fallbackReason=ai_unreachable`. Others get authored lessons. | No date logic in learning-svc. |
+| Lessons (`llm_test_bridge`) | Serving a stored reserve lesson needs no model call, so stored lessons keep serving. With `AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true` (production today), bridge tenants get a stored lesson after the fresh call fails or passes its 8 s deadline, then `authored_fallback` with `fallbackReason=ai_unreachable` once the store is empty. With the flag `false`, they get a stored lesson first, then the typed "preparing" state. Tenants outside the bridge get authored lessons. No new lessons are stored until the window reopens. | No date logic in learning-svc. |
 
 CI gates this: `node scripts/ci/check-hosted-vendor-window.mjs` fails 3 days
 before the date while hosted settings remain. `hosted-vendor-window-reminder.yml`
@@ -35,11 +35,25 @@ fails again from 2026-12-13, unless the settings are rolled back first.
 Production serves the new date only after the commit is deployed (section 2);
 until then the running pods still stop hosted egress after 2026-12-05.
 
+Owner decision (2026-12-03): roll over. Until the owned models are qualified
+for learner serving, every expiry is met with an extension (DV-1b), released
+and deployed before the last day passes. Lessons stay generated for every
+tenant, pilot sign-ups included, under the same guardian consent; they are not
+reverted to `authored_only` when the date comes. The next extension is due
+before the end of 2026-12-16 UTC: merge it once the reminder issue opens
+(2026-12-11) and before the CI gate fails (2026-12-13), with a last day of at
+most 14 days after its production deploy day. Repeat for each window until the
+owned models serve.
+
 - **Roll back (DV-1a):** remove the time-boxed keys from
   `values-production-ai-svc.yaml`, set `AIVO_LESSON_SCRIPT_MODE: "authored_only"`
   and remove the bridge lines from `values-production-learning-svc.yaml`. Under
   D1, also set `AIVO_ANTHROPIC_FALLBACK_ENABLED: "false"`, because without a
-  window the fallback is inert in production.
+  window the fallback is inert in production. Since 2026-12-03 this is not the
+  answer to the date. Use it only for an incident that requires hosted calls to
+  stop, and get the owner's decision on the learning-svc step at that time,
+  because `authored_only` conflicts with the direction that lessons are always
+  generated.
 - **Extend (DV-1b):** move `AIVO_HOSTED_VENDORS_PRODUCTION_UNTIL` forward by
   at most 14 days from the deploy day. Update the revert-date comment next to it.
 
@@ -114,8 +128,10 @@ in 15 minutes:
 1. Run `deploy-production.yml` again with the previous certified SHA. This is in
    the last release receipt.
 2. If the problem is the hosted window itself (for example, a boot refusal after
-   the date), deploy the DV-1a rollback commit instead. Extending past 14 days is
-   not allowed. The runtime refuses it.
+   the date), deploy a DV-1b extension commit instead, with a last day at most
+   14 days after the deploy day. Extending past 14 days is not allowed. The
+   runtime refuses it. Deploy the DV-1a rollback commit only when hosted calls
+   must stop (section 1).
 3. Repeat section 3 against the SHA you deployed.
 4. Do not hot-edit ConfigMaps or Vault to re-open hosted egress. The date check
    reads the deployed values. An out-of-band change is not a release.

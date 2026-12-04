@@ -10,8 +10,8 @@ import type { ActivationStep } from "../state/activationMachine.ts";
 export type ActivationEventName =
   | "activation_step_viewed" // {step}
   | "activation_step_completed" // {step, elapsedMs}
-  | "activation_consent_granted" // {policyVersion, aiAllowed}
-  | "activation_consent_declined" // {stage: "coppa"|"ai"}
+  | "activation_consent_granted" // {policyVersion}
+  | "activation_consent_declined" // {stage: "coppa"}
   | "activation_consent_reaffirmed" // {policyVersion}
   | "activation_snapshot_answered" // {questionIndex} — never the answer value
   | "activation_snapshot_saved_for_later" // {questionIndex}
@@ -30,8 +30,7 @@ export type ActivationEventData = Partial<{
   step: ActivationStep;
   elapsedMs: number;
   policyVersion: string;
-  aiAllowed: boolean;
-  stage: "coppa" | "ai";
+  stage: "coppa";
   questionIndex: number;
   status: "ready" | "delayed" | "failed";
   waitedMs: number;

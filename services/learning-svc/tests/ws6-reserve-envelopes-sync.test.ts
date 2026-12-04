@@ -13,6 +13,8 @@ const RESERVE_2 = "44444444-4444-4444-8444-444444444442";
 const RESERVE_3 = "44444444-4444-4444-8444-444444444443";
 const RESERVE_4 = "44444444-4444-4444-8444-444444444444";
 const RESERVE_UNVERIFIED = "44444444-4444-4444-8444-444444444445";
+const RESERVE_5 = "44444444-4444-4444-8444-444444444446";
+const RESERVE_6 = "44444444-4444-4444-8444-444444444447";
 
 function makeReserveRow(overrides: Record<string, unknown> = {}) {
   const future = new Date(Date.now() + 5 * 86_400_000);
@@ -145,13 +147,15 @@ function makeFakeReserveDb(
 }
 
 describe("WS6 — learner lookahead reserve envelope download and offline response sync", () => {
-  it("downloads up to 3 ready gate-verified envelopes per subject with answer keys stripped", async () => {
+  it("downloads up to 5 ready gate-verified envelopes per subject with answer keys stripped", async () => {
     const rows = [
       makeReserveRow({ id: RESERVE_1, generationId: "env-1" }),
       makeReserveRow({ id: RESERVE_2, generationId: "env-2" }),
       makeReserveRow({ id: RESERVE_UNVERIFIED, generationId: "env-bad", safetyGateResult: { passed: false } }),
       makeReserveRow({ id: RESERVE_3, generationId: "env-3" }),
       makeReserveRow({ id: RESERVE_4, generationId: "env-4" }),
+      makeReserveRow({ id: RESERVE_5, generationId: "env-5" }),
+      makeReserveRow({ id: RESERVE_6, generationId: "env-6" }),
     ];
     const db = makeFakeReserveDb(rows);
     const app = Fastify();
@@ -174,12 +178,12 @@ describe("WS6 — learner lookahead reserve envelope download and offline respon
 
     assert.equal(res.statusCode, 200);
     const body = res.json();
-    assert.equal(body.targetLessons, 3);
-    assert.equal(body.minLessons, 2);
-    assert.equal(body.envelopes.length, 3);
+    assert.equal(body.targetLessons, 5);
+    assert.equal(body.minLessons, 3);
+    assert.equal(body.envelopes.length, 5);
     assert.deepEqual(
       body.envelopes.map((e: any) => e.envelopeId),
-      ["env-1", "env-2", "env-3"],
+      ["env-1", "env-2", "env-3", "env-4", "env-5"],
     );
     const step = body.envelopes[0].steps[0];
     assert.equal(step.prompt, "Which fraction equals 1/2?");

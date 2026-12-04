@@ -2087,7 +2087,7 @@
       "changesError": "Wir konnten deine Anfrage gerade nicht senden – bitte versuche es erneut.",
       "changesRequested": "Änderungen angefordert – Aivo überarbeitet dieses Profil, bevor es angewendet wird.",
       "consentBody": "Wir benötigen Ihre Erlaubnis, um das virtuelle Gehirn von {name} zu erstellen und personalisierte KI-Nachhilfe anzubieten. Aivo entspricht COPPA und FERPA. Wir verwenden die Daten von {name} ausschließlich, um das Lernerlebnis zu verbessern. Wir verkaufen niemals Daten.",
-      "consentLabel": "Ich bin {name}s Elternteil oder gesetzliche:r Vormund. Ich stimme der Erstellung dieses virtuellen Gehirns zu und akzeptiere die Datenschutzerklärung sowie die Nutzungsbedingungen von Aivo.",
+      "consentLabel": "Ich bin {name}s Elternteil oder gesetzliche:r Vormund. Ich stimme der Erstellung dieses virtuellen Gehirns zu und akzeptiere die Datenschutzerklärung sowie die Nutzungsbedingungen von Aivo. Ich stimme außerdem der oben beschriebenen KI-Nutzung zu, einschließlich des KI-Drittanbieters.",
       "consentTitle": "Einwilligung der Eltern",
       "contextError": "Wir konnten deinen Kontext gerade nicht senden – bitte versuche es erneut.",
       "contextPlaceholder": "Haben wir etwas richtig oder falsch erfasst? Z. B. „Er liebt tatsächlich laute, schwungvolle Musik.“",
@@ -10062,6 +10062,24 @@
       "saved": "Gespeichert.",
       "failed": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
       "unavailable": "Das ist gerade nicht verfügbar."
+    },
+    "aiConsent": {
+      "disclosure": {
+        "heading": "Wie KI eingesetzt wird",
+        "lessons": "KI-Modelle erstellen die Lektionen Ihres Kindes und den Einstiegstest, den Ihr Kind macht. Außerdem arbeiten sie mit den Einschätzungen, die Sie bereitstellen.",
+        "sources": "Die Modelle nutzen das Lernprofil Ihres Kindes und den Lehrplan, auf dem sein Plan beruht: einen Lehrplan, den die Schule, die Lehrkraft oder Sie hochgeladen haben, oder den Lehrplan des Schulbezirks.",
+        "provider": "Bis die eigenen Modelle von Aivo qualifiziert sind, betreibt ein KI-Drittanbieter diese Modelle. Er erhält die Informationen über Ihr Kind, die zum Erstellen dieser Lektionen und Einschätzungen nötig sind. Unsere Liste der Unterauftragsverarbeiter nennt diesen Anbieter.",
+        "permission": "Mit Ihrer Zustimmung erlauben Sie auch diese Drittanbieter-KI. Sie können sie jederzeit in den Datenschutzeinstellungen ausschalten."
+      },
+      "prompt": {
+        "title": "Drittanbieter-KI in den Lektionen von {name}",
+        "intro": "Ihre Einwilligung für {name} umfasst keine Drittanbieter-KI. Bitte lesen Sie, wie KI eingesetzt wird, und entscheiden Sie dann.",
+        "agree": "Ich stimme der Drittanbieter-KI zu",
+        "notNow": "Jetzt nicht",
+        "notNowHint": "Wenn Sie „Jetzt nicht“ wählen, wird nichts gespeichert und wir fragen auf diesem Gerät nicht erneut. Sie können die Drittanbieter-KI später in den Datenschutzeinstellungen einschalten.",
+        "saving": "Wird gespeichert…",
+        "error": "Ihre Auswahl wurde nicht gespeichert. Bitte versuchen Sie es erneut."
+      }
     }
   },
   "teacher": {
@@ -23781,7 +23799,7 @@
         "discoverTogether": "Die entdecken wir gemeinsam",
         "supportAreas": "Förderbereiche",
         "setDuringLessons": "Wird in den ersten Lektionen festgelegt",
-        "consentText": "Ich bin der Elternteil oder gesetzliche Vormund von {who} und stimme zu.",
+        "consentText": "Ich bin der Elternteil oder gesetzliche Vormund von {who} und stimme zu. Ich stimme außerdem der oben beschriebenen KI-Nutzung zu, einschließlich des KI-Drittanbieters.",
         "approvalError": "Genehmigung konnte nicht gespeichert werden – bitte versuchen Sie es erneut.",
         "creating": "Wird erstellt…",
         "approveCreate": "Genehmigen und virtuelles Gehirn erstellen",
@@ -29008,7 +29026,7 @@
         "point1": "Wir erheben die Antworten und Aktivitätsentscheidungen von {name}, um das Lernprofil aufzubauen und die nächste Aktivität auszuwählen.",
         "point2": "Nur Sie und die von Ihnen autorisierten Erwachsenen können es sehen. Es wird niemals verkauft oder zum Trainieren gemeinsam genutzter Systeme verwendet.",
         "point3": "Sie können es jederzeit in den Datenschutzeinstellungen ändern – die Erhebung endet und Sie behalten die Kontrolle über die Daten.",
-        "attest": "Ich bin ein Elternteil oder der gesetzliche Vormund von {name} und willige ein, dass Aivo die Bewertungsantworten von {name} erhebt, um das Lernprofil und personalisiertes Lernen bereitzustellen, wie in der Datenschutzerklärung beschrieben.",
+        "attest": "Ich bin ein Elternteil oder der gesetzliche Vormund von {name} und willige ein, dass Aivo die Bewertungsantworten von {name} erhebt, um das Lernprofil und personalisiertes Lernen bereitzustellen, wie in der Datenschutzerklärung beschrieben. Ich stimme außerdem der oben beschriebenen KI-Nutzung zu, einschließlich des KI-Drittanbieters.",
         "cta": "Ich stimme zu – weiter",
         "saving": "Wird gespeichert…",
         "notNow": "Jetzt nicht – zurück zur Startseite",
@@ -30715,31 +30733,12 @@
       "never": "Niemals Werbung, Datenverkauf oder Kontaktaufnahme mit deinem Kind. Niemals.",
       "policyLink": "Vollständige Datenschutzrichtlinie lesen ({version})",
       "checkbox": "Ich bin {name}s Elternteil oder Vormund und stimme zu, dass Aivo diese Informationen erhebt, um sie zu unterrichten.",
-      "checkboxPreLearner": "Ich bin der Elternteil oder Vormund dieses Kindes und stimme zu, dass Aivo diese Informationen erhebt, um es zu unterrichten.",
+      "checkboxPreLearner": "Ich bin der Elternteil oder Vormund dieses Kindes und stimme zu, dass Aivo diese Informationen erhebt, um es zu unterrichten. Ich stimme außerdem der oben beschriebenen KI-Nutzung zu, einschließlich des KI-Drittanbieters.",
       "agree": "Zustimmen & fortfahren",
       "notReady": "Ich bin noch nicht bereit zuzustimmen",
       "declinedTitle": "Das ist in Ordnung – es wurde nichts gespeichert",
       "declinedBody": "Du kannst jederzeit zurückkommen. Es wurden keine Daten über dein Kind erfasst oder gespeichert.",
       "errorAnnounce": "Bitte bestätige das Einwilligungs-Kontrollkästchen, um fortzufahren"
-    },
-    "ai": {
-      "title": "Noch eine Entscheidung: externe KI-Helfer",
-      "sub": "Einige Nachhilfefunktionen nutzen KI-Modelle von Partnern. Das ist optional – Aivo funktioniert auch vollständig ohne sie.",
-      "who": "Wer",
-      "whoValue": "Geprüfte Anbieter großer Sprachmodelle (aufgeführt in Einstellungen → Datenschutz)",
-      "what": "Was",
-      "whatValue": "Fragen und Antworten aus Lektionen – niemals der Name oder die Kontaktdaten deines Kindes",
-      "why": "Warum",
-      "whyValue": "Reichhaltigere Erklärungen und natürlichere Nachhilfegespräche",
-      "kept": "Gespeichert",
-      "keptValue": "Verarbeitet, nicht gespeichert — bei Partnern innerhalb von 30 Tagen gelöscht",
-      "undo": "Rückgängig",
-      "undoValue": "Jederzeit unter Einstellungen → Datenschutz deaktivierbar — gilt sofort",
-      "toggle": "KI-Verarbeitung durch Partner erlauben",
-      "save": "Meine Auswahl speichern",
-      "declinedTitle": "Kein Problem — das bedeutet es",
-      "declinedBody": "{name} erhält das volle Erlebnis — jeden Tutor, jede Aktivität und das Virtual Brain — ausschließlich mit Aivos eigenen Modellen. Du kannst die Partner-KI später unter Einstellungen → Datenschutz erlauben.",
-      "declinedCta": "Verstanden — weiter"
     },
     "receipt": {
       "title": "Deine Einwilligungsübersicht",

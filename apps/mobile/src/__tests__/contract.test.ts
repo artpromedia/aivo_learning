@@ -256,6 +256,23 @@ test("mobile onboarding records verifiable COPPA consent before approving the cl
   assert.doesNotMatch(onb, /"signed_form"/);
 });
 
+test("mobile onboarding review records the ONE enrollment consent, AI disclosed above the check", () => {
+  // Owner decision 2026-12-03: the review step's consent covers AI, so its
+  // grant records exactly ai_tutoring,data_processing,third_party_ai with an
+  // evidenceRef naming the surface and the disclosure text version, and the
+  // AI-use disclosure renders above the consent check.
+  const onb = read("apps/mobile/src/screens/Onboarding.tsx");
+  const shared = read("apps/web/src/lib/consent/enrollment-ai-consent.ts");
+  assert.match(shared, /export const ENROLLMENT_CONSENT_SCOPE = "ai_tutoring,data_processing,third_party_ai";/);
+  const grant = onb.slice(onb.indexOf("api.grantConsent"), onb.indexOf("api.approveBrainClone"));
+  assert.match(grant, /scope: ENROLLMENT_CONSENT_SCOPE,/);
+  assert.match(grant, /evidenceRef: aiDisclosureEvidenceRef\("mobile\/onboarding#consent"\)/);
+  const disclosureIdx = onb.indexOf('testID="onboarding-ai-disclosure"');
+  const checkIdx = onb.indexOf('t("consentText", { who })');
+  assert.ok(disclosureIdx > -1, "the review step must render the AI-use disclosure");
+  assert.ok(disclosureIdx < checkIdx, "the disclosure must come before the consent check");
+});
+
 test("signup / forgot-password / reset-password hit the real identity endpoints", () => {
   const screens = read("apps/mobile/src/screens/AuthScreens.tsx");
   assert.match(screens, /\/api\/auth\/register/);

@@ -1,6 +1,6 @@
 /**
- * The generated-lesson reserve (migration 0453): per learner, per tutor, two
- * to three school days of GENERATED lessons made ahead of time, so a child is
+ * The generated-lesson reserve (migration 0453): per learner, per tutor, up
+ * to five school days of GENERATED lessons made ahead of time, so a child is
  * never kept waiting when a fresh generation fails or runs past its deadline.
  *
  * One row is one prepared lesson for one planned school day (`plan_day`). It

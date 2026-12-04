@@ -287,8 +287,9 @@ export async function buildApp() {
     app.addHook("onClose", async () => unclaimedHandle.stop());
 
     // Generated-lesson reserve (services/lesson-reserve.ts). The nightly pass
-    // fills every active learner/tutor pair up to three school days through
-    // the prepare route itself (bounded per run); the sweep expires,
+    // fills every active learner/tutor pair, then every other subject each
+    // active learner is entitled to, up to five lessons each, through the
+    // prepare route itself (bounded per run); the sweep expires,
     // invalidates on version / mode / profile / artifact changes, releases
     // abandoned claims and re-measures the depth gauge. Both fleet-safe.
     const reserveNightlyHandle = startSafeCron({

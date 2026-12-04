@@ -119,6 +119,13 @@ const ALLOW_PATH_SUFFIXES = [
   "services/family-svc/src/routes/test-helpers.ts",
   "services/learning-svc/src/routes/test-helpers.ts",
   "services/tutor-svc/src/routes/test-helpers.ts",
+  // iep-svc case-manager fixture (learner.iep_canonical): the same class.
+  // registerIepFixtureRoutes returns unless iepFixtureRoutesEnabled()
+  // (IEP_TEST_MODE=1, NODE_ENV and AIVO_DEPLOY_ENV != production) AND
+  // FIXTURE_AUTH_TOKEN is set; each request must present x-fixture-auth
+  // (constant-time compare, lib/fixture-auth.ts) or gets an anonymous 404.
+  // Production values set IEP_TEST_MODE "0".
+  "services/iep-svc/src/routes/test-helpers.ts",
   // Web-surface staging fixture seams (mobile E2E final delta, gaps A/C):
   // the SAME test-mode-only class as the service test-helpers above, gated
   // by fixtureRequestAllowed() — WEB_TEST_MODE=1 (base configmap ships "0";

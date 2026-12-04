@@ -7,7 +7,6 @@ import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import { WholeLearnerConsentSection } from "@mobile/components/privacy/WholeLearnerConsentSection";
 import { shareJsonExport } from "@mobile/lib/reportFile";
 import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState, ParentCard, StatusPill, ListGroup, ListGroupRow } from "@mobile/components/mobile-parent";
@@ -76,7 +75,7 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
       );
       return { status: outcome.ok ? "success" : "error" };
     });
-  // Activation-v2 (WS6): narrow/extend ONLY the third-party-AI scope token —
+  // Narrow/extend ONLY the third-party-AI scope token —
   // the base COPPA grant is untouched, so revoking partner AI never lapses
   // the learner's consent mid-flight. Server-side the replacement row drops
   // the `third_party_ai` token, which scope-gated routing enforces.
@@ -246,7 +245,10 @@ function ConsentControls({ learnerId, name, busy, onGrant, onRevoke, onAiProcess
         onPress={() => void change(active ? onRevoke : onGrant)} style={[s.smallBtn, active ? s.smallBtnGhost : s.smallBtnPrimary]}>
         <Text style={active ? s.smallBtnGhostText : s.smallBtnPrimaryText}>{actionLabel}</Text>
       </Pressable>
-      {activationV2Enabled() && active ? <Pressable accessibilityRole="button" accessibilityLabel={`${aiLabel}: ${name}`}
+      {/* Every enrollment consent now includes third-party AI (product owner
+          decision 2026-12-03), so the switch to turn it off shows for every
+          active consent, not only for activation-v2 builds. */}
+      {active ? <Pressable accessibilityRole="button" accessibilityLabel={`${aiLabel}: ${name}`}
         accessibilityHint={t("aiProcessingHint")} disabled={disabled}
         onPress={() => void change(() => onAiProcessing(!thirdPartyAi))} style={[s.smallBtn, s.smallBtnGhost]}
         testID={`privacy-ai-${thirdPartyAi ? "revoke" : "allow"}-${learnerId}`}>

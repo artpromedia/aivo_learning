@@ -24,7 +24,12 @@
  *   - startFresh: true, which is what the app sends once the flow declines a
  *     resume offer (a resume answer carries no gate verdict).
  *
- * A passed prepare commits a session; the probe abandons it at once (POST
+ * A pass needs both a gate-approved session AND contentSource "generated"
+ * (owner direction 2026-12-03: generated lessons only). A served authored
+ * lesson is reported as outcome "not_generated", code
+ * content_source_not_generated, and fails the phase like a refusal.
+ *
+ * A prepare that commits a session is abandoned at once (POST
  * /lesson-shell/:id/abandon) so the flow that follows starts from the same
  * state. Each probe still leaves one ABANDONED lesson_sessions row, which the
  * parent Sessions list shows.
@@ -44,7 +49,7 @@
  *   otherwise: E2E_STAGING_PARENT_EMAIL/PASSWORD or MAESTRO_PARENT_EMAIL/PASSWORD,
  *              MAESTRO_LEARNER_PIN or MAESTRO_LEARNER_PIN_D1..D4
  *   MAESTRO_LEARNER_ID, MAESTRO_LESSON_TUTOR_SLUG
- * Exit: 0 servable · 4 not servable (refused or failed) · 2 misconfigured.
+ * Exit: 0 servable · 4 not servable (refused, not generated, or failed) · 2 misconfigured.
  */
 import { randomUUID } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
@@ -65,6 +70,9 @@ export const TRACE_SCHEMA = "aivo.lesson-servability/v1";
 export const EXIT_SERVABLE = 0;
 export const EXIT_MISCONFIGURED = 2;
 export const EXIT_NOT_SERVABLE = 4;
+/** The only content source a passing probe accepts (owner direction 2026-12-03). */
+export const REQUIRED_CONTENT_SOURCE = "generated";
+export const NOT_GENERATED_CODE = "content_source_not_generated";
 
 const PREPARE_PATH = "/api/bff/learning/api/learning/lesson-shell/prepare";
 const NATIVE_HEADERS = Object.freeze({ "x-aivo-client": "native", accept: "application/json" });
@@ -222,6 +230,28 @@ export async function probeLessonServability({
         headers: { ...auth, "content-type": "application/json", "x-request-id": requestId },
         body: "{}",
       });
+      const contentSource = safeCode(body?.contentSource);
+      // Owner direction 2026-12-03: the lesson must be GENERATED. A served
+      // authored lesson (the test bridge's authored fallback, or a tenant that
+      // is not on the bridge) proves nothing about the generated path the
+      // lesson flows exercise, so it fails the preflight with its own code.
+      // Retrying cannot change the source, so it is reported at once.
+      if (contentSource !== REQUIRED_CONTENT_SOURCE) {
+        return trace({
+          outcome: "not_generated",
+          servable: false,
+          httpStatus: 200,
+          code: NOT_GENERATED_CODE,
+          failedGates: [],
+          refusal: null,
+          hint:
+            "the prepare passed the gate but served a non-generated lesson; check the tenant is on the test bridge " +
+            "(AIVO_TEST_BRIDGE_TENANTS) with AIVO_TEST_BRIDGE_AUTHORED_FALLBACK off, and the learning-svc generation error",
+          contentSource,
+          sessionAbandoned: Boolean(abandon.res?.ok),
+          ...ids,
+        });
+      }
       return trace({
         outcome: "passed",
         servable: true,
@@ -230,7 +260,7 @@ export async function probeLessonServability({
         failedGates: [],
         refusal: null,
         hint: null,
-        contentSource: safeCode(body?.contentSource),
+        contentSource,
         sessionAbandoned: Boolean(abandon.res?.ok),
         ...ids,
       });
@@ -261,9 +291,13 @@ export async function probeLessonServability({
 /** One line for a log or a health-check detail. Codes only. */
 export function describeServability(t) {
   if (t.servable) {
-    return `passed — the lesson the mobile stage prepares cleared the served-lesson gate (content: ${t.contentSource ?? "unknown"}${t.sessionAbandoned === false ? "; probe session NOT abandoned" : ""})`;
+    return `passed — the generated lesson the mobile stage prepares cleared the served-lesson gate (content: ${t.contentSource ?? "unknown"}${t.sessionAbandoned === false ? "; probe session NOT abandoned" : ""})`;
   }
   const parts = [`${t.outcome} — HTTP ${t.httpStatus ?? "none"} ${t.code ?? ""}`.trim()];
+  if (t.outcome === "not_generated") {
+    parts.push(`contentSource: ${t.contentSource ?? "unknown"} (required: ${REQUIRED_CONTENT_SOURCE})`);
+    if (t.sessionAbandoned === false) parts.push("probe session NOT abandoned");
+  }
   if (t.failedGates?.length) parts.push(`failedGates: ${t.failedGates.join(", ")}`);
   const diagnosis = t.refusal ? describePrepareRefusal(t.refusal) : "";
   if (diagnosis) parts.push(diagnosis);
@@ -364,8 +398,12 @@ export async function runCli(argv = process.argv.slice(2), env = process.env, ou
     out.error(`[lesson-servability] ${phase}: ${line}`);
     return EXIT_SERVABLE;
   }
+  const consequence =
+    result.outcome === "not_generated"
+      ? "the lesson flows would run on an authored lesson, not the generated path they are meant to prove"
+      : 'learner-lesson-complete would stop on "This lesson isn\'t ready yet"';
   out.error(
-    `::error title=Lesson not servable (${phase})::${line} — learner-lesson-complete would stop on "This lesson isn't ready yet". ` +
+    `::error title=Lesson not servable (${phase})::${line} — ${consequence}. ` +
       "Fix the lesson or the gate input; changing the flow is not a fix.",
   );
   return EXIT_NOT_SERVABLE;

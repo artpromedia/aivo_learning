@@ -27,14 +27,16 @@ tags:
     id: "act-authority-parent"
 - tapOn:
     id: "act-authority-confirm"
+# B2 carries the AI-use disclosure, so the checkbox can sit below the fold.
+- scrollUntilVisible:
+    element:
+      id: "act-coppa-checkbox"
+    direction: DOWN
+    timeout: 20000
 - tapOn:
     id: "act-coppa-checkbox"
 - tapOn:
     id: "act-coppa-agree"
-- tapOn:
-    id: "act-ai-save"
-- tapOn:
-    id: "act-ai-declined-continue"
 - tapOn:
     id: "act-receipt-continue"
 - tapOn:

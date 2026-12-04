@@ -415,7 +415,9 @@ if (parentToken && foreignLearner) {
     //       lane then stopped on "This lesson isn't ready yet" because the
     //       gate refused the prepare the app sends. The probe sends that exact
     //       request with this learner session, abandons the session a pass
-    //       creates, and reports a refusal as gate codes only. It runs as a
+    //       creates, and reports a refusal as gate codes only. A pass needs
+    //       contentSource "generated" (owner direction 2026-12-03); a served
+    //       authored lesson fails as content_source_not_generated. It runs as a
     //       child process because it reuses the fixture controller's refusal
     //       parser (TypeScript); the token travels in the child's environment,
     //       never on argv.
@@ -454,14 +456,17 @@ if (parentToken && foreignLearner) {
               traced.refusal?.verdictSource ? `verdictSource: ${traced.refusal.verdictSource}` : "",
               traced.refusal?.lessonDigestPrefix ? `digest: ${traced.refusal.lessonDigestPrefix}` : "",
               traced.refusal?.contentSource ? `content: ${traced.refusal.contentSource}` : "",
+              traced.outcome === "not_generated" ? `content: ${traced.contentSource ?? "unknown"} (required: generated)` : "",
               traced.refusal?.fallbacksTried?.length ? `fallbacksTried: ${traced.refusal.fallbacksTried.join(", ")}` : "",
               traced.requestId ? `requestId: ${traced.requestId}` : "",
             ].filter(Boolean).join("; ")
         : `probe produced no trace (exit ${probe.status ?? probe.signal ?? "none"})`;
-      record("VERIFIED", "lesson the mobile stage prepares clears the served-lesson gate", probe.status === 0 && traced?.servable === true,
+      record("VERIFIED", "generated lesson the mobile stage prepares clears the served-lesson gate", probe.status === 0 && traced?.servable === true,
         probe.status === 0 && traced?.servable === true
           ? `"${lessonTutorSlug}" for learner ONE: ${codes}`
-          : `"${lessonTutorSlug}" for learner ONE: ${codes} — learner-lesson-complete would stop on "This lesson isn't ready yet"`,
+          : `"${lessonTutorSlug}" for learner ONE: ${codes} — ${traced?.outcome === "not_generated"
+              ? "the lesson flows would run on an authored lesson, not the generated path they prove"
+              : 'learner-lesson-complete would stop on "This lesson isn\'t ready yet"'}`,
         "MAESTRO_LESSON_TUTOR_SLUG");
     }
   } else if (wantsLearnerReads) {

@@ -1,20 +1,25 @@
 /**
  * lesson-servability.test.mjs — the lesson servability probe (mobile E2E shard
- * fixes, Bug 1) and the exclusive gate step that runs it.
+ * fixes, Bug 1) that seed-preflight runs through staging-fixture-health.mjs.
  *
  * Pinned:
  *  - the probe sends the request the MOBILE stage sends (a drift guard reads
  *    the shared hook's sources), with the learner's bearer and the native
  *    client header, and never replays an ambiguous POST;
+ *  - a pass needs a gate-approved session AND contentSource "generated"
+ *    (owner direction 2026-12-03); an authored lesson fails as
+ *    content_source_not_generated, is never retried, and its session is
+ *    still abandoned;
  *  - a pass abandons the session it created; a refusal is reported as codes
  *    through the controller's own parser, retried only when the server says
  *    an identical request can end differently;
  *  - the trace lands in the manifest and the JSONL file, and carries no
  *    learner id, token or free text;
- *  - the CLI exits 0 / 4 / 2 and prints the ::error line with the gate codes;
- *  - the exclusive gate runs the probe only for segments that take
- *    learner.alpha.progress, only after it acquired the domains, and keeps
- *    credentials off argv.
+ *  - the CLI exits 0 / 4 / 2 and prints the ::error line with the gate codes.
+ *
+ * The exclusive-gate step that also runs the probe lives in apps/mobile and
+ * ships with PR 2 (it is outside PR 1's scope); its composition test ships
+ * there too.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -28,18 +33,14 @@ import {
   EXIT_SERVABLE,
   MOBILE_STAGE_ACCEPTS_STATUSES,
   MOBILE_STAGE_CLIENT_CAPABILITIES,
+  NOT_GENERATED_CODE,
+  REQUIRED_CONTENT_SOURCE,
   describeServability,
   mobileStagePrepareBody,
   probeLessonServability,
   recordServabilityTrace,
   runCli,
 } from "../lesson-servability.mjs";
-import {
-  EXIT_LESSON_NOT_SERVABLE,
-  LESSON_PROGRESS_DOMAIN,
-  SERVABILITY_PROBE,
-  gateCommands,
-} from "../../../apps/mobile/scripts/e2e-exclusive-gate.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../../..");
@@ -140,12 +141,14 @@ test("the probe's request is the mobile stage's fresh prepare (drift guard again
 });
 
 test("a pass: learner bearer + native header + idempotency key, then the probe session is abandoned", async () => {
-  const { impl, calls } = scriptedFetch([json(200, { sessionId: "sess-1", contentSource: "authored" }), json(200, { accepted: true })]);
+  const { impl, calls } = scriptedFetch([json(200, { sessionId: "sess-1", contentSource: "generated" }), json(200, { accepted: true })]);
   const { deps } = fixedDeps(impl);
   const t = await probeLessonServability(deps);
+  assert.equal(REQUIRED_CONTENT_SOURCE, "generated");
   assert.equal(t.outcome, "passed");
   assert.equal(t.servable, true);
-  assert.equal(t.contentSource, "authored");
+  assert.equal(t.code, null);
+  assert.equal(t.contentSource, "generated");
   assert.equal(t.sessionAbandoned, true);
   assert.equal(calls.length, 2);
   const [post, abandon] = calls;
@@ -158,6 +161,33 @@ test("a pass: learner bearer + native header + idempotency key, then the probe s
   assert.equal(abandon.url, `${BASE}/api/bff/learning/api/learning/lesson-shell/sess-1/abandon`);
   assert.equal(abandon.method, "POST");
   assert.equal(abandon.headers.authorization, `Bearer ${TOKEN}`);
+});
+
+test("a gate-approved AUTHORED lesson is not servable: content_source_not_generated, one attempt, session still abandoned", async () => {
+  for (const served of [{ contentSource: "authored" }, { contentSource: "seeded" }, {}]) {
+    const { impl, calls } = scriptedFetch([json(200, { sessionId: "sess-a", ...served }), json(200, { accepted: true })]);
+    const { deps, slept } = fixedDeps(impl);
+    const t = await probeLessonServability(deps);
+    assert.equal(t.outcome, "not_generated", JSON.stringify(served));
+    assert.equal(t.servable, false);
+    assert.equal(t.httpStatus, 200);
+    assert.equal(t.code, NOT_GENERATED_CODE);
+    assert.equal(t.code, "content_source_not_generated");
+    assert.equal(t.contentSource, served.contentSource ?? null);
+    assert.equal(t.sessionAbandoned, true);
+    assert.deepEqual(calls.map((c) => c.method), ["POST", "POST"], "never retried: a retry cannot change the source");
+    assert.match(calls[1].url, /sess-a\/abandon$/);
+    assert.deepEqual(slept, []);
+    assert.match(t.hint, /AIVO_TEST_BRIDGE_AUTHORED_FALLBACK/);
+    const line = describeServability(t);
+    assert.match(line, /^not_generated — HTTP 200 content_source_not_generated/);
+    assert.match(line, new RegExp(`contentSource: ${served.contentSource ?? "unknown"} \\(required: generated\\)`));
+  }
+  // The abandon failing is reported, not hidden.
+  const stuck = scriptedFetch([json(200, { sessionId: "sess-b", contentSource: "authored" }), json(500, {})]);
+  const t = await probeLessonServability(fixedDeps(stuck.impl).deps);
+  assert.equal(t.sessionAbandoned, false);
+  assert.match(describeServability(t), /probe session NOT abandoned/);
 });
 
 test("a decided refusal: one attempt, codes only, through the controller's parser", async () => {
@@ -198,7 +228,7 @@ test("a refusal the server marks retryable is tried again under a NEW key, then 
   assert.equal(t.attempt, 3);
   assert.equal(t.outcome, "refused");
 
-  const recover = scriptedFetch([json(503, undecided), json(200, { sessionId: "sess-2" }), json(200, { accepted: true })]);
+  const recover = scriptedFetch([json(503, undecided), json(200, { sessionId: "sess-2", contentSource: "generated" }), json(200, { accepted: true })]);
   const passed = await probeLessonServability(fixedDeps(recover.impl).deps);
   assert.equal(passed.servable, true);
   assert.equal(passed.attempt, 2);
@@ -224,7 +254,7 @@ test("an ambiguous POST (dropped connection or timeout) is reconciled, not repla
   const drop = () => {
     throw new TypeError("fetch failed");
   };
-  const { impl, calls } = scriptedFetch([drop, json(200, { sessionId: "sess-3" }), json(200, { accepted: true })]);
+  const { impl, calls } = scriptedFetch([drop, json(200, { sessionId: "sess-3", contentSource: "generated" }), json(200, { accepted: true })]);
   const t = await probeLessonServability(fixedDeps(impl).deps);
   assert.equal(t.servable, true);
   assert.deepEqual(calls.map((c) => c.method), ["POST", "GET", "POST"]);
@@ -271,7 +301,7 @@ test("the trace is appended to the manifest's lessonServability list and to the 
   }
 });
 
-test("CLI: exit 4 with the gate codes on ::error, exit 0 on a pass, exit 2 when misconfigured", async () => {
+test("CLI: exit 4 with the gate codes on ::error, exit 4 on an authored lesson, exit 0 on a generated pass, exit 2 when misconfigured", async () => {
   const dir = mkdtempSync(path.join(tmpdir(), "lesson-servability-cli-"));
   const realFetch = globalThis.fetch;
   const lines = { log: [], error: [] };
@@ -293,7 +323,14 @@ test("CLI: exit 4 with the gate codes on ::error, exit 0 on a pass, exit 2 when 
     assert.ok(!JSON.stringify(traced).includes(LEARNER));
     assert.equal(JSON.parse(readFileSync(traceFile, "utf8").trim()).outcome, "refused");
 
-    globalThis.fetch = scriptedFetch([json(200, { sessionId: "sess-9", contentSource: "authored" }), json(200, { accepted: true })]).impl;
+    globalThis.fetch = scriptedFetch([json(200, { sessionId: "sess-8", contentSource: "authored" }), json(200, { accepted: true })]).impl;
+    assert.equal(await runCli(["--phase", "seed-preflight"], env, out), EXIT_NOT_SERVABLE);
+    const notGenerated = lines.error.at(-1);
+    assert.match(notGenerated, /^::error title=Lesson not servable \(seed-preflight\)::learner\.alpha \+ nova: not_generated — HTTP 200 content_source_not_generated/);
+    assert.match(notGenerated, /contentSource: authored \(required: generated\)/);
+    assert.match(notGenerated, /not the generated path/);
+
+    globalThis.fetch = scriptedFetch([json(200, { sessionId: "sess-9", contentSource: "generated" }), json(200, { accepted: true })]).impl;
     assert.equal(await runCli(["--phase", "seed-preflight"], env, out), EXIT_SERVABLE);
 
     assert.equal(await runCli(["--phase", "seed-preflight"], { ...env, MAESTRO_LESSON_TUTOR_SLUG: "" }, out), EXIT_MISCONFIGURED);
@@ -304,51 +341,4 @@ test("CLI: exit 4 with the gate codes on ::error, exit 0 on a pass, exit 2 when 
     globalThis.fetch = realFetch;
     rmSync(dir, { recursive: true, force: true });
   }
-});
-
-const gateEnv = {
-  GATE_LANE: "android-device-small-phone-api30",
-  GATE_NAMESPACE: "mobile-1-1-android-d-small",
-  GATE_PLATFORM: "android",
-  GATE_WAIT_SECONDS: "600",
-  FIXTURE_BASE: BASE,
-  RUNNER_TEMP: "/runner/temp",
-  FIXTURE_AUTH_TOKEN: "fixture-secret-value",
-  E2E_STAGING_PARENT_PASSWORD: "parent-password-value",
-  MAESTRO_LEARNER_PIN_D1: "9",
-};
-const flag = (args, name) => args[args.indexOf(name) + 1];
-
-test("the gate probes the lesson only for segments that take learner.alpha.progress, after acquiring", () => {
-  assert.equal(LESSON_PROGRESS_DOMAIN, "learner.alpha.progress");
-  const device = gateCommands("acquire", {
-    ...gateEnv,
-    GATE_RESOURCES: "learner.alpha.focus,learner.alpha.progress,tenant.entitlements",
-    GATE_SHARED_RESOURCES: "parent.language-preferences",
-  });
-  assert.deepEqual(device.map((s) => [s.script ?? "controller", s.args[0], s.required]), [
-    ["controller", "cleanup", false],
-    ["controller", "preflight", true],
-    [SERVABILITY_PROBE, "--phase", true],
-  ]);
-  const probe = device[2];
-  assert.equal(probe.onlyIfAcquired, true, "never probes a learner another lane may be mid-lesson on");
-  assert.equal(probe.exitWithStepStatus, true, "the gate exits with the probe's code");
-  assert.equal(EXIT_LESSON_NOT_SERVABLE, EXIT_NOT_SERVABLE, "the gate's documented code is the probe's");
-  assert.equal(flag(probe.args, "--phase"), "exclusive-gate");
-  assert.equal(flag(probe.args, "--trace-file"), "/runner/temp/maestro-report/lesson-servability.jsonl", "inside the uploaded report dir");
-  assert.equal(flag(probe.args, "--manifest"), "/runner/temp/exclusive-gate-manifest.json");
-  assert.ok(existsSync(SERVABILITY_PROBE), SERVABILITY_PROBE);
-  for (const s of device) {
-    for (const secret of ["fixture-secret-value", "parent-password-value", LEARNER, "9"]) {
-      assert.ok(!s.args.includes(secret), `no credential or learner id on argv (${secret})`);
-    }
-  }
-  // The language segment (a shard gate) is unchanged: account re-arm only.
-  const language = gateCommands("acquire", { ...gateEnv, GATE_RESOURCES: "parent.language-preferences" });
-  assert.deepEqual(language.map((s) => s.args[0]), ["cleanup", "preflight"]);
-  assert.ok(language.every((s) => !s.script));
-  // Release never probes.
-  const release = gateCommands("release", { ...gateEnv, GATE_RESOURCES: "learner.alpha.progress" });
-  assert.deepEqual(release.map((s) => s.args[0]), ["cleanup"]);
 });

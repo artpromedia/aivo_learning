@@ -13,6 +13,11 @@ import {
   type DiscoverySubmission,
 } from "@aivo/aivo-intelligence-contracts";
 import { grantConsent } from "@/lib/api";
+import { AiUseDisclosure } from "@/components/consent/AiUseDisclosure";
+import {
+  aiDisclosureEvidenceRef,
+  ENROLLMENT_CONSENT_SCOPE,
+} from "@/lib/consent/enrollment-ai-consent";
 import { ActivityEditor } from "./ActivityEditor";
 import { Frame, ReadAloud } from "./Frame";
 import { browserDiscoveryClient } from "./service";
@@ -211,11 +216,17 @@ export function DiscoveryLearner({
   async function consent() {
     if (!attested || lock.current || context !== "parent") return;
     await sync(async () => {
+      // The one enrollment consent (owner decision 2026-12-03): the
+      // disclosure above the agreement names the AI use and the third-party
+      // provider, so agreeing records `third_party_ai` with the base scope.
       const result = await grantConsent(
         learnerId,
         undefined,
         "in_app_attestation",
-        { evidenceRef: "web/discovery#guardian-consent" },
+        {
+          scope: ENROLLMENT_CONSENT_SCOPE,
+          evidenceRef: aiDisclosureEvidenceRef("web/discovery#guardian-consent"),
+        },
       );
       if (result.status !== "success") throw new Error("Consent was not saved");
       setStep("welcome");
@@ -303,6 +314,7 @@ export function DiscoveryLearner({
             <li>{t("consentGate.point2")}</li>
             <li>{t("consentGate.point3")}</li>
           </ul>
+          <AiUseDisclosure />
           <label className={styles.option}>
             <input
               type="checkbox"
