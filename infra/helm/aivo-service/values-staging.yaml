@@ -492,3 +492,14 @@ podDisruptionBudget:
 datadog:
   enabled: true
   env: staging
+
+# Prometheus (2026-12-04): the staging kube-prometheus-stack (namespace
+# monitoring) selects ServiceMonitors labelled release: monitoring. Without the
+# label it scraped nothing in aivo-staging, so the lesson generation and
+# reserve metrics, and the LessonReserveDepthLow alert, had no data. Services
+# whose /metrics needs a credential (learning-svc) are discovered but answer
+# 401 until their scrape token exists; see docs/runbooks/test-bridge.md.
+# Production is unchanged: its Prometheus selector has not been checked.
+serviceMonitor:
+  labels:
+    release: monitoring
