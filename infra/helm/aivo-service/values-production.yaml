@@ -289,14 +289,16 @@ env:
   SYLLABUS_S3_REGION: "us-east-1"
   SYLLABUS_S3_FORCE_PATH_STYLE: "true"
   # BILL-007 — Apple StoreKit config (production App Store server).
-  # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
-  # skips empty env values, so this renders nothing until it is set.
+  # APPLE_APP_APPLE_ID is the numeric App Store Connect app id — the same id
+  # as the ASC_APP_ID repo variable (scripts/ci/check-production-apple-env.mjs
+  # requires they match). billing-svc refuses to boot without it whenever
+  # APPLE_ENVIRONMENT=production (services/billing-svc/src/boot-env.ts).
   # APPLE_BUNDLE_ID MUST be the iOS bundle id (packages/mobile-store-contract
   # IOS_BUNDLE_IDENTIFIER) — com.aivo.mobile is the ANDROID package; Apple
   # signs StoreKit JWS for the iOS id and rejects everything else.
   APPLE_BUNDLE_ID: "com.aivolearning.aivo"
   APPLE_ENVIRONMENT: "production"
-  APPLE_APP_APPLE_ID: ""
+  APPLE_APP_APPLE_ID: "6797368881"
   APPLE_PRODUCT_PRO: "aivo.pro.monthly"
   APPLE_PRODUCT_PREMIUM: "aivo.premium.monthly"
   # AIVO Focus per-learner ADD-ON product (packages/mobile-store-contract

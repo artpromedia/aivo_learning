@@ -1,0 +1,137 @@
+# =============================================================================
+# explainer-render-worker ? production-specific Helm value overrides
+# =============================================================================
+# Isolated FFmpeg + narration render worker deployment (built from
+# docker/Dockerfile.explainer-render-worker). Mirrors
+# values-staging-explainer-render-worker.yaml. Without this file the
+# production release renders no EXPLAINER_MEDIA_S3_BUCKET, the worker refuses
+# to boot ("EXPLAINER_MEDIA_S3_BUCKET is required in production"), and the
+# first install is uninstalled by the fail-closed rollout.
+#
+# The bucket matches learning-svc (values-production-learning-svc.yaml), which
+# writes the descriptors this worker renders.
+#
+# IMPORTANT (WS7):
+#   This file deploys the worker only. Production rollout flags
+#   (AIVO_LESSON_EXPLAINER_MODE, AIVO_FEATURE_LESSON_EXPLAINERS,
+#   AIVO_LESSON_SCRIPT_MODE) are NOT flipped here.
+# =============================================================================
+
+serviceName: explainer-render-worker
+
+image:
+  # Pinned at deploy time by release pipeline via image.digest; never floating.
+  repository: ghcr.io/artpromedia/aivo-explainer-render-worker
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+service:
+  type: ClusterIP
+  port: 3000
+  targetPort: 3000
+
+envFrom:
+  - secretRef:
+      name: aivo-common-env
+      optional: false
+  - configMapRef:
+      name: aivo-svc-urls
+      optional: false
+  - configMapRef:
+      name: aivo-enterprise-flags
+      optional: false
+
+env:
+  NODE_ENV: "production"
+  PORT: "3000"
+  NODE_OPTIONS: "--max-old-space-size=1024"
+  EXPLAINER_MEDIA_S3_BUCKET: "aivo-prod-explainer-media"
+  AIVO_OWNED_TTS_ENABLED: "true"
+  AIVO_OWNED_TTS_URL: "http://ai-svc:3000"
+  # Hard wall-clock timeout per render job (5 min); timed-out jobs abort cleanly
+  # and mark descriptors for storyboard + client-TTS fallback.
+  EXPLAINER_RENDER_JOB_TIMEOUT_MS: "300000"
+  # Maximum render attempts before routing to dead_lettered state.
+  EXPLAINER_RENDER_MAX_ATTEMPTS: "3"
+  # Route exhausted/timed-out render jobs to dead-letter state so pending never lasts forever.
+  EXPLAINER_RENDER_DEAD_LETTER_ENABLED: "true"
+  # Maximum active queue depth (queued + running + quality_check) before backpressure.
+  EXPLAINER_RENDER_MAX_QUEUE_DEPTH: "200"
+  AIVO_EXPLAINER_RENDER_QUEUE_MAX: "200"
+  AIVO_EXPLAINER_RENDER_LEASE_MS: "120000"
+  AIVO_EXPLAINER_RENDER_POLL_MS: "5000"
+  AIVO_EXPLAINER_RENDER_STEP_TIMEOUT_MS: "60000"
+  AIVO_EXPLAINER_RENDER_ENCODE_TIMEOUT_MS: "240000"
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 20
+  periodSeconds: 15
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 24
+
+podSecurityContext:
+  fsGroup: 1001
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  capabilities:
+    drop:
+      - ALL
+
+# FFmpeg + SVG rasterization + narration synthesis use /tmp scratch space.
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+
+volumes:
+  - name: tmp
+    emptyDir:
+      sizeLimit: 2Gi
+
+resources:
+  requests:
+    cpu: "500m"
+    memory: "1Gi"
+  limits:
+    cpu: "2"
+    memory: "2Gi"
