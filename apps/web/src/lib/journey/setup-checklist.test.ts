@@ -47,6 +47,34 @@ function stages(over: Partial<Record<string, OnboardingStage["status"]>> = {}): 
   }));
 }
 
+/**
+ * The server's `contributors` list for these inputs: every entry except the
+ * primary parent's own requirement, flagged required or not by its list. The
+ * fixtures mark the primary parent's entry with `scope: "primary_parent"`; a
+ * test that sends the server's real shape for it passes `contributors` itself.
+ */
+function contributorsFrom(
+  required: OnboardingReadinessEntry[],
+  optional: OnboardingReadinessEntry[],
+): AdaptiveOnboardingProjectionV1["contributors"] {
+  return [
+    ...required.map((entry) => ({ entry, required: true })),
+    ...optional.map((entry) => ({ entry, required: false })),
+  ]
+    .filter(({ entry }) => entry.scope !== "primary_parent")
+    .map(({ entry, required: isRequired }) => ({
+      requirementId: entry.requirementId,
+      evidenceType: entry.evidenceType,
+      role: entry.member?.role ?? null,
+      member: entry.member ? { id: entry.member.id, displayName: entry.member.displayName } : null,
+      required: isRequired,
+      assessmentStatus: entry.assessmentStatus,
+      syncStatus: entry.syncStatus,
+      completionStatus: entry.completionStatus,
+      relationshipStatus: entry.relationshipStatus,
+    }));
+}
+
 function projection(over: Partial<AdaptiveOnboardingProjectionV1> = {}): AdaptiveOnboardingProjectionV1 {
   const required = over.requiredInputs ?? [];
   const optional = over.optionalInputs ?? [];
@@ -59,7 +87,7 @@ function projection(over: Partial<AdaptiveOnboardingProjectionV1> = {}): Adaptiv
     nextAction: "complete_parent_assessment",
     stages: stages(),
     primaryParentAssessment: { status: "in_progress", completedAt: null, assessmentId: "pa-1" },
-    contributors: [],
+    contributors: contributorsFrom(required, optional),
     importedOfficialRecord: { status: "none", reviewedEvidenceCount: 0 },
     requiredInputs: required,
     optionalInputs: optional,
@@ -357,6 +385,36 @@ describe("an empty care team after the parent assessment", () => {
     expect(checklist.gate.waitingOn).toBe(0);
     expect(checklist.nextAction).toBe("start_baseline");
     expect(checklist.required).toHaveLength(0);
+  });
+
+  it("keeps the Invite row when the server names the parent on their own requirement", () => {
+    // What assessment-svc serves after the parent's submit: the primary
+    // parent's requirement is member-specific and names them, and the
+    // contributors list leaves it out. Guessing contributors from scope and
+    // member counted the parent as one and dropped the care-team row.
+    const checklist = buildSetupChecklist(
+      afterAssessment({
+        requiredInputs: [
+          readinessEntry({
+            requirementId: "own",
+            evidenceType: "parent_assessment",
+            scope: "member_specific",
+            relationshipId: null,
+            member: { id: "u-parent", displayName: "Jordan's parent", role: "parent", discipline: null },
+            relationshipStatus: "accepted",
+            assessmentStatus: "completed",
+            syncStatus: "canonical_complete",
+            completionStatus: "completed",
+            waiverAllowed: false,
+            source: "system",
+          }),
+        ],
+        contributors: [],
+      }),
+    );
+    const careTeam = checklist.optional.find((i) => i.id === "stage:contributors");
+    expect(careTeam?.actions).toEqual(["invite"]);
+    expect(splitOptionalItems(checklist).invite.map((i) => i.id)).toEqual(["stage:contributors"]);
   });
 
   it("is shown with the invitations, while the support record waits under later", () => {

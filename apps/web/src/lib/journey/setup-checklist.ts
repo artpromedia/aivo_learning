@@ -334,7 +334,12 @@ export function buildSetupChecklist(
   // primary parent. When there are none, the care-team stage row is what keeps
   // "invite someone" reachable from the setup home — without it a family who
   // has invited nobody sees an empty Optional group and no way in.
-  const hasContributorRows = allInputs.some((e) => e.member != null || e.scope !== "primary_parent");
+  // The server's `contributors` list is that set: every contributor entry
+  // except the primary parent's own requirement. Reading it here, rather than
+  // guessing from scope and member, matters because the server names the
+  // primary parent on their own requirement (`member_specific`, member set),
+  // which the guess counted as a contributor and so hid the care team.
+  const hasContributorRows = projection.contributors.length > 0;
   for (const stageId of CHECKLIST_STAGES) {
     const stage = projection.stages.find((s) => s.id === stageId);
     if (!stage) continue;
