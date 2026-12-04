@@ -97,6 +97,11 @@ const nextConfig = {
       { source: "/legal/coppa", destination: "/coppa", permanent: false },
       { source: "/legal/ferpa", destination: "/ferpa", permanent: false },
       { source: "/legal/delete-account", destination: "/delete-account", permanent: false },
+      // District breadcrumbs name the district itself; its home is the overview.
+      // A redirect, not an index page: every top-level admin page must sit in
+      // the admin navigation (scripts/check-admin-e2e-wiring.mjs), and the
+      // district console is not a platform-admin nav entry.
+      { source: "/admin/district", destination: "/admin/district/overview", permanent: false },
     ];
   },
   async rewrites() {

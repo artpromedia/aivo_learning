@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 402 | 308 | 777 |
+| apps/web | 401 | 308 | 777 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 305 |
-| **Repo** | **501 + 119 screens** | **338** | **1859** |
+| **Repo** | **500 + 119 screens** | **338** | **1859** |
 
 ## apps/web
 
@@ -30,7 +30,6 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/compliance/transition` | org_admin | getTransitionCompliance (next-local → web-bff) |
 | `/admin/continuity` | org_admin | — |
 | `/admin/continuity/[transitionId]` | org_admin | — |
-| `/admin/district` | district_admin | — |
 | `/admin/district/activity` | district_admin | listDistrictActivity (service → services/identity-svc) |
 | `/admin/district/adaptive` | district_admin | getDistrictBrainStatusCounts (next-local → web-bff)<br>getDistrictLearnerBrainStatus (next-local → web-bff) |
 | `/admin/district/admins` | district_admin | createSchoolAssignment (service → services/identity-svc)<br>listDistrictSchools (service → services/identity-svc)<br>listDistrictStaff (service → services/identity-svc)<br>listSchoolAssignments (service → services/identity-svc)<br>revokeSchoolAssignment (service → services/identity-svc) |

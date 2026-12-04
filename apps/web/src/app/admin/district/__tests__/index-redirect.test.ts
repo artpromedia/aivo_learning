@@ -1,10 +1,13 @@
-import { redirect } from "next/navigation";
-import { expect, it, vi } from "vitest";
-import DistrictIndexPage from "../page";
+import { describe, expect, it } from "vitest";
+import nextConfig from "../../../../../next.config.mjs";
 
-vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
-
-it("redirects district index links to the district overview", () => {
-  DistrictIndexPage();
-  expect(redirect).toHaveBeenCalledWith("/admin/district/overview");
+describe("the district index", () => {
+  it("redirects to the district overview, where the district breadcrumbs lead", async () => {
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    expect(redirects).toContainEqual({
+      source: "/admin/district",
+      destination: "/admin/district/overview",
+      permanent: false,
+    });
+  });
 });
