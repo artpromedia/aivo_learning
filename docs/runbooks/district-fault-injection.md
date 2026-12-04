@@ -91,7 +91,10 @@ disabled capability while web is enabled.
   BFF's designed `SERVICE_UNCONFIGURED` 503 cannot appear there. The ledger
   pauses only while the journey visits drill-down subpages (their depth is
   certified by admin-journeys.ui.spec); uncaught page errors are never
-  paused, anywhere in the journey.
+  paused, anywhere in the journey. Network entries belong to the page that
+  issued the request, so a subpage read answering after the journey is back
+  on the dashboard stays out, and every read the dashboard makes is judged.
+  The spec's "hygiene ledger" test pins both halves.
 - An **axe** failure names the WCAG rule and the offending node. The two
   scroll-region fixes shipped with this certification
   (`AdminRoleWorkQueue`, `ChartDataTable`) are the pattern: scrollable

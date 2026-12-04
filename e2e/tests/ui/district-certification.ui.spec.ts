@@ -1,5 +1,5 @@
 import { createServer, type Server } from "node:http";
-import { test, expect, type BrowserContext, type Page } from "@playwright/test";
+import { test, expect, type BrowserContext, type Page, type Request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mintTenantCookie } from "../../utils/session";
 
@@ -468,7 +468,22 @@ async function signIn(context: BrowserContext, baseURL: string): Promise<void> {
  * implement, and their own depth is certified by admin-journeys.ui.spec);
  * resume() re-arms them back on the dashboard. Uncaught page ERRORS are
  * never paused — a crash anywhere in the journey fails certification.
+ *
+ * Network entries belong to the page that ISSUED the request, whenever its
+ * outcome arrives. A drill-down read can answer after resume(): goBack()
+ * here is a same-document navigation and the dashboard reached
+ * "networkidle" long before, so a networkidle wait returns at once, and in
+ * dev (React strict mode) every read is issued twice, the second copy
+ * queued behind the first in Chromium's six sockets per host. Runs
+ * 47276787350 and 47349283105 counted exactly those late 404s against the
+ * dashboard. So the network ledgers skip only a request issued while
+ * paused FROM a page other than the dashboard, read from its Referer:
+ * Chromium fixes it at fetch() time from the document URL, pushState and
+ * popstate included (admin pages send strict-origin-when-cross-origin).
+ * Every read the dashboard makes is judged, including the ones it makes
+ * when it remounts after goBack(), before resume() runs.
  */
+const DASHBOARD_PATH = "/admin";
 const DISTRICT_HARNESS_SERVICES = new Set(["admin", "identity", "comms"]);
 
 /**
@@ -490,6 +505,13 @@ function collectHygiene(page: Page) {
   const failedRequests: string[] = [];
   const errorResponses: string[] = [];
   let collecting = true;
+  const fromDrillDown = new WeakSet<Request>();
+  page.on("request", (req) => {
+    if (collecting) return;
+    const referer = req.headers()["referer"];
+    if (referer && new URL(referer).pathname !== DASHBOARD_PATH) fromDrillDown.add(req);
+  });
+  const judged = (req: Request) => !fromDrillDown.has(req);
   page.on("console", (msg) => {
     if (!collecting || msg.type() !== "error") return;
     // The browser's network-failure mirror ("Failed to load resource…")
@@ -500,14 +522,14 @@ function collectHygiene(page: Page) {
   });
   page.on("pageerror", (err) => pageErrors.push(String(err)));
   page.on("requestfailed", (req) => {
-    if (!collecting) return;
+    if (!judged(req)) return;
     // ERR_ABORTED is a client-initiated cancellation (the Next router aborts
     // superseded RSC fetches by design), not a network failure.
     if (req.failure()?.errorText === "net::ERR_ABORTED") return;
     failedRequests.push(`${req.method()} ${req.url()} — ${req.failure()?.errorText ?? "?"}`);
   });
   page.on("response", (res) => {
-    if (!collecting || res.status() < 400) return;
+    if (!judged(res.request()) || res.status() < 400) return;
     if (isDesignedUnconfiguredFallback(res.status(), res.url())) return;
     errorResponses.push(`${res.status()} ${res.url()}`);
   });
@@ -597,8 +619,45 @@ async function expectNoIncidentBanner(page: Page): Promise<void> {
 // WS-D — the 14-step district administrator journey
 // ---------------------------------------------------------------------------
 
+/**
+ * Everything the journey makes `next dev` compile, requested once before its
+ * clock starts. Each route compiles on its first request, and on a loaded
+ * runner that alone outran the journey's 180 s budget: run 47349283105 spent
+ * 63.9 s on /admin, 13.7 s on /signin, 42.3 s on /admin/district/learners,
+ * 27.6 s on /admin/district/admins and 23.6 s on /admin/district/exports
+ * before the journey reached step 12. The API routes are the ones the
+ * dashboard's client components read on mount (the BFF catch-all is one
+ * route for every service). Warming them in a hook with its own budget
+ * keeps the journey's 180 s a measure of the journey, not of the compiler.
+ */
+const JOURNEY_SESSION_ROUTES = [
+  "/admin?period=7d",
+  "/admin/district/learners",
+  "/admin/district/admins",
+  "/admin/district/exports",
+  "/api/public/locale-options?displayLocale=en",
+  "/api/account/language-preferences",
+  "/api/bff/identity/api/auth/memberships",
+];
+const WARM_UP_BUDGET_MS = 360_000;
+
 test.describe("district certification journey (WS-D)", () => {
   test.skip(!stubConfigured, "run with ADMIN_SVC_URL/IDENTITY_SVC_URL pointed at the spec stub");
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(WARM_UP_BUDGET_MS);
+    await setScenario("live");
+    // baseURL is a test-scoped option; a beforeAll hook reads it from the project.
+    const baseURL = test.info().project.use.baseURL!;
+    const context = await browser.newContext({ baseURL });
+    // Without a session, /admin redirects to /signin: step 1's two routes.
+    await context.request.get("/admin", { timeout: 0 });
+    await signIn(context, baseURL);
+    for (const route of JOURNEY_SESSION_ROUTES) {
+      await context.request.get(route, { timeout: 0 });
+    }
+    await context.close();
+  });
 
   test("complete district-admin journey: sign-in → KPIs → drill-down → invite → exports → refresh, hygiene-clean", async ({
     browser,
@@ -660,7 +719,10 @@ test.describe("district certification journey (WS-D)", () => {
     // Steps 10–12 leave the certified surface for its drill-down
     // destinations: the console/network ledger pauses (the subpages' own
     // depth belongs to admin-journeys.ui.spec; uncaught errors still fail),
-    // and resumes the moment the journey is back on the dashboard.
+    // and resumes the moment the journey is back on the dashboard. A
+    // subpage read still in flight at resume() stays out of the ledger
+    // because the subpage issued it while paused (collectHygiene); nothing
+    // here waits for it to drain.
 
     // Step 10 — KPI drill-down, then return WITHOUT losing the period.
     hygiene.pause();
@@ -669,10 +731,6 @@ test.describe("district certification journey (WS-D)", () => {
     await expect(page.getByRole("heading").first()).toBeVisible();
     await page.goBack();
     await page.waitForURL(/period=7d/);
-    // Let the subpage's in-flight reads drain before re-arming the ledger —
-    // a response landing a beat after goBack() must not count against the
-    // dashboard.
-    await page.waitForLoadState("networkidle");
     hygiene.resume();
     await expect(main.getByText("Enrolled learners").first()).toBeVisible();
 
@@ -683,10 +741,6 @@ test.describe("district certification journey (WS-D)", () => {
     await expect(page.getByRole("heading").first()).toBeVisible();
     await page.goBack();
     await page.waitForURL(/period=7d/);
-    // Let the subpage's in-flight reads drain before re-arming the ledger —
-    // a response landing a beat after goBack() must not count against the
-    // dashboard.
-    await page.waitForLoadState("networkidle");
     hygiene.resume();
 
     // Step 12 — reports & exports: a real, working surface.
@@ -696,10 +750,6 @@ test.describe("district certification journey (WS-D)", () => {
     await expect(page.getByRole("heading").first()).toBeVisible();
     await page.goBack();
     await page.waitForURL(/period=7d/);
-    // Let the subpage's in-flight reads drain before re-arming the ledger —
-    // a response landing a beat after goBack() must not count against the
-    // dashboard.
-    await page.waitForLoadState("networkidle");
     hygiene.resume();
 
     // Step 13 — refresh completes and the page stays healthy.
@@ -716,6 +766,71 @@ test.describe("district certification journey (WS-D)", () => {
     expect(hygiene.pageErrors, "uncaught page errors").toEqual([]);
     expect(hygiene.failedRequests, "failed network requests").toEqual([]);
     expect(hygiene.errorResponses, "HTTP >= 400 responses").toEqual([]);
+
+    await context.close();
+  });
+
+  // The journey's step 14 is only as strong as collectHygiene. This pins
+  // its pause rule with the timing forced, not left to the runner, in the
+  // window the journey crosses after each drill-down:
+  //   • the learners subpage's reads are held in the browser until AFTER
+  //     resume() (the shape that failed runs 47276787350 and 47349283105)
+  //     and must stay out;
+  //   • the read the dashboard makes when it remounts after goBack() answers
+  //     404, issued and answered BEFORE resume(), and must be caught.
+  test("hygiene ledger: drill-down reads answering after resume() stay out; the dashboard's own 404 is caught", async ({
+    browser,
+    baseURL,
+  }) => {
+    await setScenario("live");
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+    await signIn(context, baseURL!);
+    const page = await context.newPage();
+    const hygiene = collectHygiene(page);
+    await page.goto("/admin?period=7d");
+    await page.getByRole("button", { name: /Refresh/ }).waitFor();
+    // As at the journey's step 10: the dashboard's first reads have settled.
+    await page.waitForLoadState("networkidle");
+    const main = page.locator("main");
+
+    // The learners subpage reads these three on mount; the stub serves none
+    // of them, so each answers 404.
+    const SUBPAGE_READ = /\/api\/bff\/identity\/api\/district\/(learners|settings|schools)(\?|$)/;
+    const held: Request[] = [];
+    let firstHeld!: () => void;
+    const reached = new Promise<void>((resolve) => (firstHeld = resolve));
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await page.route(SUBPAGE_READ, async (route) => {
+      held.push(route.request());
+      firstHeld();
+      await released;
+      await route.continue();
+    });
+    // The dashboard's first-run checklist reads this on every mount.
+    const SETUP_READ = /\/api\/bff\/identity\/api\/district\/setup$/;
+    await page.route(SETUP_READ, (route) =>
+      route.fulfill({ status: 404, contentType: "application/json", body: JSON.stringify({ error: "not_found" }) }),
+    );
+
+    hygiene.pause();
+    await main.getByRole("link", { name: /Enrolled learners/ }).first().click();
+    await page.waitForURL(/\/admin\/district\/learners/);
+    await reached;
+    const remountRead = page.waitForResponse((res) => SETUP_READ.test(res.url()) && res.status() === 404);
+    await page.goBack();
+    await page.waitForURL(/period=7d/);
+    await remountRead;
+    hygiene.resume();
+    release();
+    const answers = await Promise.all(held.map((req) => req.response()));
+    expect(answers.map((res) => res?.status())).toEqual(held.map(() => 404));
+
+    expect(hygiene.errorResponses.length, "the dashboard's own 404").toBeGreaterThan(0);
+    for (const entry of hygiene.errorResponses) {
+      expect(entry, "only the dashboard's read is judged").toMatch(/^404 .*\/api\/bff\/identity\/api\/district\/setup$/);
+    }
+    expect(hygiene.failedRequests, "failed network requests").toEqual([]);
 
     await context.close();
   });
