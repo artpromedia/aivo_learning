@@ -660,7 +660,7 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
  * generation cost to the learner. False when another request with the same
  * Idempotency-Key already bound its session (the caller replays that one).
  */
-export async function bindReserveSession(tx: any, itemId: string, sessionId: string, tenantId?: string): Promise<boolean> {
+export async function bindReserveSession(tx: any, itemId: string, sessionId: string, tenantId: string): Promise<boolean> {
   const run = async (handle: any): Promise<boolean> => {
     const rows = rowsOf(
       await handle.execute(sql`
@@ -672,27 +672,26 @@ export async function bindReserveSession(tx: any, itemId: string, sessionId: str
     );
     return rows.length === 1;
   };
-  return tenantId ? withReserveTenantContext(tx, tenantId, run) : run(tx);
+  return withReserveTenantContext(tx, tenantId, run);
 }
 
 /** The session a claimed row is bound to (a joined retry replays it). */
-export async function boundReserveSession(db: any, itemId: string, tenantId?: string): Promise<string | null> {
+export async function boundReserveSession(db: any, itemId: string, tenantId: string): Promise<string | null> {
   const run = async (handle: any): Promise<string | null> => {
     const [row] = await handle.select({ s: lessonReserveItems.claimedSessionId }).from(lessonReserveItems).where(eq(lessonReserveItems.id, itemId)).limit(1);
     return row?.s ?? null;
   };
-  return tenantId ? withReserveTenantContext(db, tenantId, run) : run(db);
+  return withReserveTenantContext(db, tenantId, run);
 }
 
 /** Put a claim with no session back (the request ended before its session committed). */
-export async function releaseReserveClaim(db: any, itemId: string, tenantId?: string): Promise<void> {
+export async function releaseReserveClaim(db: any, itemId: string, tenantId: string): Promise<void> {
   const run = async (handle: any): Promise<void> => {
     await handle.execute(sql`
       UPDATE lesson_reserve_items SET state = 'ready', claimed_at = NULL, claim_request_key = NULL
        WHERE id = ${itemId}::uuid AND state = 'claimed' AND claimed_session_id IS NULL`);
   };
-  if (tenantId) await withReserveTenantContext(db, tenantId, run);
-  else await run(db);
+  await withReserveTenantContext(db, tenantId, run);
 }
 
 /**
@@ -701,7 +700,7 @@ export async function releaseReserveClaim(db: any, itemId: string, tenantId?: st
  * refused, by the next request too. Only a claim with no session is touched.
  * Returns whether a row was invalidated.
  */
-export async function invalidateRejectedReserveClaim(db: any, itemId: string, tenantId?: string): Promise<boolean> {
+export async function invalidateRejectedReserveClaim(db: any, itemId: string, tenantId: string): Promise<boolean> {
   const reason: ReserveInvalidationReason = "content_review_revoked";
   const run = async (handle: any): Promise<boolean> => {
     const rows = rowsOf(
@@ -715,7 +714,7 @@ export async function invalidateRejectedReserveClaim(db: any, itemId: string, te
     countReasons(rows);
     return rows.length > 0;
   };
-  return tenantId ? withReserveTenantContext(db, tenantId, run) : run(db);
+  return withReserveTenantContext(db, tenantId, run);
 }
 
 /* ----------------------------- Shell serving ------------------------------ */
