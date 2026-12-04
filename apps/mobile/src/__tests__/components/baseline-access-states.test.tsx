@@ -39,8 +39,13 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@/lib/api/baseline-new", () => {
   const actual = jest.requireActual("@/lib/api/baseline-new");
-  return { ...actual, startAdaptiveBaseline: jest.fn() };
+  return { ...actual, startAdaptiveBaseline: jest.fn(), respondAdaptiveBaseline: jest.fn() };
 });
+jest.mock("@mobile/speak", () => ({
+  ...jest.requireActual("@mobile/speak"),
+  speak: jest.fn(),
+  stopSpeaking: jest.fn(),
+}));
 jest.mock("@/lib/api/baseline-access-modes", () => {
   const actual = jest.requireActual("@/lib/api/baseline-access-modes");
   return { ...actual, getBaselineAccessModes: jest.fn(), saveBaselineAccessPreferences: jest.fn() };
@@ -59,11 +64,14 @@ import { Baseline } from "@mobile/screens/Baseline";
 import * as baselineApi from "@/lib/api/baseline-new";
 import * as accessApi from "@/lib/api/baseline-access-modes";
 import * as mic from "@mobile/lib/microphonePermission";
+import * as speech from "@mobile/speak";
 
 const startMock = baselineApi.startAdaptiveBaseline as unknown as jest.Mock;
 const modesMock = accessApi.getBaselineAccessModes as unknown as jest.Mock;
 const saveMock = accessApi.saveBaselineAccessPreferences as unknown as jest.Mock;
 const requestMicMock = mic.requestMicrophonePermission as unknown as jest.Mock;
+const respondMock = baselineApi.respondAdaptiveBaseline as unknown as jest.Mock;
+const speakMock = speech.speak as unknown as jest.Mock;
 
 type Mode = accessApi.AccessModeStatus;
 const available = (mode: Mode["mode"], extra: Partial<Mode> = {}): Mode => ({ mode, state: "available", reason: null, source: "device_default", retryable: false, required: false, ...extra });
@@ -237,5 +245,35 @@ describe("mobile baseline access check — typed states", () => {
     fireEvent.press(screen.getByTestId("baseline-start"));
     expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
     expect(screen.getByTestId("baseline-read-aloud-suppressed")).toBeTruthy();
+  });
+
+  it("each choice is a button that answers at once; its speaker reads the label and never answers", async () => {
+    respondMock.mockReturnValue(new Promise(() => {}));
+    await renderIntro();
+    fireEvent.press(screen.getByTestId("baseline-start"));
+    expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
+
+    const choice = screen.getByTestId("baseline-choice-c1");
+    // No selected-but-unconfirmed state exists on mobile, so no radio role.
+    expect(choice.props.accessibilityRole).toBe("button");
+    expect(choice.props.accessibilityLabel).toBe("The elephant");
+
+    fireEvent.press(screen.getByTestId("baseline-choice-speak-c1"));
+    expect(speakMock).toHaveBeenLastCalledWith("The elephant");
+    expect(respondMock).not.toHaveBeenCalled();
+
+    fireEvent.press(choice);
+    await waitFor(() => expect(respondMock).toHaveBeenCalledTimes(1));
+    expect(respondMock.mock.calls[0][3]).toBe("c1");
+  });
+
+  it("a decoding item offers no speaker beside its choices", async () => {
+    startMock.mockResolvedValue({ status: "success", data: { ...RUN.data, item: { ...ITEM, area: "letter_sounds", readAloudSuppressed: "construct_restricted", readAloudConstruct: "letter_sounds" } } });
+    await renderIntro();
+    fireEvent.press(screen.getByTestId("baseline-start"));
+    expect(await screen.findByText(ITEM.prompt)).toBeTruthy();
+    expect(screen.getByTestId("baseline-choice-c1")).toBeTruthy();
+    expect(screen.queryByTestId("baseline-choice-speak-c1")).toBeNull();
+    expect(screen.queryByTestId("baseline-choice-speak-c2")).toBeNull();
   });
 });

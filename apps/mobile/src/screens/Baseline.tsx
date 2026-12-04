@@ -801,7 +801,10 @@ function BaselineRunner({
             // mode is honoured as a preference, and the learner is told to tap.
             <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
           ) : null}
-          <View style={s.choices} accessibilityRole="radiogroup">
+          {/* A tap answers at once (pick() submits), so each choice is a
+              button: there is no selected-but-unconfirmed state for a radio
+              to report. The letter badge is decoration; the label names it. */}
+          <View style={s.choices}>
             {(item?.choices ?? []).map((c, idx) => {
               const letter = String.fromCharCode(65 + idx);
               return (
@@ -810,7 +813,7 @@ function BaselineRunner({
                     testID={`baseline-choice-${c.id}`}
                     onPress={() => pick(c.id)}
                     disabled={busy}
-                    accessibilityRole="radio"
+                    accessibilityRole="button"
                     accessibilityLabel={c.label}
                     style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && { opacity: 0.6 }]}
                   >
