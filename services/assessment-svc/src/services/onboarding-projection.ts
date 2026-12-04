@@ -533,7 +533,16 @@ export function evaluateOnboardingProjection(
   );
 
   const parentComplete = parentEntry ? isMet(parentEntry) : false;
-  const contributorsComplete = requiredContributorEntries.every(isMet);
+  // With nobody required the care team is optional ("just you is enough"),
+  // and it is complete only once somebody's contribution has landed, the way
+  // a reviewed record completes the optional official-record stage below. A
+  // waived entry is nobody's contribution, so it does not count here.
+  // `every` over an empty list used to call it complete with nobody invited,
+  // so the setup home filed "Care team" under Complete with no way to invite.
+  const contributorsOptional = requiredContributorEntries.length === 0;
+  const contributorsComplete = contributorsOptional
+    ? contributorSource.some(({ entry }) => entry.completionStatus === "completed")
+    : requiredContributorEntries.every(isMet);
   // Per requirement: with required document requirements the stage is
   // complete only when EVERY one is met (each rests on its own document —
   // baseline-readiness). Reviewed evidence on file completes the stage only
@@ -562,7 +571,9 @@ export function evaluateOnboardingProjection(
     {
       id: "contributors",
       complete: contributorsComplete,
-      optional: false,
+      // Optional unless a REQUIRED contributor entry exists. An optional stage
+      // never becomes currentStage, so the gate and nextAction are unchanged.
+      optional: contributorsOptional,
       blockers: contributorsComplete ? [] : codesOf(requiredContributorEntries),
     },
     {

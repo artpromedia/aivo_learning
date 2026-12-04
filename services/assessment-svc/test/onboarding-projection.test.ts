@@ -176,7 +176,9 @@ test("parent assessment completed: stages advance and canStartBaseline === readi
     const body = res.json() as any;
 
     assert.equal(stageById(body, "parent_assessment").status, "complete");
-    assert.equal(stageById(body, "contributors").status, "complete");
+    // Nobody required and nobody invited: the care team is an optional task,
+    // not "complete" (see onboarding-projection-care-team.test.ts).
+    assert.equal(stageById(body, "contributors").status, "optional");
     assert.equal(body.currentStage, "baseline");
     assert.equal(stageById(body, "baseline").status, "active");
     assert.equal(body.nextAction, "start_baseline");
