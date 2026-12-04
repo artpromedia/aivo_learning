@@ -2521,6 +2521,14 @@ jobs:
       - name: K12-7 committed runtime policy fresh
         run: pnpm release:adaptive-policy:check
 
+      # The 672-journey coverage ledger copies the runtime defaults, policy
+      # digest included, from unserved-coverage-cells.generated.json. Its unit
+      # suite above never compares the committed copy, so a policy change left
+      # the ledger stale on main. This rebuilds it from the built lesson-shell
+      # and fails on any drift in the ledger, its summary or its shards.
+      - name: K12-7 grade learner coverage ledger fresh
+        run: node scripts/curriculum/grade-learner-coverage.mjs --check
+
       - name: K12-7 release scope matrix fresh; statuses computed, never declared
         run: |
           pnpm release:adaptive-scope:check
