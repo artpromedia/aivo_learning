@@ -368,6 +368,14 @@
     "finishedCount": "已完成 {count} 项",
     "deferred": "休息时间。你的下一个任务稍后准备好。"
   },
+  "learnerEnrichment": {
+    "backToday": "返回今天",
+    "unavailable": "这个可选活动暂时不可用",
+    "chooseAnswer": "选择答案",
+    "readAloud": "朗读",
+    "stopReading": "停止朗读",
+    "saveFailed": "无法保存你的进度。你可以再试一次，或返回今天。"
+  },
   "learnerStage": {
     "exit": "保存并退出",
     "help": "帮助",

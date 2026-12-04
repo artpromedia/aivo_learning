@@ -368,6 +368,14 @@
     "finishedCount": "{count} terminées",
     "deferred": "Temps de repos. Ta prochaine tâche sera prête plus tard."
   },
+  "learnerEnrichment": {
+    "backToday": "Retour à Aujourd’hui",
+    "unavailable": "Cette activité facultative n’est pas disponible",
+    "chooseAnswer": "Choisis une réponse",
+    "readAloud": "Lire à voix haute",
+    "stopReading": "Arrêter la lecture",
+    "saveFailed": "Ta progression n’a pas pu être enregistrée. Tu peux réessayer ou revenir à Aujourd’hui."
+  },
   "learnerStage": {
     "exit": "Enregistrer et quitter",
     "help": "Aide",

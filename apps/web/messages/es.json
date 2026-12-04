@@ -422,6 +422,14 @@
     "finishedCount": "{count} hechas",
     "deferred": "Hora de descansar. Tu próxima tarea estará lista más tarde."
   },
+  "learnerEnrichment": {
+    "backToday": "Volver a Hoy",
+    "unavailable": "Esta actividad opcional no está disponible",
+    "chooseAnswer": "Elige una respuesta",
+    "readAloud": "Leer en voz alta",
+    "stopReading": "Dejar de leer",
+    "saveFailed": "No se pudo guardar tu progreso. Puedes intentarlo de nuevo o volver a Hoy."
+  },
   "learnerStage": {
     "exit": "Guardar y salir",
     "help": "Ayuda",

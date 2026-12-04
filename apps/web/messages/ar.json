@@ -368,6 +368,14 @@
     "finishedCount": "تم {count}",
     "deferred": "وقت الراحة. ستكون مهمتك التالية جاهزة لاحقًا."
   },
+  "learnerEnrichment": {
+    "backToday": "العودة إلى اليوم",
+    "unavailable": "هذا النشاط الاختياري غير متاح",
+    "chooseAnswer": "اختر إجابة",
+    "readAloud": "اقرأ بصوت عالٍ",
+    "stopReading": "أوقف القراءة",
+    "saveFailed": "تعذّر حفظ تقدمك. يمكنك المحاولة مرة أخرى أو العودة إلى اليوم."
+  },
   "learnerStage": {
     "exit": "حفظ وخروج",
     "help": "مساعدة",

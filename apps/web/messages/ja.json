@@ -368,6 +368,14 @@
     "finishedCount": "{count}こ完了",
     "deferred": "休けいの時間です。次のタスクはあとで準備されます。"
   },
+  "learnerEnrichment": {
+    "backToday": "今日の画面に戻る",
+    "unavailable": "この任意のアクティビティは利用できません",
+    "chooseAnswer": "答えを選ぶ",
+    "readAloud": "読み上げる",
+    "stopReading": "読み上げを止める",
+    "saveFailed": "進み具合を保存できませんでした。もう一度試すか、今日の画面に戻ってください。"
+  },
   "learnerStage": {
     "exit": "保存して終了",
     "help": "ヘルプ",
