@@ -162,14 +162,36 @@ export async function resolveDiscoveryForToday(
       const proj = upstream.projection;
       const runState: string = proj.baselineRun?.state ?? "not_started";
       const activePermitted = proj.baselineRun?.activeLearningPermitted === true;
+      const brainGate: string | null =
+        typeof proj.brainTeachGateStatus === "string" ? proj.brainTeachGateStatus : null;
+      const resolutionAction: string | null =
+        typeof proj.baselineRun?.resolution?.action === "string"
+          ? proj.baselineRun.resolution.action
+          : null;
+      const resolutionBlockers: unknown[] = Array.isArray(proj.baselineRun?.resolution?.blockerCodes)
+        ? proj.baselineRun.resolution.blockerCodes
+        : [];
       const canStart = proj.readiness?.canStart === true;
       const blockers: unknown[] = Array.isArray(proj.blockers)
         ? proj.blockers
         : Array.isArray(proj.readiness?.blockers)
           ? proj.readiness.blockers.map((b: any) => b?.code)
           : [];
+      const activeSessionId = safeSessionId(
+        proj.activeBaselineSession?.sessionId ??
+          proj.activeBaselineSession?.id ??
+          proj.baselineRun?.run?.sessionId,
+      );
 
-      if (runState === "completed" && activePermitted) {
+      // Completed first-run (guardian acknowledged + brain approved_current) OR
+      // an in-progress rebaseline whose prior approved brain still governs learning.
+      if (
+        activePermitted ||
+        (runState === "acknowledged" &&
+          (brainGate === "approved_current" ||
+            resolutionAction === "start_first_lesson" ||
+            proj.nextAction === "start_first_lesson"))
+      ) {
         return {
           projection: buildProjection({
             status: "complete",
@@ -186,28 +208,9 @@ export async function resolveDiscoveryForToday(
         };
       }
 
-      if (
-        runState === "awaiting_finalization" ||
-        (runState === "completed" && !activePermitted && blockers.length === 0)
-      ) {
-        const sessionId = safeSessionId(proj.activeBaselineSession?.id ?? proj.baselineRun?.run?.sessionId);
-        return {
-          projection: buildProjection({
-            status: "awaiting_server",
-            sessionId,
-            resumable: false,
-            launchAllowed: false,
-            recoveryAction: "retry_finalization",
-            evaluatedAt,
-          }),
-          activeLearningPermitted: false,
-          placementDeferred: false,
-          sourceDegraded: false,
-          blockerCode: null,
-        };
-      }
-
-      if (!canStart) {
+      // Finalized baseline revision exists, awaiting guardian profile review,
+      // brain approval, or re-review after changes were requested.
+      if (runState === "saved" || runState === "acknowledged" || runState === "stale_review") {
         return {
           projection: buildProjection({
             status: "awaiting_adult",
@@ -220,18 +223,85 @@ export async function resolveDiscoveryForToday(
           activeLearningPermitted: false,
           placementDeferred: false,
           sourceDegraded: false,
-          blockerCode: learnerSafeBlockerCode(blockers),
+          blockerCode: "awaiting_guardian_approval",
         };
       }
 
-      if (runState === "in_progress" || proj.activeBaselineSession) {
-        const sessionId = safeSessionId(proj.activeBaselineSession?.id ?? proj.baselineRun?.run?.sessionId);
+      if (runState === "finalize_blocked") {
+        return {
+          projection: buildProjection({
+            status: "awaiting_adult",
+            sessionId: activeSessionId,
+            resumable: false,
+            launchAllowed: false,
+            recoveryAction: "ask_adult",
+            evaluatedAt,
+          }),
+          activeLearningPermitted: false,
+          placementDeferred: false,
+          sourceDegraded: false,
+          blockerCode: learnerSafeBlockerCode([...blockers, ...resolutionBlockers]),
+        };
+      }
+
+      if (
+        runState === "responses_complete" ||
+        runState === "awaiting_finalization" ||
+        proj.activeBaselineSession?.status === "awaiting_finalization" ||
+        (runState === "completed" && !activePermitted && blockers.length === 0)
+      ) {
+        return {
+          projection: buildProjection({
+            status: "awaiting_server",
+            sessionId: activeSessionId,
+            resumable: false,
+            launchAllowed: false,
+            recoveryAction: "retry_finalization",
+            evaluatedAt,
+          }),
+          activeLearningPermitted: false,
+          placementDeferred: false,
+          sourceDegraded: false,
+          blockerCode: null,
+        };
+      }
+
+      if (
+        !canStart ||
+        runState === "consent_required" ||
+        runState === "blocked" ||
+        runState === "evidence_syncing"
+      ) {
+        return {
+          projection: buildProjection({
+            status: "awaiting_adult",
+            sessionId: null,
+            resumable: false,
+            launchAllowed: false,
+            recoveryAction: "ask_adult",
+            evaluatedAt,
+          }),
+          activeLearningPermitted: false,
+          placementDeferred: false,
+          sourceDegraded: false,
+          blockerCode: learnerSafeBlockerCode([...blockers, ...resolutionBlockers]),
+        };
+      }
+
+      if (
+        runState === "running" ||
+        runState === "paused" ||
+        runState === "in_progress" ||
+        proj.activeBaselineSession
+      ) {
         const answeredCount =
-          typeof proj.activeBaselineSession?.answeredCount === "number"
-            ? proj.activeBaselineSession.answeredCount
-            : typeof proj.baselineRun?.run?.answeredCount === "number"
-              ? proj.baselineRun.run.answeredCount
-              : undefined;
+          typeof proj.activeBaselineSession?.itemsAnswered === "number"
+            ? proj.activeBaselineSession.itemsAnswered
+            : typeof proj.activeBaselineSession?.answeredCount === "number"
+              ? proj.activeBaselineSession.answeredCount
+              : typeof proj.baselineRun?.run?.answeredCount === "number"
+                ? proj.baselineRun.run.answeredCount
+                : undefined;
         const totalItems =
           typeof proj.activeBaselineSession?.totalItems === "number"
             ? proj.activeBaselineSession.totalItems
@@ -241,7 +311,7 @@ export async function resolveDiscoveryForToday(
         return {
           projection: buildProjection({
             status: "paused_resumable",
-            sessionId,
+            sessionId: activeSessionId,
             resumable: true,
             launchAllowed: true,
             recoveryAction: "none",
