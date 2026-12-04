@@ -219,6 +219,64 @@ describe("SetupHomeStation", () => {
     expect(gate.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("shows an empty care team openly with an Invite action, outside the collapsed later group", () => {
+    const seen: string[] = [];
+    const own = entry({
+      requirementId: "own",
+      scope: "primary_parent",
+      member: null,
+      assessmentStatus: "completed",
+      syncStatus: "canonical_complete",
+      completionStatus: "completed",
+    });
+    const el = render(
+      <SetupHomeStation
+        projection={projection({
+          requiredInputs: [own],
+          canStartBaseline: true,
+          currentStage: "baseline",
+          nextAction: "start_baseline",
+          stages: ONBOARDING_STAGE_IDS.map((id) => ({
+            id,
+            status:
+              id === "add_learner" || id === "parent_assessment"
+                ? "complete"
+                : id === "contributors" || id === "official_record"
+                  ? "optional"
+                  : id === "baseline"
+                    ? "active"
+                    : "pending",
+            blockers: [],
+          })),
+        })}
+        learnerName="Jordan"
+        onNavigate={(href) => seen.push(href)}
+      />,
+    );
+    const row = el.querySelector("[data-checklist-item='stage:contributors']")!;
+    expect(row).not.toBeNull();
+    // Visible: not inside the collapsed "later" details, and not filed as Complete.
+    expect(row.closest("details")).toBeNull();
+    expect(row.closest("[data-checklist-group='optional']")).not.toBeNull();
+    expect(el.querySelector("[data-checklist-group='complete'] [data-checklist-item='stage:contributors']")).toBeNull();
+    // The gate stays open: "just you is enough".
+    expect(el.querySelector("[data-gate='open']")).not.toBeNull();
+    // The support record still waits under "later".
+    const later = el.querySelector("details")!;
+    expect(later.open).toBe(false);
+    expect(later.querySelector("[data-checklist-item='stage:official_record']")).not.toBeNull();
+    // Heading ids stay unique with two optional groups on the page.
+    const ids = [...el.querySelectorAll("[id]")].map((n) => n.id);
+    expect(new Set(ids).size).toBe(ids.length);
+
+    const invite = [...row.querySelectorAll("button")].find((b) => b.textContent === "Invite")!;
+    expect(invite).toBeDefined();
+    act(() => {
+      (invite as HTMLButtonElement).click();
+    });
+    expect(seen).toContain("/onboarding/contributors?learnerId=l-jordan&name=Jordan");
+  });
+
   it("routes the resume CTA to the same place the row's primary action goes", () => {
     const seen: string[] = [];
     const el = render(

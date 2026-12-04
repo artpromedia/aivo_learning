@@ -361,7 +361,9 @@ export function buildSetupChecklist(
       requirementId: null,
       evidenceType: null,
       pendingCount: null,
-      actions: done ? ["edit"] : status === "progress" ? ["resume"] : ["start"],
+      // The care-team row only exists while nobody is on the team, so its
+      // one action is to invite someone.
+      actions: done ? ["edit"] : stageId === "contributors" ? ["invite"] : status === "progress" ? ["resume"] : ["start"],
     });
   }
 
@@ -431,6 +433,22 @@ export function buildSetupChecklist(
       blockers,
     },
   };
+}
+
+/**
+ * The optional group, split by when the family meets it. Invitations nobody
+ * has sent yet (the empty care team, a contributor not invited) are shown
+ * openly, because inviting someone is a decision made during setup. Every
+ * other optional row stays under "later". Both lists keep the group's order,
+ * and together they are exactly `checklist.optional`.
+ */
+export function splitOptionalItems(checklist: Pick<SetupChecklist, "optional">): {
+  invite: ChecklistItem[];
+  later: ChecklistItem[];
+} {
+  const invite = checklist.optional.filter((i) => i.actions[0] === "invite");
+  const later = checklist.optional.filter((i) => i.actions[0] !== "invite");
+  return { invite, later };
 }
 
 /**

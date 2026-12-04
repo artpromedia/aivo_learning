@@ -18,6 +18,25 @@
  *   - any other error                         → honest error state with retry.
  */
 import type { Result } from "@/lib/contracts/types";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
+
+/**
+ * Where a confirmed parent-assessment submit goes next.
+ *
+ * A caller that passed a same-origin `returnTo` (the first-run checklist, the
+ * learner brain watch) gets it back: their baseline is already settled and
+ * the onboarding chain would mint a duplicate session. Every other submit
+ * opens the contributor step ("Who should contribute?"), so a family is
+ * always offered a second parent, teacher, therapist or caregiver. The step
+ * keeps skip and continue enabled and requires nobody, so "just you is
+ * enough" still holds; it then hands on to the official-record station and
+ * the baseline. Sending the parent straight to the setup home skipped this
+ * step for every family.
+ */
+export function afterSubmitHref(returnTo: string, learnerId: string, learnerName: string): string {
+  if (returnTo) return returnTo;
+  return `/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(learnerName)}`;
+}
 
 export type SubmitGateDecision =
   | {

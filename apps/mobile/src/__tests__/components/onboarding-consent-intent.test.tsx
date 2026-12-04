@@ -45,6 +45,22 @@ jest.mock("@/lib/api/onboarding-projection", () => ({
     data: { stages: [] },
   })),
 }));
+// The contributor and official-record stations are stood in for: this suite
+// pins which station follows which, not what each station renders.
+jest.mock("@mobile/components/onboarding/ContributorsStep", () => {
+  const React = require("react");
+  const { Pressable, Text } = require("react-native");
+  return { ContributorsStep: ({ onContinue }: { onContinue: () => void }) =>
+    React.createElement(Pressable, { testID: "onboarding-contributors-step", onPress: onContinue },
+      React.createElement(Text, null, "Continue past contributors")) };
+});
+jest.mock("@mobile/components/onboarding/OfficialRecordStep", () => {
+  const React = require("react");
+  const { Pressable, Text } = require("react-native");
+  return { OfficialRecordStep: ({ onContinue }: { onContinue: () => void }) =>
+    React.createElement(Pressable, { testID: "onboarding-official-record-step", onPress: onContinue },
+      React.createElement(Text, null, "Continue past the official record")) };
+});
 jest.mock("@mobile/components/AssessmentForm", () => {
   const React = require("react");
   const { Pressable, Text } = require("react-native");
@@ -84,18 +100,31 @@ describe("Onboarding consent start intent", () => {
     expect(mockGetItem).not.toHaveBeenCalled();
   });
 
-  it("opens baseline after assessment when the server has cleared this child", async () => {
+  it("offers the contributor station after the assessment even when the server has cleared this child", async () => {
     const { getAdaptiveOnboardingProjection } = require("@/lib/api/onboarding-projection");
     getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success",
       data: { learnerId: "learner-1", stages: [], canStartBaseline: true } });
     try {
       render(<Onboarding onDone={jest.fn()} onCancel={jest.fn()} initialLearnerId="learner-1" initialName="Maya" />);
       fireEvent.press(await screen.findByTestId("onboarding-assessment-form"));
+      // The baseline being startable no longer skips the invite step.
+      expect(await screen.findByTestId("onboarding-contributors-step")).toBeTruthy();
+      expect(screen.queryByTestId("baseline-start")).toBeNull();
+      // "Just you is enough": continuing with nobody invited reaches the
+      // baseline through the official-record station, as on web.
+      fireEvent.press(screen.getByTestId("onboarding-contributors-step"));
+      fireEvent.press(await screen.findByTestId("onboarding-official-record-step"));
       fireEvent.press(await screen.findByTestId("baseline-start"));
       expect(await screen.findByTestId("baseline-consent-attest")).toBeTruthy();
     } finally {
       getAdaptiveOnboardingProjection.mockResolvedValue({ status: "success", data: { stages: [] } });
     }
+  }, 15_000);
+
+  it("offers the contributor station after the assessment when the baseline is still gated", async () => {
+    render(<Onboarding onDone={jest.fn()} onCancel={jest.fn()} initialLearnerId="learner-1" initialName="Maya" />);
+    fireEvent.press(await screen.findByTestId("onboarding-assessment-form"));
+    expect(await screen.findByTestId("onboarding-contributors-step")).toBeTruthy();
   }, 15_000);
 
   it("keeps the assessment station as the default for an existing learner", async () => {

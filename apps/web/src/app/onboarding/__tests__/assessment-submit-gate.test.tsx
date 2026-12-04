@@ -10,7 +10,7 @@
  */
 import { describe, it, expect } from "vitest";
 import type { Result } from "@/lib/contracts/types";
-import { decideAfterSubmit, stepForMissing, isLegacyDraft } from "../assessment/submit-gate";
+import { afterSubmitHref, decideAfterSubmit, stepForMissing, isLegacyDraft } from "../assessment/submit-gate";
 import { ASSESSMENT_SECTIONS } from "@/lib/assessment/instrument";
 
 const KEYS = ASSESSMENT_SECTIONS.map((s) => s.key);
@@ -97,5 +97,25 @@ describe("isLegacyDraft (instrument-version pinning)", () => {
     expect(isLegacyDraft({ "attention.REG-01": { k: "not_observed" } })).toBe(false);
     // Mixed bags (legacy rehydrated into cells mid-migration) count as role.
     expect(isLegacyDraft({ a: "x", b: { v: "y" } })).toBe(false);
+  });
+});
+
+describe("afterSubmitHref (the contributor step follows every parent assessment)", () => {
+  it("opens the contributor step, never the setup home, when no caller asked for a return", () => {
+    const href = afterSubmitHref("", "learner-1", "Mila Rose");
+    expect(href).toBe("/onboarding/contributors?learnerId=learner-1&name=Mila%20Rose");
+    expect(href).not.toContain("/onboarding/setup");
+  });
+
+  it("carries a name only when the page has a real one", () => {
+    expect(afterSubmitHref("", "learner-1", "")).toBe("/onboarding/contributors?learnerId=learner-1");
+  });
+
+  it("encodes the learner id", () => {
+    expect(afterSubmitHref("", "a/b c", "")).toBe("/onboarding/contributors?learnerId=a%2Fb%20c");
+  });
+
+  it("hands a settled caller back to its own returnTo", () => {
+    expect(afterSubmitHref("/parent/home?tab=brain", "learner-1", "Mila")).toBe("/parent/home?tab=brain");
   });
 });

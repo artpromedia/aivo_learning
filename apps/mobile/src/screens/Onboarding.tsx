@@ -355,6 +355,11 @@ export function Onboarding({
     // api.submitAssessment was durably accepted (or the form is showing its
     // honest retry/queued state instead). A section save alone can never
     // advance the flow to "baseline".
+    //
+    // Every family is then offered the contributor station, as on web. It
+    // requires nobody and can be skipped, so "just you is enough" holds.
+    // Skipping it whenever the baseline could start hid it from every family
+    // on the default path.
     return (
       <View testID="onboarding-root" style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
@@ -364,10 +369,7 @@ export function Onboarding({
           learnerName={who}
           respondentRole={role}
           continueLabel={t("continueToContributors")}
-          onComplete={async () => {
-            const projection = await getAdaptiveOnboardingProjection(learnerId).catch(() => null);
-            advance(projection?.data?.learnerId === learnerId && projection.data.canStartBaseline ? "baseline" : "contributors", learnerId);
-          }}
+          onComplete={() => advance("contributors", learnerId)}
         />
       </View>
     );

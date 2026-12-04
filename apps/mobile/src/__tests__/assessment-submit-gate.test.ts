@@ -390,13 +390,12 @@ test("App.tsx routes signed-in invitations through SignedInAdultInvitation witho
 
 test("Onboarding gates the post-assessment phase behind the form's explicit submit tail", () => {
   assert.match(onboardingSrc, /respondentRole=\{role\}/);
-  // Web-sequence parity (5-minute onboarding): the submit tail advances
-  // directly to BASELINE when readiness allows or CONTRIBUTORS otherwise, still
+  // Web-sequence parity: the submit tail advances to the CONTRIBUTORS station
+  // for every family (it used to jump to the baseline whenever readiness
+  // allowed, which skipped the invite step on the default path), still
   // exclusively from AssessmentForm's onComplete — a section save never advances.
-  assert.match(
-    onboardingSrc,
-    /onComplete=\{async \(\) => \{[\s\S]*?advance\([\s\S]*?"baseline" : "contributors", learnerId\);[\s\S]*?\}\}/,
-  );
+  assert.match(onboardingSrc, /onComplete=\{\(\) => advance\("contributors", learnerId\)\}/);
+  assert.ok(!/"baseline" : "contributors"/.test(onboardingSrc), "readiness must not skip the contributor station");
   // No other call site flips the phase past the assessment.
   assert.ok(!/setPhase\("contributors"\)/.test(onboardingSrc), "contributors must only be reached via the durable advance()");
 });

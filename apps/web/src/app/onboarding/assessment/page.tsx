@@ -17,8 +17,7 @@ import {
   ASSESSMENT_SECTIONS as SECTIONS,
   ASSESSMENT_TOTAL as TOTAL,
 } from "@/lib/assessment/instrument";
-import { decideAfterSubmit, isLegacyDraft } from "./submit-gate";
-import { learnerNameParam } from "@/lib/onboarding/learner-name";
+import { afterSubmitHref, decideAfterSubmit, isLegacyDraft } from "./submit-gate";
 
 /**
  * Parent onboarding assessment.
@@ -91,15 +90,10 @@ export default function AssessmentPage() {
     router.replace(`/onboarding/assessment?${sp.toString()}`, { scroll: false });
   };
 
-  // Required inputs remain visible in the readiness checklist. Optional invitations and records can wait.
+  // The contributor step comes next for every family; it requires nobody and
+  // can be skipped, so "just you is enough" still holds (see afterSubmitHref).
   const routeAfterSubmit = React.useCallback(() => {
-    if (returnTo) {
-      router.push(returnTo);
-      return;
-    }
-    router.push(
-      `/onboarding/setup?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`,
-    );
+    router.push(afterSubmitHref(returnTo, learnerId, givenName));
   }, [returnTo, router, learnerId, givenName]);
 
   /**

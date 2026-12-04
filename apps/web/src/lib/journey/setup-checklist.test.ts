@@ -5,7 +5,7 @@ import type {
   OnboardingStage,
 } from "@/lib/api/onboarding-projection";
 import { ONBOARDING_STAGE_IDS } from "@/lib/api/onboarding-projection";
-import { buildSetupChecklist, ownObligationsFrom, resumeItemFor } from "./setup-checklist";
+import { buildSetupChecklist, ownObligationsFrom, resumeItemFor, splitOptionalItems } from "./setup-checklist";
 
 // ---------------------------------------------------------------------------
 // Fixtures — shaped exactly like the wire contract, never hand-waved
@@ -307,6 +307,77 @@ it("keeps a way into the care team when nobody has been invited yet", () => {
       ...withoutRequirement.complete,
     ];
     expect(fallbackRows.filter((r) => r.id === "stage:parent_assessment")).toHaveLength(1);
+  });
+});
+
+/**
+ * After the parent assessment, with nobody required, the server reports the
+ * care-team stage as `optional` (it used to report `complete`, which filed
+ * "Care team" under Complete with only an Edit button).
+ */
+describe("an empty care team after the parent assessment", () => {
+  const afterAssessment = (over: Partial<AdaptiveOnboardingProjectionV1> = {}) =>
+    projection({
+      stages: stages({ parent_assessment: "complete", contributors: "optional", baseline: "active" }),
+      currentStage: "baseline",
+      nextAction: "start_baseline",
+      requiredInputs: [
+        readinessEntry({ requirementId: "own", scope: "primary_parent", member: null, completionStatus: "completed", assessmentStatus: "completed" }),
+      ],
+      canStartBaseline: true,
+      ...over,
+    });
+
+  it("is an optional, not-started task whose one action is Invite", () => {
+    const checklist = buildSetupChecklist(afterAssessment());
+    const careTeam = checklist.optional.find((i) => i.id === "stage:contributors");
+    expect(careTeam).toBeDefined();
+    expect(careTeam!.group).toBe("optional");
+    expect(careTeam!.required).toBe(false);
+    expect(careTeam!.status).toBe("optional");
+    expect(careTeam!.statusKey).toBe("notStarted");
+    expect(careTeam!.rowIcon).toBe("not_started");
+    expect(careTeam!.actions).toEqual(["invite"]);
+    expect(checklist.complete.map((i) => i.id)).not.toContain("stage:contributors");
+  });
+
+  it("opens the contributor step from its Invite action", async () => {
+    const { checklistActionHref } = await import("./routes");
+    const checklist = buildSetupChecklist(afterAssessment());
+    const careTeam = checklist.optional.find((i) => i.id === "stage:contributors")!;
+    expect(checklistActionHref("invite", careTeam, "l-jordan", "Jordan")).toBe(
+      "/onboarding/contributors?learnerId=l-jordan&name=Jordan",
+    );
+  });
+
+  it("leaves the gate and the next action exactly as the server sent them", () => {
+    const checklist = buildSetupChecklist(afterAssessment());
+    expect(checklist.canStartBaseline).toBe(true);
+    expect(checklist.gate.locked).toBe(false);
+    expect(checklist.gate.waitingOn).toBe(0);
+    expect(checklist.nextAction).toBe("start_baseline");
+    expect(checklist.required).toHaveLength(0);
+  });
+
+  it("is shown with the invitations, while the support record waits under later", () => {
+    const { invite, later } = splitOptionalItems(buildSetupChecklist(afterAssessment()));
+    expect(invite.map((i) => i.id)).toEqual(["stage:contributors"]);
+    expect(later.map((i) => i.id)).toEqual(["stage:official_record"]);
+  });
+
+  it("splits without losing or reordering a row", () => {
+    const checklist = buildSetupChecklist(
+      afterAssessment({
+        optionalInputs: [
+          readinessEntry({ requirementId: "t1", evidenceType: "teacher_report", assessmentStatus: "not_invited" }),
+          readinessEntry({ requirementId: "t2", evidenceType: "teacher_report", assessmentStatus: "invited" }),
+        ],
+      }),
+    );
+    const { invite, later } = splitOptionalItems(checklist);
+    expect(invite.map((i) => i.requirementId)).toEqual(["t1"]);
+    expect([...invite, ...later].map((i) => i.id).sort()).toEqual(checklist.optional.map((i) => i.id).sort());
+    expect(later.every((i) => i.actions[0] !== "invite")).toBe(true);
   });
 });
 

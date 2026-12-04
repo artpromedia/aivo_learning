@@ -160,6 +160,8 @@ export interface ChecklistGroupProps {
   defaultOpen?: boolean;
   onAction?: (action: ChecklistAction, item: ChecklistItem) => void;
   className?: string;
+  /** Overrides the heading id when one page shows two groups of the same kind. */
+  headingId?: string;
 }
 
 export function ChecklistGroup({
@@ -169,10 +171,11 @@ export function ChecklistGroup({
   defaultOpen,
   onAction,
   className,
+  headingId: headingIdOverride,
 }: ChecklistGroupProps) {
   const t = useTranslations("parent.journey");
   const [open, setOpen] = React.useState(defaultOpen ?? group !== "complete");
-  const headingId = `journey-group-${group}`;
+  const headingId = headingIdOverride ?? `journey-group-${group}`;
 
   if (items.length === 0) return null;
 

@@ -23,7 +23,13 @@ import type { SetupStageId } from "@/lib/onboarding/setup-roster";
 import type { OwnObligations } from "@/lib/journey/setup-checklist";
 import { useTranslations } from "next-intl";
 import type { AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
-import { buildSetupChecklist, resumeItemFor, type ChecklistAction, type ChecklistItem } from "@/lib/journey/setup-checklist";
+import {
+  buildSetupChecklist,
+  resumeItemFor,
+  splitOptionalItems,
+  type ChecklistAction,
+  type ChecklistItem,
+} from "@/lib/journey/setup-checklist";
 import { checklistActionHref } from "@/lib/journey/routes";
 import { StageStepper } from "./StageStepper";
 import { JourneyProgressBar } from "./JourneyProgressBar";
@@ -69,6 +75,7 @@ export function SetupHomeStation({
     [projection, selfUserId, ownObligations],
   );
   const resume = resumeItemFor(checklist);
+  const optional = splitOptionalItems(checklist);
 
   const go = React.useCallback(
     (action: ChecklistAction, item: ChecklistItem) => {
@@ -110,6 +117,17 @@ export function SetupHomeStation({
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex flex-col gap-4">
           <ChecklistGroup group="required" items={checklist.required} learnerName={learnerName} onAction={go} />
+          {/* Unsent invitations (an empty care team) are shown openly, not
+              folded into "later": a family that has invited nobody still
+              sees the way to invite a second parent, teacher, therapist or
+              caregiver. They stay optional; the gate does not wait on them. */}
+          <ChecklistGroup
+            group="optional"
+            headingId="journey-group-optional-invite"
+            items={optional.invite}
+            learnerName={learnerName}
+            onAction={go}
+          />
           <ChecklistGroup group="complete" items={checklist.complete} learnerName={learnerName} onAction={go} />
 
           <GateCard
@@ -126,9 +144,9 @@ export function SetupHomeStation({
               )
             }
           />
-          {checklist.optional.length > 0 && <details>
+          {optional.later.length > 0 && <details>
             <summary className="min-h-11 cursor-pointer font-semibold">{later("later")}</summary>
-            <ChecklistGroup group="optional" items={checklist.optional} learnerName={learnerName} onAction={go} />
+            <ChecklistGroup group="optional" items={optional.later} learnerName={learnerName} onAction={go} />
           </details>}
         </div>
 

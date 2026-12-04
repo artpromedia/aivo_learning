@@ -9,6 +9,7 @@ import {
   progressKeyFor,
   progressPointerKeyFor,
   revalidateStoredStep,
+  stationDotStates,
   type ProgressReads,
 } from "../components/onboarding/onboardingProgress.ts";
 import { emptyInviteForm } from "../../../web/src/lib/onboarding/contributor-step.ts";
@@ -116,6 +117,17 @@ test("(a2) the official-record station is honest: no dead upload button, web han
   // …states the never-auto-placement rule, and stays skippable.
   assert.match(officialRecordSrc, /neverAuto/);
   assert.match(officialRecordSrc, /skip/);
+});
+
+test("(a2) the assessment always hands off to the contributor station", () => {
+  // Web parity: the invite step follows every parent assessment. It used to
+  // be skipped whenever the baseline could start, which is the default path.
+  assert.match(
+    onboardingSrc,
+    /<AssessmentForm[^/]*onComplete=\{\(\) => advance\("contributors", learnerId\)\}/,
+    "the assessment must advance to contributors",
+  );
+  assert.doesNotMatch(onboardingSrc, /canStartBaseline \? "baseline"/, "the baseline gate must not skip the contributor station");
 });
 
 test("(a2) contributors hands off to the official-record station, which hands off to the baseline", () => {
@@ -454,6 +466,41 @@ test("(e) an OPTIONAL official-record stage never gates a resume past it", async
     reads,
   );
   assert.equal(step, "review");
+});
+
+test("(e) an OPTIONAL care team (nobody required, nobody invited) never gates a resume past it", async () => {
+  const { reads } = fakeReads({
+    getAdaptiveOnboardingProjection: () =>
+      Promise.resolve({
+        status: "success",
+        data: {
+          stages: [
+            { id: "add_learner", status: "complete" },
+            { id: "parent_assessment", status: "complete" },
+            // The server reports an empty care team as optional, not complete.
+            { id: "contributors", status: "optional" },
+            { id: "official_record", status: "optional" },
+            { id: "baseline", status: "active" },
+          ],
+        },
+      }),
+  });
+  const step = await revalidateStoredStep(
+    "l1",
+    { step: "baseline", freeChosen: true, entry: "full", updatedAt: "" },
+    reads,
+  );
+  assert.equal(step, "baseline");
+});
+
+test("(e) an optional care team is never drawn as a completed station", () => {
+  const dots = stationDotStates("baseline", [
+    { id: "add_learner", status: "complete", blockers: [] },
+    { id: "parent_assessment", status: "complete", blockers: [] },
+    { id: "contributors", status: "optional", blockers: [] },
+  ]);
+  assert.equal(dots.assessment, "complete");
+  assert.equal(dots.contributors, "visited");
 });
 
 test("(e) projection unavailable falls back to the sequential-read path", async () => {
