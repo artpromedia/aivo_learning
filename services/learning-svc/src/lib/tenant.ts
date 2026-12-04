@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
@@ -42,6 +43,28 @@ declare module "fastify" {
 export function expectedInternalServiceToken(): string {
   const configured = process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
   return configured || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
+}
+
+/** Shortest AIVO_METRICS_SCRAPE_TOKEN the hook accepts; a shorter one never matches. */
+export const METRICS_SCRAPE_TOKEN_MIN_LENGTH = 32;
+
+/**
+ * Prometheus scrape credential (2026-12-04). Prometheus cannot send
+ * x-service-token, and the inter-service token must not live in the
+ * monitoring stack, so GET /metrics alone also accepts a dedicated token,
+ * AIVO_METRICS_SCRAPE_TOKEN, presented as "Authorization: Bearer <token>"
+ * (the ServiceMonitor's `authorization`). It opens no other path and carries
+ * no identity. Unset, or shorter than METRICS_SCRAPE_TOKEN_MIN_LENGTH, it
+ * never matches and /metrics needs a JWT or service token as before.
+ */
+export function metricsScrapeAuthorized(
+  authorization: unknown,
+  expected: string = process.env.AIVO_METRICS_SCRAPE_TOKEN ?? "",
+): boolean {
+  if (expected.length < METRICS_SCRAPE_TOKEN_MIN_LENGTH) return false;
+  if (typeof authorization !== "string" || !authorization.startsWith("Bearer ")) return false;
+  const presented = createHash("sha256").update(authorization.slice("Bearer ".length)).digest();
+  return timingSafeEqual(presented, createHash("sha256").update(expected).digest());
 }
 
 /**
@@ -94,6 +117,12 @@ export function registerAuthHook(app: FastifyInstance): void {
       process.env.NODE_ENV !== "production" &&
       !!process.env.FIXTURE_AUTH_TOKEN
     ) {
+      return;
+    }
+
+    // Prometheus: the dedicated scrape token opens GET /metrics and nothing
+    // else. Any other credential on /metrics falls through to the checks below.
+    if (req.method === "GET" && path === "/metrics" && metricsScrapeAuthorized(req.headers.authorization)) {
       return;
     }
 

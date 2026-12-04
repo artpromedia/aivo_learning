@@ -54,6 +54,7 @@ onFlowComplete:
       id: "language-row-uiLocale"
     direction: DOWN
     timeout: 20000
+    waitToSettleTimeoutMs: 500
     centerElement: true
 - tapOn:
     id: "language-row-uiLocale"

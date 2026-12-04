@@ -44,13 +44,29 @@ tags:
 # next snapshot had already caught up on. Slower gestures + a 60s budget
 # give the tree time to settle between checks; the assertion itself is
 # unchanged — the button must really be there.
-- scrollUntilVisible:
-    element:
-      text: "Manage billing"
-    direction: DOWN
-    centerElement: true
-    timeout: 60000
-    speed: 30
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Manage billing"
+          direction: DOWN
+          centerElement: true
+          timeout: 60000
+          speed: 30
+          waitToSettleTimeoutMs: 500
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "Manage billing"
+          direction: DOWN
+          timeout: 60000
+          speed: 30
+          waitToSettleTimeoutMs: 500
 - tapOn: "Manage billing"
 # The billing surface, by its billing-root anchor — the shell keeps the
 # ScrollView offset across setScreen, so arriving from a scrolled Settings

@@ -3884,7 +3884,6 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
     "learner.alpha.care-team",
     "learner.alpha.entry_check",
     "learner.alpha.focus",
-    "learner.alpha.iep", // TRANSITIONAL until the client PR retires it
     "learner.alpha.progress",
     "learner.baseline_handoff.baseline",
     "learner.beta.care-team",

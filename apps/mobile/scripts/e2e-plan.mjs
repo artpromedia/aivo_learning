@@ -404,11 +404,10 @@ export function zeroFlowPlatforms(p) {
  *   2. merges groups sharing a mutation domain into units and gates units
  *      that write what others read into an EXCLUSIVE SEGMENT
  *      (e2e-journey-groups.mjs) — mutual-exclusion boundaries preserved;
- *   3. packs the main units into the FEWEST shards (≤ MAX_SHARDS) whose
- *      main-phase runner budget stays within TARGET_SHARD_BUDGET_SECONDS —
- *      an unsplittable unit may exceed the target — and whose every lease
- *      window ends inside the fixture-lease TTL, never beyond (planning
- *      fails instead: split the domain, never "fix" it with a timeout);
+ *   3. packs the main units into the fewest shards that meet the main-phase
+ *      target and the fixture-lease TTL. An unsplittable unit can exceed the
+ *      target. If the iOS runner limit prevents meeting the target, the
+ *      planner can use longer main phases whose lease windows still fit;
  *   4. derives, per shard, the runner budget from the SAME guard the runner
  *      enforces (a flow starts only if its own timeout still fits), plus a
  *      recovery reserve (recover-cmd plus the longest flow's cap; a hung
@@ -424,8 +423,8 @@ export function zeroFlowPlatforms(p) {
  * only stops scheduling them into shards that cannot run them.
  */
 export const TARGET_SHARD_BUDGET_SECONDS = { android: 3300, ios: 3300 };
-/** Android emulators are cheap; iOS shards run on macOS runners (plan limit 6 concurrent). */
-export const MAX_SHARDS = { android: 5, ios: 6 };
+/** Android shard limit and default size of the hosted macOS runner pool. */
+export const MAX_SHARDS = { android: 5, ios: 5 };
 /** Runner defaults this plan must agree with (run-maestro-flows.mjs / mobile-e2e.yml). */
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 /**
@@ -447,10 +446,14 @@ export const FLOW_TIMEOUT_FLOORS = {
 export const PER_FLOW_TIMEOUT_FACTOR = 1.25;
 /** Bounded wait of a lane preflight for another run's lease (mobile-e2e.yml --lease-wait-seconds). */
 export const PREFLIGHT_LEASE_WAIT_SECONDS = 900;
-/** iOS recover-cmd (simctl shutdown + bootstatus) is bounded at 180 s by the runner. */
+/** Recovery estimate for packing the main phase against measured timings. */
 export const RECOVERY_COMMAND_SECONDS = { android: 0, ios: 180 };
+/** Hard cap for simulator reboot + driver warm-up in mobile-e2e.yml. */
+export const IOS_RECOVERY_TIMEOUT_SECONDS = 720;
 /** Allowance for the other shards to drain after the gate shard reaches its exclusive segment. */
 export const GATE_SKEW_SECONDS = 600;
+/** Extra runner budget to tolerate the 24-minute iOS shard start skew observed on run 47167137880. */
+export const IOS_READER_QUEUE_SECONDS = 1800;
 export const TIMEOUT_MARGIN_SECONDS = 300;
 /**
  * The fixture-lease TTL (e2e/fixtures/required-state.yaml
@@ -491,7 +494,15 @@ export function orderFlows(flows, timeoutOf, secondsOf) {
  * recovery reserve (the recover-cmd plus the longest flow's cap; a hung
  * attempt burns its whole cap).
  */
-export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWaitSeconds = 0, secondsOf, timeoutOf }) {
+export function shardBudget({
+  platform,
+  mainFlows,
+  exclusiveFlows = [],
+  gateWaitSeconds = 0,
+  secondsOf,
+  timeoutOf,
+  recoveryCommandSeconds = RECOVERY_COMMAND_SECONDS[platform],
+}) {
   let elapsed = 0;
   let need = 0;
   for (const f of mainFlows) {
@@ -505,7 +516,7 @@ export function shardBudget({ platform, mainFlows, exclusiveFlows = [], gateWait
     elapsed += secondsOf(f);
   }
   const all = [...mainFlows, ...exclusiveFlows];
-  const recoverySeconds = all.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...all.map(timeoutOf)) : 0;
+  const recoverySeconds = all.length ? recoveryCommandSeconds + Math.max(...all.map(timeoutOf)) : 0;
   return {
     mainSeconds: mainElapsed,
     plannedSeconds: elapsed,
@@ -524,12 +535,15 @@ export function overshootSeconds(platform, flows, timeoutOf) {
   return flows.length ? RECOVERY_COMMAND_SECONDS[platform] + Math.max(...flows.map(timeoutOf)) : 0;
 }
 
+class ShardCapacityError extends Error {}
+
 /**
  * Deterministic shard matrix for one platform of a plan:
  * [{ id, flows, exclusiveFlows, exclusiveResources, leaseResources,
  *    sharedLeaseResources, preflightAliases, flowTimeouts, estimatedSeconds,
- *    gateWaitSeconds, mainBudgetSeconds, budgetSeconds, leaseWindowSeconds,
- *    timeoutMinutes }, …]
+ *    gateWaitSeconds, exclusiveSegmentBudgetSeconds, mainBudgetSeconds,
+ *    budgetSeconds, leaseWindowSeconds, timeoutMinutes }, …]
+ * The exclusive segment budget is emitted for iOS shards.
  * `flows` is EVERY flow the shard must execute, in execution order (main
  * phase, then the exclusive segment); `exclusiveFlows` is that trailing
  * segment, run only after the runner's gate acquires `exclusiveResources`.
@@ -537,7 +551,11 @@ export function overshootSeconds(platform, flows, timeoutOf) {
  * start a main-phase flow past it), which is what keeps the lane's preflight
  * leases inside their TTL even on the shard that also waits at the gate.
  */
-export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards } = {}) {
+export function shardMatrix(p, platform, {
+  baseline = loadBaseline(),
+  maxShards = MAX_SHARDS[platform],
+  allowOverTarget = platform === "ios" && p.suite === "full",
+} = {}) {
   const names = (p.selectedFlows?.[platform] ?? Object.keys(manifest({ suite: p.suite, platform }).flows))
     .map((f) => f.replace(/\.ya?ml$/, ""));
   if (names.length === 0) return [];
@@ -577,45 +595,65 @@ export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards 
       }
       const b = shardBudget({ platform, mainFlows: d.mainFlows, exclusiveFlows: d.exclusiveFlows, gateWaitSeconds, secondsOf, timeoutOf });
       const mainBudgetSeconds = d.exclusiveFlows.length > 0 ? mainNeed[i].budgetSeconds : b.budgetSeconds;
+      const timedIosGate = platform === "ios" && d.exclusiveFlows.length > 0;
+      const segmentRecoverySeconds = timedIosGate ? IOS_RECOVERY_TIMEOUT_SECONDS : RECOVERY_COMMAND_SECONDS[platform];
+      const exclusiveSegmentBudgetSeconds = timedIosGate
+        ? shardBudget({
+            platform, mainFlows: [], exclusiveFlows: d.exclusiveFlows, secondsOf, timeoutOf,
+            recoveryCommandSeconds: segmentRecoverySeconds,
+          }).budgetSeconds
+        : 0;
+      // Keep the original reader allowance after reserving the extra recovery
+      // time. The final retry can also run past the main runner budget.
+      const recoveryMargin = segmentRecoverySeconds - RECOVERY_COMMAND_SECONDS[platform];
+      const budgetSeconds = b.budgetSeconds + (timedIosGate ? IOS_READER_QUEUE_SECONDS + recoveryMargin : 0);
       // Lease windows (leases are not renewed): the preflight's exclusive +
       // reader leases must outlive the main phase — its budget plus the one
       // legitimate overshoot; the gate's lease must outlive the segment,
       // bounded by its flows' caps (two attempts each + the recover-cmd).
       const mainWindow = d.mainFlows.length ? mainBudgetSeconds + overshootSeconds(platform, d.mainFlows, timeoutOf) : 0;
       const segmentWindow = d.exclusiveFlows.reduce(
-        (s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform],
+        (s, f) => s + 2 * timeoutOf(f) + segmentRecoverySeconds,
         0,
       );
       return {
         ...d,
         gateWaitSeconds,
         ...b,
+        budgetSeconds,
+        exclusiveSegmentBudgetSeconds,
         mainBudgetSeconds,
         leaseWindowSeconds: Math.max(mainWindow, segmentWindow),
-        overshootSeconds: overshootSeconds(platform, [...d.mainFlows, ...d.exclusiveFlows], timeoutOf),
+        overshootSeconds: overshootSeconds(platform, [...d.mainFlows, ...d.exclusiveFlows], timeoutOf) + recoveryMargin,
       };
     });
   };
 
-  // A shard fits when (a) its main-phase budget is within the target — or
-  // its main phase is ONE unsplittable unit — and (b) every lease window it
-  // opens ends inside the lease TTL.
-  const misfit = (s) =>
-    (s.mainBudgetSeconds > TARGET_SHARD_BUDGET_SECONDS[platform] && s.bin.units.length > 1) ||
-    s.leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS;
-  const shardLimit = maxShards ?? MAX_SHARDS[platform];
-  if (!Number.isInteger(shardLimit) || shardLimit < 1) throw new Error(`maxShards must be a positive integer, got ${shardLimit}`);
+  // The main-phase target chooses the preferred shard count. Under a fixed
+  // iOS capacity, the last candidate can exceed the target while every
+  // lease window still ends inside the TTL.
+  const exceedsTarget = (s) => s.mainBudgetSeconds > TARGET_SHARD_BUDGET_SECONDS[platform] && s.bin.units.length > 1;
+  const exceedsLease = (s) => s.leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS;
+  if (!Number.isInteger(maxShards) || maxShards < 1) throw new Error(`maxShards must be a positive integer, got ${maxShards}`);
   const dedicatedCount = main.filter((u) => u.dedicatedShard).length;
   const minimumCount = Math.max(1, dedicatedCount + (main.length > dedicatedCount ? 1 : 0));
-  const maxCount = Math.max(1, Math.min(shardLimit, main.length || 1));
+  const maxCount = Math.min(maxShards, main.length || 1);
+  if (minimumCount > maxCount) {
+    throw new ShardCapacityError(`${platform}: dedicated scheduling units require at least ${minimumCount} shards, got ${maxCount}`);
+  }
   let chosen = null;
-  for (let count = minimumCount; count <= maxCount && !chosen; count++) {
-    const candidate = evaluate(count);
-    if (!candidate.some(misfit)) chosen = candidate;
+  let candidate;
+  for (let count = minimumCount; count <= maxCount; count++) {
+    candidate = evaluate(count);
+    const requireTarget = !allowOverTarget || count < maxCount;
+    if (!candidate.some((s) => exceedsLease(s) || (requireTarget && exceedsTarget(s)))) {
+      chosen = candidate;
+      break;
+    }
   }
   if (!chosen) {
-    const over = evaluate(maxCount).filter(misfit);
-    throw new Error(
+    const over = candidate.filter((s) => exceedsLease(s) || (!allowOverTarget && exceedsTarget(s)));
+    throw new ShardCapacityError(
       `${platform}: ${main.length} scheduling unit(s) (${Math.round(main.reduce((s, u) => s + unitSeconds(u), 0))} s planned) do not fit ` +
         `${maxCount} shard(s) (main-phase target ${TARGET_SHARD_BUDGET_SECONDS[platform]} s, lease window ≤ ${MAX_LEASE_WINDOW_SECONDS} s): ` +
         over.map((s) => `[${s.bin.groups.join("+")}] main ${s.mainBudgetSeconds} s, lease window ${s.leaseWindowSeconds} s`).join("; ") +
@@ -652,6 +690,7 @@ export function shardMatrix(p, platform, { baseline = loadBaseline(), maxShards 
       flowTimeouts: overrides,
       estimatedSeconds: Math.round(s.plannedSeconds),
       gateWaitSeconds: s.gateWaitSeconds,
+      ...(platform === "ios" ? { exclusiveSegmentBudgetSeconds: s.exclusiveSegmentBudgetSeconds } : {}),
       mainBudgetSeconds: s.mainBudgetSeconds,
       budgetSeconds: s.budgetSeconds,
       leaseWindowSeconds: s.leaseWindowSeconds,
@@ -687,6 +726,37 @@ export const PLACEHOLDER_SHARD = Object.freeze({
   leaseWindowSeconds: 0,
   timeoutMinutes: 10,
 });
+
+function iosShardPlan(p, runnerInput, overlappingDevices) {
+  if (!p.runIos) return { shards: [], maxParallel: 1, devicesWaitForShards: false };
+  const runnerCount = Number(runnerInput?.trim() || MAX_SHARDS.ios);
+  if (!Number.isSafeInteger(runnerCount) || runnerCount < 1) {
+    throw new Error("IOS_MAX_CONCURRENT_RUNNERS must be a positive integer");
+  }
+  const packWith = (capacity) => {
+    const maxParallel = p.selection ? Math.min(PR_MAX_SHARDS, capacity) : capacity;
+    return {
+      shards: shardMatrix(p, "ios", {
+        maxShards: maxParallel,
+        allowOverTarget: !p.selection || maxParallel < PR_MAX_SHARDS,
+      }),
+      maxParallel,
+    };
+  };
+  // Both device entries reserve a runner when device-turn permits overlap
+  // on separate fixture families. ios-build finishes before either matrix;
+  // ios-turn and device-turn themselves run on Linux.
+  if (overlappingDevices > 0 && runnerCount > overlappingDevices) {
+    try {
+      return { ...packWith(runnerCount - overlappingDevices), devicesWaitForShards: false };
+    } catch (err) {
+      if (!(err instanceof ShardCapacityError)) throw err;
+    }
+  }
+  // If sharing the pool would violate a lease window, device-turn runs
+  // the device matrix after the shards, leaving the whole pool to this plan.
+  return { ...packWith(runnerCount), devicesWaitForShards: overlappingDevices > 0 };
+}
 
 /**
  * Device matrix (Prompt 4 WS5) — certified per release SHA on the scheduled
@@ -1024,8 +1094,14 @@ if (isMain) {
     console.error(`::error title=e2e-plan::--release-sha '${releaseSha}' is not a full 40-hex commit SHA.`);
     process.exit(1);
   }
+  const event = arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "";
+  const familyMode = process.env.FIXTURE_FAMILY_MODE || "shared";
+  if (familyMode !== "shared" && familyMode !== "split") {
+    console.error("::error title=Unknown fixture family mode::MOBILE_E2E_FIXTURE_FAMILIES / fixture_families must be shared or split (got a different value).");
+    process.exit(1);
+  }
   const p = plan({
-    event: arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "",
+    event,
     inputSuite: arg("suite") ?? "",
     inputPlatform: arg("platform") ?? "",
     changedFiles: arg("changed-files")
@@ -1045,8 +1121,10 @@ if (isMain) {
   // KEY=VALUE lines, appended to $GITHUB_OUTPUT by the workflow step.
   const shardOptions = p.selection ? { maxShards: PR_MAX_SHARDS } : {};
   const androidShards = p.runAndroid ? shardMatrix(p, "android", shardOptions) : [];
-  const iosShards = p.runIos ? shardMatrix(p, "ios", shardOptions) : [];
-  const devices = deviceLanes(p, arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "");
+  const devices = deviceLanes(p, event);
+  const ios = iosShardPlan(p, process.env.IOS_MAX_CONCURRENT_RUNNERS, familyMode === "split" ? devices.ios.length : 0);
+  const iosShards = ios.shards;
+  if (p.selection) p.selection.shardCounts.ios = iosShards.length;
   // The seed manifest must still be valid when the LAST lane adopts it.
   const chain = manifestAdoptionChain({ androidShards, iosShards, androidDevices: devices.android, iosDevices: devices.ios });
   try {
@@ -1078,6 +1156,8 @@ if (isMain) {
     `ios_shards=${JSON.stringify(iosShards.length ? iosShards : [PLACEHOLDER_SHARD])}`,
     `android_shard_count=${androidShards.length}`,
     `ios_shard_count=${iosShards.length}`,
+    `ios_max_parallel=${ios.maxParallel}`,
+    `ios_devices_wait_for_shards=${ios.devicesWaitForShards}`,
     `device_matrix=${devices.enabled}`,
     `android_devices=${JSON.stringify(devices.android.length ? devices.android : [{ profile: "", apiLevel: 0, label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
     `ios_devices=${JSON.stringify(devices.ios.length ? devices.ios : [{ device: "", label: "none", a11y: false, ...DEVICE_PLACEHOLDER_FIELDS }])}`,
@@ -1098,7 +1178,7 @@ if (isMain) {
   // manifests bind to both.
   const record = testPlanRecord({
     releaseSha: releaseSha || null,
-    event: arg("event") ?? process.env.GITHUB_EVENT_NAME ?? "",
+    event,
     p,
     androidShards,
     iosShards,

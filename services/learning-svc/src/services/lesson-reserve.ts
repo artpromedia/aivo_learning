@@ -49,12 +49,15 @@
  *            alone (the next objective's lessons); the filler removes the
  *            rows of an objective that left the plan, and expiry the rest.
  *
- * Metering: ai-svc meters a generation at the call by `brain_context`. A
- * reserve generation is sent with the tenant (the tenant's generation budget
- * applies exactly as for a fresh serve) and WITHOUT the learner id, so it is
- * recorded as platform cost; the learner is charged at claim (the row's
- * `metering` moves to `{ attribution: "learner" }` and the claim is audited
- * as LESSON_RESERVE_CLAIMED).
+ * Metering: a reserve generation is sent with the tenant (the tenant's
+ * generation budget applies exactly as for a fresh serve) and marked
+ * `cost_attribution: "lesson_reserve"`, so it is recorded as platform cost;
+ * the learner is charged at claim (the row's `metering` moves to
+ * `{ attribution: "learner" }` and the claim is audited as
+ * LESSON_RESERVE_CLAIMED). It carries the learner id like a fresh serve: the
+ * lesson is generated for this learner, and ai-svc reads the id to check the
+ * guardian's third-party AI consent before any hosted model is used. Without
+ * it the hosted path refuses every fill (`third_party_ai_learner_ref_missing`).
  *
  * Nothing here logs lesson text, a learner context, a goal statement or a
  * learner identifier in a metric label.
@@ -884,10 +887,16 @@ export interface FillResult {
   skipped?: "not_llm_required" | "paused" | "discovery_hold" | "at_target" | "above_floor" | "no_school_days" | "busy";
 }
 
-/** ai-svc meters by brain_context: a reserve generation carries the tenant (its budget applies) and no learner (platform cost until claimed). */
-function platformCostGenerate(params: Parameters<typeof generateLessonContent>[0]) {
-  const { learner_id: _learner, ...rest } = (params.brainContext ?? {}) as Record<string, unknown>;
-  return generateLessonContent({ ...params, brainContext: { ...rest, cost_attribution: "lesson_reserve" } });
+/**
+ * A reserve generation: the tenant (its budget applies) and the learner (ai-svc
+ * checks the guardian's third-party AI consent by it), marked as reserve work
+ * so it stays platform cost until claimed.
+ */
+export function platformCostGenerate(
+  params: Parameters<typeof generateLessonContent>[0],
+  generate: typeof generateLessonContent = generateLessonContent,
+) {
+  return generate({ ...params, brainContext: { ...(params.brainContext ?? {}), cost_attribution: "lesson_reserve" } });
 }
 
 async function readyRows(tx: any, m: ReserveMatch): Promise<ReserveItem[]> {

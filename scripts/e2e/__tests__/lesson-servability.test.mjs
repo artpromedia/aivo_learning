@@ -15,7 +15,10 @@
  *    an identical request can end differently;
  *  - the trace lands in the manifest and the JSONL file, and carries no
  *    learner id, token or free text;
- *  - the CLI exits 0 / 4 / 2 and prints the ::error line with the gate codes.
+ *  - the CLI exits 0 / 4 / 2 and prints the ::error line with the gate codes;
+ *  - before it probes, the CLI waits a bounded time for the parent's hub to
+ *    report a stored generated lesson (reads only, parent bearer), records the
+ *    wait as `reserve`, and never lets the wait change the probe's verdict.
  *
  * The exclusive-gate step that also runs the probe lives in apps/mobile and
  * ships with PR 2 (it is outside PR 1's scope); its composition test ships
@@ -35,7 +38,11 @@ import {
   MOBILE_STAGE_CLIENT_CAPABILITIES,
   NOT_GENERATED_CODE,
   REQUIRED_CONTENT_SOURCE,
+  STOCK_POLL_MS,
+  STOCK_WAIT_MS,
+  awaitStoredLesson,
   describeServability,
+  describeStock,
   mobileStagePrepareBody,
   probeLessonServability,
   recordServabilityTrace,
@@ -340,5 +347,151 @@ test("CLI: exit 4 with the gate codes on ::error, exit 4 on an authored lesson, 
   } finally {
     globalThis.fetch = realFetch;
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ── Stored lessons first: the wait before the probe ─────────────────────────
+
+const PARENT_TOKEN = "parent-bearer-token-value";
+const TUTORS = `${BASE}/api/bff/learning/api/learning/lesson-shell/tutors?learnerId=${LEARNER}`;
+const hub = (readyDays, slug = "nova") =>
+  json(200, { tutors: [], readiness: { [slug]: { readiness: "ready", readinessV2: { state: "ready", reserve: { readyDays, oldestCreatedAt: null } } } } });
+
+/** A clock that only moves when the code under test sleeps. */
+function fakeClock() {
+  let t = 1_000_000;
+  const slept = [];
+  return { now: () => t, sleep: async (ms) => { slept.push(ms); t += ms; }, slept };
+}
+
+test("the stored-lesson wait reads the parent's hub once and stops when a stored lesson is ready", async () => {
+  const f = scriptedFetch([hub(2)]);
+  const clock = fakeClock();
+  const r = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: f.impl, ...clock });
+  assert.deepEqual(r, { outcome: "stocked", readyDays: 2, reads: 1, httpStatus: 200, waitedMs: 0 });
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.calls[0].url, TUTORS);
+  assert.equal(f.calls[0].method, "GET");
+  assert.equal(f.calls[0].headers.authorization, `Bearer ${PARENT_TOKEN}`);
+  assert.equal(f.calls[0].headers["x-aivo-client"], "native");
+  assert.deepEqual(clock.slept, []);
+  assert.equal(STOCK_WAIT_MS, 6 * 60 * 1000);
+  assert.equal(STOCK_POLL_MS, 15_000);
+});
+
+test("the stored-lesson wait polls an empty store until the first fill lands", async () => {
+  const f = scriptedFetch([hub(0), hub(0), hub(1)]);
+  const clock = fakeClock();
+  const r = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: f.impl, ...clock });
+  assert.equal(r.outcome, "stocked");
+  assert.equal(r.readyDays, 1);
+  assert.equal(r.reads, 3);
+  assert.equal(r.waitedMs, 2 * STOCK_POLL_MS);
+  assert.deepEqual(clock.slept, [STOCK_POLL_MS, STOCK_POLL_MS]);
+});
+
+test("the stored-lesson wait is bounded: an empty store is reported as not_stocked when the wait runs out", async () => {
+  const f = scriptedFetch(Array.from({ length: 50 }, () => hub(0)));
+  const clock = fakeClock();
+  const r = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: f.impl, ...clock, waitMs: 60_000, pollMs: 15_000 });
+  assert.equal(r.outcome, "not_stocked");
+  assert.equal(r.readyDays, 0);
+  assert.equal(r.reads, 5);
+  assert.ok(r.waitedMs <= 60_000, `waited ${r.waitedMs}`);
+  assert.match(describeStock(r), /^no stored generated lesson after 60s, 5 hub read\(s\)/);
+});
+
+test("the stored-lesson wait does not wait where the hub reports no stored count for the tutor", async () => {
+  for (const body of [
+    { tutors: [], readiness: { nova: { readiness: "ready", readinessV2: { state: "ready" } } } },
+    { tutors: [], readiness: { sage: { readinessV2: { reserve: { readyDays: 4 } } } } },
+    { tutors: [] },
+  ]) {
+    const f = scriptedFetch([json(200, body)]);
+    const clock = fakeClock();
+    const r = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: f.impl, ...clock });
+    assert.equal(r.outcome, "not_reported", JSON.stringify(body));
+    assert.equal(r.reads, 1);
+    assert.deepEqual(clock.slept, []);
+  }
+});
+
+test("the stored-lesson wait rides out hub errors and reports error only when no read ever answered", async () => {
+  const flaky = scriptedFetch([json(502, { error: "bad gateway" }), () => { throw new TypeError("fetch failed"); }, hub(3)]);
+  const clock = fakeClock();
+  const ok = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: flaky.impl, ...clock });
+  assert.equal(ok.outcome, "stocked");
+  assert.equal(ok.reads, 3);
+
+  const down = scriptedFetch(Array.from({ length: 10 }, () => json(503, { error: "unavailable" })));
+  const r = await awaitStoredLesson({ base: BASE, parentToken: PARENT_TOKEN, learnerId: LEARNER, tutorSlug: "nova", fetchImpl: down.impl, ...fakeClock(), waitMs: 30_000, pollMs: 15_000 });
+  assert.equal(r.outcome, "error");
+  assert.equal(r.httpStatus, 503);
+  assert.equal(r.readyDays, null);
+  assert.match(describeStock(r), /HTTP 503/);
+});
+
+test("CLI: with a parent session it waits for a stored lesson before the prepare, records the wait, and the wait never changes the verdict", async () => {
+  const realFetch = globalThis.fetch;
+  const lines = { log: [], error: [] };
+  const out = { log: (l) => lines.log.push(l), error: (l) => lines.error.push(l) };
+  const env = {
+    LESSON_PROBE_BASE: BASE,
+    LESSON_PROBE_LEARNER_TOKEN: TOKEN,
+    LESSON_PROBE_PARENT_TOKEN: PARENT_TOKEN,
+    MAESTRO_LEARNER_ID: LEARNER,
+    MAESTRO_LESSON_TUTOR_SLUG: "nova",
+  };
+  const traceOf = () => JSON.parse(lines.log.at(-1).slice("LESSON_SERVABILITY_TRACE ".length));
+  try {
+    // Empty, then stocked: the hub reads use the parent bearer and come first; the prepare uses the learner's.
+    let f = scriptedFetch([hub(0), hub(2), json(200, { sessionId: "sess-1", contentSource: "generated" }), json(200, { accepted: true })]);
+    globalThis.fetch = f.impl;
+    const clock = fakeClock();
+    assert.equal(await runCli(["--phase", "seed-preflight"], env, out, { stockWait: { now: clock.now, sleep: clock.sleep } }), EXIT_SERVABLE);
+    assert.deepEqual(f.calls.map((c) => c.url), [TUTORS, TUTORS, PREPARE, `${BASE}/api/bff/learning/api/learning/lesson-shell/sess-1/abandon`]);
+    assert.equal(f.calls[0].headers.authorization, `Bearer ${PARENT_TOKEN}`);
+    assert.equal(f.calls[2].headers.authorization, `Bearer ${TOKEN}`);
+    assert.deepEqual(traceOf().reserve, { outcome: "stocked", readyDays: 2, reads: 2, httpStatus: 200, waitedMs: STOCK_POLL_MS });
+    assert.ok(lines.error.some((l) => /seed-preflight: learner\.alpha \+ nova: stored generated lessons ready: 2/.test(l)));
+
+    // Never stocked, and the prepare is refused: still exit 4 with the refusal codes.
+    f = scriptedFetch([...Array.from({ length: 5 }, () => hub(0)), json(503, REFUSAL)]);
+    globalThis.fetch = f.impl;
+    const c2 = fakeClock();
+    assert.equal(
+      await runCli(["--phase", "seed-preflight"], { ...env, LESSON_PROBE_STOCK_WAIT_SECONDS: "60" }, out, { stockWait: { now: c2.now, sleep: c2.sleep } }),
+      EXIT_NOT_SERVABLE,
+    );
+    assert.equal(traceOf().reserve.outcome, "not_stocked");
+    assert.equal(traceOf().outcome, "refused");
+    assert.match(lines.error.at(-1), /^::error title=Lesson not servable \(seed-preflight\)::/);
+
+    // Never stocked, and the prepare serves a generated lesson anyway: the verdict is the prepare's.
+    f = scriptedFetch([...Array.from({ length: 5 }, () => hub(0)), json(200, { sessionId: "sess-2", contentSource: "generated" }), json(200, { accepted: true })]);
+    globalThis.fetch = f.impl;
+    const c3 = fakeClock();
+    assert.equal(
+      await runCli(["--phase", "seed-preflight"], { ...env, LESSON_PROBE_STOCK_WAIT_SECONDS: "60" }, out, { stockWait: { now: c3.now, sleep: c3.sleep } }),
+      EXIT_SERVABLE,
+    );
+    assert.equal(traceOf().reserve.outcome, "not_stocked");
+
+    // A wait of 0 skips the hub read.
+    f = scriptedFetch([json(200, { sessionId: "sess-3", contentSource: "generated" }), json(200, { accepted: true })]);
+    globalThis.fetch = f.impl;
+    assert.equal(await runCli(["--phase", "seed-preflight"], { ...env, LESSON_PROBE_STOCK_WAIT_SECONDS: "0" }, out), EXIT_SERVABLE);
+    assert.equal(f.calls[0].url, PREPARE);
+    assert.equal(traceOf().reserve.outcome, "skipped");
+
+    // A malformed wait is a misconfiguration, not a default.
+    assert.equal(await runCli(["--phase", "seed-preflight"], { ...env, LESSON_PROBE_STOCK_WAIT_SECONDS: "6m" }, out), EXIT_MISCONFIGURED);
+    assert.match(lines.error.at(-1), /LESSON_PROBE_STOCK_WAIT_SECONDS must be a whole number of seconds/);
+
+    const all = [...lines.log, ...lines.error].join("\n");
+    assert.ok(!all.includes(PARENT_TOKEN), "the parent token never reaches a log line");
+    assert.ok(!all.includes(LEARNER), "the learner id never reaches a log line");
+  } finally {
+    globalThis.fetch = realFetch;
   }
 });

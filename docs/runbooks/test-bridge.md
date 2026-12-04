@@ -113,3 +113,16 @@ min_over_time(min(lesson_reserve_depth{measure="min_ready_lessons"})[48h:15m]) >
 ```
 
 An empty result means the condition failed at some point in the window. The gauge only counts learner/tutor pairs that have had at least one reserve row. A learner who never had a reserve fill is not in it, so also check `lesson_reserve_empty_total` (fresh failures with nothing in reserve) over the same window.
+
+### Prometheus scraping in staging
+
+The staging kube-prometheus-stack (namespace `monitoring`) only scrapes ServiceMonitors labelled `release: monitoring`. `values-staging.yaml` now sets that label for every staging release (`serviceMonitor.labels`), so every aivo-staging service is a target after the next deploy.
+
+learning-svc's `/metrics` still answers 401 to Prometheus: it needs a user JWT or the inter-service token, and the inter-service token must not be handed to the monitoring stack. learning-svc now also accepts a dedicated scrape token on `GET /metrics` only (`AIVO_METRICS_SCRAPE_TOKEN`, at least 32 characters, sent as `Authorization: Bearer`). Turning it on needs a new secret, which is the owner's step:
+
+1. Generate a random token of at least 32 characters and store it in Vault under a new staging path, for example `aivo-staging/observability`, key `AIVO_METRICS_SCRAPE_TOKEN`.
+2. Project it into namespace `aivo-staging` as a Secret named `aivo-metrics-scrape` with that key, through an ExternalSecret like the others in `infra/k8s/external-secrets/`.
+3. In `infra/helm/aivo-service/values-staging-learning-svc.yaml`, add `- secretRef: {name: aivo-metrics-scrape, optional: false}` to `envFrom`, and set `serviceMonitor.bearerTokenSecret: {name: aivo-metrics-scrape, key: AIVO_METRICS_SCRAPE_TOKEN}`. The chart then renders the ServiceMonitor's `authorization`.
+4. After the deploy, check `up{namespace="aivo-staging",job=~".*learning.*"} == 1` and that `lesson_reserve_depth` has data.
+
+Until then, learning-svc shows as a target that is down, and the metrics above have no data. Production's Prometheus selector has not been checked, so production values are unchanged.

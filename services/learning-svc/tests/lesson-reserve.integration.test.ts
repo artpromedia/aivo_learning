@@ -184,9 +184,13 @@ test("[stub generation] the filler plans through prepare and stores five school 
   assert.notEqual(r.objectiveId, r.nextObjectiveId, "the next objective is another skill");
   assert.equal(r.offPlanInvalidated, 0);
   assert.equal(aiRequests.length, 5, "one fresh generation per reserve day");
-  // Platform cost until claimed: the generation carries the tenant (its budget) and no learner.
+  // Platform cost until claimed: the generation carries the tenant (its budget)
+  // and is marked as reserve work. It carries the learner too: ai-svc checks the
+  // guardian's third-party AI consent by it, and refuses a hosted generation
+  // without it (third_party_ai_learner_ref_missing), so a fill sent without it
+  // never stored a lesson on staging (2026-12-04).
   for (const sent of aiRequests) {
-    assert.equal(sent.brain_context.learner_id, undefined);
+    assert.equal(sent.brain_context.learner_id, fam.learnerId);
     assert.equal(sent.brain_context.tenant_id, fam.tenantId);
     assert.equal(sent.brain_context.cost_attribution, "lesson_reserve");
   }

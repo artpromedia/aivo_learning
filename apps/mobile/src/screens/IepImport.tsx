@@ -137,7 +137,7 @@ export function IepImport() {
         setCanonicalResult({ imported: canonical.imported, needsStructuredEntry: canonical.needsStructuredEntry });
         setPhase("done");
       } else {
-        const key = { no_plan_head: "noPlanHead", plan_in_force: "planInForce", draft_under_review: "underReview", review_incomplete: "importIncomplete", failed: "failed" }[canonical.code];
+        const key = { no_plan_head: "noPlanHead", not_case_manager: "notCaseManager", plan_in_force: "planInForce", draft_under_review: "underReview", review_incomplete: "importIncomplete", failed: "failed" }[canonical.code];
         setBanner(tm(`canonical.refusal.${key}`));
       }
       return;

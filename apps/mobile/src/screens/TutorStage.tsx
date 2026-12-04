@@ -844,19 +844,57 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           </ScanTarget>
         </View>
       ) : resolverErrorAction && session.errorCode ? (
-        <View style={s.gate}>
+        <View style={s.gate} testID={refusal ? "lesson-prepare-refusal" : undefined}>
           <Text style={s.gateBody} accessibilityRole="alert">
             {refusal && !refusal.retryable ? t("session.refusal.notReady") : t(`session.resolverError.${session.errorCode}`)}
           </Text>
-          <Pressable
-            onPress={() => resolverErrorAction === "retry" ? session.start() : setScreen("home")}
-            accessibilityRole="button"
-            style={s.gateBtn}
+          {refusal && refusal.readyTutors.length > 0 ? (
+            <View style={{ marginTop: 14 }} testID="lesson-ready-tutors">
+              <Text style={s.gateTitle}>{t("session.refusal.readyTitle")}</Text>
+              {refusal.readyTutors.map((offer) => {
+                const startOffer = () =>
+                  navigate("stage", {
+                    intent: navIntent({
+                      canonicalPath: `/learner/stage/${encodeURIComponent(offer.tutorSlug)}`,
+                      role: "learner",
+                      screen: "stage",
+                      params: { tutorId: offer.tutorSlug },
+                      parentDestination: "home",
+                    }),
+                    stageTutor: offer.tutorSlug,
+                  });
+                const offerLabel = t("session.refusal.start", { subject: offer.subject });
+                return (
+                  <ScanTarget key={offer.tutorSlug} onActivate={startOffer} label={offerLabel} radius={RADIUS.md}>
+                    <Pressable
+                      onPress={startOffer}
+                      accessibilityRole="button"
+                      testID={`lesson-ready-tutor-${offer.tutorSlug}`}
+                      style={s.gateBtnSecondary}
+                    >
+                      <Text style={s.gateBtnSecondaryText}>{offerLabel}</Text>
+                      {offer.nextLessonTitle ? <Text style={s.gateBody}>{offer.nextLessonTitle}</Text> : null}
+                    </Pressable>
+                  </ScanTarget>
+                );
+              })}
+            </View>
+          ) : null}
+          <ScanTarget
+            onActivate={() => (resolverErrorAction === "retry" ? session.start() : setScreen("home"))}
+            label={resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
+            radius={RADIUS.md}
           >
-            <Text style={s.gateBtnText}>
-              {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
-            </Text>
-          </Pressable>
+            <Pressable
+              onPress={() => (resolverErrorAction === "retry" ? session.start() : setScreen("home"))}
+              accessibilityRole="button"
+              style={s.gateBtn}
+            >
+              <Text style={s.gateBtnText}>
+                {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
+              </Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       ) : (
         <View style={s.gate}>

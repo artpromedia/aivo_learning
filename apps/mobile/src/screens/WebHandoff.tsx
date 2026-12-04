@@ -1,5 +1,6 @@
 import * as React from "react";
-import { View, Linking, Share, StyleSheet, AppState } from "react-native";
+import { View, Platform, Share, StyleSheet, AppState } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { Text } from "../components/ApprovedType";
 import { api } from "@mobile/shared";
 import type { WebHandoffReceipt } from "@/lib/api/web-handoffs";
@@ -11,7 +12,7 @@ import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
 import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
 
 const webOrigin = () =>
-  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
+  (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com").replace(/\/+$/, "");
 
 const WEB_ROUTE_ALLOWLIST = [
   /^\/teacher\/quizzes\/[^/?#]+\/submissions\/[^/?#]+(?:\?learner=[^/?#]+)?$/,
@@ -146,7 +147,7 @@ function Handoff() {
   const open = async () => {
     if (!destination || busy.current) return;
     busy.current = true;
-    ++receiptVersion.current;
+    const version = ++receiptVersion.current;
     setReceipt(null);
     setChecking(false);
     setConfirmationUnavailable(false);
@@ -161,8 +162,30 @@ function Handoff() {
         else setConfirmationUnavailable(true);
       } catch { if (mounted.current) setConfirmationUnavailable(true); }
       if (!mounted.current) return;
-      await Linking.openURL(url);
-      if (mounted.current) setLaunch("opened");
+      let options: WebBrowser.WebBrowserOpenOptions | undefined;
+      if (Platform.OS === "android") {
+        if (typeof WebBrowser.getCustomTabsSupportingBrowsersAsync !== "function") {
+          throw new Error("no_custom_tabs_browser");
+        }
+        const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
+        const browserPackage =
+          browsers?.preferredBrowserPackage ||
+          browsers?.defaultBrowserPackage ||
+          browsers?.browserPackages?.[0];
+        if (!browserPackage) {
+          throw new Error("no_custom_tabs_browser");
+        }
+        options = { browserPackage };
+      }
+      if (!mounted.current) return;
+      const browserPromise = options
+        ? WebBrowser.openBrowserAsync(url, options)
+        : WebBrowser.openBrowserAsync(url);
+      setLaunch("opened");
+      busy.current = false;
+      void browserPromise.catch(() => {
+        if (mounted.current && version === receiptVersion.current) setLaunch("failed");
+      });
     } catch {
       if (mounted.current) setLaunch("failed");
     } finally { busy.current = false; }

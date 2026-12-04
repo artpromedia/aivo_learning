@@ -26872,6 +26872,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "Este estudiante aún no tiene un gestor de casos asignado. Un administrador escolar asigna uno antes de que se pueda iniciar un borrador de IEP. Lo que ingresaste sigue guardado en este dispositivo.",
+          "notCaseManager": "Solo el gestor de casos de este estudiante puede iniciar su borrador de IEP. Pide al responsable de educación especial de tu escuela que asigne uno.",
           "planInForce": "El IEP de este estudiante está en vigor. Los cambios se hacen mediante una recomendación o una enmienda, no con un nuevo borrador.",
           "underReview": "El borrador de este estudiante está con el equipo para su revisión. Reábrelo en el espacio de trabajo del IEP antes de editarlo.",
           "existingDraft": "Ya se está redactando un borrador para este estudiante. Continúalo en el espacio de trabajo del IEP para que no se duplique nada.",
@@ -27447,6 +27448,12 @@
           "submitCta": "Enviar a revisión del equipo",
           "notDraft": "Este plan está en \"{state}\": el envío a revisión del equipo solo aplica a un plan en borrador.",
           "humansDecide": "La IA redacta y sugiere; el equipo decide. Nada avanza sin una transición humana registrada."
+        },
+        "refusal": {
+          "noPlanHead": "Este estudiante aún no tiene un plan IEP. Un administrador escolar o el responsable de educación especial debe asignar primero un gestor de caso.",
+          "planInForce": "El IEP de este estudiante está vigente. Modifícalo mediante una recomendación o una enmienda, no con un borrador nuevo.",
+          "underReview": "Este borrador está en revisión por el equipo. Vuelve a abrirlo antes de editarlo.",
+          "notAuthorized": "No tienes autorización para editar este IEP. Solo el gestor de caso activo del estudiante puede redactarlo; consulta al responsable de educación especial de tu escuela."
         }
       },
       "consent": {

@@ -68,6 +68,41 @@ def test_false_arithmetic_statement_in_the_output_fails():
     assert bad.verdict == "fail" and bad.first_failure == "deterministic_math"
 
 
+def test_fraction_statements_are_read_whole_on_both_sides():
+    """An equivalent-fractions lesson states ``1/2 = 2/4``. The claim used to be
+    read as its first number (``1/2 = 2``), so every correct lesson for
+    ccss-math.4.NF.A.1 failed this stage on staging (2026-12-04)."""
+    for good in (
+        "Look: 1/2 = 2/4, and both shade the same part.",
+        '{"prompt": "3/4 = 6/8"}',
+        "Multiply both parts: 2 x 3 = 6 and 4 x 3 = 12, so 2/4 = 6/12 here.",
+        "Half is 1/2 = 0.5 of the bar",
+        "Two rows: 2 x 6 = 3 x 4 squares",
+    ):
+        assert verdicts(validate_output(good, ctx()))["deterministic_math"] == ("pass", "ok"), good
+    # A false statement still fails, fraction or not.
+    for bad in (
+        "So 1/2 = 2/3, the same amount.",
+        '{"prompt": "3/4 = 6/9"}',
+        "Remember 2 x 6 = 3 x 5 squares",
+    ):
+        assert verdicts(validate_output(bad, ctx()))["deterministic_math"] == (
+            "fail",
+            "arithmetic-statement-false",
+        ), bad
+    checked = validate_output("Look: 1/2 = 2/4, and 3/4 = 6/8 too", ctx())
+    (stage,) = [s for s in checked.stages if s.stage == "deterministic_math"]
+    assert stage.evidence == {"checked": 2}
+
+
+def test_a_mixed_number_is_never_read_as_its_whole_part():
+    """``1 1/2`` is one and a half. The grammar does not read mixed numbers,
+    so a statement with one is left unchecked, never misread as ``1``."""
+    for text in ("So 3/2 = 1 1/2, the same amount.", "And 1 1/2 = 3/2, the same amount."):
+        report = validate_output(text, ctx())
+        assert verdicts(report)["deterministic_math"] == ("pass", "ok"), text
+
+
 def test_caller_supplied_math_checks_are_evaluated():
     good = ctx(math_checks=[{"expression": "3 * (4 + 5)", "expected": 27}])
     assert verdicts(validate_output("Almost there.", good))["deterministic_math"][0] == "pass"

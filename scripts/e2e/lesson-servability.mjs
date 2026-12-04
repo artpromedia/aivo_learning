@@ -34,6 +34,17 @@
  * state. Each probe still leaves one ABANDONED lesson_sessions row, which the
  * parent Sessions list shows.
  *
+ * Stored lessons first (2026-12-04). Where lessons are generated-only, the
+ * prepare serves a stored lesson before any fresh generation, and a fresh
+ * generation (35 seconds or more on staging) never beats the prepare's
+ * 8-second fresh deadline. With an empty store the probe, and the first
+ * lesson flow after it, can only get "preparing". So before it probes, the
+ * CLI reads the parent's hub (GET lesson-shell/tutors?learnerId=), which is
+ * the read that queues learning-svc's first fill for an empty store and
+ * reports the stored count to a parent, and waits a bounded time for that
+ * count to rise above 0. The wait is reported in the trace as `reserve`; it
+ * never turns a refusal into a pass.
+ *
  * A refusal is reduced to codes by the fixture controller's own parser
  * (parsePrepareRefusal in scripts/ops/staging-fixture-controller.mts): no
  * lesson text, no learner id, no token ever reaches a log line, the manifest
@@ -46,6 +57,8 @@
  * Env (credentials never on argv):
  *   LESSON_PROBE_BASE | FIXTURE_BASE | EXPO_PUBLIC_API_URL   staging origin
  *   LESSON_PROBE_LEARNER_TOKEN   an already minted learner session (health step)
+ *   LESSON_PROBE_PARENT_TOKEN    the parent session that reads the hub (health step)
+ *   LESSON_PROBE_STOCK_WAIT_SECONDS   the stored-lesson wait (default 360; 0 skips it)
  *   otherwise: E2E_STAGING_PARENT_EMAIL/PASSWORD or MAESTRO_PARENT_EMAIL/PASSWORD,
  *              MAESTRO_LEARNER_PIN or MAESTRO_LEARNER_PIN_D1..D4
  *   MAESTRO_LEARNER_ID, MAESTRO_LESSON_TUTOR_SLUG
@@ -103,6 +116,83 @@ export function mobileStagePrepareBody({ learnerId, tutorSlug }) {
     acceptsStatuses: [...MOBILE_STAGE_ACCEPTS_STATUSES],
     startFresh: true,
   };
+}
+
+const TUTORS_PATH = "/api/bff/learning/api/learning/lesson-shell/tutors";
+/** How long the CLI waits for a stored generated lesson before it probes. */
+export const STOCK_WAIT_MS = 6 * 60 * 1000;
+/** Between hub reads while waiting (one fill generates a lesson in 35 to 80 s). */
+export const STOCK_POLL_MS = 15_000;
+
+/**
+ * Wait until the parent's hub reports a stored generated lesson for this
+ * learner and tutor (readinessV2.reserve.readyDays, a count of ready lessons
+ * for the learner's current profile). The first read queues learning-svc's
+ * own first fill when the store is empty; later reads only look. Reads only,
+ * through the parent session. Never throws for an HTTP or network outcome.
+ *
+ * Outcomes: "stocked" (readyDays above 0), "not_stocked" (still 0 when the
+ * wait ran out), "not_reported" (the hub answered without a stored count for
+ * this tutor, as it does where lessons are not generated-only: nothing to
+ * wait for), "error" (no usable hub answer before the wait ran out).
+ */
+export async function awaitStoredLesson({
+  base,
+  parentToken,
+  learnerId,
+  tutorSlug,
+  fetchImpl = (...a) => fetch(...a),
+  now = () => Date.now(),
+  sleep = abortableSleep,
+  waitMs = STOCK_WAIT_MS,
+  pollMs = STOCK_POLL_MS,
+  requestTimeoutMs = 30_000,
+}) {
+  const origin = String(base).replace(/\/$/, "");
+  const startedAt = now();
+  const url = `${origin}${TUTORS_PATH}?learnerId=${encodeURIComponent(learnerId)}`;
+  const headers = { ...NATIVE_HEADERS, authorization: `Bearer ${parentToken}` };
+  let reads = 0;
+  let httpStatus = null;
+  let readyDays = null;
+  const result = (outcome) => ({ outcome, readyDays, reads, httpStatus, waitedMs: Math.max(0, now() - startedAt) });
+  for (;;) {
+    reads += 1;
+    let body = null;
+    try {
+      const res = await fetchImpl(url, { method: "GET", headers, signal: AbortSignal.timeout(requestTimeoutMs) });
+      httpStatus = res.status;
+      body = res.ok ? await readJson(res) : null;
+    } catch {
+      httpStatus = null;
+    }
+    if (body) {
+      const reserve = body?.readiness?.[tutorSlug]?.readinessV2?.reserve;
+      const count = Number(reserve?.readyDays);
+      if (!reserve || !Number.isFinite(count)) return result("not_reported");
+      readyDays = Math.max(0, Math.floor(count));
+      if (readyDays > 0) return result("stocked");
+    }
+    if (now() - startedAt + pollMs > waitMs) return result(body ? "not_stocked" : "error");
+    await sleep(pollMs);
+  }
+}
+
+/** One line for a log. Counts and codes only. */
+export function describeStock(r) {
+  const waited = `${Math.round((r.waitedMs ?? 0) / 1000)}s, ${r.reads} hub read(s)`;
+  switch (r.outcome) {
+    case "stocked":
+      return `stored generated lessons ready: ${r.readyDays} (${waited})`;
+    case "not_stocked":
+      return `no stored generated lesson after ${waited}; the first fill has not landed (check learning-svc lesson_reserve and ai-svc generation logs)`;
+    case "not_reported":
+      return `the hub reports no stored-lesson count for this tutor (lessons are not generated-only here); not waited`;
+    case "skipped":
+      return "stored-lesson wait skipped";
+    default:
+      return `the hub could not be read (HTTP ${r.httpStatus ?? "none"}, ${waited})`;
+  }
 }
 
 const SAFE_CODE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -353,7 +443,7 @@ async function mintLearnerToken(base, env) {
   }).catch(() => null);
   const learner = pinRes ? await readJson(pinRes) : null;
   if (!pinRes?.ok || !learner?.accessToken) return { error: `learner PIN sign-in failed: HTTP ${pinRes?.status ?? "none"}` };
-  return { token: learner.accessToken };
+  return { token: learner.accessToken, parentToken: parent.data.accessToken };
 }
 
 function argOf(argv, name) {
@@ -361,7 +451,7 @@ function argOf(argv, name) {
   return i >= 0 ? argv[i + 1] : undefined;
 }
 
-export async function runCli(argv = process.argv.slice(2), env = process.env, out = console) {
+export async function runCli(argv = process.argv.slice(2), env = process.env, out = console, { stockWait } = {}) {
   const phase = argOf(argv, "phase") ?? "manual";
   const learnerAlias = argOf(argv, "learner-alias") ?? "learner.alpha";
   const manifestPath = argOf(argv, "manifest");
@@ -376,15 +466,29 @@ export async function runCli(argv = process.argv.slice(2), env = process.env, ou
   if (!learnerId) return misconfigured("MAESTRO_LEARNER_ID is not set");
   if (!tutorSlug) return misconfigured("MAESTRO_LESSON_TUTOR_SLUG is not set");
 
+  const stockWaitRaw = String(env.LESSON_PROBE_STOCK_WAIT_SECONDS ?? "").trim();
+  if (stockWaitRaw !== "" && !/^\d+$/.test(stockWaitRaw)) return misconfigured("LESSON_PROBE_STOCK_WAIT_SECONDS must be a whole number of seconds");
+  const stockWaitMs = stockWaitRaw === "" ? STOCK_WAIT_MS : Number(stockWaitRaw) * 1000;
+
   let token = env.LESSON_PROBE_LEARNER_TOKEN;
+  let parentToken = env.LESSON_PROBE_PARENT_TOKEN || null;
   if (!token) {
     const minted = await mintLearnerToken(base, env);
     if (!minted.token) return misconfigured(minted.error);
     token = minted.token;
+    parentToken = parentToken || minted.parentToken || null;
   }
 
+  // Stored lessons first: give learning-svc's first fill time to land before
+  // the probe prepares. Without a parent session there is no hub read to make.
+  const reserve =
+    stockWaitMs > 0 && parentToken
+      ? await awaitStoredLesson({ base, parentToken, learnerId, tutorSlug, waitMs: stockWaitMs, ...(stockWait ?? {}) })
+      : { outcome: "skipped", readyDays: null, reads: 0, httpStatus: null, waitedMs: 0 };
+  out.error(`[lesson-servability] ${phase}: ${learnerAlias} + ${tutorSlug}: ${describeStock(reserve)}`);
+
   const result = await probeLessonServability({ base, token, learnerId, tutorSlug });
-  const entry = { ...result, phase, learner: learnerAlias, checkedAt: new Date().toISOString() };
+  const entry = { ...result, reserve, phase, learner: learnerAlias, checkedAt: new Date().toISOString() };
   try {
     recordServabilityTrace(entry, { manifestPath, traceFile });
   } catch (err) {

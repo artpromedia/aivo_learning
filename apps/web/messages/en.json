@@ -26785,6 +26785,7 @@
       "canonical": {
         "refusal": {
           "noPlanHead": "This learner has no case manager assigned yet. A school admin assigns one before an IEP draft can be started. Your entries are still saved on this device.",
+          "notCaseManager": "Only this learner's case manager can start their IEP draft. Ask your school's SPED lead to assign one.",
           "planInForce": "This learner's IEP is in force. Changes to it go through a recommendation or amendment, not a new draft.",
           "underReview": "This learner's draft is with the team for review. Reopen it in the IEP workspace before editing.",
           "existingDraft": "A draft is already being written for this learner. Continue it in the IEP workspace so nothing is duplicated.",
@@ -27360,6 +27361,12 @@
           "submitCta": "Submit for team review",
           "notDraft": "This plan is in \"{state}\" — submission for team review applies only to a draft plan.",
           "humansDecide": "AI drafts and suggests; the team decides. Nothing advances without a recorded human transition."
+        },
+        "refusal": {
+          "noPlanHead": "This learner has no IEP plan yet. A school admin or SPED lead must assign a case manager first.",
+          "planInForce": "This learner's IEP is in force. Change it through a recommendation or amendment, not a new draft.",
+          "underReview": "This draft is with the team for review. Reopen it before editing.",
+          "notAuthorized": "You aren't authorized to edit this IEP. Only the learner's active case manager can author it — ask your school's SPED lead."
         }
       },
       "consent": {

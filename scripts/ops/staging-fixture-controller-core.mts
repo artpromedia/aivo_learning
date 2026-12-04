@@ -1543,13 +1543,7 @@ export const REARMED_RESOURCES: Readonly<Record<string, string>> = Object.freeze
  * on neither (a mutable domain shipped without a re-arm story) and on both
  * (a double classification).
  */
-export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({
-  // TRANSITIONAL (removed by the mobile/CI PR that moves iep-lifecycle onto
-  // learner.iep_canonical): main's apps/mobile journey groups still lease the
-  // legacy resource, so it stays classified until that client change lands.
-  "learner.alpha.iep":
-    "legacy iep-lifecycle lease domain — kept valid only until the client PR retires it for learner.iep_canonical.iep",
-});
+export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Object.freeze({});
 
 /**
  * Alias → the lease resource(s) whose EXCLUSIVE hold licenses its writes (O33).

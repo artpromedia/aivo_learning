@@ -20,7 +20,9 @@
  *
  * One check writes, and says so: the lesson servability probe (7d-4,
  * scripts/e2e/lesson-servability.mjs) prepares the lesson the mobile stage
- * prepares for learner ONE and abandons the session it gets. Reads alone
+ * prepares for learner ONE and abandons the session it gets. Before that it
+ * reads the parent's hub, which queues learning-svc's first reserve fill when
+ * learner ONE has no stored lesson, and waits a bounded time for one. Reads alone
  * cannot see the served-lesson gate's verdict, and run 47167137880 lost every
  * lesson lane to a verdict no read here could detect.
  *
@@ -419,8 +421,13 @@ if (parentToken && foreignLearner) {
     //       contentSource "generated" (owner direction 2026-12-03); a served
     //       authored lesson fails as content_source_not_generated. It runs as a
     //       child process because it reuses the fixture controller's refusal
-    //       parser (TypeScript); the token travels in the child's environment,
-    //       never on argv.
+    //       parser (TypeScript); the tokens travel in the child's environment,
+    //       never on argv. Before it prepares, the probe reads the PARENT's
+    //       hub, which queues learning-svc's first fill for an empty store,
+    //       and waits up to 6 minutes for a stored generated lesson: where
+    //       lessons are generated-only, prepare serves a stored lesson first
+    //       and a fresh generation never beats its 8-second deadline. The
+    //       wait is reported with the result and never changes the verdict.
     if (learnerToken && lessonTutorSlug) {
       const probe = spawnSync(
         process.execPath,
@@ -433,10 +440,18 @@ if (parentToken && foreignLearner) {
           ...(process.env.LESSON_SERVABILITY_TRACE_FILE ? ["--trace-file", process.env.LESSON_SERVABILITY_TRACE_FILE] : []),
         ],
         {
-          env: { ...process.env, LESSON_PROBE_BASE: BASE, LESSON_PROBE_LEARNER_TOKEN: learnerToken, MAESTRO_LEARNER_ID: learner1, MAESTRO_LESSON_TUTOR_SLUG: lessonTutorSlug },
+          env: {
+            ...process.env,
+            LESSON_PROBE_BASE: BASE,
+            LESSON_PROBE_LEARNER_TOKEN: learnerToken,
+            ...(parentToken ? { LESSON_PROBE_PARENT_TOKEN: parentToken } : {}),
+            MAESTRO_LEARNER_ID: learner1,
+            MAESTRO_LESSON_TUTOR_SLUG: lessonTutorSlug,
+          },
           encoding: "utf8",
           stdio: ["ignore", "pipe", "inherit"],
-          timeout: 10 * 60 * 1000,
+          // The stored-lesson wait (6 min) plus the probe's own bound (10 min).
+          timeout: 16 * 60 * 1000,
         },
       );
       const line = (probe.stdout ?? "").split("\n").find((l) => l.startsWith("LESSON_SERVABILITY_TRACE "));
@@ -446,7 +461,10 @@ if (parentToken && foreignLearner) {
       } catch {
         traced = null;
       }
-      const codes = traced
+      const stored = traced?.reserve?.outcome
+        ? `; stored lessons: ${traced.reserve.outcome}${typeof traced.reserve.readyDays === "number" ? ` (${traced.reserve.readyDays} ready after ${Math.round((traced.reserve.waitedMs ?? 0) / 1000)}s)` : ""}`
+        : "";
+      const codes = (traced
         ? traced.servable
           ? `passed (content: ${traced.contentSource ?? "unknown"}${traced.sessionAbandoned === false ? "; probe session NOT abandoned" : ""})`
           : [
@@ -460,7 +478,7 @@ if (parentToken && foreignLearner) {
               traced.refusal?.fallbacksTried?.length ? `fallbacksTried: ${traced.refusal.fallbacksTried.join(", ")}` : "",
               traced.requestId ? `requestId: ${traced.requestId}` : "",
             ].filter(Boolean).join("; ")
-        : `probe produced no trace (exit ${probe.status ?? probe.signal ?? "none"})`;
+        : `probe produced no trace (exit ${probe.status ?? probe.signal ?? "none"})`) + stored;
       record("VERIFIED", "generated lesson the mobile stage prepares clears the served-lesson gate", probe.status === 0 && traced?.servable === true,
         probe.status === 0 && traced?.servable === true
           ? `"${lessonTutorSlug}" for learner ONE: ${codes}`

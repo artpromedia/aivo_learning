@@ -33,12 +33,15 @@ export const DEFAULT_BRAIN_TOPICS_TIMEOUT_MS = 5_000;
 export const DEFAULT_AI_GENERATE_TIMEOUT_MS = 15_000;
 /**
  * A LESSON_SHELL script is a full multi-step lesson (ai-svc budgets it 4096
- * output tokens, up to two attempts on a readability retry). Under the fresh
- * deadline modes the request has already moved on to the reserve; this bound
- * is what lets the late generation land as a cached artifact instead of being
- * aborted mid-stream every time.
+ * answer tokens, plus up to 8192 thinking tokens on a hosted model that
+ * thinks adaptively, and up to two attempts on a readability retry). One
+ * staging generation (2026-12-04) wrote 4096 tokens in 35 s, about 117 a
+ * second, so a full attempt is about 105 s and two about 210 s. Under the fresh deadline modes the request has
+ * already moved on to the reserve, and a reserve fill has no learner
+ * waiting; this bound is what lets the late generation land as a cached
+ * artifact or a stored lesson instead of being aborted mid-stream.
  */
-export const DEFAULT_AI_LESSON_SHELL_GENERATE_TIMEOUT_MS = 120_000;
+export const DEFAULT_AI_LESSON_SHELL_GENERATE_TIMEOUT_MS = 240_000;
 export const DEFAULT_AI_CHAT_TIMEOUT_MS = 15_000;
 
 function resolveTimeoutMs(explicit: number | undefined, envName: string, fallback: number): number {

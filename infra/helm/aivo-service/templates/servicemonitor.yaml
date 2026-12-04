@@ -17,4 +17,11 @@ spec:
       path: {{ .Values.serviceMonitor.path }}
       interval: {{ .Values.serviceMonitor.interval }}
       scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
+      {{- with .Values.serviceMonitor.bearerTokenSecret }}
+      authorization:
+        type: Bearer
+        credentials:
+          name: {{ required "serviceMonitor.bearerTokenSecret.name is required" .name | quote }}
+          key: {{ required "serviceMonitor.bearerTokenSecret.key is required" .key | quote }}
+      {{- end }}
 {{- end }}

@@ -103,6 +103,18 @@ type SaveChip =
 
 const inputCls = STAFF_INPUT;
 
+/**
+ * iep-svc authoring refusals (routes/drafts.ts, lib/iep-actions.ts) that each
+ * tell the author what is actually blocking them — never the generic save
+ * failure.
+ */
+const AUTHORING_REFUSAL_KEYS: Readonly<Record<string, string>> = {
+  no_plan_head: "refusal.noPlanHead",
+  plan_in_force: "refusal.planInForce",
+  draft_under_review: "refusal.underReview",
+  IEP_CAPABILITY_REQUIRED: "refusal.notAuthorized",
+};
+
 export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.edit");
   const tCommon = useTranslations("common");
@@ -205,7 +217,8 @@ function AuthoringBody({
         setFrozenState("frozen");
         setTick((n) => n + 1);
       }
-      setChip({ state: "error", message: errorText(result.error, t("saveFailed")) });
+      const refusal = code ? AUTHORING_REFUSAL_KEYS[code] : undefined;
+      setChip({ state: "error", message: refusal ? t(refusal) : errorText(result.error, t("saveFailed")) });
       return null;
     },
     [t, errorText],

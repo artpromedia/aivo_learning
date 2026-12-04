@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync } from "node:fs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { CONTROLLER, gateCommands } from "../../scripts/e2e-exclusive-gate.mjs";
+import { acquireWithReaderWait, CONTROLLER, gateCommands } from "../../scripts/e2e-exclusive-gate.mjs";
 
 const env = {
   GATE_RESOURCES: "parent.language-preferences",
@@ -102,4 +102,118 @@ test("a misconfigured gate refuses to run (the runner then records the segment N
 
 test("the gate drives the in-repo fixture controller", () => {
   assert.ok(existsSync(CONTROLLER), CONTROLLER);
+});
+
+const runEnv = {
+  GITHUB_REPOSITORY: "artpromedia/aivo_learning",
+  GITHUB_RUN_ID: "47167137880",
+  GITHUB_RUN_ATTEMPT: "1",
+};
+const runOwner = `${runEnv.GITHUB_REPOSITORY}/${runEnv.GITHUB_RUN_ID}/1#ios-shard4`;
+const resource = "parent.language-preferences";
+
+function readerRefusal(owner: string, expiresAt: number, count = 1) {
+  return {
+    ok: false,
+    manifest: { lease: { mutable: [{
+      status: "refused", mode: "exclusive", resource,
+      detail: `lease "${resource}": ${count} live reader(s) of another lane still consume it ` +
+        `(e.g. ${owner} until ${new Date(expiresAt).toISOString()}) — the exclusive intent is recorded, ` +
+        "so no new reader can enter; waiting for these to drain",
+    }] } },
+  };
+}
+
+test("a late same-run reader can release after the planned wait and unblock the gate", async () => {
+  let now = 0;
+  const calls: Array<number | undefined> = [];
+  const acquired = await acquireWithReaderWait({
+    env: runEnv,
+    deadline: 1_000_000,
+    now: () => now,
+    wait: async (delay: number) => { now += delay; },
+    attempt: async (wait?: number) => {
+      calls.push(wait);
+      if (wait === undefined) {
+        now += 600_000;
+        return readerRefusal(runOwner, 900_000);
+      }
+      return { ok: true };
+    },
+  });
+  assert.equal(acquired, true);
+  assert.equal(now, 615_000);
+  assert.deepEqual(calls, [undefined, 0]);
+});
+
+test("the next acquire runs when a same-run reader expires sooner than the poll interval", async () => {
+  let now = 0;
+  const acquired = await acquireWithReaderWait({
+    env: runEnv,
+    deadline: 900_000,
+    now: () => now,
+    wait: async (delay: number) => { now += delay; },
+    attempt: async (wait?: number) => {
+      if (wait === undefined) now = 600_000;
+      return now < 602_000 ? readerRefusal(runOwner, 602_000) : { ok: true };
+    },
+  });
+  assert.equal(acquired, true);
+  assert.equal(now, 602_000);
+});
+
+test("a reader from another run attempt or a writer from this run never extends the planned wait", async () => {
+  const writerHold = readerRefusal(runOwner, 900_000);
+  writerHold.manifest.lease.mutable[0].detail = `lease "${resource}" is held by ${runOwner} until ${new Date(900_000).toISOString()}`;
+  const foreign = `${runEnv.GITHUB_REPOSITORY}/${runEnv.GITHUB_RUN_ID}/2#ios-shard4`;
+  for (const refusal of [readerRefusal(foreign, 900_000), writerHold]) {
+    let calls = 0;
+    const acquired = await acquireWithReaderWait({
+      env: runEnv,
+      deadline: 100_000,
+      now: () => 0,
+      wait: async () => assert.fail("the gate must stop at the planned wait"),
+      attempt: async () => { calls++; return refusal; },
+    });
+    assert.equal(acquired, false);
+    assert.equal(calls, 1);
+  }
+});
+
+test("a same-run representative does not hide another run's reader in the same lease set", async () => {
+  const expiresAt = new Date(900_000).toISOString();
+  let reads = 0;
+  const acquired = await acquireWithReaderWait({
+    env: runEnv,
+    deadline: 1_000_000,
+    now: () => 600_000,
+    attempt: async () => readerRefusal(runOwner, 900_000, 2),
+    readReaders: async (key: string) => {
+      assert.equal(key, resource);
+      reads++;
+      return [{ owner: runOwner, expiresAt }, { owner: `${runEnv.GITHUB_REPOSITORY}/999/1#ios-shard4`, expiresAt }];
+    },
+    wait: async () => assert.fail("a foreign reader must keep the original planned wait"),
+  });
+  assert.equal(acquired, false);
+  assert.equal(reads, 1);
+});
+
+test("the gate stops polling at the deadline while the same-run reader is still live", async () => {
+  let now = 0;
+  const calls: number[] = [];
+  const acquired = await acquireWithReaderWait({
+    env: runEnv,
+    deadline: 617_000,
+    now: () => now,
+    wait: async (delay: number) => { now += delay; },
+    attempt: async (wait?: number) => {
+      if (wait === undefined) now = 600_000;
+      calls.push(now);
+      return readerRefusal(runOwner, 900_000);
+    },
+  });
+  assert.equal(acquired, false);
+  assert.equal(now, 617_000);
+  assert.deepEqual(calls, [600_000, 615_000]);
 });

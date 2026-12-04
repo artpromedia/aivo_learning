@@ -357,7 +357,14 @@ serviceMonitor:
   interval: 30s
   scrapeTimeout: 10s
   path: /metrics
+  # Extra labels. A kube-prometheus-stack Prometheus only picks up
+  # ServiceMonitors carrying its release label (staging: release: monitoring).
   labels: {}
+  # Optional scrape credential for a service whose /metrics needs one, sent as
+  # "Authorization: Bearer <value>": an EXISTING Secret in the release's
+  # namespace, e.g. {name: aivo-metrics-scrape, key: AIVO_METRICS_SCRAPE_TOKEN}.
+  # Unset (the default) renders no authorization.
+  bearerTokenSecret: {}
 
 # Prometheus alerts
 prometheusRule:

@@ -7,10 +7,16 @@
  * browser handoff.
  */
 import * as React from "react";
-import { AppState, Linking, StyleSheet } from "react-native";
+import { AppState, Platform, StyleSheet } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { C } from "@mobile/theme";
+
+jest.mock("expo-web-browser", () => ({
+  openBrowserAsync: jest.fn(),
+  getCustomTabsSupportingBrowsersAsync: jest.fn(),
+}));
 
 const mockUseData = jest.fn();
 const mockApi = {
@@ -144,7 +150,13 @@ beforeEach(() => {
   appStateListener = null;
   (AsyncStorage.getAllKeys as jest.Mock).mockResolvedValue([]);
   (AsyncStorage.getItem as jest.Mock).mockResolvedValue(null);
-  jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+  (WebBrowser.openBrowserAsync as jest.Mock).mockReset().mockResolvedValue({ type: "opened" });
+  (WebBrowser.getCustomTabsSupportingBrowsersAsync as jest.Mock).mockReset().mockResolvedValue({
+    preferredBrowserPackage: "com.android.chrome",
+    defaultBrowserPackage: "com.android.chrome",
+    browserPackages: ["com.android.chrome"],
+    servicePackages: ["com.android.chrome"],
+  });
   jest.spyOn(AppState, "addEventListener").mockImplementation(((_type: string, fn: (state: string) => void) => {
     appStateListener = fn;
     return { remove: jest.fn() };
@@ -567,18 +579,101 @@ describe("5c — where a goal came from; web handoff", () => {
       order.push(`receipt ${path}`);
       return ok({ id: HANDOFF, destination: path, status: "pending" });
     });
-    (Linking.openURL as jest.Mock).mockImplementation(async (url: string) => {
+    (WebBrowser.openBrowserAsync as jest.Mock).mockImplementation(async (url: string) => {
       order.push(`open ${url}`);
-      return true;
+      return { type: "opened" };
     });
     fireEvent.press(screen.getByTestId("web-handoff-open"));
-    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(WebBrowser.openBrowserAsync).toHaveBeenCalledTimes(1));
     expect(order).toEqual([
       "save",
       "receipt /teacher/syllabus?versionId=v1",
-      `open https://aivolearning.com/teacher/syllabus?versionId=v1&handoff=${HANDOFF}`,
+      `open https://app.aivolearning.com/teacher/syllabus?versionId=v1&handoff=${HANDOFF}`,
     ]);
     expect(mockRevisionApi.saveCurriculumVersionContent).toHaveBeenCalledWith("v1", expect.objectContaining({ expectedRevision: 7 }));
+  });
+
+  test("targets the Custom Tabs browser package explicitly on Android with exact versionId and handoff URL", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    try {
+      await openSource();
+      mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+      fireEvent.press(screen.getByTestId("web-handoff-open"));
+      await waitFor(() =>
+        expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(
+          `https://app.aivolearning.com/teacher/syllabus?versionId=v1&handoff=${HANDOFF}`,
+          { browserPackage: "com.android.chrome" },
+        ),
+      );
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
+  test("shows launchFailed and does not launch implicitly when Android has no Custom Tabs browser", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    (WebBrowser.getCustomTabsSupportingBrowsersAsync as jest.Mock).mockResolvedValueOnce({
+      preferredBrowserPackage: undefined,
+      defaultBrowserPackage: undefined,
+      browserPackages: [],
+      servicePackages: [],
+    });
+    try {
+      await openSource();
+      mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+      fireEvent.press(screen.getByTestId("web-handoff-open"));
+      await screen.findByText("mobile.pages.webHandoff.launchFailed");
+      expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+      expect(screen.getByTestId("web-handoff-open")).toBeTruthy();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
+  test("shows launchFailed and does not launch implicitly when Android browser lookup throws", async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, "OS", { configurable: true, value: "android" });
+    (WebBrowser.getCustomTabsSupportingBrowsersAsync as jest.Mock).mockRejectedValueOnce(new Error("PackageManager error"));
+    try {
+      await openSource();
+      mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+      fireEvent.press(screen.getByTestId("web-handoff-open"));
+      await screen.findByText("mobile.pages.webHandoff.launchFailed");
+      expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(Platform, "OS", { configurable: true, value: originalOS });
+    }
+  });
+
+  test("marks opened and arms return refresh even while openBrowserAsync is still open", async () => {
+    await openSource();
+    mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+    (WebBrowser.openBrowserAsync as jest.Mock).mockImplementation(() => new Promise(() => {}));
+    fireEvent.press(screen.getByTestId("web-handoff-open"));
+    await screen.findByText("mobile.pages.webHandoff.opened");
+
+    mockRevisionApi.getCurriculumVersionDetail.mockResolvedValue(ok(detailAt(8, { skill: "matched", omitted: 0, idSuffix: "-r8" })));
+    await act(async () => {
+      appStateListener?.("active");
+    });
+    await screen.findByText(
+      `${M}.webReturnRevision {"revision":8} ${M}.webReturnSkills {"count":1} ${M}.webReturnSections {"count":1}`,
+    );
+  });
+
+  test("shows launchFailed and clears pending refresh when openBrowserAsync rejects", async () => {
+    await openSource();
+    mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
+    (WebBrowser.openBrowserAsync as jest.Mock).mockRejectedValueOnce(new Error("no browser"));
+    fireEvent.press(screen.getByTestId("web-handoff-open"));
+    await screen.findByText("mobile.pages.webHandoff.launchFailed");
+
+    await act(async () => {
+      appStateListener?.("active");
+    });
+    expect(mockRevisionApi.getCurriculumVersionDetail).not.toHaveBeenCalled();
   });
 
   test("a failed save aborts the handoff: no receipt, no browser", async () => {
@@ -590,14 +685,14 @@ describe("5c — where a goal came from; web handoff", () => {
     fireEvent.press(screen.getByTestId("web-handoff-open"));
     await screen.findByText(`${M}.handoffSaveFailed`);
     expect(mockApi.createWebHandoff).not.toHaveBeenCalled();
-    expect(Linking.openURL).not.toHaveBeenCalled();
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
   });
 
   test("back from the browser the version is re-read and the banner says what the web changed", async () => {
     await openSource();
     mockApi.createWebHandoff.mockResolvedValue(ok({ id: HANDOFF, destination: "/teacher/syllabus?versionId=v1", status: "pending" }));
     fireEvent.press(screen.getByTestId("web-handoff-open"));
-    await waitFor(() => expect(Linking.openURL).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(WebBrowser.openBrowserAsync).toHaveBeenCalledTimes(1));
     expect(mockRevisionApi.saveCurriculumVersionContent).not.toHaveBeenCalled(); // nothing to save: the draft was clean
 
     mockRevisionApi.getCurriculumVersionDetail.mockResolvedValue(ok(detailAt(8, { skill: "matched", omitted: 0, idSuffix: "-r8" })));

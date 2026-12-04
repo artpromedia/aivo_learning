@@ -27,7 +27,7 @@
  *    `gateCmd acquire` has taken the plan's exclusive fixture domains (every
  *    reader lane drained — e2e-journey-groups.mjs), and `gateCmd release`
  *    always runs afterwards (it restores the domain canonical, then releases).
- *    A gate that cannot be acquired within the plan's wait records the
+ *    A gate that cannot be acquired within the allowed wait records the
  *    segment NOT-EXECUTED (a failure) — never run unguarded, never green.
  *  - MAIN-PHASE BUDGET (P06): `mainBudgetSeconds` guards the flows before
  *    the segment the way `budgetSeconds` guards the run — the lane's
@@ -207,15 +207,20 @@ export function validateExclusiveFlows(flows, exclusiveFlows) {
 }
 
 /** Run `gateCmd <phase>` with the FULL environment; never throws. */
-function runGate(gateCmd, phase, { env, waitSeconds, log }) {
+function runGate(gateCmd, phase, { env, waitSeconds, deadline = null, log }) {
   const startedAt = Date.now();
   const res = spawnSync(`${gateCmd} ${phase}`, {
     shell: true,
-    env: { ...env, GATE_PHASE: phase, GATE_WAIT_SECONDS: String(Math.max(0, Math.floor(waitSeconds))) },
+    env: {
+      ...env,
+      GATE_PHASE: phase,
+      GATE_WAIT_SECONDS: String(Math.floor(waitSeconds)),
+      GATE_ACQUIRE_DEADLINE_MS: deadline === null ? "" : String(deadline),
+    },
     stdio: ["ignore", "inherit", "inherit"],
-    // The acquire may legitimately wait; its own wait is bounded by
-    // GATE_WAIT_SECONDS, so this is only a backstop for a wedged command.
-    timeout: (Math.max(0, waitSeconds) + 600) * 1000,
+    // The gate enforces the deadline for every child. Keep a backstop for
+    // an unresponsive wrapper, and preserve the legacy command timeout.
+    timeout: deadline === null ? (waitSeconds + 600) * 1000 : Math.max(0, deadline - startedAt) + 1_000,
   });
   const exitCode = res.status ?? (res.error ? -1 : 1);
   if (res.error) log(`::warning title=Exclusive gate ${phase} errored::${String(res.error).slice(0, 200)}`);
@@ -336,6 +341,8 @@ export async function runFlows(opts) {
     gateCmd = null,
     /** The plan's bound on how long the acquire may wait for readers to drain. */
     gateWaitSeconds = 0,
+    /** The plan's budget for the whole segment, reserved when allowing same-run reader waits. */
+    exclusiveSegmentBudgetSeconds = null,
     /**
      * Guard for the flows BEFORE the exclusive segment (null = budgetSeconds):
      * the lane's preflight leases are not renewed, so the plan bounds the
@@ -345,6 +352,12 @@ export async function runFlows(opts) {
     mainBudgetSeconds = null,
   } = opts;
   validateExclusiveFlows(flows, exclusiveFlows);
+  if (exclusiveSegmentBudgetSeconds !== null && (!Number.isFinite(exclusiveSegmentBudgetSeconds) || exclusiveSegmentBudgetSeconds < 0)) {
+    throw new Error("--exclusive-segment-budget-seconds must be a non-negative number");
+  }
+  if (exclusiveSegmentBudgetSeconds > 0 && !Number.isFinite(budgetSeconds)) {
+    throw new Error("--exclusive-segment-budget-seconds requires a finite --budget-seconds");
+  }
   const firstExclusive = exclusiveFlows.length > 0 ? flows.length - exclusiveFlows.length : -1;
   const childEnv = maestroEnv(env);
   let gateAttempted = false;
@@ -362,6 +375,7 @@ export async function runFlows(opts) {
     flows,
     exclusiveFlows,
     gateWaitSeconds,
+    exclusiveSegmentBudgetSeconds,
     mainBudgetSeconds,
     perFlowTimeoutSeconds,
     flowTimeoutOverrides,
@@ -386,20 +400,28 @@ export async function runFlows(opts) {
     // allowed to run long.
     const flowTimeoutSeconds = flowTimeoutOverrides[basename(flow, ".yaml")] ?? perFlowTimeoutSeconds;
     if (i === firstExclusive) {
-      // THE GATE: take the plan's exclusive domains before the segment. The
-      // wait is bounded by the plan AND by what the budget can still spare
-      // after reserving the first gated flow's own cap.
-      gateAttempted = true;
-      const remaining = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
-      const waitSeconds = Math.max(0, Math.min(gateWaitSeconds, remaining - flowTimeoutSeconds));
-      const gate = gateCmd
-        ? runGate(gateCmd, "acquire", { env, waitSeconds, log })
+      const availableSeconds = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
+      const segmentNeed = Math.max(flowTimeoutSeconds, exclusiveSegmentBudgetSeconds ?? 0);
+      const deadline = exclusiveSegmentBudgetSeconds > 0
+        ? Math.floor(runStart + (budgetSeconds - segmentNeed) * 1000)
+        : null;
+      const waitSeconds = Math.max(0, Math.min(gateWaitSeconds, availableSeconds - segmentNeed));
+      const maxWaitSeconds = deadline === null ? waitSeconds : Math.max(0, availableSeconds - segmentNeed);
+      gateAttempted = Boolean(gateCmd) && (deadline === null || deadline > Date.now());
+      const gate = gateAttempted
+        ? runGate(gateCmd, "acquire", { env, waitSeconds, deadline, log })
         : { ok: false, exitCode: null, durationMs: 0 };
-      journal({ kind: "gate", phase: "acquire", ok: gate.ok, exitCode: gate.exitCode, waitSeconds: Math.floor(waitSeconds), durationMs: gate.durationMs, at: new Date().toISOString() });
+      journal({ kind: "gate", phase: "acquire", ok: gate.ok, exitCode: gate.exitCode, waitSeconds: Math.floor(waitSeconds), maxWaitSeconds: Math.floor(maxWaitSeconds), durationMs: gate.durationMs, at: new Date().toISOString() });
       if (!gate.ok) {
-        const why = gateCmd
-          ? `exclusive gate not acquired (exit ${gate.exitCode}) within ${Math.floor(waitSeconds)}s — another lane still reads or writes the segment's fixture domain`
-          : "no --gate-cmd: an exclusive segment never runs without its lease";
+        let why = "no --gate-cmd: an exclusive segment never runs without its lease";
+        if (gateCmd && !gateAttempted) {
+          why = `run budget cannot spare time for the exclusive gate with ${segmentNeed}s reserved for the segment`;
+        } else if (gateCmd) {
+          const waited = deadline === null
+            ? `within ${Math.floor(waitSeconds)}s`
+            : `after ${Math.round(gate.durationMs / 1000)}s (planned wait ${Math.floor(waitSeconds)}s, maximum ${Math.floor(maxWaitSeconds)}s)`;
+          why = `exclusive gate not acquired (exit ${gate.exitCode}) ${waited} — see the gate diagnostics`;
+        }
         notExecutedFrom(i, why);
         log(`::error title=Exclusive segment not executed::${flows.length - i} flow(s) recorded as failures — ${why}`);
         break;
@@ -550,6 +572,7 @@ if (isMain) {
   }
   const reportDir = arg("report-dir", "maestro-report");
   const budget = arg("budget-seconds", "");
+  const exclusiveSegmentBudget = arg("exclusive-segment-budget-seconds", "");
   runFlows({
     flows,
     flowsDir: arg("flows-dir", ".maestro/flows"),
@@ -567,6 +590,7 @@ if (isMain) {
     exclusiveFlows: (arg("exclusive-flows", "") ?? "").split(/[\s,]+/).filter(Boolean),
     gateCmd: arg("gate-cmd", "") || null,
     gateWaitSeconds: Number(arg("gate-wait-seconds", "0")) || 0,
+    exclusiveSegmentBudgetSeconds: exclusiveSegmentBudget === "" ? null : Number(exclusiveSegmentBudget),
     mainBudgetSeconds: arg("main-budget-seconds", "") === "" ? null : Number(arg("main-budget-seconds", "")),
   }).then(
     (r) => process.exit(r.ok ? 0 : 1),

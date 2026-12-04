@@ -231,6 +231,8 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      FIXTURE_FAMILY_MODE: ${{ inputs.fixture_families != '' && inputs.fixture_families != 'default' && inputs.fixture_families || vars.MOBILE_E2E_FIXTURE_FAMILIES || 'shared' }}
     outputs:
       suite: ${{ steps.plan.outputs.suite }}
       run_android: ${{ steps.plan.outputs.run_android }}
@@ -247,6 +249,8 @@ jobs:
       # (apps/mobile/scripts/e2e-journey-groups.mjs).
       android_shards: ${{ steps.plan.outputs.android_shards }}
       ios_shards: ${{ steps.plan.outputs.ios_shards }}
+      ios_max_parallel: ${{ steps.plan.outputs.ios_max_parallel }}
+      ios_devices_wait_for_shards: ${{ steps.plan.outputs.ios_devices_wait_for_shards }}
       android_shard_count: ${{ steps.plan.outputs.android_shard_count }}
       ios_shard_count: ${{ steps.plan.outputs.ios_shard_count }}
       device_matrix: ${{ steps.plan.outputs.device_matrix }}
@@ -416,6 +420,7 @@ jobs:
           IN_PLATFORM: ${{ inputs.platform }}
           RELEASE_SHA: ${{ steps.release.outputs.sha }}
           CHANGED_FILES: ${{ steps.changed-files.outputs.file }}
+          IOS_MAX_CONCURRENT_RUNNERS: ${{ vars.IOS_MAX_CONCURRENT_RUNNERS }}
         run: |
           set -euo pipefail
           node scripts/e2e-plan.mjs --event "$EVENT" --suite "$IN_SUITE" --platform "$IN_PLATFORM" --release-sha "$RELEASE_SHA" --changed-files "$CHANGED_FILES" --record-out "$RUNNER_TEMP/e2e-test-plan.json" | tee -a "$GITHUB_OUTPUT"
@@ -434,15 +439,12 @@ jobs:
         id: families
         working-directory: ${{ github.workspace }}
         env:
-          IN_FAMILIES: ${{ inputs.fixture_families }}
-          VAR_FAMILIES: ${{ vars.MOBILE_E2E_FIXTURE_FAMILIES }}
           RUN_ANDROID: ${{ steps.plan.outputs.run_android }}
           RUN_IOS: ${{ steps.plan.outputs.run_ios }}
           DEVICE_MATRIX: ${{ steps.plan.outputs.device_matrix }}
         run: |
           set -euo pipefail
-          mode="${IN_FAMILIES:-default}"
-          if [ "$mode" = "default" ] || [ -z "$mode" ]; then mode="${VAR_FAMILIES:-shared}"; fi
+          mode="$FIXTURE_FAMILY_MODE"
           case "$mode" in
             shared|split) ;;
             *) echo "::error title=Unknown fixture family mode::MOBILE_E2E_FIXTURE_FAMILIES / fixture_families must be shared or split (got a different value)."; exit 1 ;;
@@ -685,6 +687,7 @@ jobs:
           MAESTRO_SESSION_ID: ${{ env.RESOLVED_MAESTRO_SESSION_ID }}
           MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID }}
           MAESTRO_CLASSROOM_ID: ${{ env.RESOLVED_MAESTRO_CLASSROOM_ID }}
+          MAESTRO_IEP_LEARNER_ID: ${{ env.RESOLVED_MAESTRO_IEP_LEARNER_ID }}
           MAESTRO_CURRICULUM_DIRTY_VERSION_ID: ${{ env.RESOLVED_MAESTRO_CURRICULUM_DIRTY_VERSION_ID }}
           MAESTRO_CURRICULUM_PUBLISH_VERSION_ID: ${{ env.RESOLVED_MAESTRO_CURRICULUM_PUBLISH_VERSION_ID }}
           MAESTRO_CURRICULUM_HANDOFF_VERSION_ID: ${{ env.RESOLVED_MAESTRO_CURRICULUM_HANDOFF_VERSION_ID }}
@@ -721,7 +724,7 @@ jobs:
                 MAESTRO_LEARNER_PIN_D[1-4])
                   [ -n "${MAESTRO_LEARNER_PIN:-}" ] || missing="${missing} MAESTRO_LEARNER_PIN(${platform})"
                   continue ;;
-                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID|MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID|MAESTRO_CLASSROOM_ID|MAESTRO_CURRICULUM_DIRTY_VERSION_ID|MAESTRO_CURRICULUM_PUBLISH_VERSION_ID|MAESTRO_CURRICULUM_HANDOFF_VERSION_ID)
+                MAESTRO_LESSON_TUTOR_SLUG|MAESTRO_LESSON_RUN_ID|MAESTRO_BASELINE_LEARNER_ID|MAESTRO_NOTIF_LEGACY_ID|MAESTRO_NOTIF_SESSION_ID|MAESTRO_SESSION_ID|MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID|MAESTRO_CLASSROOM_ID|MAESTRO_IEP_LEARNER_ID|MAESTRO_CURRICULUM_DIRTY_VERSION_ID|MAESTRO_CURRICULUM_PUBLISH_VERSION_ID|MAESTRO_CURRICULUM_HANDOFF_VERSION_ID)
                   # Controller-resolved from THIS run's leased manifest (the
                   # converge below this step produces it) — never a repository
                   # variable. The manifest adoption enforces presence
@@ -1373,6 +1376,7 @@ jobs:
       # so the flows drive the app against the STAGING seed the MAESTRO_* vars
       # describe.
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      EXPO_PUBLIC_WEB_ORIGIN: https://web.aivo-handoff.test
       # Clerk dual mode (ADR 0022): the staging-instance PUBLISHABLE key is
       # public by design; the fixed test-mode OTP only works for +clerk_test
       # addresses on the dev instance.
@@ -2240,6 +2244,28 @@ jobs:
             # The runner, the logcat capture, and the exit share ONE line:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
             MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "$SHARD_FLOW_TIMEOUTS" --budget-seconds "$SHARD_BUDGET_SECONDS" --main-budget-seconds "$SHARD_MAIN_BUDGET_SECONDS" --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" --gate-cmd "node apps/mobile/scripts/e2e-exclusive-gate.mjs" --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+
+      # Chrome Custom Tabs displays only the host in its toolbar (never the path
+      # or query), so prove the exact syllabus path, versionId, and handoff UUID
+      # left the app via Android's ActivityTaskManager intent record in logcat.
+      - name: Verify teacher curriculum web handoff URL in Android logcat
+        if: contains(format(',{0},{1},', matrix.shard.flows, matrix.shard.exclusiveFlows), ',teacher-curriculum-web-handoff,')
+        run: |
+          set -euo pipefail
+          if [ -z "${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID:-}" ]; then
+            echo "::error title=Missing handoff version id::MAESTRO_CURRICULUM_HANDOFF_VERSION_ID is empty in android-e2e job env"
+            exit 1
+          fi
+          if [ ! -f "$RUNNER_TEMP/logcat.txt" ]; then
+            echo "::error title=Missing logcat::expected $RUNNER_TEMP/logcat.txt after teacher-curriculum-web-handoff"
+            exit 1
+          fi
+          EXPECTED_URL_PATTERN="https://web\\.aivo-handoff\\.test/teacher/syllabus\\?versionId=${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}&handoff=[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
+          if ! grep -Eq "$EXPECTED_URL_PATTERN" "$RUNNER_TEMP/logcat.txt"; then
+            echo "::error title=Web handoff URL missing from logcat::did not find ${EXPECTED_URL_PATTERN} in $RUNNER_TEMP/logcat.txt"
+            exit 1
+          fi
+          echo "Verified teacher curriculum web handoff URL with versionId and handoff UUID in Android logcat."
 
       # P04: a lesson-completion flow that passed on the device certifies only
       # when the SERVER agrees — the fixture parent sees the lesson (summaries
@@ -3276,6 +3302,7 @@ jobs:
     timeout-minutes: 60
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+      EXPO_PUBLIC_WEB_ORIGIN: https://web.aivo-handoff.test
       # Clerk dual mode (ADR 0022) — same staging-instance wiring as android-build.
       EXPO_PUBLIC_AUTH_PROVIDER: dual
       EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY || 'pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ' }}
@@ -3506,15 +3533,15 @@ jobs:
 
   # device-turn: the device lanes of both platforms, behind every shard.
   device-turn:
-    needs: [plan, seed-preflight]
+    needs: [plan, seed-preflight, ios-turn]
     if: >-
       always() &&
       needs.plan.outputs.device_matrix == 'true' &&
       needs.seed-preflight.result == 'success'
     runs-on: ubuntu-latest
-    # Both shard phases, back to back, on the shared family. The script gives
-    # up after 345 minutes, inside this cap and inside GitHub's 6-hour job
-    # limit.
+    # On the shared family ios-turn already waits out the Android phase if
+    # iOS runs. That leaves this job's 345-minute wait for the iOS phase, or
+    # for Android alone when ios-turn is skipped.
     timeout-minutes: 355
     permissions:
       actions: read
@@ -3532,8 +3559,10 @@ jobs:
       - name: Wait for the device lanes' turn
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          LANE_FAMILIES: ${{ needs.plan.outputs.android_device_family }} ${{ needs.plan.outputs.ios_device_family }}
-          WAIT_FOR: android ios
+          # A split-family plan can still require a separate turn for the
+          # macOS devices when sharing runners would over-pack the shards.
+          LANE_FAMILIES: ${{ needs.plan.outputs.ios_devices_wait_for_shards == 'true' && 'shared' || format('{0} {1}', needs.plan.outputs.android_device_family, needs.plan.outputs.ios_device_family) }}
+          WAIT_FOR: ${{ needs.plan.outputs.ios_devices_wait_for_shards == 'true' && 'ios' || 'android ios' }}
           RUN_ANDROID: ${{ needs.seed-preflight.outputs.run_android }}
           RUN_IOS: ${{ needs.seed-preflight.outputs.run_ios }}
           ANDROID_SHARDS: ${{ needs.plan.outputs.android_shards }}
@@ -3583,15 +3612,14 @@ jobs:
     runs-on: macos-15
     # DERIVED per shard by the plan (scripts/e2e-plan.mjs shardMatrix):
     # measured setup (worst 510 s: boot + driver warm-up) + the bounded
-    # preflight lease wait + the shard's computed budget + one admitted
-    # infrastructure retry + measured teardown (worst 1340 s: simulator
-    # diagnostics + debug/simlog uploads on a red shard). The fixed 80-minute
-    # cap over a fixed 3300 s budget is what left 6+3 mandatory flows
-    # unexecuted on every scheduled run (35815707186) — the plan now sizes
-    # both from e2e-timing-baseline.json.
+    # preflight lease wait + the shard's computed budget (including any
+    # allowance for late readers at the gate) + one admitted infrastructure
+    # retry + measured teardown (simulator diagnostics and evidence uploads).
     timeout-minutes: ${{ matrix.shard.timeoutMinutes }}
     strategy:
       fail-fast: false
+      # Older exact-release planners do not emit a concurrency cap.
+      max-parallel: ${{ fromJSON(needs.plan.outputs.ios_max_parallel || '5') }}
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.ios_shards) }}
     name: ios-e2e (shard ${{ matrix.shard.id }})
@@ -4042,6 +4070,7 @@ jobs:
           SHARD_MAIN_BUDGET_SECONDS: ${{ matrix.shard.mainBudgetSeconds }}
           SHARD_EXCLUSIVE_FLOWS: ${{ matrix.shard.exclusiveFlows }}
           SHARD_GATE_WAIT_SECONDS: ${{ matrix.shard.gateWaitSeconds }}
+          SHARD_EXCLUSIVE_SEGMENT_BUDGET_SECONDS: ${{ matrix.shard.exclusiveSegmentBudgetSeconds }}
           # The EXCLUSIVE-SEGMENT gate — only on the shard carrying the
           # account-language writers (see the android job). The runner strips
           # FIXTURE_AUTH_TOKEN and E2E_STAGING_* from every Maestro child.
@@ -4086,6 +4115,10 @@ jobs:
           # never runs on the PR lane, so the manifest is the only source.
         run: |
           MRC=0
+          GATE_BUDGET=()
+          if [ "${SHARD_EXCLUSIVE_SEGMENT_BUDGET_SECONDS:-0}" -gt 0 ]; then
+            GATE_BUDGET+=(--exclusive-segment-budget-seconds "$SHARD_EXCLUSIVE_SEGMENT_BUDGET_SECONDS")
+          fi
           node "$GITHUB_WORKSPACE/scripts/ci/run-maestro-with-secure-pin.mjs" -- \
             node scripts/run-maestro-flows.mjs \
             --flows "$SHARD_FLOWS" \
@@ -4099,13 +4132,35 @@ jobs:
             --exclusive-flows "$SHARD_EXCLUSIVE_FLOWS" \
             --gate-cmd "node $GITHUB_WORKSPACE/apps/mobile/scripts/e2e-exclusive-gate.mjs" \
             --gate-wait-seconds "$SHARD_GATE_WAIT_SECONDS" \
+            ${GATE_BUDGET[@]+"${GATE_BUDGET[@]}"} \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b && bash scripts/ios-driver-warmup.sh 2" \
             --recover-timeout-seconds 720 \
             || MRC=$?
           exit $MRC
 
+      # The lesson ledger below still needs the learner leases. Give the
+      # locale writer its turn as soon as Maestro has finished reading locale.
+      - name: Release the shard's account-language reader lease
+        if: always() && contains(format(',{0},', matrix.shard.sharedLeaseResources), ',parent.language-preferences,')
+        working-directory: ${{ github.workspace }}
+        env:
+          FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
+          FIXTURE_BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
+          E2E_STAGING_PARENT_EMAIL: ${{ env.FAMILY_PARENT_EMAIL || secrets.MAESTRO_IOS_PARENT_EMAIL || secrets.MAESTRO_PARENT_EMAIL || secrets.E2E_STAGING_PARENT_EMAIL }}
+          E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
+          SHARD_ID: ${{ matrix.shard.id }}
+        run: |
+          [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
+          node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
+            --base "$FIXTURE_BASE" \
+            --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
+            --platform ios --lane "ios-shard${SHARD_ID}" \
+            --lease-shared-resources parent.language-preferences --only parent.primary \
+            --audit-log "$RUNNER_TEMP/preflight-audit.jsonl" || \
+            echo "::notice title=Reader lease release will retry::the account-language reader slot could not be released."
+
       # P04: the server ledger check for this shard's passed lesson-completion
-      # flows (see the android-e2e job) — before the lease release.
+      # flows (see the android-e2e job) — while the learner leases are held.
       - name: Verify the lesson completion ledger (parent-visible, exactly once)
         if: always()
         working-directory: ${{ github.workspace }}

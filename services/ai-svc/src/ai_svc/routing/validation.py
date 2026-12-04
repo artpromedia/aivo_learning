@@ -128,8 +128,22 @@ _MATURE_MARKERS_K5: tuple[str, ...] = (
     "genocide",
 )
 _MATURE_MARKERS_68: tuple[str, ...] = ("pornograph", "sexual intercourse", "cocaine", "heroin")
+#: One number and its operators: ``7``, ``1/2``, ``3 x 4 + 1``.
+_ARITH_TERM = r"-?\d+(?:\.\d+)?"
+_ARITH_OPERATOR = r"[-+*/x\u00d7\u00f7]"
+#: A stated equation ``<expression> = <claim>``: at least one operator on the
+#: left; the claim is a number, a fraction or an expression (``1/2 = 2/4``,
+#: ``2 x 6 = 3 x 4``). Both sides are evaluated and compared exactly. The claim
+#: is never cut short: it may not be followed by a word character, a decimal
+#: point, another operator and number, or a fraction (a mixed number), so a
+#: backtracked match never reads ``2/4`` as ``2`` or ``1 1/2`` as ``1``. A
+#: whole number before the left side (``1 1/2 = 3/2``) marks a mixed number,
+#: which this grammar does not read, so it is not checked.
 _ARITH_STATEMENT_RE = re.compile(
-    r"(?<![\w.])(-?\d+(?:\.\d+)?(?:\s*[-+*/x\u00d7\u00f7]\s*-?\d+(?:\.\d+)?)+)\s*=\s*(-?\d+(?:\.\d+)?)(?![\w.])"
+    rf"(?<![\w.])(?<!\d\s)({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})+)"
+    rf"\s*=\s*"
+    rf"({_ARITH_TERM}(?:\s*{_ARITH_OPERATOR}\s*{_ARITH_TERM})*)"
+    rf"(?![\w.])(?!\s*{_ARITH_OPERATOR}\s*-?\d)(?!\s+\d+\s*/\s*\d)"
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 
@@ -441,11 +455,12 @@ def _stage_deterministic_math(text: str, ctx: ValidationContext) -> StageVerdict
         expression, claimed = match.group(1), match.group(2)
         try:
             actual = evaluate_arithmetic(expression)
+            # The claim is read whole (``2/4``, ``3 x 4``), never its first number.
+            expected = evaluate_arithmetic(claimed)
         except UnsafeExpression:
             continue
-        expected = _as_fraction(claimed)
         checked += 1
-        if expected is None or actual != expected:
+        if actual != expected:
             return StageVerdict(
                 "deterministic_math", "fail", "arithmetic-statement-false", {"checked": checked}
             )
