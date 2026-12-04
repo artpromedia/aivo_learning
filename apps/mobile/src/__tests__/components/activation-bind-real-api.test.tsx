@@ -41,7 +41,7 @@ const AFFIRMATION = {
   coppaVersion: "August 15, 2026",
   authority: "parent" as const,
   scope: "ai_tutoring,data_processing,third_party_ai",
-  disclosureVersion: "enrollment-ai-disclosure/2026-12-03",
+  disclosureVersion: "enrollment-ai-disclosure/2026-12-04",
   affirmedAt: "2026-08-26T00:00:00.000Z",
 };
 
@@ -82,7 +82,7 @@ describe("createConsentedLearner", () => {
     // The evidence reference binds the row to the exact policy and the exact
     // AI-use disclosure text the adult saw.
     expect(opts.evidenceRef).toBe(
-      "activation-v2:affirmation-test-1:coppa=August 15, 2026;policy-text=enrollment-ai-disclosure/2026-12-03",
+      "activation-v2:affirmation-test-1:coppa=August 15, 2026;policy-text=enrollment-ai-disclosure/2026-12-04",
     );
   });
 
@@ -106,7 +106,7 @@ describe("createConsentedLearner", () => {
   it("the local affirmation itself carries the enrollment scope and the disclosure version", async () => {
     const affirmation = await bind().recordConsentAffirmation({ authority: "parent" });
     expect(affirmation.scope).toBe("ai_tutoring,data_processing,third_party_ai");
-    expect(affirmation.disclosureVersion).toBe("enrollment-ai-disclosure/2026-12-03");
+    expect(affirmation.disclosureVersion).toBe("enrollment-ai-disclosure/2026-12-04");
     expect(affirmation.authority).toBe("parent");
     // Local only: nothing is transmitted before a learner exists.
     expect(mocked.grantConsent).not.toHaveBeenCalled();

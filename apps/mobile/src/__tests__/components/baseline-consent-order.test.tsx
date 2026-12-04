@@ -101,7 +101,7 @@ describe("mobile baseline consent ordering", () => {
     // The ONE enrollment consent states the AI use above the agreement, and
     // the agreement still starts unchecked (owner decision 2026-12-03).
     expect(screen.getByTestId("baseline-consent-ai-disclosure")).toBeTruthy();
-    expect(screen.getByText("Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.")).toBeTruthy();
+    expect(screen.getByText("Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.")).toBeTruthy();
     expect(screen.getByTestId("baseline-consent-attest").props.accessibilityState.checked).toBe(false);
 
     fireEvent.press(screen.getByTestId("baseline-consent-attest"));
@@ -109,7 +109,7 @@ describe("mobile baseline consent ordering", () => {
 
     await waitFor(() => expect(grantMock).toHaveBeenCalledWith("l-ada", undefined, "in_app_attestation", {
       scope: "ai_tutoring,data_processing,third_party_ai",
-      evidenceRef: "mobile/onboarding/baseline#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+      evidenceRef: "mobile/onboarding/baseline#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-04",
     }));
     expect(grantMock).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(startMock).toHaveBeenCalledTimes(1));

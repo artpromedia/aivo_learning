@@ -121,7 +121,7 @@ describe("GET /api/compliance/consent?learnerId=", () => {
     // Agreeing on the question (the existing grant path) records it ...
     const agreed = await json<{ updated: boolean; allowed?: boolean }>(await post({
       action: "set_ai_processing", learnerId: "cs-cal", allowed: true,
-      evidenceRef: "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-03",
+      evidenceRef: "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-04",
     }));
     expect(agreed.data).toMatchObject({ updated: true, allowed: true });
     decision = await json<DecisionData>(await getDecision("cs-cal"));
@@ -137,7 +137,7 @@ describe("GET /api/compliance/consent?learnerId=", () => {
     const granted = await post({
       action: "grant", learnerId: "cs-dee", method: "in_app_attestation",
       scope: "ai_tutoring,data_processing,third_party_ai",
-      evidenceRef: "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+      evidenceRef: "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-04",
     });
     expect(granted.status).toBe(200);
     const { getDb } = await import("../db/client");
@@ -146,7 +146,7 @@ describe("GET /api/compliance/consent?learnerId=", () => {
     const rows = await (await getDb()).select().from(s.consents).where(and(eq(s.consents.learnerId, "cs-dee"), eq(s.consents.status, "active")));
     expect(rows).toHaveLength(1);
     expect(rows[0].scope).toBe("ai_tutoring,data_processing,third_party_ai");
-    expect(rows[0].evidenceRef).toBe("web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03");
+    expect(rows[0].evidenceRef).toBe("web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-04");
     const decision = await json<DecisionData>(await getDecision("cs-dee"));
     expect(decision.data).toEqual({ learnerId: "cs-dee", active: true, thirdPartyAi: true, guardianActive: true, thirdPartyAiEverGranted: true });
   });

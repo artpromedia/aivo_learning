@@ -8,8 +8,9 @@
  * ONE consent (product owner decision 2026-12-03): B2 states the data use AND
  * the AI use — AI models create the child's lessons and baseline assessment
  * and work with the assessments the parent provides, and until Aivo's own
- * models are qualified this uses Claude from Anthropic, a third-party AI
- * provider. Agreeing covers third-party AI; the former separate B3 toggle
+ * models are qualified a third-party AI provider runs them (named in the
+ * subprocessor list, not in this copy: scripts/check-public-claims.mjs).
+ * Agreeing covers third-party AI; the former separate B3 toggle
  * (and its B4 declined screen) is gone. Parents can still turn third-party AI
  * off in Privacy settings.
  */

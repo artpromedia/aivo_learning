@@ -249,7 +249,7 @@ describe("generated discovery web journeys", () => {
         {
           scope: "ai_tutoring,data_processing,third_party_ai",
           evidenceRef:
-            "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+            "web/discovery#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-04",
         },
       ],
     ]);

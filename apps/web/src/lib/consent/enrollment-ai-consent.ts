@@ -6,8 +6,10 @@
  *     models create the child's lessons and the baseline assessment and work
  *     with the assessments the parent provides, from the child's learning
  *     profile and the curriculum behind their plan; and that until Aivo's own
- *     models are qualified this uses Claude, made by Anthropic, a third-party
- *     AI provider. Agreeing records the third-party-AI permission with the
+ *     models are qualified a third-party AI provider runs them. The copy
+ *     points to the subprocessor list for the provider's name: public copy
+ *     names no model provider (scripts/check-public-claims.mjs). Agreeing
+ *     records the third-party-AI permission with the
  *     base consent: scope `ai_tutoring,data_processing,third_party_ai`.
  *   • Existing families: a parent whose learner's active guardian consent
  *     lacks `third_party_ai` never saw that disclosure. They are asked ONCE
@@ -30,7 +32,7 @@ export const THIRD_PARTY_AI_SCOPE_TOKEN = "third_party_ai";
  * Change it whenever that wording changes, so each recorded consent names the
  * text the parent actually saw.
  */
-export const AI_DISCLOSURE_TEXT_VERSION = "enrollment-ai-disclosure/2026-12-03";
+export const AI_DISCLOSURE_TEXT_VERSION = "enrollment-ai-disclosure/2026-12-04";
 
 /**
  * The evidence reference recorded with a grant made on the disclosure: the

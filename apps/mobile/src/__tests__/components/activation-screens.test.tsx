@@ -6,8 +6,8 @@
  *       it is checked (affirmative consent — never pre-ticked)
  *   B2  nothing is transmitted from the consent screen except the local
  *       affirmation (recordConsentAffirmation), and only after the check
- *   B2  the ONE consent states the AI use (Claude from Anthropic, a
- *       third-party AI provider) above the agreement; there is no separate
+ *   B2  the ONE consent states the AI use (a third-party AI provider,
+ *       named in the subprocessor list) above the agreement; there is no separate
  *       AI step (product owner decision 2026-12-03)
  *   F1  Free renders FIRST, is selectable in ONE action, and resolves only
  *       on the server-confirmed activation (no fake success)
@@ -34,7 +34,7 @@ const affirmation = {
   coppaVersion: "August 15, 2026",
   authority: "parent" as const,
   scope: "ai_tutoring,data_processing,third_party_ai",
-  disclosureVersion: "enrollment-ai-disclosure/2026-12-03",
+  disclosureVersion: "enrollment-ai-disclosure/2026-12-04",
   affirmedAt: "2026-08-26T00:00:00.000Z",
 };
 
@@ -92,11 +92,11 @@ describe("B2 — COPPA consent", () => {
     ).toBeTruthy();
     expect(
       getByText(
-        "Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.",
+        "Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.",
       ),
     ).toBeTruthy();
     // The agreement line the checkbox carries points back to that disclosure.
-    expect(getByText(/I also agree to the AI use described above, including Claude from Anthropic\./)).toBeTruthy();
+    expect(getByText(/I also agree to the AI use described above, including the third-party AI provider\./)).toBeTruthy();
     // Still affirmative: the checkbox starts unchecked even with the AI text.
     expect(getByTestId("act-coppa-checkbox").props.accessibilityState.checked).toBe(false);
   });

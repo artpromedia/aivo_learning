@@ -69,12 +69,12 @@ describe("AdaptiveBaselineRunner — the one enrollment consent", () => {
     expect(disclosure).toBeTruthy();
     expect(disclosure!.textContent).toContain("How AI is used");
     expect(disclosure!.textContent).toContain(
-      "Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.",
+      "Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.",
     );
     const checkbox = step!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
     expect(checkbox.checked).toBe(false);
     expect(Boolean(disclosure!.compareDocumentPosition(checkbox) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
-    expect(step!.textContent).toContain("I also agree to the AI use described above, including Claude from Anthropic.");
+    expect(step!.textContent).toContain("I also agree to the AI use described above, including the third-party AI provider.");
 
     const agree = () => [...step!.querySelectorAll("button")].find((b) => b.textContent === "I agree — continue") as HTMLButtonElement;
     expect(agree().disabled).toBe(true);
@@ -88,7 +88,7 @@ describe("AdaptiveBaselineRunner — the one enrollment consent", () => {
         learnerId: "lrn-1",
         method: "in_app_attestation",
         scope: "ai_tutoring,data_processing,third_party_ai",
-        evidenceRef: "web/onboarding/baseline-adaptive#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-03",
+        evidenceRef: "web/onboarding/baseline-adaptive#guardian-consent;policy-text=enrollment-ai-disclosure/2026-12-04",
       },
     ]);
     expect(view.intlErrors).toEqual([]);

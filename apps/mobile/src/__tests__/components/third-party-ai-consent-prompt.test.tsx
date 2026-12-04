@@ -42,7 +42,7 @@ import {
 
 const decision = jest.mocked(api.getThirdPartyAiDecisionStatus);
 const setAi = jest.mocked(api.setAiProcessingConsent);
-const EVIDENCE = "mobile/parent-home#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-03";
+const EVIDENCE = "mobile/parent-home#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-04";
 const KEY = (learnerId: string) => `aivo.thirdPartyAiPrompt.v1.adult-1.${learnerId}`;
 const NEEDS = { active: true, thirdPartyAi: false, guardianActive: true, thirdPartyAiEverGranted: false };
 const facts = (learnerId: string, over: Partial<typeof NEEDS> = {}) =>
@@ -77,7 +77,7 @@ test("shows for a learner whose active guardian consent lacks third_party_ai, wi
   expect(screen.getByText("The consent you gave for Ada does not include third-party AI. Please read how AI is used, then choose.")).toBeTruthy();
   expect(screen.getByText("How AI is used")).toBeTruthy();
   expect(screen.getByText("AI models create your child's lessons and the baseline assessment your child takes. They also work with the assessments you provide.")).toBeTruthy();
-  expect(screen.getByText("Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.")).toBeTruthy();
+  expect(screen.getByText("Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.")).toBeTruthy();
   expect(screen.getByRole("button", { name: "I agree to third-party AI" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Not now" })).toBeTruthy();
   expect(decision).toHaveBeenCalledWith("ada");

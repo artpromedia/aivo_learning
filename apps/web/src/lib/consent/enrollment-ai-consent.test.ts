@@ -15,9 +15,9 @@ describe("the one enrollment consent (owner decision 2026-12-03)", () => {
   });
 
   it("names the surface and the disclosure text version in the evidenceRef", () => {
-    expect(AI_DISCLOSURE_TEXT_VERSION).toBe("enrollment-ai-disclosure/2026-12-03");
+    expect(AI_DISCLOSURE_TEXT_VERSION).toBe("enrollment-ai-disclosure/2026-12-04");
     expect(aiDisclosureEvidenceRef("web/parent#third-party-ai-prompt")).toBe(
-      "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-03",
+      "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-04",
     );
     expect(aiDisclosureEvidenceRef("activation-v2:a1", "enrollment-ai-disclosure/older")).toBe(
       "activation-v2:a1;policy-text=enrollment-ai-disclosure/older",

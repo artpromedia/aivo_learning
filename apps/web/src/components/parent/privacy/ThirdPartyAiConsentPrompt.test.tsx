@@ -54,7 +54,7 @@ vi.mock("@/components/parent/ParentLearnerContext", () => ({
 
 import { ThirdPartyAiConsentPrompt, THIRD_PARTY_AI_PROMPT_SURFACE } from "./ThirdPartyAiConsentPrompt";
 
-const EVIDENCE = "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-03";
+const EVIDENCE = "web/parent#third-party-ai-prompt;policy-text=enrollment-ai-disclosure/2026-12-04";
 const KEY = (learnerId: string) => `aivo.thirdPartyAiPrompt.v1.parent-1.${learnerId}`;
 const ok = (learnerId: string, over: Partial<Facts> = {}) => ({ status: "success", data: { learnerId, ...NEEDS, ...over } });
 
@@ -113,7 +113,7 @@ describe("ThirdPartyAiConsentPrompt — the one-time question", () => {
     expect(text).toContain("How AI is used");
     expect(text).toContain("AI models create your child's lessons and the baseline assessment your child takes. They also work with the assessments you provide.");
     expect(text).toContain("The models use your child's learning profile and the curriculum behind your child's plan: one uploaded by their school, their teacher or you, or their district's curriculum.");
-    expect(text).toContain("Until Aivo's own models are qualified, we use Claude, made by Anthropic, a third-party AI provider. Anthropic receives the information about your child that is needed to create these lessons and assessments.");
+    expect(text).toContain("Until Aivo's own models are qualified, a third-party AI provider runs these models. It receives the information about your child that is needed to create these lessons and assessments. Our list of subprocessors names this provider.");
     expect(text).toContain("Agreeing also gives permission for this third-party AI. You can turn it off at any time in Privacy settings.");
     expect(agreeBtn().textContent).toBe("I agree to third-party AI");
     expect(notNowBtn().textContent).toBe("Not now");

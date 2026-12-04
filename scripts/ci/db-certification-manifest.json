@@ -897,6 +897,10 @@
           "minCases": 4
         },
         {
+          "file": "src/routes/__tests__/iep-fixture.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "src/routes/__tests__/implementation-loop.test.ts",
           "minCases": 3
         },
