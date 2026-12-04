@@ -132,7 +132,7 @@ export function SupportCaseQueue({
         </form>
       </section>
       {!loading && errorCode === "FORBIDDEN" ? (
-        <AdminPermissionDeniedPanel title={t("forbidden")} body={t("errors.FORBIDDEN")} backHref="/admin/school" />
+        <AdminPermissionDeniedPanel title={t("forbidden")} body={t("errors.FORBIDDEN")} backHref="/admin" />
       ) : (
         <AdminDataGrid
           heading={t("queueTitle")}

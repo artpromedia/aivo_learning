@@ -89,7 +89,7 @@ export function DistrictProvisioningBatch() {
         title={t(TYPE_KEY[b.type] ?? "provTypeSchools")}
         actions={<span className={cn("rounded-chip px-2 py-0.5 text-xs font-bold", STATUS_TONE[b.status] ?? STATUS_TONE.completed)}>{t(`provStatus_${b.status}`)}</span>}
         breadcrumbs={[
-          { label: t("districtBreadcrumb"), href: "/admin/district" },
+          { label: t("districtBreadcrumb"), href: "/admin/district/overview" },
           { label: t("provTitle"), href: "/admin/district/provisioning" },
           { label: t(TYPE_KEY[b.type] ?? "provTypeSchools") },
         ]}

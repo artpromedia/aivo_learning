@@ -422,6 +422,14 @@
     "finishedCount": "{count} done",
     "deferred": "Rest time. Your next task will be ready later."
   },
+  "learnerEnrichment": {
+    "backToday": "Back to Today",
+    "unavailable": "This optional activity is unavailable",
+    "chooseAnswer": "Choose an answer",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "saveFailed": "Your progress could not be saved. You can try again or go back to Today."
+  },
   "learnerStage": {
     "exit": "Save & exit",
     "help": "Help",

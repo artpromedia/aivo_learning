@@ -167,7 +167,7 @@ export function QueueRow({ row, onDismiss, onApprove, onRecorded }: QueueRowProp
           </span>
         ) : null}
         <a
-          href={"/learners/" + encodeURIComponent(row.learnerRef.id) + "/progress"}
+          href={`/teacher/students/${encodeURIComponent(row.learnerRef.id)}/adaptive`}
           className={STAFF_LINK}
         >
           {t("evidence.viewLearner")}

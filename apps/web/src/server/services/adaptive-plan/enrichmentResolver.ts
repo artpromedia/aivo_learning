@@ -14,8 +14,9 @@
  *   - Immediate "Done" or declining enrichment always succeeds with zero penalty.
  */
 import { and, desc, eq } from "drizzle-orm";
-import { getTemplatesForTutor, getTutorShell } from "@aivo/lesson-shell/server";
+import { getTemplatesForTutor, getTutorShell, visualSchema, type StepVisual } from "@aivo/lesson-shell/server";
 import { getTutorKeyForSubject, isSubjectId, type TutorKey } from "@aivo/billing-entitlements";
+import { todayTargetHrefV2 } from "@aivo/stage-runtime/learner/today";
 import {
   TodayEnrichmentOfferSchema,
   type TodayEnrichmentOffer,
@@ -148,6 +149,14 @@ export interface SubjectPracticeSelection {
     | "unknown_subject";
   offer: TodayEnrichmentOffer | null;
   href: string | null;
+  pages: readonly EnrichmentActivityPage[];
+}
+
+export interface EnrichmentActivityPage {
+  heading?: string;
+  paragraphs: readonly string[];
+  visual?: StepVisual;
+  choices?: readonly string[];
 }
 
 export async function resolveOptionalSubjectPractice(
@@ -168,6 +177,7 @@ export async function resolveOptionalSubjectPractice(
       availability: "unknown_subject",
       offer: null,
       href: null,
+      pages: [],
     };
   }
   const tutorSlug = getTutorKeyForSubject(normalized);
@@ -179,6 +189,7 @@ export async function resolveOptionalSubjectPractice(
       availability: "unavailable_entitlement",
       offer: null,
       href: null,
+      pages: [],
     };
   }
   if (!access.unlocked.has(tutorSlug)) {
@@ -188,6 +199,7 @@ export async function resolveOptionalSubjectPractice(
       availability: "unavailable_entitlement",
       offer: null,
       href: null,
+      pages: [],
     };
   }
   const band = enrichmentBandForGrade(args.grade);
@@ -198,6 +210,7 @@ export async function resolveOptionalSubjectPractice(
       availability: "unavailable_grade_coverage",
       offer: null,
       href: null,
+      pages: [],
     };
   }
   const templates = getTemplatesForTutor(tutorSlug);
@@ -208,6 +221,7 @@ export async function resolveOptionalSubjectPractice(
       availability: "unavailable_grade_coverage",
       offer: null,
       href: null,
+      pages: [],
     };
   }
   const chosenTemplate = templates[0]!;
@@ -251,7 +265,24 @@ export async function resolveOptionalSubjectPractice(
     tutorSlug,
     availability: "available",
     offer,
-    href: `/learner/enrichment/${encodeURIComponent(contentId)}?subject=${encodeURIComponent(normalized)}`,
+    href: todayTargetHrefV2({
+      kind: "enrichment",
+      activityKind: offer.kind,
+      offerId,
+      contentId,
+      subjectKey: normalized,
+      tutorId: tutorSlug,
+    }),
+    // Use the authored explanation and guided example without serving the
+    // template's independent checks or their answer keys.
+    pages: chosenTemplate.lesson.steps
+      .filter((step) => step.kind === "teach" || (step.kind === "guided" && step.choices?.length))
+      .map((step) => ({
+        heading: step.title,
+        paragraphs: [step.prompt, ...(step.chunks ?? [])].filter(Boolean),
+        visual: visualSchema.safeParse(step.visual).data,
+        choices: step.choices?.map((choice) => choice.t),
+      })),
   };
 }
 
