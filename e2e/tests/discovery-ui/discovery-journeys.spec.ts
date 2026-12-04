@@ -1064,7 +1064,8 @@ test("school proctoring: a linked teacher runs Discovery only while the district
     const answered = page.waitForResponse((response) =>
       response.url().includes("/respond") && response.request().method() === "POST",
     );
-    await page.locator("button[aria-pressed]").first().click();
+    // Discovery choices are a radio group (ChoiceShell): pick one, then confirm.
+    await page.getByRole("radiogroup").getByRole("radio").first().click();
     await page.getByRole("button", { name: /That's my answer/i }).click();
     expect((await answered).status()).toBe(200);
     await expect(page.getByTestId("baseline-skip")).toBeEnabled();

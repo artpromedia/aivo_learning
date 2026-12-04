@@ -28,15 +28,28 @@ async function activate(page: Page, control: Locator) {
   await page.keyboard.press("Enter");
 }
 
-/** Move keyboard focus to one named button with the Tab key, the way a keyboard-mapped switch does. */
-async function focusByKeyboard(page: Page, name: string) {
-  const target = page.getByRole("button", { name, exact: true });
+/**
+ * Pick one named Discovery choice with the keyboard alone. The choices are a
+ * radio group with one tab stop: Tab reaches the group, the arrow keys move
+ * between choices, and Space picks the focused one.
+ */
+async function chooseByKeyboard(page: Page, name: string) {
+  const group = page.getByRole("radiogroup");
+  const target = group.getByRole("radio", { name, exact: true });
   await expect(target).toBeVisible();
-  for (let presses = 0; presses < 200; presses++) {
-    if (await target.evaluate(el => el === document.activeElement)) return;
-    await page.keyboard.press("Tab");
+  const inGroup = () => group.evaluate(el => el.contains(document.activeElement));
+  for (let presses = 0; presses < 200 && !(await inGroup()); presses++) await page.keyboard.press("Tab");
+  if (!(await inGroup())) throw Error("the Discovery choices were never reached with the Tab key");
+  const count = await group.getByRole("radio").count();
+  for (let moves = 0; moves <= count; moves++) {
+    if (await target.evaluate(el => el === document.activeElement)) {
+      await page.keyboard.press("Space");
+      await expect(target).toHaveAttribute("aria-checked", "true");
+      return;
+    }
+    await page.keyboard.press("ArrowDown");
   }
-  throw Error(`"${name}" was never reached with the Tab key`);
+  throw Error(`"${name}" was never reached with the arrow keys`);
 }
 
 /** The guardian's learning profile shows what the parent assessment recorded. */
@@ -97,8 +110,7 @@ async function answerByKeyboard(page: Page, responses: Work[]) {
     await expect(prompt.or(breather).first()).toBeVisible();
     if (await breather.isVisible()) await activate(page, breather);
     expect(answer.controls.map(control => control.kind), "discovery items take a single choice").toEqual(["button"]);
-    await focusByKeyboard(page, answer.controls[0]!.label);
-    await page.keyboard.press("Enter");
+    await chooseByKeyboard(page, answer.controls[0]!.label);
     await activate(page, page.getByRole("button", { name: /that.s my answer|esa es mi respuesta/i }));
   }
 }

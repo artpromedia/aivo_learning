@@ -279,7 +279,7 @@ test.describe("LJ WS3 discovery a child would enjoy @lj-acceptance", () => {
     try {
       const chosen = first.choices[0]!;
       await choiceTile(page, first, chosen).click();
-      await expect(choiceTile(page, first, chosen)).toHaveAttribute("aria-pressed", "true");
+      await expect(choiceTile(page, first, chosen)).toHaveAttribute("aria-checked", "true");
       let dropped: Record<string, unknown> | null = null;
       await page.route((url) => url.pathname.endsWith("/respond"), async (route) => {
         dropped = route.request().postDataJSON() as Record<string, unknown>;

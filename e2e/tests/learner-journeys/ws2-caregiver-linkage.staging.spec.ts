@@ -143,7 +143,9 @@ test.describe.serial("LJ WS2 Persona 2 and caregiver evidence @lj-acceptance", (
       const confirm = page.getByRole("button", { name: /that.s my answer|esa es mi respuesta/i });
       let answered = 0;
       for (let i = 0; i < 40 && !(await exit.isVisible()); i++) {
-        const choice = page.locator("main button[aria-pressed]").first();
+        // Discovery choices are radios since the shared choice layout; the
+        // aria-pressed form stays until staging serves that build.
+        const choice = page.locator('main [role="radiogroup"] [role="radio"], main button[aria-pressed]').first();
         await expect(choice.or(breather).or(exit).first()).toBeVisible({ timeout: 60_000 });
         if (await exit.isVisible()) break;
         if (await breather.isVisible()) {
