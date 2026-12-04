@@ -27388,10 +27388,10 @@
           "humansDecide": "Die KI entwirft und schlägt vor; das Team entscheidet. Nichts geht ohne einen erfassten menschlichen Übergang voran."
         },
         "refusal": {
-          "noPlanHead": "Für diese:n Lernende:n gibt es noch keinen IEP-Plan. Eine Schuladministration oder die Leitung der Sonderpädagogik muss zuerst eine fallverantwortliche Person zuweisen.",
+          "noPlanHead": "Für diese:n Lernende:n gibt es noch keinen IEP-Plan. Eine Schuladministration oder die Leitung der Sonderpädagogik muss zuerst eine Fallmanagerin oder einen Fallmanager zuweisen.",
           "planInForce": "Der IEP dieser:dieses Lernenden ist in Kraft. Änderungen erfolgen über eine Empfehlung oder Ergänzung, nicht über einen neuen Entwurf.",
           "underReview": "Dieser Entwurf wird gerade vom Team geprüft. Öffnen Sie ihn erneut, bevor Sie ihn bearbeiten.",
-          "notAuthorized": "Sie sind nicht berechtigt, diesen IEP zu bearbeiten. Nur die aktive fallverantwortliche Person der:des Lernenden kann ihn verfassen – wenden Sie sich an die Leitung der Sonderpädagogik Ihrer Schule."
+          "notAuthorized": "Sie sind nicht berechtigt, diesen IEP zu bearbeiten. Nur die aktive Fallmanagerin oder der aktive Fallmanager der:des Lernenden kann ihn verfassen – wenden Sie sich an die Leitung der Sonderpädagogik Ihrer Schule."
         }
       },
       "consent": {
