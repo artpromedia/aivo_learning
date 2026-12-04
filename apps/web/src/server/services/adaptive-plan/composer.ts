@@ -1,5 +1,6 @@
 import { allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-intelligence-contracts";
 import { getTutorKeyForSubject, isSubjectId, type TutorKey } from "@aivo/billing-entitlements";
+import { todayTargetHref } from "@aivo/stage-runtime/learner/today";
 import { readDayContext } from "./dayContext";
 import {
   TodayTasksV2Schema,
@@ -1033,7 +1034,7 @@ export function composeItems(
       required: true,
       itemState,
       whyThis: null,
-      href: canAct ? "/discovery" : null,
+      href: canAct ? todayTargetHref({ kind: "discovery" }) : null,
       target: { kind: "discovery" },
     });
 

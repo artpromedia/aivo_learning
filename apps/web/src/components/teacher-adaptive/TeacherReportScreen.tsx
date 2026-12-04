@@ -70,7 +70,7 @@ export function TeacherReportScreen() {
                 <tr key={row.learnerRef.id} className="border-b border-subtle align-top">
                   <td className="px-4 py-3">
                     <a
-                      href={"/learners/" + encodeURIComponent(row.learnerRef.id) + "/progress"}
+                      href={`/teacher/students/${encodeURIComponent(row.learnerRef.id)}/adaptive`}
                       className={STAFF_LINK}
                     >
                       {row.learnerRef.name}

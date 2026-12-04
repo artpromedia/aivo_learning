@@ -84,14 +84,15 @@ export default function BaselinePolicyDetailPage() {
     { kind: "idle" | "saving" } | { kind: "saved" } | { kind: "error"; text: string }
   >({ kind: "idle" });
 
-  // Publish flow.
-  const [publishOpen, setPublishOpen] = React.useState(false);
+  // The coverage read also powers the publish preview.
+  const [policyDialog, setPolicyDialog] = React.useState<"coverage" | "publish" | null>(null);
+  const confirmingPublish = policyDialog === "publish";
   const [publishBusy, setPublishBusy] = React.useState(false);
   const [publishError, setPublishError] = React.useState<string | null>(null);
   const [applyOutcome, setApplyOutcome] = React.useState<BaselinePolicyApplyOutcome | null>(null);
   const [preview, setPreview] = React.useState<
-    { kind: "loading" } | { kind: "unavailable" } | { kind: "ready"; coverage: BaselinePolicyCoverage } | null
-  >(null);
+    { kind: "loading" } | { kind: "unavailable" } | { kind: "ready"; coverage: BaselinePolicyCoverage }
+  >({ kind: "loading" });
 
   const [archiveBusy, setArchiveBusy] = React.useState(false);
   const [archiveError, setArchiveError] = React.useState<string | null>(null);
@@ -121,12 +122,23 @@ export default function BaselinePolicyDetailPage() {
     void load();
   }, [load]);
 
+  React.useEffect(() => {
+    if (!policyDialog) return;
+    let active = true;
+    void getBaselinePolicyCoverage(templateId).then((res) => {
+      if (active) {
+        setPreview(res.status === "success" && res.data ? { kind: "ready", coverage: res.data } : { kind: "unavailable" });
+      }
+    });
+    return () => { active = false; };
+  }, [policyDialog, templateId]);
+
   if (state.kind === "loading") {
     return (
       <div className="mx-auto max-w-5xl space-y-5 p-4">
         <AdminPageHeader
           title={t("title")}
-          breadcrumbs={[{ label: tdistrict("districtBreadcrumb"), href: "/admin/district" }, { label: t("title") }]}
+          breadcrumbs={[{ label: tdistrict("districtBreadcrumb"), href: "/admin/district/overview" }, { label: t("title") }]}
         />
         <AdminDataGrid<{ id: string }>
           heading={t("title")}
@@ -143,7 +155,7 @@ export default function BaselinePolicyDetailPage() {
       <div className="mx-auto max-w-5xl space-y-5 p-4">
         <AdminPageHeader
           title={t("title")}
-          breadcrumbs={[{ label: tdistrict("districtBreadcrumb"), href: "/admin/district" }, { label: t("title") }]}
+          breadcrumbs={[{ label: tdistrict("districtBreadcrumb"), href: "/admin/district/overview" }, { label: t("title") }]}
         />
         <AdminUnavailablePanel title={t("loadError")} onRetry={() => void load()} />
       </div>
@@ -187,14 +199,15 @@ export default function BaselinePolicyDetailPage() {
     setDirty(false);
   };
 
-  const openPublish = async () => {
-    setPublishOpen(true);
-    setPublishError(null);
-    setApplyOutcome(null);
+  const openPolicyDialog = (mode: "coverage" | "publish") => {
+    if (mode === "publish") {
+      setPublishError(null);
+      setApplyOutcome(null);
+    }
     setPreview({ kind: "loading" });
-    const res = await getBaselinePolicyCoverage(templateId);
-    setPreview(res.status === "success" && res.data ? { kind: "ready", coverage: res.data } : { kind: "unavailable" });
+    setPolicyDialog(mode);
   };
+  const closePolicyDialog = () => setPolicyDialog(null);
 
   const publish = async (token?: string) => {
     if (publishBusy) return;
@@ -211,7 +224,7 @@ export default function BaselinePolicyDetailPage() {
       return;
     }
     setApplyOutcome(res.data.apply ?? null);
-    setPublishOpen(false);
+    closePolicyDialog();
     await load();
   };
 
@@ -247,22 +260,23 @@ export default function BaselinePolicyDetailPage() {
           </span>
         }
         breadcrumbs={[
-          { label: tdistrict("districtBreadcrumb"), href: "/admin/district" },
+          { label: tdistrict("districtBreadcrumb"), href: "/admin/district/overview" },
           { label: t("title"), href: "/admin/district/baseline-policies" },
           { label: tpl.name },
         ]}
         actions={
           <>
-          <Link
-            href={`/admin/district/baseline-policies/${encodeURIComponent(templateId)}/coverage`}
+          <button
+            type="button"
+            onClick={() => openPolicyDialog("coverage")}
             className="rounded-lg border border-default bg-card px-3.5 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {t("coverage.cta")}
-          </Link>
+          </button>
           {editable && (
             <button
               type="button"
-              onClick={() => void openPublish()}
+              onClick={() => openPolicyDialog("publish")}
               className="inline-flex items-center gap-1.5 rounded-sm bg-action px-3.5 py-2 text-xs font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               <UploadCloud className="size-4" aria-hidden /> {t("publish.cta")}
@@ -501,22 +515,24 @@ export default function BaselinePolicyDetailPage() {
         />
       </section>
 
-      {/* ── Publish sheet: preview before publish ──────────────────── */}
-      {publishOpen && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setPublishOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="publish-title" className="w-full max-w-[520px] rounded-lg bg-card p-6 ">
-            <DialogTrap onClose={() => setPublishOpen(false)} />
-            <h2 id="publish-title" className="font-heading text-lg font-bold text-ink">
-              {t("publish.title")}
+      {policyDialog && (
+        <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && closePolicyDialog()}>
+          <div role="dialog" aria-modal="true" aria-labelledby="baseline-policy-dialog-title" className="w-full max-w-[520px] rounded-lg bg-card p-6">
+            <DialogTrap onClose={closePolicyDialog} />
+            <h2 id="baseline-policy-dialog-title" className="font-heading text-lg font-bold text-ink">
+              {t(confirmingPublish ? "publish.title" : "coverage.title")}
             </h2>
+            {!confirmingPublish && <p className="mt-2 text-sm text-muted">{t("coverage.subtitle")}</p>}
 
             <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
-              <div className="text-xs font-extrabold uppercase tracking-wide text-amber-800">{t("publish.previewTitle")}</div>
-              {preview?.kind === "loading" && <p className="mt-1 text-sm font-bold text-amber-800">…</p>}
-              {preview?.kind === "unavailable" && (
-                <p className="mt-1 text-sm font-bold text-amber-800">{t("publish.previewUnavailable")}</p>
+              {confirmingPublish && (
+                <div className="text-xs font-extrabold uppercase tracking-wide text-amber-800">{t("publish.previewTitle")}</div>
               )}
-              {preview?.kind === "ready" && (
+              {preview.kind === "loading" && <p role="status" className="mt-1 text-sm font-bold text-amber-800">{tc("states.loading")}</p>}
+              {preview.kind === "unavailable" && (
+                <p className="mt-1 text-sm font-bold text-amber-800">{t(confirmingPublish ? "publish.previewUnavailable" : "coverage.error")}</p>
+              )}
+              {preview.kind === "ready" && confirmingPublish && (
                 <>
                   <p className="mt-1 text-sm font-bold text-amber-900">
                     {t("publish.previewAffected", { count: preview.coverage.counts.total })}
@@ -526,11 +542,18 @@ export default function BaselinePolicyDetailPage() {
                   </p>
                 </>
               )}
+              {preview.kind === "ready" && !confirmingPublish && (
+                <dl className="grid grid-cols-3 gap-2 text-sm text-amber-900">
+                  <div><dt>{t("coverage.total")}</dt><dd className="font-bold">{format.number(preview.coverage.counts.total)}</dd></div>
+                  <div><dt>{t("coverage.ready")}</dt><dd className="font-bold">{format.number(preview.coverage.counts.ready)}</dd></div>
+                  <div><dt>{t("coverage.blocked")}</dt><dd className="font-bold">{format.number(preview.coverage.counts.blocked)}</dd></div>
+                </dl>
+              )}
             </div>
 
-            <p className="mt-3 text-xs leading-relaxed text-muted">{t("publish.note")}</p>
+            {confirmingPublish && <p className="mt-3 text-xs leading-relaxed text-muted">{t("publish.note")}</p>}
 
-            {publishError && (
+            {confirmingPublish && publishError && (
               <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
                 {publishError}
               </p>
@@ -539,19 +562,21 @@ export default function BaselinePolicyDetailPage() {
             <div className="mt-5 flex justify-end gap-2.5">
               <button
                 type="button"
-                onClick={() => setPublishOpen(false)}
+                onClick={closePolicyDialog}
                 className="rounded-sm border border-default px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
-                {tc("actions.cancel")}
+                {tc(confirmingPublish ? "actions.cancel" : "actions.close")}
               </button>
-              <button
-                type="button"
-                disabled={publishBusy || rules.length === 0 || dirty}
-                onClick={() => void publish()}
-                className="rounded-sm bg-action hover:bg-action-hover px-4 py-2.5 font-heading text-sm font-semibold text-action-fg  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-              >
-                {publishBusy ? t("publish.publishing") : t("publish.confirm")}
-              </button>
+              {confirmingPublish && (
+                <button
+                  type="button"
+                  disabled={publishBusy || rules.length === 0 || dirty}
+                  onClick={() => void publish()}
+                  className="rounded-sm bg-action hover:bg-action-hover px-4 py-2.5 font-heading text-sm font-semibold text-action-fg disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+                >
+                  {publishBusy ? t("publish.publishing") : t("publish.confirm")}
+                </button>
+              )}
             </div>
           </div>
         </div>

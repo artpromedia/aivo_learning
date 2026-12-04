@@ -52,7 +52,7 @@ export default function DistrictLearnerDetailPage() {
   const id = (params?.id as string) ?? "";
   const t = useTranslations("admin.district.pages");
   const breadcrumbs = [
-    { label: t("districtBreadcrumb"), href: "/admin/district" },
+    { label: t("districtBreadcrumb"), href: "/admin/district/overview" },
     { label: t("learnersTitle"), href: "/admin/district/learners" },
   ];
   const settingsRes = useResult(() => api.getDistrictSettings(), []);
@@ -89,7 +89,7 @@ function LearnerDetailBody({ id }: { id: string }) {
   const res = useResult(() => api.getDistrictLearner(id), [id]);
 
   const breadcrumbs = [
-    { label: t("districtBreadcrumb"), href: "/admin/district" },
+    { label: t("districtBreadcrumb"), href: "/admin/district/overview" },
     { label: t("learnersTitle"), href: "/admin/district/learners" },
   ];
 

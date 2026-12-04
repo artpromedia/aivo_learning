@@ -282,7 +282,7 @@ export function SchoolLearnerDirectory({
         <p data-dependency={dependency} className="font-mono text-xs text-ink-2">{dependency}</p>
       ) : null}
       {status === "denied" ? (
-        <AdminPermissionDeniedPanel backHref="/admin/school" />
+        <AdminPermissionDeniedPanel backHref="/admin" />
       ) : status === "unavailable" ? (
         <AdminUnavailablePanel reason={t("unavailableBody")} onRetry={() => load(query)} />
       ) : (

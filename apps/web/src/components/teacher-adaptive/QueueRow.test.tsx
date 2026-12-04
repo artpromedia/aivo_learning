@@ -4,7 +4,7 @@
  *   • every visible string resolves through the `teacherAdaptive` catalog
  *     (never hardcoded English), including type/urgency chip labels;
  *   • evidence renders the REAL check ids + freshness (deep-linkable), and
- *     the learner link targets the existing staff progress route;
+ *     the learner link targets the teacher's adaptive learner page;
  *   • Approve NEVER fakes success — it renders the designed honest
  *     unavailable notice (platform action ledger is an open dependency);
  *   • Dismiss requires a reason, surfaces the durable receipt id on a real
@@ -115,7 +115,7 @@ describe("QueueRow", () => {
     expect(text).toContain(messages.reason.oldestOverdueDays.replace("{days}", "4"));
     expect(text).toContain(messages.proposed.scheduleReviewTime);
     expect(document.body.querySelector('[data-testid="evidence-check-ids"]')?.textContent).toContain("chk-1, chk-2");
-    const link = document.body.querySelector('a[href="/learners/learner-1/progress"]');
+    const link = document.body.querySelector('a[href="/teacher/students/learner-1/adaptive"]');
     expect(link?.textContent).toBe(messages.evidence.viewLearner);
   });
 
