@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "탐색이 자동으로 진행돼요. 스페이스바 또는 Enter 키를 눌러 선택하세요.",
     "switch2": "오른쪽 화살표 키로 이동하고 스페이스바 또는 Enter 키로 선택하세요."
+  },
+  "choiceShell": {
+    "groupLabel": "답변 선택지",
+    "speakChoice": "답변 {letter} 듣기: {label}",
+    "selected": "선택됨",
+    "heldBadge": "저장됨",
+    "heldHint": "다시 연결되는 동안 선택한 답이 저장되어 있습니다.",
+    "keyboardHint": "화살표 키로 이동하고 스페이스 또는 Enter로 선택하거나 1~4 키를 누르세요."
   }
 }

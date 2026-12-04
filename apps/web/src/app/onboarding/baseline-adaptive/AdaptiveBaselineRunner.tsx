@@ -20,6 +20,7 @@ import { DiscoveryLearner } from "@/components/discovery/player/DiscoveryLearner
  */
 import * as React from "react";
 import styles from "@/components/assessment/FlowSurface.module.css";
+import { ChoiceShell, ChoiceShellCard, ChoiceShellPrompt } from "@/components/assessment/choice-shell";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { useTranslations } from "next-intl";
@@ -42,7 +43,6 @@ import {
   Coffee,
   Palette,
   ShieldAlert,
-  Volume2,
 } from "lucide-react";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
@@ -1992,7 +1992,7 @@ function LegacyAdaptiveBaselineRunner({
               {t("learner.ungradedNote")}
             </p>
           )}
-          <div className="rounded-lg bg-white p-[clamp(18px,3vw,34px)] ">
+          <ChoiceShellCard reducedMotion={reducedMotion}>
             {/* What this item is about + where it came from. Both are SERVER
                 facts (area key from the item's curriculum metadata, provenance
                 from the frozen serving row per ADR 0014 Decision 5) — the chip
@@ -2000,13 +2000,13 @@ function LegacyAdaptiveBaselineRunner({
             {(areaLabel(item?.area) || (showProvenance && provenanceChip(item))) && (
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {areaLabel(item?.area) && (
-                  <span className="rounded-sm border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-extrabold text-violet-800">
+                  <span className="rounded-chip border border-primary-light/40 bg-brand-wash px-3 py-1 text-xs font-extrabold text-primary-dark">
                     {areaLabel(item?.area)}
                   </span>
                 )}
                 {showProvenance && provenanceChip(item) && (
                   <span
-                    className="rounded-sm border border-slate-200 px-3 py-1 font-mono text-xs font-bold text-slate-500"
+                    className="rounded-chip border border-default px-3 py-1 font-mono text-xs font-bold text-muted"
                     title={t("provenanceHint")}
                   >
                     {provenanceChip(item)}
@@ -2014,9 +2014,12 @@ function LegacyAdaptiveBaselineRunner({
                 )}
               </div>
             )}
-            <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-ink">
+            <ChoiceShellPrompt
+              id={item?.servedItemId ? `baseline-item-prompt-${item.servedItemId}` : "baseline-item-prompt"}
+              showCompanion={!isSchoolProctor}
+            >
               {item?.prompt}
-            </div>
+            </ChoiceShellPrompt>
             {responseMode === "speech" && (
               <div
                 role="status"
@@ -2031,7 +2034,7 @@ function LegacyAdaptiveBaselineRunner({
                   type="button"
                   data-testid="baseline-item-switch-touch"
                   onClick={() => switchToEquivalentInput("touch")}
-                  className="min-h-[40px] rounded-sm border border-default bg-white px-3 text-xs font-bold text-ink hover:border-action"
+                  className="min-h-[44px] rounded-sm border border-default bg-card px-3 text-xs font-bold text-ink hover:border-action"
                 >
                   {t("modeTouch")}
                 </button>
@@ -2039,7 +2042,7 @@ function LegacyAdaptiveBaselineRunner({
                   type="button"
                   data-testid="baseline-item-switch-keyboard"
                   onClick={() => switchToEquivalentInput("keyboard")}
-                  className="min-h-[40px] rounded-sm border border-default bg-white px-3 text-xs font-bold text-ink hover:border-action"
+                  className="min-h-[44px] rounded-sm border border-default bg-card px-3 text-xs font-bold text-ink hover:border-action"
                 >
                   {t("modeKeyboard")}
                 </button>
@@ -2052,7 +2055,7 @@ function LegacyAdaptiveBaselineRunner({
             ) : readAloud !== "off" && readAloudBlocked ? (
               <p
                 data-testid="baseline-read-aloud-construct"
-                className="mt-2 rounded-sm bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900"
+                className="mt-2 rounded-sm border border-journey-status-decision-border bg-journey-status-decision-bg px-3 py-2 text-sm font-semibold text-journey-status-decision-fg"
               >
                 Read-aloud is paused on letter-sound items so we can see how you read the letters on your own.
               </p>
@@ -2069,9 +2072,9 @@ function LegacyAdaptiveBaselineRunner({
                     setSupportOpened(true);
                   }
                 }}
-                className="mt-4 rounded-lg border border-amber-200 bg-amber-50/80 p-4 text-left"
+                className="mt-4 rounded-lg border border-journey-status-decision-border bg-journey-status-decision-bg p-4 text-start"
               >
-                <p className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-journey-status-decision-fg">
                   {item.support.promptType === "worked_example"
                     ? "Worked Example Support"
                     : item.support.promptType === "visual_model"
@@ -2079,75 +2082,58 @@ function LegacyAdaptiveBaselineRunner({
                       : "Helpful Hint"}
                 </p>
                 {item.support.hint && (
-                  <p className="mt-1 text-base font-medium text-amber-950">{item.support.hint}</p>
+                  <p className="mt-1 text-base font-medium text-ink">{item.support.hint}</p>
                 )}
               </div>
             )}
-            <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-              {item?.choices.map((c) => {
-                const selected = pendingChoice === c.id;
-                return (
-                  <div key={c.id} className="relative">
-                  <button
-                    type="button"
-                    data-testid={`baseline-choice-${c.id}`}
-                    disabled={busy}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      if (firstActionAt.current === null) {
-                        firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
-                      } else if (pendingChoice !== null && pendingChoice !== c.id) {
-                        selectionRevisionCount.current += 1;
-                      }
-                      setPendingChoice(selected ? null : c.id);
-                    }}
-                    className={cn(
-                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 pr-16 text-left text-2xl font-semibold text-ink disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                      !reducedMotion && "transition-colors",
-                      selected
-                        ? "border-action bg-surface"
-                        : "border-default bg-white hover:border-action",
-                    )}
-                  >
-                    {c.label}
-                  </button>
-                  {readAloud !== "off" && !readAloudBlocked && c.label && (
-                    // C-A1: every choice can be heard on its own, without
-                    // reading it first. A sibling of the tile, never inside it.
-                    <button
-                      type="button"
-                      data-testid={`baseline-choice-speak-${c.id}`}
-                      aria-label={t("speakChoice", { label: c.label })}
-                      onClick={() => speak(c.label, item)}
-                      className="absolute right-2 top-2 flex size-11 items-center justify-center rounded-full border border-default bg-white text-ink hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
-                    >
-                      <Volume2 className="size-5" aria-hidden />
-                    </button>
-                  )}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
+            <ChoiceShell
+              className="mt-4"
+              labelledBy={item?.servedItemId ? `baseline-item-prompt-${item.servedItemId}` : "baseline-item-prompt"}
+              disabled={busy}
+              reducedMotion={reducedMotion}
+              selectedId={pendingChoice}
+              heldId={connectionLost && pendingChoice ? pendingChoice : null}
+              options={(item?.choices ?? []).map((c) => ({
+                id: c.id,
+                label: c.label,
+                testId: `baseline-choice-${c.id}`,
+                speakTestId: `baseline-choice-speak-${c.id}`,
+                speakAriaLabel: t("speakChoice", { label: c.label }),
+              }))}
+              onSelect={(choiceId) => {
+                if (firstActionAt.current === null) {
+                  firstActionAt.current = Math.max(0, Date.now() - shownAt.current);
+                } else if (pendingChoice !== null && pendingChoice !== choiceId) {
+                  selectionRevisionCount.current += 1;
+                }
+                setPendingChoice(choiceId);
+              }}
+              onSpeak={
+                readAloud !== "off" && !readAloudBlocked
+                  ? (option) => speak(option.label, item)
+                  : undefined
+              }
+            />
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
                 disabled={!pendingChoice || busy}
                 onClick={() => void commit()}
                 className={cn(
-                  "min-h-[56px] rounded-sm px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                  "min-h-[52px] rounded-xl px-7 font-heading text-lg font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                   pendingChoice && !busy
-                    ? "bg-action text-white "
+                    ? "bg-action text-action-fg"
                     : "cursor-not-allowed bg-surface-hover text-muted",
                 )}
               >
-                {t("confirmAnswer")} <Check className="ml-1 inline size-5" aria-hidden />
+                {t("confirmAnswer")} <Check className="ms-1 inline size-5" aria-hidden />
               </button>
               <button
                 type="button"
                 data-testid="baseline-skip"
                 disabled={busy}
                 onClick={() => void skip()}
-                className="min-h-[56px] rounded-sm border-2 border-default px-6 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className="min-h-[52px] rounded-xl border-2 border-default bg-card px-5 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("skipThisOne")}
               </button>
@@ -2161,7 +2147,7 @@ function LegacyAdaptiveBaselineRunner({
                     ...(responseMode ? { responseMode } : {}),
                   })
                 }
-                className="min-h-[56px] rounded-sm border border-default bg-surface px-5 text-base font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+                className="min-h-[48px] rounded-xl border border-default bg-surface px-4 text-sm font-bold text-muted hover:border-action hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("cantAccessItem")}
               </button>
@@ -2175,7 +2161,7 @@ function LegacyAdaptiveBaselineRunner({
                 {t("skipWarning")}
               </p>
             )}
-          </div>
+          </ChoiceShellCard>
           <div aria-live="polite" className="mt-4 h-7 text-center">
             {toast && (
               <span className="rounded-sm bg-white px-5 py-1.5 text-base font-bold text-muted ">

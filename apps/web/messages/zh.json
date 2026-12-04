@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "扫描会自动前进。按空格键或回车键选择。",
     "switch2": "按右方向键前进，按空格键或回车键选择。"
+  },
+  "choiceShell": {
+    "groupLabel": "答案选项",
+    "speakChoice": "听取答案 {letter}：{label}",
+    "selected": "已选择",
+    "heldBadge": "已保存",
+    "heldHint": "重新连接期间，你的答案已保存。",
+    "keyboardHint": "使用方向键移动，按空格或回车键选择，或按数字键 1 到 4。"
   }
 }

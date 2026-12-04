@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "A varredura avança automaticamente. Pressione Espaço ou Enter para selecionar.",
     "switch2": "Pressione a seta direita para avançar e Espaço ou Enter para selecionar."
+  },
+  "choiceShell": {
+    "groupLabel": "Opções de resposta",
+    "speakChoice": "Ouvir a resposta {letter}: {label}",
+    "selected": "Selecionada",
+    "heldBadge": "Salva",
+    "heldHint": "Sua resposta fica salva enquanto reconectamos.",
+    "keyboardHint": "Use as setas para navegar, Espaço ou Enter para escolher, ou as teclas 1 a 4."
   }
 }

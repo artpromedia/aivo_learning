@@ -801,19 +801,38 @@ function BaselineRunner({
             // mode is honoured as a preference, and the learner is told to tap.
             <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
           ) : null}
-          <View style={s.choices}>
-            {(item?.choices ?? []).map((c) => (
-              <Pressable
-                key={c.id}
-                onPress={() => pick(c.id)}
-                disabled={busy}
-                accessibilityRole="button"
-                accessibilityLabel={c.label}
-                style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && { opacity: 0.6 }]}
-              >
-                <Text style={s.choiceText}>{c.label}</Text>
-              </Pressable>
-            ))}
+          <View style={s.choices} accessibilityRole="radiogroup">
+            {(item?.choices ?? []).map((c, idx) => {
+              const letter = String.fromCharCode(65 + idx);
+              return (
+                <View key={c.id} style={s.choiceRow}>
+                  <Pressable
+                    testID={`baseline-choice-${c.id}`}
+                    onPress={() => pick(c.id)}
+                    disabled={busy}
+                    accessibilityRole="radio"
+                    accessibilityLabel={c.label}
+                    style={({ pressed }) => [s.choice, pressed && !reducedMotion && s.choicePressed, busy && { opacity: 0.6 }]}
+                  >
+                    <View style={s.choiceBadge} accessible={false} importantForAccessibility="no-hide-descendants">
+                      <Text style={s.choiceBadgeText}>{letter}</Text>
+                    </View>
+                    <Text style={s.choiceText}>{c.label}</Text>
+                  </Pressable>
+                  {canReadAloud && c.label ? (
+                    <Pressable
+                      testID={`baseline-choice-speak-${c.id}`}
+                      onPress={() => speak(c.label)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${tae("readToMe")}: ${c.label}`}
+                      style={({ pressed }) => [s.choiceSpeak, pressed && !reducedMotion && s.choicePressed]}
+                    >
+                      <Icon name="mic" size={18} color={C.primaryDeep} strokeWidth={2} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              );
+            })}
           </View>
         </MobileCard>
         {discovery ? (
@@ -879,9 +898,13 @@ const s = StyleSheet.create({
   sub: { fontFamily: FONT.bodyMd, fontSize: 16, color: C.ink2, lineHeight: 24 },
   prompt: { fontFamily: FONT.heading, fontSize: 28, color: C.ink, lineHeight: 34 },
   choices: { gap: SPACE.sm, marginTop: SPACE.md },
-  choice: { minHeight: TARGET.tabLearner, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: SPACE.lg, paddingVertical: SPACE.md, justifyContent: "center" },
+  choiceRow: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  choice: { flex: 1, minWidth: 0, minHeight: Math.max(TARGET.tabLearner, 64), flexDirection: "row", alignItems: "center", gap: SPACE.sm, borderWidth: 2, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.row, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
   choicePressed: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  choiceText: { fontFamily: FONT.bodyBold, fontSize: 18, color: C.ink },
+  choiceBadge: { width: 36, height: 36, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  choiceBadgeText: { fontFamily: FONT.heading, fontSize: 16, color: C.primaryDeep },
+  choiceText: { flex: 1, flexShrink: 1, minWidth: 0, fontFamily: FONT.bodyBold, fontSize: 18, lineHeight: 24, color: C.ink },
+  choiceSpeak: { width: 44, height: 44, minWidth: 44, minHeight: 44, borderRadius: RADIUS.chip, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   itemTop: { width: "100%", maxWidth: 560, alignSelf: "center", flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
   warmup: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "flex-start", gap: SPACE.xs, backgroundColor: C.primaryWash, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs },
   warmupText: { flex: 1, flexShrink: 1, fontFamily: FONT.bodyBold, fontSize: 14, lineHeight: 20, color: C.primaryDeep },

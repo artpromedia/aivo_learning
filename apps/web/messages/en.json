@@ -37362,5 +37362,13 @@
   "studioAccess": {
     "switch1": "Scanning moves by itself. Press Space or Enter to select.",
     "switch2": "Press the Right Arrow to move and Space or Enter to select."
+  },
+  "choiceShell": {
+    "groupLabel": "Answer choices",
+    "speakChoice": "Hear answer {letter}: {label}",
+    "selected": "Selected",
+    "heldBadge": "Saved",
+    "heldHint": "Your answer is saved while we reconnect.",
+    "keyboardHint": "Use arrow keys to move, Space or Enter to pick, or keys 1 to 4."
   }
 }

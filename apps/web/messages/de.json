@@ -37364,5 +37364,13 @@
   "studioAccess": {
     "switch1": "Die Auswahl wechselt automatisch. Drücken Sie die Leertaste oder Eingabetaste zum Auswählen.",
     "switch2": "Drücken Sie die Rechtspfeiltaste zum Weitergehen und die Leertaste oder Eingabetaste zum Auswählen."
+  },
+  "choiceShell": {
+    "groupLabel": "Antwortmöglichkeiten",
+    "speakChoice": "Antwort {letter} anhören: {label}",
+    "selected": "Ausgewählt",
+    "heldBadge": "Gespeichert",
+    "heldHint": "Deine Antwort bleibt gespeichert, während die Verbindung wiederhergestellt wird.",
+    "keyboardHint": "Nutze die Pfeiltasten zum Bewegen, Leertaste oder Eingabe zum Auswählen oder die Tasten 1 bis 4."
   }
 }

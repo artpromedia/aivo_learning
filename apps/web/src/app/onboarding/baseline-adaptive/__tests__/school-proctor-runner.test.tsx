@@ -438,7 +438,9 @@ describe("AdaptiveBaselineRunner (context='school_proctor') — all 6 Proctored 
     // State 6: Connection lost modal open, Offline chip shown, Option A still selected underneath
     expectPersistentAttribution(view.container);
     expect(view.container.querySelector('[data-testid="proctor-offline-chip"]')).toBeTruthy();
-    expect(optionA.getAttribute("aria-pressed")).toBe("true");
+    expect(optionA.getAttribute("role")).toBe("radio");
+    expect(optionA.getAttribute("aria-checked")).toBe("true");
+    expect(optionA.getAttribute("data-held")).toBe("true");
 
     const modal = view.container.querySelector('[data-testid="proctor-connection-lost"]')!;
     expect(modal).toBeTruthy();
