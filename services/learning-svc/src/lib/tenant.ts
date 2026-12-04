@@ -15,6 +15,8 @@ import {
   matchesLegacyInternalSecret,
   isServedApiDocsUrl,
   internalSenderSecret,
+  isAuthorizedMetricsScrape,
+  metricsScrapeToken,
 } from "@aivo/security";
 import { learningRouteLog } from "./route-log.js";
 
@@ -53,9 +55,14 @@ export function expectedInternalServiceToken(): string {
  * (isServedApiDocsUrl), so probes / local docs remain reachable.
  * In production INTERNAL_SERVICE_TOKEN must be set; in dev a fallback
  * keeps local hacking unblocked.
+ *
+ * GET /metrics also accepts the Prometheus scrape credential
+ * (METRICS_SCRAPE_TOKEN as a Bearer, @aivo/security metrics-scrape), which
+ * opens that one route and sets no principal.
  */
 export function registerAuthHook(app: FastifyInstance): void {
   const expectedServiceToken = expectedInternalServiceToken();
+  const expectedScrapeToken = metricsScrapeToken();
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
@@ -94,6 +101,10 @@ export function registerAuthHook(app: FastifyInstance): void {
       process.env.NODE_ENV !== "production" &&
       !!process.env.FIXTURE_AUTH_TOKEN
     ) {
+      return;
+    }
+
+    if (isAuthorizedMetricsScrape(req.method, url, req.headers.authorization, expectedScrapeToken)) {
       return;
     }
 

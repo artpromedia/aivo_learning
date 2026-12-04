@@ -538,6 +538,16 @@ ingress:
 # set — see values-production-model-serving-svc.yaml.
 networkPolicy:
   enabled: false
+
+# ServiceMonitor selection: deliberately NOT set here. Staging's Prometheus
+# selects release=monitoring (values-staging.yaml), but production's selector
+# has not been read, and a wrong label is silent (no target, no error). Read it
+# first, then set `serviceMonitor.labels` to exactly what it selects:
+#   kubectl get prometheus -A -o jsonpath='{range .items[*]}{.metadata.namespace}/{.metadata.name}: {.spec.serviceMonitorSelector}{"\n"}{end}'
+# learning-svc and tutor-svc also need serviceMonitor.authorization (see
+# values-staging-learning-svc.yaml) and METRICS_SCRAPE_TOKEN in
+# aivo-prod/observability before their /metrics stops answering 401.
+
 # Pod disruption budget (strict for production)
 podDisruptionBudget:
   enabled: true

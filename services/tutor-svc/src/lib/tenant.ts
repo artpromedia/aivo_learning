@@ -10,6 +10,8 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
   matchesLegacyInternalSecret,
+  isAuthorizedMetricsScrape,
+  metricsScrapeToken,
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
 import { isServedTutorApiDocsUrl } from "./api-docs.js";
@@ -30,10 +32,12 @@ declare module "fastify" {
 
 /**
  * Global authentication for tutor-svc. See learning-svc/lib/tenant.ts
- * for the full policy. Same Bearer/cookie/x-service-token rules apply.
+ * for the full policy. Same Bearer/cookie/x-service-token rules apply,
+ * including the Prometheus scrape credential that opens GET /metrics only.
  */
 export function registerAuthHook(app: FastifyInstance): void {
   const expectedServiceToken = INTERNAL_SERVICE_TOKEN || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
+  const expectedScrapeToken = metricsScrapeToken();
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
@@ -65,6 +69,10 @@ export function registerAuthHook(app: FastifyInstance): void {
     // (TUTOR_TEST_MODE=1 outside production with FIXTURE_AUTH_TOKEN set);
     // otherwise /api/__test__/* stays behind the normal auth wall.
     if (url.startsWith("/api/__test__/") && testHelpersEnabled()) {
+      return;
+    }
+
+    if (isAuthorizedMetricsScrape(req.method, url, req.headers.authorization, expectedScrapeToken)) {
       return;
     }
 

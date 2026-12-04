@@ -23,6 +23,14 @@ agentScorecard:
   enabled: true
   secretName: agent-eval-scorecard
 
+# Prometheus scrape credential: tutor-svc's global auth hook answers 401 to
+# an unauthenticated GET /metrics, like learning-svc's. Same key, same owner
+# step: see serviceMonitor.authorization in values-staging-learning-svc.yaml.
+serviceMonitor:
+  authorization:
+    secretName: aivo-common-env
+    secretKey: METRICS_SCRAPE_TOKEN
+
 # IX03 — same contract as production (values-production-tutor-svc.yaml):
 # staging must rehearse the exact configuration production enforces, or a
 # missing enterprise ConfigMap mount ships the guardrail plane silently OFF.

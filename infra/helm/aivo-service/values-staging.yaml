@@ -483,6 +483,20 @@ ingress:
 # real caller/destination set — see values-staging-model-serving-svc.yaml.
 networkPolicy:
   enabled: false
+
+# ServiceMonitor selection. The staging Prometheus is kube-prometheus-stack
+# installed as Helm release "monitoring" in namespace `monitoring` (pod
+# prometheus-monitoring-kube-prometheus-prometheus-0), and it selects
+# ServiceMonitors labelled release=monitoring. Without this label nothing in
+# aivo-staging was scraped: on 2026-12-04 `count by (job)
+# (up{namespace="aivo-staging"})` was empty and lesson_reserve_depth had no
+# data. Re-check after any reinstall or rename of the monitoring stack:
+#   kubectl -n monitoring get prometheus -o jsonpath='{.items[*].spec.serviceMonitorSelector}'
+# Production is NOT assumed to match: values-production.yaml.
+serviceMonitor:
+  labels:
+    release: monitoring
+
 # Pod disruption budget (less strict for staging)
 podDisruptionBudget:
   enabled: true

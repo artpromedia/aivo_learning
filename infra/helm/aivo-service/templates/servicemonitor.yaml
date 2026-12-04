@@ -17,4 +17,15 @@ spec:
       path: {{ .Values.serviceMonitor.path }}
       interval: {{ .Values.serviceMonitor.interval }}
       scrapeTimeout: {{ .Values.serviceMonitor.scrapeTimeout }}
+      {{- with .Values.serviceMonitor.authorization }}
+      {{- if .secretName }}
+      # The same Secret key the container reads as METRICS_SCRAPE_TOKEN
+      # (templates/deployment.yaml).
+      authorization:
+        type: Bearer
+        credentials:
+          name: {{ .secretName }}
+          key: {{ required "serviceMonitor.authorization.secretKey must be set when secretName is set" .secretKey }}
+      {{- end }}
+      {{- end }}
 {{- end }}

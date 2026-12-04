@@ -357,7 +357,28 @@ serviceMonitor:
   interval: 30s
   scrapeTimeout: 10s
   path: /metrics
+  # Extra ServiceMonitor labels. The Prometheus operator only picks up
+  # ServiceMonitors whose labels match its serviceMonitorSelector
+  # (kube-prometheus-stack: `release: <its Helm release name>`), so each
+  # environment sets the label ITS Prometheus selects on in values-<env>.yaml.
+  # Empty here: a wrong guess is silent (no target, no error).
   labels: {}
+  # Bearer credential Prometheus presents on each scrape, for services whose
+  # /metrics is behind their auth hook (learning-svc, tutor-svc accept it via
+  # @aivo/security metrics-scrape; it opens GET /metrics and nothing else).
+  # secretName/secretKey name a Secret key in the release namespace. When
+  # secretName is set:
+  #   - the ServiceMonitor endpoint renders
+  #     `authorization: { type: Bearer, credentials: <secretName>/<secretKey> }`;
+  #   - the container gets METRICS_SCRAPE_TOKEN from the SAME key, so the
+  #     scraper and the service cannot hold different values;
+  #   - Reloader restarts the pods when that Secret changes (rotation).
+  # The env reference is optional: if the Secret or key is absent the pods still
+  # start and /metrics keeps answering 401, instead of a missing scrape
+  # credential blocking a rollout. Empty secretName = no credential.
+  authorization:
+    secretName: ""
+    secretKey: METRICS_SCRAPE_TOKEN
 
 # Prometheus alerts
 prometheusRule:

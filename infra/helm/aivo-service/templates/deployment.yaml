@@ -23,10 +23,22 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
         checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        {{- /*
+          Reloader watches the ESO target Secret and, when set, the scrape
+          credential Secret (serviceMonitor.authorization.secretName), so a
+          rotated scrape token reaches the pods' METRICS_SCRAPE_TOKEN too.
+        */}}
+        {{- $reload := list }}
         {{- if .Values.externalSecrets.enabled }}
+        {{- $reload = append $reload (printf "%s-external" (include "aivo-service.fullname" .)) }}
+        {{- end }}
+        {{- with .Values.serviceMonitor.authorization.secretName }}
+        {{- $reload = append $reload . }}
+        {{- end }}
+        {{- if $reload }}
         # Restart pods when ESO refreshes the materialized credentials
         # (rotation in the backing store propagates without manual kubectl).
-        secret.reloader.stakater.com/reload: {{ include "aivo-service.fullname" . }}-external
+        secret.reloader.stakater.com/reload: {{ join "," $reload }}
         {{- end }}
       labels:
         {{- include "aivo-service.selectorLabels" . | nindent 8 }}
@@ -100,6 +112,23 @@ spec:
               value: {{ printf "%s/%s" .Values.lessonScorecard.mountPath .Values.lessonScorecard.fileName | quote }}
             - name: LESSON_IMAGE_DIGEST
               value: {{ required "lessonScorecard.enabled requires image.digest (certification binds to the exact image digest; deploy by digest)" .Values.image.digest | quote }}
+            {{- end }}
+            {{- /*
+              Prometheus scrape credential (serviceMonitor.authorization): the
+              SAME Secret key the ServiceMonitor presents as a Bearer, so the
+              two cannot drift. Optional: a missing Secret or key must not
+              block the rollout; /metrics then keeps answering 401 to the
+              scraper.
+            */}}
+            {{- with .Values.serviceMonitor.authorization }}
+            {{- if .secretName }}
+            - name: METRICS_SCRAPE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .secretName }}
+                  key: {{ required "serviceMonitor.authorization.secretKey must be set when secretName is set" .secretKey }}
+                  optional: true
+            {{- end }}
             {{- end }}
           {{- if or .Values.envFrom .Values.externalSecrets.enabled }}
           envFrom:

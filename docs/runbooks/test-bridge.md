@@ -113,3 +113,11 @@ min_over_time(min(lesson_reserve_depth{measure="min_ready_lessons"})[48h:15m]) >
 ```
 
 An empty result means the condition failed at some point in the window. The gauge only counts learner/tutor pairs that have had at least one reserve row. A learner who never had a reserve fill is not in it, so also check `lesson_reserve_empty_total` (fresh failures with nothing in reserve) over the same window.
+
+An empty result also comes back when Prometheus is not scraping learning-svc at all, which was the case in staging until 2026-12-04. The query also skips any part of the window where the gauge is missing, so check that the gauge covers the whole window before reading it:
+
+```promql
+count_over_time(min(lesson_reserve_depth{measure="min_ready_lessons"})[48h:15m])
+```
+
+Expect 192 or 193 (one sample per 15-minute step; the edge depends on alignment). A lower count means there are not yet 48 hours of data. To find out why the gauge is missing, check `up{namespace="aivo-staging", job="learning-svc"}`. The ServiceMonitor needs the `release: monitoring` label (`values-staging.yaml`), and learning-svc's `/metrics` needs the scrape credential: `METRICS_SCRAPE_TOKEN` in the Vault document `aivo-staging/observability`, which reaches both the pod and the ServiceMonitor through the `aivo-common-env` Secret (`values-staging-learning-svc.yaml`). With `up` at 0 the target exists but the scrape fails (a 401 means the token is missing or differs). With no `up` series the ServiceMonitor is not selected, or the operator skipped it because the Secret key is missing.

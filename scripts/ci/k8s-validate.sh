@@ -14,6 +14,7 @@
 #                                 (CC-09: the NetworkPolicy set must be in the rendered set)
 #   - helm model gateway          model-serving-svc with values-<env>-model-serving-svc.yaml
 #   - semantic NetworkPolicy gate scripts/ci/check-network-policy-render.mjs
+#   - ServiceMonitor render test  scripts/ci/__tests__/servicemonitor-render.test.mjs
 #
 # Images are pinned to a dummy digest only so the fail-closed chart/overlay will
 # render; this script never contacts a cluster.
@@ -151,6 +152,17 @@ if helm template identity-svc infra/helm/aivo-service \
   echo "  OK helm/aivo-service"
 else
   FAILURES+=("helm aivo-service: render or kubeconform failed")
+fi
+
+echo "### helm aivo-service — ServiceMonitor selection + scrape credential (every Helm release, both envs)"
+# kubeconform above skips the ServiceMonitor CRD (-ignore-missing-schemas), so
+# the scrape wiring is checked on the rendered objects here: the staging
+# Prometheus selector label, and the scrape credential the ServiceMonitor and
+# the pod must read from the same Secret key.
+if node --test scripts/ci/__tests__/servicemonitor-render.test.mjs >/dev/null 2>&1; then
+  echo "  OK servicemonitor-render"
+else
+  FAILURES+=("ServiceMonitor render test failed (run: node --test scripts/ci/__tests__/servicemonitor-render.test.mjs)")
 fi
 
 echo "### external-monitor ConfigMap in sync with its source script"

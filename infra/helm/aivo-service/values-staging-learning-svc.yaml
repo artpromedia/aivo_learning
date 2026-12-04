@@ -82,6 +82,23 @@ readinessProbe:
     path: /ready
     port: http
 
+# Prometheus scrape credential. The global auth hook (src/lib/tenant.ts)
+# answers 401 to an unauthenticated GET /metrics, so the ServiceMonitor
+# presents METRICS_SCRAPE_TOKEN as a Bearer and the hook accepts it on GET
+# /metrics only (@aivo/security metrics-scrape). The chart gives the pod the
+# same key, so the two cannot differ.
+# The key lives in the existing aivo-common-env Secret, which extracts the
+# whole Vault document aivo-staging/observability
+# (infra/k8s/external-secrets/staging/externalsecrets.yaml). OWNER STEP, not
+# done by any deploy: add METRICS_SCRAPE_TOKEN to that document. Until then
+# the pods start normally, the operator skips this ServiceMonitor, and
+# learning-svc has no scrape target. Once ESO syncs the key, Reloader restarts
+# the pods and the scrape authenticates. tutor-svc uses the same key.
+serviceMonitor:
+  authorization:
+    secretName: aivo-common-env
+    secretKey: METRICS_SCRAPE_TOKEN
+
 # The seeded lesson-pack registry (@aivo/content-pack) loads in full at boot.
 # After the K12-9 waves it holds about 430 MiB of heap, and this service idles
 # at 480-554 MiB heap and 625-735 MiB resident (measured from compiled output,
