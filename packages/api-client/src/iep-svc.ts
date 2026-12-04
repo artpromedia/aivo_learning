@@ -559,6 +559,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/iep/case-manager/caseload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Learners on whose open plan the caller holds the ACTIVE case_manager membership */
+        get: operations["getIepCaseManagerCaseload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/iep/versions/{versionId}/responsibilities": {
         parameters: {
             query?: never;
@@ -6266,6 +6283,28 @@ export interface operations {
                         error: string;
                         code?: string;
                     } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getIepCaseManagerCaseload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
                         [key: string]: unknown;
                     };
                 };

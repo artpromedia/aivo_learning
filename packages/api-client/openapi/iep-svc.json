@@ -5547,6 +5547,33 @@
         }
       }
     },
+    "/api/iep/case-manager/caseload": {
+      "get": {
+        "operationId": "getIepCaseManagerCaseload",
+        "summary": "Learners on whose open plan the caller holds the ACTIVE case_manager membership",
+        "tags": [
+          "Team"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/iep/versions/{versionId}/responsibilities": {
       "post": {
         "operationId": "assignIepResponsibility",

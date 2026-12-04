@@ -96,13 +96,13 @@
     "value": "llm_test_bridge",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:48"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:54"
    },
    "staging": {
     "value": "llm_test_bridge",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:30"
+    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:31"
    },
    "declaredButNotMounted": []
   },
@@ -114,13 +114,13 @@
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:50"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:56"
    },
    "staging": {
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:29"
+    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:30"
    },
    "declaredButNotMounted": [
     {
@@ -267,7 +267,7 @@
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:41"
+    "where": "infra/helm/aivo-service/values-staging-learning-svc.yaml:48"
    },
    "declaredButNotMounted": [
     {
