@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 400,
+    "routes": 402,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
-      "district_admin": 43,
+      "district_admin": 44,
       "internal": 5,
-      "learner": 32,
+      "learner": 33,
       "org_admin": 12,
       "parent": 84,
       "public": 98,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
-        "routes": 400,
+        "routes": 402,
         "apis": 308,
         "controls": 777
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 499,
+      "routes": 501,
       "apis": 338,
       "screens": 119,
       "controls": 1859
@@ -182,6 +182,12 @@
       "route": "/admin/continuity/[transitionId]",
       "file": "apps/web/src/app/admin/continuity/[transitionId]/page.tsx",
       "persona": "org_admin",
+      "controls": []
+    },
+    {
+      "route": "/admin/district",
+      "file": "apps/web/src/app/admin/district/page.tsx",
+      "persona": "district_admin",
       "controls": []
     },
     {
@@ -3051,6 +3057,12 @@
     {
       "route": "/learner/downloads",
       "file": "apps/web/src/app/learner/(app)/downloads/page.tsx",
+      "persona": "learner",
+      "controls": []
+    },
+    {
+      "route": "/learner/enrichment/[id]",
+      "file": "apps/web/src/app/learner/(app)/enrichment/[id]/page.tsx",
       "persona": "learner",
       "controls": []
     },
