@@ -17,6 +17,7 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { navIntent } from "@mobile/routeParity";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { useParentalGate } from "@mobile/components/ParentalGate";
 import { MobileButton, MobileCard, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
@@ -64,11 +65,20 @@ const KNOWN_SOURCE_STATUSES = ["ASSIGNED", "TURNED_IN", "RETURNED", "RECLAIMED",
 const KNOWN_PRACTICE_STATUSES = ["NOT_STARTED", "IN_PROGRESS", "COMPLETE"];
 
 export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
-  const { navigate } = useApp();
+  const { navigate, role } = useApp();
   const { theme, a11y } = useLearnerProfile();
   const t = useTranslations("learner.work");
   const tf = useTranslations("mobileFoundation");
   const learnerId = useSessionUserId();
+  const { runGated, gateElement } = useParentalGate(!role || role === "learner");
+  const openExternalLink = React.useCallback(
+    (url: string) => {
+      runGated(() => {
+        void Linking.openURL(url).catch(() => {});
+      });
+    },
+    [runGated],
+  );
   const [tab, setTab] = React.useState<WorkTab>("today");
   const feed = useData<LearnerWorkFeed>(
     () => getLearnerWork(learnerId, tab),
@@ -182,7 +192,7 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
           )
         ) : (
           <View style={{ gap: 10, marginTop: 6 }} accessibilityLabel={t("listLabel")} testID="work-feed-list">
-            {data.rows.map((row) => <WorkFeedRowNative key={row.key} row={row} hit={hit} onOpen={() => open(row)} />)}
+            {data.rows.map((row) => <WorkFeedRowNative key={row.key} row={row} hit={hit} onOpen={() => open(row)} onOpenExternal={openExternalLink} />)}
           </View>
         )}
 
@@ -202,6 +212,7 @@ export function LearnerMyWork({ tablet }: { tablet?: boolean }) {
   return (
     <MobileThemeProvider tone="learner">
       <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%", gap: 12 }} testID="work-feed-root">
+        {gateElement}
         <MobileHeader title={t("title")} subtitle={t("subtitle")} />
         <LxCapabilityLinks variant="learner" learnerId={learnerId} />
         <View style={s.tabRow} accessibilityRole="tablist" accessibilityLabel={t("tabsLabel")}>
@@ -241,7 +252,17 @@ function SourceNote({ children, testID }: { children: React.ReactNode; testID: s
   );
 }
 
-function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; onOpen: () => void }) {
+function WorkFeedRowNative({
+  row,
+  hit,
+  onOpen,
+  onOpenExternal,
+}: {
+  row: WorkRow;
+  hit: number;
+  onOpen: () => void;
+  onOpenExternal: (url: string) => void;
+}) {
   const t = useTranslations("learner.work");
   const tq = useTranslations("learner.quizzes");
   const tt = useTranslations("tutors");
@@ -365,12 +386,12 @@ function WorkFeedRowNative({ row, hit, onOpen }: { row: WorkRow; hit: number; on
           honest place to check, so the row offers a real link to it. */}
       {!row.sourceStatus && row.source === "classwork" && row.alternateUrl && row.provider ? (
         <ScanTarget
-          onActivate={() => void Linking.openURL(row.alternateUrl!).catch(() => {})}
+          onActivate={() => onOpenExternal(row.alternateUrl!)}
           label={tcw("checkInSource", { provider })}
           radius={RADIUS.md}
         >
           <Pressable
-            onPress={() => void Linking.openURL(row.alternateUrl!).catch(() => {})}
+            onPress={() => onOpenExternal(row.alternateUrl!)}
             accessibilityRole="link"
             testID="work-check-in-source"
             style={[s.outlink, { minHeight: hit }]}

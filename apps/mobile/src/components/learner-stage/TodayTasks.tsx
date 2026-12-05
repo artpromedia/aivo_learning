@@ -15,14 +15,17 @@ import { StageAudioButtonNative } from "./StageAudioControlsNative";
 import { sharedNativeStageAudio } from "./nativeMediaPort";
 import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
+import { useParentalGate } from "@mobile/components/ParentalGate";
 
 const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
-export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate, offlineReserve }: Omit<TodayTasksProps, "secondary"> & {
+export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate, offlineReserve, role }: Omit<TodayTasksProps, "secondary"> & {
   secondary?: React.ReactNode;
   onNavigate: (path: string) => void;
   band?: StageBand;
   reducedMotion?: boolean;
   offlineReserve?: { title: string; href: string; remainingCount: number } | null;
+  /** Caller role: adult roles bypass the parental gate; learner (or omitted) is gated. */
+  role?: string;
 }) {
   const t = useTranslations("todayTasks");
   const stageT = useTranslations("learnerStage");
@@ -60,15 +63,17 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const panel = { backgroundColor: palette.card, borderColor: theme === "high-contrast" ? palette.ink : `${palette.ink}2e`, borderWidth: 1, borderRadius: RADIUS.card, padding: width >= 768 && !compact ? T.geometry.inset : T.geometry.compactInset, gap: T.geometry.gap };
   const work = button({ testID: "today-work" }, t("work"), () => onNavigate("/learner/work"));
   const nav = <View style={{ gap: T.geometry.gap, flexDirection: width >= 768 ? "row" : "column" }}>{work}{button({ testID: "today-calm" }, t("calm"), () => onNavigate("/learner/calm"))}</View>;
-  const openHelp = async () => {
-    try {
-      await Linking.openURL(HELP_HREF);
-    } catch {
-      Alert.alert(stageT("help"), statesT("errorTitle"));
-    }
+  const { runGated, gateElement } = useParentalGate(!role || role === "learner");
+  const openHelp = () => {
+    runGated(() => {
+      void Linking.openURL(HELP_HREF).catch(() => {
+        Alert.alert(stageT("help"), statesT("errorTitle"));
+      });
+    });
   };
   return <ScrollView testID="today-tasks" accessibilityLabel={t("title")} contentContainerStyle={{ width: "100%", maxWidth: 960, alignSelf: "center", gap: T.geometry.gap,
     padding: width >= 768 ? T.geometry.inset : T.geometry.compactInset, paddingBottom: Math.max(T.geometry.compactInset, insets?.bottom ?? 0) }} keyboardShouldPersistTaps="handled">
+    {gateElement}
     <View style={{ minHeight: 64, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: T.geometry.gap }}>
       <View style={{ flex: 1 }}><Text style={text}>{t("greeting")}</Text><Text accessibilityRole="header" style={{ ...text, fontSize: width >= 768 ? T.type.todayTitle : T.type.prompt, lineHeight: width >= 768 ? T.type.todayTitleLine : T.type.todayCompactTitleLine }}>{t("title")}</Text>{date && <Text style={text}>{date}</Text>}
         {offlineReserve && <Text testID={`today-offline-reserve-depth-${offlineReserve.remainingCount}`} style={text}>{missionT("readyOffline")}</Text>}
