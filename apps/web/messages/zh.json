@@ -21771,7 +21771,8 @@
       "badgeLabel": "{label}，{count} 条新内容",
       "classroomSync": "课堂",
       "classwork": "课堂作业",
-      "work": "我的任务"
+      "work": "我的任务",
+      "reviewQueue": "审核队列"
     },
     "actions": {
       "close": "关闭",
@@ -23241,7 +23242,18 @@
         "appleOriginElsewhere": "此订阅是通过 App Store 购买的——请在你的 iPhone 或 iPad 上管理。",
         "googleOriginElsewhere": "此订阅是通过 Google Play 购买的——请在你的 Android 设备上的 Google Play 中管理。",
         "playSwitchNoSub": "在此 Google 账号中找不到你当前的订阅。请使用购买时的 Google 账号登录后重试。",
-        "playOffersUnavailable": "Google Play 的方案选项尚未加载。请稍后再试。"
+        "playOffersUnavailable": "Google Play 的方案选项尚未加载。请稍后再试。",
+        "disclosurePeriodMonth": "月",
+        "disclosurePeriodYear": "年",
+        "disclosurePlanWithPrice": "{plan} — 每{period} {price}。",
+        "disclosurePlanLoading": "{plan} — 按{period}计费。",
+        "disclosureTrialWithPrice": "包含 {days} 天免费试用。试用结束后，除非提前取消，否则订阅将以每{period} {price} 自动续订。",
+        "disclosureTrialNoPrice": "包含 {days} 天免费试用。试用结束后，除非提前取消，否则订阅将每{period}按商店价格自动续订。",
+        "disclosureAutoRenewApple": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可随时在 App Store 账户设置中管理或取消。",
+        "disclosureAutoRenewGoogle": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可随时在 Google Play 账户设置中管理或取消。",
+        "consentStoreWithPrice": "我同意使用条款和隐私政策，并以每月 {price} 订阅，自动续订直至取消。",
+        "consentStoreTrialWithPrice": "我同意使用条款和隐私政策 — 在 {days} 天免费试用结束后，除非我取消，否则订阅将以每月 {price} 自动续订。",
+        "consentStoreDefault": "我同意使用条款、隐私政策及上述自动续订订阅条款。"
       },
       "parentCalendar": {
         "title": "日历",
@@ -23551,28 +23563,29 @@
         "locationHint": "创建学习者时，我们会根据此位置匹配课程体系。",
         "provisioning": "正在配置…",
         "provisionLearner": "配置学习者",
-        "students": "学生"
+        "students": "学生",
+        "unsavedDraft": "新学习者表单尚未提交。"
       },
       "learnerSurfaces": {
         "correct": " 正确。",
         "tryAgain": " 再试一次。",
         "saveFailed": "无法保存作业。",
         "title": "工作界面",
-        "sub": "支持触摸、键盘、开关、眼动追踪和语音采集的输入对等。",
+        "sub": "在这里画画、写字或做数学题。",
         "ink": "墨迹",
         "geometry": "几何",
         "math": "数学",
         "scratchpad": "草稿板",
         "captureTitle": "{surface}捕获",
-        "savedThrough": "已通过 `/api/learn/surfaces/{learnerId}` 保存。",
+        "savedThrough": "你的作品已保存到笔记本中。",
         "numberLine": "数轴",
         "expression": "表达式",
         "describeWork": "描述作业",
         "describePlaceholder": "输入你所做或尝试的内容。",
         "saveWork": "保存作业",
         "inputMethods": "输入方式",
-        "methodsEnabled": "为此学习者启用的方式。",
-        "note": "当后端能够评估时，每次保存都会返回无障碍描述和评分信号。",
+        "methodsEnabled": "你可以这样回答：",
+        "note": "你可以用触控、打字或开关来提交作品。",
         "scratchOpenFailed": "无法打开草稿板。",
         "scratchSaved": "草稿作业已保存。",
         "openScratchPad": "打开草稿板",
@@ -23852,7 +23865,23 @@
         "yourStars": "你的星星",
         "questsCompleted": "已完成任务",
         "dayStreak": "连续天数",
-        "lbNoteGrow": "重要的不是输赢 — 按自己的节奏不断成长吧！"
+        "lbNoteGrow": "重要的不是输赢 — 按自己的节奏不断成长吧！",
+        "challengeTypes": {
+          "daily": "每日",
+          "weekly": "每周",
+          "subject": "学科",
+          "practice": "练习",
+          "quest": "探险",
+          "default": "挑战"
+        },
+        "challengeStatuses": {
+          "active": "进行中",
+          "in_progress": "进行中",
+          "completed": "已完成",
+          "available": "可开始",
+          "expired": "已结束",
+          "default": "开放"
+        }
       },
       "parentNotifications": {
         "title": "通知",
@@ -24064,7 +24093,9 @@
         "saving": "保存中…",
         "unsavedScores": "您的成绩修改尚未保存。",
         "student": "学生",
-        "grade": "成绩"
+        "grade": "成绩",
+        "gradebookRecordBadge": "成绩册记录（不会发送给学生）",
+        "notesFamilyVisibility": "家长可见"
       },
       "acceptInvite": {
         "roleTeacher": "教师",
@@ -24126,7 +24157,8 @@
         "saveNote": "保存笔记",
         "draftLabel": "草稿",
         "versionLabel": "v{version}",
-        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
+        "unsavedDraft": "您的会谈记录草稿尚未保存。"
       },
       "roleReports": {
         "title": "报告",
@@ -24324,7 +24356,8 @@
         "amendWarning": "已归档一份记录（v{version}）。再次归档将创建修订并保留原件。",
         "versionConflict": "您撰写期间他人归档了记录。请先重新加载查看。",
         "versionLabel": "版本 {version}",
-        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。"
+        "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
+        "unsavedDraft": "您的会谈记录草稿尚未保存。"
       },
       "rewards": {
         "earnedHeading": "看看你已经获得了多少！",
@@ -24628,7 +24661,12 @@
           "notifications": "通知",
           "sessions": "课程",
           "reports": "报告"
-        }
+        },
+        "loadingTitle": "正在检查访问权限…",
+        "loadingBody": "正在加载与您共享的内容。",
+        "unavailableTitle": "无法检查访问权限",
+        "unavailableBody": "目前无法加载您的共享设置。请稍后重试。",
+        "retry": "重试"
       },
       "learnerHome": {
         "greeting": "你好，{name}！☁️",
@@ -24729,7 +24767,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "我们无法读取这份作业",
         "ingestFailedBody": "上传没有处理成功。老师可以再发一次。",
-        "hintRequest": "你能帮我一起想想这道题吗？"
+        "hintRequest": "你能帮我一起想想这道题吗？",
+        "tellGrownUp": "告诉大人",
+        "hideGrownUpDetails": "隐藏大人信息"
       },
       "parentFocus": {
         "storePrice": "每位学习者每月 {price}——由您的应用商店收费",
@@ -24853,7 +24893,8 @@
         "requestNotAvailableTitle": "那条请求不可用",
         "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。",
         "activeLearner": "当前学习者",
-        "allLearners": "所有学习者"
+        "allLearners": "所有学习者",
+        "unsavedObservation": "您的观察记录草稿尚未发送。"
       },
       "webHandoff": {
         "sharing": "正在打开分享选项…",
@@ -24875,7 +24916,10 @@
         "confirmed": "已于{time}在网页上确认。",
         "expired": "此确认已过期。请重新打开页面以获取新的回执。",
         "confirmationUnavailable": "无法获取确认信息",
-        "confirmationRetry": "重试确认"
+        "confirmationRetry": "重试确认",
+        "learnerTitle": "这一项需要在电脑上打开",
+        "learnerBody": "这一项需要在电脑上打开，请让大人帮忙。",
+        "learnerBackToToday": "回到今天"
       },
       "parentSuggestions": {
         "title": "建议",
@@ -25057,8 +25101,19 @@
       },
       "errorBoundary": {
         "title": "出错了",
-        "body": "别担心，你的进度会随时保存。我们再试一次。",
-        "tryAgain": "重试"
+        "body": "发生了意外情况，请重试。",
+        "tryAgain": "重试",
+        "checkUpdate": "检查更新",
+        "checkingUpdate": "正在检查更新…",
+        "updateUpToDate": "您已经是最新版本。",
+        "updateUnavailable": "此版本暂不支持应用内更新。请重试或重新打开应用。",
+        "updateError": "暂时无法检查更新，请稍后再试。",
+        "learnerTitle": "哎呀，出了点小问题。",
+        "learnerBody": "我们回到“今天”，或者请大人来帮忙吧。",
+        "learnerBackToToday": "回到今天",
+        "learnerAskGrownUp": "请大人帮忙",
+        "learnerAskGrownUpHint": "把此屏幕给家长、老师或大人看，请他们来帮忙。",
+        "learnerReadAloud": "朗读"
       },
       "pinPad": {
         "delete": "删除"
@@ -25376,6 +25431,22 @@
       "practiceChallenge": "练习挑战",
       "movesTried": "已尝试步数：{count}",
       "movesTriedWithTarget": "已尝试步数：{count} · 目标：{target}"
+    },
+    "legal": {
+      "title": "法律与政策",
+      "sub": "查看我们的使用条款和隐私政策。",
+      "termsOfUse": "使用条款",
+      "privacyPolicy": "隐私政策"
+    },
+    "parentalGate": {
+      "title": "请大人帮忙",
+      "subtitle": "打开网页链接前，需要由大人回答此问题。",
+      "question": "{a} × {b} 等于多少？",
+      "inputLabel": "答案",
+      "inputPlaceholder": "输入数字",
+      "wrongAnswer": "回答不正确，请试试新问题。",
+      "continue": "继续",
+      "cancel": "取消"
     }
   },
   "homeworkHelper": {
@@ -34129,7 +34200,11 @@
       "reasonNoBackgroundDownload": "下载无法在后台继续。",
       "reasonRestartNotGuaranteed": "无法保证离线重启可用。",
       "reasonStorageQuotaVaries": "存储空间因浏览器而异。",
-      "purpose": "保存所选学习材料，以便离线时使用。"
+      "purpose": "保存所选学习材料，以便离线时使用。",
+      "savedForLater": "已保存，稍后使用",
+      "clockCheck": "请检查设备的日期和时间设置，然后重新连接。",
+      "verifyUnavailable": "目前无法在此设备上验证下载内容。",
+      "storageInsufficient": "存储空间不足，无法下载。请清理空间后重试。"
     }
   },
   "oversight": {
@@ -37211,7 +37286,8 @@
     "retry": "再试一次",
     "unavailable": "现在没能取得解答。请稍后再试。",
     "verificationRequired": "核对过的解答还没准备好。请晚点再试。",
-    "readAloud": "朗读"
+    "readAloud": "朗读",
+    "tellGrownUp": "告诉大人"
   },
   "generatedLessonWorkspace": {
     "unsupported": "这个活动需要换一种方式完成。你的作答已保存。",

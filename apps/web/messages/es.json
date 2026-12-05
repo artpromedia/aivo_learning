@@ -21825,7 +21825,8 @@
       "badgeLabel": "{label}, {count} nuevos",
       "classroomSync": "Aula",
       "classwork": "Trabajo",
-      "work": "Mi trabajo"
+      "work": "Mi trabajo",
+      "reviewQueue": "Cola de revisión"
     },
     "actions": {
       "close": "Cerrar",
@@ -23295,7 +23296,18 @@
         "appleOriginElsewhere": "Esta suscripción se compró a través del App Store: gestiónala en tu iPhone o iPad.",
         "googleOriginElsewhere": "Esta suscripción se compró a través de Google Play: gestiónala en Google Play en tu dispositivo Android.",
         "playSwitchNoSub": "No encontramos tu suscripción actual en esta cuenta de Google. Inicia sesión con la cuenta de Google que la compró y vuelve a intentarlo.",
-        "playOffersUnavailable": "Las opciones de plan de Google Play aún no se han cargado. Inténtalo de nuevo en un momento."
+        "playOffersUnavailable": "Las opciones de plan de Google Play aún no se han cargado. Inténtalo de nuevo en un momento.",
+        "disclosurePeriodMonth": "mes",
+        "disclosurePeriodYear": "año",
+        "disclosurePlanWithPrice": "{plan} — {price} por {period}.",
+        "disclosurePlanLoading": "{plan} — facturado por {period}.",
+        "disclosureTrialWithPrice": "Incluye una prueba gratuita de {days} días. Al finalizar la prueba, la suscripción se renueva automáticamente por {price} por {period} salvo cancelación previa.",
+        "disclosureTrialNoPrice": "Incluye una prueba gratuita de {days} días. Al finalizar la prueba, la suscripción se renueva automáticamente cada {period} al precio de la tienda salvo cancelación previa.",
+        "disclosureAutoRenewApple": "La suscripción se renueva automáticamente a menos que se cancele al menos 24 horas antes del final del período actual. Puedes administrarla o cancelarla en cualquier momento en la configuración de tu cuenta de App Store.",
+        "disclosureAutoRenewGoogle": "La suscripción se renueva automáticamente a menos que se cancele al menos 24 horas antes del final del período actual. Puedes administrarla o cancelarla en cualquier momento en la configuración de tu cuenta de Google Play.",
+        "consentStoreWithPrice": "Acepto los Términos de uso y la Política de privacidad y suscribirme por {price} al mes, con renovación automática hasta cancelar.",
+        "consentStoreTrialWithPrice": "Acepto los Términos de uso y la Política de privacidad — tras mi prueba gratuita de {days} días, mi suscripción se renovará por {price} al mes salvo cancelación.",
+        "consentStoreDefault": "Acepto los Términos de uso, la Política de privacidad y las condiciones de suscripción con renovación automática indicadas arriba."
       },
       "parentCalendar": {
         "title": "Calendario",
@@ -23605,28 +23617,29 @@
         "locationHint": "Buscaremos un plan de estudios según esta ubicación cuando se cree el estudiante.",
         "provisioning": "Aprovisionando…",
         "provisionLearner": "Aprovisionar estudiante",
-        "students": "Estudiantes"
+        "students": "Estudiantes",
+        "unsavedDraft": "El formulario del nuevo estudiante no se ha enviado."
       },
       "learnerSurfaces": {
         "correct": " Correcto.",
         "tryAgain": " Inténtalo de nuevo.",
         "saveFailed": "No se pudo guardar el trabajo.",
         "title": "Superficies de trabajo",
-        "sub": "Paridad de entrada para captura táctil, teclado, conmutador, seguimiento ocular y voz.",
+        "sub": "Dibuja, escribe o resuelve matemáticas aquí mismo.",
         "ink": "Tinta",
         "geometry": "Geometría",
         "math": "Matemáticas",
         "scratchpad": "Bloc de notas",
         "captureTitle": "Captura de {surface}",
-        "savedThrough": "Guardado a través de `/api/learn/surfaces/{learnerId}`.",
+        "savedThrough": "Tu trabajo se guarda en tu cuaderno.",
         "numberLine": "Recta numérica",
         "expression": "Expresión",
         "describeWork": "Describe el trabajo",
         "describePlaceholder": "Escribe lo que hiciste o intentaste.",
         "saveWork": "Guardar trabajo",
         "inputMethods": "Métodos de entrada",
-        "methodsEnabled": "Métodos habilitados para este estudiante.",
-        "note": "Cada guardado devuelve una descripción de accesibilidad y una señal de puntuación cuando el backend puede evaluarla.",
+        "methodsEnabled": "Formas de responder:",
+        "note": "Puedes usar la pantalla táctil, el teclado o un pulsador.",
         "scratchOpenFailed": "No se pudo abrir el bloc de notas.",
         "scratchSaved": "Trabajo del bloc guardado.",
         "openScratchPad": "Abrir bloc de notas",
@@ -23906,7 +23919,23 @@
         "yourStars": "Tus estrellas",
         "questsCompleted": "Misiones completadas",
         "dayStreak": "Racha de días",
-        "lbNoteGrow": "No se trata de ganar — ¡sigue creciendo a tu propio ritmo!"
+        "lbNoteGrow": "No se trata de ganar — ¡sigue creciendo a tu propio ritmo!",
+        "challengeTypes": {
+          "daily": "Diario",
+          "weekly": "Semanal",
+          "subject": "Materia",
+          "practice": "Práctica",
+          "quest": "Misión",
+          "default": "Reto"
+        },
+        "challengeStatuses": {
+          "active": "Activo",
+          "in_progress": "En progreso",
+          "completed": "Listo",
+          "available": "Disponible",
+          "expired": "Finalizado",
+          "default": "Abierto"
+        }
       },
       "parentNotifications": {
         "title": "Notificaciones",
@@ -24118,7 +24147,9 @@
         "saving": "Guardando…",
         "unsavedScores": "Tus cambios de calificación aún no se han guardado.",
         "student": "Estudiante",
-        "grade": "Calificación"
+        "grade": "Calificación",
+        "gradebookRecordBadge": "Registro del libro de calificaciones (no se envía al estudiante)",
+        "notesFamilyVisibility": "Visible para la familia"
       },
       "acceptInvite": {
         "roleTeacher": "Profesor",
@@ -24180,7 +24211,8 @@
         "saveNote": "Guardar nota",
         "draftLabel": "borrador",
         "versionLabel": "v{version}",
-        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada.",
+        "unsavedDraft": "El borrador de la nota de sesión no se ha guardado."
       },
       "roleReports": {
         "title": "Informes",
@@ -24378,7 +24410,8 @@
         "amendWarning": "Ya hay una nota registrada (v{version}). Registrar otra crea una enmienda y conserva la original.",
         "versionConflict": "Alguien registró una nota mientras escribía. Recargue para leerla primero.",
         "versionLabel": "Versión {version}",
-        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada."
+        "learnerMismatch": "Esta nota se escribió para un estudiante distinto al de la sesión. No se guardó nada.",
+        "unsavedDraft": "El borrador de la nota de sesión no se ha guardado."
       },
       "rewards": {
         "earnedHeading": "¡Mira cuánto has ganado!",
@@ -24682,7 +24715,12 @@
           "notifications": "las notificaciones",
           "sessions": "las sesiones",
           "reports": "los informes"
-        }
+        },
+        "loadingTitle": "Comprobando acceso…",
+        "loadingBody": "Cargando lo que se ha compartido contigo.",
+        "unavailableTitle": "No se pudo comprobar el acceso",
+        "unavailableBody": "No pudimos cargar tu configuración compartida en este momento. Inténtalo de nuevo en un momento.",
+        "retry": "Intentar de nuevo"
       },
       "learnerHome": {
         "greeting": "¡Hola, {name}! ☁️",
@@ -24783,7 +24821,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "No pudimos leer esta tarea",
         "ingestFailedBody": "La subida no se procesó. Tu profesor puede enviarla otra vez.",
-        "hintRequest": "¿Me ayudas a pensar en este problema?"
+        "hintRequest": "¿Me ayudas a pensar en este problema?",
+        "tellGrownUp": "Avisar a un adulto",
+        "hideGrownUpDetails": "Ocultar detalles para adultos"
       },
       "parentFocus": {
         "storePrice": "{price} al mes por estudiante — facturado por tu tienda de aplicaciones",
@@ -24907,7 +24947,8 @@
         "requestNotAvailableTitle": "Esa solicitud no está disponible",
         "requestNotAvailableBody": "Puede haber sido retirada, completada en otro lugar, o tu acceso puede haber terminado. Lo de abajo sigue pendiente de ti.",
         "activeLearner": "Estudiante activo",
-        "allLearners": "Todos los estudiantes"
+        "allLearners": "Todos los estudiantes",
+        "unsavedObservation": "El borrador de observación no se ha enviado."
       },
       "webHandoff": {
         "sharing": "Abriendo opciones para compartir…",
@@ -24929,7 +24970,10 @@
         "confirmed": "Confirmado en la web a las {time}.",
         "expired": "Esta confirmación ha caducado. Abre la página de nuevo para obtener otro comprobante.",
         "confirmationUnavailable": "Confirmación no disponible",
-        "confirmationRetry": "Reintentar confirmación"
+        "confirmationRetry": "Reintentar confirmación",
+        "learnerTitle": "Esto se abre en la computadora",
+        "learnerBody": "Esto se abre en la computadora. Pide ayuda a un adulto.",
+        "learnerBackToToday": "Volver a Hoy"
       },
       "parentSuggestions": {
         "title": "Sugerencias",
@@ -25111,8 +25155,19 @@
       },
       "errorBoundary": {
         "title": "Algo salió mal",
-        "body": "No te preocupes: tu trabajo se guarda sobre la marcha. Vamos a intentarlo otra vez.",
-        "tryAgain": "Reintentar"
+        "body": "Ocurrió algo inesperado. Inténtalo de nuevo.",
+        "tryAgain": "Reintentar",
+        "checkUpdate": "Buscar actualización",
+        "checkingUpdate": "Buscando actualización…",
+        "updateUpToDate": "Ya tienes la versión más reciente.",
+        "updateUnavailable": "Las actualizaciones no están disponibles en esta compilación. Inténtalo de nuevo o vuelve a abrir la app.",
+        "updateError": "No se pudieron buscar actualizaciones ahora. Inténtalo de nuevo.",
+        "learnerTitle": "¡Ups! Eso no funcionó.",
+        "learnerBody": "Volvamos a Hoy o pide ayuda a una persona adulta.",
+        "learnerBackToToday": "Volver a Hoy",
+        "learnerAskGrownUp": "Pedir ayuda a un adulto",
+        "learnerAskGrownUpHint": "Muestra esta pantalla a un familiar, docente o adulto para que te ayude.",
+        "learnerReadAloud": "Leer en voz alta"
       },
       "pinPad": {
         "delete": "Borrar"
@@ -25430,6 +25485,22 @@
       "practiceChallenge": "Desafío de práctica",
       "movesTried": "Intentos realizados: {count}",
       "movesTriedWithTarget": "Intentos realizados: {count} · Meta: {target}"
+    },
+    "legal": {
+      "title": "Legal y políticas",
+      "sub": "Consulta nuestros Términos de uso y Política de privacidad.",
+      "termsOfUse": "Términos de uso",
+      "privacyPolicy": "Política de privacidad"
+    },
+    "parentalGate": {
+      "title": "Pide ayuda a un adulto",
+      "subtitle": "Una persona adulta debe responder esta pregunta antes de abrir un enlace web.",
+      "question": "¿Cuánto es {a} × {b}?",
+      "inputLabel": "Respuesta",
+      "inputPlaceholder": "Escribe el número",
+      "wrongAnswer": "No es correcto. Prueba con una pregunta nueva.",
+      "continue": "Continuar",
+      "cancel": "Cancelar"
     }
   },
   "homeworkHelper": {
@@ -34183,7 +34254,11 @@
       "reasonNoBackgroundDownload": "Las descargas no continúan en segundo plano.",
       "reasonRestartNotGuaranteed": "No se garantiza que se pueda reiniciar sin conexión.",
       "reasonStorageQuotaVaries": "El espacio de almacenamiento varía según el navegador.",
-      "purpose": "Ten a mano los materiales de aprendizaje seleccionados cuando no tengas conexión."
+      "purpose": "Ten a mano los materiales de aprendizaje seleccionados cuando no tengas conexión.",
+      "savedForLater": "Guardado para después",
+      "clockCheck": "Revisa la fecha y hora de tu dispositivo y vuelve a conectarte.",
+      "verifyUnavailable": "No se pueden verificar las descargas en este dispositivo ahora.",
+      "storageInsufficient": "No hay suficiente espacio libre para esta descarga. Libera espacio e inténtalo de nuevo."
     }
   },
   "oversight": {
@@ -37265,7 +37340,8 @@
     "retry": "Intentar de nuevo",
     "unavailable": "No pudimos obtener la solución ahora. Inténtalo de nuevo en un momento.",
     "verificationRequired": "Todavía no hay una solución revisada. Inténtalo más tarde.",
-    "readAloud": "Leer en voz alta"
+    "readAloud": "Leer en voz alta",
+    "tellGrownUp": "Avisar a un adulto"
   },
   "generatedLessonWorkspace": {
     "unsupported": "Esta actividad necesita otra forma de hacerse. Tu trabajo está guardado.",

@@ -21771,7 +21771,8 @@
       "badgeLabel": "{label}، {count} جديد",
       "classroomSync": "الفصل",
       "classwork": "الواجبات",
-      "work": "أعمالي"
+      "work": "أعمالي",
+      "reviewQueue": "قائمة المراجعة"
     },
     "actions": {
       "close": "إغلاق",
@@ -23241,7 +23242,18 @@
         "appleOriginElsewhere": "تم شراء هذا الاشتراك عبر App Store — يمكنك إدارته من جهاز iPhone أو iPad الخاص بك.",
         "googleOriginElsewhere": "تم شراء هذا الاشتراك عبر Google Play — يمكنك إدارته من Google Play على جهاز Android الخاص بك.",
         "playSwitchNoSub": "لم نعثر على اشتراكك الحالي في حساب Google هذا. سجّل الدخول بحساب Google الذي تم الشراء به ثم حاول مجددًا.",
-        "playOffersUnavailable": "لم يتم تحميل خيارات خطط Google Play بعد. حاول مرة أخرى بعد قليل."
+        "playOffersUnavailable": "لم يتم تحميل خيارات خطط Google Play بعد. حاول مرة أخرى بعد قليل.",
+        "disclosurePeriodMonth": "شهر",
+        "disclosurePeriodYear": "سنة",
+        "disclosurePlanWithPrice": "{plan} — {price} لكل {period}.",
+        "disclosurePlanLoading": "{plan} — تُفوتر لكل {period}.",
+        "disclosureTrialWithPrice": "تشمل فترة تجريبية مجانية لمدة {days} يومًا. بعد انتهاء الفترة التجريبية، يتجدد الاشتراك تلقائيًا بسعر {price} لكل {period} ما لم يتم الإلغاء قبل ذلك.",
+        "disclosureTrialNoPrice": "تشمل فترة تجريبية مجانية لمدة {days} يومًا. بعد انتهاء الفترة التجريبية، يتجدد الاشتراك تلقائيًا كل {period} بسعر المتجر ما لم يتم الإلغاء قبل ذلك.",
+        "disclosureAutoRenewApple": "يتجدد الاشتراك تلقائيًا ما لم يتم إلغاؤه قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يمكنك الإدارة أو الإلغاء في أي وقت من إعدادات حساب App Store.",
+        "disclosureAutoRenewGoogle": "يتجدد الاشتراك تلقائيًا ما لم يتم إلغاؤه قبل 24 ساعة على الأقل من نهاية الفترة الحالية. يمكنك الإدارة أو الإلغاء في أي وقت من إعدادات حساب Google Play.",
+        "consentStoreWithPrice": "أوافق على شروط الاستخدام وسياسة الخصوصية وعلى الاشتراك بسعر {price} شهريًا مع التجديد التلقائي حتى الإلغاء.",
+        "consentStoreTrialWithPrice": "أوافق على شروط الاستخدام وسياسة الخصوصية — بعد انتهاء الفترة التجريبية المجانية لمدة {days} يومًا سيتجدد اشتراكي بسعر {price} شهريًا ما لم أقم بالإلغاء.",
+        "consentStoreDefault": "أوافق على شروط الاستخدام وسياسة الخصوصية وعلى شروط الاشتراك المتجدد تلقائيًا الموضحة أعلاه."
       },
       "parentCalendar": {
         "title": "التقويم",
@@ -23551,28 +23563,29 @@
         "locationHint": "سنطابق منهجًا بناءً على هذا الموقع عند إنشاء المتعلّم.",
         "provisioning": "جارٍ التجهيز…",
         "provisionLearner": "تجهيز المتعلّم",
-        "students": "الطلاب"
+        "students": "الطلاب",
+        "unsavedDraft": "لم يتم إرسال نموذج إضافة الطالب الجديد."
       },
       "learnerSurfaces": {
         "correct": " صحيح.",
         "tryAgain": " حاول مرة أخرى.",
         "saveFailed": "تعذّر حفظ العمل.",
         "title": "أسطح العمل",
-        "sub": "تكافؤ الإدخال للالتقاط باللمس ولوحة المفاتيح والمفتاح وتتبع العين والصوت.",
+        "sub": "ارسم أو اكتب أو حل الرياضيات هنا.",
         "ink": "الحبر",
         "geometry": "الهندسة",
         "math": "الرياضيات",
         "scratchpad": "لوح الرسم",
         "captureTitle": "التقاط {surface}",
-        "savedThrough": "تم الحفظ عبر `/api/learn/surfaces/{learnerId}`.",
+        "savedThrough": "يتم حفظ عملك في دفترك.",
         "numberLine": "خط الأعداد",
         "expression": "التعبير",
         "describeWork": "صِف العمل",
         "describePlaceholder": "اكتب ما صنعته أو حاولت فعله.",
         "saveWork": "حفظ العمل",
         "inputMethods": "طرق الإدخال",
-        "methodsEnabled": "الطرق المُفعّلة لهذا المتعلّم.",
-        "note": "تُرجع كل عملية حفظ وصفًا لإمكانية الوصول وإشارة تقييم عندما يستطيع الخادم تقييمها.",
+        "methodsEnabled": "طرق يمكنك الإجابة بها:",
+        "note": "يمكنك استخدام اللمس أو الكتابة أو المفتاح لمشاركة عملك.",
         "scratchOpenFailed": "تعذّر فتح لوح الرسم.",
         "scratchSaved": "تم حفظ عمل لوح الرسم.",
         "openScratchPad": "فتح لوح الرسم",
@@ -23852,7 +23865,23 @@
         "yourStars": "نجومك",
         "questsCompleted": "المهام المكتملة",
         "dayStreak": "سلسلة الأيام",
-        "lbNoteGrow": "الأمر لا يتعلق بالفوز — استمر في التطور وفق وتيرتك الخاصة!"
+        "lbNoteGrow": "الأمر لا يتعلق بالفوز — استمر في التطور وفق وتيرتك الخاصة!",
+        "challengeTypes": {
+          "daily": "يومي",
+          "weekly": "أسبوعي",
+          "subject": "مادة",
+          "practice": "تدريب",
+          "quest": "مغامرة",
+          "default": "تحدٍ"
+        },
+        "challengeStatuses": {
+          "active": "نشط",
+          "in_progress": "قيد التنفيذ",
+          "completed": "مكتمل",
+          "available": "جاهز",
+          "expired": "منتهٍ",
+          "default": "مفتوح"
+        }
       },
       "parentNotifications": {
         "title": "الإشعارات",
@@ -24064,7 +24093,9 @@
         "saving": "جارٍ الحفظ…",
         "unsavedScores": "لم تُحفظ تعديلات الدرجات بعد.",
         "student": "الطالب",
-        "grade": "الدرجة"
+        "grade": "الدرجة",
+        "gradebookRecordBadge": "سجل دفتر الدرجات (لا يُرسل إلى الطالب)",
+        "notesFamilyVisibility": "مرئي للأسرة"
       },
       "acceptInvite": {
         "roleTeacher": "معلم",
@@ -24126,7 +24157,8 @@
         "saveNote": "حفظ الملاحظة",
         "draftLabel": "مسوّدة",
         "versionLabel": "الإصدار {version}",
-        "learnerMismatch": "كُتبت هذه الملاحظة لمتعلّم مختلف عن الذي تنتمي إليه الجلسة. لم يتم حفظ أي شيء."
+        "learnerMismatch": "كُتبت هذه الملاحظة لمتعلّم مختلف عن الذي تنتمي إليه الجلسة. لم يتم حفظ أي شيء.",
+        "unsavedDraft": "لم يتم حفظ مسودة ملاحظة الجلسة."
       },
       "roleReports": {
         "title": "التقارير",
@@ -24324,7 +24356,8 @@
         "amendWarning": "هناك ملاحظة مسجَّلة بالفعل (الإصدار {version}). التسجيل مرة أخرى يُنشئ تعديلًا ويحفظ الأصل.",
         "versionConflict": "سجَّل شخص آخر ملاحظة أثناء كتابتك. أعد التحميل لقراءتها أولًا.",
         "versionLabel": "الإصدار {version}",
-        "learnerMismatch": "كُتبت هذه الملاحظة لمتعلّم مختلف عن الذي تنتمي إليه الجلسة. لم يتم حفظ أي شيء."
+        "learnerMismatch": "كُتبت هذه الملاحظة لمتعلّم مختلف عن الذي تنتمي إليه الجلسة. لم يتم حفظ أي شيء.",
+        "unsavedDraft": "لم يتم حفظ مسودة ملاحظة الجلسة."
       },
       "rewards": {
         "earnedHeading": "انظر كم ربحت!",
@@ -24628,7 +24661,12 @@
           "notifications": "الإشعارات",
           "sessions": "الجلسات",
           "reports": "التقارير"
-        }
+        },
+        "loadingTitle": "جارٍ التحقق من الصلاحية…",
+        "loadingBody": "جارٍ تحميل ما تمت مشاركته معك.",
+        "unavailableTitle": "تعذّر التحقق من الصلاحية",
+        "unavailableBody": "تعذّر تحميل إعدادات المشاركة الآن. يرجى المحاولة مرة أخرى بعد قليل.",
+        "retry": "إعادة المحاولة"
       },
       "learnerHome": {
         "greeting": "مرحبًا {name}! ☁️",
@@ -24729,7 +24767,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "لم نتمكن من قراءة هذا الواجب",
         "ingestFailedBody": "لم تتم معالجة الملف المرفوع. يمكن لمعلمك إرساله مرة أخرى.",
-        "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟"
+        "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟",
+        "tellGrownUp": "أخبر شخصًا كبيرًا",
+        "hideGrownUpDetails": "إخفاء تفاصيل الكبار"
       },
       "parentFocus": {
         "storePrice": "{price} شهريًا لكل متعلّم — تُحصَّل عبر متجر التطبيقات لديك",
@@ -24853,7 +24893,8 @@
         "requestNotAvailableTitle": "هذا الطلب غير متاح",
         "requestNotAvailableBody": "ربما سُحب، أو اكتمل في مكان آخر، أو انتهى وصولك. ما يلي أدناه يبقى من مهامك.",
         "activeLearner": "المتعلّم النشط",
-        "allLearners": "جميع المتعلّمين"
+        "allLearners": "جميع المتعلّمين",
+        "unsavedObservation": "لم يتم إرسال مسودة الملاحظة."
       },
       "webHandoff": {
         "sharing": "جارٍ فتح خيارات المشاركة…",
@@ -24875,7 +24916,10 @@
         "confirmed": "تم التأكيد على الويب في {time}.",
         "expired": "انتهت صلاحية هذا التأكيد. افتح الصفحة مجددًا للحصول على إيصال جديد.",
         "confirmationUnavailable": "التأكيد غير متاح",
-        "confirmationRetry": "إعادة محاولة التأكيد"
+        "confirmationRetry": "إعادة محاولة التأكيد",
+        "learnerTitle": "هذا النشاط على الكمبيوتر",
+        "learnerBody": "هذا النشاط على الكمبيوتر. اسأل شخصًا كبيرًا.",
+        "learnerBackToToday": "العودة إلى اليوم"
       },
       "parentSuggestions": {
         "title": "الاقتراحات",
@@ -25057,8 +25101,19 @@
       },
       "errorBoundary": {
         "title": "حدث خطأ ما",
-        "body": "لا تقلق — يتم حفظ عملك أولًا بأول. لنحاول مرة أخرى.",
-        "tryAgain": "حاول مرة أخرى"
+        "body": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.",
+        "tryAgain": "حاول مرة أخرى",
+        "checkUpdate": "التحقق من وجود تحديث",
+        "checkingUpdate": "جارٍ التحقق من وجود تحديث…",
+        "updateUpToDate": "لديك أحدث إصدار بالفعل.",
+        "updateUnavailable": "التحديثات غير متاحة في هذا الإصدار. حاول مرة أخرى أو أعد فتح التطبيق.",
+        "updateError": "تعذر التحقق من التحديثات الآن. يرجى المحاولة مرة أخرى.",
+        "learnerTitle": "عفوًا! لم يعمل ذلك.",
+        "learnerBody": "لنعد إلى اليوم، أو اطلب المساعدة من شخص كبير.",
+        "learnerBackToToday": "العودة إلى اليوم",
+        "learnerAskGrownUp": "اسأل شخصًا كبيرًا",
+        "learnerAskGrownUpHint": "أرِ هذه الشاشة لأحد الوالدين أو المعلم أو شخص كبير لمساعدتك.",
+        "learnerReadAloud": "اقرأ بصوت عالٍ"
       },
       "pinPad": {
         "delete": "حذف"
@@ -25376,6 +25431,22 @@
       "practiceChallenge": "تحدي التدريب",
       "movesTried": "المحاولات المجربة: {count}",
       "movesTriedWithTarget": "المحاولات المجربة: {count} · الهدف: {target}"
+    },
+    "legal": {
+      "title": "الشروط والسياسات",
+      "sub": "راجع شروط الاستخدام وسياسة الخصوصية.",
+      "termsOfUse": "شروط الاستخدام",
+      "privacyPolicy": "سياسة الخصوصية"
+    },
+    "parentalGate": {
+      "title": "اسأل شخصًا كبيرًا",
+      "subtitle": "يحتاج شخص كبير إلى الإجابة عن هذا السؤال قبل فتح رابط ويب.",
+      "question": "كم يساوي {a} × {b}؟",
+      "inputLabel": "الإجابة",
+      "inputPlaceholder": "اكتب الرقم",
+      "wrongAnswer": "الإجابة غير صحيحة. جرّب سؤالًا جديدًا.",
+      "continue": "متابعة",
+      "cancel": "إلغاء"
     }
   },
   "homeworkHelper": {
@@ -34129,7 +34200,11 @@
       "reasonNoBackgroundDownload": "لا تستمر التنزيلات في الخلفية.",
       "reasonRestartNotGuaranteed": "إعادة التشغيل دون اتصال غير مضمونة.",
       "reasonStorageQuotaVaries": "تختلف سعة التخزين حسب المتصفح.",
-      "purpose": "احتفظ بمواد التعلم المختارة متاحة عندما لا تكون متصلاً بالإنترنت."
+      "purpose": "احتفظ بمواد التعلم المختارة متاحة عندما لا تكون متصلاً بالإنترنت.",
+      "savedForLater": "محفوظ لوقت لاحق",
+      "clockCheck": "تحقق من إعدادات التاريخ والوقت على جهازك ثم أعد الاتصال.",
+      "verifyUnavailable": "تعذر التحقق من التنزيلات على هذا الجهاز الآن.",
+      "storageInsufficient": "لا توجد مساحة تخزين كافية لهذا التنزيل. أفرغ بعض المساحة وحاول مرة أخرى."
     }
   },
   "oversight": {
@@ -37211,7 +37286,8 @@
     "retry": "حاول مرة أخرى",
     "unavailable": "تعذّر علينا الحصول على الحل الآن. حاول مرة أخرى بعد لحظة.",
     "verificationRequired": "لا يوجد حل مُتحقَّق منه جاهز بعد. حاول لاحقًا.",
-    "readAloud": "اقرأ بصوت عالٍ"
+    "readAloud": "اقرأ بصوت عالٍ",
+    "tellGrownUp": "أخبر شخصًا كبيرًا"
   },
   "generatedLessonWorkspace": {
     "unsupported": "يحتاج هذا النشاط إلى طريقة أخرى. عملك محفوظ.",

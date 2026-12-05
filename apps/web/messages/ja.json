@@ -21771,7 +21771,8 @@
       "badgeLabel": "{label}、新着 {count} 件",
       "classroomSync": "クラス",
       "classwork": "課題",
-      "work": "わたしの学習"
+      "work": "わたしの学習",
+      "reviewQueue": "レビュー待ち"
     },
     "actions": {
       "close": "閉じる",
@@ -23241,7 +23242,18 @@
         "appleOriginElsewhere": "このサブスクリプションは App Store で購入されたものです。iPhone または iPad で管理してください。",
         "googleOriginElsewhere": "このサブスクリプションは Google Play で購入されたものです。Android 端末の Google Play で管理してください。",
         "playSwitchNoSub": "この Google アカウントに現在のサブスクリプションが見つかりませんでした。購入した Google アカウントでログインして、もう一度お試しください。",
-        "playOffersUnavailable": "Google Play のプラン情報がまだ読み込まれていません。しばらくしてからもう一度お試しください。"
+        "playOffersUnavailable": "Google Play のプラン情報がまだ読み込まれていません。しばらくしてからもう一度お試しください。",
+        "disclosurePeriodMonth": "か月",
+        "disclosurePeriodYear": "年",
+        "disclosurePlanWithPrice": "{plan} — {period}あたり {price}。",
+        "disclosurePlanLoading": "{plan} — {period}ごとに請求されます。",
+        "disclosureTrialWithPrice": "{days}日間の無料トライアルが含まれます。トライアル終了前にキャンセルしない限り、終了後は{period}あたり {price} で自動更新されます。",
+        "disclosureTrialNoPrice": "{days}日間の無料トライアルが含まれます。トライアル終了前にキャンセルしない限り、終了後は{period}ごとにストア価格で自動更新されます。",
+        "disclosureAutoRenewApple": "現在の期間が終了する少なくとも24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。App Storeのアカウント設定からいつでも管理・キャンセルできます。",
+        "disclosureAutoRenewGoogle": "現在の期間が終了する少なくとも24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。Google Playのアカウント設定からいつでも管理・キャンセルできます。",
+        "consentStoreWithPrice": "利用規約とプライバシーポリシーに同意し、キャンセルするまで自動更新される月額 {price} のサブスクリプションに登録します。",
+        "consentStoreTrialWithPrice": "利用規約とプライバシーポリシーに同意します — {days}日間の無料トライアル終了後、キャンセルしない限り月額 {price} で自動更新されます。",
+        "consentStoreDefault": "利用規約、プライバシーポリシー、および上記の自動更新サブスクリプション条件に同意します。"
       },
       "parentCalendar": {
         "title": "カレンダー",
@@ -23551,28 +23563,29 @@
         "locationHint": "学習者を作成する際に、この所在地に基づいてカリキュラムを照合します。",
         "provisioning": "プロビジョニング中…",
         "provisionLearner": "学習者をプロビジョニング",
-        "students": "生徒"
+        "students": "生徒",
+        "unsavedDraft": "新しい学習者の登録フォームが送信されていません。"
       },
       "learnerSurfaces": {
         "correct": " 正解。",
         "tryAgain": " もう一度やってみよう。",
         "saveFailed": "作業を保存できませんでした。",
         "title": "作業スペース",
-        "sub": "タッチ、キーボード、スイッチ、視線入力、音声キャプチャの入力パリティ。",
+        "sub": "ここで絵をかいたり、文字を書いたり、算数をといたりできます。",
         "ink": "インク",
         "geometry": "図形",
         "math": "算数",
         "scratchpad": "スクラッチパッド",
         "captureTitle": "{surface}のキャプチャ",
-        "savedThrough": "`/api/learn/surfaces/{learnerId}` を通じて保存されました。",
+        "savedThrough": "とりくみはノートに保存されます。",
         "numberLine": "数直線",
         "expression": "式",
         "describeWork": "作業内容を説明する",
         "describePlaceholder": "作ったことや試したことを入力してください。",
         "saveWork": "作業を保存",
         "inputMethods": "入力方法",
-        "methodsEnabled": "この学習者に有効な方法。",
-        "note": "バックエンドが評価できる場合、保存のたびにアクセシビリティの説明とスコアリングのシグナルが返されます。",
+        "methodsEnabled": "こたえ方：",
+        "note": "タッチ、キーボード、スイッチでとりくみを送れます。",
         "scratchOpenFailed": "スクラッチパッドを開けませんでした。",
         "scratchSaved": "スクラッチ作業を保存しました。",
         "openScratchPad": "スクラッチパッドを開く",
@@ -23852,7 +23865,23 @@
         "yourStars": "あなたのスター",
         "questsCompleted": "クリアしたクエスト",
         "dayStreak": "連続日数",
-        "lbNoteGrow": "勝つことが目的じゃないよ — 自分のペースで成長し続けよう！"
+        "lbNoteGrow": "勝つことが目的じゃないよ — 自分のペースで成長し続けよう！",
+        "challengeTypes": {
+          "daily": "デイリー",
+          "weekly": "ウィークリー",
+          "subject": "教科",
+          "practice": "れんしゅう",
+          "quest": "クエスト",
+          "default": "チャレンジ"
+        },
+        "challengeStatuses": {
+          "active": "進行中",
+          "in_progress": "とりくみ中",
+          "completed": "かんりょう",
+          "available": "じゅんびOK",
+          "expired": "しゅうりょう",
+          "default": "オープン"
+        }
       },
       "parentNotifications": {
         "title": "通知",
@@ -24064,7 +24093,9 @@
         "saving": "保存中…",
         "unsavedScores": "点数の変更はまだ保存されていません。",
         "student": "生徒",
-        "grade": "成績"
+        "grade": "成績",
+        "gradebookRecordBadge": "成績簿の記録（学習者には送信されません）",
+        "notesFamilyVisibility": "保護者に表示されます"
       },
       "acceptInvite": {
         "roleTeacher": "教師",
@@ -24126,7 +24157,8 @@
         "saveNote": "メモを保存",
         "draftLabel": "下書き",
         "versionLabel": "v{version}",
-        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
+        "unsavedDraft": "セッション記録の下書きが保存されていません。"
       },
       "roleReports": {
         "title": "レポート",
@@ -24324,7 +24356,8 @@
         "amendWarning": "すでにノートが記録されています（v{version}）。もう一度記録すると追記となり、元の記録は残ります。",
         "versionConflict": "作成中に別の人がノートを記録しました。まず再読み込みして確認してください。",
         "versionLabel": "バージョン {version}",
-        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。"
+        "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
+        "unsavedDraft": "セッション記録の下書きが保存されていません。"
       },
       "rewards": {
         "earnedHeading": "こんなにたくさん獲得したよ！",
@@ -24628,7 +24661,12 @@
           "notifications": "通知",
           "sessions": "セッション",
           "reports": "レポート"
-        }
+        },
+        "loadingTitle": "アクセス権を確認中…",
+        "loadingBody": "共有されている内容を読み込んでいます。",
+        "unavailableTitle": "アクセス権を確認できませんでした",
+        "unavailableBody": "現在、共有設定を読み込めませんでした。しばらくしてからもう一度お試しください。",
+        "retry": "再試行"
       },
       "learnerHome": {
         "greeting": "こんにちは、{name} さん！☁️",
@@ -24729,7 +24767,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "この宿題を読み取れませんでした",
         "ingestFailedBody": "アップロードを処理できませんでした。先生にもう一度送ってもらってね。",
-        "hintRequest": "この問題をいっしょに考えてくれる？"
+        "hintRequest": "この問題をいっしょに考えてくれる？",
+        "tellGrownUp": "おとなの人に伝える",
+        "hideGrownUpDetails": "おとな向けの情報をかくす"
       },
       "parentFocus": {
         "storePrice": "学習者 1 人あたり月額 {price}——お使いのアプリストアから請求されます",
@@ -24853,7 +24893,8 @@
         "requestNotAvailableTitle": "その依頼は利用できません",
         "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。",
         "activeLearner": "アクティブな学習者",
-        "allLearners": "すべての学習者"
+        "allLearners": "すべての学習者",
+        "unsavedObservation": "観察記録の下書きが送信されていません。"
       },
       "webHandoff": {
         "sharing": "共有オプションを開いています…",
@@ -24875,7 +24916,10 @@
         "confirmed": "{time}にウェブで確認されました。",
         "expired": "この確認は期限切れです。新しい記録を取得するにはページをもう一度開いてください。",
         "confirmationUnavailable": "確認情報を取得できません",
-        "confirmationRetry": "確認を再試行"
+        "confirmationRetry": "確認を再試行",
+        "learnerTitle": "パソコンでひらくページです",
+        "learnerBody": "これはパソコンで使います。おとなの人にきいてね。",
+        "learnerBackToToday": "今日にもどる"
       },
       "parentSuggestions": {
         "title": "提案",
@@ -25057,8 +25101,19 @@
       },
       "errorBoundary": {
         "title": "問題が発生しました",
-        "body": "ご安心ください。作業は随時保存されています。もう一度試しましょう。",
-        "tryAgain": "再試行"
+        "body": "予期しないエラーが発生しました。もう一度お試しください。",
+        "tryAgain": "再試行",
+        "checkUpdate": "アップデートを確認",
+        "checkingUpdate": "アップデートを確認中…",
+        "updateUpToDate": "すでに最新バージョンです。",
+        "updateUnavailable": "このビルドではアップデートを利用できません。もう一度試すか、アプリを開き直してください。",
+        "updateError": "現在アップデートを確認できませんでした。もう一度お試しください。",
+        "learnerTitle": "おっと！うまくいきませんでした。",
+        "learnerBody": "「今日」にもどるか、おとなの人にきいてみよう。",
+        "learnerBackToToday": "今日にもどる",
+        "learnerAskGrownUp": "おとなの人にきく",
+        "learnerAskGrownUpHint": "この画面を保護者や先生など、おとなの人に見せてください。",
+        "learnerReadAloud": "読み上げる"
       },
       "pinPad": {
         "delete": "削除"
@@ -25376,6 +25431,22 @@
       "practiceChallenge": "練習チャレンジ",
       "movesTried": "試した回数: {count}",
       "movesTriedWithTarget": "試した回数: {count} · 目標: {target}"
+    },
+    "legal": {
+      "title": "法的情報とポリシー",
+      "sub": "利用規約とプライバシーポリシーをご確認ください。",
+      "termsOfUse": "利用規約",
+      "privacyPolicy": "プライバシーポリシー"
+    },
+    "parentalGate": {
+      "title": "おとなの人にきいてね",
+      "subtitle": "ウェブリンクを開く前に、おとなの人がこの質問に答える必要があります。",
+      "question": "{a} × {b} はいくつ？",
+      "inputLabel": "答え",
+      "inputPlaceholder": "数字を入力",
+      "wrongAnswer": "ちがいます。別の問題に挑戦してください。",
+      "continue": "続ける",
+      "cancel": "キャンセル"
     }
   },
   "homeworkHelper": {
@@ -34129,7 +34200,11 @@
       "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。",
       "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。",
       "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。",
-      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。"
+      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。",
+      "savedForLater": "あとで使えるように保存済み",
+      "clockCheck": "端末の日付と時刻の設定を確認してから再接続してください。",
+      "verifyUnavailable": "現在この端末ではダウンロードを検証できません。",
+      "storageInsufficient": "このダウンロードに必要な空き容量が不足しています。容量を空けてもう一度お試しください。"
     }
   },
   "oversight": {
@@ -37211,7 +37286,8 @@
     "retry": "もう一度やってみる",
     "unavailable": "今は解答を取ってこられなかったよ。少ししてからもう一度やってみてね。",
     "verificationRequired": "確認ずみの解答はまだ準備できていないよ。あとでもう一度やってみてね。",
-    "readAloud": "読み上げる"
+    "readAloud": "読み上げる",
+    "tellGrownUp": "おとなの人に伝える"
   },
   "generatedLessonWorkspace": {
     "unsupported": "この活動は別の方法でやる必要があるよ。きみの取り組みは保存されているよ。",

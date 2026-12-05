@@ -21771,7 +21771,8 @@
       "badgeLabel": "{label}, 새 항목 {count}개",
       "classroomSync": "클래스",
       "classwork": "수업 과제",
-      "work": "내 할 일"
+      "work": "내 할 일",
+      "reviewQueue": "검토 대기열"
     },
     "actions": {
       "close": "닫기",
@@ -23241,7 +23242,18 @@
         "appleOriginElsewhere": "이 구독은 App Store에서 구매되었습니다. iPhone 또는 iPad에서 관리하세요.",
         "googleOriginElsewhere": "이 구독은 Google Play에서 구매되었습니다. Android 기기의 Google Play에서 관리하세요.",
         "playSwitchNoSub": "이 Google 계정에서 현재 구독을 찾을 수 없습니다. 구매한 Google 계정으로 로그인한 뒤 다시 시도하세요.",
-        "playOffersUnavailable": "Google Play 요금제 정보를 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요."
+        "playOffersUnavailable": "Google Play 요금제 정보를 아직 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+        "disclosurePeriodMonth": "개월",
+        "disclosurePeriodYear": "년",
+        "disclosurePlanWithPrice": "{plan} — {period}당 {price}.",
+        "disclosurePlanLoading": "{plan} — {period} 단위로 결제됩니다.",
+        "disclosureTrialWithPrice": "{days}일 무료 체험이 포함됩니다. 체험 종료 전에 취소하지 않으면 이후 {period}당 {price}으로 자동 갱신됩니다.",
+        "disclosureTrialNoPrice": "{days}일 무료 체험이 포함됩니다. 체험 종료 전에 취소하지 않으면 이후 매 {period} 스토어 가격으로 자동 갱신됩니다.",
+        "disclosureAutoRenewApple": "현재 기간이 끝나기 최소 24시간 전에 취소하지 않으면 구독이 자동 갱신됩니다. App Store 계정 설정에서 언제든지 관리하거나 취소할 수 있습니다.",
+        "disclosureAutoRenewGoogle": "현재 기간이 끝나기 최소 24시간 전에 취소하지 않으면 구독이 자동 갱신됩니다. Google Play 계정 설정에서 언제든지 관리하거나 취소할 수 있습니다.",
+        "consentStoreWithPrice": "이용약관 및 개인정보 처리방침에 동의하며, 취소할 때까지 자동 갱신되는 월 {price} 구독에 가입합니다.",
+        "consentStoreTrialWithPrice": "이용약관 및 개인정보 처리방침에 동의합니다 — {days}일 무료 체험 종료 후 취소하지 않으면 월 {price}으로 자동 갱신됩니다.",
+        "consentStoreDefault": "이용약관, 개인정보 처리방침 및 위에 표시된 자동 갱신 구독 조건에 동의합니다."
       },
       "parentCalendar": {
         "title": "캘린더",
@@ -23551,28 +23563,29 @@
         "locationHint": "학습자를 생성할 때 이 위치를 기준으로 교육 과정을 매칭합니다.",
         "provisioning": "프로비저닝 중…",
         "provisionLearner": "학습자 프로비저닝",
-        "students": "학생"
+        "students": "학생",
+        "unsavedDraft": "새 학습자 등록 양식이 제출되지 않았습니다."
       },
       "learnerSurfaces": {
         "correct": " 정답.",
         "tryAgain": " 다시 시도하세요.",
         "saveFailed": "작업을 저장할 수 없습니다.",
         "title": "작업 공간",
-        "sub": "터치, 키보드, 스위치, 시선 추적, 음성 캡처를 위한 입력 동등성.",
+        "sub": "여기에서 그림을 그리거나 글을 쓰거나 수학을 풀어 보세요.",
         "ink": "잉크",
         "geometry": "기하",
         "math": "수학",
         "scratchpad": "스크래치패드",
         "captureTitle": "{surface} 캡처",
-        "savedThrough": "`/api/learn/surfaces/{learnerId}`을(를) 통해 저장됨.",
+        "savedThrough": "작성한 내용은 공책에 저장됩니다.",
         "numberLine": "수직선",
         "expression": "식",
         "describeWork": "작업 설명하기",
         "describePlaceholder": "만들거나 시도한 내용을 입력하세요.",
         "saveWork": "작업 저장",
         "inputMethods": "입력 방법",
-        "methodsEnabled": "이 학습자에게 사용 설정된 방법.",
-        "note": "백엔드가 평가할 수 있을 때 저장할 때마다 접근성 설명과 채점 신호가 반환됩니다.",
+        "methodsEnabled": "답변할 수 있는 방법:",
+        "note": "터치, 입력 또는 스위치로 답을 남길 수 있어요.",
         "scratchOpenFailed": "스크래치패드를 열 수 없습니다.",
         "scratchSaved": "스크래치 작업이 저장되었습니다.",
         "openScratchPad": "스크래치패드 열기",
@@ -23852,7 +23865,23 @@
         "yourStars": "내 별",
         "questsCompleted": "완료한 퀘스트",
         "dayStreak": "연속 일수",
-        "lbNoteGrow": "이기는 게 전부가 아니에요 — 자신의 속도로 계속 성장해요!"
+        "lbNoteGrow": "이기는 게 전부가 아니에요 — 자신의 속도로 계속 성장해요!",
+        "challengeTypes": {
+          "daily": "매일",
+          "weekly": "주간",
+          "subject": "과목",
+          "practice": "연습",
+          "quest": "퀘스트",
+          "default": "도전"
+        },
+        "challengeStatuses": {
+          "active": "진행 중",
+          "in_progress": "진행 중",
+          "completed": "완료",
+          "available": "준비됨",
+          "expired": "종료됨",
+          "default": "열림"
+        }
       },
       "parentNotifications": {
         "title": "알림",
@@ -24064,7 +24093,9 @@
         "saving": "저장 중…",
         "unsavedScores": "점수 수정 사항이 아직 저장되지 않았습니다.",
         "student": "학생",
-        "grade": "성적"
+        "grade": "성적",
+        "gradebookRecordBadge": "성적부 기록 (학생에게 전송되지 않음)",
+        "notesFamilyVisibility": "가족에게 표시됨"
       },
       "acceptInvite": {
         "roleTeacher": "교사",
@@ -24126,7 +24157,8 @@
         "saveNote": "메모 저장",
         "draftLabel": "임시",
         "versionLabel": "v{version}",
-        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다."
+        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다.",
+        "unsavedDraft": "세션 메모 초안이 저장되지 않았습니다."
       },
       "roleReports": {
         "title": "보고서",
@@ -24324,7 +24356,8 @@
         "amendWarning": "이미 메모가 기록되어 있습니다(v{version}). 다시 기록하면 수정본이 생기고 원본은 유지됩니다.",
         "versionConflict": "작성 중에 다른 사람이 메모를 기록했습니다. 먼저 새로 불러와 확인하세요.",
         "versionLabel": "버전 {version}",
-        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다."
+        "learnerMismatch": "이 메모는 세션의 학습자와 다른 학습자를 위해 작성되었습니다. 아무것도 저장되지 않았습니다.",
+        "unsavedDraft": "세션 메모 초안이 저장되지 않았습니다."
       },
       "rewards": {
         "earnedHeading": "얼마나 많이 얻었는지 보세요!",
@@ -24628,7 +24661,12 @@
           "notifications": "알림",
           "sessions": "세션",
           "reports": "보고서"
-        }
+        },
+        "loadingTitle": "접근 권한 확인 중…",
+        "loadingBody": "공유된 항목을 불러오는 중입니다.",
+        "unavailableTitle": "접근 권한을 확인할 수 없습니다",
+        "unavailableBody": "지금은 공유 설정을 불러올 수 없습니다. 잠시 후 다시 시도해 주세요.",
+        "retry": "다시 시도"
       },
       "learnerHome": {
         "greeting": "안녕, {name}! ☁️",
@@ -24729,7 +24767,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "이 숙제를 읽을 수 없었어요",
         "ingestFailedBody": "업로드가 처리되지 않았어요. 선생님이 다시 보내 줄 수 있어요.",
-        "hintRequest": "이 문제를 같이 생각해 줄래요?"
+        "hintRequest": "이 문제를 같이 생각해 줄래요?",
+        "tellGrownUp": "어른에게 알리기",
+        "hideGrownUpDetails": "어른용 정보 숨기기"
       },
       "parentFocus": {
         "storePrice": "학습자 1인당 월 {price} — 앱 스토어에서 청구됩니다",
@@ -24853,7 +24893,8 @@
         "requestNotAvailableTitle": "그 요청은 사용할 수 없습니다",
         "requestNotAvailableBody": "철회되었거나, 다른 곳에서 완료되었거나, 접근이 끝났을 수 있습니다. 아래 항목은 여전히 해야 할 일입니다.",
         "activeLearner": "활성 학습자",
-        "allLearners": "모든 학습자"
+        "allLearners": "모든 학습자",
+        "unsavedObservation": "관찰 초안이 전송되지 않았습니다."
       },
       "webHandoff": {
         "sharing": "공유 옵션을 여는 중…",
@@ -24875,7 +24916,10 @@
         "confirmed": "{time}에 웹에서 확인되었습니다.",
         "expired": "이 확인은 만료되었습니다. 새 기록을 받으려면 페이지를 다시 여세요.",
         "confirmationUnavailable": "확인 정보를 사용할 수 없습니다",
-        "confirmationRetry": "확인 재시도"
+        "confirmationRetry": "확인 재시도",
+        "learnerTitle": "컴퓨터에서 여는 활동이에요",
+        "learnerBody": "이 활동은 컴퓨터에서 할 수 있어요. 어른에게 물어보세요.",
+        "learnerBackToToday": "오늘로 돌아가기"
       },
       "parentSuggestions": {
         "title": "제안",
@@ -25057,8 +25101,19 @@
       },
       "errorBoundary": {
         "title": "문제가 발생했습니다",
-        "body": "걱정하지 마세요 — 작업은 진행하면서 저장됩니다. 다시 시도해 볼까요.",
-        "tryAgain": "다시 시도"
+        "body": "예기치 않은 문제가 발생했습니다. 다시 시도해 주세요.",
+        "tryAgain": "다시 시도",
+        "checkUpdate": "업데이트 확인",
+        "checkingUpdate": "업데이트 확인 중…",
+        "updateUpToDate": "이미 최신 버전을 사용 중입니다.",
+        "updateUnavailable": "이 빌드에서는 업데이트를 사용할 수 없습니다. 다시 시도하거나 앱을 다시 열어 주세요.",
+        "updateError": "지금 업데이트를 확인할 수 없습니다. 다시 시도해 주세요.",
+        "learnerTitle": "이런! 잘 되지 않았어요.",
+        "learnerBody": "오늘 화면으로 돌아가거나 어른에게 도움을 요청해 보세요.",
+        "learnerBackToToday": "오늘로 돌아가기",
+        "learnerAskGrownUp": "어른에게 물어보기",
+        "learnerAskGrownUpHint": "도움을 받을 수 있도록 부모님, 선생님 또는 어른에게 이 화면을 보여 주세요.",
+        "learnerReadAloud": "소리 내어 읽기"
       },
       "pinPad": {
         "delete": "삭제"
@@ -25376,6 +25431,22 @@
       "practiceChallenge": "연습 도전",
       "movesTried": "시도한 횟수: {count}",
       "movesTriedWithTarget": "시도한 횟수: {count} · 목표: {target}"
+    },
+    "legal": {
+      "title": "법적 고지 및 정책",
+      "sub": "이용약관 및 개인정보 처리방침을 확인하세요.",
+      "termsOfUse": "이용약관",
+      "privacyPolicy": "개인정보 처리방침"
+    },
+    "parentalGate": {
+      "title": "어른에게 물어보세요",
+      "subtitle": "웹 링크를 열기 전에 어른이 이 질문에 답해야 합니다.",
+      "question": "{a} × {b}은(는) 얼마인가요?",
+      "inputLabel": "정답",
+      "inputPlaceholder": "숫자를 입력하세요",
+      "wrongAnswer": "틀렸습니다. 새 문제를 풀어 보세요.",
+      "continue": "계속",
+      "cancel": "취소"
     }
   },
   "homeworkHelper": {
@@ -34129,7 +34200,11 @@
       "reasonNoBackgroundDownload": "백그라운드에서 다운로드를 계속할 수 없어요.",
       "reasonRestartNotGuaranteed": "오프라인 재시작은 보장되지 않아요.",
       "reasonStorageQuotaVaries": "저장 공간은 브라우저마다 달라요.",
-      "purpose": "선택한 학습 자료를 오프라인에서도 사용할 수 있게 보관하세요."
+      "purpose": "선택한 학습 자료를 오프라인에서도 사용할 수 있게 보관하세요.",
+      "savedForLater": "나중에 보려고 저장됨",
+      "clockCheck": "기기의 날짜 및 시간 설정을 확인한 후 다시 연결해 주세요.",
+      "verifyUnavailable": "지금 이 기기에서는 다운로드를 확인할 수 없습니다.",
+      "storageInsufficient": "이 다운로드를 저장할 공간이 부족합니다. 공간을 확보한 후 다시 시도해 주세요."
     }
   },
   "oversight": {
@@ -37211,7 +37286,8 @@
     "retry": "다시 해 보기",
     "unavailable": "지금은 풀이를 가져오지 못했어요. 잠시 후 다시 해 보세요.",
     "verificationRequired": "확인된 풀이가 아직 준비되지 않았어요. 나중에 다시 해 보세요.",
-    "readAloud": "소리 내어 읽기"
+    "readAloud": "소리 내어 읽기",
+    "tellGrownUp": "어른에게 알리기"
   },
   "generatedLessonWorkspace": {
     "unsupported": "이 활동은 다른 방법이 필요해요. 작업은 저장되어 있어요.",
