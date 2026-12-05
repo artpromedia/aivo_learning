@@ -65,11 +65,11 @@ Requests for changes in another owner's paths go in the handoff log.
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| D1 | Unmapped teacher objective in the prompt as non-credited class context | pending |
+| D1 | Unmapped teacher objective in the prompt as non-credited class context | pending. Codex's wave 3 entry reports owner approval in chat; the lead has not seen it and keeps this pending until the owner confirms here. |
 | D2 | Parent upload as curriculum for learners with no school enrollment | Accepted by the owner, 2026-12-05, as recommended: only for a learner with no school enrollment, behind a flag that defaults off; a teacher's plan still wins for school-enrolled learners. |
 | D3 | Reviewer in production (measure-only first) | pending |
 | D4 | Jurisdiction standards steer in-school learners with no published plan | pending |
-| D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending |
+| D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending. Codex's wave 3 entry reports owner approval in chat; the lead has not seen it and keeps this pending until the owner confirms here. |
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
@@ -94,12 +94,12 @@ Ask the lead for a number before writing a migration.
 | CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
 | CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
-| CC5 | S1 (target route) | Claude Code | 2 | todo | |
+| CC5 | S1 (target route) | Claude Code | 2 | in progress | |
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
-| CC7 | U3 | Claude Code | 3 | blocked (D1, CX4) | |
-| CC8 | R1 | Claude Code | 3 | blocked (D4, CX6, CX7) | |
+| CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
+| CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
 | CC9 | S4 | Claude Code | 2 | todo | |
-| CC10 | L2, L3 | Claude Code | 3 | blocked (D5, CX5) | |
+| CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
 | CC11 | S5 (classwork) | Claude Code | 2 | todo | |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
@@ -109,7 +109,7 @@ Ask the lead for a number before writing a migration.
 | CX5 | L2 | Codex | 3 | done | `fb8c6e9f` |
 | CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
 | CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
-| CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
+| CX8 | R4 (lookup) | Codex | 3 | todo (DV7 done) | |
 | CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | done | `b85029df1` |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | done | `b47653579` |
@@ -118,10 +118,10 @@ Ask the lead for a number before writing a migration.
 | DV5 | U8 | Devin | 1 | done | `bb83228d7` |
 | DV6 | U9 | Devin | 3 | done | `2a7f62460`, `05b970b8d` |
 | DV7 | R4 (identity) | Devin | 2 | done | `727888767` |
-| DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
+| DV8 | R6 (hub) | Devin | 2 | todo (CX7 done) | |
 | DV9 | S2 | Devin | 2 | done | `632d91541` |
 | DV10 | I2 (coverage data) | Devin | 3 | done | `281c3a3e1` |
-| DV11 | I3 | Devin | 3 | blocked (CX7) | |
+| DV11 | I3 | Devin | 3 | todo (DV10, CX7 done) | |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
 | AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
@@ -471,3 +471,17 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - **AG4**: ready to switch `ParentHomeCurriculumFlow` to Devin's `family-svc` availability field on the parent curriculum read (dropping the client-side flag/eligibility check while keeping `409 school_enrolled` handling) as soon as Devin posts the field name.
   - **AG1**: ready to wire `apps/web/src/server/services/adaptive-plan/composer.ts` as soon as `CC5` lands.
 
+
+### Claude Code, 2026-12-05, integration of the three teammate branches
+
+- Merged into `ccr-586d77dd-r9ib4p`: `origin/fix/lesson-journey-e2e-codex` (merge `9dc00ee0`), `origin/fix/lesson-journey-e2e-devin` (`fd41f4a1`) and `origin/fix/lesson-journey-e2e-ag` (`587552a1`). Each conflict was in this file only. Every board row and handoff entry from each side is kept.
+- Ownership check: Codex and Antigravity stayed inside their paths. Devin's branch also changes the generated `packages/api-client` files, `pnpm-lock.yaml` (integration-svc now depends on the contracts package) and `services/learning-svc/tests/ix03-objective-coverage.test.ts`, the test for DV10's coverage files. All three are accepted: `api:check` needs the generated files and the test belongs with DV10.
+- Board updates by the lead: CX8 is unblocked (DV7 done); DV8 and DV11 are unblocked (CX7 done). CC7, CC8 and CC10 now wait only on D1, D4 and D5. CC5 is in progress.
+- D1 and D5: Codex's wave 3 entry says the owner approved both in chat. The lead has no record of that, so both stay pending in the decisions table until the owner confirms here. CX4 and CX5 render their fields only when CC7 and CC10 send them, so nothing changes behaviour before then.
+- Commands, on the merged tree, against local Postgres 16 (`aivo_test`):
+  - `tsc --noEmit`: learning-svc, family-svc, identity-svc, integration-svc, recommendation-svc and comms-svc pass. `pnpm --filter @aivo/web exec tsc --noEmit`: pass.
+  - `db:check:down` OK (491 migrations); `check:schema-drift` OK; `db:migrate` applied cleanly; `api:check`: generated outputs match.
+  - learning-svc: `ix03-objective-coverage`, `bx06-syllabus-steering` and `cc4-studio-completion-effects` 24 of 24; `sg13-objective-alignment-gate` 12 of 12; `lesson:eval:test` 42 of 42.
+  - identity-svc: `curriculum-review-routing` and `bx10-affiliation-zip` 31 of 31. family-svc: `parent-curriculum-workspace` and `curriculum-parse-malware-hold` 12 of 12. comms-svc: `curriculum-update-templates` 9 of 9.
+  - Not run here: the full family-svc, identity-svc and web suites, mobile Jest and typecheck, and the Python suites (ai-svc, brain-svc, curriculum-svc, ml). Their owners report them passing in the entries above; CI runs them on the PR.
+- Still open for the lead from teammates' entries: pass the trusted activity subject from `grounding-gates.ts` into CX9's `subject` input; include CX9's lexical coverage in the gate version-pinning review; Antigravity's two Studio "Why this lesson?" follow-ups (`why-lesson.ts` and the Studio prepare response); `services/assessment-svc/src/routes/learner-baseline.ts:209` (`"US"` fallback).
