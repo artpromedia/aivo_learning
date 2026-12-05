@@ -1307,15 +1307,15 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | todo | |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | todo | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | todo | |
-| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | todo | |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16 and tutor entitlements | |
+| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | doing | |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
 | CX4 | CT1, CT3 (content pipeline) | Codex | 2 | CC6, D4, D5 for flags | todo | |
 | CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex | 2 | DV4, DV7 | todo | |
 | CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
 | CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | todo | |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | doing | |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
@@ -1502,3 +1502,15 @@ For Antigravity (AG13):
 For Codex (CX9): pin Speech Buddy's lexicon to `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`. Load the patterns and replies from it rather than copying them. Your test should run its `routing`, `nonRouting` and `v1Distress` fixtures and its normalisation vectors through the Python screen. The file's `matching` field states the category and language rule.
 Requests: none.
 Open questions: for the owner, the three CC12 rows under "Specialist sign-off" need a named school mental-health clinician, a bilingual reviewer for the Spanish, and a person to verify crisis resources. Until a resource row is verified the screen shows no number, by design.
+
+### Codex, 2026-12-05 23:34 UTC, wave 1 / CX1, CX2, CX9
+
+Synced to `4941b5cc4` and verified CC0 (`f6b495a2`) and CC12 (`2d4eb678`). Rechecked the Wave 1 findings against this base. The legacy-level mapping already agrees across Python and TypeScript, including the guard against treating partner assistance alone as pre-symbolic.
+
+For Claude Code:
+
+- **Request DB-16** for CX1. Keep the old rows and lineage for parent-reviewed amendments. The replacement rows need the same academic domains and neutral knowledge-tracing priors at each legacy level, including on the SQL Discovery seed path. Please publish the version or lineage discriminator that identifies the retired seeds.
+- CX1 needs an authoritative, tenant-scoped source of each learner's plan-entitled tutors that also works for a background amendment job. The learner billing endpoint has learner-auth scope and its `allowed` result can reflect an exhausted usage allowance. Please confirm which service contract supplies plan entitlement independently of usage.
+- CX9 reads the CC12 fixture from its repository-relative path. Please include `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` at the same relative path in the shared Python service runtime image (`docker/Dockerfile.python-service`) before deploying CX9.
+
+For Devin: CX1 needs the DV4 canonical support-profile persistence shape and a shared fixture for the Python and TypeScript legacy-level tables. Please include those paths in the DV4 handoff.
