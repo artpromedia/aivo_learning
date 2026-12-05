@@ -15,6 +15,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   SUBNATIONAL_AUTHORITY_COUNTRIES,
+  lookupCurriculum,
   lookupCurriculumAsync,
   pendingReviewCurriculum,
   lookupCurriculumByCountry,
@@ -227,6 +228,36 @@ test("pendingReviewCurriculum carries a human-readable jurisdiction label", () =
   assert.equal(r.pending, true);
   assert.equal(r.jurisdiction, "US / CA / 94016");
   assert.equal(r.curriculumFramework, "");
+});
+
+test("pending review infers US only from a US-shaped ZIP", () => {
+  const nonUs = pendingReviewCurriculum({ zipCode: "SW1A 1AA" });
+  assert.equal(nonUs.country, null);
+  assert.equal(nonUs.jurisdiction, "SW1A 1AA");
+
+  const usZip = pendingReviewCurriculum({ zipCode: "94016-1234" });
+  assert.equal(usZip.country, "US");
+  assert.equal(usZip.jurisdiction, "US / 94016-1234");
+});
+
+test("the synchronous lookup only uses the CCSS default for US inputs", () => {
+  const noLocation = lookupCurriculum({});
+  assert.equal(noLocation.pending, true);
+  assert.equal(noLocation.country, null);
+  assert.equal(noLocation.curriculumFramework, "");
+
+  const unknownCountry = lookupCurriculum({ country: "ZZ" });
+  assert.equal(unknownCountry.pending, true);
+  assert.equal(unknownCountry.country, "ZZ");
+  assert.equal(unknownCountry.curriculumFramework, "");
+
+  const usZip = lookupCurriculum({ zipCode: "00000" });
+  assert.equal(usZip.country, "US");
+  assert.equal(usZip.curriculumFramework, "Common Core State Standards");
+
+  const explicitUs = lookupCurriculum({ country: "US" });
+  assert.equal(explicitUs.country, "US");
+  assert.equal(explicitUs.curriculumFramework, "Common Core State Standards");
 });
 
 test("lookupCurriculumByCountry is unchanged (still returns country_default for US)", () => {

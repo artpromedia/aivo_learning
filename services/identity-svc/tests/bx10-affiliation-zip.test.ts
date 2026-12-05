@@ -60,7 +60,13 @@ const PW =
 
 async function seed(
   db: any,
-  opts: { districtId?: string; districtName?: string; zipCode?: string; externalSchool?: Record<string, unknown> } = {},
+  opts: {
+    districtId?: string;
+    districtName?: string;
+    zipCode?: string;
+    country?: string | null;
+    externalSchool?: Record<string, unknown>;
+  } = {},
 ) {
   const { tenants, users, learners } = await import("@aivo/db");
   const { signJWT } = await import("@aivo/security");
@@ -91,6 +97,7 @@ async function seed(
       parentId: parent.id,
       name: "Kid",
       gradeLevel: "4",
+      country: opts.country ?? null,
       ...(opts.districtId ? { districtId: opts.districtId } : {}),
       ...(opts.districtName ? { districtName: opts.districtName } : {}),
       ...(opts.zipCode ? { zipCode: opts.zipCode } : {}),
@@ -131,6 +138,43 @@ function patch(app: any, learnerId: string, token: string, payload: Record<strin
     payload,
   });
 }
+
+test("a null-country learner still resolves a five-digit US ZIP through NCES", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db, { country: null });
+  assert.equal(learner.country, null);
+
+  const res = await patch(app, learner.id, parentToken, {
+    schoolingMode: "homeschool",
+    postalCode: "77002",
+    confirmed: true,
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().zipResolution.status, "single_candidate");
+
+  const row = await learnerRow(db, learner.id);
+  assert.equal(row.zipCode, "77002");
+  assert.equal((row.affiliationEvidence as any).zipResolution.dataSource, "nces_database");
+});
+
+test("a null-country learner keeps a non-US postal code typed without NCES lookup", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learner, parentToken } = await seed(db, { country: null });
+  assert.equal(learner.country, null);
+
+  const res = await patch(app, learner.id, parentToken, {
+    schoolingMode: "homeschool",
+    postalCode: "SW1A 1AA",
+    confirmed: true,
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().affiliation.zipCode, "SW1A 1AA");
+  assert.equal(res.json().zipResolution, undefined);
+
+  const row = await learnerRow(db, learner.id);
+  assert.equal(row.zipCode, "SW1A 1AA");
+  assert.equal((row.affiliationEvidence as any).zipResolution, undefined);
+});
 
 for (const mode of ["in_school", "hybrid", "homeschool", "not_in_school"] as const) {
   test(`${mode}: confirm saves the ZIP and its LEAID (77002 → Houston ISD)`, { skip: SKIP }, async () => {
@@ -302,7 +346,7 @@ for (const mode of ["in_school", "hybrid"] as const) {
 
 test("a malformed US postal code is a typed 400 and changes nothing", { skip: SKIP }, async () => {
   const { app, db } = await setup();
-  const { learner, parentToken } = await seed(db);
+  const { learner, parentToken } = await seed(db, { country: "US" });
   const res = await patch(app, learner.id, parentToken, {
     schoolingMode: "homeschool",
     postalCode: "77-0",
