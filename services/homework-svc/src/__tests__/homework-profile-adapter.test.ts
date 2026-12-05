@@ -34,3 +34,21 @@ describe("adaptHomeworkForProfile", () => {
     expect(adaptation.scaffolds.some((s) => s.toLowerCase().includes("timer"))).toBe(true);
   });
 });
+
+describe("speech is optional unless a verbal child is asked to speak (SL4)", () => {
+  it("never requires speech when an adult recorded speech as optional", () => {
+    expect(adaptHomeworkForProfile("ela", "reading", { functioningLevel: "STANDARD", speechOptional: true }).speechRequired).toBe(false);
+  });
+
+  it.each(["aac", "nonverbal", "sign", "typing"])("never requires speech for communication mode %s", (communicationMode) => {
+    expect(adaptHomeworkForProfile("ela", "reading", { functioningLevel: "STANDARD", communicationMode }).speechRequired).toBe(false);
+  });
+
+  it.each(["LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const)("never requires speech at %s", (functioningLevel) => {
+    expect(adaptHomeworkForProfile("ela", "reading", { functioningLevel }).speechRequired).toBe(false);
+  });
+
+  it("still invites a verbal child with no such record to speak", () => {
+    expect(adaptHomeworkForProfile("ela", "reading", { functioningLevel: "STANDARD", communicationMode: "verbal" }).speechRequired).toBe(true);
+  });
+});
