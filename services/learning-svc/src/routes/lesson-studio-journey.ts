@@ -26,6 +26,12 @@
  * real scorer (`countsTowardMastery`); a held, practice-only, review-pending,
  * observed or unscored step adds nothing, and a sequence with none of them
  * completes with no evidence row and no XP.
+ *
+ * Mastery credit is independent work only, as in the Lesson Shell: a counted
+ * `supported` step (a hint, revision after feedback, guided practice) is an
+ * attempt, never a correct answer, in `mastery_after` and in the evidence
+ * row's `correct`; the evidence row still reports it in `supports`. XP counts
+ * every counted step, supported ones included, as the Shell's stars do.
  */
 import { eq, and, ne } from "drizzle-orm";
 import { lessonSessions, lessonShellEvents } from "@aivo/db";
@@ -194,7 +200,9 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
         completedAt: now,
         sessionData: completedData,
         xpEarned: counted * 10,
-        masteryAfter: scored > 0 ? { [skillId]: Math.round((100 * counted) / scored) } : {},
+        // Independent correct over scored steps: the score later lessons read
+        // as the skill's current level (sequencer, step-up peers, next start).
+        masteryAfter: scored > 0 ? { [skillId]: Math.round((100 * (counted - supported)) / scored) } : {},
       })
       .where(and(eq(lessonSessions.id, ctx.lessonSessionId), ne(lessonSessions.status, "COMPLETED")))
       .returning({ id: lessonSessions.id });
@@ -210,7 +218,7 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
           scaffoldRung: 1,
           bridgeSkillIds: new Set<string>(),
           accessibilityFallbackEvents: 0,
-          perSkill: new Map([[skillId, { correct: counted, n: scored, supports: supported, hints: hinted }]]),
+          perSkill: new Map([[skillId, { correct: counted - supported, n: scored, supports: supported, hints: hinted }]]),
           profileRevisionId: ctx.resolved?.server.profileRevisionId ?? null,
           sourceSurface: "lesson_studio",
           modelVersion: ctx.generation.modelVersion.slice(0, 120),
