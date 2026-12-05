@@ -44,7 +44,15 @@
 // `reduced` subset) on keyed choice steps for standard-access plans so
 // generated scripts satisfy the LS4 participation gate's 3-option floor.
 // Bumping invalidates stale 2-choice rows cached under 2.2.0.
-export const LESSON_PROMPT_VERSION = "lesson-shell/2.3.0";
+// Objective-coverage alignment bumped 2.3.0 → 2.4.0 after the red-team
+// reviewer rejected generated lessons for objective_teaching_quality
+// (multi-part objectives practiced only in part, choice labels carrying the
+// definition being applied, worked examples left unfinished). The LESSON_SHELL
+// contract now requires the scored steps plus the check to cover every action
+// the objective names, forbids answer-bearing labels, and requires the teach
+// step's worked example to reach its finished answer. Same certification note:
+// any scorecard must be sealed against THIS value.
+export const LESSON_PROMPT_VERSION = "lesson-shell/2.4.0";
 
 /**
  * Version of the model policy (which model class/settings may write lesson
