@@ -156,14 +156,14 @@ env:
   # SOCIAL ships true: social buttons only render once AUTH_PROVIDER≠legacy,
   # and the OAuth apps are production-scoped (ID-021 instance).
   CLERK_PARENT_SIGNUP_ENABLED: "true"
-  # SMS: ON (2026-08-19). This flag decides only whether AIVO surfaces the
-  # phone lane; the Clerk dashboard COUNTRY ALLOWLIST decides what Clerk will
-  # actually deliver and is the primary SMS-pumping defense — set it (US + CA
-  # at launch) before this reaches production traffic, per
-  # docs/auth/clerk-sms-operations.md §2. Keep in lockstep with the web flag
-  # patched in infra/k8s/web/overlays/production. Contracting the allowlist,
-  # or flipping this back to "false", is the documented partial rollback (§4).
-  CLERK_SMS_ENABLED: "true"
+  # SMS: OFF for the account entry v2 launch (decision D1, 2026-12-05); it was
+  # ON from 2026-08-19. docs/auth/account-entry-v2-release.md step 2 turns off
+  # Clerk phone sign-up, sign-in and reset for the v2 cohort, which is now
+  # everyone. Keep in lockstep with the web flag patched in
+  # infra/k8s/web/overlays/production and the eas.json production profile.
+  # Re-enabling needs the Clerk dashboard COUNTRY ALLOWLIST first
+  # (docs/auth/clerk-sms-operations.md §2).
+  CLERK_SMS_ENABLED: "false"
   CLERK_SOCIAL_ENABLED: "true"
   # MIGRATION: APPLIED 2026-08-24 (cutover step 6). Gate evidence:
   #   1. migration reports reviewed — full-cohort dry-run 32751528690, apply

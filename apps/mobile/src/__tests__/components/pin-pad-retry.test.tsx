@@ -39,3 +39,18 @@ test("RT-03: the delete key shows a backspace glyph, not the menu glyph", () => 
   expect(names).toContain("backspace");
   expect(names).not.toContain("more");
 });
+
+// Decision D1 ships account entry v2, where PinGate renders the pad in variable mode (4-6 digits and Done).
+// RT-03 must hold there too.
+test("RT-03 (account entry v2): after a refused PIN the variable pad clears and accepts a second entry", async () => {
+  const onComplete = jest.fn(async (pin: string) => pin === "246800");
+  const ui = render(<PinPad variable onComplete={onComplete} />);
+  typePin(ui, "13579");
+  await act(async () => { fireEvent.press(ui.getByTestId("auth-pin-done")); });
+  await waitFor(() => expect(onComplete).toHaveBeenCalledWith("13579"));
+  expect(ui.getAllByTestId("auth-pin-dot-refused").length).toBe(6);
+  typePin(ui, "246800");
+  await act(async () => { fireEvent.press(ui.getByTestId("auth-pin-done")); });
+  await waitFor(() => expect(onComplete).toHaveBeenCalledTimes(2));
+  expect(onComplete).toHaveBeenLastCalledWith("246800");
+});

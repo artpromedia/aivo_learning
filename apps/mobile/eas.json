@@ -42,10 +42,12 @@
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
-        "EXPO_PUBLIC_CLERK_SMS_ENABLED": "true",
+        "EXPO_PUBLIC_CLERK_SMS_ENABLED": "false",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYWl2b2xlYXJuaW5nLmNvbSQ",
         "EXPO_PUBLIC_FOCUS_ENABLED": "false",
-        "EXPO_PUBLIC_ACTIVATION_V2": "false"
+        "EXPO_PUBLIC_ACTIVATION_V2": "true",
+        "EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2": "true",
+        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "false"
       }
     },
     "production-focus-future": {
@@ -55,12 +57,14 @@
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
-        "EXPO_PUBLIC_CLERK_SMS_ENABLED": "true",
+        "EXPO_PUBLIC_CLERK_SMS_ENABLED": "false",
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_live_Y2xlcmsuYWl2b2xlYXJuaW5nLmNvbSQ",
         "EXPO_PUBLIC_FOCUS_ENABLED": "true",
         "AIVO_FOCUS_IOS": "1",
         "AIVO_LESSON_LOCK_ANDROID": "1",
-        "EXPO_PUBLIC_ACTIVATION_V2": "false"
+        "EXPO_PUBLIC_ACTIVATION_V2": "true",
+        "EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2": "true",
+        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "false"
       },
       "ios": {
         "env": {
