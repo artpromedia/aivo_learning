@@ -363,11 +363,19 @@ test("SG06: a link commits the assignment outbox events and the audit row with t
   const published = outbox.filter(
     (e: any) => e.eventType === "curriculum.assignment.published" && e.aggregateId === body.assignmentId,
   );
-  assert.equal(published.length, 1, "one published event for the new assignment");
-  assert.ok(
-    outbox.some((e: any) => e.eventType === "curriculum.assignment.superseded"),
-    "the replaced assignment's superseded event is enqueued",
+  // One row per consumer: brain-svc re-plans pacing, learning-svc withdraws
+  // stored lessons written for the replaced curriculum (CC9).
+  assert.deepEqual(
+    published.map((e: any) => e.audience).sort(),
+    ["brain-svc", "learning-svc"],
+    "one published event per consumer for the new assignment",
   );
+  for (const audience of ["brain-svc", "learning-svc"]) {
+    assert.ok(
+      outbox.some((e: any) => e.eventType === "curriculum.assignment.superseded" && e.audience === audience),
+      `the replaced assignment's superseded event is enqueued for ${audience}`,
+    );
+  }
 
   const audits = await db
     .select()

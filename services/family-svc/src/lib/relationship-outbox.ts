@@ -9,10 +9,9 @@
  * best-effort bus is not allowed to be the only signal on a state-changing
  * hop — so every lifecycle transition ALSO enqueues an outbox row in the
  * same transaction as (or immediately with) the status write. The fleet-safe
- * drain loop in src/index.ts delivers rows with audience "assessment-svc" to
- * POST {ASSESSMENT_SVC_URL}/api/assessments/baseline/internal/relationship-event
- * with x-service-token auth, bounded retry, and dead-letter — never
- * fire-and-forget.
+ * drain loop in src/index.ts routes relationship rows to assessment-svc and
+ * curriculum rows to brain-svc or learning-svc, with x-service-token auth,
+ * bounded retry, and dead-letter — never fire-and-forget.
  */
 import {
   enqueueAdaptiveEvent,
@@ -129,10 +128,10 @@ function kindOf(row: OutboxDeliveryRow): string | null {
 
 /**
  * Deliver one family-svc outbox row (invoked by the drain loop in index.ts).
- * Only audience "assessment-svc" is produced here — anything else is a
- * producer bug and dead-letters for inspection. Non-2xx responses are
- * retryable failures (the outbox backoff owns retry policy); nothing is
- * dropped or faked.
+ * Only audiences "assessment-svc", "brain-svc", and "learning-svc" are
+ * produced here — anything else is a producer bug and dead-letters for
+ * inspection. The outbox backoff owns retry policy; nothing is dropped or
+ * faked.
  */
 export async function deliverFamilyOutboxRow(
   row: OutboxDeliveryRow,
@@ -188,10 +187,17 @@ async function deliverToService(
 async function deliverFamilyOutboxRowInner(
   row: OutboxDeliveryRow,
 ): Promise<OutboxDeliveryResult> {
-  // Curriculum publication events (syllabus-sync WS9) target brain-svc's
-  // pacing worker; everything else on this drain is the relationship rail.
+  // Curriculum publication events target brain-svc or learning-svc;
+  // everything else on this drain is the relationship rail.
   if (row.audience === "brain-svc") {
     return deliverToService(row, (process.env.BRAIN_SVC_URL || "").trim(), "brain_svc_url_unset");
+  }
+  if (row.audience === "learning-svc") {
+    return deliverToService(
+      row,
+      (process.env.LEARNING_SVC_URL || "").trim(),
+      "learning_svc_url_unset",
+    );
   }
   if (row.audience !== RELATIONSHIP_EVENT_AUDIENCE) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };

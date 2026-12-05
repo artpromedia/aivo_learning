@@ -179,6 +179,22 @@ function activate(target: ReactTestInstance) {
   fireEvent(target, "accessibilityAction", { nativeEvent: { actionName: "activate" } });
 }
 
+type HostJson = { type: string; children: Array<HostJson | string> | null };
+
+/**
+ * Strings rendered outside a host Text. React Native throws "Text strings must
+ * be rendered within a <Text> component" for each one on a device, but the test
+ * renderer accepts them, so a test has to look. Mobile E2E run 47551349475 hit
+ * one: the Studio hint control rendered its label straight inside ScanTarget's
+ * View, and a lesson with a hint opened on the error boundary after Start.
+ */
+function bareStrings(node: HostJson | HostJson[] | string | null, parent = "root"): string[] {
+  if (node === null) return [];
+  if (typeof node === "string") return parent === "Text" ? [] : [`${parent}: ${node}`];
+  if (Array.isArray(node)) return node.flatMap((child) => bareStrings(child, parent));
+  return (node.children ?? []).flatMap((child) => bareStrings(child, node.type));
+}
+
 describe("generated lesson workspaces mounted through native StepActivity", () => {
   it.each([
     ["mark", { action: "mark", selectedIds: ["option:0"] }, () => fireEvent.press(screen.getByRole("button", { name: "One" }))],
@@ -535,6 +551,7 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     for (const label of ["Get a hint", "Use saved", "Use my latest", "Change my answer", "Exit"]) {
       expect(screen.getByRole("button", { name: label }).props.accessibilityActions).toEqual([{ name: "activate" }]);
     }
+    expect(bareStrings(screen.toJSON() as HostJson | HostJson[] | null)).toEqual([]);
     const surfaceAction = screen.getByRole("button", { name: "One" });
     expect(surfaceAction.props.accessibilityRole).toBe("button");
     expect(surfaceAction.props.accessibilityLabel).toBe("One");

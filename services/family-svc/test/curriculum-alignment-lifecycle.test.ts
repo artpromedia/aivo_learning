@@ -337,14 +337,14 @@ test("upload → parse job → NEEDS_REVIEW draft with units/objectives/pending 
 
   // Drain the durable job directly (the inline kick raced the test).
   const { runOneParseJob } = await import("../src/lib/curriculum-parse.js");
-  let out = await runOneParseJob(db);
+  let out = await runOneParseJob(db, new Date(), { tenantIds: [tenant.id] });
   // The inline kick may already have consumed it; poll document state.
   const { curriculumDocuments, curriculumVersions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   for (let i = 0; i < 20; i++) {
     const [doc] = await db.select().from(curriculumDocuments).where(eq(curriculumDocuments.id, docId));
     if (doc.parseStatus === "parsed") break;
-    out = await runOneParseJob(db);
+    out = await runOneParseJob(db, new Date(), { tenantIds: [tenant.id] });
     await new Promise((r) => setTimeout(r, 100));
   }
   const [doc] = await db.select().from(curriculumDocuments).where(eq(curriculumDocuments.id, docId));
@@ -399,7 +399,7 @@ test("invalid standards block publish; valid ones publish assignments + hub conn
   for (let i = 0; i < 30; i++) {
     const [d] = await db.select().from(cdocs).where(eq0(cdocs.id, docId0));
     if (d.parseStatus === "parsed") break;
-    await runOneParseJob(db);
+    await runOneParseJob(db, new Date(), { tenantIds: [tenant.id] });
     await new Promise((r) => setTimeout(r, 100));
   }
   const versions = await app.inject({
@@ -529,7 +529,7 @@ test("invalid standards block publish; valid ones publish assignments + hub conn
   for (let i = 0; i < 30; i++) {
     const [d] = await db.select().from(cdocs).where(eq0(cdocs.id, docId2));
     if (d.parseStatus === "parsed") break;
-    await runOneParseJob(db);
+    await runOneParseJob(db, new Date(), { tenantIds: [tenant.id] });
     await new Promise((r) => setTimeout(r, 100));
   }
   const v2list = await app.inject({

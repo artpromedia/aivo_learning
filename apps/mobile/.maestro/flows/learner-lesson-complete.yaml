@@ -141,10 +141,19 @@ tags:
 # (run 33433327407, android shard 3). Lifecycle waits ride stable ids;
 # translated copy stays free to change. Invariant W1: the step counter id
 # must NOT exist yet on the welcome screen.
+#
+# The wait covers the prepare path the server and app are built for:
+# learning-svc holds the POST for up to AIVO_PREPARE_INTERACTIVE_BUDGET_MS
+# (25 s) and then answers 202 `preparing`; the app polls every 2 s for up to
+# PREPARE_RECONCILE_BUDGET_MS (120 s) before it shows an error. A 30 s wait
+# failed a lesson that was served: PR #550 run 47520071401, iOS shard 1,
+# POST 202 after 25.3 s, ready 200 at 30.2 s, assertion failed at 32 s
+# (Android shard 1 showed the same preparing card at 34 s). Past 120 s the
+# app itself gives up, so a longer wait proves nothing more.
 - extendedWaitUntil:
     visible:
       id: "lesson-root-welcome"
-    timeout: 30000
+    timeout: 120000
 # A resume offer (the durable in-progress session an earlier attempt or run
 # abandoned) is declined by its contract id, and Start is revealed on every
 # form factor and font scale: helpers/reveal-lesson-start.yaml (budgets and

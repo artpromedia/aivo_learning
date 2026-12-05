@@ -635,7 +635,7 @@ test("the real parse worker on an unreadable file never turns its filename into 
   // until this plan has converged or the job is exhausted.
   let row = await planRow(db, plan.id);
   for (let i = 0; i < 12 && row.state === "PROCESSING"; i++) {
-    const ran = await runOneParseJob(db, new Date(Date.now() + (i + 1) * 3600_000));
+    const ran = await runOneParseJob(db, new Date(Date.now() + (i + 1) * 3600_000), { tenantIds: [ids.tenantId] });
     if (!ran.ran) break;
     row = await planRow(db, plan.id);
   }
