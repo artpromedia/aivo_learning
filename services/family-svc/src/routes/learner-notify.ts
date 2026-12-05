@@ -14,6 +14,14 @@
  *   NO FREE TEXT, ever. `reason` is a closed enum. A learner asking for help
  *   is never asked why, and nothing they could type reaches an adult inbox.
  *
+ *   The adult who can act now is told (special-needs D7). In a school
+ *   session that is the supervising teacher on the roster, the canonical IEP
+ *   case manager and the parent; at home, the parent. A school-enrolled
+ *   learner is never told "no adult": with nobody else on file the school's
+ *   designated contact is told. "Unresponsive" and "I feel sick" also reach
+ *   the school nurse once one can be named (DB-08). The response names who
+ *   was told (`deliveredTo`) so the learner can see it.
+ *
  *   The response is unambiguous about acceptance. The learner surface has to
  *   show an honest queued state when it is offline, so this route either
  *   returns 201 with a real notification id, or it fails with a status the
@@ -21,48 +29,180 @@
  *   adult will see.
  */
 import { FastifyInstance } from "fastify";
-import { eq } from "drizzle-orm";
-import { learners, parentNotifications } from "@aivo/db";
+import { and, eq, inArray, isNull } from "drizzle-orm";
+import { classroomEnrollments, classrooms, learners, parentNotifications, spedTeamMemberships, users } from "@aivo/db";
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { authenticateRequest, isUuid, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { learnerNotifySchema } from "./schemas.js";
 import { familyRouteLog } from "../lib/route-log.js";
 
-export const LEARNER_NOTIFY_REASONS = ["get_my_adult", "need_help", "pin_help"] as const;
+export const LEARNER_NOTIFY_REASONS = [
+  "get_my_adult",
+  "need_help",
+  "pin_help",
+  "unresponsive",
+  "feel_sick",
+  "break",
+  "too_hard",
+  "too_loud",
+  "i_feel_bad",
+  "quiet",
+] as const;
 export type LearnerNotifyReason = (typeof LEARNER_NOTIFY_REASONS)[number];
+export type AdultAlertUrgency = "high" | "normal" | "low";
+export type AdultRecipientRole = "parent" | "teacher" | "case_manager" | "school_contact";
 
 /**
- * Closed mapping from reason to the parent-inbox row. The type strings are
- * what the parent inbox groups on, so `pin_help` reuses the type the existing
- * pin-gate route already writes rather than inventing a second one for the
- * same event. Titles name the learner and the ask, nothing else: the adult
- * finds out what is going on by being there.
+ * Closed mapping from reason to the inbox row. The type strings are what the
+ * inboxes group on, so `pin_help` reuses the type the existing pin-gate route
+ * already writes. Titles name the learner and the ask, nothing else: the
+ * adult finds out what is going on by being there.
  */
 const NOTIFICATION_BY_REASON: Record<
   LearnerNotifyReason,
-  { type: string; urgency: "high" | "normal"; title: (who: string) => string }
+  { type: string; urgency: AdultAlertUrgency; title: (who: string) => string }
 > = {
-  get_my_adult: {
-    type: "learner_adult_request",
+  get_my_adult: { type: "learner_adult_request", urgency: "high", title: (who) => `${who} is asking for you` },
+  need_help: { type: "learner_help_request", urgency: "normal", title: (who) => `${who} asked for help` },
+  pin_help: { type: "pin_gate_help_requested", urgency: "high", title: (who) => `${who} needs help signing in` },
+  unresponsive: {
+    type: "learner_unresponsive",
     urgency: "high",
-    title: (who) => `${who} is asking for you`,
+    title: (who) => `${who} has stopped responding in a lesson: please check on them now`,
   },
-  need_help: {
-    type: "learner_help_request",
-    urgency: "normal",
-    title: (who) => `${who} asked for help`,
-  },
-  pin_help: {
-    // Same type the parent-session pin-gate route writes, so both paths land
-    // in one row shape in the inbox.
-    type: "pin_gate_help_requested",
-    urgency: "high",
-    title: (who) => `${who} needs help signing in`,
-  },
+  feel_sick: { type: "learner_feels_sick", urgency: "high", title: (who) => `${who} says they feel sick` },
+  break: { type: "learner_break_request", urgency: "low", title: (who) => `${who} asked for a break` },
+  too_hard: { type: "learner_too_hard", urgency: "low", title: (who) => `${who} says the work feels too hard` },
+  too_loud: { type: "learner_too_loud", urgency: "low", title: (who) => `${who} says it is too loud` },
+  i_feel_bad: { type: "learner_feels_bad", urgency: "normal", title: (who) => `${who} says they feel bad` },
+  quiet: { type: "learner_quiet_request", urgency: "low", title: (who) => `${who} asked for somewhere quiet` },
 };
 
-export async function registerLearnerNotifyRoutes(app: FastifyInstance) {
+export interface AdultRecipient {
+  userId: string;
+  role: AdultRecipientRole;
+  name: string | null;
+}
+
+export interface StaffAlertDelivery {
+  recipient: AdultRecipient;
+  learnerId: string;
+  requestKey: string;
+  type: string;
+  title: string;
+  urgency: AdultAlertUrgency;
+}
+
+/** Delivers one staff alert; resolves to a delivery id, or null when it was not delivered. */
+export type StaffAlertDeliverer = (delivery: StaffAlertDelivery) => Promise<string | null>;
+
+/** Staff alerts go through comms-svc's in-app path (it also pushes to the adult's devices). */
+export const deliverStaffAlertViaComms: StaffAlertDeliverer = async (d) => {
+  const base = (process.env.COMMS_SVC_URL || "").trim().replace(/\/$/, "");
+  if (!base) {
+    familyRouteLog.logger.error({ role: d.recipient.role }, "adult alert not delivered to staff: COMMS_SVC_URL is not configured");
+    return null;
+  }
+  try {
+    const res = await fetch(`${base}/api/comms/internal/in-app-notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-internal-key": internalSenderSecret("INTERNAL_SERVICE_KEY") },
+      body: JSON.stringify({
+        parentId: d.recipient.userId,
+        learnerId: d.learnerId,
+        category: "adult_alert",
+        template: d.type,
+        title: d.title,
+        link: `/teacher/learners/${d.learnerId}`,
+        eventKey: `adult-alert:${d.requestKey}:${d.recipient.userId}`,
+      }),
+    });
+    if (!res.ok) {
+      familyRouteLog.logger.error({ status: res.status, role: d.recipient.role }, "adult alert rejected by comms-svc");
+      return null;
+    }
+    const out = (await res.json().catch(() => null)) as { id?: string; status?: string } | null;
+    return out?.id ?? (out?.status === "duplicate" || out?.status === "created" ? d.requestKey : null);
+  } catch (err: any) {
+    familyRouteLog.logger.error({ err: err?.message, role: d.recipient.role }, "adult alert delivery to comms-svc failed");
+    return null;
+  }
+};
+
+/**
+ * Who must hear this learner's call right now (D7). A learner with an active
+ * classroom enrollment is in a school context: the classroom teachers and
+ * the canonical IEP case manager are told alongside the parent, and when
+ * none of them is on file, the school's administrators stand in as its
+ * designated contact until named safeguarding contacts exist (DB-08).
+ */
+export async function resolveAdultRecipients(
+  db: any,
+  learner: { id: string; tenantId: string; parentId: string | null },
+): Promise<{ schoolEnrolled: boolean; recipients: AdultRecipient[] }> {
+  const recipients: AdultRecipient[] = [];
+  const seen = new Set<string>();
+  const add = (userId: string | null | undefined, role: AdultRecipientRole, name: string | null) => {
+    if (!userId || !isUuid(userId) || seen.has(userId)) return;
+    seen.add(userId);
+    recipients.push({ userId, role, name });
+  };
+
+  const rooms: Array<{ schoolId: string; teacherId: string | null; teacherName: string | null }> = await db
+    .select({ schoolId: classrooms.schoolId, teacherId: classrooms.teacherId, teacherName: users.name })
+    .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+    .leftJoin(users, eq(users.id, classrooms.teacherId))
+    .where(and(eq(classroomEnrollments.learnerId, learner.id), isNull(classroomEnrollments.removedAt)));
+  const schoolEnrolled = rooms.length > 0;
+
+  // A roster-provisioned placeholder parent (no email, so nobody can sign in
+  // to read it) is not an adult who will see the call.
+  if (learner.parentId) {
+    const [parent] = await db
+      .select({ name: users.name, email: users.email })
+      .from(users)
+      .where(eq(users.id, learner.parentId))
+      .limit(1);
+    if (parent?.email) add(learner.parentId, "parent", parent.name ?? null);
+  }
+  if (!schoolEnrolled) return { schoolEnrolled, recipients };
+
+  for (const room of rooms) add(room.teacherId, "teacher", room.teacherName);
+
+  const caseManagers: Array<{ personId: string; name: string | null }> = await db
+    .select({ personId: spedTeamMemberships.personId, name: users.name })
+    .from(spedTeamMemberships)
+    .leftJoin(users, eq(users.id, spedTeamMemberships.personId))
+    .where(
+      and(
+        eq(spedTeamMemberships.learnerId, learner.id),
+        eq(spedTeamMemberships.tenantId, learner.tenantId),
+        eq(spedTeamMemberships.role, "case_manager"),
+        eq(spedTeamMemberships.state, "active"),
+      ),
+    );
+  for (const cm of caseManagers) add(cm.personId, "case_manager", cm.name);
+
+  if (recipients.length === 0) {
+    const schoolIds = [...new Set(rooms.map((r) => r.schoolId))];
+    const contacts: Array<{ id: string; name: string | null }> = await db
+      .select({ id: users.id, name: users.name })
+      .from(users)
+      .where(and(inArray(users.schoolId, schoolIds), eq(users.role, "SCHOOL_ADMIN")));
+    for (const c of contacts) add(c.id, "school_contact", c.name);
+  }
+  return { schoolEnrolled, recipients };
+}
+
+export interface LearnerNotifyOptions {
+  deliverStaffAlert?: StaffAlertDeliverer;
+}
+
+export async function registerLearnerNotifyRoutes(app: FastifyInstance, options: LearnerNotifyOptions = {}) {
   const db = (app as any).db;
+  const deliverStaffAlert = options.deliverStaffAlert ?? deliverStaffAlertViaComms;
 
   app.post("/api/family/notify", { schema: learnerNotifySchema }, async (request: any, reply: any) => {
     const claims = await authenticateRequest(request, reply);
@@ -96,36 +236,73 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance) {
     if (!learnerRow) {
       return reply.code(404).send({ error: "Learner not found" });
     }
-    // No adult on file means nobody would ever see this. Say so rather than
-    // returning a 201 the learner surface would render as "an adult is coming".
-    if (!learnerRow.parentId || !isUuid(learnerRow.parentId)) {
+    const parentId = learnerRow.parentId && isUuid(learnerRow.parentId) ? learnerRow.parentId : null;
+    const { schoolEnrolled, recipients } = await resolveAdultRecipients(db, {
+      id: learnerId,
+      tenantId: learnerRow.tenantId,
+      parentId,
+    });
+    // A learner outside school with no adult on file: nobody would ever see
+    // this. Say so rather than a 201 the surface would render as "an adult is
+    // coming". A school-enrolled learner never gets this answer.
+    if (recipients.length === 0 && !schoolEnrolled) {
       return reply.code(409).send({ error: "no_adult_to_notify" });
     }
 
     const spec = NOTIFICATION_BY_REASON[reason as LearnerNotifyReason];
     const who = learnerRow.name && learnerRow.name.length > 0 ? learnerRow.name : "Your learner";
+    const requestKey = crypto.randomUUID();
+    const delivered: Array<{ id: string; recipient: AdultRecipient }> = [];
+    let parentCreatedAt: Date | string | null = null;
 
-    let row: { id: string; createdAt: Date | string | null } | undefined;
-    try {
-      [row] = await db
-        .insert(parentNotifications)
-        .values({
-          parentId: learnerRow.parentId,
-          learnerId,
-          type: spec.type,
-          title: spec.title(who),
-          actionUrl: `/parent/learners/${learnerId}`,
-          urgency: spec.urgency,
-        })
-        .returning();
-    } catch (err: any) {
-      familyRouteLog.logger.warn({ err: err?.message }, "learner adult-notify insert failed");
+    for (const recipient of recipients) {
+      if (recipient.role === "parent") {
+        try {
+          const [row] = await db
+            .insert(parentNotifications)
+            .values({
+              parentId: recipient.userId,
+              learnerId,
+              type: spec.type,
+              title: spec.title(who),
+              actionUrl: `/parent/learners/${learnerId}`,
+              urgency: spec.urgency,
+            })
+            .returning();
+          if (row) {
+            delivered.push({ id: row.id, recipient });
+            parentCreatedAt = row.createdAt ?? null;
+          }
+        } catch (err: any) {
+          familyRouteLog.logger.warn({ err: err?.message }, "learner adult-notify insert failed");
+        }
+        continue;
+      }
+      const id = await deliverStaffAlert({
+        recipient,
+        learnerId,
+        requestKey,
+        type: spec.type,
+        title: spec.title(who),
+        urgency: spec.urgency,
+      });
+      if (id) delivered.push({ id, recipient });
     }
+
     // Fail loud. The learner surface queues on a non-2xx and keeps showing
     // "will send", which is true; a fabricated success would not be.
-    if (!row) {
+    if (delivered.length === 0) {
+      if (schoolEnrolled) {
+        familyRouteLog.logger.error(
+          { recipientCount: recipients.length, reason },
+          "school-enrolled learner's adult alert reached nobody",
+        );
+      }
       return reply.code(503).send({ error: "notify_unavailable" });
     }
+
+    const requestId = delivered.find((d) => d.recipient.role === "parent")?.id ?? delivered[0]!.id;
+    const deliveredTo = delivered.map((d) => ({ role: d.recipient.role, name: d.recipient.name }));
 
     await emitFamilyAudit({
       db,
@@ -133,23 +310,28 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance) {
       eventType: "LEARNER_ADULT_NOTIFY",
       tenantId: learnerRow.tenantId,
       learnerId,
-      resourceId: row.id,
+      resourceId: requestId,
       actor: { userId: claims.sub, role: claims.role },
-      details: { reason, urgency: spec.urgency, notificationType: spec.type },
+      details: {
+        reason,
+        urgency: spec.urgency,
+        notificationType: spec.type,
+        schoolEnrolled,
+        deliveredRoles: deliveredTo.map((d) => d.role),
+        undeliveredCount: recipients.length - delivered.length,
+      },
     });
 
+    const createdAt = parentCreatedAt as Date | string | null;
     return reply.code(201).send({
-      requestId: row.id,
-      // Explicit acceptance flag: the row exists and the adult's inbox has it.
+      requestId,
+      // Explicit acceptance flag: at least one adult's inbox has it.
       accepted: true,
       reason,
       urgency: spec.urgency,
+      deliveredTo,
       createdAt:
-        row.createdAt instanceof Date
-          ? row.createdAt.toISOString()
-          : typeof row.createdAt === "string"
-            ? row.createdAt
-            : null,
+        createdAt instanceof Date ? createdAt.toISOString() : typeof createdAt === "string" ? createdAt : new Date().toISOString(),
     });
   });
 }
