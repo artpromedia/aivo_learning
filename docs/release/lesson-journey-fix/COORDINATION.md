@@ -78,7 +78,8 @@ Requests for changes in another owner's paths go in the handoff log.
 
 | Number | Holder | Purpose | Status |
 | --- | --- | --- | --- |
-| 0473 | next free | | |
+| 0473 | Claude Code (lead) | `learners.country` drops its `'US'` default (R4, DV7 request) | done |
+| 0474 | next free | | |
 
 Ask the lead for a number before writing a migration.
 
@@ -241,3 +242,15 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - The owner accepted D8. Commit `b2859f5d`: a Studio session's `mastery_after` and its `adaptive_mastery_evidence.correct` now count independent work only (counted minus supported, over scored). A supported step stays visible in `supports`, in the observation (`supported: true`) and in the summary's `independent.supported`. XP unchanged. Past rows are not rewritten; the latest-score rule replaces an inflated score at the next lesson on that skill. How many existing Studio rows are affected needs a read-only count in production, which the lead does not run.
 - For Devin (DV10): Studio evidence rows written from now on have `correct` without supported steps, the same meaning as Shell rows.
 - Commands, in `services/learning-svc`, against a local migrated Postgres 16: `tsc --noEmit` pass. CC4 suite 7 of 7 (1 new). ls3 journey 5, ls3 work 11, s5 adult review 4, c17 work evidence 17, ls3 discovery-release 3, ls3 today-source 3, b16 5, reconciler 2, s8 8: all pass.
+
+### Claude Code, 2026-12-05, lead items requested by Devin
+
+- Done on `ccr-586d77dd-r9ib4p` (one commit, see `git log`):
+  - `PublicationAuthorityLevel` now includes `"parent"` (`packages/db/src/curriculum-publication.ts`). Devin: the narrow cast in the parent publish route can go when you next touch it.
+  - Migration 0473 drops the `'US'` default on `learners.country`; the drizzle schema matches. Existing rows are not rewritten, because a default-written `'US'` cannot be told apart from a confirmed one. Applied to the local test DB; `db:check:down` and `check:schema-drift` pass.
+  - `ci/components.json`: family-svc builds with `EXTRA_APK_PACKAGES="tesseract-ocr tesseract-ocr-data-eng poppler-utils"`.
+  - `infra/k8s/base/clamav.yaml`: the family-svc comment now describes the DV6 parse hold (rescan before parse when `NODE_ENV=production` or `CURRICULUM_AV_REQUIRED=true`; infected fails; unavailable stays `scan_pending` with an alert, no attempt used).
+  - `packages/db/src/schema/syllabus-uploads.ts`: the comment says the POST is retired. Migration 0144 is left as written: applied migrations are history.
+- Not done here: the read-time `"US"` fallbacks that still turn an unknown country into US after 0473. On Devin's branch: `services/identity-svc/src/services/curriculum-lookup.ts:1119` (reviewer label) and `:1408` (no ZIP and no country returns CCSS labelled US), and `services/identity-svc/src/routes/affiliation.ts:755`. Devin owns these. `services/assessment-svc/src/routes/learner-baseline.ts:209` has no owner on this board; the lead will take it with the integration.
+- RLS runtime checks: CI's `db-certification-family` leg provisions the `app_runtime` login with `node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc --github-env`. Locally, `--env-out <file>` writes the variable instead. Until then, record the two checks as not run, not passed.
+

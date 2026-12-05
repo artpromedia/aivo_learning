@@ -1,7 +1,9 @@
 /**
  * Teacher syllabus uploads (family-svc teacher pipeline).
  *
- * One row per file a teacher uploads via POST /api/family/teacher/syllabus.
+ * One row per file a teacher uploaded via the retired POST
+ * /api/family/teacher/syllabus (DV5 removed it; teacher uploads now go
+ * through the curriculum workspace). The GET list still reads these rows.
  * The file body lives in object storage (S3/Hetzner or a local dir in dev);
  * this row is the durable record the teacher-facing list reads, plus the
  * deterministic subject-alignment result computed at upload time:

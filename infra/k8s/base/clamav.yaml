@@ -14,10 +14,17 @@
 #       - infected    → upload rejected, document row marked infected (410 on
 #                       later download attempts)
 #       - unreachable → scanStatus "unavailable" recorded honestly on the row;
-#                       the pipeline proceeds but never claims "clean".
-# family-svc opts in via `CLAMAV_HOST`; assessment-svc prod/staging REQUIRES
-# the scan — an unset CLAMAV_HOST there holds uploads (503) rather than
-# skipping the scan (WS7).
+#                       never "clean".
+#       - parse (lib/curriculum-parse.ts): with NODE_ENV=production or
+#         CURRICULUM_AV_REQUIRED=true, a document that is not "clean" is
+#         rescanned before parsing. Infected → the parse fails; scanner
+#         unreachable or CLAMAV_HOST unset → the job stays scan_pending with
+#         an alert and retries without using an attempt (D7). Outside those
+#         settings the parse proceeds.
+# family-svc reads `CLAMAV_HOST` from its ExternalSecret (aivo-{staging,prod}/
+# family-svc, property CLAMAV_HOST); assessment-svc prod/staging REQUIRES the
+# scan — an unset CLAMAV_HOST there holds uploads (503) rather than skipping
+# the scan (WS7).
 # Because assessment-svc prod fails closed, clamd must stay healthy — hence a
 # single durable Deployment + Service here, enabled via
 # scripts/setup-iep-clamav.sh (which proves EICAR detection through this
