@@ -781,3 +781,23 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - `5f744a0e` wraps the label in `Text`. The hint test now walks the rendered tree and fails on any string outside a host `Text`; it fails on `View: Get a hint` without the fix. This is Antigravity's file; the owner asked the lead to fix CI failures directly.
 - Not fixed here: in the same run, Android `learner-lesson-complete` waited the full 120 s and ended on staging's `lesson_generation_unavailable` refusal for Nova. That is a server answer from `02923b55`, so the deploy of `fbbe8401` comes before judging it.
 - Commands: `apps/mobile` `npm ci`; `jest` `lessonShellGeneratedWorkspace` 34/34 (33/34 with the fix reverted), all `src/__tests__/components/lesson*` 252/252; `tsc --noEmit` clean; `eslint` on both files: no errors (one existing hooks warning at line 406).
+
+### Claude Code, 2026-12-05 21:10 UTC, mobile lesson flows: generated Studio steps could not be tapped
+
+- Android shard 1 on `ea67918b` (run 47560151551) got both lesson flows past the welcome and the hint, then stalled them for all 40 iterations on a generated "mark" step: a prompt about the corner of a sheet of paper, three options and Send.
+- Cause 1: every control in the generated workspaces (Studio Send, hint, exit, conflict choices, revise, start fresh, and all generated-activity controls) was a `ScanTarget` around `Text`. Without `asChild`, `ScanTarget` renders a `View` with accessibility handlers only, so switch scanning and screen readers could use the controls but a finger press did nothing. A Jest probe confirmed `fireEvent.press` on Send never called `onAnswer`.
+- Cause 2: the options and Send had no contract ids, so a walk had nothing positional to tap.
+- `57ae33c2`:
+  - These controls are now studio `Action`s (Pressables) registered with scanning through `StudioActionScanContext`, with ids `studio-*` and `activity-*`.
+  - `StudioWorkSurface` gives mark options and order tiles the positional ids `studio-option-N` and `studio-tile-N`.
+  - New helper `.maestro/helpers/drive-generated-studio.yaml` picks the first option. After each "not yet" it moves the pick one option down. It taps Send only while Send is enabled, after the docked-bar settle. All three lesson walks call it after the teaching studio.
+  - The id audit and `e2e-coverage` now also read `packages/studio-slices/src/native`, which the app imports.
+- Owners: `apps/mobile` is Antigravity's and `packages/studio-slices` is shared. The owner asked the lead to fix E2E failures directly.
+- Not driven yet: compose, sketch, board and observe Studio tasks have no positional ids, and multi-pick mark tasks are not handled.
+- Commands:
+  - `jest` `lessonShellGeneratedWorkspace`: 37/37. The three new finger-press cases fail without the change.
+  - `jest` on all of `src/__tests__/components`: 2868/2868.
+  - `npm test` (node): 1562/1562. The new walk-simulator case fails when the flow lacks the helper.
+  - `audit-maestro-flows` and `lint-maestro-tags`: clean.
+  - `tsc --noEmit`: clean.
+  - `eslint`: no errors (one existing hooks warning).
