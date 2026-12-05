@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 119,
         "registered": 119,
-        "controls": 305
+        "controls": 302
       }
     },
     "repo": {
       "routes": 501,
       "apis": 338,
       "screens": 119,
-      "controls": 1859
+      "controls": 1856
     }
   },
   "routes": [
@@ -15997,6 +15997,12 @@
             "path": "/api/family/learners/${encodeURIComponent(learnerId)}/gradebook"
           },
           {
+            "name": "getSpecialNeeds",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": "/api/learn/special-needs/${encodeURIComponent(learnerId)}"
+          },
+          {
             "name": "inviteParent",
             "wire": "service",
             "store": "services/family-svc",
@@ -16793,40 +16799,16 @@
             "path": "/api/engagement/learners/${encodeURIComponent(id)}/state"
           },
           {
-            "name": "getLeaderboard",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/siblings/${encodeURIComponent(learnerId)}/leaderboard"
-          },
-          {
             "name": "listChallenges",
             "wire": "service",
             "store": "services/engagement-svc",
             "path": "/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}"
           },
           {
-            "name": "listQuestProgress",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/quests/progress/${encodeURIComponent(learnerId)}"
-          },
-          {
             "name": "listQuestWorlds",
             "wire": "service",
             "store": "services/engagement-svc",
             "path": "/api/engagement/quests/worlds"
-          },
-          {
-            "name": "listShopItems",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/shop/items"
-          },
-          {
-            "name": "purchaseShopItem",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/shop/purchase"
           }
         ]
       },
