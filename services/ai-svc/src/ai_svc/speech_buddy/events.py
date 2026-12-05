@@ -553,10 +553,13 @@ class EventEmitter:
         self._emit(EVT_SAFETY_FLAG, payload)
         if flag.severity != "hard":
             return
-        # Resolve guardian contact when one wasn't passed in. The resolver
-        # can call family-svc; on failure we still dispatch — comms-svc
-        # always pages the on-call safety moderator for hard flags.
-        if guardian_email is None and self._resolve_guardian is not None and learner_id:
+        category = flag.safety_category or flag.category
+        # A disclosure may name a guardian. Until comms can resolve the
+        # school's designated reporter, its moderator is the safe handoff.
+        # Generated output also never represents a learner disclosure.
+        if category == "abuse_disclosure" or flag.source == "buddy_output":
+            guardian_email = None
+        elif guardian_email is None and self._resolve_guardian is not None and learner_id:
             try:
                 guardian_email = await self._resolve_guardian(
                     learner_id=learner_id, tenant_id=tenant_id
@@ -572,7 +575,7 @@ class EventEmitter:
         body = {
             "to": guardian_email,
             "learnerIdHash": learner_id_hash,
-            "category": flag.category,
+            "category": category,
             "severity": flag.severity,
             "correlationId": flag.correlation_id,
             "ageBand": age_band,
@@ -621,7 +624,7 @@ class EventEmitter:
         the flag land in the local fallback directory, which every
         ``flush_events`` drains back to comms-svc. We never silently drop."""
         entry = {
-            "category": flag.category,
+            "category": flag.safety_category or flag.category,
             "severity": flag.severity,
             "correlationId": flag.correlation_id,
             "ageBand": age_band,

@@ -304,6 +304,8 @@ def _build_disability_signals(parent_data) -> dict:
     signals = {}
     if parent_data:
         if parent_data.communicationMode and parent_data.communicationMode != "verbal":
+            signals["communication_mode"] = parent_data.communicationMode
+            # Keep the legacy key through the transition for existing readers.
             signals["communication_needs"] = parent_data.communicationMode
         if parent_data.deviceInteraction and parent_data.deviceInteraction != "independent":
             signals["device_access"] = parent_data.deviceInteraction
@@ -391,7 +393,13 @@ def _build_xai_explanation(mastery_levels: dict, disability_signals: dict, templ
         explanation["tutor_decisions"].append(decision)
 
     for signal_key, signal_val in disability_signals.items():
+        if (
+            signal_key == "communication_mode"
+            and signal_val == disability_signals.get("communication_needs")
+        ):
+            continue  # Keep the existing explanation for the aliased value.
         labels = {
+            "communication_mode": "Communication Support",
             "communication_needs": "Communication Support",
             "device_access": "Device Interaction",
             "attention": "Attention Profile",

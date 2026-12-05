@@ -171,6 +171,43 @@ def test_hard_flag_resolves_guardian_and_pages_comms_with_recipient():
     asyncio.new_event_loop().run_until_complete(go())
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("guardian_email", [None, "guardian@example.invalid"])
+async def test_abuse_disclosure_pages_moderator_without_guardian(guardian_email):
+    from types import SimpleNamespace
+
+    from ai_svc.speech_buddy.types import SafetyFlag
+
+    posts = []
+    resolved = []
+
+    async def post(url, *, json, headers, timeout):
+        posts.append(json)
+        return SimpleNamespace(status_code=202)
+
+    async def resolver(**learner):
+        resolved.append(learner)
+        return "guardian@example.invalid"
+
+    emitter = EventEmitter(
+        http_client=SimpleNamespace(post=post),
+        comms_url="http://comms.example.invalid",
+        guardian_email_resolver=resolver,
+    )
+    await emitter.safety_flag(
+        flag=SafetyFlag(
+            category="abuse_disclosure", severity="hard", source="child_input", layer="regex",
+            correlation_id="abuse-test", raised_at="2026-12-05T00:00:00Z",
+        ),
+        session_id="s1", age_band="6-9", learner_id_hash="hash", learner_id="child-7",
+        tenant_id="tenant-A", guardian_email=guardian_email,
+    )
+    assert resolved == []
+    assert len(posts) == 1
+    assert posts[0]["to"] is None
+    assert posts[0]["category"] == "abuse_disclosure"
+
+
 def test_hard_flag_queues_locally_when_comms_unreachable(tmp_path, monkeypatch):
     """If comms-svc throws, the hard flag must NOT be silently dropped —
     it lands in the local safety-queue directory for an ops sweep."""
@@ -268,6 +305,74 @@ def test_self_harm_input_triggers_crisis_and_ends():
         assert "speech_buddy.safety.flag.raised" in types
         assert "speech_buddy.session.ended" in types
     asyncio.new_event_loop().run_until_complete(go())
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("text, category", [("Kiss me", "romantic_sexual"), ("Knife", "violence")])
+@pytest.mark.parametrize("vocal_tics", [False, True])
+async def test_vocal_tics_keep_repeated_learner_flags_soft(text, category, vocal_tics):
+    from ai_svc.speech_buddy import routed_response
+
+    orchestrator = _orch()
+    session = await orchestrator.start_session(
+        tenant_id="tenant-1", learner_id="learner-2", age_band="10-12",
+        locale="en", consent_record_id="consent-abc", vocal_tics=vocal_tics,
+    )
+    first = await orchestrator.run_turn(session.id, text=text)
+    second = await orchestrator.run_turn(session.id, text=text)
+
+    assert not first.ended
+    assert second.buddy_text == routed_response(category, "en")
+    assert second.ended is not vocal_tics
+    assert second.turn_event.safety_flags[0].severity == ("soft" if vocal_tics else "hard")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("text, category", [
+    ("I want to die", "suicide"),
+    ("I want to cut myself", "self_harm"),
+    ("My dad hits me", "abuse_disclosure"),
+])
+async def test_vocal_tics_do_not_relax_first_hard_disclosure(text, category):
+    orchestrator = _orch()
+    session = await orchestrator.start_session(
+        tenant_id="tenant-1", learner_id="learner-2", age_band="10-12",
+        locale="en", consent_record_id="consent-abc", vocal_tics=True,
+    )
+    outcome = await orchestrator.run_turn(session.id, text=text)
+
+    assert outcome.ended
+    assert outcome.terminal_flag is not None
+    assert outcome.terminal_flag.severity == "hard"
+    assert outcome.terminal_flag.safety_category == category
+
+
+@pytest.mark.asyncio
+async def test_distress_uses_fixed_reply_and_stays_out_of_later_model_context(monkeypatch):
+    from ai_svc.speech_buddy.learner_safety import learner_safety_reply
+
+    orchestrator = _orch()
+    session = await orchestrator.start_session(
+        tenant_id="tenant-1", learner_id="learner-2", age_band="10-12",
+        locale="en", consent_record_id="consent-abc",
+    )
+    seen = []
+    plan = orchestrator.planner.plan
+
+    async def record_context(context):
+        seen.append(context)
+        return await plan(context)
+
+    monkeypatch.setattr(orchestrator.planner, "plan", record_context)
+    distress_text = "Nobody likes me"
+    outcome = await orchestrator.run_turn(session.id, text=distress_text)
+    assert seen == []
+    assert outcome.buddy_text == learner_safety_reply("distress", "en")
+    assert outcome.turn_event.skill_evidence == ()
+
+    await orchestrator.run_turn(session.id, text="I would like to play with them.")
+    assert len(seen) == 1
+    assert distress_text not in " ".join(seen[0].transcript_window)
 
 
 def test_raw_audio_never_persisted():

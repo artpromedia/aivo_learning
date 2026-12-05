@@ -77,7 +77,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # blocks' wording changes.
     "homework_solution": "homework-solution/2026-11-24.1",
     # services/iep_drafter.py — decision-support IEP draft
-    "iep_draft": "iep-draft/2026-07-04.1",
+    "iep_draft": "iep-draft/2026-12-05.1",
     # prompts/iep_agent_turn.py — stateless IEP Agent model turn
     # (POST /api/ai/iep-agent/turn). Citation discipline, refusal
     # vocabulary, and audience rules for @aivo/iep-contracts ModelTurnResult.

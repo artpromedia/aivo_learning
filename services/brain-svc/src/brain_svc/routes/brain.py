@@ -207,6 +207,18 @@ def _to_camel_case(data: dict) -> dict:
     return result
 
 
+def _serialize_brain_state(row) -> dict:
+    state = _to_camel_case(dict(row))
+    signals = state.get("disabilitySignals")
+    if isinstance(signals, dict) and not signals.get("communication_mode"):
+        legacy_mode = signals.get("communication_needs")
+        if isinstance(legacy_mode, str) and legacy_mode:
+            # Give existing brains the same read shape as new clones without
+            # changing the approved revision or its persisted evidence.
+            state["disabilitySignals"] = {**signals, "communication_mode": legacy_mode}
+    return state
+
+
 def _emit_brain_change(
     db: Session,
     *,
@@ -599,7 +611,7 @@ async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db
         auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}/approved", data_class="brain_state"
     )
 
-    return _to_camel_case(dict(result))
+    return _serialize_brain_state(result)
 
 @router.get("/{learner_id}")
 async def get_brain_state(
@@ -641,7 +653,7 @@ async def get_brain_state(
         auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}", data_class="brain_state"
     )
 
-    return _to_camel_case(dict(result))
+    return _serialize_brain_state(result)
 
 _DISTRICT_BRAIN_APPROVER_ROLES = frozenset({
     "DISTRICT_ADMIN",

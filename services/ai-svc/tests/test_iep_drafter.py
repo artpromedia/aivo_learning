@@ -86,7 +86,7 @@ VALID_DRAFT = {
             "type": "timing",
             "description": "Extended time (1.5x) on reading and writing assessments.",
             "frequency": "always",
-            "rationale": "Processing speed of 4500 ms is below grade-level expectation.",
+            "rationale": "Observed response latency includes device access time; verify the accommodation in class.",
             "priority": 1,
         },
     ],
@@ -106,16 +106,16 @@ VALID_DRAFT = {
 
 
 class TestPromptBuilder:
-    def test_includes_strengths_challenges_diagnoses(self):
+    def test_quotes_parent_observations_and_omits_reported_diagnoses(self):
         sys, _ = build_iep_draft_prompt(
             parent_assessment=PARENT,
             learning_profile=LEARNING_PROFILE,
             domain_scores=DOMAIN_SCORES,
         )
-        assert "ADHD" in sys
-        assert "Specific Learning Disability" in sys
-        assert "math facts" in sys
-        assert "reading fluency" in sys
+        assert "ADHD" not in sys
+        assert "Specific Learning Disability" not in sys
+        assert "'math facts'" in sys
+        assert "'reading fluency'" in sys
 
     def test_surfaces_learning_profile_metrics(self):
         sys, _ = build_iep_draft_prompt(
@@ -127,6 +127,18 @@ class TestPromptBuilder:
         assert "visual" in sys
         assert "85%" in sys or "0.85" in sys
         assert "moderate" in sys
+
+    def test_labels_response_latency_even_without_access_metadata(self):
+        sys, _ = build_iep_draft_prompt(
+            parent_assessment=PARENT,
+            learning_profile=LEARNING_PROFILE,
+            domain_scores=DOMAIN_SCORES,
+        )
+        assert "Median response latency: 4500 ms (includes access time)" in sys
+        assert "average response latency 4200 ms including access time" in sys
+        assert "Processing speed:" not in sys
+        assert "Use baseline response timing only to plan access and timing supports." in sys
+        assert "cognitive processing speed from independent evidence" in " ".join(sys.split())
 
     def test_handles_missing_profile_gracefully(self):
         sys, _ = build_iep_draft_prompt(
@@ -150,7 +162,9 @@ class TestPromptBuilder:
             iep_context=iep_ctx,
         )
         assert "Existing IEP Context" in sys
-        assert "SLD" in sys
+        assert "SLD" not in sys
+        assert "Existing accommodations on file: 1" in sys
+        assert "Grade level (IEP): 3" in sys
 
     def test_user_prompt_carries_strict_schema(self):
         _, user = build_iep_draft_prompt(

@@ -102,6 +102,75 @@ class TestSnapshotPromptBuilder:
         # decision-support guardrails
         assert "Never state or imply eligibility" in sys
 
+    def test_uses_adult_evidence_without_diagnostic_fields_or_learner_text(self):
+        snapshot = {
+            **SNAPSHOT,
+            "assessments": [
+                *SNAPSHOT["assessments"],
+                {
+                    "id": "asm-therapist-1",
+                    "respondentRole": "therapist",
+                    "responses": {
+                        "diagnoses.list": ["reported migraine diagnosis"],
+                        "access": {
+                            "support": "uses a switch",
+                            "diagnosis": "nested diagnosis detail",
+                            "learnerVoice": "embedded learner response",
+                        },
+                    },
+                },
+                {
+                    "id": "asm-learner-1",
+                    "respondentRole": "learner",
+                    "responses": {"note": "learner-authored submission"},
+                },
+            ],
+            "conflicts": [
+                {
+                    **SNAPSHOT["conflicts"][0],
+                    "values": [
+                        *SNAPSHOT["conflicts"][0]["values"],
+                        {"role": "learner", "value": "learner-authored conflict"},
+                    ],
+                },
+                {
+                    "field": "diagnoses.primary",
+                    "values": [
+                        {"role": "parent", "value": "diagnosis conflict one"},
+                        {"role": "therapist", "value": "diagnosis conflict two"},
+                    ],
+                },
+                {
+                    "field": "adult_and_learner_disagree",
+                    "values": [
+                        {"role": "parent", "value": "adult reply"},
+                        {"role": "learner", "value": "learner reply"},
+                    ],
+                },
+            ],
+        }
+
+        system, _ = build_iep_draft_prompt_from_snapshot(snapshot)
+
+        assert "'loses focus after 10 minutes'" in system
+        assert "'uses a switch'" in system
+        assert "teacher reported '10 minutes'" in system
+        assert "parent reported '30 minutes'" in system
+        for excluded in (
+            "diagnoses.list",
+            "diagnoses.primary",
+            "reported migraine diagnosis",
+            "nested diagnosis detail",
+            "embedded learner response",
+            "learner-authored submission",
+            "learner-authored conflict",
+            "diagnosis conflict one",
+            "diagnosis conflict two",
+            "adult_and_learner_disagree",
+            "learner reply",
+        ):
+            assert excluded not in system
+
     def test_reuses_strict_legacy_output_schema(self):
         _, user = build_iep_draft_prompt_from_snapshot(SNAPSHOT)
         assert '"goals":' in user
