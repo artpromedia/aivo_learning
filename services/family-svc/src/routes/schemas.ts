@@ -1716,7 +1716,27 @@ export const getLearnerCurriculumHubSchema = {
   summary: "GET /api/family/learners/:learnerId/curriculum",
   params: learnerIdParams,
   response: {
-    200: passthroughObject,
+    200: {
+      ...passthroughObject,
+      required: ["parentHomeCurriculum"],
+      properties: {
+        parentHomeCurriculum: {
+          type: "object",
+          required: ["enabled", "eligible", "reason"],
+          additionalProperties: false,
+          properties: {
+            enabled: { type: "boolean" },
+            eligible: { type: "boolean" },
+            reason: {
+              anyOf: [
+                { type: "string", enum: ["flag_off", "not_owner", "school_enrolled"] },
+                { type: "null" },
+              ],
+            },
+          },
+        },
+      },
+    },
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,

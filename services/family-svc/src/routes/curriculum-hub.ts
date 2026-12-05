@@ -57,6 +57,10 @@ import {
 import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { CURRICULUM_HUB_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { fetchCurriculumContext } from "../lib/curriculum-context-client.js";
+import {
+  resolveParentHomeCurriculumVerdict,
+  type ParentHomeCurriculumReason,
+} from "../lib/parent-home-curriculum-eligibility.js";
 import { registerCurriculumEffectiveSourcesRoutes } from "./curriculum-effective-sources.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
@@ -221,8 +225,15 @@ export function deriveState(args: {
   return "FALLBACK";
 }
 
-export async function registerCurriculumHubRoutes(app: FastifyInstance) {
+export async function registerCurriculumHubRoutes(
+  app: FastifyInstance,
+  dependencies: {
+    resolveParentHomeCurriculumVerdict?: typeof resolveParentHomeCurriculumVerdict;
+  } = {},
+) {
   const db = (app as any).db;
+  const resolveParentHomeCurriculum =
+    dependencies.resolveParentHomeCurriculumVerdict ?? resolveParentHomeCurriculumVerdict;
 
   app.get("/api/family/learners/:learnerId/curriculum", { schema: getLearnerCurriculumHubSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
@@ -247,6 +258,27 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
     if (!learner) return reply.code(404).send({ error: "Learner not found" });
+
+    let parentHomeCurriculum: {
+      enabled: boolean;
+      eligible: boolean;
+      reason: ParentHomeCurriculumReason;
+    } = { enabled: false, eligible: false, reason: "flag_off" };
+    try {
+      const verdict = await resolveParentHomeCurriculum(
+        db,
+        claims,
+        learnerId,
+        String(learner.tenantId),
+      );
+      parentHomeCurriculum = {
+        enabled: verdict.enabled,
+        eligible: verdict.eligible,
+        reason: verdict.reason,
+      };
+    } catch (error) {
+      request.log.error({ err: error, learnerId }, "Parent homeschool curriculum eligibility lookup failed");
+    }
 
     const requests = await db
       .select()
@@ -421,6 +453,7 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
         confirmed: learner.affiliationStatus === "confirmed",
         parentConfirmedAt: learner.parentConfirmedAt ?? null,
       },
+      parentHomeCurriculum,
       subjects: rows,
       lms,
       versions: history,

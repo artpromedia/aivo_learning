@@ -25,11 +25,13 @@ async function bootstrap() {
   const schema = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
   const { registerCurriculumWorkspaceRoutes } = await import("../src/routes/curriculum-workspace.js");
+  const { registerCurriculumHubRoutes } = await import("../src/routes/curriculum-hub.js");
   await initKeys();
   const { db, teardown } = await schema.provisionTestDatabase();
   const app = Fastify({ logger: false, bodyLimit: 32 * 1024 * 1024 });
   (app as any).db = db;
   await registerCurriculumWorkspaceRoutes(app);
+  await registerCurriculumHubRoutes(app);
   await app.ready();
   shared = { app, db, schema, teardown: async () => { await app.close(); await teardown(); } };
   return shared;
@@ -95,6 +97,15 @@ async function parentRequest(
     url,
     headers: { authorization: `Bearer ${await token(user, tenantId)}` },
     payload,
+  });
+}
+
+async function hubRequest(app: any, user: any, tenantId: string, learnerId: string, role = "PARENT") {
+  globalThis.fetch = (async () => new Response("", { status: 503 })) as typeof fetch;
+  return app.inject({
+    method: "GET",
+    url: `/api/family/learners/${learnerId}/curriculum`,
+    headers: { authorization: `Bearer ${await token(user, tenantId, role)}` },
   });
 }
 
@@ -201,6 +212,138 @@ test("DV3: flag-off, non-guardian, and enrolled learners are refused", { skip: S
   );
   assert.equal(classroomEnrollment.statusCode, 409);
   assert.deepEqual(classroomEnrollment.json(), { error: "school_enrolled" });
+});
+
+test("DV3 hub: parent-home verdict is disabled when the feature flag is off", { skip: SKIP }, async () => {
+  const { app, db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  const oldFlag = process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED;
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "false";
+  const response = await hubRequest(app, parent, tenant.id, learner.id);
+  assert.equal(response.statusCode, 200, response.body);
+  assert.deepEqual(response.json().parentHomeCurriculum, {
+    enabled: false,
+    eligible: false,
+    reason: "flag_off",
+  });
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = oldFlag ?? "true";
+});
+
+test("DV3 hub: homeschool owner receives an eligible parent-home verdict", { skip: SKIP }, async () => {
+  const { app, db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  const response = await hubRequest(app, parent, tenant.id, learner.id);
+  assert.equal(response.statusCode, 200, response.body);
+  assert.deepEqual(response.json().parentHomeCurriculum, {
+    enabled: true,
+    eligible: true,
+    reason: null,
+  });
+});
+
+test("DV3 hub: active classroom enrollment blocks parent-home eligibility", { skip: SKIP }, async () => {
+  const { app, db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  const [teacher] = await db
+    .insert(schema.users)
+    .values({ tenantId: tenant.id, name: "Classroom Teacher", role: "TEACHER", email: `${uniq("class-teacher")}@test.local` } as any)
+    .returning();
+  const [school] = await db.insert(schema.schools).values({ tenantId: tenant.id, name: uniq("school") } as any).returning();
+  const [classroom] = await db
+    .insert(schema.classrooms)
+    .values({ schoolId: school.id, tenantId: tenant.id, name: uniq("classroom"), teacherId: teacher.id } as any)
+    .returning();
+  await db.insert(schema.classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id } as any);
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  const response = await hubRequest(app, parent, tenant.id, learner.id);
+  assert.equal(response.statusCode, 200, response.body);
+  assert.deepEqual(response.json().parentHomeCurriculum, {
+    enabled: true,
+    eligible: false,
+    reason: "school_enrolled",
+  });
+});
+
+test("DV3 hub: an accepted teacher link blocks parent-home eligibility without schoolId", { skip: SKIP }, async () => {
+  const { app, db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  const [teacher] = await db
+    .insert(schema.users)
+    .values({ tenantId: tenant.id, name: "Linked Teacher", role: "TEACHER", email: `${uniq("linked-teacher")}@test.local` } as any)
+    .returning();
+  await db.insert(schema.learnerTeachers).values({
+    tenantId: tenant.id,
+    learnerId: learner.id,
+    teacherEmail: teacher.email,
+    teacherUserId: teacher.id,
+    invitedBy: parent.id,
+    status: "ACCEPTED",
+    acceptedAt: new Date(),
+    source: "parent_invited",
+  } as any);
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  const response = await hubRequest(app, parent, tenant.id, learner.id);
+  assert.equal(response.statusCode, 200, response.body);
+  assert.equal(learner.schoolId, null);
+  assert.deepEqual(response.json().parentHomeCurriculum, {
+    enabled: true,
+    eligible: false,
+    reason: "school_enrolled",
+  });
+});
+
+test("DV3 hub: a read-only caregiver receives not_owner", { skip: SKIP }, async () => {
+  const { app, db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  const [caregiver] = await db
+    .insert(schema.users)
+    .values({ tenantId: tenant.id, name: "Caregiver", role: "CAREGIVER", email: `${uniq("caregiver")}@test.local` } as any)
+    .returning();
+  await db.insert(schema.learnerCaregivers).values({
+    tenantId: tenant.id,
+    learnerId: learner.id,
+    caregiverEmail: caregiver.email,
+    caregiverUserId: caregiver.id,
+    invitedBy: parent.id,
+    status: "ACCEPTED",
+    acceptedAt: new Date(),
+  } as any);
+  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  const response = await hubRequest(app, caregiver, tenant.id, learner.id, "CAREGIVER");
+  assert.equal(response.statusCode, 200, response.body);
+  assert.equal(response.json().readOnly, true);
+  assert.deepEqual(response.json().parentHomeCurriculum, {
+    enabled: true,
+    eligible: false,
+    reason: "not_owner",
+  });
+});
+
+test("DV3 hub: a failed verdict lookup degrades to flag_off without failing the hub", { skip: SKIP }, async () => {
+  const { db, schema } = await bootstrap();
+  const { tenant, parent, learner } = await world(db, schema);
+  const Fastify = (await import("fastify")).default;
+  const { registerCurriculumHubRoutes } = await import("../src/routes/curriculum-hub.js");
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerCurriculumHubRoutes(app, {
+    resolveParentHomeCurriculumVerdict: async () => {
+      throw new Error("eligibility lookup failed");
+    },
+  });
+  await app.ready();
+  try {
+    const response = await hubRequest(app, parent, tenant.id, learner.id);
+    assert.equal(response.statusCode, 200, response.body);
+    assert.deepEqual(response.json().parentHomeCurriculum, {
+      enabled: false,
+      eligible: false,
+      reason: "flag_off",
+    });
+  } finally {
+    await app.close();
+  }
 });
 
 test("DV3: upload, parse, edit, and publish create an unverified parent source and LEARNER-only assignment", { skip: SKIP }, async () => {

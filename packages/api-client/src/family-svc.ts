@@ -19280,6 +19280,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        parentHomeCurriculum: {
+                            enabled: boolean;
+                            eligible: boolean;
+                            reason: ("flag_off" | "not_owner" | "school_enrolled") | null;
+                        };
+                    } & {
                         [key: string]: unknown;
                     };
                 };

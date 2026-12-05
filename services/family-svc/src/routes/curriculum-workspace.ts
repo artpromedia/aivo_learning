@@ -20,7 +20,6 @@ import { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import {
   classrooms,
-  classroomEnrollments,
   curriculumAssignments,
   curriculumDocuments,
   curriculumParseJobs,
@@ -39,8 +38,6 @@ import {
   pacingApplicationReceipts,
   planningAssistantSessions,
   learners,
-  learnerAccessGrants,
-  learnerTeachers,
   parentNotifications,
   runPrincipalScoped,
   publishCurriculumVersion,
@@ -55,11 +52,15 @@ import {
   type SettledCurriculumRevision,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { isFamilyTenantFlagEnabled, isParentHomeschoolCurriculumEnabled } from "../lib/tenant-flags.js";
-import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
+import { isFamilyTenantFlagEnabled } from "../lib/tenant-flags.js";
+import { authenticateRequest, isUuid } from "../auth.js";
 import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
-import { CURRICULUM_HUB_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import {
+  ParentHomeCurriculumLookupError,
+  resolveParentHomeCurriculumVerdict,
+} from "../lib/parent-home-curriculum-eligibility.js";
 import {
   CURRICULUM_MAX_BYTES,
   CURRICULUM_ACCEPTED_FORMATS_MESSAGE,
@@ -364,7 +365,15 @@ async function authorizeParentCurriculumLearner(
 ): Promise<ParentCurriculumContext | null> {
   const claims = await authenticateRequest(request, reply);
   if (!claims) return null;
-  if (!(await isParentHomeschoolCurriculumEnabled(db, claims.tenantId))) {
+  let verdict: Awaited<ReturnType<typeof resolveParentHomeCurriculumVerdict>>;
+  try {
+    verdict = await resolveParentHomeCurriculumVerdict(db, claims, learnerId, claims.tenantId);
+  } catch (error) {
+    if (!(error instanceof ParentHomeCurriculumLookupError)) throw error;
+    reply.code(503).send({ error: "Learner eligibility could not be verified" });
+    return null;
+  }
+  if (!verdict.enabled) {
     reply.code(404).send({ error: { code: "learner_not_found" } });
     return null;
   }
@@ -372,83 +381,24 @@ async function authorizeParentCurriculumLearner(
     reply.code(403).send({ error: "Parent role required" });
     return null;
   }
-  if (!isUuid(learnerId)) {
+  if (verdict.failure === "invalid_learner_id") {
     reply.code(400).send({ error: "Invalid learner id" });
     return null;
   }
-
-  const access = await verifyLearnerAccess(db, claims, learnerId, CURRICULUM_HUB_READ);
-  if (!access.allow || access.via !== "owner") {
+  if (verdict.failure === "access_denied") {
     reply.code(403).send({ error: "Access denied" });
     return null;
   }
-
-  const [learner] = (await runPrincipalScoped(db, claims, (tx: any) =>
-    tx
-      .select({
-        id: learners.id,
-        tenantId: learners.tenantId,
-        schoolingMode: learners.schoolingMode,
-        schoolId: learners.schoolId,
-      })
-      .from(learners)
-      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, claims.tenantId)))
-      .limit(1),
-  )) as any[];
-  if (!learner) {
+  if (verdict.failure === "learner_not_found") {
     reply.code(404).send({ error: "Learner not found" });
     return null;
   }
-
-  const [enrollment] = (await runPrincipalScoped(db, claims, (tx: any) =>
-    tx
-      .select({ id: classroomEnrollments.id })
-      .from(classroomEnrollments)
-      .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
-      .where(
-        and(
-          eq(classroomEnrollments.learnerId, learnerId),
-          isNull(classroomEnrollments.removedAt),
-          eq(classrooms.tenantId, learner.tenantId),
-        ),
-      )
-      .limit(1),
-  )) as any[];
-  if (
-    learner.schoolId ||
-    learner.schoolingMode === "in_school" ||
-    learner.schoolingMode === "hybrid" ||
-    enrollment
-  ) {
+  if (verdict.reason === "school_enrolled") {
     reply.code(409).send({ error: "school_enrolled" });
     return null;
   }
-
-  const teacherIds = await runPrincipalScoped(db, claims, async (tx: any) => {
-    const legacy = await tx
-      .select({ userId: learnerTeachers.teacherUserId })
-      .from(learnerTeachers)
-      .where(eq(learnerTeachers.learnerId, learnerId));
-    const grants = await tx
-      .select({ userId: learnerAccessGrants.userId })
-      .from(learnerAccessGrants)
-      .where(eq(learnerAccessGrants.learnerId, learnerId));
-    return [...new Set([...legacy, ...grants].map((row: any) => String(row.userId)).filter(Boolean))];
-  });
-  try {
-    for (const teacherId of teacherIds) {
-      const teacher = await resolveTeacherLink(
-        db,
-        { sub: teacherId, tenantId: String(learner.tenantId) },
-        learnerId,
-      );
-      if (teacher.allow) {
-        reply.code(409).send({ error: "school_enrolled" });
-        return null;
-      }
-    }
-  } catch {
-    reply.code(503).send({ error: "Learner eligibility could not be verified" });
+  if (!verdict.eligible || !verdict.learner) {
+    reply.code(403).send({ error: "Access denied" });
     return null;
   }
 
@@ -457,17 +407,12 @@ async function authorizeParentCurriculumLearner(
     author: {
       kind: "parent_homeschool",
       userId: claims.sub,
-      tenantId: String(learner.tenantId),
+      tenantId: verdict.learner.tenantId,
       role: claims.role,
       name: claims.name,
       email: claims.email,
     },
-    learner: {
-      id: String(learner.id),
-      tenantId: String(learner.tenantId),
-      schoolingMode: learner.schoolingMode ?? null,
-      schoolId: learner.schoolId ?? null,
-    },
+    learner: verdict.learner,
   };
 }
 

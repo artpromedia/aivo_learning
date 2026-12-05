@@ -325,3 +325,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 
   - `api:check` first found the parent curriculum route definitions missing from the generated family artifacts. After committing those generated files as `bd60a73d5`, `pnpm --filter @aivo/api-client run api:check` passed. Generation logged the existing local-config warnings and skipped dev pack-store seeding.
 - Request to lead: add `"parent"` to `PublicationAuthorityLevel` in `packages/db/src/curriculum-publication.ts`; the union was intentionally not changed in this work.
+
+### Devin, 2026-12-05, DV3 -> AG4 follow-up
+
+- DV3 -> AG4: read `parentHomeCurriculum.enabled/eligible/reason` from GET /api/family/learners/:learnerId/curriculum; do not use /api/users/me/flags (the flag isn't in the enterprise registry); keep handling 409 school_enrolled.
