@@ -66,6 +66,11 @@ import re
 from collections.abc import Callable
 
 from .plane_limits import PLANE_MAX_INPUT_BYTES, PLANE_MAX_OUTPUT_TOKENS
+from .teacher_material import (
+    MAX_TEACHER_MATERIAL_EXCERPTS,
+    MAX_TEACHER_MATERIAL_TOTAL,
+    bounded_teacher_material_text,
+)
 
 logger = logging.getLogger("ai-svc.term_syllabus_parser")
 
@@ -97,7 +102,9 @@ _CCSS_PREFIX_RE = re.compile(
     r"^CCSS[.\-\s]?(?:MATH|ELA[-\u2010]?LITERACY|ELA)[.\-\s]?(?:CONTENT[.\s])?", re.IGNORECASE
 )
 
-_VOCAB_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:vocabulary|key terms?|vocab)\s*[:\-]\s*(.+)$")
+_VOCAB_LABEL_RE = re.compile(
+    r"(?im)^[ \t]*(?:(?:(?:key|academic)[ \t]+)?vocabulary|key terms?|vocab)[ \t]*[:\-][ \t]*(.+)$"
+)
 _STANDARDS_LABEL_RE = re.compile(r"(?i)^[ \t]*(?:standards?|aligned to)\s*[:\-]\s*(.+)$")
 _BULLET_RE = re.compile(r"(?m)^[ \t]*[-*•]\s*(.+)$")
 
@@ -135,13 +142,20 @@ _LEAD_RE = re.compile(
 )
 # Section names that are something other than objectives (topics /
 # vocabulary / materials / assessment ...) ...
+_MATERIAL_LABELS = {
+    "passage": r"(?:reading[ \t]+)?(?:passages?|excerpts?)",
+    "worked_example": r"worked[ \t]+(?:examples?|problems?)|examples?",
+    "practice_item": r"practice(?:[ \t]+(?:items?|questions?|problems?|exercises?))?|"
+    r"worksheets?(?:[ \t]+(?:items?|questions?|problems?|exercises?))?",
+}
 _OTHER_SECTION = (
     r"vocabulary|vocab|key\s+vocabulary|academic\s+vocabulary|key\s+terms?|terms|word\s+bank|"
     r"materials?|resources?|supplies|supply\s+list|topics?|key\s+topics|"
     r"(?:content\s+|state\s+|common\s+core\s+)?standards?(?:\s+addressed)?|aligned\s+to|"
     r"(?:formative\s+|summative\s+)?assessments?|homework|notes?|teacher\s+notes?|"
     r"warm[- ]?ups?|exit\s+tickets?|activities|procedures?|agenda|schedule|extensions?|"
-    r"differentiation|accommodations|essential\s+questions?|texts?|readings?|pacing"
+    r"differentiation|accommodations|essential\s+questions?|texts?|readings?|pacing|"
+    + "|".join(_MATERIAL_LABELS.values())
 )
 # ... and classroom-policy / logistics sections (grading, late work,
 # contact ...).
@@ -153,6 +167,11 @@ _POLICY_SECTION = (
     r"(?:parent\s+)?communication|about\s+(?:me|the\s+teacher)"
 )
 _LINE_BULLET = "(?:[-*•‣◦▪][ \\t]*)?"
+_MATERIAL_SECTION_RE = re.compile(
+    r"(?i)^[ \t]*(?:#{1,6}[ \t]+)?" + _LINE_BULLET
+    + r"(?:" + "|".join(f"(?P<{kind}>{labels})" for kind, labels in _MATERIAL_LABELS.items())
+    + r")[ \t]*(?:#?\d{1,2}[ \t]*)?(?:(?::|[\u2013\u2014]|-[ \t]+)[ \t]*(?P<body>.*))?$"
+)
 # Lines that are something else: never a source of objectives, whatever
 # they contain. The label is followed by ':' or a dash / em-dash, or is the
 # whole line (a colonless heading such as 'Materials').
@@ -219,7 +238,7 @@ _STOPWORDS = frozenset(
 _DEFAULT_MAX_CHARS = 12000
 
 #: Bump when the parse of the same text can change (recorded on the draft).
-TERM_PARSER_VERSION = "term-syllabus-parser/2026-11-10.1"
+TERM_PARSER_VERSION = "term-syllabus-parser/2026-12-05.1"
 
 #: Bounds on one unit's lists. Reaching one adds a ``coverage.omitted``
 #: entry — a list is never cut short silently.
@@ -526,6 +545,91 @@ def _is_section_heading(line: str) -> bool:
     return all(w[0].isupper() or w.casefold() in _MINOR_WORDS for w in alpha)
 
 
+def _material_spans(block: str) -> list[tuple[str, int, int]]:
+    """Locate explicitly labelled material, with one span per excerpt or list item."""
+    spans: list[tuple[str, int, int]] = []
+    kind: str | None = None
+    start: int | None = None
+    end = offset = 0
+    for line in block.split("\n"):
+        line_start = offset
+        offset += len(line) + 1
+        header = _MATERIAL_SECTION_RE.match(line)
+        if header is None and kind is None:
+            continue
+        item = _LIST_ITEM_RE.match(line) if kind in ("worked_example", "practice_item") else None
+        boundary = (
+            not line.strip()
+            or _HEADING_RE.match(line)
+            or _TERM_HEADING_RE.match(line)
+            or _OBJ_HEADING_RE.match(line)
+            or _NON_OBJECTIVE_LINE_RE.match(line)
+            or _CONSTRAINT_LINE_RE.match(line)
+            or _CONSTRAINT_HEADING_RE.match(line)
+            or line.lstrip().startswith("#")
+        )
+        had_content = start is not None
+        if header or item or boundary:
+            if kind is not None and start is not None:
+                spans.append((kind, start, end))
+            start = None
+        if header:
+            kind = next(kind for kind in _MATERIAL_LABELS if header.group(kind) is not None)
+            body = header.group("body") or ""
+            if body.strip():
+                start = line_start + header.start("body") + len(body) - len(body.lstrip())
+                end = line_start + len(line.rstrip())
+        elif boundary:
+            if had_content or line.strip() or "\f" in line:
+                kind = None
+        elif kind is not None:
+            if start is None:
+                start = line_start + (item.start(1) if item else len(line) - len(line.lstrip()))
+            end = line_start + len(line.rstrip())
+    if kind is not None and start is not None:
+        spans.append((kind, start, end))
+    return spans
+
+
+def _mask_material_spans(block: str, spans: list[tuple[str, int, int]]) -> str:
+    """Keep offsets while preventing an excerpt's words or codes from steering the unit."""
+    parts: list[str] = []
+    previous = 0
+    for _, start, end in spans:
+        parts.extend((block[previous:start], re.sub(r"[^\n]", " ", block[start:end])))
+        previous = end
+    parts.append(block[previous:])
+    return "".join(parts)
+
+
+def _material_excerpts(
+    block: str, spans: list[tuple[str, int, int]], offset: int, omitted: list[dict], label: str
+) -> list[dict]:
+    excerpts: list[dict] = []
+    remaining = MAX_TEACHER_MATERIAL_TOTAL
+    clipped = False
+    for kind, start, end in spans:
+        if len(excerpts) >= MAX_TEACHER_MATERIAL_EXCERPTS or remaining == 0:
+            clipped = True
+            break
+        text, length = bounded_teacher_material_text(block[start:end])
+        if length > remaining:
+            clipped = True
+            break
+        clipped = clipped or len(text) < end - start
+        excerpts.append(
+            {
+                "kind": kind,
+                "text": text,
+                "anchor": {"char_start": offset + start, "char_end": offset + start + len(text)},
+            }
+        )
+        remaining -= length
+    if clipped:
+        _add_omitted(omitted, label, "teacher_material_limit")
+    return excerpts
+
+
 def _extract_unit_fields(block: str) -> dict:
     """The unit's objectives, each objective's own codes (index-aligned),
     every code of the unit (unit level, so a unit with codes but no
@@ -798,6 +902,7 @@ def _find_constraints(block: str) -> list[str]:
             _HEADING_RE.match(line)
             or _TERM_HEADING_RE.match(line)
             or _OBJ_HEADING_RE.match(line)
+            or _MATERIAL_SECTION_RE.match(line)
             or (not _LIST_ITEM_RE.match(line) and _ANY_LABEL_LINE_RE.match(line))
         ):
             open_label = None
@@ -1046,12 +1151,12 @@ def _build_unit(
     """One unit from ``text[start:end]`` with its source span, stated dates,
     constraints and per-objective anchors (absolute offsets into ``text``)."""
     block = text[start:end]
+    spans = _material_spans(block)
+    metadata = _mask_material_spans(block, spans)
     first_line_end = block.find("\n")
     heading = (block if first_line_end == -1 else block[:first_line_end]).strip()
-    body = block[first_line_end + 1 :] if (from_heading and first_line_end != -1) else ""
-    if not from_heading:
-        body = block
-    fields = _extract_unit_fields(block)
+    body = metadata.partition("\n")[2] if from_heading else metadata
+    fields = _extract_unit_fields(metadata)
     label = heading[:120] if from_heading else title
     if fields["dropped"]["objectives"]:
         _add_omitted(
@@ -1063,10 +1168,10 @@ def _build_unit(
         _add_omitted(
             omitted, f"{label} ({fields['dropped']['standards']} more standards)", "standards_limit"
         )
-    start_date, end_date, dates_text = _unit_dates(block) if from_heading else (None, None, None)
+    start_date, end_date, dates_text = _unit_dates(metadata) if from_heading else (None, None, None)
     return {
         "title": title,
-        "duration_weeks": _duration_weeks(block),
+        "duration_weeks": _duration_weeks(metadata),
         "topics": _clip_with_ledger(
             _find_topics(body, topics_remainder or ""),
             MAX_TOPICS_PER_UNIT,
@@ -1078,8 +1183,9 @@ def _build_unit(
         "objective_standards": fields["objective_codes"],
         "standards_addressed": fields["codes"],
         "key_vocabulary": _clip_with_ledger(
-            _find_vocabulary(block), MAX_VOCABULARY_PER_UNIT, omitted, label, "vocabulary_limit"
+            _find_vocabulary(metadata), MAX_VOCABULARY_PER_UNIT, omitted, label, "vocabulary_limit"
         ),
+        "material_excerpts": _material_excerpts(block, spans, start, omitted, label),
         "objective_anchors": [
             {"char_start": start + a, "char_end": start + b} for a, b in fields["anchors"]
         ],
@@ -1202,6 +1308,7 @@ def parse_term_syllabus_heuristic(
 _UNIT_DEFAULTS: dict = {
     "objective_standards": [],
     "teacher_constraints": [],
+    "material_excerpts": [],
     "source_span": None,
     "heading": None,
     "start_date": None,
@@ -1445,7 +1552,7 @@ TERM_PARSE_RESPONSE_SCHEMA: dict = {
                     "topics": {**_STR_LIST, "maxItems": 12},
                     "learning_objectives": {**_STR_LIST, "maxItems": 12},
                     "standards_addressed": {**_STR_LIST, "maxItems": 24},
-                    "key_vocabulary": {**_STR_LIST, "maxItems": 24},
+                    "key_vocabulary": {**_STR_LIST, "maxItems": MODEL_MAX_VOCABULARY},
                 },
             },
         }
@@ -1526,7 +1633,7 @@ async def _parse_chunk_with_llm(
                 "topics": _dedupe(u.get("topics") or [])[:12],
                 "learning_objectives": _dedupe(u.get("learning_objectives") or [])[:12],
                 "standards_addressed": _dedupe(u.get("standards_addressed") or [])[:24],
-                "key_vocabulary": _dedupe(u.get("key_vocabulary") or [])[:24],
+                "key_vocabulary": _dedupe(u.get("key_vocabulary") or [])[:MODEL_MAX_VOCABULARY],
             }
         )
     return cleaned
@@ -1593,6 +1700,8 @@ def _reconcile_chunk(
     source_units: list[dict],
     terms: list[dict],
     ledger: list[dict],
+    *,
+    allow_unheaded_material: bool,
 ) -> None:
     """Tie one chunk's model units back to the source (in place).
 
@@ -1618,6 +1727,8 @@ def _reconcile_chunk(
     used = {id(u) for u in paired.values()}
     for i, mu in enumerate(model_units):
         su = paired.get(i)
+        label = str(mu.get("title") or "Unit")
+        source_vocabulary: list[str] = []
         span = (
             (su["source_span"]["char_start"], su["source_span"]["char_end"]) if su else (start, end)
         )
@@ -1639,9 +1750,8 @@ def _reconcile_chunk(
             mu["standards_addressed"] = _extend_at_bound(
                 mu.get("standards_addressed") or [], su["standards_addressed"], MODEL_MAX_CODES
             )
-            mu["key_vocabulary"] = _extend_at_bound(
-                mu.get("key_vocabulary") or [], su["key_vocabulary"], MODEL_MAX_VOCABULARY
-            )
+            source_vocabulary = su["key_vocabulary"]
+            mu["material_excerpts"] = list(su["material_excerpts"])
             mu["teacher_constraints"] = list(su["teacher_constraints"])
             mu["source_span"] = dict(su["source_span"])
             mu["heading"] = su["heading"]
@@ -1653,8 +1763,22 @@ def _reconcile_chunk(
             mu["_term"] = su["_term"]
         else:
             mu["_term"] = chunk_term
+            if len(model_units) == 1 and allow_unheaded_material:
+                block = text[start:end]
+                mu["material_excerpts"] = _material_excerpts(
+                    block, _material_spans(block), start, ledger, label
+                )
+                source_vocabulary = _find_vocabulary(block)
             if hit_bound:
-                _add_omitted(ledger, str(mu.get("title") or "Unit"), "model_output_cap_reached")
+                _add_omitted(ledger, label, "model_output_cap_reached")
+        if source_vocabulary:
+            mu["key_vocabulary"] = _clip_with_ledger(
+                _dedupe([*source_vocabulary, *mu.get("key_vocabulary", [])]),
+                MAX_VOCABULARY_PER_UNIT,
+                ledger,
+                label,
+                "vocabulary_limit",
+            )
         mu["learning_objectives"] = objectives
         mu["objective_anchors"] = anchors
         mu["_from_heading"] = False
@@ -1666,6 +1790,8 @@ def _reconcile_chunk(
         # is missing from the output and the reviewer is told which.
         if weeks < len(source_units):
             _add_omitted(ledger, su["heading"] or su["title"], "source_unit_not_in_model_output")
+        elif su["material_excerpts"]:
+            _add_omitted(ledger, su["heading"] or su["title"], "teacher_material_not_tied_to_unit")
         for constraint in su["teacher_constraints"]:
             _add_omitted(ledger, constraint, "constraint_unattributed")
 
@@ -1782,7 +1908,8 @@ async def parse_term_syllabus(
                     chunks_model += 1
                     model_unit_count += len(model_units)
                     _reconcile_chunk(
-                        text, start, end, model_units, source_units, parsed_doc["terms"], ledger
+                        text, start, end, model_units, source_units, parsed_doc["terms"], ledger,
+                        allow_unheaded_material=not heading_units,
                     )
                     units.extend(model_units)
                 elif source_units:
