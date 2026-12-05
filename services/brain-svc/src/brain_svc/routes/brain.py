@@ -1557,7 +1557,7 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
 # ── Master brain (P3) ────────────────────────────────────────────────────────
 @router.post("/master/seed")
 async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
-    """Idempotently seed the central master brain (versioned templates + KT priors)."""
+    """Idempotently seed the central master brain templates."""
     if auth.role not in ("PLATFORM_ADMIN", "service"):
         raise HTTPException(status_code=403, detail="Platform master administration required")
     return {"seeded_levels": seed_master_brain(db)}
@@ -1577,9 +1577,9 @@ async def master_upgrade(
     template = body.get("template")
     if not isinstance(template, dict):
         raise HTTPException(status_code=400, detail="template (object) required")
-    return propagate_upgrade(
-        db, functioning_level, template, kt_priors=body.get("kt_priors"), actor=getattr(auth, "sub", "system")
-    )
+    if body.get("kt_priors"):
+        raise HTTPException(status_code=400, detail="Functioning-level templates do not accept mastery priors")
+    return propagate_upgrade(db, functioning_level, template, actor=getattr(auth, "sub", "system"))
 
 
 @router.post("/master/apply/{recommendation_id}")
