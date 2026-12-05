@@ -1186,7 +1186,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 
 | Task | Findings | Owner | Wave | Depends on | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| CC0 | contracts, board | Claude Code | 0 | - | done | see the Phase 0 handoff entry |
+| CC0 | contracts, board | Claude Code | 0 | - | done | `f6b495a2` |
 | CC1 | CT4 | Claude Code | 1 | CC0, D4 | todo | |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
