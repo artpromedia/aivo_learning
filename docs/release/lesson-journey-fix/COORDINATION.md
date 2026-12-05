@@ -64,12 +64,12 @@ Requests for changes in another owner's paths go in the handoff log.
 | ID | Question | Answer |
 | --- | --- | --- |
 | D1 | Unmapped teacher objective in the prompt as non-credited class context | pending |
-| D2 | Parent upload as curriculum for learners with no school enrollment | pending |
+| D2 | Parent upload as curriculum for learners with no school enrollment | Accepted by the owner, 2026-12-05, as recommended: only for a learner with no school enrollment, behind a flag that defaults off; a teacher's plan still wins for school-enrolled learners. |
 | D3 | Reviewer in production (measure-only first) | pending |
 | D4 | Jurisdiction standards steer in-school learners with no published plan | pending |
 | D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending |
 | D6 | Owner signs the new eval suite version | pending |
-| D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | pending |
+| D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 
 ## Migrations
 
@@ -107,10 +107,10 @@ Ask the lead for a number before writing a migration.
 | CX9 | V4 | Codex | 1 | todo | |
 | DV1 | U1 (material route) | Devin | 2 | todo | |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
-| DV3 | U4 | Devin | 3 | blocked (D2) | |
+| DV3 | U4 | Devin | 3 | todo (D2 accepted) | |
 | DV4 | U6 | Devin | 2 | todo | |
 | DV5 | U8 | Devin | 1 | todo | |
-| DV6 | U9 | Devin | 3 | blocked (D7) | |
+| DV6 | U9 | Devin | 3 | todo (D7 accepted) | |
 | DV7 | R4 (identity) | Devin | 2 | todo | |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | todo | |
@@ -121,7 +121,7 @@ Ask the lead for a number before writing a migration.
 | AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
 | AG2 | I2 (screen) | Antigravity | 3 | blocked (DV10) | |
 | AG3 | U3, U5 (teacher UI) | Antigravity | 2 | blocked (DV2) | |
-| AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (D2, DV3) | |
+| AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
 | AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
 | AG7 | I1 (Studio in adult views) | Antigravity | 1 | blocked (CC4) | |
@@ -151,3 +151,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Against a local migrated Postgres 16 (`DATABASE_URL` set, not staging or production): `s8-studio-reserve-verified` 8 of 8 (3 new), `gate-fallback-to-authored` 7 of 7 (2 new), `d07-d08-studio-prepare-gates` 2 of 2, `lesson-reserve-studio` 3 of 3, `lesson-shell-prepare-recovery` 6 of 6, `redteam-verdict-cache` 1 of 1, `ws6-reserve-rls-offline` 11 of 11.
   - Not run: the full `pnpm test` script, and the red-team calibration script (`scripts/evals/review-agent-calibration.ts`), which needs a live reviewer. The rubric, thresholds and probes are unchanged.
 - Next: CC4 (shared completion effects for Studio). DV10 and AG7 wait on it.
+
+### Claude Code, 2026-12-05, decisions
+
+- The owner accepted D2 and D7 as recommended (see the Decisions table). DV3 and DV6 can start in wave 3; AG4 now waits only on DV3. D1, D3, D4, D5 and D6 are still pending.
