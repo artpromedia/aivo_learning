@@ -312,6 +312,9 @@ export interface RosterLearnerCreateInput {
   externalId?: string | null;
   schoolId?: string | null;
   gradeLevel?: string | null;
+  zipCode?: string | null;
+  country?: string | null;
+  region?: string | null;
   /** "lms" | "sis" | "csv". */
   provisionedBy: string;
 }
@@ -359,6 +362,9 @@ export async function createRosterLearner(
       name: displayName,
       schoolId: input.schoolId ?? null,
       gradeLevel: input.gradeLevel ?? null,
+      zipCode: input.zipCode ?? null,
+      country: input.country ?? null,
+      region: input.region ?? null,
       // Enrolled-grade keys so lesson generation has a real grade target
       // from day one (the baseline later refines delivery_level).
       curriculumAlignment: alignmentWithEnrolledGrade(null, input.gradeLevel ?? null),
@@ -402,6 +408,9 @@ export interface RosterLearnerUpsertInput {
   email?: string | null;
   gradeLevel?: string | null;
   schoolId?: string | null;
+  zipCode?: string | null;
+  country?: string | null;
+  region?: string | null;
   provisionedBy: string;
 }
 
@@ -479,6 +488,9 @@ export async function applyLearnerUpsert(
         .returning();
       const learnerPatch: Record<string, unknown> = { name, updatedAt: new Date() };
       if (input.schoolId) learnerPatch.schoolId = input.schoolId;
+      if (input.zipCode !== undefined) learnerPatch.zipCode = input.zipCode;
+      if (input.country !== undefined) learnerPatch.country = input.country;
+      if (input.region !== undefined) learnerPatch.region = input.region;
       if (input.gradeLevel && input.gradeLevel !== learnerRow.gradeLevel) {
         // SIS is authoritative for the ENROLLED grade; re-derive the grade
         // keys exactly as a parent/admin grade change does (an unparseable
@@ -533,6 +545,9 @@ export async function applyLearnerUpsert(
         externalId: input.externalId,
         schoolId: input.schoolId ?? null,
         gradeLevel: input.gradeLevel ?? null,
+        zipCode: input.zipCode ?? null,
+        country: input.country ?? null,
+        region: input.region ?? null,
         provisionedBy: input.provisionedBy,
       });
       return { ok: true as const, user, learner, created: true, seat };

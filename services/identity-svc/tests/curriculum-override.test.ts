@@ -140,6 +140,21 @@ test("override requires a reason (400)", async (t) => {
   assert.equal(res.statusCode, 400, res.body);
 });
 
+test("curriculum override rejects a region with control characters", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { app, db } = await setup();
+  const { parentToken, adminToken } = await seed(db);
+  const learner = await createLearner(app, parentToken);
+  const res = await app.inject({
+    method: "PATCH",
+    url: `/api/users/learners/${learner.id}/curriculum`,
+    headers: { authorization: `Bearer ${adminToken}` },
+    payload: { reason: "Corrected jurisdiction", country: "US", region: "North\nDakota" },
+  });
+  assert.equal(res.statusCode, 400, res.body);
+  assert.equal(res.json().error, "invalid_region");
+});
+
 // F-41 — every admin role that may PROVISION a learner may also correct its
 // curriculum. Previously only DISTRICT_ADMIN / PLATFORM_ADMIN were allowed.
 for (const role of ["DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD", "NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]) {

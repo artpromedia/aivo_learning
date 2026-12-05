@@ -28,6 +28,7 @@
 import type { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
+  adaptiveMasteryEvidence,
   curriculumAssignments,
   curriculumUnitObjectives,
   curriculumVersionUnits,
@@ -235,6 +236,7 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
         const sessionDay = sql`coalesce(${lessonSessions.effectiveDate}, ((${lessonSessions.startedAt} AT TIME ZONE 'UTC') AT TIME ZONE ${timezone})::date)`;
         const rows = await db
           .select({
+            sessionId: lessonSessions.id,
             learnerId: lessonSessions.learnerId,
             subject: lessonSessions.subject,
             status: lessonSessions.status,
@@ -278,9 +280,39 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
               sql`${sessionDay} BETWEEN ${objectiveWeek.window.start}::date AND ${objectiveWeek.window.end}::date`,
             ),
           );
+        const evidenceRows = rows.length
+          ? await db
+              .select({
+                lessonSessionId: adaptiveMasteryEvidence.lessonSessionId,
+                attempted: adaptiveMasteryEvidence.attempted,
+                correct: adaptiveMasteryEvidence.correct,
+                hintsUsed: adaptiveMasteryEvidence.hintsUsed,
+                outcome: adaptiveMasteryEvidence.outcome,
+              })
+              .from(adaptiveMasteryEvidence)
+              .where(
+                and(
+                  eq(adaptiveMasteryEvidence.tenantId, classroom.tenantId),
+                  inArray(adaptiveMasteryEvidence.learnerId, roster.map((r) => r.learnerId)),
+                  inArray(adaptiveMasteryEvidence.lessonSessionId, rows.map((row: any) => row.sessionId)),
+                ),
+              )
+          : [];
+        const learningBySession = new Map<string, { gradedAttempts: number; independentCorrect: number }>();
+        for (const evidence of evidenceRows) {
+          const current = learningBySession.get(evidence.lessonSessionId) ?? { gradedAttempts: 0, independentCorrect: 0 };
+          const attempted = Math.max(0, Math.floor(Number(evidence.attempted) || 0));
+          const correct = Math.min(attempted, Math.max(0, Math.floor(Number(evidence.correct) || 0)));
+          current.gradedAttempts += attempted;
+          if (evidence.outcome === "mastered_independent" && evidence.hintsUsed === 0) {
+            current.independentCorrect += correct;
+          }
+          learningBySession.set(evidence.lessonSessionId, current);
+        }
         // Drizzle maps the zone-less timestamps as UTC instants.
         sessions = rows.map(
           ({
+            sessionId,
             completedAt,
             startedAt,
             weeklyPlanRevision,
@@ -288,23 +320,27 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
             weeklyPlanObjectiveText,
             weeklyPlanObjectiveHash,
             ...row
-          }: any) => ({
-            ...row,
-            // SG07: a session of this plan answers to the objective it was
-            // FOR in the plan's current revision (same rule delivery uses);
-            // one earned for wording that was since replaced answers to none.
-            weeklyPlanObjectiveIndex:
-              plan && row.weeklyPlanId === plan.id
-                ? (currentObjectiveIndexForEvidence(plan, {
-                    planRevision: weeklyPlanRevision,
-                    planObjectiveId: weeklyPlanObjectiveId,
-                    objectiveIndex: row.weeklyPlanObjectiveIndex,
-                    objectiveText: weeklyPlanObjectiveText,
-                    objectiveContentHash: weeklyPlanObjectiveHash,
-                  }) ?? null)
-                : row.weeklyPlanObjectiveIndex,
-            at: completedAt ?? startedAt ?? null,
-          }),
+          }: any) => {
+            const learningEvidence = learningBySession.get(sessionId);
+            return {
+              ...row,
+              // SG07: a session of this plan answers to the objective it was
+              // FOR in the plan's current revision (same rule delivery uses);
+              // one earned for wording that was since replaced answers to none.
+              weeklyPlanObjectiveIndex:
+                plan && row.weeklyPlanId === plan.id
+                  ? (currentObjectiveIndexForEvidence(plan, {
+                      planRevision: weeklyPlanRevision,
+                      planObjectiveId: weeklyPlanObjectiveId,
+                      objectiveIndex: row.weeklyPlanObjectiveIndex,
+                      objectiveText: weeklyPlanObjectiveText,
+                      objectiveContentHash: weeklyPlanObjectiveHash,
+                    }) ?? null)
+                  : row.weeklyPlanObjectiveIndex,
+              at: completedAt ?? startedAt ?? null,
+              ...(learningEvidence ? { learningEvidence } : {}),
+            };
+          },
         );
       }
 

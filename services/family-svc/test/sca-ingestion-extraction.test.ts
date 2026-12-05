@@ -15,9 +15,55 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { deflateSync } from "node:zlib";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { dbSuiteSkip, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 import type { OcrDriver } from "../src/lib/syllabus-alignment.js";
 
 const lib = () => import("../src/lib/syllabus-alignment.js");
+const DB_SKIP = dbSuiteSkip();
+
+function execFileAsync(cmd: string, args: string[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    execFile(cmd, args, { timeout: 30_000 }, (err) => (err ? reject(err) : resolve()));
+  });
+}
+
+async function hasOcrTools(): Promise<boolean> {
+  const results = await Promise.all(
+    [
+      execFileAsync("tesseract", ["--version"]),
+      execFileAsync("pdftoppm", ["-v"]),
+    ].map((result) => result.then(() => true, () => false)),
+  );
+  return results.every(Boolean);
+}
+
+async function ocrPrerequisite(t: { skip: (reason?: string) => void }): Promise<boolean> {
+  const missing = await prerequisiteSkipOrFail(
+    (await hasOcrTools()) ? null : "tesseract/pdftoppm not installed on this host — OCR extraction is unavailable",
+  );
+  if (missing) {
+    t.skip(missing);
+    return false;
+  }
+  return true;
+}
+
+async function renderPdfPage(pdf: Buffer): Promise<Buffer> {
+  const dir = await mkdtemp(path.join(tmpdir(), "aivo-curriculum-ocr-"));
+  try {
+    const input = path.join(dir, "scan.pdf");
+    await writeFile(input, pdf);
+    await execFileAsync("pdftoppm", ["-png", "-r", "150", "-f", "1", "-l", "1", input, path.join(dir, "page")]);
+    const png = (await readdir(dir)).find((entry) => entry.endsWith(".png"));
+    assert.ok(png, "pdftoppm produced the PNG fixture");
+    return await readFile(path.join(dir, png!));
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 /** A PDF whose page i shows `pages[i]` lines ("" = a page with no text layer). */
 function buildPdf(pages: string[][], opts: { compress?: boolean } = {}): Buffer {
@@ -127,6 +173,34 @@ function fakeOcr(pageText: (page: number) => string | null | undefined, tools = 
   };
   return { driver, calls, closed: () => closed };
 }
+
+test(
+  "curriculum upload extraction: PNG fixture is OCR'd (tesseract)",
+  { skip: DB_SKIP },
+  async (t) => {
+    if (!(await ocrPrerequisite(t))) return;
+    const { extractSyllabusText } = await lib();
+    const png = await renderPdfPage(buildRenderOnlyPdf(["Photosynthesis biology cells lab"]));
+    assert.equal(png.subarray(1, 4).toString("latin1"), "PNG");
+    const out = await extractSyllabusText(png, "image/png", "scan-001.png");
+    assert.equal(out.origin, "ocr");
+    assert.match(out.bodyText.toLowerCase(), /photosynthesis/);
+  },
+);
+
+test(
+  "curriculum upload extraction: scanned PDF with empty text layer uses pdftoppm and tesseract",
+  { skip: DB_SKIP },
+  async (t) => {
+    if (!(await ocrPrerequisite(t))) return;
+    const { extractPdfText, extractSyllabusText } = await lib();
+    const scan = buildRenderOnlyPdf(["Photosynthesis biology cells lab"]);
+    assert.equal(extractPdfText(scan), "");
+    const out = await extractSyllabusText(scan, "application/pdf", "scan-ocr.pdf");
+    assert.equal(out.origin, "ocr");
+    assert.match(out.bodyText.toLowerCase(), /photosynthesis/);
+  },
+);
 
 const noOcr = fakeOcr(() => null, { tesseract: false, pdftoppm: false }).driver;
 

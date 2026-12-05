@@ -1541,9 +1541,7 @@ export const getLearnerQuizzesSchema = {
   },
 } as const;
 
-// ---------- teacher syllabus pipeline (teacher.ts) ----------
-// Upload → durable syllabus_uploads row + deterministic tutor-subject alignment;
-// list → the teacher's own uploads with their real alignment + status.
+// ---------- teacher syllabus list (teacher.ts) ----------
 
 const syllabusAlignmentEntry = {
   type: "object",
@@ -1555,43 +1553,6 @@ const syllabusAlignmentEntry = {
     tutorName: { type: "string" },
     confidence: { type: "number" },
     matchedTerms: { type: "array", items: { type: "string" } },
-  },
-} as const;
-
-export const postTeacherSyllabusSchema = {
-  tags: ["Family"],
-  operationId: "postTeacherSyllabus",
-  summary: "POST /api/family/teacher/syllabus",
-  description:
-    "Stores the syllabus file (S3/Hetzner or local dir), persists a syllabus_uploads row and " +
-    "runs the deterministic tutor-subject alignment pass. status is 'aligned' when at least " +
-    "one subject matched, 'stored' otherwise.",
-  body: {
-    type: "object",
-    additionalProperties: true,
-    properties: {
-      filename: { type: "string" },
-      contentBase64: { type: "string" },
-      contentType: { type: "string" },
-    },
-  },
-  response: {
-    200: {
-      type: "object",
-      required: ["uploaded", "key", "storage", "id", "status", "alignment"],
-      additionalProperties: true,
-      properties: {
-        uploaded: { type: "boolean" },
-        key: { type: "string" },
-        url: { type: "string" },
-        storage: { type: "string" },
-        id: { type: "string" },
-        status: { type: "string", enum: ["aligned", "stored"] },
-        alignment: { type: "array", items: syllabusAlignmentEntry },
-      },
-    },
-    400: errorResponse,
-    401: errorResponse,
   },
 } as const;
 
@@ -1755,7 +1716,27 @@ export const getLearnerCurriculumHubSchema = {
   summary: "GET /api/family/learners/:learnerId/curriculum",
   params: learnerIdParams,
   response: {
-    200: passthroughObject,
+    200: {
+      ...passthroughObject,
+      required: ["parentHomeCurriculum"],
+      properties: {
+        parentHomeCurriculum: {
+          type: "object",
+          required: ["enabled", "eligible", "reason"],
+          additionalProperties: false,
+          properties: {
+            enabled: { type: "boolean" },
+            eligible: { type: "boolean" },
+            reason: {
+              anyOf: [
+                { type: "string", enum: ["flag_off", "not_owner", "school_enrolled"] },
+                { type: "null" },
+              ],
+            },
+          },
+        },
+      },
+    },
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,

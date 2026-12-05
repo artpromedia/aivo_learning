@@ -12,6 +12,7 @@ import {
   classrooms,
   districtSettings,
   externalClassworkItems,
+  externalContentAlignments,
   externalCourseMappings,
   externalCourses,
   integrationConnections,
@@ -423,6 +424,69 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
     const learnerOn = await seedLearnerQueue(tenantOn.id, "on");
     const learnerOff = await seedLearnerQueue(tenantOff.id, "off");
 
+    const [onQueue] = await db
+      .select()
+      .from(learnerInstructionalQueue)
+      .where(eq(learnerInstructionalQueue.learnerId, learnerOn));
+    const [onItem] = await db
+      .select()
+      .from(externalClassworkItems)
+      .where(eq(externalClassworkItems.id, onQueue.classworkItemId));
+    const description = `<script>steal()</script><p>Method: ${"Use the number line carefully. ".repeat(80)}</p><a href="https://example.test/lesson">Open lesson</a>\u0001`;
+    await db
+      .update(externalClassworkItems)
+      .set({ description })
+      .where(eq(externalClassworkItems.id, onItem.id));
+    const [aligned] = await db
+      .insert(externalContentAlignments)
+      .values({
+        tenantId: tenantOn.id,
+        classworkItemId: onItem.id,
+        alignmentSource: "TEACHER",
+        machineState: "ALIGNED",
+        reviewStatus: "APPROVED",
+      })
+      .returning();
+    await db
+      .update(learnerInstructionalQueue)
+      .set({ alignmentId: aligned.id })
+      .where(eq(learnerInstructionalQueue.id, onQueue.id));
+
+    const [onCourse] = await db
+      .select()
+      .from(externalCourses)
+      .where(eq(externalCourses.tenantId, tenantOn.id))
+      .limit(1);
+    const [onConnection] = await db
+      .select()
+      .from(integrationConnections)
+      .where(eq(integrationConnections.tenantId, tenantOn.id))
+      .limit(1);
+    const [unalignedItem] = await db
+      .insert(externalClassworkItems)
+      .values({
+        tenantId: tenantOn.id,
+        connectionId: onConnection.id,
+        provider: "google_classroom",
+        externalCourseId: onCourse.id,
+        externalId: `cw-un-aligned-${RUN}`,
+        itemKind: "ASSIGNMENT",
+        title: "Unaligned Item",
+        description: "Unaligned instructions must not be returned.",
+      })
+      .returning();
+    await db.insert(learnerInstructionalQueue).values({
+      tenantId: tenantOn.id,
+      learnerId: learnerOn,
+      itemKey: `cw-un-aligned-${RUN}`,
+      classworkItemId: unalignedItem.id,
+      sourceType: "EXTERNAL_ASSIGNMENT",
+      priority: 101,
+      priorityReason: "DUE_SOON",
+      state: "ACTIVE",
+      provenance: { provider: "google_classroom" },
+    });
+
     const headers = { authorization: "Bearer ws1-internal-secret" };
 
     const resOn = await app.inject({
@@ -432,7 +496,22 @@ describe.skipIf(SKIP)("Workstream 1 Classroom Sync DB integration", () => {
     });
     expect(resOn.statusCode).toBe(200);
     expect(resOn.json().focusEnabled).toBe(true);
-    expect(resOn.json().entries).toHaveLength(1);
+    expect(resOn.json().entries).toHaveLength(2);
+    const entries = resOn.json().entries;
+    const alignedEntry = entries.find((entry: any) => entry.item?.id === onItem.id);
+    const method = alignedEntry?.item?.teacherMaterial;
+    expect(method).toHaveLength(1);
+    expect(method[0]).toMatchObject({
+      kind: "method",
+      anchor: { documentId: onItem.id, page: null, section: onItem.title },
+      unitId: onItem.id,
+      objectiveId: null,
+    });
+    expect(method[0].text.length).toBeLessThanOrEqual(1200);
+    expect(method[0].text).not.toMatch(/<|steal\(\)|https:\/\/|example\.test/);
+    expect(method[0].contentHash).toMatch(/^[a-f0-9]{64}$/);
+    const unalignedEntry = entries.find((entry: any) => entry.item?.id === unalignedItem.id);
+    expect(unalignedEntry.item).not.toHaveProperty("teacherMaterial");
 
     const resOff = await app.inject({
       method: "GET",

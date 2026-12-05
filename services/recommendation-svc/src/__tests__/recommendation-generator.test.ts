@@ -15,9 +15,9 @@ describe("generateRecommendations", () => {
         },
         {
           source: "lesson",
-          metric: "no_scratchpad_success_rate",
-          value: 0.3,
-          summary: "Success drops without scratchpad.",
+          metric: "scratchpad_success_rate",
+          value: 0.9,
+          summary: "Scratchpad success rate is high in homework.",
         },
       ],
       currentProfile: {},
@@ -37,6 +37,28 @@ describe("generateRecommendations", () => {
           metric: "scratchpad_success_rate",
           value: 0.75,
           summary: "One signal only.",
+        },
+      ],
+      currentProfile: {},
+    });
+    expect(recommendations).toHaveLength(0);
+  });
+
+  it("ignores signals without producers", () => {
+    const recommendations = generateRecommendations({
+      learnerId: "l1",
+      signals: [
+        {
+          source: "lesson",
+          metric: "no_scratchpad_success_rate",
+          value: 0.3,
+          summary: "Success drops without scratchpad.",
+        },
+        {
+          source: "lesson",
+          metric: "geometry_with_diagram_success_lift",
+          value: 0.4,
+          summary: "Geometry success improves with a diagram.",
         },
       ],
       currentProfile: {},

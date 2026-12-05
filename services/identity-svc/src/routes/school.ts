@@ -1306,6 +1306,13 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         region?: string;
         preferredLanguage?: string;
       };
+      if (
+        body.region !== undefined &&
+        (typeof body.region !== "string" || body.region.length > 100 || /[\u0000-\u001f\u007f]/.test(body.region))
+      ) {
+        return reply.status(400).send({ error: "invalid_region" });
+      }
+      const region = typeof body.region === "string" ? body.region.trim() || null : null;
       const displayName = String(body.name || "").trim();
       if (!displayName) {
         return reply.status(400).send({ error: "name is required" });
@@ -1379,8 +1386,8 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                   communicationMode: body.communicationMode,
                   diagnoses: body.diagnoses || [],
                   zipCode: body.zipCode,
-                  country: body.country || "US",
-                  region: body.region,
+                  country: body.country ?? null,
+                  region,
                   // Enrolled-grade keys so lesson generation has a real grade
                   // target from day one (baseline later refines delivery_level).
                   curriculumAlignment: alignmentWithEnrolledGrade(null, placed.gradeLevel),
@@ -1400,6 +1407,9 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
                 parentId: placeholderParent.id,
                 schoolId: school.id,
                 name: displayName,
+                zipCode: body.zipCode ?? null,
+                country: body.country ?? null,
+                region,
               } as any)
               .returning();
           }

@@ -1019,7 +1019,7 @@ export const LEGACY_STATIC_DISTRICT_IDS: readonly string[] = [
 ];
 
 export interface CurriculumResult {
-  country: string;
+  country: string | null;
   state?: string;
   region?: string;
   districtId?: string;
@@ -1116,7 +1116,12 @@ export function pendingReviewCurriculum(opts: {
   country?: string;
   region?: string;
 }): CurriculumResult {
-  const country = (opts.country || "US").toUpperCase();
+  const providedCountry = opts.country?.trim();
+  const country = providedCountry
+    ? providedCountry.toUpperCase()
+    : US_ZIP_RE.test(opts.zipCode?.trim() ?? "")
+      ? "US"
+      : null;
   const jurisdiction = [country, opts.region, opts.zipCode]
     .filter((p) => typeof p === "string" && p.trim().length > 0)
     .join(" / ");
@@ -1134,6 +1139,8 @@ export function pendingReviewCurriculum(opts: {
     },
   };
 }
+
+const US_ZIP_RE = /^\d{5}(-\d{4})?$/;
 
 /**
  * Synchronous static-map zip lookup. Returns the STATE-level resolution for
@@ -1394,26 +1401,36 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
  * curriculum-svc (authoritative) and the NCES-seeded DB resolver first.
  */
 export function lookupCurriculum(opts: { zipCode?: string; country?: string }): CurriculumResult {
-  if (opts.zipCode) {
-    const result = lookupCurriculumByZip(opts.zipCode);
+  const zipCode = opts.zipCode?.trim();
+  const country = opts.country?.trim().toUpperCase();
+  const hasUsZip = US_ZIP_RE.test(zipCode ?? "");
+
+  if (zipCode && hasUsZip) {
+    const result = lookupCurriculumByZip(zipCode);
     if (result) return result;
   }
 
-  if (opts.country) {
-    const result = lookupCurriculumByCountry(opts.country);
-    if (result) return result;
+  if (country) {
+    const result = lookupCurriculumByCountry(country);
+    if (result && (country === "US" || !UNRESOLVED_SOURCES.has(result.curriculumAlignment.source))) {
+      return result;
+    }
   }
 
-  return {
-    country: opts.country || "US",
-    curriculumFramework: "Common Core State Standards",
-    standards: "CCSS",
-    curriculumAlignment: {
-      framework: "Common Core State Standards",
+  if (hasUsZip || country === "US") {
+    return {
+      country: "US",
+      curriculumFramework: "Common Core State Standards",
       standards: "CCSS",
-      source: "default",
-    },
-  };
+      curriculumAlignment: {
+        framework: "Common Core State Standards",
+        standards: "CCSS",
+        source: "default",
+      },
+    };
+  }
+
+  return pendingReviewCurriculum(opts);
 }
 
 /**

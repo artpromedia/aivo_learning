@@ -319,6 +319,9 @@ test("link-user LEARNER: placeholder family + learner rows in one go; idempotent
     name: "Noor Haddad",
     gradeLevel: "4",
     schoolId: school.id,
+    zipCode: "55104",
+    country: "US",
+    region: "MN",
   };
   const res = await linkUser(payload);
   assert.equal(res.statusCode, 200, res.body);
@@ -331,6 +334,9 @@ test("link-user LEARNER: placeholder family + learner rows in one go; idempotent
   assert.equal(learner.userId, userId);
   assert.equal(learner.schoolId, school.id);
   assert.equal(learner.gradeLevel, "4");
+  assert.equal(learner.zipCode, "55104");
+  assert.equal(learner.country, "US");
+  assert.equal(learner.region, "MN");
   assert.equal((learner.curriculumAlignment as any).delivery_level_source, "enrollment");
   // No profile data is invented for an LMS learner.
   assert.deepEqual(learner.diagnoses, []);
@@ -361,8 +367,18 @@ test("link-user LEARNER: placeholder family + learner rows in one go; idempotent
     familyName: "Lee",
     primaryRole: "student",
     grades: ["03"],
+    zipCode: "Lagos 100001",
+    country: "NG",
+    region: "Lagos",
   });
   assert.equal(sis.statusCode, 200, sis.body);
+  const [sisLearner] = await db
+    .select()
+    .from(dbm.learners)
+    .where(drizzle.eq(dbm.learners.id, sis.json().learnerId));
+  assert.equal(sisLearner.country, "NG");
+  assert.equal(sisLearner.region, "Lagos");
+  assert.equal(sisLearner.zipCode, "Lagos 100001");
   const adopt = await linkUser({
     tenantId: tenant.id,
     provider: "lti",

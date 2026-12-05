@@ -2679,6 +2679,9 @@ importers:
 
   services/integration-svc:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client

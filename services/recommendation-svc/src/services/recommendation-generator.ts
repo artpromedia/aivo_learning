@@ -68,28 +68,9 @@ const CANDIDATES: Candidate[] = [
     matches: (signals) =>
       signals.filter(
         (s) =>
-          (s.metric === "scratchpad_success_rate" &&
-            typeof s.value === "number" &&
-            s.value >= 0.7) ||
-          (s.metric === "no_scratchpad_success_rate" &&
-            typeof s.value === "number" &&
-            s.value <= 0.4),
-      ),
-    reversible: true,
-  },
-  {
-    type: "preferred_surface_change",
-    title: "Add geometry workspace for geometry tasks",
-    parentSummary:
-      "Geometry items improve when a labeled diagram is shown. We recommend adding geometry_workspace for geometry tasks.",
-    currentValue: "no_geometry_workspace",
-    proposedValue: "geometry_workspace",
-    matches: (signals) =>
-      signals.filter(
-        (s) =>
-          s.metric === "geometry_with_diagram_success_lift" &&
+          s.metric === "scratchpad_success_rate" &&
           typeof s.value === "number" &&
-          s.value >= 0.2,
+          s.value >= 0.7,
       ),
     reversible: true,
   },

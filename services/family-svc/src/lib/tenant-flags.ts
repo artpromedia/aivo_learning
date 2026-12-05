@@ -200,6 +200,31 @@ export async function isFamilyTenantFlagEnabled(
   return flags[flagKey] === true;
 }
 
+export async function isParentHomeschoolCurriculumEnabled(
+  db: unknown,
+  tenantId: string | null | undefined,
+  env: Record<string, string | undefined> = process.env,
+): Promise<boolean> {
+  if (readBooleanFromSource(env, "AIVO_KILL_CURRICULUM_PARENT_HOMESCHOOL", false)) return false;
+
+  const trimmed = tenantId?.trim() || null;
+  if (db && typeof db === "object" && trimmed && UUID_RE.test(trimmed)) {
+    try {
+      const rows = await (db as any)
+        .select({ featureOverrides: districtSettings.featureOverrides })
+        .from(districtSettings)
+        .where(eq(districtSettings.tenantId, trimmed))
+        .limit(1);
+      const override = (rows?.[0]?.featureOverrides as Record<string, unknown> | null)?.parentHomeschoolCurriculum;
+      if (typeof override === "boolean") return override;
+    } catch {
+      // A missing tenant override falls through to the process default.
+    }
+  }
+
+  return readBooleanFromSource(env, "CURRICULUM_PARENT_HOMESCHOOL_ENABLED", false);
+}
+
 /**
  * Returns true if any `district_settings.feature_overrides` row explicitly
  * enables `flagKey` (used by fleet cron passes when the global env default is off).

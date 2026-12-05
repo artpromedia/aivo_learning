@@ -64,7 +64,11 @@ function assertSameShape(actual: Record<string, unknown>, fixture: Record<string
 
 /** Every nested level of a mappings payload against the fixture's. */
 function assertMappingsShape(body: any, fixture: any, label: string): void {
-  assertSameShape(body, fixture, label);
+  const { mappingAttention, unverifiedStandards, ...legacyBody } = body;
+  assertSameShape(legacyBody, fixture, label);
+  assertSameShape(mappingAttention, { needsConfirmation: 0, objectiveIds: [] }, `${label}.mappingAttention`);
+  assert.equal(mappingAttention.needsConfirmation, mappingAttention.objectiveIds.length);
+  assert.deepEqual(unverifiedStandards, []);
   assertSameShape(body.policy, fixture.policy, `${label}.policy`);
   assertSameShape(body.summary, fixture.summary, `${label}.summary`);
   assertSameShape(body.summary.bySource, fixture.summary.bySource, `${label}.summary.bySource`);
