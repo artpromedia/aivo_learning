@@ -34,6 +34,17 @@ function navOptionsFor(role: Role, item: NavItem) {
     : undefined;
 }
 
+/** Navigate to a nav-registry item, passing route intent only for web-handoff items (B15 / RT-38). */
+function navigateNavItem(
+  navigate: ReturnType<typeof useApp>["navigate"],
+  role: Role,
+  item: NavItem,
+) {
+  const options = navOptionsFor(role, item);
+  if (options) navigate(item.id, options);
+  else navigate(item.id);
+}
+
 /**
  * Bottom tab bar: the role's four primary destinations plus More.
  *
@@ -58,7 +69,7 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
           key={`${it.id}:${it.labelKey}`}
           item={it}
           active={activeTab === it.id}
-          onPress={() => navigate(it.id, navOptionsFor(role, it))}
+          onPress={() => navigateNavItem(navigate, role, it)}
           label={t(it.labelKey)}
           learner={role === "learner"}
         />
@@ -94,7 +105,7 @@ export function LearnerTabBar() {
   return (
     <View accessibilityRole="tablist" style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]} testID="learner-tabbar">
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id, navOptionsFor("learner", it))} label={t(it.labelKey)} learner />
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigateNavItem(navigate, "learner", it)} label={t(it.labelKey)} learner />
       ))}
       {calm ? (
         <ScanTarget onActivate={() => navigate(calm.mobileScreen)} label={t("learner.home.calmCorner")} radius={16}>
@@ -220,7 +231,7 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   const identity = shellIdentity(currentUser, role);
   const { top, utility } = moreFor(role);
   const select = (item: NavItem) => {
-    navigate(item.id, navOptionsFor(role, item));
+    navigateNavItem(navigate, role, item);
     onClose();
   };
 
@@ -339,7 +350,7 @@ export function NavRail({
             key={`${it.id}:${it.labelKey}`}
             item={it}
             active={activeTab === it.id}
-            onPress={() => navigate(it.id, navOptionsFor(role, it))}
+            onPress={() => navigateNavItem(navigate, role, it)}
             activeColor={activeColor}
             idle={idle}
             activeBg={activeBg}

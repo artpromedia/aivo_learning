@@ -46,7 +46,11 @@ describe("B15 (RT-38): Teacher Review queue label & web-handoff intent", () => {
 
     fireEvent.press(row);
     expect(mockNavigate).toHaveBeenCalledWith("web-handoff", {
-      intent: { canonicalPath: dest!.route },
+      intent: expect.objectContaining({
+        canonicalPath: dest!.route,
+        role: "teacher",
+        screen: "web-handoff",
+      }),
     });
   });
 
