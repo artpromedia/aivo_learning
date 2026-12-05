@@ -33,6 +33,11 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
+import {
+  buildClassObjectiveStatusSignalBatches,
+  classObjectiveStatusSignalIdempotencyKey,
+  type ObjectiveCoveragePayload,
+} from "../src/services/objective-coverage.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import {
   FIXTURE_CLASS_OBJECTIVE_COVERAGE,
@@ -500,4 +505,77 @@ test("SG07: after the plan is revised, a session answers to the objective it was
       .set({ objectives: original.objectives, revision: original.revision })
       .where(eq(d.weeklyPlans.id, w.plan.id));
   }
+});
+
+test("class objective signals are learner-private, state-specific, sanitized, and idempotent", () => {
+  const coverage: ObjectiveCoveragePayload = {
+    classroomId: "class-1",
+    subject: "math",
+    week: { start: "2026-10-19", end: "2026-10-25", timezone: "UTC" },
+    objectiveSource: "weekly_plan",
+    reason: null,
+    objectives: [
+      { objectiveKey: "o1", objectiveId: "o1", text: "Round whole numbers to any place", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o2", objectiveId: "o2", text: "CCSS.MATH.3.NBT.1 Compare values using a number line", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 1, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o3", objectiveId: "o3", text: "Use models to explain fractions in lesson-plan.pdf", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 0, practice_only: 1, not_started: 0 } },
+      { objectiveKey: "o4", objectiveId: "o4", text: "Compare fractions", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 0, practice_only: 0, not_started: 1 } },
+      { objectiveKey: "o5", objectiveId: "o5", text: "Zoë Li compares quantities", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o6", objectiveId: "o6", text: "Use an IEP accommodation for ADHD", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+    ],
+    studentRowsVisible: true,
+    students: [
+      {
+        learnerId: "learner-a",
+        displayName: "Milo One",
+        cells: [
+          { objectiveKey: "o1", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null, learning: { gradedAttempts: 3, independentCorrect: 3, learningStatus: "secure" } },
+          { objectiveKey: "o2", state: "building_toward", deliveryBand: "Grade 2", inProgress: false, lastSessionAt: null, learning: { gradedAttempts: 1, independentCorrect: 0, learningStatus: "developing" } },
+          { objectiveKey: "o3", state: "practice_only", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o4", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o5", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o6", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+        ],
+      },
+      {
+        learnerId: "learner-b",
+        displayName: "Zoë Li",
+        cells: [
+          { objectiveKey: "o1", state: "practice_only", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o2", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o3", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o4", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o5", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o6", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+        ],
+      },
+    ],
+  };
+
+  const first = buildClassObjectiveStatusSignalBatches(coverage);
+  const second = buildClassObjectiveStatusSignalBatches(coverage);
+  assert.deepEqual(second, first, "reruns keep the same signal payload");
+  const firstKeys = first.flatMap((batch) =>
+    batch.signals.map((signal) => classObjectiveStatusSignalIdempotencyKey(batch.learnerId, signal.metadata)),
+  );
+  const secondKeys = second.flatMap((batch) =>
+    batch.signals.map((signal) => classObjectiveStatusSignalIdempotencyKey(batch.learnerId, signal.metadata)),
+  );
+  assert.deepEqual(secondKeys, firstKeys, "reruns keep the exact type/learner/subject/objective/week keys");
+  assert.deepEqual(first.map((batch) => batch.learnerId), ["learner-a", "learner-b"]);
+  assert.equal(first[0]!.signals.length, 4, "not_started cells do not emit");
+  assert.deepEqual(first[0]!.signals.map((signal) => signal.metadata.coverageState), ["taught", "building_toward", "practice_only", "taught"]);
+  assert.deepEqual(first[0]!.signals.map((signal) => signal.value), ["taught", "building_toward", "practice_only", "taught"]);
+  assert.ok(first[0]!.signals.every((signal) => signal.source === "lesson" && signal.metric === "class_objective_status"));
+  assert.equal(first[0]!.signals[1]!.metadata.learningStatus, "developing");
+  assert.equal(first[0]!.signals[0]!.metadata.coverageSource, "weekly_plan");
+  assert.equal(first[0]!.signals[1]!.metadata.objectiveText, "Compare values using a number line");
+  assert.equal(first[0]!.signals[2]!.metadata.objectiveText, "Use models to explain fractions in");
+  assert.equal(first[0]!.signals[3]!.metadata.objectiveText, "compares quantities");
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Zoë Li")));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Milo One")));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("learner-b")));
+  assert.ok(first[0]!.signals.every((signal) => !/\b(?:IEP|ADHD)\b/.test(JSON.stringify(signal))));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Grade 2")));
+  assert.equal(firstKeys[0], "class_objective_update:learner-a:math:o1:2026-10-19");
+  assert.ok(firstKeys.includes("class_objective_update:learner-b:math:o3:2026-10-19"));
 });
