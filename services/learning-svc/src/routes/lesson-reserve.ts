@@ -27,6 +27,7 @@ import {
   RESERVE_TARGET_LESSONS,
   reserveCurriculumPinOf,
   reserveCurriculumStale,
+  reserveRowNotYetDue,
   withReserveTenantContext,
 } from "../services/lesson-reserve.js";
 import { entitledReserveTutors, requestReserveFill } from "../services/lesson-reserve-runner.js";
@@ -270,6 +271,14 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     // recorded pin, and tutors whose live curriculum cannot be read, keep the
     // earlier rule (see reserve-curriculum-check.ts).
     const candidates = rows as Array<typeof lessonReserveItems.$inferSelect>;
+    // A lesson filled ahead for the next unit waits for its day: not sent to
+    // the device and not withdrawn (its unit differs from today's on purpose).
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const notYetDueIds = new Set(
+      candidates
+        .filter((row) => row.format === "lesson_shell" && reserveRowNotYetDue(reserveCurriculumPinOf(row.qualityGateResult), todayUtc))
+        .map((row) => row.id),
+    );
     const pinnedTutors = [
       ...new Set(
         candidates
@@ -287,7 +296,12 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     );
     const staleIds = new Set(
       candidates
-        .filter((row) => row.format === "lesson_shell" && reserveCurriculumStale(reserveCurriculumPinOf(row.qualityGateResult), livePins.get(row.tutorSlug) ?? null))
+        .filter(
+          (row) =>
+            row.format === "lesson_shell" &&
+            !notYetDueIds.has(row.id) &&
+            reserveCurriculumStale(reserveCurriculumPinOf(row.qualityGateResult), livePins.get(row.tutorSlug) ?? null),
+        )
         .map((row) => row.id),
     );
     if (staleIds.size > 0) {
@@ -305,7 +319,7 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
     const perTutorCount = new Map<string, number>();
     const envelopes = [];
     for (const row of candidates) {
-      if (staleIds.has(row.id)) continue;
+      if (staleIds.has(row.id) || notYetDueIds.has(row.id)) continue;
       const count = perTutorCount.get(row.tutorSlug) ?? 0;
       if (count >= perTutorCap) continue;
       const projected = projectReserveRowToEnvelope(row);

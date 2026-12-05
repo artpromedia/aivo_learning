@@ -891,6 +891,8 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
 const RESUME_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The most skill ids a reserve fill may ask prepare to assume mastered (the filler sends one: the current objective). */
 const RESERVE_ASSUME_MASTERED_MAX = 4;
+/** CC9: how far ahead a reserve fill may resolve its target (`reserveOn`). */
+const RESERVE_ON_MAX_DAYS_AHEAD = 45;
 
 /**
  * teaching-runtime/v1 (request 5): why a requested session cannot be resumed.
@@ -2200,22 +2202,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // `reserveAssumeMastered` the skill ids the planner treats as mastered so
     // it picks the NEXT objective in the learner's plan. Any other caller's
     // fields are ignored.
+    // CC9: `reserveOn` (an ISO date after today) resolves the target as it
+    // will stand that day, so the filler can prepare the next unit's lessons
+    // before the class reaches it. The rows record the day and wait for it.
     let reserveShare: "current" | "next" | null = null;
     let reserveAssumeMastered: string[] = [];
+    let reserveOn: string | null = null;
     if (reserveFillRequest) {
       const rawShare = (request.body as { reserveShare?: unknown }).reserveShare;
       const rawAssumed = (request.body as { reserveAssumeMastered?: unknown }).reserveAssumeMastered;
+      const rawOn = (request.body as { reserveOn?: unknown }).reserveOn;
       const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next";
       const assumedOk =
         rawAssumed === undefined ||
         (Array.isArray(rawAssumed) &&
           rawAssumed.length <= RESERVE_ASSUME_MASTERED_MAX &&
           rawAssumed.every((id) => typeof id === "string" && id.trim().length > 0 && id.length <= 200));
-      if (!shareOk || !assumedOk) {
+      const todayUtc = new Date().toISOString().slice(0, 10);
+      const latestOn = new Date(Date.now() + RESERVE_ON_MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
+      const onOk =
+        rawOn === undefined ||
+        (typeof rawOn === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(rawOn) &&
+          !Number.isNaN(Date.parse(`${rawOn}T00:00:00Z`)) &&
+          rawOn > todayUtc &&
+          rawOn <= latestOn);
+      if (!shareOk || !assumedOk || !onOk) {
         return reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" });
       }
       reserveShare = (rawShare as "current" | "next" | undefined) ?? null;
       reserveAssumeMastered = [...new Set(((rawAssumed as string[] | undefined) ?? []).map((id) => id.trim()))];
+      reserveOn = (rawOn as string | undefined) ?? null;
     }
     const reserveFillTarget =
       reserveShare === "current" ? RESERVE_CURRENT_OBJECTIVE_LESSONS : reserveShare === "next" ? RESERVE_NEXT_OBJECTIVE_LESSONS : undefined;
@@ -2972,7 +2989,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       opts: { planned: boolean; certified: boolean },
     ) => {
       const objectiveId = ctx.cell.skillCode;
-      const share = reserveShare ? { share: reserveShare } : {};
+      // CC9: the class unit this cell was planned for (and the day a fill
+      // ahead is due), so the filler can look ahead to the next unit.
+      const share = { ...(reserveShare ? { share: reserveShare } : {}), curriculumPin: ctx.curriculumPin ?? null };
       if (reserveAssumeMastered.length > 0 && (!opts.planned || reserveAssumeMastered.includes(objectiveId))) {
         return { status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_next_objective", objectiveId: null, ...share };
       }
@@ -3445,6 +3464,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       subject: identity.subject,
       tenantId,
       supplementalRequested: body.supplemental === true,
+      // CC9: a reserve fill ahead resolves the target as it stands that day.
+      ...(reserveOn ? { on: reserveOn } : {}),
       // CC-14: enables the direct weekly-plan overlay (no-LMS mode).
       db,
       ctx: { learnerId, correlationId: (request as any).id },
@@ -3518,7 +3539,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const taughtPins = taughtCurriculumPins(targetBundle);
     // CC9 (audit S4): the class curriculum a reserve row filled here is
     // written for; the offline envelope route checks it against the live one.
-    const reserveCurriculumPin = { curriculumVersionId: taughtPins.curriculumVersionId, unitId: taughtPins.curriculumUnitId };
+    const reserveCurriculumPin = {
+      curriculumVersionId: taughtPins.curriculumVersionId,
+      unitId: taughtPins.curriculumUnitId,
+      ...(reserveOn ? { effectiveOn: reserveOn } : {}),
+    };
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;

@@ -10,8 +10,10 @@
  * internal service identity with `reserveFill: true` (the same pattern as the
  * unclaimed-completion sweeper). The route stops at the generation step,
  * fills, and creates nothing else. Each drive fills the objective the planner
- * picks now and the next one in the learner's plan (3 + 2 of the five). A
- * studio reserve lesson is filled from the learner's authorized occurrences
+ * picks now and the next one in the learner's plan (3 + 2 of the five). When
+ * the class's unit ends within the learner's next three school days, it also
+ * fills the next unit's first objective ahead, resolved on that unit's first
+ * school day (CC9, reserve-next-unit.ts). A studio reserve lesson is filled from the learner's authorized occurrences
  * (lesson-studio-reserve.ts).
  */
 import type { FastifyInstance } from "fastify";
@@ -25,8 +27,11 @@ import {
   enqueueReserveWork,
   invalidateLearnerTutor,
   invalidateOffPlanObjectives,
+  reserveCurriculumPinOf,
+  type ReserveCurriculumPin,
   type ReserveFillTrigger,
 } from "./lesson-reserve.js";
+import { nextUnitLookahead } from "./reserve-next-unit.js";
 import { effectiveLessonScriptModeForTenant, servesGeneratedLessonsOnly } from "./lesson-script-mode.js";
 import { fillStudioReserve } from "./lesson-studio-reserve.js";
 import { resolveForAssignment } from "../routes/lesson-studio.js";
@@ -46,6 +51,12 @@ export interface DriveFillResult {
   nextFilled: number;
   /** Ready rows withdrawn because their objective is neither the current nor the next one. */
   offPlanInvalidated: number;
+  /** CC9: the next unit's first school day, when this drive filled ahead for it. */
+  nextUnitOn: string | null;
+  /** CC9: the objective filled ahead for the next unit. */
+  nextUnitObjectiveId: string | null;
+  /** CC9: lessons stored ahead for the next unit (included in `filled`). */
+  nextUnitFilled: number;
 }
 
 interface PrepareFillAnswer {
@@ -54,13 +65,15 @@ interface PrepareFillAnswer {
   filled: number;
   skipped: string | null;
   objectiveId: string | null;
+  /** CC9: the class unit the cell was planned for, when prepare recorded one. */
+  curriculumPin: ReserveCurriculumPin | null;
 }
 
 /** One in-process prepare call under the filler's identity, `reserveFill: true`. */
 async function prepareFill(
   app: FastifyInstance,
   input: { tenantId: string; learnerId: string; tutorSlug: string; trigger: ReserveFillTrigger },
-  plan: { reserveShare: "current" | "next"; reserveAssumeMastered?: string[] },
+  plan: { reserveShare: "current" | "next"; reserveAssumeMastered?: string[]; reserveOn?: string },
 ): Promise<PrepareFillAnswer> {
   const token = expectedInternalServiceToken();
   const res = await app.inject({
@@ -80,6 +93,7 @@ async function prepareFill(
       reserveFillTrigger: input.trigger,
       reserveShare: plan.reserveShare,
       ...(plan.reserveAssumeMastered ? { reserveAssumeMastered: plan.reserveAssumeMastered } : {}),
+      ...(plan.reserveOn ? { reserveOn: plan.reserveOn } : {}),
     },
   });
   let body: Record<string, unknown> = {};
@@ -94,6 +108,7 @@ async function prepareFill(
     filled: typeof body.filled === "number" ? body.filled : 0,
     skipped: typeof body.skipped === "string" ? body.skipped : null,
     objectiveId: typeof body.objectiveId === "string" && body.objectiveId ? body.objectiveId : null,
+    curriculumPin: reserveCurriculumPinOf({ reserveCurriculumPin: body.curriculumPin }),
   };
 }
 
@@ -140,20 +155,37 @@ export async function driveShellReserveFill(
     nextObjectiveId: null,
     nextFilled: 0,
     offPlanInvalidated: 0,
+    nextUnitOn: null,
+    nextUnitObjectiveId: null,
+    nextUnitFilled: 0,
   };
   const s0 = current.objectiveId;
   if (current.statusCode !== 200 || current.status !== "reserve_fill" || !s0 || (current.skipped && NO_LOOKAHEAD_AFTER.has(current.skipped))) {
     return result;
   }
+  await fillNextObjective(app, db, input, s0, result);
+  await fillNextUnitAhead(app, db, input, current.curriculumPin, result);
+  return result;
+}
+
+/** Step 2 and 3 of `driveShellReserveFill`: the next objective, then withdraw rows the plan has left. */
+async function fillNextObjective(
+  app: FastifyInstance,
+  db: any,
+  input: { tenantId: string; learnerId: string; tutorSlug: string; trigger: ReserveFillTrigger },
+  s0: string,
+  result: DriveFillResult,
+): Promise<void> {
   const next = await prepareFill(app, input, { reserveShare: "next", reserveAssumeMastered: [s0] });
-  if (next.statusCode !== 200 || next.status !== "reserve_fill") return result;
+  if (next.statusCode !== 200 || next.status !== "reserve_fill") return;
   const s1 = next.objectiveId && next.objectiveId !== s0 ? next.objectiveId : null;
   // The next objective is known (a cell) or known to be none; any other answer leaves the store as it is.
-  if (!s1 && next.skipped !== "no_next_objective") return result;
+  if (!s1 && next.skipped !== "no_next_objective") return;
   result.nextObjectiveId = s1;
   result.nextFilled = s1 ? next.filled : 0;
   result.filled += result.nextFilled;
   try {
+    // Rows filled ahead for the next unit are not judged here (their day has not come).
     result.offPlanInvalidated = await invalidateOffPlanObjectives(db, {
       tenantId: input.tenantId,
       learnerId: input.learnerId,
@@ -163,7 +195,37 @@ export async function driveShellReserveFill(
   } catch (err) {
     learningRouteLog.logger.warn({ event: "lesson_reserve.off_plan_invalidate_failed", err }, "rows of objectives the plan has left could not be withdrawn; they expire");
   }
-  return result;
+}
+
+/**
+ * CC9: when the class unit the current cell was planned for ends within the
+ * learner's next three school days, fill the next unit's first objective
+ * ahead: prepare resolves the target on that unit's first school day and the
+ * rows wait for it. A cell with no class unit, a lookup that fails, or a
+ * prepare that refuses leaves the store as it is.
+ */
+async function fillNextUnitAhead(
+  app: FastifyInstance,
+  db: any,
+  input: { tenantId: string; learnerId: string; tutorSlug: string; trigger: ReserveFillTrigger },
+  pin: ReserveCurriculumPin | null,
+  result: DriveFillResult,
+): Promise<void> {
+  if (!pin?.unitId || pin.effectiveOn) return;
+  let lookahead: Awaited<ReturnType<typeof nextUnitLookahead>> = null;
+  try {
+    lookahead = await nextUnitLookahead(db, { learnerId: input.learnerId, curriculumVersionId: pin.curriculumVersionId, unitId: pin.unitId });
+  } catch (err) {
+    learningRouteLog.logger.warn({ event: "lesson_reserve.next_unit_lookup_failed", err }, "the next unit could not be read; nothing is filled ahead");
+    return;
+  }
+  if (!lookahead) return;
+  const ahead = await prepareFill(app, input, { reserveShare: "next", reserveOn: lookahead.on });
+  if (ahead.statusCode !== 200 || ahead.status !== "reserve_fill" || !ahead.objectiveId) return;
+  result.nextUnitOn = lookahead.on;
+  result.nextUnitObjectiveId = ahead.objectiveId;
+  result.nextUnitFilled = ahead.filled;
+  result.filled += ahead.filled;
 }
 
 const recentlyRequested = new Map<string, number>();

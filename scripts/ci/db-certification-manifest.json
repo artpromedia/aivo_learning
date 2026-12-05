@@ -1428,7 +1428,7 @@
         {
           "file": "tests/cc9-reserve-curriculum-check.test.ts",
           "shard": 3,
-          "minCases": 7
+          "minCases": 10
         },
         {
           "file": "tests/dv11-class-objective-signal-sweep.test.ts",

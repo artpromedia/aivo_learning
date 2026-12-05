@@ -34,8 +34,8 @@ const UNIT_2 = "c9c9c9c9-0000-4000-8000-0000000000a2";
 
 let h: Harness;
 const realFetch = globalThis.fetch;
-/** What the brain-svc stub answers for curriculum-context; null answers 503. */
-let brainContext: ((learnerId: string, tenantId: string) => Record<string, unknown>) | null = null;
+/** What the brain-svc stub answers for curriculum-context (`on` is the request's date); null answers 503. */
+let brainContext: ((learnerId: string, tenantId: string, on: string | null) => Record<string, unknown>) | null = null;
 const learnersSeeded: string[] = [];
 const TOUCHED_ENV = [LESSON_SCRIPT_MODE_ENV, GENERATED_LESSONS_KILL_ENV, GENERATED_LESSONS_FLAG_ENV, "AIVO_LESSON_RESERVE_REFILL"];
 const SAVED_ENV: Record<string, string | undefined> = {};
@@ -45,7 +45,7 @@ let runner: typeof import("../src/services/lesson-reserve-runner.js");
 const rowsOf = (res: any): any[] => (Array.isArray(res) ? res : res.rows);
 
 /** A published class curriculum on `unitId` (an unmapped teacher objective, so the walk is the learner's own). */
-function classOn(unitId: string) {
+function classOn(unitId: string, versionId: string = VERSION) {
   return (learnerId: string, tenantId: string) => ({
     learnerId,
     tenantId,
@@ -54,10 +54,10 @@ function classOn(unitId: string) {
     deliveryMode: "school_sync",
     curriculumSource: "teacher_uploaded_plan",
     curriculumSourceId: "asg-cc9",
-    curriculumVersionId: VERSION,
+    curriculumVersionId: versionId,
     sourceStatus: "published",
     gradeLevel: GRADE,
-    activeUnit: unitId === UNIT_1 ? "Unit one" : "Unit two",
+    activeUnit: unitId === UNIT_1 ? "Unit one" : `Unit ${unitId.slice(-4)}`,
     activeUnitId: unitId,
     timezone: "America/Chicago",
     resolutionState: "resolved",
@@ -70,7 +70,7 @@ function classOn(unitId: string) {
       gradeLevel: GRADE,
       unitId,
       objectiveIds: [],
-      curriculumVersionId: VERSION,
+      curriculumVersionId: versionId,
       assignmentId: "asg-cc9",
       degradationReason: null,
     },
@@ -128,7 +128,7 @@ before(async () => {
       const u = new URL(url);
       const learnerId = u.searchParams.get("learnerId") ?? u.pathname.split("/").find((part) => /^[0-9a-f-]{36}$/i.test(part)) ?? "";
       const fam = families.find((f) => f.learnerId === learnerId) ?? families[families.length - 1];
-      return new Response(JSON.stringify(brainContext(fam?.learnerId ?? learnerId, fam?.tenantId ?? "")), {
+      return new Response(JSON.stringify(brainContext(fam?.learnerId ?? learnerId, fam?.tenantId ?? "", u.searchParams.get("on"))), {
         status: 200,
         headers: { "content-type": "application/json" },
       });
@@ -283,4 +283,92 @@ test("every reason the service can write is allowed by the table's constraint (m
   for (const reason of RESERVE_INVALIDATION_REASONS) {
     assert.ok(migration.includes(`'${reason}'`), `chk_lesson_reserve_invalidated_reason must allow ${reason}`);
   }
+});
+
+test("nextUnitStartDay: the next unit's first school day, only when the unit ends within three school days", { skip: false }, async () => {
+  const { nextUnitStartDay } = await import("../src/services/reserve-next-unit.js");
+  // Wed 12 to Wed 19 March 2031, the weekend skipped.
+  const days = ["2031-03-12", "2031-03-13", "2031-03-14", "2031-03-17", "2031-03-18", "2031-03-19"];
+  const at = (currentPacingEnd: string | null, nextPacingStart: string | null = null, schoolDays: string[] = days) =>
+    nextUnitStartDay({ schoolDays, currentPacingEnd, nextPacingStart });
+  assert.equal(at("2031-03-13", "2031-03-17"), "2031-03-17", "ends on the second school day");
+  assert.equal(at("2031-03-14"), "2031-03-17", "ends on the third school day; the next has no start of its own");
+  assert.equal(at("2031-03-15"), "2031-03-17", "ends on the Saturday before the fourth school day");
+  assert.equal(at("2031-03-12"), "2031-03-13", "ends today");
+  assert.equal(at("2031-03-13", "2031-03-18"), "2031-03-18", "the next unit is paced from a later day");
+  assert.equal(at("2031-03-17"), null, "ends on the fourth school day: not within the next three");
+  assert.equal(at("2031-03-10"), null, "ended before today: the class has already left it");
+  assert.equal(at(null), null, "no pacing end");
+  assert.equal(at("2031-03-13", null, days.slice(0, 3)), null, "too few school days known to judge");
+  assert.equal(at("2031-03-13", "2031-04-30"), null, "the next unit starts after the known school days");
+});
+
+test("reserveRowNotYetDue: only a lesson filled ahead whose day has not come", { skip: false }, async () => {
+  const { reserveRowNotYetDue, reserveCurriculumPinOf } = await import("../src/services/lesson-reserve.js");
+  const today = "2031-03-12";
+  assert.equal(reserveRowNotYetDue(null, today), false);
+  assert.equal(reserveRowNotYetDue({ curriculumVersionId: "v", unitId: "u" }, today), false);
+  assert.equal(reserveRowNotYetDue({ curriculumVersionId: "v", unitId: "u", effectiveOn: "2031-03-13" }, today), true);
+  assert.equal(reserveRowNotYetDue({ curriculumVersionId: "v", unitId: "u", effectiveOn: today }, today), false, "due today");
+  assert.deepEqual(
+    reserveCurriculumPinOf({ reserveCurriculumPin: { curriculumVersionId: "v", unitId: "u", effectiveOn: "2031-03-13" } }),
+    { curriculumVersionId: "v", unitId: "u", effectiveOn: "2031-03-13" },
+  );
+});
+
+test("[stub generation] the unit ends within three school days: the next unit's lessons are filled ahead and wait for their day", { skip: SKIP, timeout: 180_000 }, async () => {
+  const fam = await seedLearner();
+  const days = await reserve.upcomingSchoolDays(h.db, fam.learnerId, 6);
+  assert.ok(days.length >= 4, "the learner has school days ahead");
+  const plusDays = (iso: string, n: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  // A real class version: unit A ends on the second school day, unit B is paced from the third.
+  const [source] = await h.db.insert(h.dbm.curriculumSources).values({ tenantId: fam.tenantId, authorityType: "classroom_teacher", authorityRef: fam.parentId, authorityName: "CC9 teacher", sourceType: "teacher_supplied" }).returning();
+  const [version] = await h.db.insert(h.dbm.curriculumVersions).values({ sourceId: source.id, tenantId: fam.tenantId, subject: "math", gradeLevel: GRADE, title: `CC9 ahead ${fam.learnerId.slice(0, 8)}`, status: "PUBLISHED", createdBy: fam.parentId }).returning();
+  const [unitA] = await h.db.insert(h.dbm.curriculumVersionUnits).values({ versionId: version.id, termNumber: 1, orderIndex: 0, title: "Unit A", pacingStart: plusDays(days[0]!, -30), pacingEnd: days[1] }).returning();
+  const [unitB] = await h.db.insert(h.dbm.curriculumVersionUnits).values({ versionId: version.id, termNumber: 1, orderIndex: 1, title: "Unit B", pacingStart: days[2], pacingEnd: plusDays(days[2]!, 30) }).returning();
+  const onA = classOn(unitA.id, version.id);
+  const onB = classOn(unitB.id, version.id);
+  brainContext = (learnerId, tenantId, on) => (on && on >= days[2]! ? onB : onA)(learnerId, tenantId);
+
+  const r = await fill(fam);
+  assert.equal(r.statusCode, 200, JSON.stringify(r));
+  assert.equal(r.nextUnitOn, days[2], JSON.stringify(r));
+  assert.ok(r.nextUnitFilled > 0, JSON.stringify(r));
+  const planDays = new Map(
+    rowsOf(await h.db.execute(sql`SELECT id::text AS id, plan_day::text AS d FROM lesson_reserve_items WHERE learner_id = ${fam.learnerId}::uuid`)).map((x: any) => [x.id, x.d]),
+  );
+  const rows = await items(fam);
+  const ahead = rows.filter((row) => row.quality_gate_result?.reserveCurriculumPin?.unitId === unitB.id);
+  const current = rows.filter((row) => row.quality_gate_result?.reserveCurriculumPin?.unitId === unitA.id);
+  assert.equal(ahead.length, r.nextUnitFilled);
+  assert.ok(current.length > 0);
+  for (const row of ahead) {
+    assert.equal(row.state, "ready");
+    assert.deepEqual(row.quality_gate_result.reserveCurriculumPin, { curriculumVersionId: version.id, unitId: unitB.id, effectiveOn: days[2] });
+    assert.ok(planDays.get(row.id)! >= days[2]!, "a lesson filled ahead is planned from its due day");
+  }
+  for (const row of current) {
+    assert.equal(row.state, "ready", "filling ahead withdrew none of today's lessons");
+    assert.deepEqual(row.quality_gate_result.reserveCurriculumPin, { curriculumVersionId: version.id, unitId: unitA.id });
+  }
+
+  // A second drive keeps both: neither the off-plan rule nor the same-objective rule judges a lesson filled ahead.
+  await fill(fam);
+  const again = new Map((await items(fam)).map((row) => [row.id, row]));
+  for (const row of [...ahead, ...current]) assert.equal(again.get(row.id)!.state, "ready", row.id);
+
+  // Offline sync today (the class is on unit A): unit B's lessons are not sent and stay ready.
+  await h.db.execute(sql`
+    UPDATE lesson_reserve_items
+       SET quality_gate_result = quality_gate_result || '{"passed": true}'::jsonb,
+           safety_gate_result = '{"passed": true}'::jsonb,
+           grounding_receipt = coalesce(grounding_receipt, '{}'::jsonb) || '{"passed": true}'::jsonb
+     WHERE learner_id = ${fam.learnerId}::uuid`);
+  const res = await envelopes(fam);
+  assert.equal(res.status, 200, res.raw);
+  const offered = new Set(res.body.envelopes.map((e: any) => e.reserveItemId ?? e.id));
+  assert.ok(ahead.every((row) => !offered.has(row.id)), "a lesson for the next unit is not sent before its day");
+  assert.ok(current.some((row) => offered.has(row.id)), "today's lessons are sent");
+  const afterSync = new Map((await items(fam)).map((row) => [row.id, row]));
+  for (const row of ahead) assert.equal(afterSync.get(row.id)!.state, "ready", "withheld, not withdrawn");
 });
