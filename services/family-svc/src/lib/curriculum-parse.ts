@@ -641,9 +641,26 @@ export async function runOneParseJob(
     const scanRequired = process.env.NODE_ENV === "production" || process.env.CURRICULUM_AV_REQUIRED === "true";
     if (scanRequired && doc.malwareScanStatus !== "clean") {
       let scanVerdict: "clean" | "infected" | "unavailable" = "unavailable";
+      let body: Buffer | null;
       try {
-        const body = await readCurriculumDocument(doc.storageKey);
-        if (body) scanVerdict = await (opts.scan ?? scanForMalware)(body);
+        body = await readCurriculumDocument(doc.storageKey);
+      } catch {
+        return await fail("document_read_failed");
+      }
+      if (!body) {
+        return await fail("stored_file_missing", {
+          terminal: true,
+          document: () => ({
+            errorMeta: {
+              code: "stored_file_missing",
+              message: "Stored curriculum file is missing.",
+              stage: "scan",
+            },
+          }),
+        });
+      }
+      try {
+        scanVerdict = await (opts.scan ?? scanForMalware)(body);
       } catch {
         scanVerdict = "unavailable";
       }
