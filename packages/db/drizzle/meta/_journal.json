@@ -3305,6 +3305,13 @@
       "when": 1795564800035,
       "tag": "0472_reconcile_redteam_review_verdict_basis",
       "breakpoints": true
+    },
+    {
+      "idx": 472,
+      "version": "7",
+      "when": 1795564800036,
+      "tag": "0473_restate_studio_mastery_independent",
+      "breakpoints": true
     }
   ]
 }
