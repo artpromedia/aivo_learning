@@ -29,6 +29,7 @@ from brain_svc.services.next_grade import (
     fetch_next_grade_units,
     fetch_zip_jurisdiction,
 )
+from tests.test_bx10_zip_tier import FakeDB, _learner, _resolve
 
 # GET /api/curriculum/lookup?subject=math&zipCode=77002&gradeBand=4 → 200 (trimmed)
 RECORDED_77002_GRADE4 = {
@@ -166,6 +167,125 @@ def test_grade_unit_fetchers_use_the_same_path(wire):
     assert _run(fetch_grade_units("math", "4", zip_code="77002"))
     assert _run(fetch_next_grade_units("math", "4", district_id="4823640"))
     assert {r.url.path for r in wire["requests"]} == {"/api/curriculum/lookup"}
+
+
+def test_grade_lookup_forwards_country_region_and_language_without_us_zip(wire):
+    wire["handler"] = _routed(200, {"skills": []})
+    assert _run(fetch_grade_units("math", "3", country="GB", region="ENG", language="en")) == []
+    assert dict(wire["requests"][0].url.params) == {
+        "subject": "math", "gradeBand": "3", "country": "GB", "region": "ENG", "language": "en",
+    }
+
+
+def test_preview_preserves_international_postal_format(wire):
+    wire["handler"] = _routed(200, {"skills": []})
+    _run(fetch_next_grade_units("reading", "4", zip_code="H2Y 1C6", country="CA", region="QC", language="fr"))
+    assert dict(wire["requests"][0].url.params) == {
+        "subject": "ela", "gradeBand": "4", "postalCode": "H2Y 1C6",
+        "country": "CA", "region": "QC", "language": "fr",
+    }
+
+
+def test_us_zip_path_accepts_edition_language_and_keeps_district_priority(wire):
+    wire["handler"] = _routed(200, RECORDED_77002_GRADE4)
+    _run(fetch_zip_jurisdiction("math", "4", zip_code="77002", district_id="4823640",
+                               country="US", region="TX", language="en"))
+    assert dict(wire["requests"][0].url.params) == {
+        "subject": "math", "gradeBand": "4", "districtId": "4823640",
+        "country": "US", "region": "TX", "language": "en",
+    }
+
+
+def test_legacy_zip_plus_four_normalizes_only_a_real_us_zip(wire):
+    wire["handler"] = _routed(200, RECORDED_77002_GRADE4)
+
+    out = _run(fetch_zip_jurisdiction("math", "4", zip_code="77002-1234"))
+
+    assert out["status"] == "resolved"
+    assert wire["requests"][0].url.params["zipCode"] == "77002"
+    assert _run(fetch_zip_jurisdiction("math", "4", zip_code="770021"))["status"] == "no_zip"
+    assert _run(fetch_grade_units("math", "4", zip_code="770021")) == []
+    assert len(wire["requests"]) == 1
+
+
+def _international_catalogue(country, region, framework):
+    return {
+        "district": {"id": f"{country}-{region}", "name": region, "state": region},
+        "skills": [{
+            "id": f"{framework}.math.1.number-sense",
+            "label": "Count and compare numbers",
+            "source": "NUM-1",
+            "gradeBand": "1",
+        }],
+        "resolution": {
+            "status": "resolved",
+            "authority": {
+                "jurisdictionPath": [country, region],
+                "legacyFrameworkCode": framework,
+            },
+        },
+    }
+
+
+def test_resolver_preserves_international_postal_and_ignores_stale_nces_scope(wire):
+    wire["handler"] = _routed(200, _international_catalogue("CA", "QC", "ca-qc"))
+    db = FakeDB(_learner(
+        country="CA", region="QC", zip_code="H2Y 1C6", district_id="4823640",
+        instruction_language="fr", schooling_mode="not_in_school",
+    ))
+
+    ctx, _units = _resolve(db, fetch_zip_jurisdiction)
+
+    assert dict(wire["requests"][0].url.params) == {
+        "subject": "math", "gradeBand": "1", "postalCode": "H2Y 1C6",
+        "country": "CA", "region": "QC", "language": "fr",
+    }
+    assert ctx["curriculumSourceId"] == "CA-QC"
+    assert ctx["standards"] == ["NUM-1"]
+    assert ctx["honesty"]["state"] == "aligned"
+    assert ctx["zipJurisdiction"]["framework"] == "ca-qc"
+    assert ctx["zipJurisdiction"]["zip"] is None
+    assert ctx["zipJurisdiction"]["leaid"] is None
+    assert ctx["zipJurisdiction"]["contentSource"] is None
+    assert db.public_queries == 0
+
+
+@pytest.mark.parametrize("mode", ["homeschool", "in_school"])
+def test_region_only_lookup_serves_home_content_without_changing_school_steering(wire, mode):
+    wire["handler"] = _routed(200, _international_catalogue("GB", "England", "uk-nc"))
+    db = FakeDB(_learner(
+        country="GB", region="England", zip_code=None, schooling_mode=mode,
+        instruction_language="en-GB",
+    ))
+
+    ctx, _units = _resolve(db, fetch_zip_jurisdiction)
+
+    assert dict(wire["requests"][0].url.params) == {
+        "subject": "math", "gradeBand": "1",
+        "country": "GB", "region": "England", "language": "en-GB",
+    }
+    assert ctx["zipJurisdiction"]["framework"] == "uk-nc"
+    assert ctx["zipJurisdiction"]["contentSource"] is None
+    if mode == "homeschool":
+        assert ctx["honesty"]["state"] == "aligned"
+        assert ctx["standards"] == ["NUM-1"]
+    else:
+        assert ctx["honesty"]["state"] == "label_only"
+        assert ctx["standards"] == []
+
+
+@pytest.mark.parametrize("resolution", [
+    {"status": "unresolved", "reason": "language_selection_required"},
+    {"status": "resolved", "authority": {"jurisdictionPath": ["US", "TX"]}},
+])
+def test_international_lookup_does_not_promote_unpinned_or_us_content(wire, resolution):
+    body = {**_international_catalogue("CA", "QC", "ca-qc"), "resolution": resolution}
+    wire["handler"] = _routed(200, body)
+
+    out = _run(fetch_zip_jurisdiction("math", "1", country="CA", region="QC"))
+
+    assert out["status"] == "not_mapped"
+    assert out["units"] == []
 
 
 def test_recorded_split_zip_refusal_is_selection_required_with_ranked_candidates(wire):

@@ -478,6 +478,28 @@ def test_homeschool_learner_gets_grade_level_units_without_school_or_calendar():
     assert ctx["deliveryMode"] != DM_HOLIDAY_PREP
 
 
+def test_homeschool_catalogue_uses_recorded_location_and_instruction_language():
+    async def fake_units(subject, band, **kw):
+        assert (subject, band) == ("math", "3")
+        assert kw == {
+            "zip_code": None,
+            "district_id": None,
+            "country": "GB",
+            "region": "ENG",
+            "language": "en",
+        }
+        return []
+
+    db = FakeDB(learner=_learner(
+        schooling_mode="homeschool", grade_level="3", district_id=None,
+        country="GB", region="ENG", zip_code=None, instruction_language="en",
+        curriculum_framework="England national curriculum", jurisdiction="England",
+    ))
+    ctx = _run(resolve_curriculum_context(db, "L1", "math", on_date="2025-12-24",
+                                          fetch_units=fake_units, validate_codes=_accept_all))
+    assert ctx["curriculumSource"] == SRC_GRADE_FALLBACK
+
+
 def test_homeschool_jurisdiction_fallback_when_catalogue_empty_marks_grade_fallback():
     db = FakeDB(learner=_learner(schooling_mode="homeschool", grade_level="2",
                                  school_id=None, district_id=None, curriculum_framework=None,

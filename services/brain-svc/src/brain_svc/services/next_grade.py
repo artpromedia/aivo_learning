@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import re
+from collections.abc import Mapping
 from typing import Any
 
 import httpx
@@ -297,19 +298,73 @@ def _service_headers() -> dict[str, str]:
     return headers
 
 
+def normalize_us_zip(value: Any) -> str | None:
+    """Five-digit lookup key, inferred only from a ZIP or ZIP+4."""
+    postal_code = str(value or "").strip()
+    return postal_code[:5] if re.fullmatch(r"[0-9]{5}(?:-[0-9]{4})?", postal_code) else None
+
+
+def catalogue_district_id(value: Any, country: str | None) -> str | None:
+    """Ignore a stale numeric NCES district for an explicitly non-US country."""
+    district = str(value or "").strip()
+    country = (country or "").strip().upper()
+    if country and country != "US" and re.fullmatch(r"[0-9]{7}", district):
+        return None
+    return district or None
+
+
 def _lookup_params(
-    subject: str, grade_band: str | None, zip_code: str | None, district_id: str | None
+    subject: str,
+    grade_band: str | None,
+    zip_code: str | None,
+    district_id: str | None,
+    *,
+    country: str | None,
+    region: str | None,
+    language: str | None,
 ) -> dict[str, str] | None:
+    postal_code = str(zip_code or "").strip()
+    district = catalogue_district_id(district_id, country)
+    country = (country or "").strip().upper()
+    international = bool(country and country != "US")
+    us_zip = normalize_us_zip(postal_code)
     params: dict[str, str] = {"subject": catalogue_subject(subject)}
     if grade_band:
         params["gradeBand"] = grade_band
-    if district_id:
-        params["districtId"] = str(district_id)
-    elif zip_code:
-        params["zipCode"] = str(zip_code)[:5]
-    else:
+    if district:
+        params["districtId"] = district
+    elif international and postal_code:
+        params["postalCode"] = postal_code
+    elif us_zip:
+        params["zipCode"] = us_zip
+    if not country and "districtId" not in params and "zipCode" not in params:
         return None
+    if country:
+        params["country"] = country
+    if region:
+        params["region"] = region
+    if language:
+        params["language"] = language
     return params
+
+
+def learner_catalogue_location(learner: Mapping[str, Any]) -> dict[str, str]:
+    """The learner's recorded location and explicit instructional language.
+
+    Omit absent inputs so the catalogue can resolve or refuse based on what
+    is known. A legacy free-text language profile isn't an edition tag.
+    """
+    location: dict[str, str] = {}
+    for field in ("country", "region"):
+        value = learner.get(field)
+        if isinstance(value, str) and value.strip():
+            location[field] = value.strip()
+    language = learner.get("instruction_language")
+    if isinstance(language, str) and re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}", language.strip()):
+        tag = language.strip()
+        if len(tag) <= 16:
+            location["language"] = tag
+    return location
 
 
 async def _lookup(params: dict[str, str], timeout_seconds: float) -> tuple[int | None, Any]:
@@ -336,6 +391,9 @@ async def fetch_next_grade_units(
     *,
     zip_code: str | None = None,
     district_id: str | None = None,
+    country: str | None = None,
+    region: str | None = None,
+    language: str | None = None,
     timeout_seconds: float = 5.0,
 ) -> list[dict]:
     """Fetch the next grade band's opening units for the learner's
@@ -346,6 +404,9 @@ async def fetch_next_grade_units(
         grade_band,
         zip_code=zip_code,
         district_id=district_id,
+        country=country,
+        region=region,
+        language=language,
         opening_domains=OPENING_DOMAINS,
         timeout_seconds=timeout_seconds,
     )
@@ -357,6 +418,9 @@ async def fetch_grade_units(
     *,
     zip_code: str | None = None,
     district_id: str | None = None,
+    country: str | None = None,
+    region: str | None = None,
+    language: str | None = None,
     opening_domains: int | None = None,
     timeout_seconds: float = 5.0,
 ) -> list[dict]:
@@ -365,7 +429,10 @@ async def fetch_grade_units(
     EVERY domain (the whole-grade pacing scope). ``[]`` on any failure."""
     if not grade_band:
         return []
-    params = _lookup_params(subject, grade_band, zip_code, district_id)
+    params = _lookup_params(
+        subject, grade_band, zip_code, district_id,
+        country=country, region=region, language=language,
+    )
     if params is None:
         return []
     status, data = await _lookup(params, timeout_seconds)
@@ -467,23 +534,31 @@ async def fetch_zip_jurisdiction(
     *,
     zip_code: str | None = None,
     district_id: str | None = None,
+    country: str | None = None,
+    region: str | None = None,
+    language: str | None = None,
     timeout_seconds: float = 5.0,
 ) -> dict:
     """The ZIP-jurisdiction tier's evidence from curriculum-svc
     ``GET /api/curriculum/lookup`` (BX10 phase 2, contract B.3). NEVER raises.
 
-    ``districtId`` (the learner's LEAID) is preferred over ``zipCode``. Maps:
+    ``districtId`` is preferred over postal evidence. A lookup using only
+    country and region, or an international lookup, needs resolved authority
+    evidence as well as a district. Maps:
     200 with a district → ``resolved`` (district, ``standardsProvenance``,
     skills with ``stateCode``/``stateOrder``/``crosswalk``, units); a 409
     split-ZIP refusal (read from the body root) → ``selection_required`` with
     the ranked candidates and NOTHING picked; 400/404, a non-split 409 (or a
     200 naming no district) → ``not_mapped``; transport, 5xx and every other
-    non-200 (401/403/429 …) → ``unavailable``; no ZIP and no district →
+    non-200 (401/403/429 …) → ``unavailable``; no location evidence →
     ``no_zip``. Returns ``{"status", "district", "standardsProvenance",
     "skills", "units", "candidates"}``.
     """
     try:
-        params = _lookup_params(subject, grade_band, zip_code, district_id)
+        params = _lookup_params(
+            subject, grade_band, zip_code, district_id,
+            country=country, region=region, language=language,
+        )
         if params is None:
             return _empty_jurisdiction(ZIP_STATUS_NO_ZIP)
         status, data = await _lookup(params, timeout_seconds)
@@ -506,6 +581,17 @@ async def fetch_zip_jurisdiction(
         d = data["district"]
         raw_resolution = data.get("resolution")
         resolution: dict = raw_resolution if isinstance(raw_resolution, dict) else {}
+        authority = resolution.get("authority")
+        lookup_country = params.get("country")
+        international = bool(lookup_country and lookup_country != "US")
+        if international or ("zipCode" not in params and "districtId" not in params):
+            if resolution.get("status") != "resolved" or not isinstance(authority, dict):
+                return _empty_jurisdiction(ZIP_STATUS_NOT_MAPPED)
+            jurisdiction = authority.get("jurisdictionPath")
+            if international and (
+                not isinstance(jurisdiction, list) or not jurisdiction or jurisdiction[0] == "US"
+            ):
+                return _empty_jurisdiction(ZIP_STATUS_NOT_MAPPED)
         prov = resolution.get("standardsProvenance")
         skills = [s for s in (data.get("skills") or []) if isinstance(s, dict)]
         units = (
@@ -513,9 +599,10 @@ async def fetch_zip_jurisdiction(
             if grade_band
             else []
         )
-        leaid = d.get("leaid")
-        if not leaid and district_id and str(district_id).isdigit() and len(str(district_id)) == 7:
-            leaid = str(district_id)
+        leaid = None if international else d.get("leaid")
+        lookup_district = params.get("districtId", "")
+        if not international and not leaid and re.fullmatch(r"[0-9]{7}", lookup_district):
+            leaid = lookup_district
         return {
             "status": ZIP_STATUS_RESOLVED,
             "district": {
@@ -524,6 +611,11 @@ async def fetch_zip_jurisdiction(
                 "name": d.get("name"),
                 "state": d.get("state"),
             },
+            "authorityFramework": (
+                authority.get("legacyFrameworkCode") or authority.get("frameworkFamilyId")
+                if isinstance(authority, dict)
+                else None
+            ),
             "standardsProvenance": prov if isinstance(prov, dict) else None,
             "skills": skills,
             "units": units,

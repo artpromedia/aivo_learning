@@ -37,6 +37,7 @@ _CATALOGUE_SUBJECT = {
     # Sage's umbrella tutor domain — learning-svc sessions send this label.
     "reading & writing": "ela",
     "reading and writing": "ela",
+    "social studies": "social-studies",
 }
 
 
@@ -68,10 +69,12 @@ async def extract_curriculum_standards(
     country: str | None = None,
     region: str | None = None,
     postal_code: str | None = None,
+    language: str | None = None,
 ) -> dict:
     # Authoritative codes the model is allowed to scaffold. None means the
     # catalogue could not be consulted — in that case we refuse to emit any
     # standards rather than trust unvalidated LLM output (ADR 0041).
+    # Location and edition language are catalogue inputs only.
     valid_codes = await fetch_valid_codes(
         subject=_catalogue_subject(subject),
         grade_band=grade_level,
@@ -79,6 +82,7 @@ async def extract_curriculum_standards(
         region=region,
         postal_code=postal_code,
         district_id=district_id,
+        language=language,
     )
     allowed = sorted(valid_codes) if valid_codes else []
     allowed_block = "Authoritative catalogue codes (use ONLY these): " + (
@@ -93,9 +97,6 @@ Subject: {subject}
 Grade Level: {grade_level}
 Functioning Level: {functioning_level}
 {f"State: {state}" if state else ""}
-{f"District: {district_id}" if district_id else ""}
-{f"Country: {country}" if country else ""}
-{f"Region: {region}" if region else ""}
 
 {allowed_block}
 

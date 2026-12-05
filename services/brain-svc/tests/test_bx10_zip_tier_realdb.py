@@ -176,6 +176,35 @@ async def _no_units(*_a, **_k):
     return []
 
 
+def test_home_lookup_forwards_persisted_jurisdiction_and_instruction_language(rows):
+    from brain_svc.services.curriculum_resolver import resolve_curriculum_context
+
+    calls = []
+
+    async def record_units(subject, grade, **location):
+        calls.append((subject, grade, location))
+        return []
+
+    async def unmapped_jurisdiction(*_args, **_kwargs):
+        return {"status": "not_mapped"}
+
+    with SessionLocal() as db:
+        db.execute(text("""UPDATE learners SET country = 'CA', region = 'QC',
+                                             district_id = NULL, zip_code = NULL
+                            WHERE id = :id"""), {"id": rows["home"]})
+        db.execute(text("""INSERT INTO language_profiles
+                            (learner_id, primary_language, preferred_instruction_language)
+                            VALUES (:id, 'fr', 'fr')"""), {"id": rows["home"]})
+        asyncio.run(resolve_curriculum_context(
+            db, rows["home"], "math", on_date="2026-10-07", fetch_units=record_units,
+            validate_codes=_accept, fetch_jurisdiction=unmapped_jurisdiction,
+        ))
+
+    assert calls == [("math", "1", {
+        "zip_code": None, "district_id": None, "country": "CA", "region": "QC", "language": "fr",
+    })]
+
+
 def _resolve(db, learner_id):
     from brain_svc.services.curriculum_resolver import resolve_curriculum_context
 
