@@ -304,16 +304,21 @@ function WorkFeedRowNative({
 
   const provider = providerName(row.provider);
   const dueDate = due ? due.at.toLocaleDateString(locale, { month: "short", day: "numeric" }) : "";
+  const hasDetail = !(row.source === "classwork" && row.href === "/learner/work");
+  const canOpen = hasDetail || Boolean(row.alternateUrl);
+  const handleOpen = hasDetail ? onOpen : row.alternateUrl ? () => onOpenExternal(row.alternateUrl!) : undefined;
 
   return (
     <MobileCard
       style={[s.row, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
       testID={`work-row-${row.source}`}
     >
-      <ScanTarget onActivate={onOpen} label={title} radius={RADIUS.md} style={{ flexShrink: 1, flexGrow: 1 }}>
+      <ScanTarget onActivate={handleOpen ?? (() => {})} enabled={canOpen} label={title} radius={RADIUS.md} style={{ flexShrink: 1, flexGrow: 1 }}>
         <Pressable
-          onPress={onOpen}
-          accessibilityRole="button"
+          onPress={handleOpen}
+          disabled={!canOpen}
+          accessibilityRole={canOpen ? "button" : "text"}
+          accessibilityState={canOpen ? undefined : { disabled: true }}
           accessibilityLabel={context ? `${title} · ${context}` : title}
           testID={`work-open-${row.key}`}
           style={[s.rowMain, { minHeight: hit }]}

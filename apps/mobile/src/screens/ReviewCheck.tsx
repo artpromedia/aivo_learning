@@ -48,6 +48,7 @@ const OUTCOME_FG: Record<ReviewOutcome, string> = {
 
 export function ReviewCheck() {
   const t = useTranslations("learner.review");
+  const tf = useTranslations("mobileFoundation");
   const { navigate, goBack } = useApp();
   const intent = useRouteIntent("review");
   const checkId = intent?.params.checkId ?? "";
@@ -113,7 +114,7 @@ export function ReviewCheck() {
         title={t("unavailableTitle")}
         body={t("unavailableBody")}
         actions={[
-          { label: t("tryAgain"), onPress: retryLoad, primary: true },
+          { label: tf("retry"), onPress: retryLoad, primary: true },
           { label: t("backToday"), onPress: backToday },
         ]}
       />
