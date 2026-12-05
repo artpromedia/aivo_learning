@@ -51,8 +51,7 @@ const ADULT_CASES: Case[] = [
   { name: "respondToInvite", call: () => api.respondToInvite("tok-1", true), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "acceptInvite", call: () => api.acceptInvite("tok-1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "declineInvite", call: () => api.declineInvite("tok-1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
-  // teacher — roster / syllabus
-  { name: "uploadSyllabus", call: () => api.uploadSyllabus("syllabus.pdf"), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  // teacher — roster
   { name: "inviteParent", call: () => api.inviteParent({ learnerId: "l1", parentEmail: "p@example.com" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "enrollLearner", call: () => api.enrollLearner({ learnerName: "Ada", parentEmail: "p@example.com" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   // teacher — quiz authoring

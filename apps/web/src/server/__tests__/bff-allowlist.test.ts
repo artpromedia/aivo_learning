@@ -305,4 +305,11 @@ describe("BFF proxy — off-list requests", () => {
     // Climbing out of an allowlisted prefix towards an internal route.
     await expectDenied(await call("GET", "family", ["api", "family", "learners", LEARNER, "..", "..", "..", "internal", "x"]));
   });
+
+  it("AG9 (U8): deprecated POST /api/family/teacher/syllabus is no longer allowlisted", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(allowlist.isAllowed("family", "POST", ["api", "family", "teacher", "syllabus"])).toBe(false);
+    expect(allowlist.isAllowed("family", "GET", ["api", "family", "teacher", "syllabus"])).toBe(true);
+    await expectDenied(await call("POST", "family", ["api", "family", "teacher", "syllabus"], "{}"));
+  });
 });

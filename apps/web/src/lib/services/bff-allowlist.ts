@@ -463,7 +463,6 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/teacher/reports/:param/data" },
     { method: "GET", pattern: "/api/family/teacher/students" },
     { method: "GET", pattern: "/api/family/teacher/syllabus" },
-    { method: "POST", pattern: "/api/family/teacher/syllabus" },
     { method: "GET", pattern: "/api/family/therapist/caseload" },
     { method: "GET", pattern: "/api/family/therapist/goals/:param" },
     { method: "GET", pattern: "/api/family/therapist/kpis" },
