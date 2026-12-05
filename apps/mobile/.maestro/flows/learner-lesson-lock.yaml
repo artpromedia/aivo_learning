@@ -132,6 +132,10 @@ tags:
             # while a studio is still mid-stage; the next iteration re-enters it.
             - runFlow:
                 file: ../helpers/drive-teaching-studio.yaml
+            # A GENERATED STUDIO TASK OWNS THE STEP the same way (mobile E2E run
+            # 47560151551): answer it by its positional contract ids.
+            - runFlow:
+                file: ../helpers/drive-generated-studio.yaml
             # REVEAL THE STEP'S CONTROL (same rule as learner-lesson-complete):
             # header content can push a step's control — a Teach card's
             # lesson-advance — below the fold, where every guarded tap no-ops.

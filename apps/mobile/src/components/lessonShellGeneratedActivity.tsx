@@ -18,7 +18,7 @@ import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import type { StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { ResponseMethod } from "@aivo/lesson-shell/client";
-import { StudioActionScanContext, type StudioActionScanWrapper } from "../../../../packages/studio-slices/src/native/StudioUI";
+import { Action, StudioActionScanContext, type StudioActionScanWrapper } from "../../../../packages/studio-slices/src/native/StudioUI";
 
 export interface GeneratedWorkspaceProps {
   step: ClientStep;
@@ -184,12 +184,12 @@ function BoundStudioWorkspaceNative(props: GeneratedWorkspaceProps) {
       setDiscardedRevision(remoteRevision);
       setStartedFresh(true);
     };
-    return <View accessibilityRole="summary">
+    return <StudioActionScanContext.Provider value={scanStudioAction}><View accessibilityRole="summary">
       <Text>{t("changedStep")}</Text>
       {props.work ? <Text>{JSON.stringify(props.work.parts)}</Text> : null}
-      <ScanTarget onActivate={startFresh} label={t("startFresh")}><Text>{t("startFresh")}</Text></ScanTarget>
-      <ScanTarget onActivate={props.onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
-    </View>;
+      <Action testID="studio-start-fresh" onPress={startFresh}>{t("startFresh")}</Action>
+      <Action testID="studio-exit" onPress={props.onExit}>{t("exit")}</Action>
+    </View></StudioActionScanContext.Provider>;
   }
   return <StudioEditorNative {...props} freshTransfer={!!props.freshTransfer || !!props.conflict || (discardedRevision !== null && remoteRevision <= discardedRevision)} />;
 }
@@ -322,32 +322,35 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
     setDraftConflict(false);
     void send();
   };
-  if (unsupported) return <View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View>;
-  return <View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
+  // The workspace's own controls are studio Actions: a Pressable a finger can
+  // tap, registered with switch scanning through the provider below. A bare
+  // ScanTarget around Text answered only scanning and screen readers, so on a
+  // phone Send did nothing when tapped (mobile E2E run 47560151551 stalled on
+  // a generated "mark" step for the whole walk).
+  if (unsupported) return <StudioActionScanContext.Provider value={scanStudioAction}><View accessibilityRole="summary"><Text>{t("unsupported")}</Text>{resumed ? <Text>{t("savedWork")}</Text> : null}<Action testID="studio-exit" onPress={onExit}>{t("exit")}</Action></View></StudioActionScanContext.Provider>;
+  return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-studio-workspace-native" style={{ gap: 12 }}>
     <Text>{task.prompt}</Text>
     {props.hostVerdict?.verdict.feedback ? <Text accessibilityLiveRegion="polite">{props.hostVerdict.verdict.feedback}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
-    {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}><Text>{t("getHint")}</Text></ScanTarget> : null}
+    {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <Action testID="studio-hint" onPress={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</Action> : null}
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
-      <StudioActionScanContext.Provider value={scanStudioAction}>
-        {grouped
-          ? <GroupedBoardNative task={task} work={work} onChange={editWork} disabled={busy || awaitingNext} />
-          : <StudioWorkSurface studio={studio!} work={work} onChange={editWork} canObserve inputModes={inputModes as never} />}
-      </StudioActionScanContext.Provider>
+    {grouped
+      ? <GroupedBoardNative task={task} work={work} onChange={editWork} disabled={busy || awaitingNext} />
+      : <StudioWorkSurface studio={studio!} work={work} onChange={editWork} canObserve inputModes={inputModes as never} />}
     {draftConflict ? <View>
       <Text>{t("draftConflict")}</Text>
       {recoveryResponse && remoteRevision > accepted.current.revision ? <>
-        <ScanTarget onActivate={chooseSaved} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget>
-        <ScanTarget onActivate={chooseLatest} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget>
+        <Action testID="studio-use-saved" onPress={chooseSaved}>{t("useSaved")}</Action>
+        <Action testID="studio-use-latest" onPress={chooseLatest}>{t("useMyLatest")}</Action>
       </> : null}
-      <ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
+      <Action testID="studio-exit" onPress={onExit}>{t("exit")}</Action>
     </View> : null}
     {props.workReceipt?.status === "independent" ? <Text>{t("independent")}</Text> : null}
     {props.workReceipt?.status === "supported" ? <Text>{t("supported")}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
-    {props.hostVerdict ? <ScanTarget onActivate={() => setWork({ ...work })} label={t("revise")}><Text>{t("revise")}</Text></ScanTarget> : null}
-    <ScanTarget onActivate={() => void send()} label={t("send")} enabled={!busy && !awaitingNext && !draftConflict && !groupedIncomplete && hasWork(task.action, work)}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
-  </View>;
+    {props.hostVerdict ? <Action testID="studio-revise" onPress={() => setWork({ ...work })}>{t("revise")}</Action> : null}
+    <Action testID="studio-send" primary label={t("send")} onPress={() => void send()} disabled={busy || awaitingNext || draftConflict || groupedIncomplete || !hasWork(task.action, work)}>{busy ? t("saving") : t("send")}</Action>
+  </View></StudioActionScanContext.Provider>;
 }
 
 export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps) {
@@ -432,25 +435,27 @@ export function GeneratedActivityWorkspaceNative(props: GeneratedWorkspaceProps)
     setDraftConflict(false);
     await persist(value);
   };
-  return <View testID="generated-activity-workspace-native" style={{ gap: 10 }}>
+  // Same rule as the studio workspace above: every control is a studio Action
+  // a finger can tap, registered with switch scanning through the provider.
+  return <StudioActionScanContext.Provider value={scanStudioAction}><View testID="generated-activity-workspace-native" style={{ gap: 10 }}>
     <Text>{step.prompt}</Text>
     {activity.accessibleEquivalent.modes.includes(mode as never) && activity.accessibleEquivalent.prompt ? <Text>{activity.accessibleEquivalent.prompt}</Text> : null}
     {modes.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel={t("responseModes")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-      {modes.map((item) => <ScanTarget key={item} onActivate={() => setMode(item)} label={t(`mode.${item}`)}><Text>{t(`mode.${item}`)}</Text></ScanTarget>)}
+      {modes.map((item) => <Action key={item} testID={`activity-mode-${item}`} selected={mode === item} onPress={() => setMode(item)}>{t(`mode.${item}`)}</Action>)}
     </View> : null}
     {parts.map((part) => part.kind === "typed_step" || part.kind === "edit" ? (
       <TextInput key={part.id} accessibilityLabel={t("yourWork")} multiline value={part.text} onChangeText={(text) => setParts((current) => current.map((candidate) => candidate.id === part.id && (candidate.kind === "typed_step" || candidate.kind === "edit") ? { ...candidate, text } : candidate))} />
     ) : <View key={part.id} accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Text>{JSON.stringify(part)}</Text></View>)}
-    {!editableText && !binding.skip ? <View accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget></View> : null}
+    {!editableText && !binding.skip ? <View accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Action testID="activity-unsupported-exit" onPress={onExit}>{t("exit")}</Action></View> : null}
     {draftConflict ? <View accessibilityRole="alert">
       <Text>{t("draftConflict")}</Text>
-      <ScanTarget onActivate={useLatest} label={t("useMyLatest")}><Text>{t("useMyLatest")}</Text></ScanTarget>
-      <ScanTarget onActivate={useSaved} label={t("useSaved")}><Text>{t("useSaved")}</Text></ScanTarget>
+      <Action testID="activity-use-latest" onPress={useLatest}>{t("useMyLatest")}</Action>
+      <Action testID="activity-use-saved" onPress={useSaved}>{t("useSaved")}</Action>
     </View> : null}
     {saveFailed ? <Text accessibilityLiveRegion="polite">{t("saveFailed")}</Text> : null}
     {binding.scoring === "unscored" ? <Text>{t("savedWork")}. {t("noScore")}</Text> : null}
-    <ScanTarget onActivate={() => void submit()} label={t("send")} enabled={!busy && !awaitingNext && !draftConflict && hasResponse}><Text>{busy ? t("saving") : t("send")}</Text></ScanTarget>
-    {binding.skip ? <ScanTarget onActivate={() => void submit(true)} label={t("skip")} enabled={!busy && !awaitingNext}><Text>{t("skip")}</Text></ScanTarget> : null}
-    <ScanTarget onActivate={onExit} label={t("exit")}><Text>{t("exit")}</Text></ScanTarget>
-  </View>;
+    <Action testID="activity-send" primary label={t("send")} onPress={() => void submit()} disabled={busy || awaitingNext || draftConflict || !hasResponse}>{busy ? t("saving") : t("send")}</Action>
+    {binding.skip ? <Action testID="activity-skip" onPress={() => void submit(true)} disabled={busy || awaitingNext}>{t("skip")}</Action> : null}
+    <Action testID="activity-exit" onPress={onExit}>{t("exit")}</Action>
+  </View></StudioActionScanContext.Provider>;
 }

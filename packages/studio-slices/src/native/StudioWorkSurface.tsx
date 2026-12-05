@@ -435,11 +435,12 @@ export function StudioWorkSurface({
     case 'mark':
       return (
         <View style={ui.stack}>
-          {studio.options.map((o) => {
+          {studio.options.map((o, index) => {
             const selected = work.selected.includes(o.id);
             return (
               <Action
                 key={o.id}
+                testID={`studio-option-${index}`}
                 selected={selected}
                 onPress={() =>
                   update({
@@ -479,6 +480,7 @@ export function StudioWorkSurface({
               .map((o) => (
                 <Action
                   key={o.id}
+                  testID={`studio-tile-${studio.options.indexOf(o)}`}
                   label={'Add ' + o.label}
                   onPress={() => {
                     update({ ordered: [...sequence, o.id] });

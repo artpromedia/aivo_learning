@@ -252,7 +252,9 @@ for (const dir of FLOW_DIRS) {
 //     Dynamic ids (`billing-plan-${…}`-style templates and per-record ids
 //     produced from data) are matched by their static prefix.
 {
-  const SRC_ROOTS = [join(ROOT, "src"), join(ROOT, "App.tsx")];
+  // studio-slices' native components ship in the app through a relative
+  // import (src/components/lessonShellGeneratedActivity.tsx), testIDs and all.
+  const SRC_ROOTS = [join(ROOT, "src"), join(ROOT, "App.tsx"), join(ROOT, "..", "..", "packages", "studio-slices", "src", "native")];
   const idHaystack = [];
   const collect = (p) => {
     if (!existsSync(p)) return;
