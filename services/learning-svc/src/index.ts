@@ -49,6 +49,7 @@ import { registerLessonRepresentationRoutes } from "./routes/lesson-representati
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
+import { registerInstructionalTargetInternalRoutes } from "./routes/instructional-target-internal.js";
 import { registerTeacherObjectiveCoverageRoutes } from "./routes/teacher-objective-coverage.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
@@ -144,6 +145,8 @@ export async function buildApp() {
   registerLessonShellExplanationRoutes(app, db);
   registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
+  // CC5 (S1): the planner's target for one learner and subject, for the web Today composer.
+  registerInstructionalTargetInternalRoutes(app, db);
   // IX03 (B.12): taught vs labelled — this week's class objective per class / student.
   registerTeacherObjectiveCoverageRoutes(app, db);
   registerHolidayItemRoutes(app, db);

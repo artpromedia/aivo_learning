@@ -94,7 +94,7 @@ Ask the lead for a number before writing a migration.
 | CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
 | CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
-| CC5 | S1 (target route) | Claude Code | 2 | in progress | |
+| CC5 | S1 (target route) | Claude Code | 2 | done | see handoff log |
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
@@ -124,7 +124,7 @@ Ask the lead for a number before writing a migration.
 | DV11 | I3 | Devin | 3 | todo (DV10, CX7 done) | |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
-| AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
+| AG1 | S1 (Today) | Antigravity | 2 | todo (CC5 done) | |
 | AG2 | I2 (screen) | Antigravity | 3 | done | `cbe9f5e3` |
 | AG3 | U3, U5 (teacher UI) | Antigravity | 2 | done | `37be79e6`, `1b850fbc` |
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | done | `d99602d8` |
@@ -485,3 +485,39 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - identity-svc: `curriculum-review-routing` and `bx10-affiliation-zip` 31 of 31. family-svc: `parent-curriculum-workspace` and `curriculum-parse-malware-hold` 12 of 12. comms-svc: `curriculum-update-templates` 9 of 9.
   - Not run here: the full family-svc, identity-svc and web suites, mobile Jest and typecheck, and the Python suites (ai-svc, brain-svc, curriculum-svc, ml). Their owners report them passing in the entries above; CI runs them on the PR.
 - Still open for the lead from teammates' entries: pass the trusted activity subject from `grounding-gates.ts` into CX9's `subject` input; include CX9's lexical coverage in the gate version-pinning review; Antigravity's two Studio "Why this lesson?" follow-ups (`why-lesson.ts` and the Studio prepare response); `services/assessment-svc/src/routes/learner-baseline.ts:209` (`"US"` fallback).
+
+### Claude Code, 2026-12-05, CC5 (S1): instructional-target route; adaptive gate fix
+
+- CC5 is done. AG1 can start. The route contract for AG1:
+  - `GET /api/learning/internal/instructional-target?tenantId=<uuid>&learnerId=<uuid>&subject=<subject>` on learning-svc. The path follows learning-svc's internal routes (`/api/learning/internal/...`); `tenantId` is in the query because a service call carries no user token.
+  - Headers: `x-service-token: <INTERNAL_SERVICE_TOKEN>` and `x-internal-service: web-today-composer` (or `web-bff`). These are the same headers `discoveryReadiness.ts` already sends. A user's bearer token is refused.
+  - `subject` takes any spelling `canonicalizeSubject` accepts (`math`, `Math`, `reading`, `ela`, `social_studies`, ...). The response's `subject` is the canonical id.
+  - 200: `InstructionalTargetResponse`, validated against `instructionalTargetResponseSchema` before it is sent.
+  - Errors:
+    - 401: no credentials or a wrong service token (learning-svc's auth hook).
+    - 403 `{code:"forbidden"}`: an unlisted caller or a user token.
+    - 400 `{code:"invalid_request"|"unknown_subject"}`.
+    - 404 `{code:"learner_not_found"}`: the learner is not in `tenantId`.
+    - 409 `{code:"profile_authority_withdrawn"}`.
+    - 503 `{code:"profile_temporarily_unavailable"|"instructional_target_unavailable", retryable:true}`.
+
+    On any non-200, keep today's ordering, as the AG1 prompt says.
+  - Field meanings:
+    - `binding`: `none` means no class or home target steers today; schedule by recency and mastery as now. `bound` and `bridge` mean the next lesson in this subject teaches toward the target. `unbound` means a target exists, but the next lesson is practice outside it.
+    - `classClaimAllowed`: copy may name the class goal only when this is true. It applies the same rule as prepare's learner wire.
+    - `steers`: true when the target shapes the walk.
+    - `degradedReason`: names why there is no target or a weaker one, for example `teacher_alignment_off`, `teacher_objective_unbound` or `resolver_unavailable`.
+    - `objectiveId`, `unitId` and `skillIds`: carry these into the Studio occurrence. `skillIds` are the steering refs only.
+- How it works: `services/learning-svc/src/services/today-instructional-target.ts`. It calls `resolveInstructionalTarget` with prepare's plain-launch options, so today's holiday item is found implicitly. It then runs the planner on the inputs prepare assembles for a plain lesson launch:
+  - the alignment, with a recorded placement deferral and any applied variation;
+  - the governed profile;
+  - durable skill evidence, recent skills, prerequisite evidence including the baseline, the foundation policy and the persisted walk.
+
+  It writes nothing. Like the access-plan route, it mirrors prepare's assembly rather than moving it out of `lesson-shell.ts`.
+  - Known differences from prepare, both only before the first lesson: a placement deferral prepare has not recorded yet (prepare asks assessment-svc; this route reads only a recorded marker), and per-request launch inputs that a Today slot does not carry.
+- Test, `services/learning-svc/tests/cc5-instructional-target.test.ts`: 7 of 7. Each binding case calls the route, then the real prepare on the same state, and asserts that prepare's `objectiveBinding` equals the route's `{binding, classClaimAllowed}`. The cases are bound, unbound, bridge (delivery level 2), teacher alignment off (none) and brain-svc unavailable. Auth, tenant scope and validation are also covered. `bx06-syllabus-steering` still passes (9 of 9). learning-svc `tsc --noEmit` passes.
+- Gate fix: `scripts/check-adaptive-no-bypass.mjs` had been failing since CC4 (`6155c4a9`) moved the completion's `snapshotScoresFrom(` call out of `lesson-shell.ts`. The gate is not softened:
+  - The lesson-shell check now requires the call into the shared module, `deriveRecommendationSignalContext(`.
+  - A new check requires `deriveSkillEvidenceState(` and `snapshotScoresFrom(` in `services/lesson-completion-effects.ts`.
+
+  `adaptive:no-bypass` and `curriculum-target:no-bypass` both pass.
