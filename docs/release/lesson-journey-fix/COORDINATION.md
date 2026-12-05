@@ -94,7 +94,7 @@ Ask the lead for a number before writing a migration.
 | CC10 | L2, L3 | Claude Code | 3 | blocked (D5, CX5) | |
 | CC11 | S5 (classwork) | Claude Code | 2 | todo | |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
-| CX1 | M3 | Codex | 1 | todo | |
+| CX1 | M3 | Codex | 1 | done | `c658b843` |
 | CX2 | M2 | Codex | 3 | todo | |
 | CX3 | U1, U2 | Codex | 2 | todo | |
 | CX4 | U3 | Codex | 3 | blocked (D1) | |
@@ -102,7 +102,7 @@ Ask the lead for a number before writing a migration.
 | CX6 | R2, R3 | Codex | 2 | todo | |
 | CX7 | R6, R5 labels, U7 | Codex | 2 | todo | |
 | CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
-| CX9 | V4 | Codex | 1 | todo | |
+| CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | todo | |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
 | DV3 | U4 | Devin | 3 | blocked (D2) | |
@@ -135,3 +135,11 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Contracts added in `packages/aivo-intelligence-contracts/src/lesson-journey.ts` with Zod schemas, golden fixtures and seven JSON Schema artifacts.
 - `pnpm --filter @aivo/aivo-intelligence-contracts run build`: pass. `pnpm --filter @aivo/aivo-intelligence-contracts exec vitest run`: 34 files, 1073 tests passed. `schemas:check`: in sync.
 - Open question for the owner: D1 to D7 are all pending. Wave 1 and wave 2 tasks that do not depend on a decision can start.
+
+### Codex, 2026-12-05 UTC, Wave 1
+
+- `c658b843` (CX1) adds bound, bridge, and unbound instruction contracts to the evaluation corpus. The curriculum adherence gate checks the taught action, scored evidence, required methods, and role claims. Live requests forward the curriculum context. `services/learning-svc/evals/curriculum-probes.ts`, `services/learning-svc/evals/curriculum-adherence.ts`
+- The offline eval dry run generated 135 fixture lessons and scored curriculum adherence at 3/3, meeting the existing 1.0 threshold. The report is uncertified. Measuring the current model requires a configured AI service URL and internal token. The sealed release scorecard remains the lead's responsibility.
+- `aec3905c` (CX9) adds English ELA and science lexical concept families and reports `not-run` when the available vocabulary cannot verify the objective. The 22-test objective gate run includes the existing math suite. `services/learning-svc/src/services/objective-alignment-gate.ts`
+- `pnpm --filter @aivo/learning-svc run lesson:eval:test` passed 42 tests. Learning-service typecheck passed.
+- Lead integration request for CX9. Pass the trusted activity subject from `grounding-gates.ts` into the new optional `subject` input. This disambiguates objectives that mention multiple subjects and lets the gate recognize unsupported subjects explicitly. Include the expanded lexical coverage in the gate version-pinning review.
