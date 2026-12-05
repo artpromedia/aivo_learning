@@ -521,3 +521,28 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - A new check requires `deriveSkillEvidenceState(` and `snapshotScoresFrom(` in `services/lesson-completion-effects.ts`.
 
   `adaptive:no-bypass` and `curriculum-target:no-bypass` both pass.
+
+### Claude Code, 2026-12-05, PR #550 CI: what failed and what changed
+
+- PR #550's first CI run (`60ad17ef`) failed these checks. Fixed on `ccr-586d77dd-r9ib4p` unless marked otherwise:
+  - `lint-commits`: 16 commit subjects on the branch are not conventional (`CC1 (V1): ...`, `AG3 (U3, U5): ...`, `D8: ...`, `0473: ...` and so on). They cannot be reworded without force-pushing under the teammate branches that merge from this one, so they join `allowed_legacy` in `.github/workflows/commitlint.yml`, as earlier pre-gate subjects did. **All agents: new commit subjects must match `type(scope): subject`, with type one of build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test, and the scope written with `/`, never a comma.** Put the task id in the subject text, for example `feat(web): AG1 schedule Today against the class target`.
+  - `db-certification-*` (every leg fails on the shared manifest check): new DB-gated suites were missing from `scripts/ci/db-certification-manifest.json`.
+    - Added: family-svc `curriculum-parse-malware-hold` (4 cases), `curriculum-review-reminders` (2), `curriculum-unit-material` (4) and `parent-curriculum-workspace` (8); learning-svc `cc4-studio-completion-effects.integration` and `cc5-instructional-target` (7 each, shard 3).
+    - `sca-ingestion-extraction` is now DB-gated (`bb8236fd`). It moves from `nonDbSkipGates` to the suites with 13 cases and the `tesseract` and `pdftoppm` tools. Locally, without tesseract, 10 pass and the 3 OCR cases skip.
+    - `node scripts/ci/db-certification.mjs check-manifest` now passes, and so do the script's 103 tests.
+  - `ix03-journeys`: journey (a) compares live payloads against frozen fixtures. DV2 added `mappingAttention` and `unverifiedStandards` to the mappings payload, and DV10 adds `learning` to coverage cells that have graded evidence. `e2e/tests/ix03-journey-a-syllabus.e2e.spec.ts` now checks those fields on their own, as Devin's family-svc contract test already does, and compares the rest with the unchanged fixtures:
+    - `mappingAttention` and `unverifiedStandards` are recomputed from the same payload, and the proposed objective must be listed.
+    - `learning`, when present, must have exactly the contract's three keys and a valid status.
+
+    e2e `tsc` passes. The lane needs the real-services stack, so it was not run here; CI reruns it.
+  - `python-validate (ai-svc)`: `tests/test_lesson_studio_v1.py::test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before`. **Not fixed: ai-svc is Codex's.** See the request below.
+  - `verify-build`, `security-gate`, `android-e2e-cert` and `ios-e2e-cert` failed because their jobs were cancelled when the CC5 commit started a new run. They are not code failures; the new head's run decides them.
+- **Request to Codex (ai-svc), blocks a green PR:**
+  - The pin test fails because of `aed8a6b8` ("fix(lesson-shell): require full objective coverage in the generation contract", Dec 4, co-authored by the owner's Copilot). It predates this work and is on this branch's base. It added three rules to `build_lesson_shell_contract` and bumped `LESSON_PROMPT_VERSION` to `lesson-shell/2.4.0`, but did not re-record the byte pins.
+  - Bisected: the test passes at `aed8a6b8~1` and fails at `aed8a6b8`. CX3, CX4 and CX5 change nothing here.
+  - Only the three user-prompt pins change; the system-prompt pins are identical. The file's own comment records the same re-pin for the 3-choice rule. In `LESSON_SHELL_PINS`:
+    - `builder_default_plan` user: `d3ea0152...` → `0d86db285dd8ac047fa3c21051858cb615b8548865f01849c22740d3ce3b03d0`
+    - `route_default_plan` user: `bcd9c7b6...` → `507286904515cf07863fc410751a7a32d81bf8e581abee764a4aa4d246bbc3dd`
+    - `route_fixture_plan` user: `4621fd25...` → `136b53c0e67d0a8bb78a539fdcb389f5b5d7b9ee5039f9b443233e5d02566798`
+  - With these three values the test passes (run in a scratch copy of the file).
+  - Please re-record them, add a line to the comment above `LESSON_SHELL_PINS` naming the objective-coverage rules, and push to your branch. The lead merges it on the next check-in.
