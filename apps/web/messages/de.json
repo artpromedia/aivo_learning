@@ -2737,7 +2737,8 @@
         "bufferTitle": "Puffer eingebaut",
         "energyBody": "Starte mit einem energiearmen Schritt, wenn du müde bist – die Dynamik baut sich auf.",
         "energyTitle": "Energie-Check",
-        "sub": "Große Aufgaben fühlen sich in Häppchen kleiner an. Hake eine ab, wann immer du bereit bist – kein Timer."
+        "sub": "Große Aufgaben fühlen sich in Häppchen kleiner an. Hake eine ab, wann immer du bereit bist – kein Timer.",
+        "empty": "Noch kein Plan. Deine Lehrkraft oder ein Erwachsener kann einen anlegen."
       },
       "sel": {
         "sub": "Es gibt keine falsche Antwort. Wähle die, die passt.",
@@ -23716,7 +23717,24 @@
         "recordTrial": "Versuch erfassen",
         "ok": "OK",
         "howAreYouFeeling": "Wie fühlst du dich?",
-        "speechUnavailable": "Die Sprechübung kann Versuche noch nicht speichern. Übe weiter laut!"
+        "speechUnavailable": "Die Sprechübung kann Versuche noch nicht speichern. Übe weiter laut!",
+        "skillLevel": "Lesen · Stufe {level}",
+        "hearIt": "Anhören",
+        "focusEmpty": "Noch kein Plan. Deine Lehrkraft oder ein Erwachsener kann einen anlegen.",
+        "calmBreak": "Eine ruhige Pause machen",
+        "tellGrownUp": "Einem Erwachsenen sagen",
+        "tellGrownUpBody": "Such dir einen Erwachsenen, dem du vertraust, und erzähl, wie du dich fühlst.",
+        "messageCalming": "Danke, dass du es mir sagst. Es ist okay, sich so zu fühlen.",
+        "messagePositive": "Danke, dass du es mir sagst!",
+        "speechPractice": "Hör zu und sag es dann laut.",
+        "feeling": {
+          "happy": "Fröhlich",
+          "calm": "Ruhig",
+          "worried": "Besorgt",
+          "sad": "Traurig",
+          "frustrated": "Frustriert",
+          "tired": "Müde"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Bezirk",

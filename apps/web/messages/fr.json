@@ -2737,7 +2737,8 @@
         "bufferTitle": "Marge intégrée",
         "energyBody": "Commence par une étape peu exigeante si tu es fatigué — l'élan se construit.",
         "energyTitle": "Bilan d'énergie",
-        "sub": "Les grandes tâches paraissent plus petites en morceaux. Coche-en une quand tu te sens prêt — pas de minuteur."
+        "sub": "Les grandes tâches paraissent plus petites en morceaux. Coche-en une quand tu te sens prêt — pas de minuteur.",
+        "empty": "Pas encore de plan. Ton enseignant ou un adulte peut en créer un."
       },
       "sel": {
         "sub": "Il n'y a pas de mauvaise réponse. Choisis celle qui te convient.",
@@ -23716,7 +23717,24 @@
         "recordTrial": "Enregistrer l'essai",
         "ok": "OK",
         "howAreYouFeeling": "Comment te sens-tu ?",
-        "speechUnavailable": "L’entraînement à la parole ne peut pas encore enregistrer tes essais. Continue à t’entraîner à voix haute !"
+        "speechUnavailable": "L’entraînement à la parole ne peut pas encore enregistrer tes essais. Continue à t’entraîner à voix haute !",
+        "skillLevel": "Lecture · Niveau {level}",
+        "hearIt": "Écouter",
+        "focusEmpty": "Pas encore de plan. Ton enseignant ou un adulte peut en créer un.",
+        "calmBreak": "Faire une pause calme",
+        "tellGrownUp": "Le dire à un adulte",
+        "tellGrownUpBody": "Trouve un adulte de confiance et dis-lui ce que tu ressens.",
+        "messageCalming": "Merci de me l'avoir dit. C'est normal de ressentir ça.",
+        "messagePositive": "Merci de m'avoir dit comment tu vas !",
+        "speechPractice": "Écoute, puis dis-le à voix haute.",
+        "feeling": {
+          "happy": "Content",
+          "calm": "Calme",
+          "worried": "Inquiet",
+          "sad": "Triste",
+          "frustrated": "Frustré",
+          "tired": "Fatigué"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Secteur",
