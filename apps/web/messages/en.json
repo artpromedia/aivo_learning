@@ -6816,7 +6816,8 @@
         "lowStimOff": "Low-stimulation off",
         "returnLesson": "Back to my lesson",
         "returnHome": "Back to home",
-        "offline": "You're offline. Every tool here still works."
+        "offline": "You're offline. Every tool here still works.",
+        "backToLesson": "Back to my lesson"
       },
       "tools": {
         "breathe": {

@@ -2776,7 +2776,8 @@
         "lowStimOff": "低刺激已关",
         "returnLesson": "回到我的课",
         "returnHome": "回到主页",
-        "offline": "你现在离线。这里的每个工具都还能用。"
+        "offline": "你现在离线。这里的每个工具都还能用。",
+        "backToLesson": "回到我的课"
       },
       "tools": {
         "breathe": {

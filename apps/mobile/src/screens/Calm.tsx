@@ -100,9 +100,10 @@ function useOsReducedMotion(): boolean {
 export function Calm({ tablet }: { tablet?: boolean }) {
   const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme, a11y } = useLearnerProfile();
-  const { setScreen } = useApp();
+  const { setScreen, goBack } = useApp();
   const learnerId = useSessionUserId();
   const intent = useRouteIntent("calm");
+  const fromLesson = intent?.query.from === "lesson";
 
   const learner = useData<Learner | undefined>(
     () => api.getLearner(learnerId),
@@ -167,6 +168,13 @@ export function Calm({ tablet }: { tablet?: boolean }) {
       bucket: learnerDurationBucket(Date.now() - openedAtRef.current),
     });
     setScreen("home");
+  };
+  // RT-54: opened from a lesson, the learner can go straight back to it.
+  const onBackToLesson = () => {
+    trackLearnerEvent("regulation_return", {
+      bucket: learnerDurationBucket(Date.now() - openedAtRef.current),
+    });
+    if (!goBack()) setScreen("stage");
   };
 
   const header = (
@@ -268,6 +276,18 @@ export function Calm({ tablet }: { tablet?: boolean }) {
       {/* The way back: never disabled, no countdown, in every state. */}
         <View style={[s.footer, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
           <Text style={[s.footerLine, { color: theme.textMuted }]}>{t("return")}</Text>
+          {fromLesson ? (
+            <ScanTarget onActivate={onBackToLesson} label={t("hub.backToLesson")} radius={RADIUS.lg}>
+              <Pressable
+                onPress={onBackToLesson}
+                accessibilityRole="button"
+                testID="calm-back-to-lesson"
+                style={[s.returnBtn, { backgroundColor: theme.accent, marginBottom: 10 }]}
+              >
+                <Text style={s.returnBtnText}>{t("hub.backToLesson")}  →</Text>
+              </Pressable>
+            </ScanTarget>
+          ) : null}
           <ScanTarget onActivate={onReturn} label={t("hub.returnHome")} radius={RADIUS.lg}>
             <Pressable
               onPress={onReturn}

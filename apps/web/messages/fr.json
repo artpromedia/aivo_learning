@@ -2776,7 +2776,8 @@
         "lowStimOff": "Mode apaisé désactivé",
         "returnLesson": "Retour à ma leçon",
         "returnHome": "Retour à l'accueil",
-        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même."
+        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même.",
+        "backToLesson": "Retour à ma leçon"
       },
       "tools": {
         "breathe": {

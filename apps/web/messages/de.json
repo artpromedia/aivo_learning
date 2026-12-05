@@ -2776,7 +2776,8 @@
         "lowStimOff": "Reizarm aus",
         "returnLesson": "Zurück zu meiner Lektion",
         "returnHome": "Zurück zur Startseite",
-        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem."
+        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem.",
+        "backToLesson": "Zurück zu meiner Lektion"
       },
       "tools": {
         "breathe": {

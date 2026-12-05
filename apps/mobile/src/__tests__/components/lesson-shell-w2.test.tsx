@@ -756,8 +756,11 @@ test("emergency help: never gated, durable shell event + straight to the Calm Sp
     "sess-1",
     expect.objectContaining({ eventType: "emergency_assist_used", clientEventId: expect.any(String) }),
   );
-  // …and the learner lands on the regulation surface, which works offline.
-  expect(mockSetScreen).toHaveBeenCalledWith("calm");
+  // …and the learner lands on the regulation surface, which works offline,
+  // told it came from a lesson so it can offer the way back (RT-54).
+  expect(mockNavigate).toHaveBeenCalledWith("calm", expect.objectContaining({
+    intent: expect.objectContaining({ screen: "calm", query: { from: "lesson" } }),
+  }));
 });
 
 test("honest language state: the fallback line renders ONLY from a real server-reported fallback", async () => {
@@ -1176,7 +1179,7 @@ test("P04 completion retrying: the learner can leave — the intent is set aside
   render(<TutorStage />);
   await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-retrying", Q)).toBeTruthy(), WAIT);
   expect(screen.getByTestId("lesson-complete-error-stage-policy_outcome", Q)).toBeTruthy();
-  expect(screen.getByTestId("lesson-complete-error-sqlstate-40001", Q)).toBeTruthy();
+  expect(screen.queryByTestId("lesson-complete-error-sqlstate-40001", Q)).toBeNull(); // RT-55
   expect(screen.getByTestId("lesson-complete-retry", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
@@ -1206,10 +1209,9 @@ test("P04 completion deferred (server said resending cannot heal it): honest cop
   expect(screen.queryByText(msg("learner.lesson.completeRefusedBody"), Q)).toBeNull();
   expect(screen.getByTestId("lesson-complete-error-stage-engagement", Q)).toBeTruthy();
   expect(screen.getByTestId("lesson-complete-error-code-SVC_500", Q)).toBeTruthy();
-  expect(screen.getByTestId("lesson-complete-error-sqlstate-23505", Q)).toBeTruthy();
-  // 23502 names no constraint: the column is what says WHICH write the
-  // database refused, so it is in the hierarchy dump too.
-  expect(screen.getByTestId("lesson-complete-error-column-shared", Q)).toBeTruthy();
+  expect(screen.queryByTestId("lesson-complete-error-sqlstate-23505", Q)).toBeNull(); // RT-55
+  // RT-55: SQLSTATE and column never reach testIDs; phase, code, ref and stage do.
+  expect(screen.queryByTestId("lesson-complete-error-column-shared", Q)).toBeNull();
   fireEvent.press(screen.getByTestId("lesson-complete-leave", Q));
   expect(view.setAsideCompletion).toHaveBeenCalledTimes(1);
   expect(mockSetScreen).toHaveBeenCalledWith("home");

@@ -2776,7 +2776,8 @@
         "lowStimOff": "자극 줄이기 꺼짐",
         "returnLesson": "내 수업으로 돌아가기",
         "returnHome": "홈으로 돌아가기",
-        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요."
+        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요.",
+        "backToLesson": "내 수업으로 돌아가기"
       },
       "tools": {
         "breathe": {

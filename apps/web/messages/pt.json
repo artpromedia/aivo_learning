@@ -2776,7 +2776,8 @@
         "lowStimOff": "Modo tranquilo desligado",
         "returnLesson": "Voltar para minha aula",
         "returnHome": "Voltar para o início",
-        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam."
+        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam.",
+        "backToLesson": "Voltar para minha lição"
       },
       "tools": {
         "breathe": {
