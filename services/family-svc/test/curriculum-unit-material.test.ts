@@ -253,7 +253,7 @@ test(
 );
 
 test(
-  "internal curriculum material: non-clean scans and missing anchors return no excerpts",
+  "internal curriculum material: non-clean scans and missing anchors retain method and vocabulary excerpts",
   { skip: SKIP },
   async () => {
     const { app, db, schema } = await bootstrap();
@@ -306,7 +306,14 @@ test(
         .returning();
       const [unit] = await db
         .insert(schema.curriculumVersionUnits)
-        .values({ versionId: version.id, orderIndex: 0, title: suffix, sourceAnchor } as any)
+        .values({
+          versionId: version.id,
+          orderIndex: 0,
+          title: suffix,
+          sourceAnchor,
+          teacherConstraints: ["Use a ratio table"],
+          vocabulary: ["ratio"],
+        } as any)
         .returning();
       return unit;
     };
@@ -327,7 +334,13 @@ test(
     });
     assert.equal(pending.statusCode, 200);
     assert.equal(pending.json().degradedReason, "scan_pending");
-    assert.deepEqual(pending.json().excerpts, []);
+    assert.ok(pending.json().excerpts.some((excerpt: any) => excerpt.kind === "method"));
+    assert.ok(pending.json().excerpts.some((excerpt: any) => excerpt.kind === "vocabulary"));
+    assert.ok(
+      pending.json().excerpts.every(
+        (excerpt: any) => !["passage", "worked_example", "practice_item"].includes(excerpt.kind),
+      ),
+    );
 
     const noAnchor = await app.inject({
       method: "GET",
@@ -336,6 +349,20 @@ test(
     });
     assert.equal(noAnchor.statusCode, 200);
     assert.equal(noAnchor.json().degradedReason, "no_anchors");
-    assert.deepEqual(noAnchor.json().excerpts, []);
+    assert.ok(noAnchor.json().excerpts.some((excerpt: any) => excerpt.kind === "method"));
+    assert.ok(noAnchor.json().excerpts.some((excerpt: any) => excerpt.kind === "vocabulary"));
+    assert.ok(
+      noAnchor.json().excerpts.every(
+        (excerpt: any) => !["passage", "worked_example", "practice_item"].includes(excerpt.kind),
+      ),
+    );
+    assert.ok(
+      noAnchor.json().excerpts.every(
+        (excerpt: any) =>
+          excerpt.anchor.documentId === cleanDocument.id &&
+          excerpt.anchor.page === null &&
+          excerpt.anchor.section === noAnchorUnit.title,
+      ),
+    );
   },
 );

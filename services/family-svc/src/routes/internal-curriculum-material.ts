@@ -179,6 +179,11 @@ export async function registerInternalCurriculumMaterialRoutes(app: FastifyInsta
         const text = scanReady && typeof document?.extractedText === "string" ? document.extractedText : "";
         const provenance = version.provenance as Record<string, unknown> | null;
         const unitAnchor = sourceAnchor(unit.sourceAnchor, String(document?.id ?? ""), unit.title);
+        const unitMaterialAnchor = unitAnchor ?? {
+          documentId: String(version.documentId ?? document?.id ?? ""),
+          page: null,
+          section: unit.title,
+        };
         const objectiveAnchor = objective
           ? sourceAnchor(objective.sourceAnchor, String(document?.id ?? ""), objective.objectiveText)
           : null;
@@ -221,27 +226,29 @@ export async function registerInternalCurriculumMaterialRoutes(app: FastifyInsta
               contentHash: "",
             });
           }
-          for (const line of strings(unit.teacherConstraints)) {
-            excerpts.push({
-              kind: "method",
-              text: line,
-              anchor: unitAnchor,
-              unitId,
-              objectiveId: null,
-              contentHash: "",
-            });
-          }
-          const vocabulary = strings(unit.vocabulary);
-          if (vocabulary.length > 0) {
-            excerpts.push({
-              kind: "vocabulary",
-              text: vocabulary.join(", "),
-              anchor: unitAnchor,
-              unitId,
-              objectiveId: null,
-              contentHash: "",
-            });
-          }
+        }
+
+        const documentExcerptCount = excerpts.length;
+        for (const line of strings(unit.teacherConstraints)) {
+          excerpts.push({
+            kind: "method",
+            text: line,
+            anchor: unitMaterialAnchor,
+            unitId,
+            objectiveId: null,
+            contentHash: "",
+          });
+        }
+        const vocabulary = strings(unit.vocabulary);
+        if (vocabulary.length > 0) {
+          excerpts.push({
+            kind: "vocabulary",
+            text: vocabulary.join(", "),
+            anchor: unitMaterialAnchor,
+            unitId,
+            objectiveId: null,
+            contentHash: "",
+          });
         }
 
         const capped = capTeacherMaterial(excerpts as any);
@@ -253,11 +260,9 @@ export async function registerInternalCurriculumMaterialRoutes(app: FastifyInsta
               ? "scan_pending"
               : !text
                 ? "no_extracted_text"
-          : !unitAnchor && !objectiveAnchor
-            ? "no_anchors"
-            : capped.length === 0
-              ? "no_anchors"
-              : null;
+                : documentExcerptCount === 0
+                  ? "no_anchors"
+                  : null;
         return {
           unitId,
           objectiveId: objective?.id ?? null,
