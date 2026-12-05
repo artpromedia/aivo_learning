@@ -4,7 +4,7 @@
 
 - Branch: `devin/mobile-launch-rt-learner-loop`
 - Base: `ea67918b0ef0` on `ccr-586d77dd-r9ib4p` (contains `main` at `fbbe8401c`). On top of it, in order: the lead's three handoff docs commits (`620cde95`, `c2846cfd`, `70385d35`, replayed), then my commits. I started at `620cde95` and moved to `70385d35`. After the user asked, I rebased onto `ccr-586d77dd-r9ib4p`; the rebase had no conflicts.
-- Head: the commit that adds this report (see `git log -1` on the branch; the code head before the report is `59c436d1fc98b4ad43f04dbfcdce091334d777b8`)
+- Head: the commit that adds this report (see `git log -1` on the branch; the code head before the report is `74ae621f7651512af6bab259ee82869f8d955044`)
 - No PR opened. No workflow runs, no staging writes, no EAS/OTA.
 
 ## 2. Per finding
@@ -18,16 +18,16 @@
 | A5 RT-02 | partial | `components/family-memory-refresh.test.tsx`, `family-picker-fallback.test.ts`; no new Maestro flow (see Not verified) |
 | A6 RT-26 | closed | `screens/mobile-parent/LearnerDetail.test.tsx` (entry v2 off, PIN set + family refresh) |
 | A7 RT-04 | partial | web `services/special-needs/service.test.ts` (6), `__tests__/special-needs.test.ts` (8), `SpecialNeedsExperience.slp.test.tsx` (2); mobile `screens/special-needs.test.tsx` (7). service adds 3 recent-check-in tests; mobile `mobile-parent/learner-detail-feelings.test.tsx` (2). No Maestro flow (see Requests) |
-| A8 RT-05 | not done | — |
+| A8 RT-05 | closed | `components/learning-experience.test.tsx`: 3 RT-05 tests (fail on base, pass on branch); the existing remount-draft test now picks "Keep my new changes" |
 | A9 RT-11 | closed | `Complete.recap.test.tsx` (Back to Today), TutorStage navigates `complete` with `mode: "replace"` |
 | A10 RT-12 | closed | `components/session-navigation-lifecycle.test.tsx` (RT-12 describe: goBack, tab navigate, setScreen, logout, switchRole → confirm; none without a guard; onBlocked), `tutor-stage-nav-guard-rt12.test.ts` |
-| A11 RT-13 | not done | — |
+| A11 RT-13 | closed (no Maestro) | `components/quiz-take-intent.test.tsx`: 3 RT-13 tests (fail on base, pass on branch) |
 | A12 RT-14 | closed | `learner-shell-rt14-rt20.test.ts` (LearnerApp `settings` → `LearnerSetup`; drawer item id `settings` routes there) |
 | A13 RT-20 | closed | `components/push-signout-rt20.test.tsx` (DELETE carries the signing-out Authorization; bounded), `learner-shell-rt14-rt20.test.ts` (no learner registration) |
 | A14 RT-27 | closed | web `src/lib/api/wire/__tests__/transport.test.ts` RT-27 describe (4 tests) |
 | A15 RT-34 | closed | `tablet-size-rt34.test.ts`; `learner-shell-rt14-rt20.test.ts` (top/left/right edges) |
 | A16 RT-31/33 | partial | `learner-hit-targets-rt31.test.ts` (source contract, not a rendered height) |
-| A17 RT-54/55 | not done | — |
+| A17 RT-54/55 | closed | `components/calm-hub-d5.test.tsx` (2 RT-54 tests); `components/lesson-shell-w2.test.tsx` emergency-help and P04 tests now assert the calm intent and that no sqlstate/column ids exist |
 
 ### Changed files by finding
 
@@ -37,6 +37,9 @@
 - **A4**: `src/lib/learnerPinErrorCopy.ts` status → catalog key; `src/screens/Login.tsx` always uses it (flag on and off); `TutorStage.tsx` `learnerSafeSessionErrorCopy` returns `learner.lesson.session.safe.*` keys; `src/components/TutorSurfaceRenderer.tsx` default `choiceYes`/`choiceNotYet`.
 - **A5**: `src/familyDevice.ts` `storeDeviceFamily`; refresh after onboarding create + PIN save (`Onboarding.tsx`), PIN reset (`GuardianPinReset.tsx`), parent roster read (`ParentHome.tsx`), cold parent restore (`AppContext.tsx`); unpaired cold start passes `undefined` so Login reads `loadDeviceFamily()` (`App.tsx`); onboarding saved screen with "Hand the device to {name}" → `PinGate` and "Back to home".
 - **A6**: `src/screens/LearnerDetail.tsx` parent-only `learner-detail-pin` (`GuardianPinReset` with `defaultOpen={false}`), independent of flags.
+- **A8**: `LearnerProjectWorkspace.tsx` no longer clears the editor when it reads the draft. It keeps the saved revision text in a ref. A stored draft that differs from it shows `project-draft-choice` ("Keep my new changes" / "Use my saved work"; the second deletes the draft). `save` refuses while that choice is open, does nothing when the text equals the saved revision (`projects.nothingToSave`), and never saves blank text over non-empty work (`projects.emptyNotSaved`).
+- **A11**: `Quizzes.tsx` TakeQuiz keeps answers in AsyncStorage under `aivo:quiz-answers:{userId}:{quizId}`, restores them, and clears them after a graded submit. While answers exist and no result is shown, it registers the `quiz-take` nav guard: hardware Back, tabs and sign-out open the in-screen `quiz-leave-confirm`, and the in-screen Back does too. Submit first shows `quiz-review` naming unanswered question numbers ("Go back and answer" / "Submit anyway"). The submit sends one `Idempotency-Key` (`newIdempotencyKey`), kept across retries and renewed after success; family-svc already enforces it. Shared change: `apps/web/src/lib/api/index.ts` `submitQuiz` gains an optional `opts.idempotencyKey`. `learner-quiz-take-submit.yaml` was not added (same planner-mapping reason as Special Needs).
+- **A17**: Emergency help in TutorStage releases the lesson guard, then `navigate("calm", { intent: navIntent({ … query: { from: "lesson" } }) })`. Without the release it would have hit my RT-12 guard. Calm shows `calm-back-to-lesson` ("Back to my lesson", `goBack()`, falling back to `stage`) above Return home. TutorStage drops the `lesson-complete-error-sqlstate-*` and `-column-*` wrappers and keeps the phase, code, ref and stage ids.
 - **A7**: `apps/web/src/server/services/special-needs/reading-sequence.ts` new L1–L5 sequence (8 items, `/sh/ ship` at L3), served by the count of correct practice audit rows (3 per item); `service.ts`: learner self-tap is `evidence: "practice"`, an adult-run attempt is `evidence: "observed"`. Both are audit-only because no scorer input exists for special-needs evidence (only IEP recommendation `evidenceRefs`). `brain_states` and `MASTERY_UPDATED` are never touched. Reads no longer create a Focus plan; `isOldSeedPlan` treats `title === "Book report" && dueLabel === "due Friday"` with exactly the four old step titles in order (any done state) as no plan, without deleting it. Feelings are stored as codes (`happy|calm|worried|sad|frustrated|tired`), legacy labels are mapped, unknown values are refused. `skillCode`/`level`/`messageCode`/`SelOption.code` are added while the English fields stay for compatibility; `contracts/types.ts` makes `ef: EfPlan | null`; the web panel handles a null plan (`learner.specialNeeds.ef.empty`) and picks by code. Mobile `SpecialNeeds.tsx`: word, sound boxes and "Hear it" call `speak`; level tag from the code; no "%"/gate; Speech without scoring is a practice card (Hear it, no Record, no "saved"); placement cue shown only in English (server English); Focus empty state; Feelings labels from codes, and for worried/sad/frustrated/tired it offers "Take a calm break" (`navigate("calm")`) and "Tell a grown-up", which only says to find an adult and claims no notification. Parent view (lead addendum): `getSpecialNeeds` adds `recentCheckins: { code, at }[]` (14 days, newest first, at most 30) only when the caller is not the learner. It is optional, so `SpecialNeedsExperience.tsx` is unaffected, and it is served by the existing `/api/learn/special-needs/[learnerId]` route with no engagement-svc call. `LearnerDetail` (parent) shows `RecentFeelingsCard` with localized labels and an empty state. Tabs use `role=tab` + `selected`; controls are `Math.max(TARGET.min, a11y.hitTarget)` and wrapped in `ScanTarget`.
 - **A10**: `src/AppContext.tsx` `leaveBlocked`/`confirmLeave` used by `goBack`, plain `navigate`, `setScreen`, `logout`, `switchRole`; `registerNavGuard(id, guard, onBlocked?)`; TutorStage guard while a non-welcome step is active opens `exitAndSave`, released before its own exits.
 - **A12**: `App.tsx` LearnerApp `case "settings"` → `LearnerSetup`.
@@ -64,7 +67,7 @@ Root packages were built first (`pnpm -r --filter "./packages/**" build`), becau
 | `npm run typecheck` | exit 0 |
 | `npm run lint` | exit 0: 0 errors, 31 warnings (same count as base; none in touched lines) |
 | `npm test` | 1572 tests, 1572 pass, 0 fail (base: 1560) |
-| `npm run test:components` | 356 suites, 4241 tests, all pass (base: 4214) |
+| `npm run test:components` | 356 suites, 4249 tests, all pass (base: 4214) |
 | `npm run audit:copy` | pass |
 | `npm run audit:design` | pass |
 | `npm run audit:e2e` | pass: 312 asserted strings matched, 127 pattern assertions not machine-checkable, transport tags OK |
@@ -74,7 +77,7 @@ Root packages were built first (`pnpm -r --filter "./packages/**" build`), becau
 
 Shared file outside the listed categories: `scripts/check-mobile-parity-strict.mjs` gains one per-component allowlist entry, `LearnerDetail:api.getSpecialNeeds`. Remove it when the web parent page reads `recentCheckins`.
 
-## 4. Shared-file hunks (verbatim, `git diff origin/ccr-586d77dd-r9ib4p..59c436d1fc98b4ad43f04dbfcdce091334d777b8`)
+## 4. Shared-file hunks (verbatim, `git diff origin/ccr-586d77dd-r9ib4p..74ae621f7651512af6bab259ee82869f8d955044`)
 
 `packages/**`: untouched.
 
@@ -469,7 +472,7 @@ index aa8868222..e0d98701f 100644
 
 ```diff
 diff --git a/apps/web/messages/ar.json b/apps/web/messages/ar.json
-index 60f1a89a1..e1b463380 100644
+index 60f1a89a1..ae31e11b7 100644
 --- a/apps/web/messages/ar.json
 +++ b/apps/web/messages/ar.json
 @@ -2737,7 +2737,8 @@
@@ -482,7 +485,32 @@ index 60f1a89a1..e1b463380 100644
        },
        "sel": {
          "sub": "لا توجد إجابة خاطئة. اختر ما يناسبك.",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "التنبيهات المنخفضة متوقّفة",
+         "returnLesson": "العودة إلى درسي",
+         "returnHome": "العودة إلى الرئيسية",
+-        "offline": "أنت غير متصل. كل أداة هنا تعمل رغم ذلك."
++        "offline": "أنت غير متصل. كل أداة هنا تعمل رغم ذلك.",
++        "backToLesson": "العودة إلى درسي"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "خطأ",
+         "savedNote": "يُحفظ أولًا بأول.",
+         "notSavedNote": "لم يُحفظ بعد. إجاباتك على هذه الشاشة فقط."
+-      }
++      },
++      "leaveTitle": "هل تريد مغادرة هذا الاختبار؟ ستبقى إجاباتك محفوظة على هذا الجهاز.",
++      "keepGoing": "تابع",
++      "leaveQuiz": "غادر الاختبار",
++      "reviewUnanswered": "لم تُجب بعد عن السؤال {list}.",
++      "answerThem": "ارجع وأجب",
++      "submitAnyway": "أرسل على أي حال"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "هذا الدرس غير جاهز بعد. عملك محفوظ. اختر شيئًا آخر الآن.",
            "readyTitle": "يمكنك بدء أحد هذه الآن",
            "start": "ابدأ {subject}"
@@ -507,7 +535,7 @@ index 60f1a89a1..e1b463380 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "جهّزه شخص بالغ · اطلب من شخص بالغ تغييره",
          "askFailed": "لم يصل هذا الطلب. يمكنك المحاولة مرة أخرى.",
          "cancelFailed": "تعذّر علينا إلغاء هذا الطلب الآن."
@@ -517,7 +545,7 @@ index 60f1a89a1..e1b463380 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "خذ استراحة هادئة",
@@ -550,7 +578,7 @@ index 60f1a89a1..e1b463380 100644
        },
        "home": {
          "calm": "هدوء",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "آخر قياس قبل أكثر من {days} يومًا — تحتاج إلى مراجعة",
          "sessionsNoReview": "{done} من {total} جلسات · لا يوجد تاريخ مراجعة مُسجَّل",
          "sessionsNoTotal": "{done} جلسات مُنجَزة · المراجعة التالية {review}",
@@ -561,7 +589,7 @@ index 60f1a89a1..e1b463380 100644
        },
        "brainCloneWatch": {
          "confHigh": "ثقة عالية",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "تعذّر حفظ محاولة الدعم هذه.",
          "title": "أدوات دعم التعلّم",
@@ -570,7 +598,7 @@ index 60f1a89a1..e1b463380 100644
          "dyslexia": "القراءة",
          "slp": "النطق",
          "ef": "التركيز",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "تم حفظ محاولة النطق.",
          "focusStepUpdated": "تم تحديث خطوة التركيز.",
          "emotionCheckInSaved": "تم حفظ تسجيل الحالة «{emotion}».",
@@ -578,7 +606,7 @@ index 60f1a89a1..e1b463380 100644
          "blend": "ادمج {sound}",
          "gotIt": "فهمت",
          "practiceAgain": "تدرّب مرة أخرى",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "تم تسجيل {trials} محاولة",
          "recordTrial": "تسجيل محاولة",
          "ok": "تم",
@@ -605,7 +633,7 @@ index 60f1a89a1..e1b463380 100644
        },
        "teacherHome": {
          "sourceDistrict": "المنطقة التعليمية",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "متابعة",
            "skip": "ليس لديّ واحد / تخطّي الآن"
          },
@@ -619,7 +647,7 @@ index 60f1a89a1..e1b463380 100644
        },
        "homework": {
          "genericError": "حسنًا، لم ينجح ذلك — لنجرّب مرة أخرى.",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "حاول مرة أخرى"
        },
        "pinPad": {
@@ -629,7 +657,7 @@ index 60f1a89a1..e1b463380 100644
        },
        "switchScan": {
          "scanning": "المسح · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "قل إجابتك أو اكتبها",
          "typeAnswer": "اكتب إجابتك",
@@ -640,8 +668,22 @@ index 60f1a89a1..e1b463380 100644
        },
        "learnerHeader": {
          "safeSpace": "مساحة آمنة",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, one {مراجعة واحدة لم تُحتسب بعد} other {# مراجعات لم تُحتسب بعد}}",
+         "note": "يعرض كل هدف عمله المُراجَع فقط. إنهاء المشروع لا يعني تحقّق كل الأهداف."
+-      }
++      },
++      "draftChoiceTitle": "لديك تغييرات لم تُحفظ بعد.",
++      "keepDraft": "احتفظ بتغييراتي الجديدة",
++      "useSaved": "استخدم عملي المحفوظ",
++      "nothingToSave": "لا يوجد شيء جديد لحفظه بعد.",
++      "emptyNotSaved": "اكتب شيئًا أولًا. عملك المحفوظ ما زال هنا."
+     },
+     "voice": {
+       "goalSaveFailed": "لم نتمكن من حفظ هدفك بعد.",
 diff --git a/apps/web/messages/de.json b/apps/web/messages/de.json
-index be230adaf..b112e9c29 100644
+index be230adaf..3787e3adf 100644
 --- a/apps/web/messages/de.json
 +++ b/apps/web/messages/de.json
 @@ -2737,7 +2737,8 @@
@@ -654,7 +696,32 @@ index be230adaf..b112e9c29 100644
        },
        "sel": {
          "sub": "Es gibt keine falsche Antwort. Wähle die, die passt.",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "Reizarm aus",
+         "returnLesson": "Zurück zu meiner Lektion",
+         "returnHome": "Zurück zur Startseite",
+-        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem."
++        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem.",
++        "backToLesson": "Zurück zu meiner Lektion"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "Falsch",
+         "savedNote": "Wird laufend gespeichert.",
+         "notSavedNote": "Noch nicht gespeichert. Deine Antworten sind nur auf diesem Bildschirm."
+-      }
++      },
++      "leaveTitle": "Dieses Quiz verlassen? Deine Antworten bleiben auf diesem Gerät gespeichert.",
++      "keepGoing": "Weitermachen",
++      "leaveQuiz": "Quiz verlassen",
++      "reviewUnanswered": "Du hast Frage {list} noch nicht beantwortet.",
++      "answerThem": "Zurück und antworten",
++      "submitAnyway": "Trotzdem abgeben"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "Diese Lektion ist noch nicht bereit. Deine Arbeit ist gespeichert. Wähle fürs Erste etwas anderes.",
            "readyTitle": "Damit kannst du jetzt anfangen",
            "start": "{subject} starten"
@@ -679,7 +746,7 @@ index be230adaf..b112e9c29 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "Von einem Erwachsenen eingerichtet · bitte einen Erwachsenen, es zu ändern",
          "askFailed": "Diese Anfrage ist nicht angekommen. Du kannst es noch mal versuchen.",
          "cancelFailed": "Wir konnten diese Anfrage gerade nicht zurücknehmen."
@@ -689,7 +756,7 @@ index be230adaf..b112e9c29 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "Mach eine ruhige Pause",
@@ -722,7 +789,7 @@ index be230adaf..b112e9c29 100644
        },
        "home": {
          "calm": "Ruhe",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "Letzte Messung vor über {days} Tagen – Überprüfung fällig",
          "sessionsNoReview": "{done} von {total} Sitzungen · kein Überprüfungstermin erfasst",
          "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
@@ -733,7 +800,7 @@ index be230adaf..b112e9c29 100644
        },
        "brainCloneWatch": {
          "confHigh": "Hohe Zuverlässigkeit",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
          "title": "Lernhilfen",
@@ -742,7 +809,7 @@ index be230adaf..b112e9c29 100644
          "dyslexia": "Lesen",
          "slp": "Sprache",
          "ef": "Konzentration",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "Sprechversuch gespeichert.",
          "focusStepUpdated": "Konzentrationsschritt aktualisiert.",
          "emotionCheckInSaved": "Check-in „{emotion}“ gespeichert.",
@@ -750,7 +817,7 @@ index be230adaf..b112e9c29 100644
          "blend": "Verbinde {sound}",
          "gotIt": "Verstanden",
          "practiceAgain": "Noch einmal üben",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials} Versuche erfasst",
          "recordTrial": "Versuch erfassen",
          "ok": "OK",
@@ -777,7 +844,7 @@ index be230adaf..b112e9c29 100644
        },
        "teacherHome": {
          "sourceDistrict": "Bezirk",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "Weiter",
            "skip": "Ich habe keins / vorerst überspringen"
          },
@@ -791,7 +858,7 @@ index be230adaf..b112e9c29 100644
        },
        "homework": {
          "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "Erneut versuchen"
        },
        "pinPad": {
@@ -801,7 +868,7 @@ index be230adaf..b112e9c29 100644
        },
        "switchScan": {
          "scanning": "Abtasten · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "Antwort sagen oder tippen",
          "typeAnswer": "Antwort eingeben",
@@ -812,11 +879,35 @@ index be230adaf..b112e9c29 100644
        },
        "learnerHeader": {
          "safeSpace": "Sicherer Raum",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
+         "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
+-      }
++      },
++      "draftChoiceTitle": "Du hast Änderungen, die noch nicht gespeichert sind.",
++      "keepDraft": "Meine neuen Änderungen behalten",
++      "useSaved": "Meine gespeicherte Arbeit verwenden",
++      "nothingToSave": "Noch nichts Neues zum Speichern.",
++      "emptyNotSaved": "Schreib zuerst etwas. Deine gespeicherte Arbeit ist noch da."
+     },
+     "voice": {
+       "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.",
 diff --git a/apps/web/messages/en.json b/apps/web/messages/en.json
-index a26298fa2..cf519fe61 100644
+index a26298fa2..154342918 100644
 --- a/apps/web/messages/en.json
 +++ b/apps/web/messages/en.json
-@@ -7036,7 +7036,8 @@
+@@ -6816,7 +6816,8 @@
+         "lowStimOff": "Low-stimulation off",
+         "returnLesson": "Back to my lesson",
+         "returnHome": "Back to home",
+-        "offline": "You're offline. Every tool here still works."
++        "offline": "You're offline. Every tool here still works.",
++        "backToLesson": "Back to my lesson"
+       },
+       "tools": {
+         "breathe": {
+@@ -7036,7 +7037,8 @@
          "energyTitle": "Energy check",
          "energyBody": "Start with a low-energy step if youre tired, momentum builds.",
          "bufferTitle": "Buffer built in",
@@ -826,7 +917,22 @@ index a26298fa2..cf519fe61 100644
        },
        "sel": {
          "tag": "Feelings · SEL",
-@@ -8058,6 +8059,24 @@
+@@ -7144,7 +7146,13 @@
+         "falseLabel": "False",
+         "savedNote": "Saved as you go.",
+         "notSavedNote": "Not saved yet. Your answers are on this screen only."
+-      }
++      },
++      "leaveTitle": "Leave this quiz? Your answers stay saved on this device.",
++      "keepGoing": "Keep going",
++      "leaveQuiz": "Leave quiz",
++      "reviewUnanswered": "You have not answered question {list} yet.",
++      "answerThem": "Go back and answer",
++      "submitAnyway": "Submit anyway"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -8058,6 +8066,24 @@
            "notReady": "This lesson isn't ready yet. Your work is saved. Pick something else for now.",
            "readyTitle": "You can start one of these now",
            "start": "Start {subject}"
@@ -851,7 +957,7 @@ index a26298fa2..cf519fe61 100644
          }
        },
        "bridge": {
-@@ -10005,7 +10024,8 @@
+@@ -10005,7 +10031,8 @@
          "adultSetBody": "Set up by an adult · ask an adult to change it",
          "askFailed": "That ask did not go through. You can try again.",
          "cancelFailed": "We could not cancel that ask just now."
@@ -861,7 +967,7 @@ index a26298fa2..cf519fe61 100644
      },
      "recognition": {
        "ceremony": {
-@@ -23055,21 +23075,26 @@
+@@ -23055,21 +23082,26 @@
          }
        },
        "complete": {
@@ -895,7 +1001,7 @@ index a26298fa2..cf519fe61 100644
        },
        "calm": {
          "title": "Take a calm moment",
-@@ -24677,7 +24702,9 @@
+@@ -24677,7 +24709,9 @@
          "progressStale": "Last measured over {days} days ago — due for review",
          "sessionsNoReview": "{done} of {total} sessions · no review date recorded",
          "sessionsNoTotal": "{done} sessions worked · next review {review}",
@@ -906,7 +1012,7 @@ index a26298fa2..cf519fe61 100644
        },
        "brainInsights": {
          "title": "Learning insights",
-@@ -24923,7 +24950,7 @@
+@@ -24923,7 +24957,7 @@
        "specialNeeds": {
          "saveError": "Could not save that support attempt.",
          "title": "Learning supports",
@@ -915,7 +1021,7 @@ index a26298fa2..cf519fe61 100644
          "dyslexia": "Reading",
          "slp": "Speech",
          "ef": "Focus",
-@@ -24933,7 +24960,6 @@
+@@ -24933,7 +24967,6 @@
          "speechTrialSaved": "Speech trial saved.",
          "focusStepUpdated": "Focus step updated.",
          "emotionCheckInSaved": "{emotion} check-in saved.",
@@ -923,7 +1029,7 @@ index a26298fa2..cf519fe61 100644
          "blend": "Blend {sound}",
          "gotIt": "Got it",
          "practiceAgain": "Practice again",
-@@ -24941,7 +24967,25 @@
+@@ -24941,7 +24974,25 @@
          "trialsRecorded": "{trials} trials recorded",
          "recordTrial": "Record trial",
          "ok": "OK",
@@ -950,7 +1056,7 @@ index a26298fa2..cf519fe61 100644
        },
        "teacherHome": {
          "sourceDistrict": "District",
-@@ -25217,7 +25261,12 @@
+@@ -25217,7 +25268,12 @@
            "continue": "Continue",
            "skip": "I don't have one / skip for now"
          },
@@ -964,7 +1070,7 @@ index a26298fa2..cf519fe61 100644
        },
        "homework": {
          "genericError": "Hmm, that didn't work — let's try again.",
-@@ -26215,7 +26264,8 @@
+@@ -26215,7 +26271,8 @@
          "tryAgain": "Try again"
        },
        "pinPad": {
@@ -974,7 +1080,7 @@ index a26298fa2..cf519fe61 100644
        },
        "switchScan": {
          "scanning": "Scanning · {index}/{total}",
-@@ -26228,7 +26278,9 @@
+@@ -26228,7 +26285,9 @@
        "tutorSurface": {
          "sayOrType": "Say or type your answer",
          "typeAnswer": "Type your answer",
@@ -985,8 +1091,22 @@ index a26298fa2..cf519fe61 100644
        },
        "learnerHeader": {
          "safeSpace": "Safe Space",
+@@ -33829,7 +33888,12 @@
+         },
+         "notCounted": "{count, plural, one {# review isn't counted yet} other {# reviews aren't counted yet}}",
+         "note": "Each goal shows only its own reviewed work. Finishing the project doesn't mean every goal is met."
+-      }
++      },
++      "draftChoiceTitle": "You have changes that are not saved yet.",
++      "keepDraft": "Keep my new changes",
++      "useSaved": "Use my saved work",
++      "nothingToSave": "Nothing new to save yet.",
++      "emptyNotSaved": "Write something first. Your saved work is still here."
+     },
+     "voice": {
+       "goalSaveFailed": "We couldn’t save your goal yet.",
 diff --git a/apps/web/messages/es.json b/apps/web/messages/es.json
-index 0598abf54..33aae4dde 100644
+index 0598abf54..30aae3bc4 100644
 --- a/apps/web/messages/es.json
 +++ b/apps/web/messages/es.json
 @@ -2791,7 +2791,8 @@
@@ -999,7 +1119,32 @@ index 0598abf54..33aae4dde 100644
        },
        "sel": {
          "sub": "No hay respuestas incorrectas. Elige la que mejor te encaje.",
-@@ -4032,6 +4033,24 @@
+@@ -2829,7 +2830,8 @@
+         "lowStimOff": "Modo tranquilo desactivado",
+         "returnLesson": "Volver a mi lección",
+         "returnHome": "Volver al inicio",
+-        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando."
++        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando.",
++        "backToLesson": "Volver a mi lección"
+       },
+       "tools": {
+         "breathe": {
+@@ -3118,7 +3120,13 @@
+         "falseLabel": "Falso",
+         "savedNote": "Se guarda mientras avanzas.",
+         "notSavedNote": "Todavía no se guarda. Tus respuestas están solo en esta pantalla."
+-      }
++      },
++      "leaveTitle": "¿Salir de este cuestionario? Tus respuestas quedan guardadas en este dispositivo.",
++      "keepGoing": "Seguir",
++      "leaveQuiz": "Salir del cuestionario",
++      "reviewUnanswered": "Aún no respondiste la pregunta {list}.",
++      "answerThem": "Volver y responder",
++      "submitAnyway": "Enviar de todos modos"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -4032,6 +4040,24 @@
            "notReady": "Esta lección aún no está lista. Tu trabajo está guardado. Elige otra cosa por ahora.",
            "readyTitle": "Puedes empezar una de estas ahora",
            "start": "Empezar {subject}"
@@ -1024,7 +1169,7 @@ index 0598abf54..33aae4dde 100644
          }
        },
        "bridge": {
-@@ -5979,7 +5998,8 @@
+@@ -5979,7 +6005,8 @@
          "adultSetBody": "Lo configuró una persona adulta · pídele que lo cambie",
          "askFailed": "Esa petición no llegó. Puedes intentarlo de nuevo.",
          "cancelFailed": "No pudimos cancelar esa petición ahora."
@@ -1034,7 +1179,7 @@ index 0598abf54..33aae4dde 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21930,20 +21950,25 @@
+@@ -21930,20 +21957,25 @@
        },
        "complete": {
          "calmBreak": "Tómate un descanso tranquilo",
@@ -1067,7 +1212,7 @@ index 0598abf54..33aae4dde 100644
        },
        "home": {
          "calm": "Calma",
-@@ -23523,7 +23548,9 @@
+@@ -23523,7 +23555,9 @@
          "progressStale": "Última medición hace más de {days} días: toca revisar",
          "sessionsNoReview": "{done} de {total} sesiones · sin fecha de revisión registrada",
          "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
@@ -1078,7 +1223,7 @@ index 0598abf54..33aae4dde 100644
        },
        "brainCloneWatch": {
          "confHigh": "Confianza alta",
-@@ -23728,7 +23755,7 @@
+@@ -23728,7 +23762,7 @@
        "specialNeeds": {
          "saveError": "No se pudo guardar ese intento de apoyo.",
          "title": "Apoyos de aprendizaje",
@@ -1087,7 +1232,7 @@ index 0598abf54..33aae4dde 100644
          "dyslexia": "Lectura",
          "slp": "Habla",
          "ef": "Concentración",
-@@ -23738,7 +23765,6 @@
+@@ -23738,7 +23772,6 @@
          "speechTrialSaved": "Ensayo de habla guardado.",
          "focusStepUpdated": "Paso de concentración actualizado.",
          "emotionCheckInSaved": "Registro de {emotion} guardado.",
@@ -1095,7 +1240,7 @@ index 0598abf54..33aae4dde 100644
          "blend": "Combina {sound}",
          "gotIt": "¡Lo tengo!",
          "practiceAgain": "Practicar de nuevo",
-@@ -23746,7 +23772,25 @@
+@@ -23746,7 +23779,25 @@
          "trialsRecorded": "{trials} ensayos registrados",
          "recordTrial": "Registrar ensayo",
          "ok": "Listo",
@@ -1122,7 +1267,7 @@ index 0598abf54..33aae4dde 100644
        },
        "teacherHome": {
          "sourceDistrict": "Distrito",
-@@ -24022,7 +24066,12 @@
+@@ -24022,7 +24073,12 @@
            "continue": "Continuar",
            "skip": "No tengo uno / omitir por ahora"
          },
@@ -1136,7 +1281,7 @@ index 0598abf54..33aae4dde 100644
        },
        "homework": {
          "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
-@@ -25115,7 +25164,8 @@
+@@ -25115,7 +25171,8 @@
          "tryAgain": "Reintentar"
        },
        "pinPad": {
@@ -1146,7 +1291,7 @@ index 0598abf54..33aae4dde 100644
        },
        "switchScan": {
          "scanning": "Escaneando · {index}/{total}",
-@@ -25128,7 +25178,9 @@
+@@ -25128,7 +25185,9 @@
        "tutorSurface": {
          "sayOrType": "Di o escribe tu respuesta",
          "typeAnswer": "Escribe tu respuesta",
@@ -1157,8 +1302,22 @@ index 0598abf54..33aae4dde 100644
        },
        "learnerHeader": {
          "safeSpace": "Espacio seguro",
+@@ -33831,7 +33890,12 @@
+         },
+         "notCounted": "{count, plural, one {# revisión aún no cuenta} other {# revisiones aún no cuentan}}",
+         "note": "Cada objetivo muestra solo su propio trabajo revisado. Terminar el proyecto no significa que se lograron todos los objetivos."
+-      }
++      },
++      "draftChoiceTitle": "Tienes cambios que aún no se han guardado.",
++      "keepDraft": "Quedarme con mis cambios nuevos",
++      "useSaved": "Usar mi trabajo guardado",
++      "nothingToSave": "Todavía no hay nada nuevo que guardar.",
++      "emptyNotSaved": "Escribe algo primero. Tu trabajo guardado sigue aquí."
+     },
+     "voice": {
+       "goalSaveFailed": "Aún no pudimos guardar tu objetivo.",
 diff --git a/apps/web/messages/fr.json b/apps/web/messages/fr.json
-index 83dfdf946..2d40818ac 100644
+index 83dfdf946..f57706303 100644
 --- a/apps/web/messages/fr.json
 +++ b/apps/web/messages/fr.json
 @@ -2737,7 +2737,8 @@
@@ -1171,7 +1330,32 @@ index 83dfdf946..2d40818ac 100644
        },
        "sel": {
          "sub": "Il n'y a pas de mauvaise réponse. Choisis celle qui te convient.",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "Mode apaisé désactivé",
+         "returnLesson": "Retour à ma leçon",
+         "returnHome": "Retour à l'accueil",
+-        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même."
++        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même.",
++        "backToLesson": "Retour à ma leçon"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "Faux",
+         "savedNote": "Enregistré au fur et à mesure.",
+         "notSavedNote": "Pas encore enregistré. Tes réponses sont seulement sur cet écran."
+-      }
++      },
++      "leaveTitle": "Quitter ce quiz ? Tes réponses restent enregistrées sur cet appareil.",
++      "keepGoing": "Continuer",
++      "leaveQuiz": "Quitter le quiz",
++      "reviewUnanswered": "Tu n'as pas encore répondu à la question {list}.",
++      "answerThem": "Revenir et répondre",
++      "submitAnyway": "Envoyer quand même"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "Cette leçon n’est pas encore prête. Ton travail est enregistré. Choisis autre chose pour l’instant.",
            "readyTitle": "Tu peux commencer l’une de celles-ci maintenant",
            "start": "Commencer {subject}"
@@ -1196,7 +1380,7 @@ index 83dfdf946..2d40818ac 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "Configuré par un adulte · demande à un adulte pour le changer",
          "askFailed": "Cette demande n'est pas passée. Tu peux réessayer.",
          "cancelFailed": "Nous n'avons pas pu annuler cette demande pour l'instant."
@@ -1206,7 +1390,7 @@ index 83dfdf946..2d40818ac 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "Faire une pause au calme",
@@ -1239,7 +1423,7 @@ index 83dfdf946..2d40818ac 100644
        },
        "home": {
          "calm": "Calme",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "Dernière mesure il y a plus de {days} jours — à revoir",
          "sessionsNoReview": "{done} sur {total} séances · aucune date de revue enregistrée",
          "sessionsNoTotal": "{done} séances travaillées · prochaine revue {review}",
@@ -1250,7 +1434,7 @@ index 83dfdf946..2d40818ac 100644
        },
        "brainCloneWatch": {
          "confHigh": "Confiance élevée",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "Impossible d'enregistrer cette tentative de soutien.",
          "title": "Aides à l'apprentissage",
@@ -1259,7 +1443,7 @@ index 83dfdf946..2d40818ac 100644
          "dyslexia": "Lecture",
          "slp": "Parole",
          "ef": "Concentration",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "Essai de parole enregistré.",
          "focusStepUpdated": "Étape de concentration mise à jour.",
          "emotionCheckInSaved": "Bilan « {emotion} » enregistré.",
@@ -1267,7 +1451,7 @@ index 83dfdf946..2d40818ac 100644
          "blend": "Assemble {sound}",
          "gotIt": "Compris",
          "practiceAgain": "S'entraîner encore",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials} essais enregistrés",
          "recordTrial": "Enregistrer l'essai",
          "ok": "OK",
@@ -1294,7 +1478,7 @@ index 83dfdf946..2d40818ac 100644
        },
        "teacherHome": {
          "sourceDistrict": "Secteur",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "Continuer",
            "skip": "Je n'en ai pas / passer pour l'instant"
          },
@@ -1308,7 +1492,7 @@ index 83dfdf946..2d40818ac 100644
        },
        "homework": {
          "genericError": "Hmm, ça n’a pas marché — réessayons.",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "Réessayer"
        },
        "pinPad": {
@@ -1318,7 +1502,7 @@ index 83dfdf946..2d40818ac 100644
        },
        "switchScan": {
          "scanning": "Balayage · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "Dites ou saisissez votre réponse",
          "typeAnswer": "Saisissez votre réponse",
@@ -1329,8 +1513,22 @@ index 83dfdf946..2d40818ac 100644
        },
        "learnerHeader": {
          "safeSpace": "Espace sûr",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, one {# évaluation n’est pas encore comptée} other {# évaluations ne sont pas encore comptées}}",
+         "note": "Chaque objectif ne montre que son propre travail évalué. Finir le projet ne veut pas dire que tous les objectifs sont atteints."
+-      }
++      },
++      "draftChoiceTitle": "Tu as des modifications qui ne sont pas encore enregistrées.",
++      "keepDraft": "Garder mes nouvelles modifications",
++      "useSaved": "Utiliser mon travail enregistré",
++      "nothingToSave": "Rien de nouveau à enregistrer pour l'instant.",
++      "emptyNotSaved": "Écris quelque chose d'abord. Ton travail enregistré est toujours là."
+     },
+     "voice": {
+       "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.",
 diff --git a/apps/web/messages/hi.json b/apps/web/messages/hi.json
-index bc680f94d..865fc4e33 100644
+index bc680f94d..08898fa96 100644
 --- a/apps/web/messages/hi.json
 +++ b/apps/web/messages/hi.json
 @@ -2737,7 +2737,8 @@
@@ -1343,7 +1541,32 @@ index bc680f94d..865fc4e33 100644
        },
        "sel": {
          "sub": "कोई गलत उत्तर नहीं है। वह चुनो जो सही बैठता है।",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "कम-उत्तेजना बंद",
+         "returnLesson": "मेरे पाठ पर वापस",
+         "returnHome": "होम पर वापस",
+-        "offline": "तुम ऑफ़लाइन हो। यहाँ का हर साधन फिर भी काम करता है।"
++        "offline": "तुम ऑफ़लाइन हो। यहाँ का हर साधन फिर भी काम करता है।",
++        "backToLesson": "मेरे पाठ पर वापस"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "गलत",
+         "savedNote": "चलते-चलते सहेजा जाता है।",
+         "notSavedNote": "अभी सहेजा नहीं गया। तुम्हारे जवाब सिर्फ इसी स्क्रीन पर हैं।"
+-      }
++      },
++      "leaveTitle": "यह क्विज़ छोड़ना है? तुम्हारे जवाब इस डिवाइस पर सहेजे रहेंगे।",
++      "keepGoing": "जारी रखो",
++      "leaveQuiz": "क्विज़ छोड़ो",
++      "reviewUnanswered": "तुमने अभी प्रश्न {list} का जवाब नहीं दिया है।",
++      "answerThem": "वापस जाकर जवाब दो",
++      "submitAnyway": "फिर भी जमा करो"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "यह पाठ अभी तैयार नहीं है। तुम्हारा काम सुरक्षित है। अभी के लिए कुछ और चुनो।",
            "readyTitle": "तुम इनमें से कोई एक अभी शुरू कर सकते हो",
            "start": "{subject} शुरू करो"
@@ -1368,7 +1591,7 @@ index bc680f94d..865fc4e33 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "एक बड़े ने सेट किया · बदलने के लिए किसी बड़े से कहो",
          "askFailed": "वह पूछना पहुँचा नहीं। तुम फिर से कोशिश कर सकते हो।",
          "cancelFailed": "हम वह पूछना अभी रद्द नहीं कर पाए।"
@@ -1378,7 +1601,7 @@ index bc680f94d..865fc4e33 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "एक शांत विराम लें",
@@ -1411,7 +1634,7 @@ index bc680f94d..865fc4e33 100644
        },
        "home": {
          "calm": "शांत",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "अंतिम माप {days} दिन से अधिक पुराना — समीक्षा आवश्यक",
          "sessionsNoReview": "{total} में से {done} सत्र · कोई समीक्षा तिथि दर्ज नहीं",
          "sessionsNoTotal": "{done} सत्र किए गए · अगली समीक्षा {review}",
@@ -1422,7 +1645,7 @@ index bc680f94d..865fc4e33 100644
        },
        "brainCloneWatch": {
          "confHigh": "उच्च विश्वास",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "उस सहायता प्रयास को सहेजा नहीं जा सका।",
          "title": "सीखने में सहायता",
@@ -1431,7 +1654,7 @@ index bc680f94d..865fc4e33 100644
          "dyslexia": "पठन",
          "slp": "वाणी",
          "ef": "ध्यान",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "वाणी परीक्षण सहेजा गया।",
          "focusStepUpdated": "ध्यान चरण अपडेट किया गया।",
          "emotionCheckInSaved": "{emotion} चेक-इन सहेजा गया।",
@@ -1439,7 +1662,7 @@ index bc680f94d..865fc4e33 100644
          "blend": "{sound} को मिलाएँ",
          "gotIt": "समझ गया",
          "practiceAgain": "फिर से अभ्यास करें",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials} परीक्षण दर्ज किए गए",
          "recordTrial": "परीक्षण दर्ज करें",
          "ok": "ठीक",
@@ -1466,7 +1689,7 @@ index bc680f94d..865fc4e33 100644
        },
        "teacherHome": {
          "sourceDistrict": "ज़िला",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "जारी रखें",
            "skip": "मेरे पास नहीं है / अभी के लिए छोड़ें"
          },
@@ -1480,7 +1703,7 @@ index bc680f94d..865fc4e33 100644
        },
        "homework": {
          "genericError": "हम्म, यह काम नहीं आया — चलो फिर से कोशिश करें।",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "फिर कोशिश करें"
        },
        "pinPad": {
@@ -1490,7 +1713,7 @@ index bc680f94d..865fc4e33 100644
        },
        "switchScan": {
          "scanning": "स्कैनिंग · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "अपना उत्तर बोलें या टाइप करें",
          "typeAnswer": "अपना उत्तर टाइप करें",
@@ -1501,8 +1724,22 @@ index bc680f94d..865fc4e33 100644
        },
        "learnerHeader": {
          "safeSpace": "सुरक्षित स्थान",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, one {# समीक्षा अभी गिनी नहीं गई} other {# समीक्षाएँ अभी गिनी नहीं गईं}}",
+         "note": "हर लक्ष्य सिर्फ़ अपना जाँचा गया काम दिखाता है। प्रोजेक्ट पूरा होने का मतलब यह नहीं कि सारे लक्ष्य पूरे हो गए।"
+-      }
++      },
++      "draftChoiceTitle": "तुम्हारे कुछ बदलाव अभी सहेजे नहीं गए हैं।",
++      "keepDraft": "मेरे नए बदलाव रखो",
++      "useSaved": "मेरा सहेजा हुआ काम इस्तेमाल करो",
++      "nothingToSave": "अभी सहेजने के लिए कुछ नया नहीं है।",
++      "emptyNotSaved": "पहले कुछ लिखो। तुम्हारा सहेजा हुआ काम अभी भी यहाँ है।"
+     },
+     "voice": {
+       "goalSaveFailed": "आपका लक्ष्य अभी सहेज नहीं पाए।",
 diff --git a/apps/web/messages/ja.json b/apps/web/messages/ja.json
-index 4fb77331b..530c82ad0 100644
+index 4fb77331b..f9716b0cc 100644
 --- a/apps/web/messages/ja.json
 +++ b/apps/web/messages/ja.json
 @@ -2737,7 +2737,8 @@
@@ -1515,7 +1752,32 @@ index 4fb77331b..530c82ad0 100644
        },
        "sel": {
          "sub": "まちがった答えはないよ。じぶんにあうものをえらんでね。",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "低刺激モード オフ",
+         "returnLesson": "レッスンにもどる",
+         "returnHome": "ホームにもどる",
+-        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。"
++        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。",
++        "backToLesson": "レッスンに もどる"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "× ちがう",
+         "savedNote": "進むたびに保存しているよ。",
+         "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
+-      }
++      },
++      "leaveTitle": "このクイズを やめますか？こたえは この そうちに ほぞんされます。",
++      "keepGoing": "つづける",
++      "leaveQuiz": "クイズを やめる",
++      "reviewUnanswered": "もんだい {list} に まだ こたえて いません。",
++      "answerThem": "もどって こたえる",
++      "submitAnyway": "このまま だす"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "このレッスンはまだ準備ができていません。学習内容は保存されています。今はほかのものを選んでください。",
            "readyTitle": "今すぐ始められるもの",
            "start": "{subject}を始める"
@@ -1540,7 +1802,7 @@ index 4fb77331b..530c82ad0 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
          "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
          "cancelFailed": "そのお願いをいま取り消せませんでした。"
@@ -1550,7 +1812,7 @@ index 4fb77331b..530c82ad0 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "ひと息つこう",
@@ -1583,7 +1845,7 @@ index 4fb77331b..530c82ad0 100644
        },
        "home": {
          "calm": "おだやか",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "最終測定から {days} 日以上経過 — 見直しが必要です",
          "sessionsNoReview": "{total} セッション中 {done} · レビュー日は未記録",
          "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
@@ -1594,7 +1856,7 @@ index 4fb77331b..530c82ad0 100644
        },
        "brainCloneWatch": {
          "confHigh": "高い信頼度",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "そのサポートの試行を保存できませんでした。",
          "title": "学習サポート",
@@ -1603,7 +1865,7 @@ index 4fb77331b..530c82ad0 100644
          "dyslexia": "読み",
          "slp": "発話",
          "ef": "集中",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "発話のトライアルを保存しました。",
          "focusStepUpdated": "集中ステップを更新しました。",
          "emotionCheckInSaved": "「{emotion}」のチェックインを保存しました。",
@@ -1611,7 +1873,7 @@ index 4fb77331b..530c82ad0 100644
          "blend": "{sound} をブレンドしよう",
          "gotIt": "できた",
          "practiceAgain": "もう一度練習",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials} 回のトライアルを記録",
          "recordTrial": "トライアルを記録",
          "ok": "完了",
@@ -1638,7 +1900,7 @@ index 4fb77331b..530c82ad0 100644
        },
        "teacherHome": {
          "sourceDistrict": "学区",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "続ける",
            "skip": "持っていない／今はスキップ"
          },
@@ -1652,7 +1914,7 @@ index 4fb77331b..530c82ad0 100644
        },
        "homework": {
          "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "再試行"
        },
        "pinPad": {
@@ -1662,7 +1924,7 @@ index 4fb77331b..530c82ad0 100644
        },
        "switchScan": {
          "scanning": "スキャン中 · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "答えを話すか入力してください",
          "typeAnswer": "答えを入力してください",
@@ -1673,8 +1935,22 @@ index 4fb77331b..530c82ad0 100644
        },
        "learnerHeader": {
          "safeSpace": "セーフスペース",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, other {# 件の確認はまだ数えられていません}}",
+         "note": "各目標は、その目標について確認された作品だけを示します。プロジェクトを終えても、すべての目標を達成したことにはなりません。"
+-      }
++      },
++      "draftChoiceTitle": "まだ ほぞんして いない へんこうが あります。",
++      "keepDraft": "あたらしい へんこうを のこす",
++      "useSaved": "ほぞんした さくひんを つかう",
++      "nothingToSave": "まだ ほぞんする あたらしい ものは ありません。",
++      "emptyNotSaved": "まず なにか かいてね。ほぞんした さくひんは ここに あります。"
+     },
+     "voice": {
+       "goalSaveFailed": "目標をまだ保存できませんでした。",
 diff --git a/apps/web/messages/ko.json b/apps/web/messages/ko.json
-index b9a8712f7..d327a817d 100644
+index b9a8712f7..94920d4f4 100644
 --- a/apps/web/messages/ko.json
 +++ b/apps/web/messages/ko.json
 @@ -2737,7 +2737,8 @@
@@ -1687,7 +1963,32 @@ index b9a8712f7..d327a817d 100644
        },
        "sel": {
          "sub": "틀린 답은 없어요. 맞는 것을 골라 보세요.",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "자극 줄이기 꺼짐",
+         "returnLesson": "내 수업으로 돌아가기",
+         "returnHome": "홈으로 돌아가기",
+-        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요."
++        "offline": "지금 오프라인이에요. 여기 있는 도구는 모두 그대로 돼요.",
++        "backToLesson": "내 수업으로 돌아가기"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "거짓",
+         "savedNote": "풀면서 자동으로 저장돼요.",
+         "notSavedNote": "아직 저장되지 않았어요. 답이 이 화면에만 있어요."
+-      }
++      },
++      "leaveTitle": "이 퀴즈를 나갈까요? 답은 이 기기에 저장돼 있어요.",
++      "keepGoing": "계속하기",
++      "leaveQuiz": "퀴즈 나가기",
++      "reviewUnanswered": "아직 {list}번 문제에 답하지 않았어요.",
++      "answerThem": "돌아가서 답하기",
++      "submitAnyway": "그래도 제출하기"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "이 수업은 아직 준비되지 않았어요. 학습 내용은 저장되어 있어요. 지금은 다른 것을 골라 보세요.",
            "readyTitle": "지금 바로 시작할 수 있어요",
            "start": "{subject} 시작하기"
@@ -1712,7 +2013,7 @@ index b9a8712f7..d327a817d 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "어른이 설정했어요 · 바꾸려면 어른에게 부탁해요",
          "askFailed": "요청이 가지 않았어요. 다시 해 볼 수 있어요.",
          "cancelFailed": "지금은 그 요청을 취소하지 못했어요."
@@ -1722,7 +2023,7 @@ index b9a8712f7..d327a817d 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "차분히 쉬어 가기",
@@ -1755,7 +2056,7 @@ index b9a8712f7..d327a817d 100644
        },
        "home": {
          "calm": "차분히",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다",
          "sessionsNoReview": "{total}개 세션 중 {done}개 · 검토 날짜 미기록",
          "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
@@ -1766,7 +2067,7 @@ index b9a8712f7..d327a817d 100644
        },
        "brainCloneWatch": {
          "confHigh": "높은 신뢰도",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "해당 지원 시도를 저장할 수 없습니다.",
          "title": "학습 지원",
@@ -1775,7 +2076,7 @@ index b9a8712f7..d327a817d 100644
          "dyslexia": "읽기",
          "slp": "언어",
          "ef": "집중",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "언어 시도가 저장되었습니다.",
          "focusStepUpdated": "집중 단계가 업데이트되었습니다.",
          "emotionCheckInSaved": "{emotion} 체크인이 저장되었습니다.",
@@ -1783,7 +2084,7 @@ index b9a8712f7..d327a817d 100644
          "blend": "{sound} 소리 합치기",
          "gotIt": "알겠어요",
          "practiceAgain": "다시 연습하기",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials}회 시도 기록됨",
          "recordTrial": "시도 기록하기",
          "ok": "완료",
@@ -1810,7 +2111,7 @@ index b9a8712f7..d327a817d 100644
        },
        "teacherHome": {
          "sourceDistrict": "교육구",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "계속하기",
            "skip": "해당 기록이 없음 / 지금은 건너뛰기"
          },
@@ -1824,7 +2125,7 @@ index b9a8712f7..d327a817d 100644
        },
        "homework": {
          "genericError": "음, 잘 안 됐어요. 다시 해 볼까요.",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "다시 시도"
        },
        "pinPad": {
@@ -1834,7 +2135,7 @@ index b9a8712f7..d327a817d 100644
        },
        "switchScan": {
          "scanning": "스캔 중 · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "답을 말하거나 입력하세요",
          "typeAnswer": "답을 입력하세요",
@@ -1845,8 +2146,22 @@ index b9a8712f7..d327a817d 100644
        },
        "learnerHeader": {
          "safeSpace": "안전한 공간",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, other {검토 #건은 아직 반영되지 않았습니다}}",
+         "note": "각 목표는 그 목표에 대해 검토된 작업만 보여 줍니다. 프로젝트를 끝냈다고 모든 목표를 달성한 것은 아닙니다."
+-      }
++      },
++      "draftChoiceTitle": "아직 저장하지 않은 변경 사항이 있어요.",
++      "keepDraft": "새로 바꾼 내용 유지하기",
++      "useSaved": "저장한 작업 사용하기",
++      "nothingToSave": "아직 새로 저장할 내용이 없어요.",
++      "emptyNotSaved": "먼저 무언가를 써 주세요. 저장한 작업은 그대로 있어요."
+     },
+     "voice": {
+       "goalSaveFailed": "아직 목표를 저장하지 못했어요.",
 diff --git a/apps/web/messages/pt.json b/apps/web/messages/pt.json
-index 47d589bce..ad7f96561 100644
+index 47d589bce..8e796056a 100644
 --- a/apps/web/messages/pt.json
 +++ b/apps/web/messages/pt.json
 @@ -2737,7 +2737,8 @@
@@ -1859,7 +2174,32 @@ index 47d589bce..ad7f96561 100644
        },
        "sel": {
          "sub": "Não há resposta errada. Escolha a que combina com você.",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "Modo tranquilo desligado",
+         "returnLesson": "Voltar para minha aula",
+         "returnHome": "Voltar para o início",
+-        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam."
++        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam.",
++        "backToLesson": "Voltar para minha lição"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "Falso",
+         "savedNote": "Salvo enquanto você responde.",
+         "notSavedNote": "Ainda não foi salvo. Suas respostas estão só nesta tela."
+-      }
++      },
++      "leaveTitle": "Sair deste quiz? Suas respostas ficam salvas neste aparelho.",
++      "keepGoing": "Continuar",
++      "leaveQuiz": "Sair do quiz",
++      "reviewUnanswered": "Você ainda não respondeu à pergunta {list}.",
++      "answerThem": "Voltar e responder",
++      "submitAnyway": "Enviar mesmo assim"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "Esta lição ainda não está pronta. Seu trabalho está salvo. Escolha outra coisa por enquanto.",
            "readyTitle": "Você pode começar uma destas agora",
            "start": "Começar {subject}"
@@ -1884,7 +2224,7 @@ index 47d589bce..ad7f96561 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "Configurado por um adulto · peça a um adulto para mudar",
          "askFailed": "Esse pedido não foi enviado. Você pode tentar de novo.",
          "cancelFailed": "Não conseguimos cancelar esse pedido agora."
@@ -1894,7 +2234,7 @@ index 47d589bce..ad7f96561 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "Faça uma pausa para se acalmar",
@@ -1927,7 +2267,7 @@ index 47d589bce..ad7f96561 100644
        },
        "home": {
          "calm": "Calma",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "Última medição há mais de {days} dias — revisão pendente",
          "sessionsNoReview": "{done} de {total} sessões · sem data de revisão registada",
          "sessionsNoTotal": "{done} sessões trabalhadas · próxima revisão {review}",
@@ -1938,7 +2278,7 @@ index 47d589bce..ad7f96561 100644
        },
        "brainCloneWatch": {
          "confHigh": "Confiança alta",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "Não foi possível salvar essa tentativa de apoio.",
          "title": "Apoios de aprendizagem",
@@ -1947,7 +2287,7 @@ index 47d589bce..ad7f96561 100644
          "dyslexia": "Leitura",
          "slp": "Fala",
          "ef": "Foco",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "Tentativa de fala salva.",
          "focusStepUpdated": "Etapa de foco atualizada.",
          "emotionCheckInSaved": "Check-in de {emotion} salvo.",
@@ -1955,7 +2295,7 @@ index 47d589bce..ad7f96561 100644
          "blend": "Junte {sound}",
          "gotIt": "Entendi",
          "practiceAgain": "Praticar de novo",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "{trials} tentativas registradas",
          "recordTrial": "Registrar tentativa",
          "ok": "OK",
@@ -1982,7 +2322,7 @@ index 47d589bce..ad7f96561 100644
        },
        "teacherHome": {
          "sourceDistrict": "Distrito",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "Continuar",
            "skip": "Não tenho um / pular por enquanto"
          },
@@ -1996,7 +2336,7 @@ index 47d589bce..ad7f96561 100644
        },
        "homework": {
          "genericError": "Hmm, isso não funcionou — vamos tentar de novo.",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "Tentar de novo"
        },
        "pinPad": {
@@ -2006,7 +2346,7 @@ index 47d589bce..ad7f96561 100644
        },
        "switchScan": {
          "scanning": "Varredura · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "Fale ou digite sua resposta",
          "typeAnswer": "Digite sua resposta",
@@ -2017,8 +2357,22 @@ index 47d589bce..ad7f96561 100644
        },
        "learnerHeader": {
          "safeSpace": "Espaço seguro",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, one {# avaliação ainda não conta} other {# avaliações ainda não contam}}",
+         "note": "Cada objetivo mostra só o seu próprio trabalho avaliado. Terminar o projeto não significa que todos os objetivos foram alcançados."
+-      }
++      },
++      "draftChoiceTitle": "Você tem mudanças que ainda não foram salvas.",
++      "keepDraft": "Manter minhas mudanças novas",
++      "useSaved": "Usar meu trabalho salvo",
++      "nothingToSave": "Ainda não há nada novo para salvar.",
++      "emptyNotSaved": "Escreva algo primeiro. Seu trabalho salvo continua aqui."
+     },
+     "voice": {
+       "goalSaveFailed": "Ainda não foi possível salvar sua meta.",
 diff --git a/apps/web/messages/zh.json b/apps/web/messages/zh.json
-index c284d00ed..a68158d94 100644
+index c284d00ed..f870a8b9e 100644
 --- a/apps/web/messages/zh.json
 +++ b/apps/web/messages/zh.json
 @@ -2737,7 +2737,8 @@
@@ -2031,7 +2385,32 @@ index c284d00ed..a68158d94 100644
        },
        "sel": {
          "sub": "没有错误答案。选一个适合你的就好。",
-@@ -3978,6 +3979,24 @@
+@@ -2775,7 +2776,8 @@
+         "lowStimOff": "低刺激已关",
+         "returnLesson": "回到我的课",
+         "returnHome": "回到主页",
+-        "offline": "你现在离线。这里的每个工具都还能用。"
++        "offline": "你现在离线。这里的每个工具都还能用。",
++        "backToLesson": "回到我的课"
+       },
+       "tools": {
+         "breathe": {
+@@ -3064,7 +3066,13 @@
+         "falseLabel": "错",
+         "savedNote": "边做边保存。",
+         "notSavedNote": "还没保存。你的答案只在这个屏幕上。"
+-      }
++      },
++      "leaveTitle": "要离开这个测验吗？你的答案会保存在这台设备上。",
++      "keepGoing": "继续",
++      "leaveQuiz": "离开测验",
++      "reviewUnanswered": "你还没有回答第 {list} 题。",
++      "answerThem": "回去作答",
++      "submitAnyway": "仍然提交"
+     },
+     "lesson": {
+       "servingPaused": {
+@@ -3978,6 +3986,24 @@
            "notReady": "这节课还没准备好。你的学习内容已保存，先选别的吧。",
            "readyTitle": "你现在可以开始其中一个",
            "start": "开始{subject}"
@@ -2056,7 +2435,7 @@ index c284d00ed..a68158d94 100644
          }
        },
        "bridge": {
-@@ -5925,7 +5944,8 @@
+@@ -5925,7 +5951,8 @@
          "adultSetBody": "由大人设置 · 想改就问问大人",
          "askFailed": "这次请求没发出去。可以再试一次。",
          "cancelFailed": "暂时没能取消这次请求。"
@@ -2066,7 +2445,7 @@ index c284d00ed..a68158d94 100644
      },
      "recognition": {
        "ceremony": {
-@@ -21876,20 +21896,25 @@
+@@ -21876,20 +21903,25 @@
        },
        "complete": {
          "calmBreak": "休息一下，放松片刻",
@@ -2099,7 +2478,7 @@ index c284d00ed..a68158d94 100644
        },
        "home": {
          "calm": "平静",
-@@ -23469,7 +23494,9 @@
+@@ -23469,7 +23501,9 @@
          "progressStale": "上次测量距今超过 {days} 天，需要复核",
          "sessionsNoReview": "{total} 次会话中的 {done} 次 · 未记录复查日期",
          "sessionsNoTotal": "已进行 {done} 次会话 · 下次复查 {review}",
@@ -2110,7 +2489,7 @@ index c284d00ed..a68158d94 100644
        },
        "brainCloneWatch": {
          "confHigh": "高置信度",
-@@ -23674,7 +23701,7 @@
+@@ -23674,7 +23708,7 @@
        "specialNeeds": {
          "saveError": "无法保存该辅助尝试。",
          "title": "学习支持",
@@ -2119,7 +2498,7 @@ index c284d00ed..a68158d94 100644
          "dyslexia": "阅读",
          "slp": "言语",
          "ef": "专注",
-@@ -23684,7 +23711,6 @@
+@@ -23684,7 +23718,6 @@
          "speechTrialSaved": "言语练习已保存。",
          "focusStepUpdated": "专注步骤已更新。",
          "emotionCheckInSaved": "“{emotion}”签到已保存。",
@@ -2127,7 +2506,7 @@ index c284d00ed..a68158d94 100644
          "blend": "拼读 {sound}",
          "gotIt": "学会了",
          "practiceAgain": "再练一次",
-@@ -23692,7 +23718,25 @@
+@@ -23692,7 +23725,25 @@
          "trialsRecorded": "已记录 {trials} 次练习",
          "recordTrial": "记录练习",
          "ok": "完成",
@@ -2154,7 +2533,7 @@ index c284d00ed..a68158d94 100644
        },
        "teacherHome": {
          "sourceDistrict": "学区",
-@@ -23968,7 +24012,12 @@
+@@ -23968,7 +24019,12 @@
            "continue": "继续",
            "skip": "我没有 / 暂时跳过"
          },
@@ -2168,7 +2547,7 @@ index c284d00ed..a68158d94 100644
        },
        "homework": {
          "genericError": "嗯,好像不太顺利——我们再试一次吧。",
-@@ -25061,7 +25110,8 @@
+@@ -25061,7 +25117,8 @@
          "tryAgain": "重试"
        },
        "pinPad": {
@@ -2178,7 +2557,7 @@ index c284d00ed..a68158d94 100644
        },
        "switchScan": {
          "scanning": "扫描中 · {index}/{total}",
-@@ -25074,7 +25124,9 @@
+@@ -25074,7 +25131,9 @@
        "tutorSurface": {
          "sayOrType": "说出或输入你的答案",
          "typeAnswer": "输入你的答案",
@@ -2189,6 +2568,20 @@ index c284d00ed..a68158d94 100644
        },
        "learnerHeader": {
          "safeSpace": "安全空间",
+@@ -33777,7 +33836,12 @@
+         },
+         "notCounted": "{count, plural, other {# 条评审暂未计入}}",
+         "note": "每个目标只显示针对它评审过的作品。完成项目并不代表所有目标都已达成。"
+-      }
++      },
++      "draftChoiceTitle": "你有还没保存的修改。",
++      "keepDraft": "保留我的新修改",
++      "useSaved": "使用我保存的作品",
++      "nothingToSave": "还没有新的内容可以保存。",
++      "emptyNotSaved": "先写点什么吧。你保存的作品还在这里。"
+     },
+     "voice": {
+       "goalSaveFailed": "暂时无法保存你的目标。",
 ```
 
 
@@ -2196,7 +2589,7 @@ index c284d00ed..a68158d94 100644
 
 - **Cross-lane edits I made because the handoff required them:** `apps/web/src/lib/api/wire/base.ts` + `transport.ts` (A14), `apps/web/src/server/services/special-needs/service.ts` + its test (A7). Please check them against Antigravity's web changes.
 - **`registerNavGuard` signature:** now takes an optional third `onBlocked(proceed)`. Antigravity's `useUnsavedChanges` does not need it; existing two-argument calls are unchanged.
-- **A8 RT-05, A11 RT-13, A17 RT-54/55 are not done.** Please reassign them or schedule a follow-up pass. They need `ProjectWorkspace`, `Quizzes.tsx` and `Calm.tsx` changes.
+- **Maestro flows for RT-04 and RT-13** (`learner-special-needs.yaml`, `learner-quiz-take-submit.yaml`): please add them with the e2e planner mapping. Testids to drive: `special-needs-tab-*`, `special-needs-hear-it`, `feeling-worried`, `feelings-calm-break`; `quiz-take-submit`, `quiz-review-submit`, `quiz-leave-confirm`.
 - **Therapist Feelings view:** read `recentCheckins` from the same `GET /api/learn/special-needs/[learnerId]` (adult callers only). The mobile parent card is `RecentFeelingsCard` in `LearnerDetail.tsx`.
 - **Maestro `learner-special-needs.yaml` not added:** a new flow must be mapped in the e2e planner (journey group, measured duration, account language), or 30+ `npm test` planner contracts fail (I hit this with the relaunch flow).
 - **RT-34 threshold:** the prompt suggested `>= 600`. With 600, RN's default jest window (750×1334) becomes a tablet and breaks `TeacherSyllabusReview.test.tsx` (SC24, SC03). I used `Math.min(w, h) >= 768`, which matches the learner stage breakpoint and every example (932×430 phone, 1024×768 and 820×1180 tablet). iPad mini portrait (744) keeps phone chrome, as it did on base.
