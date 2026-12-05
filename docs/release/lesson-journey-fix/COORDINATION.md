@@ -73,7 +73,7 @@ Requests for changes in another owner's paths go in the handoff log.
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
-| D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All five kinds, `needs_review` included, send once family-svc enables them. |
+| D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All six kinds, `needs_review` included, send once family-svc enables them. |
 
 ## Migrations
 
