@@ -475,7 +475,7 @@ test("offline outbox + lesson cache are wired into the lesson stage", () => {
   assert.match(offline, /AppState\.addEventListener\("change"/);
   // …and learner data does not outlive a sign-out.
   assert.match(offline, /outbox\.purgeAccount\(accountId\)/);
-  assert.match(read("apps/mobile/src/AppContext.tsx"), /void beginSignOutTeardown\(\);\s*setDurableAccount\(null\);\s*void authSignOut\(\)/);
+  assert.match(read("apps/mobile/src/AppContext.tsx"), /void beginSignOutTeardown\(\);\s*setDurableAccount\(null\);[\s\S]{0,200}?void resetPushRegistration\(\)\.then\(\(\) => authSignOut\(\)\)/);
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");
   // P04: the completion is queued WRITE-AHEAD — by the shared hook, through
   // the stage's durable intent store, before the request leaves — read back
