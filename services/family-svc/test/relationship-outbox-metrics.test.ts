@@ -62,6 +62,15 @@ const ROW = {
   attempts: 0,
 };
 
+const LEARNING_ROW = {
+  ...ROW,
+  eventType: "curriculum.assignment.published",
+  payload: { tenantId: "tenant-1", learnerIds: ["learner-1"], subject: "math" },
+  audience: "learning-svc",
+  targetPath: "/api/learning/internal/curriculum-event",
+  idempotencyKey: "curriculum:published:1",
+};
+
 test("mirrorRelationshipLifecycle counts enqueued vs deduped", async () => {
   const args = {
     learnerId: "0d5ffb1e-9f66-4f4c-8f0f-000000000001",
@@ -132,6 +141,83 @@ test("2xx delivery counts status=delivered; HTTP failure counts status=failed", 
     else delete process.env.ASSESSMENT_SVC_URL;
     if (savedToken !== undefined) process.env.INTERNAL_SERVICE_TOKEN = savedToken;
     else delete process.env.INTERNAL_SERVICE_TOKEN;
+  }
+});
+
+test("learning-svc delivery uses its curriculum event contract and service auth", async () => {
+  const savedUrl = process.env.LEARNING_SVC_URL;
+  const savedToken = process.env.INTERNAL_SERVICE_TOKEN;
+  const savedFetch = globalThis.fetch;
+  process.env.LEARNING_SVC_URL = "http://learning.test/";
+  process.env.INTERNAL_SERVICE_TOKEN = "test-service-token";
+  let requestedUrl = "";
+  let requestInit: RequestInit | undefined;
+  globalThis.fetch = (async (input, init) => {
+    requestedUrl = String(input);
+    requestInit = init;
+    return { ok: true, status: 200 };
+  }) as never;
+  try {
+    const result = await deliverFamilyOutboxRow(LEARNING_ROW as never);
+    assert.deepEqual(result, { ok: true });
+    assert.equal(requestedUrl, "http://learning.test/api/learning/internal/curriculum-event");
+    const headers = new Headers(requestInit?.headers);
+    assert.equal(headers.get("x-service-token"), "test-service-token");
+    assert.equal(headers.get("x-internal-service"), "family-svc");
+    assert.equal(headers.get("x-idempotency-key"), LEARNING_ROW.idempotencyKey);
+    assert.equal(headers.get("content-type"), "application/json");
+    assert.deepEqual(JSON.parse(String(requestInit?.body)), {
+      eventType: LEARNING_ROW.eventType,
+      payload: LEARNING_ROW.payload,
+    });
+  } finally {
+    globalThis.fetch = savedFetch;
+    if (savedUrl !== undefined) process.env.LEARNING_SVC_URL = savedUrl;
+    else delete process.env.LEARNING_SVC_URL;
+    if (savedToken !== undefined) process.env.INTERNAL_SERVICE_TOKEN = savedToken;
+    else delete process.env.INTERNAL_SERVICE_TOKEN;
+  }
+});
+
+test("learning-svc 503 retries and 400 invalid_event dead-letters", async () => {
+  const savedUrl = process.env.LEARNING_SVC_URL;
+  const savedToken = process.env.INTERNAL_SERVICE_TOKEN;
+  const savedFetch = globalThis.fetch;
+  process.env.LEARNING_SVC_URL = "http://learning.test";
+  process.env.INTERNAL_SERVICE_TOKEN = "test-service-token";
+  try {
+    globalThis.fetch = (async () => ({ ok: false, status: 503 })) as never;
+    assert.deepEqual(await deliverFamilyOutboxRow(LEARNING_ROW as never), {
+      ok: false,
+      error: "learning-svc answered 503",
+      retryable: true,
+    });
+    globalThis.fetch = (async () => ({ ok: false, status: 400 })) as never;
+    assert.deepEqual(await deliverFamilyOutboxRow(LEARNING_ROW as never), {
+      ok: false,
+      error: "learning-svc answered 400",
+      retryable: false,
+    });
+  } finally {
+    globalThis.fetch = savedFetch;
+    if (savedUrl !== undefined) process.env.LEARNING_SVC_URL = savedUrl;
+    else delete process.env.LEARNING_SVC_URL;
+    if (savedToken !== undefined) process.env.INTERNAL_SERVICE_TOKEN = savedToken;
+    else delete process.env.INTERNAL_SERVICE_TOKEN;
+  }
+});
+
+test("learning-svc without a URL remains retryable", async () => {
+  const savedUrl = process.env.LEARNING_SVC_URL;
+  delete process.env.LEARNING_SVC_URL;
+  try {
+    assert.deepEqual(await deliverFamilyOutboxRow(LEARNING_ROW as never), {
+      ok: false,
+      error: "learning_svc_url_unset",
+      retryable: true,
+    });
+  } finally {
+    if (savedUrl !== undefined) process.env.LEARNING_SVC_URL = savedUrl;
   }
 });
 
