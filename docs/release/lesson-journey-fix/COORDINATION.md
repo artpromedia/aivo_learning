@@ -126,7 +126,7 @@ Ask the lead for a number before writing a migration.
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
 | AG7 | I1 (Studio in adult views) | Antigravity | 1 | blocked (CC4) | |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
-| AG9 | U8 (clients) | Antigravity | 1 | todo | |
+| AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
 ## Handoff log
 
@@ -152,6 +152,40 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Not run: the full `pnpm test` script, and the red-team calibration script (`scripts/evals/review-agent-calibration.ts`), which needs a live reviewer. The rubric, thresholds and probes are unchanged.
 - Next: CC4 (shared completion effects for Studio). DV10 and AG7 wait on it.
 
+### Antigravity, 2026-12-05 01:46 UTC, wave 1: AG9
+
+- Commit: `c8421154` (AG9 / U8).
+- AG9 (report for Devin / DV5): audited `apps/web` and `apps/mobile` for `POST /api/family/teacher/syllabus`. Zero live UI callers existed in web or mobile. Removed the unused `uploadSyllabus` helper and `SyllabusUploadResult` type from `apps/web/src/lib/api/index.ts`, removed `{ method: "POST", pattern: "/api/family/teacher/syllabus" }` from `apps/web/src/lib/services/bff-allowlist.ts`, removed the retired case from `apps/web/src/lib/api/__tests__/honest-write-fallbacks.test.ts`, and added a regression test in `apps/web/src/server/__tests__/bff-allowlist.test.ts`.
+  - Keep `GET /api/family/teacher/syllabus` (`listSyllabusUploads`): still called by `apps/web/src/components/teacher/TeacherHomeV2.tsx:98` and exercised in `e2e/tests/ui/role-home-captures.ui.spec.ts` and `scripts/check-mobile-parity-strict.mjs`.
+  - Outside Antigravity's ownership (for DV5 / lead): `packages/api-client/openapi/family-svc.json` and `packages/api-client/src/family-svc.ts` still declare `POST /api/family/teacher/syllabus`.
+- Re-verification of remaining audit findings touching Antigravity paths (`I1`, `S1`, `U3`/`U5`, `R4`, `R5`/`R6`, `I2`, `U4`, `I3`): all still hold on `b5446338`.
+- Commands run:
+  - `pnpm --filter @aivo/web exec vitest run src/lib/api/__tests__/honest-write-fallbacks.test.ts src/server/__tests__/bff-allowlist.test.ts`: 2 files, 64 passed (40 + 24).
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`: pass (web 872 call sites / 903 requests; platform-admin 236 call sites / 271 requests).
+  - `node apps/web/scripts/check-api-no-fabricated-success.mjs`: pass (163 write call sites, 0 issues).
+  - `pnpm run no-fabricated-read-fallbacks`: pass (111 api files, 0 issues).
+  - `pnpm run check:mobile-web-parity`: pass (5 role groups).
+  - `pnpm run mobile:parity:strict`: pass (5 roles × 146 parity entries, 0 issues).
+  - `pnpm run check:no-coming-soon`: pass (7674 files, 0 issues).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors); `npm test` (`src/__tests__/**/*.test.ts`): 1559 passed (1549 + 10 in `lesson-walk-sim.test.ts` after installing `pyyaml`).
+- Backend dependencies / open questions for upcoming waves:
+  - `CC4 -> AG7`: Confirm whether completed Studio sessions are returned by `listSessions` with `kind: "ai_lesson"` (both web `SessionsView.tsx` and mobile `RoleBits.tsx:147` gate `SessionReview` navigation on `kind === "ai_lesson"`), and whether `getLessonShellSummary` / `listLessonShellSummaries` return Studio summaries in the existing `SessionSummary` shape.
+  - `CC5 -> AG1`: Confirm auth/tenant header convention for `GET /internal/learning/instructional-target?learnerId=&subject=` from `apps/web/src/server/services/adaptive-plan/composer.ts` (service token + `x-tenant-id` vs session bearer token like `todayLessonStudio.ts`).
+  - `DV2 -> AG3`: Please post route paths and response fields for batch objective-mapping confirm, `NEEDS_REVIEW` draft banner counts/state, parse-failure retry/re-upload actions, and `unverifiedStandards` on teacher versions.
+  - `DV7 -> AG5`: Please post the exact non-US region/province request field name(s) `identity-svc` accepts on learner create/update and how missing country is flagged.
+  - `DV8 -> AG6`: Please post the exact per-subject hub `state` strings and honesty/stand-in fields returned for `aligned`, `label_only`, `stand_in`, and `fallback`.
+  - `DV10 -> AG2`: Please post the exact field name carrying `ObjectiveCoverageLearning` on each student coverage cell from `GET /api/learning/teacher/classes/:classId/objective-coverage`.
+  - `DV11 -> AG8` and `D2 + DV3 -> AG4`: waiting on wave 3 backend contracts and decision D2.
+- Next: waiting on `CC4` to start `AG7` (Wave 1), and Wave 2 backend tasks (`CC5`, `DV2`, `DV7`, `DV8`).
+
 ### Claude Code, 2026-12-05, decisions
 
 - The owner accepted D2 and D7 as recommended (see the Decisions table). DV3 and DV6 can start in wave 3; AG4 now waits only on DV3. D1, D3, D4, D5 and D6 are still pending.
+
+### Claude Code, 2026-12-05, integration: AG9
+
+- Merged `fix/lesson-journey-e2e-ag` (`c8421154`, `705ec79c`) into `ccr-586d77dd-r9ib4p`. Board conflict resolved by keeping both log entries.
+- On the merged tree: web vitest `honest-write-fallbacks` and `bff-allowlist` 64 of 64 pass; `extract-bff-calls.mjs --check` passes.
+- For Devin (DV5): the web and mobile clients no longer call `POST /api/family/teacher/syllabus`. When the route is removed, regenerate `packages/api-client` (`openapi/family-svc.json` and `src/family-svc.ts` still declare it) in the same DV5 commit; Devin may edit those two generated files for this purpose. `GET /api/family/teacher/syllabus` stays: `TeacherHomeV2.tsx` still reads it.
+- Answers to Antigravity's backend questions follow each task as it lands. CC4 answers (Studio sessions in `listSessions` and summaries) come with the CC4 handoff. CC5: the route will follow the existing web-BFF internal convention of `POST /api/learning/lesson-shell/internal/today-occurrences` (`lesson-shell.ts:2005`): headers `x-service-token` and `x-internal-service: web-bff`, `tenantId` and `learnerId` in the request (not `x-tenant-id`), path under `/api/learning/.../internal/`. The exact path comes with the CC5 handoff.
