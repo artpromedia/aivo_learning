@@ -10,17 +10,39 @@
 import { and, eq } from "drizzle-orm";
 import { aacVocabulary } from "@aivo/db";
 import {
-  coreWordsForLocale,
+  resolveCoreVocabulary,
   resolveSymbolUrl,
   CORE_GRID_COLS,
+  type ResolvedCoreVocabulary,
   type SymbolBoard,
   type SymbolItem,
 } from "@aivo/aac-bridge";
 
-/** Symbol image CDN / asset root used to resolve symbol_key → image URL. */
-function symbolBaseUrl(): string {
-  return process.env.AAC_SYMBOL_BASE_URL || "/aac-symbols";
+/** The configured symbol set's asset root (D2); unset means no image URLs, never a path that does not exist. */
+function symbolBaseUrl(): string | null {
+  return process.env.AAC_SYMBOL_BASE_URL?.trim() || null;
 }
+
+/**
+ * Locales whose core set may be served before review. Defaults to none: a
+ * non-English set stays off until the bilingual SLP signs (D5, D13).
+ */
+function unreviewedLocalesEnabled(): string[] {
+  return (process.env.AAC_UNREVIEWED_CORE_LOCALES || "")
+    .split(",")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
+/** The core set a learner asking for `requestedLocale` is served, and in which language. */
+export function boardLanguage(requestedLocale: string): ResolvedCoreVocabulary {
+  return resolveCoreVocabulary(requestedLocale, { unreviewedLocalesEnabled: unreviewedLocalesEnabled() });
+}
+
+export type LearnerSymbolBoard = SymbolBoard & {
+  /** Requested vs served language, so the parent can be told when the board is English. */
+  language: Pick<ResolvedCoreVocabulary, "locale" | "requestedLocale" | "fallbackToEnglish" | "reviewStatus">;
+};
 
 /**
  * Ensure the learner has at least the curated core vocabulary for `locale`.
@@ -32,7 +54,10 @@ export async function ensureCoreVocabulary(
   learnerId: string,
   locale: string,
 ): Promise<number> {
-  const core = coreWordsForLocale(locale);
+  // Rows are stored under the language their labels are in, never English
+  // under another locale (AT1).
+  const { locale: servedLocale, words: core } = boardLanguage(locale);
+  locale = servedLocale;
   const rows = core.map((w) => ({
     learnerId,
     locale,
@@ -61,8 +86,10 @@ export async function ensureCoreVocabulary(
 export async function buildSymbolBoard(
   db: any,
   learnerId: string,
-  locale: string,
-): Promise<SymbolBoard> {
+  requestedLocale: string,
+): Promise<LearnerSymbolBoard> {
+  const language = boardLanguage(requestedLocale);
+  const locale = language.locale;
   await ensureCoreVocabulary(db, learnerId, locale);
 
   const words = await db
@@ -79,7 +106,7 @@ export async function buildSymbolBoard(
   const items: SymbolItem[] = words.map((w: any) => ({
     id: w.symbolKey,
     label: w.label,
-    imageUrl: resolveSymbolUrl(w.symbolKey, base),
+    ...(resolveSymbolUrl(w.symbolKey, base) ? { imageUrl: resolveSymbolUrl(w.symbolKey, base) } : {}),
     boardId,
     position: { row: w.gridRow, col: w.gridCol },
     backgroundColor: w.backgroundColor ?? undefined,
@@ -94,5 +121,11 @@ export async function buildSymbolBoard(
     locale,
     items,
     grid: { rows: maxRow + 1, cols: maxCol + 1 },
+    language: {
+      locale: language.locale,
+      requestedLocale: language.requestedLocale,
+      fallbackToEnglish: language.fallbackToEnglish,
+      reviewStatus: language.reviewStatus,
+    },
   };
 }
