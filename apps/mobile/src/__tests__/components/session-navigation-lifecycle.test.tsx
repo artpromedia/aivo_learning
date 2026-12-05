@@ -33,7 +33,7 @@ jest.mock("@mobile/familyDevice", () => ({
   rememberDeviceFamily: jest.fn(async () => undefined),
 }));
 jest.mock("@mobile/push", () => ({
-  resetPushRegistration: jest.fn(),
+  resetPushRegistration: jest.fn(() => Promise.resolve()),
 }));
 jest.mock("@mobile/crashReport", () => ({
   noteScreenContext: jest.fn(),

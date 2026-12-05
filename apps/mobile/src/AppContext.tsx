@@ -871,8 +871,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // the token deletion below.
     void beginSignOutTeardown();
     setDurableAccount(null);
-    void authSignOut().finally(() => setSigningOut(false));
-    resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); resetLearnerSelection();
+    // RT-20: de-register push with the signed-in headers BEFORE the token is
+    // cleared (bounded inside resetPushRegistration).
+    void resetPushRegistration().then(() => authSignOut()).finally(() => setSigningOut(false));
+    setCurrentUser(null); setAuthRole(null); resetNav(); resetLearnerSelection();
     // A held link must never apply to the next user (handoff §01.1): drop the
     // in-memory route hold and both persisted holds. The in-memory INVITE
     // token deliberately survives — the account-mismatch "Switch account"
