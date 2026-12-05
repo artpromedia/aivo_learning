@@ -47,6 +47,8 @@ Lead decisions on the contracts (recorded so nobody reopens them):
 2. Mastery trend uses the existing `rising | stable | declining`, not a new `improving` value.
 3. The WS9 reviewer receives the class context (lesson role, class objective, teacher method lines) only for generated content. The verdict cache holds one row per tenant and content digest, and the context is part of the review basis, so an authored template served to classes with different teacher lines would replace its verdict on every other serve. Authored content is judged against the contract objective alone (CC1).
 4. The `objective_drift` check is lexical and narrow: it uses the strong concept markers of `objective-alignment-gate.ts` (Codex's file, imported read-only) and fires only when both objectives name a recognised concept family and share none. Codex: if CX work changes `conceptFamiliesIn`, tell the lead, because the served gate now depends on it.
+5. CC4 shares the completion effects at the level of the emitters and one derivation, not by moving the Shell completion transaction into a module. The Shell already calls the shared emitters (`emitMasterySignals`, `emitMasteryObservations`, `proposeSessionMasteryToBrainState`, `emitLessonCompletedEvent`); its transaction also carries settlement, practice-only, scaffold, Today-occurrence and ledger rules that Studio does not have. What both completions now share in `services/learning-svc/src/services/lesson-completion-effects.ts`: the recommendation context (snapshot peers, governed ramp profile, grade and delivery bands), moved there unchanged from the Shell route, and the reward bands. Studio calls the same emitters through `applyStudioCompletionEffects`, which the reconciler also uses.
+6. A Studio completion never claims objective mastery. Its lesson-completed event carries `evidenceOutcome: progress` (scored independent work), `supported_practice` (supported only) or `participation_only` (nothing scored), always with `masteryStatus: practice-completed`. Studio has no objective-level mastery criterion to evaluate.
 
 ## Ownership
 
@@ -87,7 +89,7 @@ Ask the lead for a number before writing a migration.
 | CC1 | V1 | Claude Code | 1 | done | 0f7ac411 |
 | CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
-| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | in progress | |
+| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
 | CC5 | S1 (target route) | Claude Code | 2 | todo | |
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1, CX4) | |
@@ -114,7 +116,7 @@ Ask the lead for a number before writing a migration.
 | DV7 | R4 (identity) | Devin | 2 | todo | |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | todo | |
-| DV10 | I2 (coverage data) | Devin | 3 | blocked (CC4) | |
+| DV10 | I2 (coverage data) | Devin | 3 | todo (CC4 done) | |
 | DV11 | I3 | Devin | 3 | blocked (DV10, CX7) | |
 | DV12 | I4 | Devin | 1 | todo | |
 | DV13 | S3 (content) | Devin | 3 | blocked (DV1) | |
@@ -124,7 +126,7 @@ Ask the lead for a number before writing a migration.
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
 | AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
-| AG7 | I1 (Studio in adult views) | Antigravity | 1 | blocked (CC4) | |
+| AG7 | I1 (Studio in adult views) | Antigravity | 1 | todo (CC4 done) | |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
