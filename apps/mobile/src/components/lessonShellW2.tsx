@@ -36,7 +36,7 @@
  *     zero animation). Tile words come from learner.lesson.presym.tiles.*.
  */
 import * as React from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Text } from "./ApprovedType";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
@@ -52,6 +52,9 @@ import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/the
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorTile } from "@mobile/components/TutorTile";
 import { useTranslations } from "@mobile/i18n";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { useAnnounce } from "@mobile/lib/useAnnounce";
+import { minTarget } from "@mobile/lib/minTarget";
 
 // ---------------------------------------------------------------------------
 // Session chip (W2 §8)
@@ -105,6 +108,8 @@ const SESSION_CHIP_COLORS: Record<LessonSessionChipState, { fg: string; bg: stri
 export function SessionChip({ state, label }: { state: LessonSessionChipState; label?: string }) {
   const t = useTranslations("learner.lesson");
   const colors = SESSION_CHIP_COLORS[state];
+  const displayText = label ?? t(`session.${state}`);
+  useAnnounce(displayText, state);
   return (
     <View
       accessibilityRole="text"
@@ -345,6 +350,17 @@ export interface PromptCardProps {
  */
 export function PromptCard({ tutor, stageKey, text, largeText, autoRead, onReadAloud }: PromptCardProps) {
   const t = useTranslations("learner.lesson");
+  const headingRef = React.useRef<React.ComponentRef<typeof Text> | null>(null);
+  const prevTextRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (prevTextRef.current !== null && prevTextRef.current !== text) {
+      const tag = findNodeHandle(headingRef.current);
+      if (tag != null) {
+        AccessibilityInfo.setAccessibilityFocus?.(tag);
+      }
+    }
+    prevTextRef.current = text;
+  }, [text]);
   return (
     <View style={w.promptCard} testID="lesson-prompt-card">
       <View style={[w.promptAccent, { backgroundColor: tutor.color }]} />
@@ -353,7 +369,14 @@ export function PromptCard({ tutor, stageKey, text, largeText, autoRead, onReadA
           <Text style={[w.promptKicker, { color: tutor.color }]}>
             {t("promptKicker", { stage: t(`stages.${stageKey}`), tutor: tutor.name })}
           </Text>
-          <Text style={[w.promptHeading, largeText && w.promptHeadingLarge]}>{text}</Text>
+          <Text
+            ref={headingRef}
+            accessibilityRole="header"
+            testID="lesson-prompt-heading"
+            style={[w.promptHeading, largeText && w.promptHeadingLarge]}
+          >
+            {text}
+          </Text>
         </View>
         {onReadAloud ? (
         <ScanTarget onActivate={onReadAloud} label={t("a11y.readQuestionAloud")} radius={22}>
@@ -481,6 +504,8 @@ export function SupportSheet({
 }: SupportSheetProps) {
   const t = useTranslations("learner.lesson.support");
   const tFocus = useTranslations("learner.focus");
+  const { a11y } = useLearnerProfile();
+  const closeSize = minTarget(a11y);
   const insets = React.useContext(SafeAreaInsetsContext);
   const { height: windowHeight } = useWindowDimensions();
 
@@ -525,7 +550,7 @@ export function SupportSheet({
   const finalRung = hintCount > 0 && rung >= totalRungs;
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         {/* The scrim is the leave-without-choosing path, scannable too. */}
         <ScanTarget onActivate={onClose} label={t("closeAria")} radius={0} style={{ flex: 1 }}>
@@ -546,13 +571,13 @@ export function SupportSheet({
           <View style={w.sheetHandle} />
           <View style={w.sheetHeader}>
             <Text style={w.sheetTitle}>{t("label")}</Text>
-            <ScanTarget onActivate={onClose} label={t("closeAria")} radius={20}>
+            <ScanTarget onActivate={onClose} label={t("closeAria")} radius={Math.round(closeSize / 2)}>
               <Pressable
                 onPress={onClose}
                 accessibilityRole="button"
                 accessibilityLabel={t("closeAria")}
                 testID="lesson-support-close"
-                style={w.sheetCloseBtn}
+                style={[w.sheetCloseBtn, { minWidth: closeSize, minHeight: closeSize, borderRadius: Math.round(closeSize / 2) }]}
               >
                 <Text style={{ fontSize: 15, color: C.warmInkSoft }} accessibilityElementsHidden>✕</Text>
               </Pressable>
@@ -721,6 +746,8 @@ export function ResponseMethodSheet({
   onClose,
 }: ResponseMethodSheetProps) {
   const t = useTranslations("learner.lesson.responseMethod");
+  const { a11y } = useLearnerProfile();
+  const closeSize = minTarget(a11y);
   const insets = React.useContext(SafeAreaInsetsContext);
   const { height: windowHeight } = useWindowDimensions();
   // Which adult-configured method the learner has just moved away from. Set
@@ -733,7 +760,7 @@ export function ResponseMethodSheet({
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         <ScanTarget onActivate={onClose} label={t("close")} radius={0} style={{ flex: 1 }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} testID="lesson-method-scrim" />
@@ -756,13 +783,13 @@ export function ResponseMethodSheet({
               <Text style={w.methodTitle}>{t("title")}</Text>
               <Text style={w.methodIntro}>{t("intro")}</Text>
             </View>
-            <ScanTarget onActivate={onClose} label={t("close")} radius={20}>
+            <ScanTarget onActivate={onClose} label={t("close")} radius={Math.round(closeSize / 2)}>
               <Pressable
                 onPress={onClose}
                 accessibilityRole="button"
                 accessibilityLabel={t("close")}
                 testID="lesson-method-close"
-                style={w.sheetCloseBtn}
+                style={[w.sheetCloseBtn, { minWidth: closeSize, minHeight: closeSize, borderRadius: Math.round(closeSize / 2) }]}
               >
                 <Text style={{ fontSize: 15, color: C.warmInkSoft }} accessibilityElementsHidden>✕</Text>
               </Pressable>
@@ -1006,7 +1033,7 @@ const w = StyleSheet.create({
   sheetHandle: { width: 44, height: 5, borderRadius: RADIUS.pill, backgroundColor: C.warmControlBorder, alignSelf: "center", marginBottom: 10 },
   sheetHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   sheetTitle: { fontSize: 12, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", color: C.warmInkSoft },
-  sheetCloseBtn: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  sheetCloseBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   sheetGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sheetCell: { flexBasis: "47%", flexGrow: 1 },
   sheetItem: { minHeight: 72, borderWidth: 1.5, borderColor: C.warmCardBorder, borderRadius: RADIUS.lg, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 8, paddingVertical: 8 },

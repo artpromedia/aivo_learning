@@ -35,6 +35,7 @@ import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 import { KLessonCompleteNative } from "./KLessonCompleteNative";
 import { KFacilitatorObservationNative } from "./KFacilitatorObservationNative";
 import { kStyles as s } from "./kStyles";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import {
   EMPTY_WORK,
   isTaskChanged,
@@ -205,9 +206,11 @@ export function KStageNative({
     return (
       <View style={s.page} testID="k-stage-error">
         <Text style={[s.warn, s.noteText]} accessibilityRole="alert">{t("submitFailed")}</Text>
-        <Pressable accessibilityRole="button" style={s.cta} onPress={() => setAttempt((n) => n + 1)} testID="k-stage-retry">
-          <Text style={s.ctaText}>{t("retry")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => setAttempt((n) => n + 1)} label={t("retry")} radius={16}>
+          <Pressable accessibilityRole="button" style={s.cta} onPress={() => setAttempt((n) => n + 1)} testID="k-stage-retry">
+            <Text style={s.ctaText}>{t("retry")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   }
@@ -268,18 +271,21 @@ export function KStageNative({
           { sessionRef: session.sessionId, idempotencyKey: `k-obs:${session.sessionId}:${step.stepId}` },
         ),
       );
+    const advanceFacilitator = () => void (step.interaction === "narration" ? onContinue(null) : onSkip(step.stepId));
     return (
       <View style={s.page} testID="k-stage">
         <KFacilitatorObservationNative learnerName={learnerName ?? session.tutorName} setup={step.prompt} onSave={onSave} />
         {notice ? <Text style={[s.warn, s.noteText]} accessibilityRole="alert">{notice}</Text> : null}
-        <Pressable
-          accessibilityRole="button"
-          style={s.cta}
-          testID="k-facilitator-next"
-          onPress={() => void (step.interaction === "narration" ? onContinue(null) : onSkip(step.stepId))}
-        >
-          <Text style={s.ctaText}>{t("next")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={advanceFacilitator} label={t("next")} radius={16}>
+          <Pressable
+            accessibilityRole="button"
+            style={s.cta}
+            testID="k-facilitator-next"
+            onPress={advanceFacilitator}
+          >
+            <Text style={s.ctaText}>{t("next")}</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   }

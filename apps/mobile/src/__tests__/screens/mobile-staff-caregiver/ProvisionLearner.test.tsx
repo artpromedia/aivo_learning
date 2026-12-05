@@ -2,7 +2,7 @@ import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { ProvisionLearner } from "@mobile/screens/ProvisionLearner";
 
-jest.mock("@mobile/AppContext", () => ({ useApp: () => ({ setScreen: jest.fn() }) }));
+jest.mock("@mobile/AppContext", () => ({ useApp: () => ({ setScreen: jest.fn(), registerNavGuard: () => () => {} }) }));
 jest.mock("@mobile/i18n", () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
   useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),

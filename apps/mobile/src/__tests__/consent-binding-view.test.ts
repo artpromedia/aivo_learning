@@ -140,9 +140,10 @@ test("fix round 2: the exact change (from → to) renders from the row's own bou
   assert.match(screenSource, /import \{ patchChangeRows \} from "@\/lib\/iep\/patchChangeRows"/);
   assert.match(screenSource, /const boundChange = consent\.boundChange \?\? null;/);
   assert.match(screenSource, /patchChangeRows\(patch\)\.map\(\(row, j\) =>/);
-  // The prior value is struck through (text + line-through) and the arrow is literal text.
+  // The prior value is struck through (text + line-through). The arrow is text that points from the old
+  // value to the new one, so it mirrors in right-to-left locales (RT-35: DirArrow, not a literal glyph).
   assert.match(screenSource, /changeFrom: \{ textDecorationLine: "line-through"/);
-  assert.match(screenSource, /<Text style=\{s\.changeFrom\} testID="consent-change-from">\{row\.from\}<\/Text>\s*<Text> → <\/Text>/);
+  assert.match(screenSource, /<Text style=\{s\.changeFrom\} testID="consent-change-from">\{row\.from\}<\/Text>\s*<Text>\{" "\}<DirArrow dir="forward" \/>\{" "\}<\/Text>/);
   // The change block is rendered BEFORE the verbatim consent text.
   assert.ok(screenSource.indexOf('testID="consent-bound-change"') < screenSource.indexOf('testID="consent-text">{consent.consentText}'));
   const enConsent = JSON.parse(readFileSync(path.resolve(here, "../../../web/messages/en.json"), "utf8")).familyIep.decide.consent as {

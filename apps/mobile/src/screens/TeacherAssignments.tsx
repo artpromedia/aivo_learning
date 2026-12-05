@@ -367,6 +367,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
           <Text style={s.primaryBtnText}>{tw("newAssignment")}</Text>
         </Pressable>
       </View>
+      <Text style={s.meta} testID="teacher-assignments-gradebook-badge">{t("gradebookRecordBadge")}</Text>
 
       {formFor === "new" ? (
         <AssignmentForm cats={cats} onDone={() => { setFormFor(null); onChanged(); }} onCancel={() => setFormFor(null)} />
@@ -676,6 +677,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.title} numberOfLines={1}>{assignment.title || t("assignmentFallback")}</Text>
           <Text style={s.meta}>{tw("maxPoints")} · {t("points", { count: maxPoints })}</Text>
+          <Text style={s.meta} testID="teacher-scores-gradebook-badge">{t("gradebookRecordBadge")}</Text>
         </View>
       </View>
 
@@ -729,6 +731,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
                     placeholderTextColor={C.muted}
                     style={[s.input, s.notesInput]}
                   />
+                  <Text style={s.meta} testID={`teacher-notes-visibility-${row.learnerId}`}>{t("notesFamilyVisibility")}</Text>
                 </View>
               );
             })}

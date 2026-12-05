@@ -1,7 +1,6 @@
 import * as React from "react";
 import { ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { AppState, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import * as WebBrowser from "expo-web-browser";
 import { Text } from "../components/ApprovedType";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { C, FONT, RADIUS, TARGET, useResponsive, SPACE } from "@mobile/theme";
@@ -15,6 +14,7 @@ import type {
 import { HANDOFF_ID } from "@/lib/handoff-destination";
 import { useRouteCommand, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
+import { openExternal } from "@mobile/lib/openExternal";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { ConflictPanel, FieldError } from "@mobile/components/StateKit";
@@ -743,37 +743,6 @@ const webOrigin = () =>
   (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://app.aivolearning.com").replace(/\/+$/, "");
 
 /**
- * Open a web handoff inside an in-app browser session (Custom Tab on Android,
- * SFSafariViewController on iOS). On Android we resolve the Custom Tabs browser
- * package explicitly so Android's verified App Link for app.aivolearning.com
- * does not intercept the implicit ACTION_VIEW intent and bounce back into this
- * app. Calls `onLaunched` immediately after initiating the browser because iOS
- * resolves `openBrowserAsync` only when the user closes the sheet.
- */
-async function openHandoffBrowser(url: string, onLaunched: () => void): Promise<void> {
-  let options: WebBrowser.WebBrowserOpenOptions | undefined;
-  if (Platform.OS === "android") {
-    if (typeof WebBrowser.getCustomTabsSupportingBrowsersAsync !== "function") {
-      throw new Error("no_custom_tabs_browser");
-    }
-    const browsers = await WebBrowser.getCustomTabsSupportingBrowsersAsync();
-    const browserPackage =
-      browsers?.preferredBrowserPackage ||
-      browsers?.defaultBrowserPackage ||
-      browsers?.browserPackages?.[0];
-    if (!browserPackage) {
-      throw new Error("no_custom_tabs_browser");
-    }
-    options = { browserPackage };
-  }
-  const browserPromise = options
-    ? WebBrowser.openBrowserAsync(url, options)
-    : WebBrowser.openBrowserAsync(url);
-  onLaunched();
-  await browserPromise;
-}
-
-/**
  * The exact version-bound web deep link (CONTRACT §3) as an absolute URL, or
  * null when it cannot be built safely — the handoff then stays closed.
  */
@@ -1391,9 +1360,13 @@ function ReviewView({
       /* No receipt: the exact link still opens; the web signs the teacher in itself. */
     }
     try {
-      await openHandoffBrowser(url, () => {
-        handoffPending.current = counts;
-        setHandoff("opened");
+      // RT-24: the shared helper, failing closed so the handoff never loops back through the App Link.
+      await openExternal(url, {
+        requireCustomTabs: true,
+        onLaunched: () => {
+          handoffPending.current = counts;
+          setHandoff("opened");
+        },
       });
     } catch {
       handoffPending.current = null;

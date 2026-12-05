@@ -15,6 +15,7 @@ import { useTranslations, useLocale } from "@mobile/i18n";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
 import { ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Exact resource article by slug (web /parent/resources/[slug] and
@@ -198,7 +199,7 @@ export function ResourceDetail({ tablet }: { tablet?: boolean }) {
 function BackRow({ label, onPress }: { label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={s.back}>
-      <Text style={s.backText}>←  {label}</Text>
+      <Text style={s.backText}><DirArrow dir="back" />{"  "}{label}</Text>
     </Pressable>
   );
 }
@@ -231,7 +232,7 @@ function RelatedRow({ item, intentPath }: { item: ResourceLibraryItem & { key: s
         <Text style={s.relatedTitle} numberOfLines={1}>{item.title}</Text>
         <Text style={s.relatedDesc} numberOfLines={2}>{item.desc}</Text>
       </View>
-      <Text style={s.relatedArrow}>→</Text>
+      <Text style={s.relatedArrow}><DirArrow dir="forward" /></Text>
     </Pressable>
   );
 }

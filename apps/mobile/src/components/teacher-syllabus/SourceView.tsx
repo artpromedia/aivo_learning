@@ -2,7 +2,7 @@ import * as React from "react";
 import { Pressable, View } from "react-native";
 import { Text } from "../ApprovedType";
 import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
-import { useLocale, useTranslations } from "@mobile/i18n";
+import { useTranslations } from "@mobile/i18n";
 import {
   getCurriculumObjectiveSource,
   NO_SOURCE_ANCHOR,
@@ -12,6 +12,7 @@ import {
 } from "@mobile/lib/api/curriculumRevision";
 import type { HandoffCounts } from "./reviewModel";
 import { Chip, rs, type Tone } from "./ui";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 type TFn = (key: string, vals?: Record<string, string | number>) => string;
 
@@ -197,12 +198,11 @@ export function SourceView({
   onOpenWeb: () => void;
 }) {
   const tm = useTranslations("mobile.pages.teacherSyllabus");
-  const { layoutDirection } = useLocale();
   return (
     <View style={{ gap: 14 }} testID="source-view">
       <Pressable onPress={onBack} accessibilityRole="button" style={rs.backLink} testID="source-back">
         <Text style={rs.backText}>
-          {layoutDirection === "rtl" ? "→" : "←"} {tm("sourceBack")}
+          <DirArrow dir="back" /> {tm("sourceBack")}
         </Text>
       </Pressable>
       <SourceExcerptCard

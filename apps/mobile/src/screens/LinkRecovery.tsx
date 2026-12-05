@@ -1,10 +1,12 @@
 import * as React from "react";
-import { View, Linking, Image, StyleSheet } from "react-native";
+import { View, Image, StyleSheet } from "react-native";
 import { C, SPACE } from "@mobile/theme";
 import { apiUrl } from "@/lib/api/wire/base";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { openExternal } from "@mobile/lib/openExternal";
+import { useParentalGate } from "@mobile/components/ParentalGate";
 import type { Role } from "@mobile/shared";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
@@ -28,6 +30,7 @@ export function LinkRecovery() {
   const t = useTranslations("mobile.pages.linkRecovery");
   const tr = useTranslations("mobile.roleName");
   const tBrand = useTranslations("mobileFoundation");
+  const { runGated, gateElement } = useParentalGate(role === "learner");
 
   const goHome = () => {
     if (canGoBack) goBack();
@@ -54,7 +57,11 @@ export function LinkRecovery() {
   const holdsRole = addressedRole !== null && (availableRoles as string[]).includes(addressedRole);
   const webUrl = apiUrl(intent.canonicalPath);
 
-  const openOnWeb = () => { void Linking.openURL(webUrl).catch(() => {}); };
+  const openOnWeb = () => {
+    runGated(() => {
+      void openExternal(webUrl).catch(() => {});
+    });
+  };
 
   const retryAsRole = () => {
     if (!addressedRole) return;
@@ -110,6 +117,7 @@ export function LinkRecovery() {
     // The root carries the canonical path as its record attribute so a
     // wrong-role assertion can prove WHICH link was recovered (§04.6).
     <View style={s.screen} testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+      {gateElement}
       <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
       <RecoveryCard
         kind="unsupported"

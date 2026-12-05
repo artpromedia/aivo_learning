@@ -17,6 +17,7 @@ import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useApp } from "@mobile/AppContext";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 
 /** Back affordance. Renders nothing at the root of the trail, so it never
  *  offers a dead control. */
@@ -55,29 +56,41 @@ export function NavGuardDialog() {
   }, [setNavConfirm]);
 
   const close = () => setPending(null);
+  const confirm = () => {
+    const p = pending;
+    setPending(null);
+    p?.proceed();
+  };
 
   return (
     <Modal visible={pending !== null} transparent animationType="fade" onRequestClose={close}>
-      <View style={s.scrim}>
-        <View style={s.dialog} accessibilityViewIsModal accessibilityRole="alert">
-          <Text style={s.title}>{t("discardTitle")}</Text>
-          {/* The guard's own message when it supplied one, otherwise the
-              generic warning — a screen can say exactly what would be lost. */}
-          <Text style={s.body}>{pending?.message || t("discardBody")}</Text>
-          <View style={s.row}>
-            <Pressable onPress={close} accessibilityRole="button" style={[s.btn, s.btnGhost]}>
-              <Text style={s.btnGhostText}>{t("discardCancel")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => { const p = pending; setPending(null); p?.proceed(); }}
-              accessibilityRole="button"
-              style={[s.btn, s.btnDanger]}
-            >
-              <Text style={s.btnDangerText}>{t("discardConfirm")}</Text>
-            </Pressable>
+      <ScanModalScope>
+        <View style={s.scrim}>
+          <View style={s.dialog} accessibilityViewIsModal accessibilityRole="alert">
+            <Text style={s.title}>{t("discardTitle")}</Text>
+            {/* The guard's own message when it supplied one, otherwise the
+                generic warning — a screen can say exactly what would be lost. */}
+            <Text style={s.body}>{pending?.message || t("discardBody")}</Text>
+            <View style={s.row}>
+              <ScanTarget onActivate={close} label={t("discardCancel")} radius={RADIUS.md}>
+                <Pressable onPress={close} accessibilityRole="button" style={[s.btn, s.btnGhost]}>
+                  <Text style={s.btnGhostText}>{t("discardCancel")}</Text>
+                </Pressable>
+              </ScanTarget>
+              <ScanTarget onActivate={confirm} label={t("discardConfirm")} radius={RADIUS.md}>
+                <Pressable
+                  onPress={confirm}
+                  accessibilityRole="button"
+                  style={[s.btn, s.btnDanger]}
+                >
+                  <Text style={s.btnDangerText}>{t("discardConfirm")}</Text>
+                </Pressable>
+              </ScanTarget>
+            </View>
+            <ScanControlBar inline />
           </View>
         </View>
-      </View>
+      </ScanModalScope>
     </Modal>
   );
 }

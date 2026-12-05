@@ -11363,7 +11363,10 @@
         "missingWeek": "As metas chegaram bem — só falta a semana. Qual semana este plano cobre?",
         "missingWeekLabel": "Semana que este plano cobre",
         "saveWeek": "Salvar a semana",
-        "failed": "Não foi salvo. Nada mudou — tente de novo."
+        "failed": "Não foi salvo. Nada mudou — tente de novo.",
+        "confirmWithdraw": "Retirar este plano semanal?",
+        "confirmWithdrawBtn": "Confirmar retirada",
+        "cancel": "Cancelar"
       },
       "conflict": {
         "title": "Dois planos cobrem a mesma semana",
@@ -21798,7 +21801,8 @@
       "badgeLabel": "{label}, {count} novos",
       "classroomSync": "Turma",
       "classwork": "Atividades",
-      "work": "Minhas tarefas"
+      "work": "Minhas tarefas",
+      "reviewQueue": "Fila de revisão"
     },
     "actions": {
       "close": "Fechar",
@@ -23273,7 +23277,19 @@
         "appleOriginElsewhere": "Esta assinatura foi comprada pela App Store: gerencie-a no seu iPhone ou iPad.",
         "googleOriginElsewhere": "Esta assinatura foi comprada pelo Google Play: gerencie-a no Google Play do seu dispositivo Android.",
         "playSwitchNoSub": "Não encontramos sua assinatura atual nesta conta do Google. Entre com a conta do Google que fez a compra e tente novamente.",
-        "playOffersUnavailable": "As opções de plano do Google Play ainda não carregaram. Tente novamente em instantes."
+        "playOffersUnavailable": "As opções de plano do Google Play ainda não carregaram. Tente novamente em instantes.",
+        "disclosurePeriodMonth": "mês",
+        "disclosurePeriodYear": "ano",
+        "disclosurePlanWithPrice": "{plan} — {price} por {period}.",
+        "disclosurePlanLoading": "{plan} — cobrado por {period}.",
+        "disclosureTrialWithPrice": "Inclui avaliação gratuita de {days} dias. Após o término da avaliação, sua assinatura renova automaticamente por {price} por {period}, salvo cancelamento prévio.",
+        "disclosureTrialNoPrice": "Inclui avaliação gratuita de {days} dias. Após o término da avaliação, sua assinatura renova automaticamente a cada {period} pelo preço da loja, salvo cancelamento prévio.",
+        "disclosureAutoRenewApple": "A assinatura renova automaticamente, salvo cancelamento pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele quando quiser nas configurações da conta da App Store.",
+        "disclosureAutoRenewGoogle": "A assinatura renova automaticamente, salvo cancelamento pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele quando quiser nas configurações da conta do Google Play.",
+        "consentStoreWithPrice": "Concordo com os Termos de Uso e a Política de Privacidade e em assinar por {price} por mês, com renovação automática até o cancelamento.",
+        "consentStoreTrialWithPrice": "Concordo com os Termos de Uso e a Política de Privacidade — após minha avaliação gratuita de {days} dias, minha assinatura renovará por {price} por mês salvo cancelamento.",
+        "consentStoreDefault": "Concordo com os Termos de Uso, a Política de Privacidade e os termos de renovação automática acima.",
+        "manageExistingExternalIos": "Esta assinatura é gerenciada fora da App Store. Use o serviço em que você assinou originalmente para fazer alterações."
       },
       "parentCalendar": {
         "title": "Calendário",
@@ -23420,7 +23436,10 @@
         "respondError": "Não foi possível {kind} este convite — tente novamente.",
         "statusAccepted": "Aceito",
         "statusPending": "Pendente",
-        "nameUnavailable": "Nome indisponível"
+        "nameUnavailable": "Nome indisponível",
+        "confirmDecline": "Recusar este convite? A família precisará enviar um novo convite para conceder acesso.",
+        "confirmDeclineBtn": "Confirmar recusa",
+        "cancel": "Cancelar"
       },
       "learnerDetail": {
         "tabOverview": "Visão geral",
@@ -23585,28 +23604,29 @@
         "locationHint": "Vamos associar um currículo com base nesta localização quando o aluno for criado.",
         "provisioning": "Provisionando…",
         "provisionLearner": "Provisionar aluno",
-        "students": "Alunos"
+        "students": "Alunos",
+        "unsavedDraft": "O formulário do novo estudante não foi enviado."
       },
       "learnerSurfaces": {
         "correct": " Correto.",
         "tryAgain": " Tente novamente.",
         "saveFailed": "Não foi possível salvar o trabalho.",
         "title": "Superfícies de trabalho",
-        "sub": "Paridade de entrada para captura por toque, teclado, interruptor, rastreamento ocular e voz.",
+        "sub": "Desenhe, escreva ou resolva matemática aqui mesmo.",
         "ink": "Tinta",
         "geometry": "Geometria",
         "math": "Matemática",
         "scratchpad": "Rascunho",
         "captureTitle": "Captura de {surface}",
-        "savedThrough": "Salvo por meio de `/api/learn/surfaces/{learnerId}`.",
+        "savedThrough": "Seu trabalho fica salvo no seu caderno.",
         "numberLine": "Reta numérica",
         "expression": "Expressão",
         "describeWork": "Descreva o trabalho",
         "describePlaceholder": "Digite o que você fez ou tentou.",
         "saveWork": "Salvar trabalho",
         "inputMethods": "Métodos de entrada",
-        "methodsEnabled": "Métodos habilitados para este aluno.",
-        "note": "Cada gravação retorna uma descrição de acessibilidade e um sinal de pontuação quando o backend consegue avaliá-la.",
+        "methodsEnabled": "Formas de responder:",
+        "note": "Você pode usar toque, teclado ou acionador para compartilhar seu trabalho.",
         "scratchOpenFailed": "Não foi possível abrir o rascunho.",
         "scratchSaved": "Trabalho de rascunho salvo.",
         "openScratchPad": "Abrir rascunho",
@@ -23876,7 +23896,8 @@
           "cancelled": "Solicitação de exclusão cancelada — sua conta continua ativa.",
           "requestFailed": "Não foi possível enviar a solicitação de exclusão.",
           "cancelFailed": "Não foi possível cancelar a solicitação de exclusão.",
-          "openSettings": "Solicite a exclusão da conta em Configurações"
+          "openSettings": "Solicite a exclusão da conta em Configurações",
+          "storeSubscriptionNote": "Excluir sua conta não cancela assinaturas compradas na App Store ou no Google Play. Cancele sua assinatura nas configurações de assinaturas do dispositivo para interromper renovações futuras."
         },
         "focusDeviceSetupTitle": "Configurar este dispositivo",
         "focusDeviceSetupSub": "Vincule este dispositivo a um aluno e teste a proteção de Foco"
@@ -23903,7 +23924,23 @@
         "yourStars": "Suas estrelas",
         "questsCompleted": "Missões concluídas",
         "dayStreak": "Sequência de dias",
-        "lbNoteGrow": "Não se trata de ganhar — continue crescendo no seu próprio ritmo!"
+        "lbNoteGrow": "Não se trata de ganhar — continue crescendo no seu próprio ritmo!",
+        "challengeTypes": {
+          "daily": "Diário",
+          "weekly": "Semanal",
+          "subject": "Matéria",
+          "practice": "Prática",
+          "quest": "Missão",
+          "default": "Desafio"
+        },
+        "challengeStatuses": {
+          "active": "Ativo",
+          "in_progress": "Em andamento",
+          "completed": "Concluído",
+          "available": "Pronto",
+          "expired": "Encerrado",
+          "default": "Aberto"
+        }
       },
       "parentNotifications": {
         "title": "Notificações",
@@ -24120,7 +24157,9 @@
         "saving": "Salvando…",
         "unsavedScores": "Suas edições de notas ainda não foram salvas.",
         "student": "Aluno",
-        "grade": "Nota"
+        "grade": "Nota",
+        "gradebookRecordBadge": "Registro do boletim (não enviado ao estudante)",
+        "notesFamilyVisibility": "Visível para a família"
       },
       "acceptInvite": {
         "roleTeacher": "Professor",
@@ -24182,7 +24221,8 @@
         "saveNote": "Salvar nota",
         "draftLabel": "rascunho",
         "versionLabel": "v{version}",
-        "learnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado."
+        "learnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado.",
+        "unsavedDraft": "O rascunho da nota de sessão não foi salvo."
       },
       "roleReports": {
         "title": "Relatórios",
@@ -24380,7 +24420,12 @@
         "amendWarning": "Já existe uma nota registada (v{version}). Registar outra cria uma adenda e mantém a original.",
         "versionConflict": "Alguém registou uma nota enquanto escrevia. Recarregue para a ler primeiro.",
         "versionLabel": "Versão {version}",
-        "learnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado."
+        "learnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado.",
+        "unsavedDraft": "O rascunho da nota de sessão não foi salvo.",
+        "confirmFileNoteWarning": "Arquivar bloqueia esta nota no registro da sessão. Alterações futuras exigem um adendo.",
+        "confirmFileNote": "Confirmar arquivamento",
+        "confirmFileAmendment": "Confirmar adendo",
+        "cancel": "Cancelar"
       },
       "rewards": {
         "earnedHeading": "Veja quanto você já conquistou!",
@@ -24513,7 +24558,10 @@
         "unsavedQuestion": "Sua pergunta ainda não foi adicionada.",
         "deleteBlockedPublished": "Este questionário está publicado. Primeiro despublique ou arquive, depois exclua.",
         "deleteConflict": "Este questionário mudou no servidor desde que você o abriu; ele foi atualizado. Confira novamente antes de excluir.",
-        "checkingImpact": "Verificando…"
+        "checkingImpact": "Verificando…",
+        "unpublishConfirm": "Confirmar despublicação",
+        "unpublishWarning": "Despublicar remove este questionário dos alunos até que você o publique novamente.",
+        "deleteQuestionConfirm": "Confirmar exclusão"
       },
       "therapistCalendar": {
         "title": "Calendário",
@@ -24684,7 +24732,12 @@
           "notifications": "as notificações",
           "sessions": "as sessões",
           "reports": "os relatórios"
-        }
+        },
+        "loadingTitle": "Verificando acesso…",
+        "loadingBody": "Carregando o que foi compartilhado com você.",
+        "unavailableTitle": "Não foi possível verificar o acesso",
+        "unavailableBody": "Não foi possível carregar suas configurações de compartilhamento agora. Tente novamente em instantes.",
+        "retry": "Tentar novamente"
       },
       "learnerHome": {
         "greeting": "Oi, {name}! ☁️",
@@ -24785,7 +24838,9 @@
         "xp": "+{xp} XP",
         "ingestFailedTitle": "Não conseguimos ler esta tarefa",
         "ingestFailedBody": "O envio não foi processado. Seu professor pode mandar de novo.",
-        "hintRequest": "Você pode me ajudar a pensar neste exercício?"
+        "hintRequest": "Você pode me ajudar a pensar neste exercício?",
+        "tellGrownUp": "Avisar um adulto",
+        "hideGrownUpDetails": "Ocultar detalhes para adultos"
       },
       "parentFocus": {
         "storePrice": "{price} por mês, por aluno — cobrado pela sua loja de apps",
@@ -24909,7 +24964,8 @@
         "requestNotAvailableTitle": "Essa solicitação não está disponível",
         "requestNotAvailableBody": "Ela pode ter sido retirada, concluída em outro lugar, ou seu acesso pode ter terminado. O que está abaixo continua com você.",
         "activeLearner": "Aluno ativo",
-        "allLearners": "Todos os alunos"
+        "allLearners": "Todos os alunos",
+        "unsavedObservation": "Seu rascunho de observação não foi enviado."
       },
       "webHandoff": {
         "sharing": "Abrindo opções de compartilhamento…",
@@ -24931,7 +24987,10 @@
         "confirmed": "Confirmado na web às {time}.",
         "expired": "Esta confirmação expirou. Abra a página novamente para obter um novo comprovante.",
         "confirmationUnavailable": "Confirmação indisponível",
-        "confirmationRetry": "Tentar confirmar novamente"
+        "confirmationRetry": "Tentar confirmar novamente",
+        "learnerTitle": "Este abre no computador",
+        "learnerBody": "Este abre no computador. Peça ajuda a um adulto.",
+        "learnerBackToToday": "Voltar para Hoje"
       },
       "parentSuggestions": {
         "title": "Sugestões",
@@ -25113,8 +25172,19 @@
       },
       "errorBoundary": {
         "title": "Algo deu errado",
-        "body": "Não se preocupe — seu trabalho é salvo conforme você avança. Vamos tentar de novo.",
-        "tryAgain": "Tentar de novo"
+        "body": "Algo inesperado aconteceu. Tente novamente.",
+        "tryAgain": "Tentar de novo",
+        "checkUpdate": "Verificar atualização",
+        "checkingUpdate": "Verificando atualização…",
+        "updateUpToDate": "Você já tem a versão mais recente.",
+        "updateUnavailable": "As atualizações não estão disponíveis nesta compilação. Tente novamente ou abra o app de novo.",
+        "updateError": "Não foi possível verificar atualizações agora. Tente novamente.",
+        "learnerTitle": "Ops! Isso não funcionou.",
+        "learnerBody": "Vamos voltar para Hoje ou pedir ajuda a um adulto.",
+        "learnerBackToToday": "Voltar para Hoje",
+        "learnerAskGrownUp": "Pedir ajuda a um adulto",
+        "learnerAskGrownUpHint": "Mostre esta tela a um responsável, professor ou adulto para ajudar você.",
+        "learnerReadAloud": "Ler em voz alta"
       },
       "pinPad": {
         "delete": "Apagar",
@@ -25435,6 +25505,22 @@
       "practiceChallenge": "Desafio de prática",
       "movesTried": "Jogadas tentadas: {count}",
       "movesTriedWithTarget": "Jogadas tentadas: {count} · Meta: {target}"
+    },
+    "legal": {
+      "title": "Termos e políticas",
+      "sub": "Consulte nossos Termos de Uso e Política de Privacidade.",
+      "termsOfUse": "Termos de Uso",
+      "privacyPolicy": "Política de Privacidade"
+    },
+    "parentalGate": {
+      "title": "Peça a um adulto",
+      "subtitle": "Um adulto precisa responder a esta pergunta antes de abrir um link da web.",
+      "question": "Quanto é {a} × {b}?",
+      "inputLabel": "Resposta",
+      "inputPlaceholder": "Digite o número",
+      "wrongAnswer": "Não está certo. Tente uma nova pergunta.",
+      "continue": "Continuar",
+      "cancel": "Cancelar"
     }
   },
   "homeworkHelper": {
@@ -27016,7 +27102,10 @@
         "continue": "Abrir o IEP",
         "importedBody": "{count, plural, one {# item foi adicionado} other {# itens foram adicionados}} ao rascunho do IEP do aluno.",
         "importNeedsEntry": "{count, plural, one {# linha de serviço precisa ser inserida} other {# linhas de serviço precisam ser inseridas}} manualmente no espaço de trabalho do IEP."
-      }
+      },
+      "confirmDiscardDraft": "Descartar este rascunho salvo? O progresso não salvo será removido.",
+      "confirmDiscardBtn": "Confirmar descarte",
+      "cancel": "Cancelar"
     },
     "lifecycle": {
       "evidence_collecting": "◔ Aguardando avaliações",
@@ -34165,7 +34254,10 @@
         "evidence_backed_misconception": "As evidências apontam para um equívoco compartilhado.",
         "no_check_in_evidence": "Nenhuma verificação levantou preocupações.",
         "unknown": "Com base nas evidências desta sessão."
-      }
+      },
+      "confirmEndSession": "Encerrar esta sessão de aula ao vivo para todos os alunos?",
+      "confirmEndSessionBtn": "Confirmar encerramento",
+      "cancel": "Cancelar"
     },
     "offline": {
       "title": "Aulas para baixar",
@@ -34193,7 +34285,11 @@
       "reasonNoBackgroundDownload": "Os downloads não continuam em segundo plano.",
       "reasonRestartNotGuaranteed": "A reinicialização offline não é garantida.",
       "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador.",
-      "purpose": "Mantenha os materiais de aprendizagem selecionados disponíveis quando estiver offline."
+      "purpose": "Mantenha os materiais de aprendizagem selecionados disponíveis quando estiver offline.",
+      "savedForLater": "Salvo para depois",
+      "clockCheck": "Verifique as configurações de data e hora do dispositivo e reconecte.",
+      "verifyUnavailable": "Não foi possível verificar os downloads neste dispositivo agora.",
+      "storageInsufficient": "Espaço livre insuficiente para este download. Libere espaço e tente novamente."
     }
   },
   "oversight": {
@@ -37275,7 +37371,8 @@
     "retry": "Tentar de novo",
     "unavailable": "Não conseguimos pegar a solução agora. Tente de novo daqui a pouco.",
     "verificationRequired": "Uma solução conferida ainda não está pronta. Tente mais tarde.",
-    "readAloud": "Ler em voz alta"
+    "readAloud": "Ler em voz alta",
+    "tellGrownUp": "Avisar um adulto"
   },
   "generatedLessonWorkspace": {
     "unsupported": "Esta atividade precisa de outro jeito. Seu trabalho está salvo.",

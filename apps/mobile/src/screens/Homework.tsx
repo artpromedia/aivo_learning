@@ -36,6 +36,7 @@ import { DiscoveryHoldScreen } from "@mobile/components/DiscoveryHoldScreen";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import { useHomeworkCapabilities } from "@mobile/lib/homeworkHelper";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -939,7 +940,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         testID="homework-typed-send"
         style={[s.typedSend, (detecting || !text.trim()) && s.dim]}
       >
-        <Text style={s.typedSendText}>→</Text>
+        <Text style={s.typedSendText}><DirArrow dir="forward" /></Text>
       </Pressable>
     </View>
   ) : null;
@@ -1930,7 +1931,7 @@ function ContinueAssignments({
                   : msg("continueReady", "Ready when you are")}
               </Text>
             </View>
-            <Text style={s.continueArrow} accessibilityElementsHidden>→</Text>
+            <Text style={s.continueArrow} accessibilityElementsHidden><DirArrow dir="forward" /></Text>
           </Pressable>
         ))}
       </View>

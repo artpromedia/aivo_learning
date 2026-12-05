@@ -130,6 +130,12 @@ tags:
 # neither rendered label — "File note" / "File amendment").
 - tapOn:
     id: "therapist-file-note"
+# RT-50: filing is final, so the first tap arms the button and shows the
+# warning; the second tap on the same id files the note.
+- assertVisible:
+    id: "therapist-file-note-warning"
+- tapOn:
+    id: "therapist-file-note"
 - scrollUntilVisible:
     element:
       id: "therapist-note-saved"

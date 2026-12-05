@@ -378,6 +378,7 @@ function PlanRow({ plan, plans, onChanged }: { plan: WeeklyPlan; plans: WeeklyPl
   const [weekOf, setWeekOf] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  const [armWithdraw, setArmWithdraw] = React.useState(false);
 
   const act = async (run: () => Promise<{ status: string }>) => {
     if (busy) return;
@@ -473,15 +474,44 @@ function PlanRow({ plan, plans, onChanged }: { plan: WeeklyPlan; plans: WeeklyPl
       ) : null}
 
       {canWithdraw ? (
-        <Pressable
-          onPress={() => void act(() => withdrawWeeklyPlan(plan.id))}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={t("list.withdraw")}
-          style={{ minHeight: TARGET.min, justifyContent: "center" }}
-        >
-          <Text style={s.withdraw}>{t("list.withdraw")}</Text>
-        </Pressable>
+        armWithdraw ? (
+          <View style={{ marginTop: SPACE.xs, gap: SPACE.xs }}>
+            <Text style={s.sub}>{t("list.confirmWithdraw")}</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+              <Pressable
+                onPress={() => {
+                  setArmWithdraw(false);
+                  void act(() => withdrawWeeklyPlan(plan.id));
+                }}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={t("list.confirmWithdrawBtn")}
+                style={[s.primaryBtnSmall, busy && s.primaryBtnDisabled]}
+              >
+                <Text style={s.primaryBtnText}>{t("list.confirmWithdrawBtn")}</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => setArmWithdraw(false)}
+                disabled={busy}
+                accessibilityRole="button"
+                accessibilityLabel={t("list.cancel")}
+                style={s.ghostBtn}
+              >
+                <Text style={s.ghostBtnText}>{t("list.cancel")}</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : (
+          <Pressable
+            onPress={() => setArmWithdraw(true)}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel={t("list.withdraw")}
+            style={{ minHeight: TARGET.min, justifyContent: "center" }}
+          >
+            <Text style={s.withdraw}>{t("list.withdraw")}</Text>
+          </Pressable>
+        )
       ) : null}
 
       {failed ? <Text style={s.errorText}>{t("list.failed")}</Text> : null}

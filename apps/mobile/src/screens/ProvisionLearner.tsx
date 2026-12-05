@@ -8,6 +8,8 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile-foundation";
 import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,6 +38,8 @@ export function ProvisionLearner() {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<NonNullable<Result["data"]> | null>(null);
+  const hasDraft = !result && [name, grade, guardianEmail, guardianName, zipCode, country, region].some((v) => v.trim().length > 0);
+  useUnsavedChanges("provision-learner", hasDraft && !busy, t("unsavedDraft"));
 
   // Live curriculum preview — same resolver create-learner runs (debounced).
   const [preview, setPreview] = React.useState<NonNullable<Preview["data"]> | null>(null);
@@ -148,7 +152,7 @@ function BackLink({ onPress }: { onPress: () => void }) {
   const t = useTranslations("mobile.pages.provisionLearner");
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", marginBottom: SPACE.xs }}>
-      <Text style={s.back}>‹ {t("students")}</Text>
+      <Text style={s.back}><DirArrow dir="back" variant="chevron" />{" "}{t("students")}</Text>
     </Pressable>
   );
 }

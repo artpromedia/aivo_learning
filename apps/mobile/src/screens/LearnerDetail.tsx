@@ -33,6 +33,7 @@ import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesC
 import { ParentPressable as Pressable, KpiGrid, KpiTile, ParentResultBoundary, ParentResultPanel, resultState, ParentCard, StatusPill } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
 import { KParentProgressMountNative } from "@mobile/components/kindergarten/KParentProgressMountNative";
+import { useArrow } from "@mobile/components/DirArrow";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -54,6 +55,7 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
+  const arrow = useArrow();
   const { detail, role, setScreen, navigate, currentUser } = useApp();
   const learnerApiId = useLearnerApiId();
   const intent = useRouteIntent("learner-detail");
@@ -190,7 +192,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   is a learner-app-only screen and must never be a guardian/staff
                   destination (it previously dead-ended on an empty fallback). */}
               <DiscoveryReviewEntry learnerId={id}/>
-              <MobileButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
+              <MobileButton label={`${t("viewWork")}  ${arrow("forward")}`} onPress={() => setScreen("learner-work")} />
               {role === "parent" ? (
                 <Pressable
                   onPress={() =>

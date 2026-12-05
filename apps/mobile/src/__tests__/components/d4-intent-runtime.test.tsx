@@ -41,6 +41,7 @@ jest.mock("@mobile/AppContext", () => ({
     navigate: mockNavigate,
     setDetail: jest.fn(),
     setScreen: jest.fn(),
+    registerNavGuard: () => () => {},
   }),
 }));
 jest.mock("@mobile/i18n", () => ({

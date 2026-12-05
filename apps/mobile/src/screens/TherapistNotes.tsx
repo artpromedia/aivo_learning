@@ -14,6 +14,7 @@ import { MobileCard, MobileField, MobileButton } from "@mobile/components/mobile
 
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 /**
  * Therapist session notes (GL-F06).
@@ -99,6 +100,10 @@ export function TherapistNotes() {
   const key = learnerId && sessionId ? `${learnerId}::${sessionId}` : null;
   const text = key ? (drafts[key] ?? "") : "";
   const [busy, setBusy] = React.useState(false);
+  const [armFile, setArmFile] = React.useState(false);
+  React.useEffect(() => { setArmFile(false); }, [key]);
+  const hasDraft = Object.values(drafts).some((v) => v.trim().length > 0);
+  useUnsavedChanges("therapist-notes", hasDraft && !busy, t("unsavedDraft"));
   const [banner, setBanner] = React.useState<string | null>(null);
   const [bannerTestId, setBannerTestId] = React.useState<string | null>(null);
   // The sanitized support reference of a FAILED save (outside production
@@ -278,6 +283,7 @@ export function TherapistNotes() {
               if (next === text) return;
               if (!key) return;
               setDrafts((d) => ({ ...d, [key]: next }));
+              setArmFile(false);
               setBanner(null);
               setBannerTestId(null);
             }}
@@ -308,16 +314,51 @@ export function TherapistNotes() {
           ) : null}
 
           <View style={{ marginTop: 12, gap: 8 }}>
+            {armFile ? (
+              <Text style={s.amendWarning} testID="therapist-file-note-warning">
+                {t("confirmFileNoteWarning")}
+              </Text>
+            ) : null}
             <MobileButton
-              label={busy ? t("saving") : filed ? t("fileAmendment") : t("fileNote")}
+              label={
+                busy
+                  ? t("saving")
+                  : armFile
+                    ? filed
+                      ? t("confirmFileAmendment")
+                      : t("confirmFileNote")
+                    : filed
+                      ? t("fileAmendment")
+                      : t("fileNote")
+              }
               icon="notes"
-              onPress={() => void submit("final")}
+              onPress={() => {
+                if (!text.trim() || !sessionId || armFile) {
+                  setArmFile(false);
+                  void submit("final");
+                  return;
+                }
+                setArmFile(true);
+              }}
               // Contract id: the label is localized AND flips to the amendment
               // wording once a note is filed, so E2E files the note by id.
               testID="therapist-file-note"
             />
+            {armFile ? (
+              <Pressable
+                onPress={() => setArmFile(false)}
+                disabled={busy}
+                style={s.draftButton}
+                accessibilityRole="button"
+              >
+                <Text style={s.draftButtonText}>{t("cancel")}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
-              onPress={() => void submit("draft")}
+              onPress={() => {
+                setArmFile(false);
+                void submit("draft");
+              }}
               disabled={busy}
               style={s.draftButton}
               accessibilityRole="button"

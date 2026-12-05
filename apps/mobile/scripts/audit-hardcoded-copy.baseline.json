@@ -85,7 +85,6 @@
     "src/auth.ts | object:message | Network error — check your connection and the API URL.",
     "src/auth.ts | object:message | Network error — check your connection.",
     "src/components/StudioSlicesPreviewNative.tsx | object:message | Your work is ready for review in this preview.",
-    "src/components/onboarding/PlanStep.tsx | prop-expr:label | Continue to paid checkout",
     "src/components/stage/band/p7NativeUi.tsx | prop-expr:placeholder | say 1",
     "src/lib/api/curriculumRevision.ts | object:message | Could not reach the service.",
     "src/lib/api/curriculumRevision.ts | object:message | Source unavailable",
