@@ -102,7 +102,7 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
         <ParentCard style={wide ? { flex: 1 } : undefined}>
           <Text style={s.cardTitle}>{t("cards.deleteTitle")}</Text>
           <Text style={s.body}>{t("cards.deleteBody")}</Text>
-          <LearnerDeletion learners={list} />
+          <LearnerDeletion learners={list} parentUserId={parentId} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={td("openSettings")}

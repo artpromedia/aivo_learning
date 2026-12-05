@@ -6,6 +6,7 @@ import { C, TARGET } from "@mobile/theme";
 import type { Learner } from "@mobile/shared";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useLearnerDeletion } from "@/lib/api/useLearnerDeletion";
+import { rememberDeviceFamily } from "@mobile/familyDevice";
 
 function Action({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" disabled={disabled} accessibilityState={{ disabled }}
@@ -14,13 +15,13 @@ function Action({ label, onPress, disabled = false }: { label: string; onPress: 
   </Pressable>;
 }
 
-export function LearnerDeletion({ learners }: { learners: Learner[] }) {
+export function LearnerDeletion({ learners, parentUserId }: { learners: Learner[]; parentUserId?: string }) {
   const t = useTranslations("parent.privacy.childDeletion");
   const [open, setOpen] = React.useState(false);
-  return open ? <DeletionForm learners={learners} /> : <Action label={t("title")} onPress={() => setOpen(true)} />;
+  return open ? <DeletionForm learners={learners} parentUserId={parentUserId} /> : <Action label={t("title")} onPress={() => setOpen(true)} />;
 }
 
-function DeletionForm({ learners }: { learners: Learner[] }) {
+function DeletionForm({ learners, parentUserId }: { learners: Learner[]; parentUserId?: string }) {
   const t = useTranslations("parent.privacy.childDeletion");
   const { locale } = useLocale();
   const { history, busy, failed, submit, reasonFor } = useLearnerDeletion();
@@ -34,6 +35,9 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
     setLinkFailed(false);
     void Linking.openURL(url).catch(() => setLinkFailed(true));
   }
+  const refreshFamily = () => {
+    if (parentUserId) void rememberDeviceFamily(parentUserId).catch(() => {});
+  };
   return <View style={{ gap: 6 }}>
     <Text accessibilityRole="header">{t("title")}</Text>
     <Text>{t("impact")}</Text><Text>{t("billing")}</Text>
@@ -54,7 +58,9 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
         {reason && <Text>{t(reason)}</Text>}
         {r.status === "pending" && <>
           <Text>{t("eligible", { date: new Date(r.eligibleAt).toLocaleDateString(locale) })}</Text>
-          <Action label={t("withdraw")} disabled={busy} onPress={() => void submit(r.learnerId)} />
+          <Action label={t("withdraw")} disabled={busy} onPress={async () => {
+            if (await submit(r.learnerId)) refreshFamily();
+          }} />
         </>}
         {r.receipt ? <Text>{t("receipt", { id: r.receipt })}</Text> : null}
       </View>; })}
@@ -67,7 +73,11 @@ function DeletionForm({ learners }: { learners: Learner[] }) {
           autoCorrect={false} editable={!busy} value={confirmation} onChangeText={setConfirmation}
           style={{ borderWidth: 1, borderColor: C.border, color: C.ink, minHeight: TARGET.min }} />
         <Action label={t("request")} disabled={busy || confirmation !== "DELETE"} onPress={async () => {
-          if (await submit(child.id, confirmation)) { setSelected(""); setConfirmation(""); }
+          if (await submit(child.id, confirmation)) {
+            setSelected("");
+            setConfirmation("");
+            refreshFamily();
+          }
         }} />
       </>}
     </>}
