@@ -1307,15 +1307,15 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | todo | |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | todo | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16 and tutor entitlements | |
-| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | doing | |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
+| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
 | CX4 | CT1, CT3 (content pipeline) | Codex | 2 | CC6, D4, D5 for flags | todo | |
 | CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex | 2 | DV4, DV7 | todo | |
 | CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
 | CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | doing | |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 | `d81ca2247` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
@@ -1514,3 +1514,32 @@ For Claude Code:
 - CX9 reads the CC12 fixture from its repository-relative path. Please include `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` at the same relative path in the shared Python service runtime image (`docker/Dockerfile.python-service`) before deploying CX9.
 
 For Devin: CX1 needs the DV4 canonical support-profile persistence shape and a shared fixture for the Python and TypeScript legacy-level tables. Please include those paths in the DV4 handoff.
+
+### Codex, 2026-12-05 23:43 UTC, wave 1 / CX1, CX2, CX9
+
+Commits: `d81ca2247` (CX9), `c51d5f658` (partial CX1), `d19d7e885` (CX2).
+
+Ran from the service directories with their declared Python test dependencies:
+
+- brain-svc `python -m pytest -q -p no:cacheprovider tests/test_{clone_pipeline,adaptation_profile,p4_high_support_brain_realdb,brain_lifecycle_realdb,brain_states_rls_realdb,master_brain,generation_determinism}.py` — 114 passed, including 9 real-DB tests on an isolated PostgreSQL 16 fixture with all 475 migrations applied. The fixture is synthetic and local.
+- ai-svc `python -m pytest -q -p no:cacheprovider tests/test_speech_buddy*.py tests/test_{log_redaction,homework_adapter_grade,homework_adapter_fidelity,homework_answer_withholding,tenant_budget_call_sites,iep_drafter,iep_draft_snapshot_contract,iep_plane_admission,curriculum_grounding_status,instructional_context_routes,lesson_shell_activity_prompt,optional_inputs_prompt,prompt_builder,prompt_builder_interests,quality_gate,quality_gate_readability_grade,scaffold_enforcer,baseline_discovery_self_hosted,baseline_presentation,baseline_schemas}.py` — 1,013 passed using the local PostgreSQL fixture for the X13 checks. This includes all CC12 routing and normalisation parity fixtures.
+- `node scripts/check-learner-safety.mjs` — pass, 0 findings. `node scripts/special-needs/sync-coordination-contracts.mjs --check` — pass.
+- `node --test scripts/ci/__tests__/check-model-program-truth.test.mjs` — 20 passed. Ran the package script's Node command directly after local pnpm dependency setup stopped on native build-script approval.
+
+Relied on: CC0 `SupportContextWire` (`communication_modes`, `access_inputs`, `speech_optional`, `early_learning_stage`, `reading_load`, `choice_load`), `LearnerPresentation` load fields, and the CC12 fixture and precedence.
+
+For Devin:
+
+- CX9 writes `disability_signals.communication_mode` alongside `communication_needs`. Brain GET projects the canonical key for older rows without rewriting them. Both homework-adapt calls can send a minimized top-level `support_context` once the subject profile can be resolved. Until then, ai-svc uses the existing minimized `access_settings.communication_mode` and recognized compatibility aliases.
+- Set `vocalTics` on the internal Speech Buddy session request from the governed profile. A shared match returns `learnerSafety: { safetyCategory, lexiconEntryId }`. Hard flags also carry `safetyFlags[].safetyCategory`. Route by that exact category in DV13/DV14. The existing dispatch can reach the safety moderator and suppresses guardian delivery on abuse. School reporter and counselor delivery need DV13 and DB-07/08.
+- CX2 accepts `access_plan: { readingLoad, choiceLoad }` on `/api/ai/generate-baseline`. Forward the resolved presentation from the assessment caller. Without it, grade reading and the standard four-choice format apply, with the existing pre-symbolic observation fallback.
+
+For Antigravity: CX9 treats median and per-subject baseline timing as response latency including access time. The ai-svc IEP snapshot omits structured diagnosis fields and direct learner submissions. The separate web IEP fallback still serializes the full snapshot in `apps/web/src/server/services/iep/drafter.ts`. Apply an educational-evidence projection there and align the pinned version in `snapshot.ts` with `iep-draft/2026-12-05.1`.
+
+For Claude Code: include the CC12 JSON in the shared Python runtime image before deploying CX9. If the fixture is absent or invalid, Speech Buddy create/turn returns `503 learner_safety_unavailable`. For CC5, the TypeScript adaptation fallback needs the same removal of functioning-level copy, choice and pacing floors. For CC7 generation, send the documented top-level `support_context`.
+
+CX1 removes built-in and explicit per-level mastery priors from new Python seeds and upgrades, and stops the legacy label alone from setting simplified copy, reduced choices, or slow pacing in Python. Common brain seeds, the entitlement-aware amendment job and its affected count remain blocked on DB-16 and a plan-only entitlement source. Canonical presentation loading waits on the persisted support profile from DV4/DB-03.
+
+Requests: DB-16, the runtime fixture copy, DV13/DV14 governed routing and the DV4 baseline access-plan and profile handoffs above.
+
+Level-claim register delta: 0. Specialist sign-off rows added: 0.
