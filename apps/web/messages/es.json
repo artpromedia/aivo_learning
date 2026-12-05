@@ -23892,7 +23892,8 @@
           "cancelled": "Solicitud de eliminación cancelada — tu cuenta sigue activa.",
           "requestFailed": "No se pudo enviar la solicitud de eliminación.",
           "cancelFailed": "No se pudo cancelar la solicitud de eliminación.",
-          "openSettings": "Solicita la eliminación de la cuenta en Ajustes"
+          "openSettings": "Solicita la eliminación de la cuenta en Ajustes",
+          "storeSubscriptionNote": "Eliminar tu cuenta no cancela las suscripciones compradas en el App Store o Google Play. Cancela tu suscripción en los ajustes de suscripciones de tu dispositivo para detener renovaciones futuras."
         },
         "focusDeviceSetupTitle": "Configurar este dispositivo",
         "focusDeviceSetupSub": "Vincula este dispositivo a un estudiante y prueba su protección de Enfoque"

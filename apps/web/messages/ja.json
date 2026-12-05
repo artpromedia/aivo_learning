@@ -23838,7 +23838,8 @@
           "cancelled": "削除リクエストをキャンセルしました。アカウントは有効のままです。",
           "requestFailed": "削除リクエストを送信できませんでした。",
           "cancelFailed": "削除リクエストをキャンセルできませんでした。",
-          "openSettings": "設定でアカウント削除をリクエスト"
+          "openSettings": "設定でアカウント削除をリクエスト",
+          "storeSubscriptionNote": "アカウントを削除しても、App StoreまたはGoogle Playで購入したサブスクリプションは解約されません。今後の更新を止めるには、お使いのデバイスのサブスクリプション設定から解約してください。"
         },
         "focusDeviceSetupTitle": "このデバイスを設定",
         "focusDeviceSetupSub": "このデバイスを学習者とペアリングし、フォーカス保護をテストします"

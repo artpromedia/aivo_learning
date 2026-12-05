@@ -629,6 +629,7 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
     <MobileCard style={{ marginTop: 14 }}>
       <Text style={s.cardTitle}>{t("title")}</Text>
       <Text style={s.cardSub}>{t("sub")}</Text>
+      <Text testID="delete-account-store-note" style={[s.rowSub, { marginBottom: SPACE.sm }]}>{t("storeSubscriptionNote")}</Text>
       {deletion.status === "loading" ? <MobileState kind="loading" /> : null}
       {deletion.status === "error" ? <MobileState kind="unavailable" onRetry={deletion.reload} /> : null}
       {deletion.status === "success" && deletion.data ? (

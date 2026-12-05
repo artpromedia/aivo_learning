@@ -23838,7 +23838,8 @@
           "cancelled": "Solicitação de exclusão cancelada — sua conta continua ativa.",
           "requestFailed": "Não foi possível enviar a solicitação de exclusão.",
           "cancelFailed": "Não foi possível cancelar a solicitação de exclusão.",
-          "openSettings": "Solicite a exclusão da conta em Configurações"
+          "openSettings": "Solicite a exclusão da conta em Configurações",
+          "storeSubscriptionNote": "Excluir sua conta não cancela assinaturas compradas na App Store ou no Google Play. Cancele sua assinatura nas configurações de assinaturas do dispositivo para interromper renovações futuras."
         },
         "focusDeviceSetupTitle": "Configurar este dispositivo",
         "focusDeviceSetupSub": "Vincule este dispositivo a um aluno e teste a proteção de Foco"

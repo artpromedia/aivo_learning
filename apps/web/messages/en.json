@@ -25087,7 +25087,8 @@
           "cancelled": "Deletion request cancelled — your account stays active.",
           "requestFailed": "Couldn't submit the deletion request.",
           "cancelFailed": "Couldn't cancel the deletion request.",
-          "openSettings": "Request account deletion in Settings"
+          "openSettings": "Request account deletion in Settings",
+          "storeSubscriptionNote": "Deleting your account does not cancel subscriptions purchased through the App Store or Google Play. Cancel your subscription in your device's subscription settings to stop future renewals."
         },
         "focusDeviceSetupTitle": "Set up this device",
         "focusDeviceSetupSub": "Pair this device to a learner and test its Focus protection"

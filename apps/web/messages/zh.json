@@ -23838,7 +23838,8 @@
           "cancelled": "删除请求已取消——你的账户保持有效。",
           "requestFailed": "无法提交删除请求。",
           "cancelFailed": "无法取消删除请求。",
-          "openSettings": "在设置中请求删除账户"
+          "openSettings": "在设置中请求删除账户",
+          "storeSubscriptionNote": "删除账号不会自动取消通过 App Store 或 Google Play 购买的订阅。请在设备的订阅设置中取消订阅，以停止后续续费。"
         },
         "focusDeviceSetupTitle": "设置此设备",
         "focusDeviceSetupSub": "将此设备与学习者配对并测试其专注保护"

@@ -23838,7 +23838,8 @@
           "cancelled": "Demande de suppression annulée — votre compte reste actif.",
           "requestFailed": "Impossible d'envoyer la demande de suppression.",
           "cancelFailed": "Impossible d'annuler la demande de suppression.",
-          "openSettings": "Demander la suppression du compte dans Réglages"
+          "openSettings": "Demander la suppression du compte dans Réglages",
+          "storeSubscriptionNote": "La suppression de votre compte n'annule pas les abonnements souscrits via l'App Store ou Google Play. Annulez votre abonnement dans les réglages d'abonnements de votre appareil pour arrêter les renouvellements futurs."
         },
         "focusDeviceSetupTitle": "Configurer cet appareil",
         "focusDeviceSetupSub": "Associez cet appareil à un apprenant et testez sa protection Focus"

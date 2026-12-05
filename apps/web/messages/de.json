@@ -23838,7 +23838,8 @@
           "cancelled": "Löschanfrage storniert — Ihr Konto bleibt aktiv.",
           "requestFailed": "Löschanfrage konnte nicht gesendet werden.",
           "cancelFailed": "Löschanfrage konnte nicht storniert werden.",
-          "openSettings": "Kontolöschung in den Einstellungen beantragen"
+          "openSettings": "Kontolöschung in den Einstellungen beantragen",
+          "storeSubscriptionNote": "Das Löschen Ihres Kontos kündigt keine Abonnements, die über den App Store oder Google Play abgeschlossen wurden. Kündigen Sie Ihr Abonnement in den Abonnement-Einstellungen Ihres Geräts, um künftige Verlängerungen zu stoppen."
         },
         "focusDeviceSetupTitle": "Dieses Gerät einrichten",
         "focusDeviceSetupSub": "Dieses Gerät mit einem Lernenden koppeln und den Fokus-Schutz testen"
