@@ -90,7 +90,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
         </Text>
       </View>
       {item.whyThis ? (
-        <ScanTarget onActivate={() => onWhyThis(item)} label={t("whyThis")} radius={target / 2}>
+        <ScanTarget asChild onActivate={() => onWhyThis(item)} label={t("whyThis")} radius={target / 2}>
           <Pressable
             onPress={() => onWhyThis(item)}
             accessibilityRole="button"

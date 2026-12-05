@@ -1,12 +1,25 @@
 import * as React from "react";
 import { switchScanKeyboardAction } from "./switchScanKeyboard";
 import { View, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
-import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
 import { useTranslations } from "@mobile/i18n";
+
+const FallbackInsetsContext = React.createContext<{ bottom?: number } | null>(null);
+function resolveSafeAreaInsetsContext(): React.Context<{ bottom?: number } | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require("react-native-safe-area-context") as {
+      SafeAreaInsetsContext?: React.Context<{ bottom?: number } | null>;
+    };
+    return mod?.SafeAreaInsetsContext ?? FallbackInsetsContext;
+  } catch {
+    return FallbackInsetsContext;
+  }
+}
+const SafeAreaInsetsContext = resolveSafeAreaInsetsContext();
 
 interface Target { id: string; fn: () => void; label?: string; scope?: string }
 interface ScanCtx {
