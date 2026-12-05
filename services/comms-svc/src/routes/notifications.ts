@@ -28,6 +28,7 @@ import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import { safetyQueueStore } from "../lib/safety-queue.js";
 import { moderatorPageDedupeKey, speechBuddySafetyMessage } from "../lib/safety-hard-flag.js";
+import { resolveSafetyContacts, routeSafetyFlag } from "../lib/safety-routing.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -2911,7 +2912,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt } =
+      const { to, learnerIdHash, category, severity, correlationId, ageBand, raisedAt, learnerId, tenantId, context } =
         (request.body as any) || {};
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
@@ -2931,16 +2932,23 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         correlationId,
         raisedAt,
       });
-      const recipients: string[] = [];
-      if (guardianAddr) recipients.push(guardianAddr);
-      // Hard flags always page the on-call safety moderator (self_harm /
-      // abuse_disclosure / any escalated soft-on-repeat). This guarantees
-      // a human is informed even if the guardian email lookup failed.
-      const pagesModerator =
-        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      // D14 routing (safety-routing.ts): an abuse disclosure never goes to
+      // the guardian by default; suicide and self-harm in a school context
+      // also reach the school's counselor and designated reporter. Hard
+      // flags always page the on-call safety moderator, so a human is told
+      // even if every other lookup failed.
+      const contacts = await resolveSafetyContacts(db, { learnerId, tenantId, context });
+      const routing = routeSafetyFlag({
+        category: String(category),
+        severity: severity == null ? null : String(severity),
+        guardianAddr,
+        moderatorAddr,
+        contacts,
+      });
+      const recipients: string[] = routing.recipients.map((r) => r.address);
+      const pagesModerator = routing.pagesModerator;
       const moderatorUnpaged = pagesModerator && !moderatorAddr;
-      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
-      else if (moderatorUnpaged) {
+      if (moderatorUnpaged) {
         logger.error(
           { category, correlationId },
           "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
@@ -3064,6 +3072,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           failedCount,
           moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
           moderatorQueued: moderatorNotPaged ? moderatorQueued : null,
+          context: contacts.context,
+          recipientRoles: routing.recipients.map((r) => r.role),
+          guardianWithheld: routing.guardianWithheld,
         },
       });
       // X14: the audit append no longer fails silently. A delivery that
