@@ -181,7 +181,7 @@ function newClientEventId(): string {
  * lesson shell renders unchanged.
  */
 function LessonTutorStage({ tutorId }: { tutorId?: string }) {
-  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate } = useApp();
+  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate, registerNavGuard } = useApp();
   const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
@@ -388,6 +388,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // render-phase-safe (idempotent latch, cleared when no step is active).
   const lockedShellMode = React.useRef<LearnerPresentationMode | null>(null);
   const stepActive = session.status === "inStep" || session.status === "saving";
+  const leaveGuardRelease = React.useRef<(() => void) | null>(null);
   if (!stepActive) lockedShellMode.current = null;
   else if (lockedShellMode.current === null && learner.status !== "loading") {
     lockedShellMode.current = resolution.mode;
@@ -542,10 +543,24 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       try {
         await focusSession.exit();
       } finally {
+        leaveGuardRelease.current?.();
         setScreen("home");
       }
     })().catch(() => {});
   }, [exiting, session, setScreen, focusSession]);
+
+  // RT-12: while a step is active, Back, the shell chevron, tabs and sign-out
+  // open the same end-early path as "Save and exit". Never on the welcome
+  // step or after completion.
+  const exitAndSaveRef = React.useRef(exitAndSave);
+  exitAndSaveRef.current = exitAndSave;
+  const guardStep = stepActive && session.step?.kind !== "welcome";
+  React.useEffect(() => {
+    if (!guardStep || !registerNavGuard) return;
+    const release = registerNavGuard("tutor-stage", () => "lesson-in-progress", () => exitAndSaveRef.current());
+    leaveGuardRelease.current = release;
+    return () => { release(); if (leaveGuardRelease.current === release) leaveGuardRelease.current = null; };
+  }, [guardStep, registerNavGuard]);
 
   // Read the current step aloud (accommodation-aware), one path shared by
   // the prompt card's control, the support sheet and the AAC "Again please".
@@ -762,6 +777,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       independent: evidence && gradedTotal > 0 ? { solo: evidence.solo, total: gradedTotal } : null,
       goal: session.lessonGoal?.goal?.trim() || null,
     } : null);
+    leaveGuardRelease.current?.();
     navigate("complete", { mode: "replace", stageTutor: stageTutor ?? null });
   };
   let body: React.ReactNode;
