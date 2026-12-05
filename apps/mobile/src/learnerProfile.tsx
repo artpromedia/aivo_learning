@@ -205,7 +205,7 @@ export function LearnerProfileProvider({
         ? a11yFor(SUPPORT_LEVEL_BY_PROFILE[presentationMode], systemReduceMotion)
         : safeUnknownA11y(level, systemReduceMotion),
     }),
-    [tierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, systemReduceMotion],
+    [tierId, setTierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, systemReduceMotion],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

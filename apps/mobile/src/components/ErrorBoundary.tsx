@@ -126,7 +126,7 @@ type UpdateCheckStatus = "idle" | "checking" | "upToDate" | "unavailable" | "err
  */
 async function checkAndApplyOtaUpdate(): Promise<UpdateCheckStatus> {
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const Updates = require("expo-updates") as {
       isEnabled?: boolean;
       checkForUpdateAsync?: () => Promise<{ isAvailable?: boolean }>;

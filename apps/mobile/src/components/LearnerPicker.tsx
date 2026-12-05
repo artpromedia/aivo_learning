@@ -153,15 +153,19 @@ export function useGuardianLearners(opts: { permission?: string } = {}): ScopedL
     [isCaregiver, effective],
   );
   const permitted = opts.permission ? can(opts.permission) : true;
+  const { reload: reloadGrantRefs } = grantRefs;
+  const { reload: reloadCgLearners } = cgLearners;
+  const { reload: reloadEffective } = effectiveR;
+  const { reload: reloadRoster } = roster;
   const retry = React.useCallback(() => {
     if (isCaregiver) {
-      grantRefs.reload();
-      cgLearners.reload();
-      effectiveR.reload();
+      reloadGrantRefs();
+      reloadCgLearners();
+      reloadEffective();
     } else {
-      roster.reload();
+      reloadRoster();
     }
-  }, [isCaregiver, grantRefs.reload, cgLearners.reload, effectiveR.reload, roster.reload]);
+  }, [isCaregiver, reloadGrantRefs, reloadCgLearners, reloadEffective, reloadRoster]);
 
   return {
     scope: isCaregiver ? "caregiver" : "parent",
