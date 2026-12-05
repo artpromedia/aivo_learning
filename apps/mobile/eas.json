@@ -38,6 +38,7 @@
       "autoIncrement": true,
       "distribution": "store",
       "env": {
+        "EXPO_PUBLIC_ENV": "production",
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
@@ -51,6 +52,7 @@
       "extends": "production",
       "channel": "production-focus-future",
       "env": {
+        "EXPO_PUBLIC_ENV": "production",
         "EXPO_PUBLIC_API_URL": "https://app.aivolearning.com",
         "EXPO_PUBLIC_DISTRIBUTION": "play",
         "EXPO_PUBLIC_AUTH_PROVIDER": "dual",
