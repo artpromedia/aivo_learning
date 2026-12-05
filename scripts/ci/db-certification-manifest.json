@@ -1426,6 +1426,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/cc6-teacher-material.test.ts",
+          "shard": 3,
+          "minCases": 6
+        },
+        {
           "file": "tests/cc9-reserve-curriculum-check.test.ts",
           "shard": 3,
           "minCases": 10

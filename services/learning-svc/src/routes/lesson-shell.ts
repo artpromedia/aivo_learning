@@ -599,6 +599,7 @@ import { fetchCurriculumVersion } from "../services/curriculum-version-client.js
 import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
+import { fetchTeacherMaterial } from "../services/teacher-material.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -5013,6 +5014,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const authoredBound =
           selection.context.objectiveBinding === "target" ||
           selection.context.objectiveBinding === "bridge";
+        // CC6: the teacher's material for the unit objective this lesson
+        // teaches (off unless LEARNING_TEACHER_MATERIAL=on; [] on any failure).
+        const teacherMaterial = await fetchTeacherMaterial({ tenantId, contract: instructionContract });
         const generationCell = {
             tutorSlug,
             subject: identity.subject,
@@ -5053,6 +5057,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // CR-E: the concept bundle's reviewed distinctions, corrections
             // and glossary, as quoted source material under its pinned id.
             ...(conceptLessonGenerated ? { sourceMaterials: conceptBundleGroundingMaterials(conceptBundle!) } : {}),
+            ...(teacherMaterial.length > 0 ? { teacherMaterial } : {}),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
