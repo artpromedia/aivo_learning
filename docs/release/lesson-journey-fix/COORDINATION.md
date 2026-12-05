@@ -100,7 +100,7 @@ Ask the lead for a number before writing a migration.
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
 | CC9 | S4 | Claude Code | 2 | todo | |
 | CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
-| CC11 | S5 (classwork) | Claude Code | 2 | todo | |
+| CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
 | CX2 | M2 | Codex | 3 | done | `54731ba4` |
@@ -593,3 +593,17 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - family-svc: `curriculum-review-reminders` 5/5, `curriculum-hub-states` 20/20, `parent-curriculum-workspace` 8/8, `bx06-objective-mapping` 17/17; comms-svc `curriculum-update-templates` 9/9. No skips.
   - brain-svc: Codex's CX8 pytest set, 282 passed, 0 skipped, with `AIVO_TEST_DATABASE_URL` set.
   - Not run: the full family-svc, brain-svc and identity-svc suites, and Codex's catalogue run (`test_jurisdiction.py`, `test_bx10_state_standards.py`).
+
+### Claude Code, 2026-12-05 04:55 UTC, CC11 (S5 classwork)
+
+- `75f1e09b` adds `taughtCurriculumPins(bundle)` in `services/learning-svc/src/services/instructional-target.ts`. When the planner target came from approved classwork (`plannerTargetSource === "external_alignment"`), it returns the target's version, unit and single objective id; for every other source it returns the resolver's columns unchanged. An alignment target with no objective id falls back to the resolver's columns.
+- The Lesson Shell (`src/routes/lesson-shell.ts`) uses it for the session row's `curriculum_version_id`, `curriculum_unit_id` and `curriculum_objective_ids`, and for the instruction contract's `curriculum.curriculumVersionId`, `unitId` and `objectiveId`. Completion's LMS `unitId` reads the row, so it follows. Supplemental, concept, homework and teacher-alignment-off runs keep their existing empty pins.
+- A second defect closed by the same change: under classwork focus the contract carried the resolver's first objective id beside the aligned objective's text.
+- Not changed: weekly-plan runs still record the resolver's columns (the weekly plan block carries their objective, and coverage matches weekly plans by plan id and index). `routes/sessions.ts` already used the alignment's ids.
+- For AG and Devin: no wire or schema change. Coverage keys on `objectiveBinding.objectiveId`, which was already the aligned objective; the `curriculum_objective_ids` single-id fallback is now correct for these rows too.
+- Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`):
+  - `tests/cc11-taught-curriculum-pins.test.ts` (new, pure) 4/4.
+  - `tests/lesson-shell-curriculum.test.ts` 6/6, including the new CC11 case. With the Shell change reverted, the new case fails (the row records both unit objectives).
+  - `bx06-objective-binding` 15/15, `why-lesson-descriptor` 25/25, `sg08-teacher-constraints-generation` 6/6, `teacher-target-preview` 3/3, `cc5-instructional-target` 7/7.
+  - learning-svc `tsc --noEmit` pass; adaptive and curriculum-target no-bypass gates pass; `check-manifest` pass.
+  - Not run: eslint (this service has no flat config, so eslint exits on configuration), the full learning-svc suite.
