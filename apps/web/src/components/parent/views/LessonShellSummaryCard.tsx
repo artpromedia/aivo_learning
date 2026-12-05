@@ -179,12 +179,12 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         </div>
       )}
 
-      {(summary.confidence.start || summary.confidence.end) && (
+      {(summary.confidence?.start || summary.confidence?.end) && (
         <p className="mt-3 text-sm text-slate-600">
           <HeartHandshake className="mr-1 inline size-3.5 text-slate-400" aria-hidden />
           {t("confidence", {
-            start: summary.confidence.start ?? "—",
-            end: summary.confidence.end ?? "—",
+            start: summary.confidence?.start ?? "—",
+            end: summary.confidence?.end ?? "—",
           })}
         </p>
       )}

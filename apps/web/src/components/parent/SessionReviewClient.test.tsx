@@ -237,4 +237,37 @@ describe("SessionReviewClient", () => {
     );
     expect(retry).toBeTruthy();
   });
+
+  it("AG7 (I1): renders a Studio summary cleanly with content provenance and no empty optional sections", async () => {
+    getLessonShellSummary.mockResolvedValue(
+      ok({
+        ...summary({
+          lesson: "Fractions on a number line",
+          skillCode: "u.math.ccss.4-nf-a-1",
+          breaks: 0,
+          nextUp: "",
+          confidence: {},
+          flagsUsed: [],
+          supportsActive: [],
+          homeworkTie: null,
+          scored: true,
+          independent: { solo: 3, supported: 1 },
+          attempted: 4,
+        }),
+        lessonSurface: "lesson_studio",
+        contentSource: "generated",
+      } as unknown as SessionSummary),
+    );
+    await render(<SessionReviewClient learnerId="l1" sessionId="sess-studio-1" />);
+
+    expect(text()).toContain("Maya finished “Fractions on a number line” with Nova");
+    expect(text()).toContain("AI generated & safety checked");
+    expect(text()).toContain("On their own vs. with support");
+    expect(text()).not.toContain("Next step");
+    expect(text()).not.toContain("Supports used");
+    expect(text()).not.toContain("Where this lesson came from");
+    expect(text()).not.toContain("Active supports");
+    expect(text()).not.toContain("What the tutor noticed");
+    expect(text()).not.toMatch(/openai|anthropic|claude|gpt|gemini/i);
+  });
 });
