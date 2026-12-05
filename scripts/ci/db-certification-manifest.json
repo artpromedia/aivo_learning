@@ -635,11 +635,7 @@
         },
         {
           "file": "test/teacher-syllabus.test.ts",
-          "minCases": 5,
-          "tools": [
-            "tesseract",
-            "pdftoppm"
-          ]
+          "minCases": 5
         },
         {
           "file": "test/teacher-today.test.ts",

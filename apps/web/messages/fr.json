@@ -2737,7 +2737,8 @@
         "bufferTitle": "Marge intégrée",
         "energyBody": "Commence par une étape peu exigeante si tu es fatigué — l'élan se construit.",
         "energyTitle": "Bilan d'énergie",
-        "sub": "Les grandes tâches paraissent plus petites en morceaux. Coche-en une quand tu te sens prêt — pas de minuteur."
+        "sub": "Les grandes tâches paraissent plus petites en morceaux. Coche-en une quand tu te sens prêt — pas de minuteur.",
+        "empty": "Pas encore de plan. Ton enseignant ou un adulte peut en créer un."
       },
       "sel": {
         "sub": "Il n'y a pas de mauvaise réponse. Choisis celle qui te convient.",
@@ -2775,7 +2776,8 @@
         "lowStimOff": "Mode apaisé désactivé",
         "returnLesson": "Retour à ma leçon",
         "returnHome": "Retour à l'accueil",
-        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même."
+        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même.",
+        "backToLesson": "Retour à ma leçon"
       },
       "tools": {
         "breathe": {
@@ -3064,7 +3066,13 @@
         "falseLabel": "Faux",
         "savedNote": "Enregistré au fur et à mesure.",
         "notSavedNote": "Pas encore enregistré. Tes réponses sont seulement sur cet écran."
-      }
+      },
+      "leaveTitle": "Quitter ce quiz ? Tes réponses restent enregistrées sur cet appareil.",
+      "keepGoing": "Continuer",
+      "leaveQuiz": "Quitter le quiz",
+      "reviewUnanswered": "Tu n'as pas encore répondu à la question {list}.",
+      "answerThem": "Revenir et répondre",
+      "submitAnyway": "Envoyer quand même"
     },
     "lesson": {
       "servingPaused": {
@@ -3978,6 +3986,24 @@
           "notReady": "Cette leçon n’est pas encore prête. Ton travail est enregistré. Choisis autre chose pour l’instant.",
           "readyTitle": "Tu peux commencer l’une de celles-ci maintenant",
           "start": "Commencer {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Cette activité n’est pas sur ta liste pour l’instant",
+            "body": "Ton plan a changé. Retourne à l’accueil pour choisir ta prochaine activité."
+          },
+          "iepGoalRemoved": {
+            "title": "Ton parcours a changé",
+            "body": "Cette activité a été remplacée par une nouvelle étape. Retourne à l’accueil pour continuer."
+          },
+          "noIepInForce": {
+            "title": "Ta prochaine activité se prépare",
+            "body": "Reviens un peu plus tard ou retourne à l’accueil pour choisir une autre activité."
+          },
+          "profileUnavailable": {
+            "title": "Petite pause",
+            "body": "Ta place est gardée. Réessaie dans un instant."
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5951,8 @@
         "adultSetBody": "Configuré par un adulte · demande à un adulte pour le changer",
         "askFailed": "Cette demande n'est pas passée. Tu peux réessayer.",
         "cancelFailed": "Nous n'avons pas pu annuler cette demande pour l'instant."
-      }
+      },
+      "signOut": "Se déconnecter"
     },
     "recognition": {
       "ceremony": {
@@ -21876,20 +21903,25 @@
       },
       "complete": {
         "calmBreak": "Faire une pause au calme",
-        "recap": [
-          "Résolu le problème d'argent",
-          "Utilisé une droite numérique",
-          "Demandé un indice quand il le fallait"
-        ],
         "recapTitle": "Voici ce que tu as accompli",
         "seeRewards": "Voir mes récompenses",
         "sub": "Tu as fait preuve de concentration et de persévérance aujourd'hui.",
-        "title": "Devoirs terminés\nBeau travail, Jordan !",
         "growth": "progression",
         "starsEarned": "+{stars} étoiles gagnées ⭐",
         "levelSuffix": "  ·  Niveau {level}",
         "newBadge": "🏅 Nouveau badge : {names}",
-        "newBadges": "🏅 Nouveaux badges : {names}"
+        "newBadges": "🏅 Nouveaux badges : {names}",
+        "titleLesson": "Leçon terminée",
+        "titleLessonNamed": "Leçon terminée\nBeau travail, {name} !",
+        "titleHomework": "Devoirs terminés",
+        "titleHomeworkNamed": "Devoirs terminés\nBeau travail, {name} !",
+        "backToToday": "Retour à Aujourd’hui",
+        "recapGoal": "Tu as travaillé : {goal}",
+        "recapIndependent": "{solo} sur {total} réussis tout seul",
+        "recapMinutes": "{count, plural, one {# minute d’apprentissage} other {# minutes d’apprentissage}}",
+        "recapHints": "{count, plural, one {# indice utilisé} other {# indices utilisés}}",
+        "recapNoHints": "Fait sans aucun indice",
+        "recapBreaks": "{count, plural, one {# pause prise} other {# pauses prises}}"
       },
       "home": {
         "calm": "Calme",
@@ -23469,7 +23501,9 @@
         "progressStale": "Dernière mesure il y a plus de {days} jours — à revoir",
         "sessionsNoReview": "{done} sur {total} séances · aucune date de revue enregistrée",
         "sessionsNoTotal": "{done} séances travaillées · prochaine revue {review}",
-        "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée"
+        "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée",
+        "feelingsTitle": "Émotions récentes",
+        "feelingsEmpty": "Aucun relevé d'émotion ces 14 derniers jours."
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",
@@ -23674,7 +23708,7 @@
       "specialNeeds": {
         "saveError": "Impossible d'enregistrer cette tentative de soutien.",
         "title": "Aides à l'apprentissage",
-        "sub": "Les aides pour la dyslexie, la parole, la concentration et l'apprentissage socio-émotionnel se synchronisent avec le backend d'apprentissage.",
+        "sub": "Entraîne-toi à lire, parler, te concentrer et dire ce que tu ressens.",
         "dyslexia": "Lecture",
         "slp": "Parole",
         "ef": "Concentration",
@@ -23684,7 +23718,6 @@
         "speechTrialSaved": "Essai de parole enregistré.",
         "focusStepUpdated": "Étape de concentration mise à jour.",
         "emotionCheckInSaved": "Bilan « {emotion} » enregistré.",
-        "masteryToGate": "{pct}% jusqu'au palier {gate}",
         "blend": "Assemble {sound}",
         "gotIt": "Compris",
         "practiceAgain": "S'entraîner encore",
@@ -23692,7 +23725,25 @@
         "trialsRecorded": "{trials} essais enregistrés",
         "recordTrial": "Enregistrer l'essai",
         "ok": "OK",
-        "howAreYouFeeling": "Comment te sens-tu ?"
+        "howAreYouFeeling": "Comment te sens-tu ?",
+        "speechUnavailable": "L’entraînement à la parole ne peut pas encore enregistrer tes essais. Continue à t’entraîner à voix haute !",
+        "skillLevel": "Lecture · Niveau {level}",
+        "hearIt": "Écouter",
+        "focusEmpty": "Pas encore de plan. Ton enseignant ou un adulte peut en créer un.",
+        "calmBreak": "Faire une pause calme",
+        "tellGrownUp": "Le dire à un adulte",
+        "tellGrownUpBody": "Trouve un adulte de confiance et dis-lui ce que tu ressens.",
+        "messageCalming": "Merci de me l'avoir dit. C'est normal de ressentir ça.",
+        "messagePositive": "Merci de m'avoir dit comment tu vas !",
+        "speechPractice": "Écoute, puis dis-le à voix haute.",
+        "feeling": {
+          "happy": "Content",
+          "calm": "Calme",
+          "worried": "Inquiet",
+          "sad": "Triste",
+          "frustrated": "Frustré",
+          "tired": "Fatigué"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Secteur",
@@ -23968,7 +24019,12 @@
           "continue": "Continuer",
           "skip": "Je n'en ai pas / passer pour l'instant"
         },
-        "continueToPlan": "Continuer vers le choix du forfait"
+        "continueToPlan": "Continuer vers le choix du forfait",
+        "pinConfirm": "Saisissez à nouveau le même code pour le confirmer pour {who}.",
+        "pinMismatch": "Les deux codes ne correspondent pas. Saisissez un nouveau code, puis confirmez-le.",
+        "pinSaved": "Le code de {who} est prêt.",
+        "handOff": "Donner l’appareil à {who}",
+        "backHome": "Retour à l’accueil"
       },
       "homework": {
         "genericError": "Hmm, ça n’a pas marché — réessayons.",
@@ -25061,7 +25117,8 @@
         "tryAgain": "Réessayer"
       },
       "pinPad": {
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "refused": "Ce code n’a pas marché. Réessaie."
       },
       "switchScan": {
         "scanning": "Balayage · {index}/{total}",
@@ -25074,7 +25131,9 @@
       "tutorSurface": {
         "sayOrType": "Dites ou saisissez votre réponse",
         "typeAnswer": "Saisissez votre réponse",
-        "submit": "Envoyer"
+        "submit": "Envoyer",
+        "choiceYes": "Oui",
+        "choiceNotYet": "Pas encore"
       },
       "learnerHeader": {
         "safeSpace": "Espace sûr",
@@ -33777,7 +33836,12 @@
         },
         "notCounted": "{count, plural, one {# évaluation n’est pas encore comptée} other {# évaluations ne sont pas encore comptées}}",
         "note": "Chaque objectif ne montre que son propre travail évalué. Finir le projet ne veut pas dire que tous les objectifs sont atteints."
-      }
+      },
+      "draftChoiceTitle": "Tu as des modifications qui ne sont pas encore enregistrées.",
+      "keepDraft": "Garder mes nouvelles modifications",
+      "useSaved": "Utiliser mon travail enregistré",
+      "nothingToSave": "Rien de nouveau à enregistrer pour l'instant.",
+      "emptyNotSaved": "Écris quelque chose d'abord. Ton travail enregistré est toujours là."
     },
     "voice": {
       "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.",

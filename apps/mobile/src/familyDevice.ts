@@ -103,6 +103,21 @@ export async function rememberDeviceFamily(parentId: string): Promise<void> {
   }
 }
 
+/** RT-02: store a roster the caller already read (parent home, onboarding)
+ *  without a second fetch, so a learner added after sign-in is on the picker. */
+export async function storeDeviceFamily(parentId: string, learners: readonly { id: string; firstName: string }[]): Promise<void> {
+  if (!parentId) return;
+  const family: DeviceFamily = { parentId, learners: learners.map((l) => ({ id: l.id, firstName: l.firstName })) };
+  memoryFamily = family;
+  memoryOutcome = family.learners.length > 0 ? "ok" : "roster-empty";
+  try {
+    await SecureStore.setItemAsync(FAMILY_KEY, JSON.stringify(family));
+    await SecureStore.setItemAsync(FAMILY_OUTCOME_KEY, memoryOutcome);
+  } catch {
+    /* durability only: this session still has the family in memory */
+  }
+}
+
 /** Why the device has (or lacks) a remembered family. Diagnostics only. */
 export async function loadDeviceFamilyOutcome(): Promise<FamilyMemoryOutcome> {
   try {

@@ -2737,7 +2737,8 @@
         "bufferTitle": "Puffer eingebaut",
         "energyBody": "Starte mit einem energiearmen Schritt, wenn du müde bist – die Dynamik baut sich auf.",
         "energyTitle": "Energie-Check",
-        "sub": "Große Aufgaben fühlen sich in Häppchen kleiner an. Hake eine ab, wann immer du bereit bist – kein Timer."
+        "sub": "Große Aufgaben fühlen sich in Häppchen kleiner an. Hake eine ab, wann immer du bereit bist – kein Timer.",
+        "empty": "Noch kein Plan. Deine Lehrkraft oder ein Erwachsener kann einen anlegen."
       },
       "sel": {
         "sub": "Es gibt keine falsche Antwort. Wähle die, die passt.",
@@ -2775,7 +2776,8 @@
         "lowStimOff": "Reizarm aus",
         "returnLesson": "Zurück zu meiner Lektion",
         "returnHome": "Zurück zur Startseite",
-        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem."
+        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem.",
+        "backToLesson": "Zurück zu meiner Lektion"
       },
       "tools": {
         "breathe": {
@@ -3064,7 +3066,13 @@
         "falseLabel": "Falsch",
         "savedNote": "Wird laufend gespeichert.",
         "notSavedNote": "Noch nicht gespeichert. Deine Antworten sind nur auf diesem Bildschirm."
-      }
+      },
+      "leaveTitle": "Dieses Quiz verlassen? Deine Antworten bleiben auf diesem Gerät gespeichert.",
+      "keepGoing": "Weitermachen",
+      "leaveQuiz": "Quiz verlassen",
+      "reviewUnanswered": "Du hast Frage {list} noch nicht beantwortet.",
+      "answerThem": "Zurück und antworten",
+      "submitAnyway": "Trotzdem abgeben"
     },
     "lesson": {
       "servingPaused": {
@@ -3978,6 +3986,24 @@
           "notReady": "Diese Lektion ist noch nicht bereit. Deine Arbeit ist gespeichert. Wähle fürs Erste etwas anderes.",
           "readyTitle": "Damit kannst du jetzt anfangen",
           "start": "{subject} starten"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Diese Aufgabe ist gerade nicht auf deiner Liste",
+            "body": "Dein Lernplan wurde geändert. Geh zurück zum Start und such dir die nächste Aufgabe aus."
+          },
+          "iepGoalRemoved": {
+            "title": "Dein Lernweg wurde geändert",
+            "body": "Diese Aufgabe wurde durch einen neuen Schritt ersetzt. Geh zurück zum Start, um weiterzumachen."
+          },
+          "noIepInForce": {
+            "title": "Deine nächste Aufgabe wird vorbereitet",
+            "body": "Schau gleich noch einmal vorbei oder such dir am Start eine andere Aufgabe aus."
+          },
+          "profileUnavailable": {
+            "title": "Kurze Pause",
+            "body": "Deine Stelle ist gespeichert. Versuch es gleich noch einmal."
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5951,8 @@
         "adultSetBody": "Von einem Erwachsenen eingerichtet · bitte einen Erwachsenen, es zu ändern",
         "askFailed": "Diese Anfrage ist nicht angekommen. Du kannst es noch mal versuchen.",
         "cancelFailed": "Wir konnten diese Anfrage gerade nicht zurücknehmen."
-      }
+      },
+      "signOut": "Abmelden"
     },
     "recognition": {
       "ceremony": {
@@ -21876,20 +21903,25 @@
       },
       "complete": {
         "calmBreak": "Mach eine ruhige Pause",
-        "recap": [
-          "Die Textaufgabe zum Geld gelöst",
-          "Einen Zahlenstrahl verwendet",
-          "Bei Bedarf um einen Tipp gebeten"
-        ],
         "recapTitle": "Das hast du geschafft",
         "seeRewards": "Meine Belohnungen ansehen",
         "sub": "Du hast heute Konzentration und Ausdauer gezeigt.",
-        "title": "Hausaufgabe erledigt\nTolle Arbeit, Jordan!",
         "growth": "Fortschritt",
         "starsEarned": "+{stars} Sterne verdient ⭐",
         "levelSuffix": "  ·  Stufe {level}",
         "newBadge": "🏅 Neues Abzeichen: {names}",
-        "newBadges": "🏅 Neue Abzeichen: {names}"
+        "newBadges": "🏅 Neue Abzeichen: {names}",
+        "titleLesson": "Lektion geschafft",
+        "titleLessonNamed": "Lektion geschafft\nTolle Arbeit, {name}!",
+        "titleHomework": "Hausaufgabe erledigt",
+        "titleHomeworkNamed": "Hausaufgabe erledigt\nTolle Arbeit, {name}!",
+        "backToToday": "Zurück zu Heute",
+        "recapGoal": "Geübt: {goal}",
+        "recapIndependent": "{solo} von {total} allein geschafft",
+        "recapMinutes": "{count, plural, one {# Minute gelernt} other {# Minuten gelernt}}",
+        "recapHints": "{count, plural, one {# Tipp benutzt} other {# Tipps benutzt}}",
+        "recapNoHints": "Ganz ohne Tipps geschafft",
+        "recapBreaks": "{count, plural, one {# Pause gemacht} other {# Pausen gemacht}}"
       },
       "home": {
         "calm": "Ruhe",
@@ -23469,7 +23501,9 @@
         "progressStale": "Letzte Messung vor über {days} Tagen – Überprüfung fällig",
         "sessionsNoReview": "{done} von {total} Sitzungen · kein Überprüfungstermin erfasst",
         "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
-        "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst"
+        "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst",
+        "feelingsTitle": "Gefühle zuletzt",
+        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",
@@ -23674,7 +23708,7 @@
       "specialNeeds": {
         "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
         "title": "Lernhilfen",
-        "sub": "Hilfen für Legasthenie, Sprache, Konzentration und soziales-emotionales Lernen werden mit dem Lern-Backend synchronisiert.",
+        "sub": "Übe Lesen, Sprechen, Konzentration und Gefühle.",
         "dyslexia": "Lesen",
         "slp": "Sprache",
         "ef": "Konzentration",
@@ -23684,7 +23718,6 @@
         "speechTrialSaved": "Sprechversuch gespeichert.",
         "focusStepUpdated": "Konzentrationsschritt aktualisiert.",
         "emotionCheckInSaved": "Check-in „{emotion}“ gespeichert.",
-        "masteryToGate": "{pct}% bis Stufe {gate}",
         "blend": "Verbinde {sound}",
         "gotIt": "Verstanden",
         "practiceAgain": "Noch einmal üben",
@@ -23692,7 +23725,25 @@
         "trialsRecorded": "{trials} Versuche erfasst",
         "recordTrial": "Versuch erfassen",
         "ok": "OK",
-        "howAreYouFeeling": "Wie fühlst du dich?"
+        "howAreYouFeeling": "Wie fühlst du dich?",
+        "speechUnavailable": "Die Sprechübung kann Versuche noch nicht speichern. Übe weiter laut!",
+        "skillLevel": "Lesen · Stufe {level}",
+        "hearIt": "Anhören",
+        "focusEmpty": "Noch kein Plan. Deine Lehrkraft oder ein Erwachsener kann einen anlegen.",
+        "calmBreak": "Eine ruhige Pause machen",
+        "tellGrownUp": "Einem Erwachsenen sagen",
+        "tellGrownUpBody": "Such dir einen Erwachsenen, dem du vertraust, und erzähl, wie du dich fühlst.",
+        "messageCalming": "Danke, dass du es mir sagst. Es ist okay, sich so zu fühlen.",
+        "messagePositive": "Danke, dass du es mir sagst!",
+        "speechPractice": "Hör zu und sag es dann laut.",
+        "feeling": {
+          "happy": "Fröhlich",
+          "calm": "Ruhig",
+          "worried": "Besorgt",
+          "sad": "Traurig",
+          "frustrated": "Frustriert",
+          "tired": "Müde"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Bezirk",
@@ -23968,7 +24019,12 @@
           "continue": "Weiter",
           "skip": "Ich habe keins / vorerst überspringen"
         },
-        "continueToPlan": "Weiter zur Tarifauswahl"
+        "continueToPlan": "Weiter zur Tarifauswahl",
+        "pinConfirm": "Geben Sie dieselbe PIN noch einmal ein, um sie für {who} zu bestätigen.",
+        "pinMismatch": "Die beiden PINs stimmen nicht überein. Geben Sie eine neue PIN ein und bestätigen Sie sie.",
+        "pinSaved": "Die PIN von {who} ist bereit.",
+        "handOff": "Gerät an {who} übergeben",
+        "backHome": "Zurück zur Startseite"
       },
       "homework": {
         "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
@@ -25061,7 +25117,8 @@
         "tryAgain": "Erneut versuchen"
       },
       "pinPad": {
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "refused": "Diese PIN hat nicht geklappt. Versuch es noch einmal."
       },
       "switchScan": {
         "scanning": "Abtasten · {index}/{total}",
@@ -25074,7 +25131,9 @@
       "tutorSurface": {
         "sayOrType": "Antwort sagen oder tippen",
         "typeAnswer": "Antwort eingeben",
-        "submit": "Absenden"
+        "submit": "Absenden",
+        "choiceYes": "Ja",
+        "choiceNotYet": "Noch nicht"
       },
       "learnerHeader": {
         "safeSpace": "Sicherer Raum",
@@ -33777,7 +33836,12 @@
         },
         "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
         "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
-      }
+      },
+      "draftChoiceTitle": "Du hast Änderungen, die noch nicht gespeichert sind.",
+      "keepDraft": "Meine neuen Änderungen behalten",
+      "useSaved": "Meine gespeicherte Arbeit verwenden",
+      "nothingToSave": "Noch nichts Neues zum Speichern.",
+      "emptyNotSaved": "Schreib zuerst etwas. Deine gespeicherte Arbeit ist noch da."
     },
     "voice": {
       "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.",

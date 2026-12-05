@@ -35,19 +35,20 @@ patches:
   # production runs DUAL. The publishable key is NOT set here — it arrives via
   # aivo-common-env from Vault (aivo-prod/identity).
   #
-  # SMS: ON. The precondition this comment used to wait on is met — the
-  # production Clerk instance has phone identification enabled as a first
-  # factor. This flag decides only whether AIVO SURFACES the phone lane; what
-  # Clerk will actually DELIVER is the dashboard country allowlist, which is
-  # the primary anti-pumping defense and must be set (US + CA at launch)
-  # BEFORE this reaches production traffic — docs/auth/clerk-sms-operations.md
-  # §2. Keep this in lockstep with CLERK_SMS_ENABLED in the identity chart's
-  # values-production.yaml.
+  # SMS: OFF for the account entry v2 launch (decision D1, 2026-12-05).
+  # docs/auth/account-entry-v2-release.md step 2 turns off Clerk phone sign-up,
+  # phone sign-in and phone-based reset for the v2 cohort, and v2 now ships to
+  # everyone. Phone-dependent adults are resolved first (release doc step 3,
+  # report-only migration run). Keep this in lockstep with CLERK_SMS_ENABLED in
+  # the identity chart's values-production.yaml and with
+  # EXPO_PUBLIC_CLERK_SMS_ENABLED in the eas.json production profile. Turning
+  # it back on also needs the Clerk dashboard country allowlist (US + CA) per
+  # docs/auth/clerk-sms-operations.md §2.
   - target: { kind: ConfigMap, name: aivo-web-flags }
     patch: |
       - { op: replace, path: /data/AUTH_PROVIDER, value: "dual" }
       - { op: replace, path: /data/NEXT_PUBLIC_AUTH_PROVIDER, value: "dual" }
-      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "true" }
+      - { op: replace, path: /data/CLERK_SMS_ENABLED, value: "false" }
       # Web fixture routes: NEVER in production. The base already ships these
       # fail-closed values — re-pinned here so a base edit can never silently
       # open the /api/__test__ surface on the production web pods.

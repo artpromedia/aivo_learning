@@ -548,6 +548,13 @@ export const FOCUS_ENABLED_ENV = "EXPO_PUBLIC_FOCUS_ENABLED" as const;
 /** Name of the prebuild flag that adds the iOS Focus entitlements/extensions. */
 export const FOCUS_IOS_NATIVE_ENV = "AIVO_FOCUS_IOS" as const;
 
+/**
+ * Name of the prebuild switch that links the AIVO Pad Lesson Lock module on
+ * Android (device-admin receiver, provisioning activity, lockTaskMode).
+ * Decision D8: never set by a store profile; the Play build ships without it.
+ */
+export const LESSON_LOCK_ANDROID_NATIVE_ENV = "AIVO_LESSON_LOCK_ANDROID" as const;
+
 /** Add-on ids that a given release profile may sell. */
 export function addOnIdsForRelease(
   profile: MobileReleaseProfile,

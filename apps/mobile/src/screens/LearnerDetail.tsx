@@ -13,6 +13,7 @@ import { listPendingProfileRecommendations, requiresPlacementConsent } from "@/l
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
+import { GuardianPinReset } from "@mobile/screens/GuardianPinReset";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { OversightCard } from "@mobile/components/OversightCard";
@@ -53,7 +54,7 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, setScreen, navigate } = useApp();
+  const { detail, role, setScreen, navigate, currentUser } = useApp();
   const learnerApiId = useLearnerApiId();
   const intent = useRouteIntent("learner-detail");
   const t = useTranslations("mobile.pages.learnerDetail");
@@ -269,6 +270,13 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
                       {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
+                      {/* RT-26: set or reset this learner's PIN in every flag state. */}
+                      {role === "parent" && currentUser && id ? (
+                        <View testID="learner-detail-pin">
+                          <GuardianPinReset parentId={currentUser.userId} requested={id} defaultOpen={false} />
+                        </View>
+                      ) : null}
+                      {role === "parent" && id ? <RecentFeelingsCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
                         : null}
@@ -1243,3 +1251,27 @@ const s = StyleSheet.create({
   teamName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
   teamEmail: { fontSize: 12, color: C.muted },
 });
+
+/** RT-04 (lead addendum): the learner's recent Feelings check-ins, read through the Special Needs route. */
+export function RecentFeelingsCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
+  const tf = useTranslations("mobile.pages.specialNeeds");
+  const r = useData(() => api.getSpecialNeeds(learnerId), [learnerId], null);
+  if (r.status !== "success") return null;
+  const items = r.data?.recentCheckins ?? [];
+  return (
+    <View testID="learner-detail-feelings" style={{ marginTop: 16 }}>
+      <Text style={{ fontFamily: FONT.headingMd, fontSize: 17, color: C.ink }}>{t("feelingsTitle")}</Text>
+      {items.length === 0 ? (
+        <Text testID="learner-detail-feelings-empty" style={{ color: C.muted, marginTop: 6 }}>{t("feelingsEmpty")}</Text>
+      ) : (
+        items.map((c) => (
+          <View key={`${c.code}-${c.at}`} testID="learner-detail-feeling-row" style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.divider }}>
+            <Text style={{ color: C.ink, fontWeight: "700" }}>{tf(`feeling.${c.code}`)}</Text>
+            <Text style={{ color: C.muted }}>{new Date(c.at).toLocaleString()}</Text>
+          </View>
+        ))
+      )}
+    </View>
+  );
+}

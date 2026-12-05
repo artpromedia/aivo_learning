@@ -655,8 +655,9 @@ export interface LoraTrainResult {
 // ============================================================================
 export interface VaktBeat { icon: string; label: string; mode: string }
 export interface AdaptLevel { level: string; detail: string; current: boolean }
+/** RT-04: `skillCode` + `level` are what clients translate; `skillLabel` is the English fallback. */
 export interface DyslexiaSession {
-  skillLabel: string; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
+  skillLabel: string; skillCode: "reading_og"; level: "L1" | "L2" | "L3" | "L4" | "L5"; sound: string; word: string; letters: string[]; vakt: VaktBeat[];
   masteryPct: number; gate: number; gateReached: boolean; adapts: AdaptLevel[];
 }
 /** `scoringAvailable`: whether this flow can currently produce a genuine (non-fabricated) pronunciation
@@ -671,9 +672,14 @@ export interface SlpDetail {
 }
 export interface EfStep { n: number; title: string; time: string; energy: string; done: boolean }
 export interface EfPlan { title: string; dueLabel: string; steps: EfStep[] }
-export interface SelOption { emoji: string; label: string }
-export interface SelCheckin { options: SelOption[]; picked?: string; message?: string }
-export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan; sel: SelCheckin }
+export type SelEmotionCode = "happy" | "calm" | "worried" | "sad" | "frustrated" | "tired";
+/** RT-04: `code` / `picked` / `messageCode` are stable codes; `label` / `message` are the English fallback. */
+export interface SelOption { code: SelEmotionCode; emoji: string; label: string }
+export interface SelCheckin { options: SelOption[]; picked?: SelEmotionCode; message?: string; messageCode?: "calming" | "positive" }
+export interface SelCheckinEntry { code: SelEmotionCode; at: string }
+/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). `recentCheckins` is
+ *  present only for an adult caller (14 days, newest first, at most 30); never for the learner. */
+export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan | null; sel: SelCheckin; recentCheckins?: SelCheckinEntry[] }
 
 // ============================================================================
 // Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs

@@ -5,8 +5,21 @@
  */
 import { supportReasonHeader } from "../support-reason";
 import type { Result } from "@/lib/contracts/types";
-import { apiUrl, authHeaders } from "./base";
+import { apiUrl, authHeaders, currentUnauthorizedHandler } from "./base";
 import { fetchWithDeadline, READ_TIMEOUT_MS, timeoutError, WRITE_TIMEOUT_MS } from "./timeout";
+
+/** RT-27: one refresh + one retry on a 401 when an unauthorized handler is installed. */
+async function fetchWithAuthRetry(
+  url: string,
+  init: () => RequestInit,
+  options: Parameters<typeof fetchWithDeadline>[2],
+): ReturnType<typeof fetchWithDeadline> {
+  const outcome = await fetchWithDeadline(url, init(), options);
+  const handler = currentUnauthorizedHandler();
+  if (!handler || outcome.kind !== "response" || outcome.res.status !== 401) return outcome;
+  const refreshed = await handler().catch(() => false);
+  return refreshed ? fetchWithDeadline(url, init(), options) : outcome;
+}
 
 export function fixtureFallbackEnabled(): boolean {
   try {
@@ -87,12 +100,12 @@ export async function viaService<W, T>(
   fallback: () => Promise<Result<T>>,
   options?: { contractErrors?: boolean; timeoutMs?: number; signal?: AbortSignal; supportReason?: string },
 ): Promise<Result<T>> {
-  const outcome = await fetchWithDeadline(
+  const outcome = await fetchWithAuthRetry(
     apiUrl(`/api/bff/${svc}${path}`),
-    {
+    () => ({
       headers: { accept: "application/json", ...supportReasonHeader(options?.supportReason), ...authHeaders() },
       signal: options?.signal,
-    },
+    }),
     { timeoutMs: options?.timeoutMs ?? READ_TIMEOUT_MS, retry: true },
   );
   if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);
@@ -181,9 +194,9 @@ export async function viaServiceWrite<W, T>(
   adapt: (wire: W) => T,
   fallback: () => Promise<Result<T>>,
 ): Promise<Result<T>> {
-  const outcome = await fetchWithDeadline(
+  const outcome = await fetchWithAuthRetry(
     apiUrl(`/api/bff/${svc}${path}`),
-    {
+    () => ({
       method: init.method,
       signal: init.signal,
       headers: {
@@ -199,7 +212,7 @@ export async function viaServiceWrite<W, T>(
           : init.contentType
             ? (init.body as BodyInit)
             : JSON.stringify(init.body),
-    },
+    }),
     { timeoutMs: init.timeoutMs ?? WRITE_TIMEOUT_MS, retry: false },
   );
   if (outcome.kind !== "response") return transportFailure<T>(svc, outcome.kind, fallback);

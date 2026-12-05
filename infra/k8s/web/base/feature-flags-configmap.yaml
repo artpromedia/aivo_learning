@@ -190,8 +190,12 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
-  # Enable with identity and workforce after the account-entry rehearsal.
-  AIVO_AUTH_ENTRY_V2: "false"
+  # ON for launch (decision D1, 2026-12-05): account entry v2 ships, together
+  # with identity (infra/k8s/base/enterprise) and platform-admin. Deploy only
+  # after steps 1-2 of docs/auth/account-entry-v2-release.md (migrations, Clerk
+  # instance configuration, report-only migration run). Rollback: "false" in
+  # all three maps together (scripts/ci/check-flag-parity.mjs enforces it).
+  AIVO_AUTH_ENTRY_V2: "true"
   # ── Marketing approval flags (apps/web/src/lib/marketing/flags.ts) ────────
   # They gate what PUBLIC pages may show: annual pricing, scholarships, the
   # pilot offer, Focus/Pad readiness, assurance statuses (SOC 2, pentest,

@@ -139,6 +139,10 @@ test("the fingerprint covers the platform, what the build bakes in, the runner i
     assert.notEqual(keyOf(repo.dir, "android", { ...ENV, ImageOS: "macos15" }), base, "the runner image");
     assert.equal(keyOf(repo.dir, "android", { ...ENV, GITHUB_RUN_ID: "1", HOME: "/x", PATH: "/y" }), base, "unrelated environment");
     assert.deepEqual(environmentInputs({ EXPO_PUBLIC_B: "2", EXPO_PUBLIC_A: "1", OTHER: "x" }), ["EXPO_PUBLIC_A=1", "EXPO_PUBLIC_B=2", "ImageOS=", "ImageVersion="]);
+    assert.deepEqual(
+      environmentInputs({ AIVO_LESSON_LOCK_ANDROID: "1", EXPO_PUBLIC_A: "1" }),
+      ["AIVO_LESSON_LOCK_ANDROID=1", "EXPO_PUBLIC_A=1", "ImageOS=", "ImageVersion="],
+    );
     assert.throws(() => fingerprint({ platform: "windows", repo: repo.dir, env: ENV }), /android or ios/);
     assert.match(CACHE_EPOCH, /^\d+$/);
   } finally {

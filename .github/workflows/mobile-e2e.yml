@@ -1713,6 +1713,20 @@ jobs:
           path: ${{ runner.temp }}/android-binary
           key: mobile-e2e-binary-android-${{ steps.binary.outputs.key }}
 
+      # Decision D8: this APK is built without AIVO_LESSON_LOCK_ANDROID, the
+      # same native configuration as the Play Store build, so its merged
+      # manifest must carry no Lesson Lock receiver, provisioning activity or
+      # lockTaskMode. Checked on fresh and reused binaries alike.
+      - name: Assert the Play-configuration manifest has no Lesson Lock (D8)
+        run: |
+          set -euo pipefail
+          checker="$GITHUB_WORKSPACE/scripts/ci/check-play-manifest.mjs"
+          if [ ! -f "$checker" ]; then
+            echo "::warning::this release predates check-play-manifest.mjs (decision D8); manifest not checked"
+            exit 0
+          fi
+          node "$checker" --apk "$RUNNER_TEMP/android-binary/app-release.apk"
+
       # Stage FLAT: multi-root upload paths reproduce the directory tree up
       # to the least common ancestor, which would bury the APK four levels
       # deep in every consumer. One flat dir → one flat artifact.

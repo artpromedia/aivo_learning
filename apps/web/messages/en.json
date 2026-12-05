@@ -6816,7 +6816,8 @@
         "lowStimOff": "Low-stimulation off",
         "returnLesson": "Back to my lesson",
         "returnHome": "Back to home",
-        "offline": "You're offline. Every tool here still works."
+        "offline": "You're offline. Every tool here still works.",
+        "backToLesson": "Back to my lesson"
       },
       "tools": {
         "breathe": {
@@ -7036,7 +7037,8 @@
         "energyTitle": "Energy check",
         "energyBody": "Start with a low-energy step if youre tired, momentum builds.",
         "bufferTitle": "Buffer built in",
-        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one."
+        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one.",
+        "empty": "No plan yet. Your teacher or grown-up can add one."
       },
       "sel": {
         "tag": "Feelings · SEL",
@@ -7144,7 +7146,13 @@
         "falseLabel": "False",
         "savedNote": "Saved as you go.",
         "notSavedNote": "Not saved yet. Your answers are on this screen only."
-      }
+      },
+      "leaveTitle": "Leave this quiz? Your answers stay saved on this device.",
+      "keepGoing": "Keep going",
+      "leaveQuiz": "Leave quiz",
+      "reviewUnanswered": "You have not answered question {list} yet.",
+      "answerThem": "Go back and answer",
+      "submitAnyway": "Submit anyway"
     },
     "lesson": {
       "servingPaused": {
@@ -8058,6 +8066,24 @@
           "notReady": "This lesson isn't ready yet. Your work is saved. Pick something else for now.",
           "readyTitle": "You can start one of these now",
           "start": "Start {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "This activity isn't on your list right now",
+            "body": "Your learning plan was updated. Head back home to pick your next activity."
+          },
+          "iepGoalRemoved": {
+            "title": "Your learning path was updated",
+            "body": "This activity has been replaced with a newer step. Head back home to continue."
+          },
+          "noIepInForce": {
+            "title": "Your next activity is getting ready",
+            "body": "Check back in a little while or head home to pick another activity."
+          },
+          "profileUnavailable": {
+            "title": "Taking a quick pause",
+            "body": "Your place is saved. Try again in a moment."
+          }
         }
       },
       "bridge": {
@@ -10005,7 +10031,8 @@
         "adultSetBody": "Set up by an adult · ask an adult to change it",
         "askFailed": "That ask did not go through. You can try again.",
         "cancelFailed": "We could not cancel that ask just now."
-      }
+      },
+      "signOut": "Sign out"
     },
     "recognition": {
       "ceremony": {
@@ -23055,21 +23082,26 @@
         }
       },
       "complete": {
-        "title": "Homework complete\nGreat work, Jordan!",
         "sub": "You showed focus and persistence today.",
         "recapTitle": "Here's what you worked through",
-        "recap": [
-          "Solved the money word problem",
-          "Used a number line",
-          "Asked for a hint when needed"
-        ],
         "seeRewards": "See my rewards",
         "calmBreak": "Take a calm break",
         "growth": "growth",
         "starsEarned": "+{stars} stars earned ⭐",
         "levelSuffix": "  ·  Level {level}",
         "newBadge": "🏅 New badge: {names}",
-        "newBadges": "🏅 New badges: {names}"
+        "newBadges": "🏅 New badges: {names}",
+        "titleLesson": "Lesson complete",
+        "titleLessonNamed": "Lesson complete\nGreat work, {name}!",
+        "titleHomework": "Homework complete",
+        "titleHomeworkNamed": "Homework complete\nGreat work, {name}!",
+        "backToToday": "Back to Today",
+        "recapGoal": "Worked on: {goal}",
+        "recapIndependent": "Got {solo} of {total} on your own",
+        "recapMinutes": "{count, plural, one {# minute of learning} other {# minutes of learning}}",
+        "recapHints": "{count, plural, one {Used # hint} other {Used # hints}}",
+        "recapNoHints": "Did it with no hints",
+        "recapBreaks": "{count, plural, one {Took # break} other {Took # breaks}}"
       },
       "calm": {
         "title": "Take a calm moment",
@@ -24677,7 +24709,9 @@
         "progressStale": "Last measured over {days} days ago — due for review",
         "sessionsNoReview": "{done} of {total} sessions · no review date recorded",
         "sessionsNoTotal": "{done} sessions worked · next review {review}",
-        "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded"
+        "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded",
+        "feelingsTitle": "Recent feelings",
+        "feelingsEmpty": "No feelings check-ins in the last 14 days."
       },
       "brainInsights": {
         "title": "Learning insights",
@@ -24923,7 +24957,7 @@
       "specialNeeds": {
         "saveError": "Could not save that support attempt.",
         "title": "Learning supports",
-        "sub": "Dyslexia, speech, focus, and SEL supports sync with the learning backend.",
+        "sub": "Practice reading, speech, focus and feelings.",
         "dyslexia": "Reading",
         "slp": "Speech",
         "ef": "Focus",
@@ -24933,7 +24967,6 @@
         "speechTrialSaved": "Speech trial saved.",
         "focusStepUpdated": "Focus step updated.",
         "emotionCheckInSaved": "{emotion} check-in saved.",
-        "masteryToGate": "{pct}% to gate {gate}",
         "blend": "Blend {sound}",
         "gotIt": "Got it",
         "practiceAgain": "Practice again",
@@ -24941,7 +24974,25 @@
         "trialsRecorded": "{trials} trials recorded",
         "recordTrial": "Record trial",
         "ok": "OK",
-        "howAreYouFeeling": "How are you feeling?"
+        "howAreYouFeeling": "How are you feeling?",
+        "speechUnavailable": "Speech practice can't save tries yet. Keep practising out loud!",
+        "skillLevel": "Reading · Level {level}",
+        "hearIt": "Hear it",
+        "focusEmpty": "No plan yet. Your teacher or grown-up can add one.",
+        "calmBreak": "Take a calm break",
+        "tellGrownUp": "Tell a grown-up",
+        "tellGrownUpBody": "Find a grown-up you trust and tell them how you feel.",
+        "messageCalming": "Thank you for telling me. It's okay to feel that way.",
+        "messagePositive": "Thanks for checking in!",
+        "speechPractice": "Listen, then say it out loud.",
+        "feeling": {
+          "happy": "Happy",
+          "calm": "Calm",
+          "worried": "Worried",
+          "sad": "Sad",
+          "frustrated": "Frustrated",
+          "tired": "Tired"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "District",
@@ -25217,7 +25268,12 @@
           "continue": "Continue",
           "skip": "I don't have one / skip for now"
         },
-        "continueToPlan": "Continue to choose a plan"
+        "continueToPlan": "Continue to choose a plan",
+        "pinConfirm": "Enter the same PIN again to confirm it for {who}.",
+        "pinMismatch": "The two PINs didn't match. Enter a new PIN, then confirm it.",
+        "pinSaved": "{who}'s PIN is ready.",
+        "handOff": "Hand the device to {who}",
+        "backHome": "Back to home"
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -26215,7 +26271,8 @@
         "tryAgain": "Try again"
       },
       "pinPad": {
-        "delete": "Delete"
+        "delete": "Delete",
+        "refused": "That PIN didn't work. Try again."
       },
       "switchScan": {
         "scanning": "Scanning · {index}/{total}",
@@ -26228,7 +26285,9 @@
       "tutorSurface": {
         "sayOrType": "Say or type your answer",
         "typeAnswer": "Type your answer",
-        "submit": "Submit"
+        "submit": "Submit",
+        "choiceYes": "Yes",
+        "choiceNotYet": "Not yet"
       },
       "learnerHeader": {
         "safeSpace": "Safe Space",
@@ -33829,7 +33888,12 @@
         },
         "notCounted": "{count, plural, one {# review isn't counted yet} other {# reviews aren't counted yet}}",
         "note": "Each goal shows only its own reviewed work. Finishing the project doesn't mean every goal is met."
-      }
+      },
+      "draftChoiceTitle": "You have changes that are not saved yet.",
+      "keepDraft": "Keep my new changes",
+      "useSaved": "Use my saved work",
+      "nothingToSave": "Nothing new to save yet.",
+      "emptyNotSaved": "Write something first. Your saved work is still here."
     },
     "voice": {
       "goalSaveFailed": "We couldn’t save your goal yet.",

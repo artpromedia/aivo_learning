@@ -254,4 +254,6 @@ data:
   AIVO_FEATURE_IEP_CANONICAL_CUTOVER: "false"
   AIVO_FEATURE_EDFI_SEDM_61: "false"
   # Identity's account-entry routes follow the web and workforce rollout.
-  AIVO_AUTH_ENTRY_V2: "false"
+  # ON for launch (decision D1, 2026-12-05), in lockstep with aivo-web-flags
+  # and platform-admin; see docs/auth/account-entry-v2-release.md for order.
+  AIVO_AUTH_ENTRY_V2: "true"

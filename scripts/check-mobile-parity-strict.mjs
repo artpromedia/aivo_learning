@@ -146,6 +146,10 @@ const ALLOW_API_DIVERGENCE = new Set([
 //       import follow can't see it. Mobile calls the exact same api.* method;
 //       the "divergence" is a checker blind spot, not missing capability.
 const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
+  // RT-04 (lead addendum A7): mobile LearnerDetail's RecentFeelingsCard reads the Special Needs
+  // route's adult-only `recentCheckins`. The web parent page has no feelings card yet; the lead
+  // owns the web/therapist view over the same route. Remove this entry when web reads it.
+  "LearnerDetail:api.getSpecialNeeds",
   // Mobile polls its own handoff receipt; the destination web layouts emit
   // completeWebHandoff instead of polling. No destination data read diverges.
   "WebHandoff:api.getWebHandoff",

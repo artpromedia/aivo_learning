@@ -308,3 +308,29 @@ test("the config plugin refuses to ship entitlements without the JS gate", () =>
       "log and the build ships anyway",
   );
 });
+
+/* ------------------- decision D8: Lesson Lock in the Play build ------------------- */
+
+test("D8: the Lesson Lock switch is refused unless it is exactly 1 or 0, and Focus needs it on Android", async () => {
+  const { createRequire } = await import("node:module");
+  const require = createRequire(import.meta.url);
+  const { lessonLockEnabled } = require("../../plugins/withLessonLock.js") as {
+    lessonLockEnabled: (env: Record<string, string | undefined>) => boolean;
+  };
+  assert.equal(lessonLockEnabled({}), false);
+  assert.equal(lessonLockEnabled({ AIVO_LESSON_LOCK_ANDROID: "0" }), false);
+  assert.equal(lessonLockEnabled({ AIVO_LESSON_LOCK_ANDROID: "1" }), true);
+  assert.equal(lessonLockEnabled({ AIVO_LESSON_LOCK_ANDROID: "1", EXPO_PUBLIC_FOCUS_ENABLED: "true" }), true);
+  assert.throws(() => lessonLockEnabled({ AIVO_LESSON_LOCK_ANDROID: "true" }), /exactly "1" or "0"/);
+  assert.throws(() => lessonLockEnabled({ EXPO_PUBLIC_FOCUS_ENABLED: "true" }), /no lock-task module/);
+});
+
+test("D8: the Lesson Lock module is not autolinked in the committed tree and store profiles leave the switch unset", () => {
+  const moduleDir = path.resolve(MOBILE_ROOT, "modules/lesson-lock");
+  assert.equal(fs.existsSync(path.join(moduleDir, "expo-module.config.json")), false);
+  assert.equal(fs.existsSync(path.join(moduleDir, "expo-module.config.pad.json")), true);
+  const eas = JSON.parse(read("eas.json"));
+  for (const name of ["preview", "production"]) assert.equal(eas.build[name].env.AIVO_LESSON_LOCK_ANDROID, undefined, name);
+  assert.equal(eas.build["production-focus-future"].env.AIVO_LESSON_LOCK_ANDROID, "1");
+  assert.match(CONTRACT, /LESSON_LOCK_ANDROID_NATIVE_ENV = "AIVO_LESSON_LOCK_ANDROID" as const/);
+});

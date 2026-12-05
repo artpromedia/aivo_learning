@@ -186,6 +186,10 @@ function assignment(fam: Family, over: Record<string, unknown> = {}) {
     scopeType: "LEARNER",
     scopeId: fam.learnerId,
     subject: "math",
+    // The rest of the payload packages/db's publication enqueues; the route
+    // reads only the fields above and must accept these.
+    gradeLevel: GRADE,
+    authorityLevel: "teacher",
     effectiveFrom: today(),
     effectiveTo: null,
     ...over,
@@ -225,6 +229,10 @@ test("the route takes only a listed service with the service token", { skip: SKI
   const invalid = await send("curriculum.assignment.ended", { ...payload, scopeType: "PLANET" });
   assert.equal(invalid.statusCode, 400, invalid.body);
   assert.equal(JSON.parse(invalid.body).code, "invalid_event");
+  // identity-svc's drain delivers district publishes (packages/db enqueues a
+  // learning-svc twin of every brain-svc curriculum row).
+  const district = await send("curriculum.assignment.ended", payload, { ...SERVICE, "x-internal-service": "identity-svc" });
+  assert.equal(district.statusCode, 200, district.body);
 });
 
 test("[stub generation] ended: the version's lessons are withdrawn; a replay and another version's event move nothing", { skip: SKIP, timeout: 180_000 }, async () => {

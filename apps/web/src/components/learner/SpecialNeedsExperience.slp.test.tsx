@@ -64,7 +64,7 @@ function slpSession(overrides: Partial<SlpSession> = {}): SlpSession {
 function specialNeedsData(slp: SlpSession): SpecialNeedsData {
   return {
     dyslexia: {
-      skillLabel: "Reading", sound: "/sh/", word: "ship", letters: ["sh", "i", "p"],
+      skillLabel: "Reading", skillCode: "reading_og", level: "L3", sound: "/sh/", word: "ship", letters: ["sh", "i", "p"],
       vakt: [], masteryPct: 71, gate: 80, gateReached: false, adapts: [],
     },
     slp,

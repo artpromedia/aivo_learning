@@ -37,7 +37,7 @@
  * feature, and the app must not pretend otherwise.
  */
 import * as React from "react";
-import { AppState, Modal, Pressable, StyleSheet, View } from "react-native";
+import { AppState, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { OfflineOutbox } from "@/lib/offline/offlineOutbox";
 import { readJson, writeJson } from "@/lib/offline/storage";
@@ -45,7 +45,7 @@ import { apiUrl } from "@/lib/api/wire/base";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
-import { startLessonLock, stopLessonLock } from "../../modules/lesson-lock";
+import { isLessonLockNativeAvailable, startLessonLock, stopLessonLock } from "../../modules/lesson-lock";
 import {
   LessonLockController,
   type LessonLockPolicy,
@@ -114,6 +114,17 @@ async function deviceFetch(creds: DeviceCredentials, path: string, body: unknown
 interface SyncResponse {
   policies: { action: "add" | "update" | "remove"; scope: string; version: number; config?: { lessonLock?: LessonLockPolicy } }[];
   lockSession: { id: string; lessonRef: string; learnerId: string } | null;
+}
+
+/**
+ * Decision D8: an Android binary without the Lesson Lock module (the Play Store
+ * build) is not an AIVO Pad. It never self-enrolls, syncs lock policy or runs
+ * the lock watchdog, so the provider stays idle and `enabled` stays false. iOS
+ * has no module either but keeps the in-app session gate driven by server
+ * policy, so it is not affected.
+ */
+export function androidWithoutLessonLock(os: string = Platform.OS, nativeAvailable = isLessonLockNativeAvailable()): boolean {
+  return os === "android" && !nativeAvailable;
 }
 
 export function LessonLockProvider({ children }: { children: React.ReactNode }) {
@@ -228,6 +239,7 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
   // admin extras carry a one-time enrollment code — redeem it first, so the
   // Pad self-enrolls on first launch without any human input.
   React.useEffect(() => {
+    if (androidWithoutLessonLock()) return;
     let cancelled = false;
     (async () => {
       let loaded = await loadDeviceCredentials();
@@ -252,6 +264,7 @@ export function LessonLockProvider({ children }: { children: React.ReactNode }) 
 
   // Foreground watchdog: re-engage the lock and re-sync policy/lock state.
   React.useEffect(() => {
+    if (androidWithoutLessonLock()) return;
     const sub = AppState.addEventListener("change", (state) => {
       if (state !== "active") return;
       void controller.reEngage();
