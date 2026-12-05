@@ -11,7 +11,7 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
-import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell/client";
@@ -1795,9 +1795,9 @@ const s = StyleSheet.create({
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, lineHeight: 20 },
-  gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtn: { marginTop: 14, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontFamily: FONT.adultBold },
-  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnSecondaryText: { color: C.ink, fontFamily: FONT.adultBold },
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.
