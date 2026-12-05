@@ -1431,6 +1431,11 @@
           "minCases": 6
         },
         {
+          "file": "tests/cc6-studio-class-grounding.test.ts",
+          "shard": 3,
+          "minCases": 10
+        },
+        {
           "file": "tests/cc9-reserve-curriculum-check.test.ts",
           "shard": 3,
           "minCases": 10

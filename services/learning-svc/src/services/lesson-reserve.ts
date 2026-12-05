@@ -695,8 +695,12 @@ async function claimedForRequest(tx: any, m: Pick<ReserveMatch, "tenantId" | "le
 export interface ClaimOptions {
   /** The request's Idempotency-Key: a retry with the same key joins this claim (never a second one). */
   requestKey?: string | null;
-  /** Re-checks the claimed artifact (schema / compile) before it is served; false invalidates it and claims the next. */
-  accept?: (item: ReserveItem) => boolean | Promise<boolean>;
+  /**
+   * Re-checks the claimed artifact (schema / compile) before it is served;
+   * false invalidates it (`rubric_changed`) and claims the next. A reason
+   * instead of false invalidates it with that reason.
+   */
+  accept?: (item: ReserveItem) => boolean | ReserveInvalidationReason | Promise<boolean | ReserveInvalidationReason>;
 }
 
 export interface ClaimResult {
@@ -754,13 +758,15 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
       const row = rows[0];
       if (!row) return null;
       const item = itemOf(row);
-      if (!opts.accept || (await opts.accept(item))) return { item, joined: false };
+      const verdict = opts.accept ? await opts.accept(item) : true;
+      if (verdict === true) return { item, joined: false };
       // The stored artifact no longer passes the current checks: never served.
+      const reason: ReserveInvalidationReason = typeof verdict === "string" ? verdict : "rubric_changed";
       await tx.execute(sql`
-        UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'rubric_changed',
+        UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason},
                claim_request_key = NULL, claimed_at = NULL
          WHERE id = ${item.id}::uuid`);
-      countReasons([{ reason: "rubric_changed" }]);
+      countReasons([{ reason }]);
     }
     return null;
   });

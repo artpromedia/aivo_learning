@@ -78,27 +78,62 @@ export async function fetchTeacherMaterial(input: {
   env?: NodeJS.ProcessEnv;
   fetchImpl?: typeof fetch;
 }): Promise<TeacherMaterialExcerpt[]> {
-  const env = input.env ?? process.env;
-  if (!teacherMaterialEnabled(env) || !UUID_RE.test(input.tenantId)) return [];
   const ask = teacherMaterialRequestFor(input.contract);
+  if (!ask) return [];
+  return fetchTeacherMaterialFor({ tenantId: input.tenantId, ...ask, env: input.env, fetchImpl: input.fetchImpl });
+}
+
+/**
+ * The capped excerpts of one unit (and objective, when given). The caller has
+ * already decided the lesson teaches that objective: Lesson Shell through
+ * `teacherMaterialRequestFor`, Lesson Studio through its binding.
+ */
+export async function fetchTeacherMaterialFor(input: {
+  tenantId: string;
+  unitId: string;
+  objectiveId: string | null;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+}): Promise<TeacherMaterialExcerpt[]> {
+  return (await fetchTeacherMaterialOutcome(input)).excerpts;
+}
+
+/**
+ * The excerpts, and whether the answer is complete: false when family-svc
+ * could not be asked or did not answer (a timeout, a 5xx, a body that does
+ * not parse), so "no material" and "material unknown" can be told apart.
+ * Off, not configured, or a 4xx (no published material for the unit) is a
+ * complete answer with no excerpts.
+ */
+export async function fetchTeacherMaterialOutcome(input: {
+  tenantId: string;
+  unitId: string;
+  objectiveId: string | null;
+  env?: NodeJS.ProcessEnv;
+  fetchImpl?: typeof fetch;
+}): Promise<{ excerpts: TeacherMaterialExcerpt[]; complete: boolean }> {
+  const env = input.env ?? process.env;
+  const none = { excerpts: [], complete: true };
+  if (!teacherMaterialEnabled(env) || !UUID_RE.test(input.tenantId) || !UUID_RE.test(input.unitId)) return none;
   const baseUrl = (env.FAMILY_SVC_URL ?? "").replace(/\/+$/, "");
   const key = env.INTERNAL_SERVICE_KEY ?? env.INTERNAL_SERVICE_TOKEN;
-  if (!ask || !baseUrl || !key) return [];
+  if (!baseUrl || !key) return none;
   const query = new URLSearchParams({ tenantId: input.tenantId });
-  if (ask.objectiveId) query.set("objectiveId", ask.objectiveId);
+  if (input.objectiveId && UUID_RE.test(input.objectiveId)) query.set("objectiveId", input.objectiveId);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await (input.fetchImpl ?? fetch)(
-      `${baseUrl}/api/family/internal/curriculum/units/${encodeURIComponent(ask.unitId)}/material?${query.toString()}`,
+      `${baseUrl}/api/family/internal/curriculum/units/${encodeURIComponent(input.unitId)}/material?${query.toString()}`,
       { headers: { "x-internal-key": key }, signal: controller.signal },
     );
-    if (!res.ok) return [];
+    if (!res.ok) return { excerpts: [], complete: res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429 };
     const body = (await res.json()) as { excerpts?: unknown };
-    const excerpts = Array.isArray(body.excerpts) ? body.excerpts.map(excerptOf).filter((e): e is TeacherMaterialExcerpt => e !== null) : [];
-    return capTeacherMaterial(excerpts);
+    if (!Array.isArray(body.excerpts)) return { excerpts: [], complete: false };
+    const excerpts = body.excerpts.map(excerptOf).filter((e): e is TeacherMaterialExcerpt => e !== null);
+    return { excerpts: capTeacherMaterial(excerpts), complete: true };
   } catch {
-    return [];
+    return { excerpts: [], complete: false };
   } finally {
     clearTimeout(timer);
   }

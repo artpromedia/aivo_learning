@@ -113,6 +113,13 @@ export interface StudioReviewInput {
   /** Accepted presentations of the same tenant, assignment, objective and rubric. */
   siblings: readonly StudioSiblingCoverage[];
   practiceStepIndexes: readonly number[];
+  /**
+   * CC6: the passages the host added from the class source (the teacher's
+   * required methods and material). Their numbers count as stated, but they
+   * never start the source-fidelity check: a lesson whose assignment brought
+   * no passages of its own is not held to them.
+   */
+  classSourcePassages?: ReadonlyArray<{ label: string; text: string }>;
 }
 
 export interface StudioReviewDecision {
@@ -232,7 +239,9 @@ function criteriaCapture(input: StudioReviewInput): { check: StudioReviewCheck; 
 
 function sourceFidelity(input: StudioReviewInput): StudioReviewCheck {
   const sources = input.publicContext?.sourceMaterials ?? [];
-  if (sources.length === 0) return { id: "source_fidelity", outcome: "not_run", code: "no_source_materials" };
+  const added = input.classSourcePassages ?? [];
+  const own = sources.filter((m) => !added.some((a) => a.label === m.label && a.text === m.text));
+  if (own.length === 0) return { id: "source_fidelity", outcome: "not_run", code: "no_source_materials" };
   const segments = sources.flatMap((m) => sentencesOf(`${m.label}. ${m.text}`)).map((s) => new Set(numbersIn(s)));
   const known = new Set(segments.flatMap((s) => [...s]));
   const bad = new Set<number>();
