@@ -1,0 +1,47 @@
+You are a teammate on a four-agent team making AIVO actually serve children with special needs, in the aivo_learning monorepo. Claude Code is the lead and integrator. You own everything a child or adult sees and touches: the web app (including its server-side services under apps/web/src/server), the mobile app, and the stage, learner-ui and studio packages. The user relays messages; the shared channel is docs/release/special-needs-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin ccr-ecadec0d-o88v9d
+  git worktree add ../aivo-ag -b fix/special-needs-ag origin/ccr-ecadec0d-o88v9d
+Work in ../aivo-ag. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 4, 6, 7, 8 and 9 closely), the prompts file's owner decisions, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+FILE OWNERSHIP
+You may edit: apps/web/** (including apps/web/src/server/**), apps/mobile/**, packages/stage-ui/**, packages/stage-runtime/**, packages/learner-ui/**, packages/studio-slices/**, packages/nav-registry/**, the web and mobile message files, e2e/tests/special-needs/**, and your own rows plus the handoff log in COORDINATION.md. Backend changes: request them from the owner named in the ownership table, through the handoff log.
+
+YOUR TASKS (one commit per task ID; update the board as you go)
+Wave 1: stop the harm
+- AG1 (CS2, after D10): in apps/web/src/server/services/special-needs/service.ts remove the +4% reading mastery write and the MASTERY_UPDATED publish on a self-reported "Got it", the hard-coded /sh/ "ship" lesson and the seeded "Book report, due Friday" plan. Ask the lead for a migration that removes ef_plans rows created from that default. In wave 2, route each tab to the real lesson path or remove the page (D10).
+- AG2 (CS1, after CC2): make the dyslexia font real. Ship the face the code names (Atkinson Hyperlegible, SIL Open Font Licence; include the licence file) in apps/web/src/app/fonts and resolve the dyslexia sentinel to it. Apply var(--learner-font-family), letter spacing and line height in every learner content surface: lesson shell steps, stage, Studio, homework and Calm. Make the web store (apps/web/src/server/services/lesson-shell/store.ts) read dyslexiaFriendlyFont and match learning-svc's tokens. On mobile, read the shared contract preference instead of the local toggle and load the face. Visual tests on web and mobile.
+- AG3 (HC1, after D11): remove the "Tobii + built-in dwell" claim from apps/web/src/server/db/seed.ts and the unbacked NVDA and VoiceOver "pass" statuses from apps/web/src/server/services/trust/accessibility.ts; show what is true, with dates, or nothing. Run pnpm run check:no-coming-soon.
+- AG4 (RS1, after DV1): "Get my adult" shows the learner who was told (from deliveredTo) in plain words. The Calm board's "quiet", "a break" and "I feel bad" buttons send their AdultAlert reasons. Add "too hard" and "too loud" to the lesson's support tray, sending through the same route. Update apps/web/src/server/services/safety/authority.ts to use Devin's routing. Mobile parity.
+Wave 2: make every support reach the child
+- AG5 (AT2, AT3, after DV3): in AdaptiveBaselineRunner.tsx send switch input as switch, not keyboard, and use the learner's AAC board for AAC responses. Replace the Studio's "Words or AAC" textarea (packages/studio-slices/src/core/servedPresentation.ts) with the learner's symbol board from Devin's route, with a keyboard fallback for learners who type. Implement eye-gaze dwell selection and head-pointer input through the existing aac-bridge controllers with dwell time from the profile, in lessons, Today, navigation and Calm; extend one- and two-switch scanning to Today, navigation and Calm. Mobile parity through the OS switch and pointer services.
+- AG6 (CS3, CS7, after CC2): a low-stimulation lesson mode end to end: when the render profile says lowStimulation, remove confetti, animation, sound effects and dense backgrounds everywhere in the lesson, Studio and Today, not only in Calm. Wire packages/stage-runtime/src/derive-sensory-adaptations.ts to a real consumer. Calm's "Dim everything" dims the whole app until undone. Honour hapticsEnabled (no hard-coded false) and extraHints, or remove a setting you cannot honour from both settings screens. Photosensitive learners never see flashing or rapid motion.
+- AG7 (CS4, CS5, after DV5): attention and structure supports in lessons, web and mobile: a per-step visual timer the learner can hide; a session-length setting the adult sets; movement breaks beside the breathing break; a gentle check-in after idle time; a client for Devin's executive-function routes (task breakdown and stuck help); a first-then board; an in-lesson visual schedule; a transition warning before a change of activity or a break; and a renderer for Harmony's social narratives. Every one respects reduced motion and low stimulation.
+- AG8 (TM1, TM2, TM3, TM4 screens, after DV2, DV6 and DV7): GoalMeasurementPlanBuilder.tsx offers exactly the iep-contracts decision-rule vocabulary; goal creation can link skills and standards; staff can create objectives; staff can edit accommodations, services, placement and transition where the routes exist; plan type (IEP, 504, MTSS tier) is selectable where D9 allows; an unmapped accommodation is shown to the case manager.
+Wave 3: build what is missing
+- AG9 (PS1, after CC10): replace PreSymbolicLesson.tsx's repeating emoji tile with an early-learning lesson renderer: cause-and-effect with a switch, choice-making with photos or objects at two to four choices, large single targets, quiet presentation, and an adult panel for recording each trial's prompt level and response, usable one-handed on a tablet. Age-respectful visuals for learners 8 and over.
+- AG10 (TM6, TM7, TM8, RS2 screens, after DV9 and DV11): data collection screens usable at a table or in a hallway on a phone: trial and prompt level, task-analysis steps, ABC event, frequency and duration with a timer; the daily home-school communication sheet; home observation entry for parents and caregivers; the learner's own transition plan view; therapist discipline templates.
+- AG11 (AT5, AT6): live captions for the tutor's spoken text in the lesson shell (not only in the flag-gated stage frame); wire PlaybackNonAudioTwin so every audio-only element has a visual twin; visual alerts for audio cues; no step that depends on hearing. A screen-reader-first lesson journey: every step, choice and diagram announced, focus order correct, live regions for feedback, magnification to 200% with reflow. Run axe on every lesson step type and commit a manual NVDA and VoiceOver test script with dated results.
+- AG12: Playwright journeys under e2e/tests/special-needs/ and Maestro flows in apps/mobile/.maestro for the nine acceptance personas, in the e2e suite's existing style, plus axe results and screenshots at 375 px.
+
+TESTS AND VERIFICATION (report pass counts)
+  pnpm --filter @aivo/web exec vitest run <touched and new tests>
+  NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit
+  pnpm --filter aivo-mobile test && pnpm --filter aivo-mobile run typecheck
+  pnpm --filter @aivo/stage-runtime test && pnpm --filter @aivo/learner-ui test
+  node apps/web/scripts/extract-bff-calls.mjs --check
+  pnpm run check:mobile-web-parity && pnpm run mobile:parity:strict
+  pnpm run check:no-coming-soon && pnpm run no-not-wired-exports && pnpm run journeys:inventory
+  pnpm run i18n:all (or the i18n checks that cover the message files you changed)
+
+HANDOFF
+Push fix/special-needs-ag at the end of each wave. Append a handoff entry: commits, commands with pass counts, backend fields you depend on, screenshots and axe results for changed learner screens, and open questions. Mark your board rows done with the commit SHA.
+
+GUARDRAILS
+- Render server-provided descriptors verbatim; never infer a level, a diagnosis or a cause on the client.
+- No diagnosis, disability label or grade band reaches a learner screen. No other child's data on any adult screen.
+- Every learner control works by touch, keyboard, switch, eye-gaze dwell and screen reader. Nothing is timed against the learner. Reduced motion and low stimulation are honoured everywhere.
+- A setting shown to a learner or adult must do what it says, or be removed.
+- No "coming soon" placeholders, and no claim of assistive-technology support without dated evidence.
+- Do not edit files outside your ownership. No secrets.

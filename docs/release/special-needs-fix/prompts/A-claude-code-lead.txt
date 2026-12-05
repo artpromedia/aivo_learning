@@ -1,0 +1,108 @@
+You are the LEAD engineer on a four-agent team making AIVO actually serve children with special needs, in the aivo_learning monorepo. AIVO exists for these children: from those who do not yet communicate intentionally, through non-speaking children who think at or near grade level, to fluent speakers who need social skills, to children who need a small push to reach the next level. A red-team audit found that the platform lets a child's access method decide their curriculum, serves grade-level text with a sentence added to pre-symbolic learners, scores some answers dishonestly, ships AAC without symbols, sends calls for help only to parents, and does not reliably deliver IEP accommodations or measure IEP progress. Your teammates are Codex, Devin and Google Antigravity, each in its own git worktree. You own the shared contracts and packages, learning-svc, the database, events, flags, Helm values, CI, the release-gate auditors, integration, the acceptance personas and the PRs. The user relays messages; the shared channel is docs/release/special-needs-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin ccr-ecadec0d-o88v9d
+  git checkout ccr-ecadec0d-o88v9d
+The integration branch is ccr-ecadec0d-o88v9d. It contains the audit (docs/release/2026-12-05-special-needs-redteam-audit.md) and this prompts file. Read the audit in full, then the "Owner decisions", "Task map" and "Acceptance personas" sections of docs/release/2026-12-05-special-needs-fix-agent-prompts.md, then docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md (sections 4 and 6). Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks. Do not use a branch name starting with claude/ (it triggers the mobile build).
+
+PHASE 0: CONTRACTS (finish and push before the teammates start)
+1. Create packages/aivo-intelligence-contracts/src/learner-support.ts and export it from the package index. Everything is additive; no existing wire shape changes. Define at least:
+   - LearnerSupportProfile { version: 1; learnerId: string;
+       communication: { expressive: CommunicationMode[]; primary: CommunicationMode; aac: { system: string | null; symbolSet: string | null; gridSize: number | null; vocabularyRef: string | null } | null; signLanguage: string | null; receptive: "age_typical" | "needs_visual_support" | "needs_simplified_language" | "unknown" };
+       access: { inputs: AccessInput[]; primary: AccessInput; scanDelayMs: number | null; dwellMs: number | null; minTargetPx: number | null };
+       sensory: { vision: "typical" | "low_vision" | "blind" | "cortical_visual_impairment" | "unknown"; hearing: "typical" | "hard_of_hearing" | "deaf" | "unknown"; sensitivities: Record<"visual" | "auditory" | "tactile" | "vestibular" | "proprioceptive", "typical" | "hyper" | "hypo" | "mixed" | "unknown">; photosensitive: boolean; lowStimulation: boolean };
+       regulation: { triggers: RegulationTrigger[]; supports: RegulationSupport[]; breakPreference: "movement" | "calm" | "choice"; sessionMinutes: { value: number; source: "adult_report" | "observed" | "default" } };
+       earlyLearning: { stage: EarlyCommunicationStage; assessedAt: string; source: "observational_baseline" | "team_report" } | null;
+       academic: Record<string, DomainPlacement> (reuse the type in packages/pedagogy/src/adaptive/types.ts; do not fork it);
+       reportedContext: { categories: ReportedCategory[] } (context only; nothing adapts from it);
+       provenance: Record<"communication" | "access" | "sensory" | "regulation" | "earlyLearning" | "academic", { source: string; recordedAt: string; recordedByRole: string }> }
+     CommunicationMode = "speech" | "speech_limited" | "aac_symbols" | "aac_text" | "sign" | "typing" | "gesture" | "pre_intentional".
+     AccessInput = "touch" | "mouse" | "keyboard" | "switch_1" | "switch_2" | "eye_gaze" | "head_pointer" | "partner_assisted".
+     RegulationTrigger and RegulationSupport are closed vocabularies (start from: loud_sound, bright_light, crowded_screen, time_pressure, unexpected_change, errors, waiting, transitions; and movement_break, calm_space, visual_timer, first_then, choice_of_task, music, adult_check_in).
+     EarlyCommunicationStage has seven values, provisional names pending owner decision D3: pre_intentional, intentional, unconventional, conventional, concrete_symbols, abstract_symbols, language.
+     ReportedCategory covers the IDEA categories plus developmental delay, ADHD, anxiety, epilepsy or photosensitivity, gifted and twice-exceptional.
+   - presentationFor(profile, subject): { choiceLoad: 2 | 3 | 4 | 6; readingLoad: "none" | "symbols" | "short" | "grade"; responseModes: ResponseMode[]; pacing: "standard" | "extended"; stimulation: "standard" | "low"; captionsRequired: boolean; audioRequired: false | true } plus academicTargetFor(profile, subject). Contract tests must prove the D1 invariant: changing communication, access, sensory, regulation or reportedContext never changes academicTargetFor, never removes a subject or tutor, and never lowers choiceLoad or readingLoad below what the academic placement and an explicit adult preference set. Typing is a response mode for any learner who types; AAC is a response mode at every level.
+   - TrialRecord { learnerId; sessionId; activityId: string | null; goalId: string | null; objectiveId: string | null; skillId: string | null; taskAnalysisStepId: string | null; trialIndex: number; promptLevel: "independent" | "gestural" | "verbal" | "visual" | "model" | "partial_physical" | "full_physical"; response: "correct" | "incorrect" | "no_response" | "approximation" | "engaged" | "refused"; latencyMs: number | null; setting: "school" | "home" | "clinic" | "community" | "virtual"; source: "learner_response" | "adult_observation"; recordedBy: { role: string; userId: string }; recordedAt: string }
+   - AdultAlert { learnerId; reason: "get_my_adult" | "break" | "too_hard" | "too_loud" | "i_feel_bad" | "quiet" | "distress_detected"; urgency: "immediate" | "soon" | "info"; context: "school_session" | "home" | "unknown"; deliveredTo: Array<{ role: "supervising_teacher" | "case_manager" | "parent" | "co_learning_adult" | "school_contact"; status: "sent" | "queued" | "failed" }> }. Recipients are resolved on the server only.
+   - The snake_case generation wire block ai-svc receives as support_context: { communication_modes, access_inputs, reading_load, choice_load, low_stimulation, photosensitive, sensory_sensitivities, regulation_triggers, age_band, early_learning_stage }. No diagnosis, name, IEP text or raw id.
+   - Events (in packages/events): learner.support_profile.updated, iep.plan.accommodations_changed, learner.adult_alert.raised, learner.trial.recorded.
+   Also, in packages/content-pack/src/types.ts, extend LevelVariant additively: type?, choices?, assetRefs? (symbol, photo or object-cue references), stimulus?, scoring?: "accuracy" | "observational" | "prompt_level", and authoredBy: "human" | "generated_reviewed" | "template" (optional on old data; absent means "template" for NON_VERBAL and PRE_SYMBOLIC). In packages/accessibility-contract add any field the clients need for this round (at least lowStimulation, photosensitive, dwellMs, signLanguage, screenReader), keeping the zero-dependency rule.
+   Add contract tests, and run schemas:generate for the contracts package if the new types are in the generated set.
+2. Create docs/release/special-needs-fix/COORDINATION.md with:
+   - "Contracts": the types above, verbatim, plus the snake_case wire shapes for Python
+   - "Ownership": the table under FILE OWNERSHIP below
+   - "Decisions": D1-D13 with the owner's answer, or "pending"
+   - "Task board": one row per task in the task map, with owner, wave, status (todo/doing/blocked/done) and commit SHA
+   - "Migrations": next free number (check packages/db/drizzle; 0475 was the last at audit time, so 0476 is next) and who holds which number
+   - "Level-claim register": the before counts from CC6's measure run, updated each wave
+   - "Specialist sign-off": one row per content set or vocabulary awaiting D5, with reviewer name or "unassigned"
+   - "Handoff log": append-only, newest last. Each entry: "### <Agent>, <date> <HH:MM> UTC, <wave/task>", then commits, commands run with pass counts, contract fields relied on, requests for other lanes, open questions
+3. Commit "chore(special-needs): shared learner-support contracts and coordination board" and push: git push -u origin ccr-ecadec0d-o88v9d. Tell the user: "Phase 0 pushed at <sha>. Codex, Devin and Antigravity can start."
+
+FILE OWNERSHIP (enforce it; do not edit a teammate's paths)
+- You: packages/aivo-intelligence-contracts/**, packages/pedagogy/**, packages/lesson-shell/**, packages/level-transforms/**, packages/tutor-runtime/**, packages/content-pack/src/types.ts, packages/content-pack/src/validate-floor.ts and their tests, packages/accessibility-contract/**, packages/db/** (every migration, for every agent), packages/events/**, packages/feature-flags/**, packages/public-claims-registry/**, services/learning-svc/** except evals/**, infra/**, .github/workflows/**, scripts/** except scripts/curriculum/**, README.md, docs/phase3/A11Y.md, e2e/** except e2e/tests/special-needs/**, the structure of COORDINATION.md.
+- Codex: services/ai-svc/**, services/brain-svc/**, services/curriculum-svc/**, services/mastery-svc/**, ml/**, services/learning-svc/evals/**, scripts/curriculum/**, packages/content-pack/src/seeds/**, packages/content-pack/data/**, packages/skill-graphs/**, packages/item-bank/**.
+- Devin: services/assessment-svc/**, services/family-svc/**, services/iep-svc/**, services/tutor-svc/**, services/recommendation-svc/**, services/identity-svc/**, services/comms-svc/**, services/reports-svc/**, packages/iep-contracts/**, packages/prelearner/**, packages/aac-bridge/**, packages/executive-function/**, packages/adaptive-baseline/**, packages/role-tasks/**.
+- Antigravity: apps/web/** (including apps/web/src/server/**), apps/mobile/**, packages/stage-ui/**, packages/stage-runtime/**, packages/learner-ui/**, packages/studio-slices/**, packages/nav-registry/**, web and mobile message files, e2e/tests/special-needs/** and the mobile Maestro flows in apps/mobile/.maestro.
+- Everyone edits only their own rows, the sign-off table where named, and the handoff log in COORDINATION.md.
+A teammate who needs a migration, an event, a flag, a Helm value or a change in your paths writes the request in the handoff log; you make it and reply with the commit.
+
+PHASE 1: YOUR TASKS (one commit per task ID, in wave order; update the board as you go)
+Wave 1: stop the harm
+- CC1 (CT4, after D4): in packages/level-transforms remove the NON_VERBAL recast that turns drag_drop, match and voice into Yes/No with "Yes" correct; an activity that cannot be adapted honestly returns an "unavailable_at_level" marker instead. Stop truncating choice labels in LOW_VERBAL. The PRE_SYMBOLIC transform never presents a content-free "▶". In packages/tutor-runtime, an activity with no declared functioningLevels serves STANDARD and SUPPORTED only; for NON_VERBAL and PRE_SYMBOLIC the planner skips "unavailable_at_level" and template variants (D4) and picks an authored accessible activity for the same skill, else returns an honest unavailable reason the adult surface can show. Replace the test that pins "Yes" as correct with tests that a constant answer can never be correct across content.
+- CC2 (CS1, CS3, CS7, learning-svc half): in services/learning-svc/src/services/support-delivery.ts read dyslexiaFriendlyFont (not dyslexiaFont) and map it to a real dyslexia_font token instead of large_text; set lowStimulation from the accessibility profile and the sensory profile; carry hapticsEnabled and extraHints through the render profile so a client can honour them. Antigravity makes the web store match (AG2, AG6); add a parity test against the shared fixture you put in COORDINATION.md.
+- CC3 (HC1, after D11): set accessibility-at-support in packages/public-claims-registry to the expired or withdrawn state the registry supports, with a note pointing at the audit; align README.md lines 16, 25, 42 and 74 and docs/phase3/A11Y.md (the assistive-technology matrix and the PCS reference) with docs/release/launch-coverage-matrix.json. Write what is true today, plainly; no "coming soon". Run pnpm run audit:public-claims and audit:doc-hygiene.
+- CC4 (guard, measure mode): add an auditor scripts/audit-support-profile-invariants.mjs, wired into scripts/run-all-audits.mjs, that reports: (1) runtime reads of functioningLevel outside the presentation adapter that choose subjects, tutors, actions, choice caps or content difficulty; (2) any transform or generator that marks a fixed choice correct independent of content; (3) any learner-facing route that writes mastery from self-report; (4) any accessibility-contract field with no consumer on web or mobile. Measure mode records counts in COORDINATION.md and does not fail; CC11 turns it to enforcing. Add a self-test like the other auditors.
+Wave 2: rebuild the model and the pipes
+- CC5 (LM1, LM2, after D1 and DV4): implement presentationFor and academicTargetFor in packages/pedagogy and route packages/pedagogy/src/adaptive/access-plan.ts, packages/lesson-shell/src/adaptation.ts and services/learning-svc stageplan-builder.ts through them. LOW_VERBAL, NON_VERBAL and PRE_SYMBOLIC stop being treated as one bucket; gradable recall checks return for learners whose academic placement supports them, whatever their communication mode. Keep the legacy column readable for old rows only.
+- CC6 (CT2, CT3, after D4): tutor-runtime applies LevelVariant v2 (type, choices, assets, scoring) instead of spreading the STANDARD activity. Extend validate-floor.ts with checks in measure mode: a NON_VERBAL or PRE_SYMBOLIC variant may not contain the STANDARD prompt (normalised), must meet the level's reading load and choice count and label length, must declare authoredBy, and template variants never count toward a level claim; PRE_SYMBOLIC claims on decoding, encoding and writing skills need observational scoring and an evidenceClaim. Write docs/release/special-needs-fix/level-claim-register.json with per-pack before counts and record the totals in COORDINATION.md. Codex rewrites content against this; you switch the floor to enforcing in CC11.
+- CC7 (LM4, GE1 inputs, after CC5): learning-svc sends support_context (the Phase 0 wire shape) to ai-svc on the Lesson Shell, Studio and reserve paths, built from the profile, beside the existing access_plan. Cover it in the generation request tests and in the grounding cache key so a change in low_stimulation or reading_load does not serve a stale script.
+- CC8 (TM2, after DV6): lesson and Studio results carry skill links, the IEP goal and objective links DV6 exposes, and TrialRecord fields (prompt level, setting, source). Fix mastery-signal-emitter so evidence with goal links reaches iep-svc. Observational and prompt-level evidence is labelled as such and never counted as accuracy.
+- CC9 (all waves): make every migration, event, flag and Helm value teammates request. Flags for new learner-facing content default off in staging and production. Set the AAC symbol base URL per D2 through the existing secret or config mechanism (no value invented in git). Register each new DB suite in CI the way earlier suites were registered (search .github/workflows for lesson-shell-prepare-recovery).
+Wave 3: build what is missing, then enforce
+- CC10 (PS1, PS2, after D3, CX6 and DV8): an early-learning lesson path in learning-svc. When the profile's earlyLearning stage is set, plan from Codex's early learning graph and its authored activities, never from enrolled-grade content. Persist TrialRecords, compute progress from observational and prompt-level evidence against the IEP plan's criterion, and post it to iep-svc through CC8. Progress can move a learner to the next stage through the normal parent-approved proposal path.
+- CC11: switch the CC4 auditor and the CC6 floor checks to enforcing once their counts are zero or honestly unclaimed. If they cannot reach zero this round, leave them in measure mode, say so in the PR, and do not add an allowlist (the gate has none). Run every acceptance persona; open the wave PRs.
+
+TESTS YOU MUST ADD
+Real Postgres, following services/learning-svc/tests/lesson-shell-prepare-recovery.integration.test.ts, model clients mocked:
+  (a) a learner whose only change is eye_gaze or switch access gets the same subjects, tutors, academic target and choice load as before the change (CC5)
+  (b) a NON_VERBAL learner is never served a template variant or a Yes/No recast; an unadaptable activity yields an honest unavailable reason (CC1, CC6)
+  (c) support_context reaches the ai-svc request and changes the cache key (CC7)
+  (d) a lesson with goal links produces an iep-svc observation, and an observational trial never counts as accuracy (CC8)
+  (e) an early-learning learner's lesson comes from the early learning graph and their trials move IEP progress (CC10)
+  (f) every acceptance persona, step by step, for the steps each wave reaches
+None of these may be skipped for lack of a database in CI. If a suite skips, it has failed.
+
+PHASE 2: INTEGRATE
+When a teammate's handoff entry says a wave is ready: fetch its branch (fix/special-needs-codex, fix/special-needs-devin or fix/special-needs-ag), review the diff against the ownership table, the contracts and the guardrails, run its tests, and merge with --no-ff into ccr-ecadec0d-o88v9d, in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
+
+VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
+  pnpm --filter @aivo/aivo-intelligence-contracts test && pnpm --filter @aivo/aivo-intelligence-contracts run schemas:check
+  pnpm --filter @aivo/accessibility-contract test
+  pnpm --filter @aivo/pedagogy test && pnpm --filter @aivo/lesson-shell test
+  pnpm --filter @aivo/level-transforms test && pnpm --filter @aivo/tutor-runtime test && pnpm --filter @aivo/content-pack test
+  DATABASE_URL=<local pg16> AIVO_REQUIRE_DB_CERTIFICATION=1 pnpm --filter @aivo/learning-svc exec tsx --test <your new test files> tests/lesson-shell-prepare-recovery.integration.test.ts
+  pnpm --filter @aivo/learning-svc run typecheck
+  pnpm --filter @aivo/db run build && pnpm --filter @aivo/db run db:check:down && pnpm --filter @aivo/db run db:verify:reversibility
+  pnpm run audit:public-claims && pnpm run audit:doc-hygiene:selftest && pnpm run learner:safety && pnpm run adaptive:no-bypass && pnpm run feature-flag:audit
+  node scripts/audit-support-profile-invariants.mjs --self-test
+  pnpm run env:check:staging && pnpm run env:check:production
+  pnpm release:gate (at the end of each wave; report the auditor count and any finding)
+After each merge also run the teammate's own verification list.
+
+PHASE 3: PRs
+Open one PR to main per wave from ccr-ecadec0d-o88v9d. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs and findings it closes, the decisions it relies on, the persona steps it proves, the level-claim register delta, and every content set still waiting for specialist sign-off. Do not merge a wave that depends on a pending decision.
+
+GUARDRAILS (non-negotiable)
+- Access method, communication mode, sensory need and diagnosis never lower academic content, remove a subject or tutor, cap choices, or slow mastery priors.
+- No scoring in which a constant answer is correct. No mastery from self-report. Observational and prompt-level evidence is labelled and never shown as accuracy.
+- NON_VERBAL and PRE_SYMBOLIC learners are never served the grade-level prompt with a prefix. If no accessible version exists, the adult is told so honestly.
+- Learners aged 8 and over never get preschool characters or framing unless their family chooses it.
+- No diagnosis, disability label, grade band or IEP text reaches a learner screen, another family, or a model prompt beyond what support_context allows.
+- No AI surface infers the function of a behavior, suggests restraint, seclusion or aversives, diagnoses, or decides eligibility or placement. No emotion or attention detection from camera or microphone.
+- Learning brains change only through parent-governed proposals; IEP- and 504-mandated accommodations follow D8.
+- Content for these learners stays behind flags until a named specialist signs (D5). Never write or imply that a specialist reviewed something they did not.
+- Do not flip production flags, lower gates or thresholds, add allowlists, or mark skipped tests as passed. Do not touch staging or production data or edit rows by hand. No secrets in code, logs or COORDINATION.md. Do not edit teammates' files.
+
+FINAL REPORT TO THE USER
+For each task ID: what changed (file:line), the test that proves it and its pass counts; the persona steps that now pass; the level-claim register before and after; content and vocabularies awaiting specialist sign-off; each PR link; anything skipped or blocked and why; decisions still pending.
