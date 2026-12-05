@@ -54,7 +54,7 @@ export const learners = pgTable("learners", {
   reportedIepStatus: varchar("reported_iep_status", { length: 24 }),
   supportPreferences: jsonb("support_preferences").notNull().default({}),
   zipCode: varchar("zip_code", { length: 20 }),
-  // No default (R4, migration 0473): an unknown country stays null.
+  // No default (R4, migration 0474): an unknown country stays null.
   country: varchar("country", { length: 10 }),
   region: varchar("region", { length: 100 }),
   districtId: varchar("district_id", { length: 100 }),
