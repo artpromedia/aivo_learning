@@ -261,6 +261,50 @@ test("DV3: upload, parse, edit, and publish create an unverified parent source a
     units: [{ title: "Fractions", orderIndex: 0, objectives: [{ objectiveText: "Add fractions" }] }],
   });
   assert.equal(edited.statusCode, 200, edited.body);
+  const [districtAdmin] = await db
+    .insert(schema.users)
+    .values({ tenantId: tenant.id, name: "District Admin", role: "DISTRICT_ADMIN", email: `${uniq("district-admin")}@test.local` } as any)
+    .returning();
+  const [districtSource] = await db
+    .insert(schema.curriculumSources)
+    .values({
+      tenantId: tenant.id,
+      authorityType: "district",
+      authorityName: "District",
+      authorityRef: districtAdmin.id,
+      sourceType: "teacher_supplied",
+      verificationStatus: "verified",
+      createdBy: districtAdmin.id,
+    } as any)
+    .returning();
+  const [districtVersion] = await db
+    .insert(schema.curriculumVersions)
+    .values({
+      sourceId: districtSource.id,
+      tenantId: tenant.id,
+      title: "District Fractions",
+      subject: "math",
+      gradeLevel: "4",
+      status: "PUBLISHED",
+      createdBy: districtAdmin.id,
+    } as any)
+    .returning();
+  const [districtAssignment] = await db
+    .insert(schema.curriculumAssignments)
+    .values({
+      curriculumVersionId: districtVersion.id,
+      tenantId: tenant.id,
+      scopeType: "LEARNER",
+      scopeId: learner.id,
+      subject: "math",
+      gradeLevel: "4",
+      effectiveFrom: new Date().toISOString().slice(0, 10),
+      status: "active",
+      assignedBy: districtAdmin.id,
+      reason: "district_publish",
+      authorityLevel: "district",
+    } as any)
+    .returning();
   const current = await parentRequest(app, parent, tenant.id, "GET", versionUrl);
   const published = await parentRequest(app, parent, tenant.id, "POST", `${versionUrl}/publish`, {
     expectedRevision: current.json().revision.number,
@@ -274,8 +318,14 @@ test("DV3: upload, parse, edit, and publish create an unverified parent source a
   assert.equal(assignments[0].scopeType, "LEARNER");
   assert.equal(assignments[0].scopeId, learner.id);
   assert.equal(assignments[0].tenantId, tenant.id);
-  assert.equal(assignments[0].authorityLevel, "district");
+  assert.equal(assignments[0].authorityLevel, "parent");
   assert.equal(assignments[0].precedence, -1);
+  const [savedDistrictAssignment] = await db
+    .select()
+    .from(schema.curriculumAssignments)
+    .where((await import("drizzle-orm")).eq(schema.curriculumAssignments.id, districtAssignment.id));
+  assert.equal(savedDistrictAssignment.status, "active", "a parent publish must not supersede the district's assignment");
+  assert.equal(savedDistrictAssignment.authorityLevel, "district");
 
   const [teacher] = await db
     .insert(schema.users)
@@ -318,7 +368,7 @@ test("DV3: upload, parse, edit, and publish create an unverified parent source a
     orderIndex: 0,
     title: "Teacher Fractions",
   } as any);
-  await schema.publishCurriculumVersion(db, {
+  const teacherPublish = await schema.publishCurriculumVersion(db, {
     versionId: teacherVersion.id,
     actorId: teacher.id,
     actorRole: "TEACHER",
@@ -330,6 +380,7 @@ test("DV3: upload, parse, edit, and publish create an unverified parent source a
     publishableStatuses: ["NEEDS_REVIEW", "APPROVED"],
     sourceService: "family-svc",
   });
+  assert.equal(teacherPublish.ok, true, "a live parent assignment does not block teacher publication");
   const liveAssignments = await db
     .select()
     .from(schema.curriculumAssignments)
@@ -341,9 +392,11 @@ test("DV3: upload, parse, edit, and publish create an unverified parent source a
     );
   const teacherAssignment = liveAssignments.find((assignment: any) => assignment.curriculumVersionId === teacherVersion.id);
   const parentAssignment = liveAssignments.find((assignment: any) => assignment.curriculumVersionId === versionId);
+  const stillLiveDistrictAssignment = liveAssignments.find((assignment: any) => assignment.curriculumVersionId === districtVersion.id);
   assert.equal(teacherAssignment?.authorityLevel, "teacher");
   assert.equal(teacherAssignment?.precedence, 0);
   assert.equal(parentAssignment?.status, "active");
+  assert.equal(stillLiveDistrictAssignment?.status, "active");
   assert.ok(teacherAssignment.precedence > parentAssignment.precedence);
 
   const { tenant: otherTenant, parent: otherParent, learner: otherLearner } = await world(db, schema);
