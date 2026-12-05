@@ -7,8 +7,17 @@
  * Minimal PII: learner first name + subject + kind.
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
-import { and, asc, eq, inArray, like, sql } from "drizzle-orm";
-import { curriculumDocuments, curriculumRequests, curriculumVersions, emailOutbox, learners, users } from "@aivo/db";
+import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
+import {
+  curriculumDocuments,
+  curriculumParseJobs,
+  curriculumRequests,
+  curriculumSources,
+  curriculumVersions,
+  emailOutbox,
+  learners,
+  users,
+} from "@aivo/db";
 
 const APP_URL = process.env.APP_URL || "http://localhost:3000";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -18,7 +27,36 @@ const REVIEW_REMINDER_PREFIX = "curriculum-review-reminder";
 
 type CurriculumUpdateKind = "published" | "declined" | "expired" | "needs_review" | "parse_failed" | "pacing_failed";
 
-const COMMS_TEMPLATE_KINDS = new Set<CurriculumUpdateKind>(["published", "declined", "expired"]);
+const COMMS_TEMPLATE_KINDS = new Set<CurriculumUpdateKind>([
+  "published",
+  "declined",
+  "expired",
+  "needs_review",
+  "parse_failed",
+  "pacing_failed",
+]);
+
+const SUBJECT_NAMES: Record<string, string> = {
+  ela: "ELA",
+  english_language_arts: "English Language Arts",
+  math: "Math",
+  mathematics: "Math",
+  reading: "Reading",
+  science: "Science",
+  social_studies: "Social Studies",
+};
+
+function curriculumSubjectName(subject: string): string {
+  const key = subject.trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return (
+    SUBJECT_NAMES[key] ??
+    key
+      .split("_")
+      .filter(Boolean)
+      .map((word) => `${word[0]!.toUpperCase()}${word.slice(1)}`)
+      .join(" ")
+  );
+}
 
 function internalKey(): string {
   return (
@@ -32,12 +70,16 @@ export async function sendCurriculumUpdateEmail(
   payload: {
     to: string;
     learnerId?: string;
-    learnerFirstName: string;
-    subject: string;
+    learnerFirstName?: string;
+    subject?: string;
     kind: CurriculumUpdateKind;
     tenantId?: string | null;
     dedupeKey?: string;
     actionUrl?: string;
+    audience?: "uploader" | "requester";
+    reminderNumber?: number;
+    datedUnits?: number;
+    totalUnits?: number;
     recipientId?: string;
     metadata?: Record<string, unknown>;
   },
@@ -48,9 +90,13 @@ export async function sendCurriculumUpdateEmail(
     payload.dedupeKey ??
     `curriculum-update|${payload.learnerId ?? payload.recipientId ?? payload.to}|${payload.to}|${payload.subject}|${payload.kind}|${new Date().toISOString().slice(0, 10)}`;
   const templateModel = {
-    learnerName: payload.learnerFirstName,
-    subject: payload.subject,
     kind: payload.kind,
+    ...(payload.subject ? { subject: curriculumSubjectName(payload.subject) } : {}),
+    ...(payload.learnerFirstName ? { learnerName: payload.learnerFirstName } : {}),
+    ...(payload.audience ? { audience: payload.audience } : {}),
+    ...(payload.reminderNumber !== undefined ? { reminderNumber: payload.reminderNumber } : {}),
+    ...(payload.datedUnits !== undefined ? { datedUnits: payload.datedUnits } : {}),
+    ...(payload.totalUnits !== undefined ? { totalUnits: payload.totalUnits } : {}),
     actionUrl,
   };
 
@@ -82,19 +128,7 @@ export async function sendCurriculumUpdateEmail(
         return { status: "failed", reason: "already_attempted" };
       }
       if (existing?.lastError === `template_required:${payload.kind}`) {
-        if (!templateAvailable) return { status: "pending", reason: "template_required" };
-        const [released] = await db
-          .update(emailOutbox)
-          .set({ status: "pending", lastError: null, updatedAt: new Date() } as any)
-          .where(
-            and(
-              eq(emailOutbox.dedupeKey, dedupeKey),
-              eq(emailOutbox.status, "superseded"),
-              eq(emailOutbox.lastError, `template_required:${payload.kind}`),
-            ),
-          )
-          .returning({ id: emailOutbox.id });
-        if (!released) return { status: "pending", reason: "already_queued" };
+        return { status: "pending", reason: "template_required" };
       } else {
         return { status: "pending", reason: "already_queued" };
       }
@@ -121,10 +155,11 @@ export async function sendCurriculumUpdateEmail(
     });
     const body: any = res.ok ? await res.json().catch(() => ({})) : {};
     const okStatus = res.ok && body?.status !== "failed";
+    const permanent = res.status === 400;
     await db
       .update(emailOutbox)
       .set({
-        status: okStatus ? "sent" : "failed",
+        status: okStatus ? "sent" : permanent ? "dead_letter" : "failed",
         sentAt: okStatus ? new Date() : null,
         failedAt: okStatus ? null : new Date(),
         lastError: okStatus ? null : `comms ${res.status}`,
@@ -177,12 +212,13 @@ export async function sendCurriculumPacingFailureNotice(
   await sendCurriculumUpdateEmail(db, log, {
     to: teacher.email,
     recipientId: teacher.id,
-    learnerFirstName: String(teacher.name || "Teacher").split(/\s+/)[0]!,
-    subject: `${version.subject} curriculum pacing needs attention`,
+    subject: version.subject,
     kind: "pacing_failed",
     tenantId: version.tenantId,
     dedupeKey: `curriculum-pacing-failed|${version.id}`,
     actionUrl: `${APP_URL.replace(/\/$/, "")}/teacher/curriculum/versions/${version.id}`,
+    datedUnits: input.datedUnits,
+    totalUnits: input.totalUnits,
     metadata: {
       versionId: version.id,
       reason: input.reason,
@@ -201,6 +237,7 @@ export async function sendCurriculumParseFailureNotices(
     .select({
       id: curriculumDocuments.id,
       tenantId: curriculumDocuments.tenantId,
+      sourceId: curriculumDocuments.sourceId,
       uploadedBy: curriculumDocuments.uploadedBy,
     })
     .from(curriculumDocuments)
@@ -208,8 +245,34 @@ export async function sendCurriculumParseFailureNotices(
     .limit(1);
   if (!document) return;
 
+  const [source] = await db
+    .select({ authorityType: curriculumSources.authorityType })
+    .from(curriculumSources)
+    .where(eq(curriculumSources.id, document.sourceId))
+    .limit(1);
+  const [parseJob] = await db
+    .select({ resultMeta: curriculumParseJobs.resultMeta })
+    .from(curriculumParseJobs)
+    .where(eq(curriculumParseJobs.documentId, input.documentId))
+    .orderBy(desc(curriculumParseJobs.createdAt))
+    .limit(1);
+  const resultMeta =
+    parseJob?.resultMeta && typeof parseJob.resultMeta === "object"
+      ? (parseJob.resultMeta as Record<string, unknown>)
+      : {};
+  const parentLearnerId =
+    source?.authorityType === "parent_homeschool" && typeof resultMeta.learnerId === "string"
+      ? resultMeta.learnerId
+      : null;
+  const [parentLearner] = parentLearnerId
+    ? await db
+        .select({ name: learners.name })
+        .from(learners)
+        .where(eq(learners.id, parentLearnerId))
+        .limit(1)
+    : [];
   const [uploader] = await db
-    .select({ id: users.id, name: users.name, email: users.email })
+    .select({ id: users.id, email: users.email })
     .from(users)
     .where(eq(users.id, document.uploadedBy))
     .limit(1);
@@ -223,12 +286,22 @@ export async function sendCurriculumParseFailureNotices(
     await sendCurriculumUpdateEmail(db, log, {
       to: uploader.email,
       recipientId: uploader.id,
-      learnerFirstName: String(uploader.name || "Teacher").split(/\s+/)[0]!,
-      subject: "Curriculum document needs attention",
+      ...(parentLearner
+        ? {
+            learnerId: parentLearnerId!,
+            learnerFirstName: String(parentLearner.name || "Your learner").split(/\s+/)[0]!,
+          }
+        : {}),
       kind: "parse_failed",
+      audience: "uploader",
       tenantId: document.tenantId,
       dedupeKey: `curriculum-parse-failed|${input.documentId}|uploader`,
-      actionUrl: `${APP_URL.replace(/\/$/, "")}/teacher/curriculum/documents/${input.documentId}`,
+      actionUrl:
+        source?.authorityType === "parent_homeschool"
+          ? `${APP_URL.replace(/\/$/, "")}${
+              parentLearnerId ? `/parent/learners/${parentLearnerId}/curriculum` : "/parent/curriculum"
+            }`
+          : `${APP_URL.replace(/\/$/, "")}/teacher/curriculum/documents/${input.documentId}`,
       metadata: { documentId: input.documentId },
     });
   }
@@ -252,6 +325,7 @@ export async function sendCurriculumParseFailureNotices(
         learnerFirstName: String(learner?.name || "Your learner").split(/\s+/)[0]!,
         subject: request.subject,
         kind: "parse_failed",
+        audience: "requester",
         tenantId: request.tenantId,
         dedupeKey: `curriculum-parse-failed|${input.documentId}|parent|${request.parentId}`,
         actionUrl: `${APP_URL.replace(/\/$/, "")}/parent/learners/${request.learnerId}/curriculum`,
@@ -330,12 +404,12 @@ export async function sweepCurriculumReviewReminders(
     const result = await sendCurriculumUpdateEmail(db, log, {
       to: teacher.email,
       recipientId: teacher.id,
-      learnerFirstName: String(teacher.name || "Teacher").split(/\s+/)[0]!,
-      subject: `${version.subject} curriculum draft awaits review`,
+      subject: version.subject,
       kind: "needs_review",
       tenantId: version.tenantId,
       dedupeKey: `${REVIEW_REMINDER_PREFIX}|${version.id}|${nextNumber}`,
       actionUrl: `${APP_URL.replace(/\/$/, "")}/teacher/curriculum/versions/${version.id}`,
+      reminderNumber: nextNumber,
       metadata: { versionId: version.id, reminderNumber: nextNumber },
     });
     if (result.status === "failed") skipped++;

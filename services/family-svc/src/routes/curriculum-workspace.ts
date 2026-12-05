@@ -543,6 +543,7 @@ async function uploadCurriculumDocumentForAuthor(
           term: body.term ? String(body.term).slice(0, 32) : null,
           termCount: Math.min(4, Math.max(1, Number(body.termCount) || 1)),
           curriculumRequestId: linkedRequest?.id ?? null,
+          ...(learnerId ? { learnerId } : {}),
         },
       })
       .where(eq(curriculumParseJobs.id, jobId));
