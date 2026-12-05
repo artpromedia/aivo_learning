@@ -43,7 +43,8 @@ export * from "./curriculum-revision.js";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
 
-export type PublicationAuthorityLevel = "teacher" | "district" | "platform";
+/** "parent": a guardian's home curriculum for a learner with no school enrollment (D2); ranks below a teacher's plan. */
+export type PublicationAuthorityLevel = "teacher" | "district" | "platform" | "parent";
 
 export interface PublicationScope {
   scopeType: "DISTRICT" | "SCHOOL" | "CLASSROOM" | "LEARNER";

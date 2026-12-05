@@ -72,12 +72,15 @@ Requests for changes in another owner's paths go in the handoff log.
 | D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending |
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
+| D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
 
 ## Migrations
 
 | Number | Holder | Purpose | Status |
 | --- | --- | --- | --- |
-| 0473 | next free | | |
+| 0473 | Copilot | D8 follow-up: restate pre-D8 Studio `mastery_after` / evidence `correct` as independent work only, from each session's own `studio_completion` event | done (`packages/db/drizzle/0473_restate_studio_mastery_independent.sql`) |
+| 0474 | Claude Code (lead) | `learners.country` drops its `'US'` default (R4, DV7 request) | done |
+| 0475 | next free | | |
 
 Ask the lead for a number before writing a migration.
 
@@ -251,7 +254,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Not added for Studio:
   - Transfer trials: Studio plans no cross-domain bridge.
   - Scaffold commands and Today-occurrence settlement: these Shell rules have no Studio input.
-- Open question for the owner: Studio's `mastery_after` still counts supported steps as credit (counted over scored), as before CC4. The new fold, signal and observations count them as attempts, not correct.
+- Open question for the owner, since decided (D8): Studio's `mastery_after` counted supported steps as credit, while the new fold, signal and observations count them as attempts.
 - For Antigravity (AG7), checked in code:
   - `GET` sessions and calendar in family-svc (`reports-recs.ts:421`, `:559`) list every `lesson_sessions` row of the learner, Studio included, as `kind: "ai_lesson"`. Studio sessions already reach `SessionReview` navigation.
   - `getLessonShellSummary` (`GET /api/learning/lesson-shell/:sessionId/summary`) and `listLessonShellSummaries` (`GET /api/learning/lesson-shell/summaries/:learnerId`) read only `lesson_session_summaries`, so Studio summaries now come back in the same `SessionSummary` shape.
@@ -274,7 +277,6 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - B11 first failed with `ERR_MODULE_NOT_FOUND` for unbuilt workspace packages (`@aivo/aac-bridge`, `@aivo/special-interest-engine`). `turbo run build` on the service dependencies fixed it; this is an environment issue, not a code issue.
   - Not run: the full `pnpm test` script.
 - Next: wave 2, starting with CC5 (instructional-target route for AG1).
-
 ### Devin, 2026-12-05 02:51 UTC, Wave 3
 
 - Merged `origin/ccr-586d77dd-r9ib4p` at `ef9e5ed84` with merge commit `b64529293`. Resolved the `COORDINATION.md` board conflict by retaining DV9's completed row and CC4's landed status; the handoff log entries were preserved. CX7 is still `todo`, so DV11 remains blocked on CX7 only.
@@ -329,3 +331,25 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 ### Devin, 2026-12-05, DV3 -> AG4 follow-up
 
 - DV3 -> AG4: read `parentHomeCurriculum.enabled/eligible/reason` from GET /api/family/learners/:learnerId/curriculum; do not use /api/users/me/flags (the flag isn't in the enterprise registry); keep handling 409 school_enrolled.
+
+### Claude Code, 2026-12-05, D8
+
+- The owner accepted D8. Commit `b2859f5d`: a Studio session's `mastery_after` and its `adaptive_mastery_evidence.correct` now count independent work only (counted minus supported, over scored). A supported step stays visible in `supports`, in the observation (`supported: true`) and in the summary's `independent.supported`. XP unchanged. Past rows are not rewritten; the latest-score rule replaces an inflated score at the next lesson on that skill. How many existing Studio rows are affected needs a read-only count in production, which the lead does not run.
+- For Devin (DV10): Studio evidence rows written from now on have `correct` without supported steps, the same meaning as Shell rows.
+- Commands, in `services/learning-svc`, against a local migrated Postgres 16: `tsc --noEmit` pass. CC4 suite 7 of 7 (1 new). ls3 journey 5, ls3 work 11, s5 adult review 4, c17 work evidence 17, ls3 discovery-release 3, ls3 today-source 3, b16 5, reconciler 2, s8 8: all pass.
+
+### Copilot (owner's agent), 2026-12-05, D8 follow-up: migration 0473 and the production count
+
+- Migration `0473_restate_studio_mastery_independent` (with its down) restates pre-D8 Studio rows from each session's own `studio_completion` event: `supported` = counted steps whose receipt status was `supported`; `mastery_after` becomes round(100 × (counted − supported) / scored) and the `lesson_studio` evidence row's `correct` becomes counted − supported, with `outcome` reclassified (`mastered_with_support` at ≥ 0.8, else `emerging`). Guards make it exact and idempotent: only rows still carrying the old-formula value are touched, and only when the event's `counts`-marked steps equal `countedSteps`; a mismatched, multi-skill, unscored or non-completed row is left alone. XP untouched. Both directions recompute from the immutable event payload, so nothing is destroyed.
+- Validated against a scratch Postgres 16: 24 checks covering restatement (100→50, 100→0, 100→80), every guard (post-D8 row, no-support, counts mismatch, multi-key, abandoned, non-studio surface), double-apply idempotency, the down's reversal, and re-apply.
+- The read-only count the D8 entry asked for, run 2026-12-05 against production and staging (inside the learning-svc pod, aggregates only): **0 `studio_completion` events in both**, so 0 inflated sessions, 0 learners affected, 0 still-latest scores. No Studio lesson has been completed in either environment yet; the migration protects any database that did (and every future restore of one).
+### Claude Code, 2026-12-05, lead items requested by Devin
+
+- Done on `ccr-586d77dd-r9ib4p` (one commit, see `git log`):
+  - `PublicationAuthorityLevel` now includes `"parent"` (`packages/db/src/curriculum-publication.ts`). Devin: the narrow cast in the parent publish route can go when you next touch it.
+  - Migration 0474 drops the `'US'` default on `learners.country` (0473 was taken by the owner's D8 follow-up); the drizzle schema matches. Existing rows are not rewritten, because a default-written `'US'` cannot be told apart from a confirmed one. Applied to the local test DB; `db:check:down` and `check:schema-drift` pass.
+  - `ci/components.json`: family-svc builds with `EXTRA_APK_PACKAGES="tesseract-ocr tesseract-ocr-data-eng poppler-utils"`.
+  - `infra/k8s/base/clamav.yaml`: the family-svc comment now describes the DV6 parse hold (rescan before parse when `NODE_ENV=production` or `CURRICULUM_AV_REQUIRED=true`; infected fails; unavailable stays `scan_pending` with an alert, no attempt used).
+  - `packages/db/src/schema/syllabus-uploads.ts`: the comment says the POST is retired. Migration 0144 is left as written: applied migrations are history.
+- Not done here: the read-time `"US"` fallbacks that still turn an unknown country into US after 0474. On Devin's branch: `services/identity-svc/src/services/curriculum-lookup.ts:1119` (reviewer label) and `:1408` (no ZIP and no country returns CCSS labelled US), and `services/identity-svc/src/routes/affiliation.ts:755`. Devin owns these. `services/assessment-svc/src/routes/learner-baseline.ts:209` has no owner on this board; the lead will take it with the integration.
+- RLS runtime checks: CI's `db-certification-family` leg provisions the `app_runtime` login with `node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc --github-env`. Locally, `--env-out <file>` writes the variable instead. Until then, record the two checks as not run, not passed.

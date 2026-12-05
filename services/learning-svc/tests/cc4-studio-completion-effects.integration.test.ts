@@ -44,7 +44,7 @@ after(async () => {
 });
 
 const ok = (res: { status: number; raw: string }) => assert.equal(res.status, 200, res.raw.slice(0, 600));
-const session = (work: Record<string, unknown>) => ({ work: { ...emptyStudioWork(), ...work }, hintUsed: false, transferOpen: false, transferText: "", transferSaved: false });
+const session = (work: Record<string, unknown>, hintUsed = false) => ({ work: { ...emptyStudioWork(), ...work }, hintUsed, transferOpen: false, transferText: "", transferSaved: false });
 const submitted = (work: Record<string, unknown>) => {
   const { sourceMarks: _s, ...rest } = { ...emptyStudioWork(), ...work } as any;
   return rest;
@@ -70,8 +70,8 @@ async function open(fam: Family, body: Record<string, any>): Promise<Opened> {
   return { fam, sequence: prepared.body, deliveries };
 }
 
-async function saveAndCheck(o: Opened, step: number, work: Record<string, unknown>, attemptKey: string) {
-  const saved = await call(t.h, o.fam.parentToken, "PUT", `${BASE}/work`, { contract: "aivo.lesson-work.v1", draftKey: o.deliveries[step].stepKey, baseRevision: 0, session: session(work) });
+async function saveAndCheck(o: Opened, step: number, work: Record<string, unknown>, attemptKey: string, hintUsed = false) {
+  const saved = await call(t.h, o.fam.parentToken, "PUT", `${BASE}/work`, { contract: "aivo.lesson-work.v1", draftKey: o.deliveries[step].stepKey, baseRevision: 0, session: session(work, hintUsed) });
   ok(saved);
   const checked = await call(t.h, o.fam.parentToken, "POST", `${BASE}/check`, { contract: "aivo.lesson-check.v1", draftKey: o.deliveries[step].stepKey, attemptKey, baseRevision: saved.body.revision, work: submitted(work), hintUsed: false });
   ok(checked);
@@ -88,10 +88,11 @@ async function advance(o: Opened, step: number) {
   return res.body;
 }
 
-/** Step 1 independent and counted; step 2 review-pending (scored 1, counted 1). */
-async function completeJourney(o: Opened): Promise<any> {
-  const first = await saveAndCheck(o, 0, MINT_BASIL, `cc4-${o.fam.learnerId.slice(0, 8)}-1`);
-  assert.equal(first.workReceipt.status, "independent");
+/** Step 1 counted (independent, or supported with a hint); step 2 review-pending (scored 1, counted 1). */
+async function completeJourney(o: Opened, firstStep: "independent" | "supported" = "independent"): Promise<any> {
+  const first = await saveAndCheck(o, 0, MINT_BASIL, `cc4-${o.fam.learnerId.slice(0, 8)}-1`, firstStep === "supported");
+  assert.equal(first.workReceipt.status, firstStep);
+  assert.equal(first.workReceipt.countsTowardMastery, true);
   await advance(o, 0);
   await saveAndCheck(o, 1, GAINS, `cc4-${o.fam.learnerId.slice(0, 8)}-2`);
   await advance(o, 1);
@@ -232,6 +233,38 @@ test("CC4: a Studio completion writes the fold, observations, lesson-completed e
   assert.equal((await rows(t, "lesson_session_summaries", { lesson_session_id: row.id })).length, 1);
   assert.equal((await rows(t, "learner_milestones", { learner_id: fam.learnerId })).filter((m) => m.metadata?.sessionId === row.id).length, 1);
   assert.equal((await rows(t, "adaptive_event_outbox", { idempotency_key: `mastery-signals:${row.id}` })).length, 1);
+});
+
+test("CC4: a Studio lesson finished with help credits no mastery: score 0, supported observation, supported_practice, XP kept", { skip: SKIP }, async () => {
+  const fam = await learner(t.h, { grade: "4" });
+  const o = await open(fam, graphAssignment(fam, { tag: "supported" }));
+  const row = await completeJourney(o, "supported");
+
+  // The session score later lessons read is independent work only.
+  assert.deepEqual(row.mastery_after, { [SKILL]: 0 });
+  assert.equal(row.xp_earned, 10, "XP still counts the counted step");
+  const [evidence] = await rows(t, "adaptive_mastery_evidence", { learner_id: fam.learnerId });
+  assert.equal(evidence.attempted, 1);
+  assert.equal(evidence.correct, 0, "a supported step is an attempt, not a correct answer");
+  assert.equal(evidence.outcome, "emerging");
+
+  const completion = row.session_data.studio.completion;
+  assert.equal(completion.supported, 1);
+  assert.deepEqual(completion.movement, { beforePct: 50, afterPct: 37.5 });
+  const observations = await outboxRow(`mastery-observations:${row.id}:${fam.learnerId}`);
+  assert.deepEqual(
+    observations.payload.observations.map((x: any) => [x.correct, x.supported]),
+    [[false, true]],
+  );
+  const signals = await outboxRow(`mastery-signals:${row.id}`);
+  assert.equal(signals.payload.signals.find((x: any) => x.metadata?.kind !== "snapshot").value, 0.375);
+  const completed = await outboxRow(`lesson-completed:${row.id}`);
+  assert.equal(completed.payload.evidenceOutcome, "supported_practice");
+  assert.equal(completed.payload.independentCorrect, 0);
+  assert.equal(completed.payload.supportedSteps, 1);
+  const [summaryRow] = await rows(t, "lesson_session_summaries", { lesson_session_id: row.id });
+  assert.deepEqual(summaryRow.summary.independent, { solo: 0, supported: 1 });
+  assert.equal(summaryRow.summary.masteryTo, 38);
 });
 
 test("CC4: a Studio objective with no graph skill writes the summary and the completed event, and moves no skill", { skip: SKIP }, async () => {

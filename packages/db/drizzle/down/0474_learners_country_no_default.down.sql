@@ -1,0 +1,1 @@
+ALTER TABLE "learners" ALTER COLUMN "country" SET DEFAULT 'US';
