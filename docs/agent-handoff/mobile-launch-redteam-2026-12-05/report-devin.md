@@ -3,8 +3,8 @@
 ## 1. Branch and SHAs
 
 - Branch: `devin/mobile-launch-rt-learner-loop`
-- Base: `70385d3562d34b10c7f81b14dc907525f54c25b0` (lead branch `ccr-20a508a2-wsuxzw`; I started at `620cde95` and rebased after the updated prompt pack, which changed only docs)
-- Head: the commit that adds this report (see `git log -1` on the branch; the code head before the report is `078a3dfaf5495b3f245a391db00a6ddc09dec279`)
+- Base: `ea67918b0ef0` on `ccr-586d77dd-r9ib4p` (contains `main` at `fbbe8401c`). On top of it, in order: the lead's three handoff docs commits (`620cde95`, `c2846cfd`, `70385d35`, replayed), then my commits. I started at `620cde95` and moved to `70385d35`. After the user asked, I rebased onto `ccr-586d77dd-r9ib4p`; the rebase had no conflicts.
+- Head: the commit that adds this report (see `git log -1` on the branch; the code head before the report is `59c436d1fc98b4ad43f04dbfcdce091334d777b8`)
 - No PR opened. No workflow runs, no staging writes, no EAS/OTA.
 
 ## 2. Per finding
@@ -74,7 +74,7 @@ Root packages were built first (`pnpm -r --filter "./packages/**" build`), becau
 
 Shared file outside the listed categories: `scripts/check-mobile-parity-strict.mjs` gains one per-component allowlist entry, `LearnerDetail:api.getSpecialNeeds`. Remove it when the web parent page reads `recentCheckins`.
 
-## 4. Shared-file hunks (verbatim, `git diff 70385d356..078a3dfaf5495b3f245a391db00a6ddc09dec279`)
+## 4. Shared-file hunks (verbatim, `git diff origin/ccr-586d77dd-r9ib4p..59c436d1fc98b4ad43f04dbfcdce091334d777b8`)
 
 `packages/**`: untouched.
 
@@ -446,10 +446,10 @@ index 9a522b22b..a8ea06830 100644
 
 ```diff
 diff --git a/apps/mobile/.maestro/flows/learner-lesson-complete.yaml b/apps/mobile/.maestro/flows/learner-lesson-complete.yaml
-index f52d2176b..a585db8e5 100644
+index aa8868222..e0d98701f 100644
 --- a/apps/mobile/.maestro/flows/learner-lesson-complete.yaml
 +++ b/apps/mobile/.maestro/flows/learner-lesson-complete.yaml
-@@ -457,3 +457,13 @@ tags:
+@@ -466,3 +466,13 @@ tags:
      direction: DOWN
      timeout: 20000
  - assertVisible: "Here's what you worked through"
