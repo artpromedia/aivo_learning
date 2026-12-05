@@ -311,6 +311,44 @@ export const GOAL_PROGRESS_STATUSES = [
 ] as const;
 export type GoalProgressStatus = (typeof GOAL_PROGRESS_STATUSES)[number];
 
+/**
+ * Closed decision-rule vocabulary (TM1). These are the only rule kinds the
+ * iep-svc progress calculator evaluates; a new or changed plan must use one.
+ */
+export const DECISION_RULE_KINDS = [
+  "consecutive_vs_aimline",
+  "trend_vs_aimline",
+  "mastery_criterion",
+  "gas_scale",
+] as const;
+export type DecisionRuleKind = (typeof DECISION_RULE_KINDS)[number];
+
+/**
+ * Legacy names older web forms stored. Signed versions are never rewritten:
+ * an alias reads as its canonical rule; a name with no faithful canonical
+ * equivalent asks the case manager to choose one.
+ */
+export const LEGACY_DECISION_RULE_ALIASES = {
+  three_consecutive_below_aimline: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } },
+  three_consecutive_above_aimline: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } },
+} as const satisfies Record<string, { kind: DecisionRuleKind; params: Record<string, number> }>;
+
+export const LEGACY_DECISION_RULES_NEEDING_CHOICE = ["four_point_trend", "custom"] as const;
+export type LegacyDecisionRuleKind =
+  | keyof typeof LEGACY_DECISION_RULE_ALIASES
+  | (typeof LEGACY_DECISION_RULES_NEEDING_CHOICE)[number];
+
+export function isDecisionRuleKind(kind: string): kind is DecisionRuleKind {
+  return (DECISION_RULE_KINDS as readonly string[]).includes(kind);
+}
+
+export function isLegacyDecisionRuleKind(kind: string): kind is LegacyDecisionRuleKind {
+  return (
+    Object.prototype.hasOwnProperty.call(LEGACY_DECISION_RULE_ALIASES, kind) ||
+    (LEGACY_DECISION_RULES_NEEDING_CHOICE as readonly string[]).includes(kind)
+  );
+}
+
 /* ---------------------- Recommendations & decisions -------------------- */
 
 export const RECOMMENDATION_MATERIALITY = ["material", "minor"] as const;
