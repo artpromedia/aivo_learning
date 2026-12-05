@@ -11946,7 +11946,10 @@
         "missingWeek": "The goals came through fine — only the week is missing. Which week does this plan cover?",
         "missingWeekLabel": "Week this plan covers",
         "saveWeek": "Save the week",
-        "failed": "That didn't save. Nothing changed — try again."
+        "failed": "That didn't save. Nothing changed — try again.",
+        "confirmWithdraw": "Withdraw this weekly plan?",
+        "confirmWithdrawBtn": "Confirm withdraw",
+        "cancel": "Cancel"
       },
       "conflict": {
         "title": "Two plans cover the same week",
@@ -24609,7 +24612,10 @@
         "respondError": "Couldn't {kind} this invitation — try again.",
         "statusAccepted": "Accepted",
         "statusPending": "Pending",
-        "nameUnavailable": "Name unavailable"
+        "nameUnavailable": "Name unavailable",
+        "confirmDecline": "Decline this invitation? The family will need to send a new invite to grant access.",
+        "confirmDeclineBtn": "Confirm decline",
+        "cancel": "Cancel"
       },
       "learnerDetail": {
         "tabOverview": "Overview",
@@ -25608,7 +25614,11 @@
         "versionConflict": "Someone else filed a note while you were writing. Reload to read it first.",
         "versionLabel": "Version {version}",
         "learnerMismatch": "This note was written for a different learner than the session belongs to. Nothing was saved.",
-        "unsavedDraft": "Your session note draft hasn't been saved."
+        "unsavedDraft": "Your session note draft hasn't been saved.",
+        "confirmFileNoteWarning": "Filing locks this note in the session record. Later changes require an amendment.",
+        "confirmFileNote": "Confirm file note",
+        "confirmFileAmendment": "Confirm file amendment",
+        "cancel": "Cancel"
       },
       "rewards": {
         "earnedHeading": "Look how much you've earned!",
@@ -25741,7 +25751,10 @@
         "unsavedQuestion": "Your question hasn’t been added yet.",
         "deleteBlockedPublished": "This quiz is published. Unpublish or archive it first, then delete it.",
         "deleteConflict": "This quiz changed on the server since you opened it — it has been refreshed. Check it again before deleting.",
-        "checkingImpact": "Checking…"
+        "checkingImpact": "Checking…",
+        "unpublishConfirm": "Confirm unpublish",
+        "unpublishWarning": "Unpublishing removes this quiz from learners until you publish it again.",
+        "deleteQuestionConfirm": "Confirm delete"
       },
       "therapistCalendar": {
         "title": "Calendar",
@@ -27014,7 +27027,10 @@
         "continue": "Open the IEP",
         "importedBody": "{count, plural, one {# item was} other {# items were}} added to the learner's IEP draft.",
         "importNeedsEntry": "{count, plural, one {# service line needs} other {# service lines need}} to be entered by hand in the IEP workspace."
-      }
+      },
+      "confirmDiscardDraft": "Discard this saved draft? Unsaved progress will be removed.",
+      "confirmDiscardBtn": "Confirm discard",
+      "cancel": "Cancel"
     },
     "lifecycle": {
       "evidence_collecting": "◔ Awaiting assessments",
@@ -34226,7 +34242,10 @@
         "evidence_backed_misconception": "The evidence points to a shared misconception.",
         "no_check_in_evidence": "No check-in evidence raised concerns.",
         "unknown": "Based on this session's evidence."
-      }
+      },
+      "confirmEndSession": "End this live class session for all learners?",
+      "confirmEndSessionBtn": "Confirm end session",
+      "cancel": "Cancel"
     },
     "offline": {
       "title": "Downloadable lessons",

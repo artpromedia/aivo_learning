@@ -11336,7 +11336,10 @@
         "missingWeek": "目標は届いています — 週だけが不明です。このプランはどの週のものですか？",
         "missingWeekLabel": "このプランの対象週",
         "saveWeek": "週を保存",
-        "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。"
+        "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。",
+        "confirmWithdraw": "この週間プランを取り下げますか？",
+        "confirmWithdrawBtn": "取り下げを確定",
+        "cancel": "キャンセル"
       },
       "conflict": {
         "title": "2つのプランが同じ週をカバーしています",
@@ -23401,7 +23404,10 @@
         "respondError": "この招待を {kind} できませんでした——もう一度お試しください。",
         "statusAccepted": "承認済み",
         "statusPending": "保留中",
-        "nameUnavailable": "名前を取得できません"
+        "nameUnavailable": "名前を取得できません",
+        "confirmDecline": "この招待を辞退しますか？アクセス権を付与するには家族から新しい招待を送る必要があります。",
+        "confirmDeclineBtn": "辞退を確定",
+        "cancel": "キャンセル"
       },
       "learnerDetail": {
         "tabOverview": "概要",
@@ -24359,7 +24365,11 @@
         "versionConflict": "作成中に別の人がノートを記録しました。まず再読み込みして確認してください。",
         "versionLabel": "バージョン {version}",
         "learnerMismatch": "このノートはセッションの学習者とは別の学習者向けに書かれています。何も保存されていません。",
-        "unsavedDraft": "セッション記録の下書きが保存されていません。"
+        "unsavedDraft": "セッション記録の下書きが保存されていません。",
+        "confirmFileNoteWarning": "提出すると、この記録はセッション履歴に確定されます。後の変更には修正追記が必要です。",
+        "confirmFileNote": "記録の提出を確定",
+        "confirmFileAmendment": "修正追記を確定",
+        "cancel": "キャンセル"
       },
       "rewards": {
         "earnedHeading": "こんなにたくさん獲得したよ！",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "問題はまだ追加されていません。",
         "deleteBlockedPublished": "このクイズは公開中です。先に非公開またはアーカイブにしてから削除してください。",
         "deleteConflict": "このクイズは開いた後にサーバー上で変更されたため、最新の状態に更新しました。削除する前にもう一度確認してください。",
-        "checkingImpact": "確認中…"
+        "checkingImpact": "確認中…",
+        "unpublishConfirm": "非公開を確定",
+        "unpublishWarning": "非公開にすると、再公開するまで学習者からこのクイズは表示されなくなります。",
+        "deleteQuestionConfirm": "削除を確定"
       },
       "therapistCalendar": {
         "title": "カレンダー",
@@ -27030,7 +27043,10 @@
         "continue": "IEPを開く",
         "importedBody": "{count, plural, one {# 件の項目} other {# 件の項目}}を学習者のIEP下書きに追加しました。",
         "importNeedsEntry": "{count, plural, one {# 件のサービス項目} other {# 件のサービス項目}}は、IEPワークスペースで手入力する必要があります。"
-      }
+      },
+      "confirmDiscardDraft": "保存された下書きを破棄しますか？未保存の入力は削除されます。",
+      "confirmDiscardBtn": "破棄を確定",
+      "cancel": "キャンセル"
     },
     "lifecycle": {
       "evidence_collecting": "◔ 評価を待機中",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "証拠は共通の誤解を示しています。",
         "no_check_in_evidence": "チェックで懸念は見つかりませんでした。",
         "unknown": "このセッションの証拠に基づきます。"
-      }
+      },
+      "confirmEndSession": "すべての学習者に対してこのライブ授業セッションを終了しますか？",
+      "confirmEndSessionBtn": "終了を確定",
+      "cancel": "キャンセル"
     },
     "offline": {
       "title": "ダウンロードできるレッスン",

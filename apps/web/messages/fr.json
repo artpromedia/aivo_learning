@@ -11336,7 +11336,10 @@
         "missingWeek": "Les objectifs sont bien arrivés — seule la semaine manque. Quelle semaine ce plan couvre-t-il ?",
         "missingWeekLabel": "Semaine couverte par ce plan",
         "saveWeek": "Enregistrer la semaine",
-        "failed": "Enregistrement impossible. Rien n'a changé — réessayez."
+        "failed": "Enregistrement impossible. Rien n'a changé — réessayez.",
+        "confirmWithdraw": "Retirer ce plan hebdomadaire ?",
+        "confirmWithdrawBtn": "Confirmer le retrait",
+        "cancel": "Annuler"
       },
       "conflict": {
         "title": "Deux plans couvrent la même semaine",
@@ -23401,7 +23404,10 @@
         "respondError": "Impossible de {kind} cette invitation — réessayez.",
         "statusAccepted": "Accepté",
         "statusPending": "En attente",
-        "nameUnavailable": "Nom indisponible"
+        "nameUnavailable": "Nom indisponible",
+        "confirmDecline": "Refuser cette invitation ? La famille devra envoyer une nouvelle invitation pour accorder l'accès.",
+        "confirmDeclineBtn": "Confirmer le refus",
+        "cancel": "Annuler"
       },
       "learnerDetail": {
         "tabOverview": "Aperçu",
@@ -24359,7 +24365,11 @@
         "versionConflict": "Quelqu’un a déposé une note pendant que vous écriviez. Rechargez pour la lire d’abord.",
         "versionLabel": "Version {version}",
         "learnerMismatch": "Cette note a été écrite pour un autre apprenant que celui de la séance. Rien n’a été enregistré.",
-        "unsavedDraft": "Le brouillon de votre note de séance n'a pas été enregistré."
+        "unsavedDraft": "Le brouillon de votre note de séance n'a pas été enregistré.",
+        "confirmFileNoteWarning": "Le dépôt verrouille cette note dans le dossier de séance. Toute modification ultérieure nécessite un avenant.",
+        "confirmFileNote": "Confirmer le dépôt",
+        "confirmFileAmendment": "Confirmer l'avenant",
+        "cancel": "Annuler"
       },
       "rewards": {
         "earnedHeading": "Regarde tout ce que tu as gagné !",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "Votre question n'a pas encore été ajoutée.",
         "deleteBlockedPublished": "Ce quiz est publié. Dépubliez-le ou archivez-le d'abord, puis supprimez-le.",
         "deleteConflict": "Ce quiz a changé sur le serveur depuis son ouverture ; il a été actualisé. Vérifiez-le à nouveau avant de le supprimer.",
-        "checkingImpact": "Vérification…"
+        "checkingImpact": "Vérification…",
+        "unpublishConfirm": "Confirmer la dépublication",
+        "unpublishWarning": "La dépublication retire ce quiz aux apprenants jusqu'à ce que vous le republiiez.",
+        "deleteQuestionConfirm": "Confirmer la suppression"
       },
       "therapistCalendar": {
         "title": "Calendrier",
@@ -27030,7 +27043,10 @@
         "continue": "Ouvrir l'IEP",
         "importedBody": "{count, plural, one {# élément a été ajouté} other {# éléments ont été ajoutés}} au brouillon d'IEP de l'apprenant.",
         "importNeedsEntry": "{count, plural, one {# ligne de service doit être saisie} other {# lignes de service doivent être saisies}} à la main dans l'espace de travail IEP."
-      }
+      },
+      "confirmDiscardDraft": "Supprimer ce brouillon enregistré ? La progression non enregistrée sera perdue.",
+      "confirmDiscardBtn": "Confirmer la suppression",
+      "cancel": "Annuler"
     },
     "lifecycle": {
       "evidence_collecting": "◔ En attente d'évaluations",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "Les preuves indiquent une idée fausse partagée.",
         "no_check_in_evidence": "Aucune vérification n'a soulevé d'inquiétude.",
         "unknown": "D'après les preuves de cette session."
-      }
+      },
+      "confirmEndSession": "Terminer cette séance de classe en direct pour tous les apprenants ?",
+      "confirmEndSessionBtn": "Confirmer la fin",
+      "cancel": "Annuler"
     },
     "offline": {
       "title": "Leçons téléchargeables",

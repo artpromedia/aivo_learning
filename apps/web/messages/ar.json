@@ -11336,7 +11336,10 @@
         "missingWeek": "وصلت الأهداف بخير — الأسبوع فقط ناقص. أي أسبوع تغطي هذه الخطة؟",
         "missingWeekLabel": "الأسبوع الذي تغطيه هذه الخطة",
         "saveWeek": "حفظ الأسبوع",
-        "failed": "لم يُحفظ. لم يتغيّر شيء — حاول مرة أخرى."
+        "failed": "لم يُحفظ. لم يتغيّر شيء — حاول مرة أخرى.",
+        "confirmWithdraw": "هل تريد سحب هذه الخطة الأسبوعية؟",
+        "confirmWithdrawBtn": "تأكيد السحب",
+        "cancel": "إلغاء"
       },
       "conflict": {
         "title": "خطتان تغطيان الأسبوع نفسه",
@@ -23401,7 +23404,10 @@
         "respondError": "تعذّر {kind} هذه الدعوة — حاول مرة أخرى.",
         "statusAccepted": "مقبول",
         "statusPending": "قيد الانتظار",
-        "nameUnavailable": "الاسم غير متاح"
+        "nameUnavailable": "الاسم غير متاح",
+        "confirmDecline": "هل تريد رفض هذه الدعوة؟ ستحتاج العائلة إلى إرسال دعوة جديدة لمنح الوصول.",
+        "confirmDeclineBtn": "تأكيد الرفض",
+        "cancel": "إلغاء"
       },
       "learnerDetail": {
         "tabOverview": "نظرة عامة",
@@ -24359,7 +24365,11 @@
         "versionConflict": "سجَّل شخص آخر ملاحظة أثناء كتابتك. أعد التحميل لقراءتها أولًا.",
         "versionLabel": "الإصدار {version}",
         "learnerMismatch": "كُتبت هذه الملاحظة لمتعلّم مختلف عن الذي تنتمي إليه الجلسة. لم يتم حفظ أي شيء.",
-        "unsavedDraft": "لم يتم حفظ مسودة ملاحظة الجلسة."
+        "unsavedDraft": "لم يتم حفظ مسودة ملاحظة الجلسة.",
+        "confirmFileNoteWarning": "يؤدي حفظ الملاحظة النهائية إلى تثبيتها في سجل الجلسة. تتطلب التعديلات اللاحقة إضافة تعديل.",
+        "confirmFileNote": "تأكيد حفظ الملاحظة",
+        "confirmFileAmendment": "تأكيد حفظ التعديل",
+        "cancel": "إلغاء"
       },
       "rewards": {
         "earnedHeading": "انظر كم ربحت!",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "لم يُضف سؤالك بعد.",
         "deleteBlockedPublished": "هذا الاختبار منشور. ألغِ نشره أو أرشفه أولًا، ثم احذفه.",
         "deleteConflict": "تغيّر هذا الاختبار على الخادم منذ فتحه — وتم تحديثه. راجعه مرة أخرى قبل الحذف.",
-        "checkingImpact": "جارٍ التحقق…"
+        "checkingImpact": "جارٍ التحقق…",
+        "unpublishConfirm": "تأكيد إلغاء النشر",
+        "unpublishWarning": "يؤدي إلغاء النشر إلى إزالة هذا الاختبار من المتعلمين حتى تنشره مجدداً.",
+        "deleteQuestionConfirm": "تأكيد الحذف"
       },
       "therapistCalendar": {
         "title": "التقويم",
@@ -27030,7 +27043,10 @@
         "continue": "فتح الـ IEP",
         "importedBody": "{count, plural, one {أُضيف # بند} other {أُضيفت بنود عددها #}} إلى مسودة IEP الخاصة بالمتعلّم.",
         "importNeedsEntry": "{count, plural, one {يجب إدخال # سطر خدمة} other {يجب إدخال أسطر خدمات عددها #}} يدويًا في مساحة عمل الـ IEP."
-      }
+      },
+      "confirmDiscardDraft": "هل تريد تجاهل هذه المسودة المحفوظة؟ ستتم إزالة التقدم غير المحفوظ.",
+      "confirmDiscardBtn": "تأكيد التجاهل",
+      "cancel": "إلغاء"
     },
     "lifecycle": {
       "evidence_collecting": "◔ بانتظار التقييمات",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "تشير الأدلة إلى سوء فهم مشترك.",
         "no_check_in_evidence": "لم تُثر الفحوصات أي مخاوف.",
         "unknown": "استنادًا إلى أدلة هذه الجلسة."
-      }
+      },
+      "confirmEndSession": "هل تريد إنهاء جلسة الصف المباشرة لجميع المتعلمين؟",
+      "confirmEndSessionBtn": "تأكيد إنهاء الجلسة",
+      "cancel": "إلغاء"
     },
     "offline": {
       "title": "دروس قابلة للتنزيل",

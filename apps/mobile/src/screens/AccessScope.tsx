@@ -167,6 +167,7 @@ function PendingInvitations({ match, onResponded, t }: { match: (rel: string) =>
   const [busy, setBusy] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
+  const [armDeclineId, setArmDeclineId] = React.useState<string | null>(null);
   const nameFor = useLearnerNames((invitations ?? []).map((i) => i.learnerId));
 
   React.useEffect(() => {
@@ -181,6 +182,7 @@ function PendingInvitations({ match, onResponded, t }: { match: (rel: string) =>
 
   const respond = async (inv: AccessInvitationSummary, kind: "accept" | "decline") => {
     if (busy) return;
+    setArmDeclineId(null);
     setBusy(`${kind}:${inv.id}`);
     setError(null);
     try {
@@ -223,10 +225,32 @@ function PendingInvitations({ match, onResponded, t }: { match: (rel: string) =>
             <Text style={[s.status, s.pending]}>{t("statusPending")}</Text>
           </View>
           <Text style={s.rel}>{inv.relationship.replace(/_/g, " ")}</Text>
-          <View style={s.inviteBtns}>
-            <MobileButton label={busy === `accept:${inv.id}` ? t("accepting") : t("accept")} onPress={() => void respond(inv, "accept")} disabled={busy !== null} loading={busy === `accept:${inv.id}`} testID={`access-invitation-accept-${inv.id}`} />
-            <MobileButton label={busy === `decline:${inv.id}` ? t("declining") : t("decline")} variant="outline" onPress={() => void respond(inv, "decline")} disabled={busy !== null} loading={busy === `decline:${inv.id}`} testID={`access-invitation-decline-${inv.id}`} />
-          </View>
+          {armDeclineId === inv.id ? (
+            <View style={{ gap: SPACE.sm }}>
+              <Text style={s.rel}>{t("confirmDecline")}</Text>
+              <View style={s.inviteBtns}>
+                <MobileButton
+                  label={busy === `decline:${inv.id}` ? t("declining") : t("confirmDeclineBtn")}
+                  variant="outline"
+                  onPress={() => void respond(inv, "decline")}
+                  disabled={busy !== null}
+                  loading={busy === `decline:${inv.id}`}
+                  testID={`access-invitation-decline-confirm-${inv.id}`}
+                />
+                <MobileButton
+                  label={t("cancel")}
+                  variant="outline"
+                  onPress={() => setArmDeclineId(null)}
+                  disabled={busy !== null}
+                />
+              </View>
+            </View>
+          ) : (
+            <View style={s.inviteBtns}>
+              <MobileButton label={busy === `accept:${inv.id}` ? t("accepting") : t("accept")} onPress={() => void respond(inv, "accept")} disabled={busy !== null} loading={busy === `accept:${inv.id}`} testID={`access-invitation-accept-${inv.id}`} />
+              <MobileButton label={busy === `decline:${inv.id}` ? t("declining") : t("decline")} variant="outline" onPress={() => setArmDeclineId(inv.id)} disabled={busy !== null} loading={busy === `decline:${inv.id}`} testID={`access-invitation-decline-${inv.id}`} />
+            </View>
+          )}
         </View>
       ))}
       </MobileCard>

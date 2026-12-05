@@ -11336,7 +11336,10 @@
         "missingWeek": "目标已收到 — 只缺所在周。这个计划覆盖哪一周？",
         "missingWeekLabel": "该计划覆盖的周",
         "saveWeek": "保存本周",
-        "failed": "未能保存。没有任何更改 — 请重试。"
+        "failed": "未能保存。没有任何更改 — 请重试。",
+        "confirmWithdraw": "确定撤回此周计划吗？",
+        "confirmWithdrawBtn": "确认撤回",
+        "cancel": "取消"
       },
       "conflict": {
         "title": "两个计划覆盖同一周",
@@ -23401,7 +23404,10 @@
         "respondError": "无法{kind}此邀请——请重试。",
         "statusAccepted": "已接受",
         "statusPending": "待处理",
-        "nameUnavailable": "姓名不可用"
+        "nameUnavailable": "姓名不可用",
+        "confirmDecline": "确定拒绝此邀请吗？家庭需要重新发送邀请才能授予访问权限。",
+        "confirmDeclineBtn": "确认拒绝",
+        "cancel": "取消"
       },
       "learnerDetail": {
         "tabOverview": "概览",
@@ -24359,7 +24365,11 @@
         "versionConflict": "您撰写期间他人归档了记录。请先重新加载查看。",
         "versionLabel": "版本 {version}",
         "learnerMismatch": "此记录是为另一位学习者撰写的，与该会话不符。未保存任何内容。",
-        "unsavedDraft": "您的会谈记录草稿尚未保存。"
+        "unsavedDraft": "您的会谈记录草稿尚未保存。",
+        "confirmFileNoteWarning": "归档后该记录将被锁定在课程档案中，后续修改需要提交修订记录。",
+        "confirmFileNote": "确认归档记录",
+        "confirmFileAmendment": "确认归档修订",
+        "cancel": "取消"
       },
       "rewards": {
         "earnedHeading": "看看你已经获得了多少！",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "您的题目尚未添加。",
         "deleteBlockedPublished": "此测验已发布。请先取消发布或归档，然后再删除。",
         "deleteConflict": "此测验在你打开后已在服务器上发生变化——已为你刷新。删除前请再次确认。",
-        "checkingImpact": "正在检查…"
+        "checkingImpact": "正在检查…",
+        "unpublishConfirm": "确认取消发布",
+        "unpublishWarning": "取消发布后，学生将无法看到此测验，直到您重新发布。",
+        "deleteQuestionConfirm": "确认删除"
       },
       "therapistCalendar": {
         "title": "日历",
@@ -27030,7 +27043,10 @@
         "continue": "打开 IEP",
         "importedBody": "{count, plural, one {# 个条目} other {# 个条目}}已添加到该学习者的 IEP 草稿中。",
         "importNeedsEntry": "{count, plural, one {# 项服务条目} other {# 项服务条目}}需在 IEP 工作区中手动录入。"
-      }
+      },
+      "confirmDiscardDraft": "确定放弃此已保存的草稿吗？未保存的进度将被移除。",
+      "confirmDiscardBtn": "确认放弃",
+      "cancel": "取消"
     },
     "lifecycle": {
       "evidence_collecting": "◔ 等待评估",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "证据表明存在共同的误解。",
         "no_check_in_evidence": "检查未发现值得担忧之处。",
         "unknown": "基于本次课堂的证据。"
-      }
+      },
+      "confirmEndSession": "确定为所有学生结束本次实时课堂吗？",
+      "confirmEndSessionBtn": "确认结束课堂",
+      "cancel": "取消"
     },
     "offline": {
       "title": "可下载课程",

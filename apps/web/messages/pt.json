@@ -11336,7 +11336,10 @@
         "missingWeek": "As metas chegaram bem — só falta a semana. Qual semana este plano cobre?",
         "missingWeekLabel": "Semana que este plano cobre",
         "saveWeek": "Salvar a semana",
-        "failed": "Não foi salvo. Nada mudou — tente de novo."
+        "failed": "Não foi salvo. Nada mudou — tente de novo.",
+        "confirmWithdraw": "Retirar este plano semanal?",
+        "confirmWithdrawBtn": "Confirmar retirada",
+        "cancel": "Cancelar"
       },
       "conflict": {
         "title": "Dois planos cobrem a mesma semana",
@@ -23401,7 +23404,10 @@
         "respondError": "Não foi possível {kind} este convite — tente novamente.",
         "statusAccepted": "Aceito",
         "statusPending": "Pendente",
-        "nameUnavailable": "Nome indisponível"
+        "nameUnavailable": "Nome indisponível",
+        "confirmDecline": "Recusar este convite? A família precisará enviar um novo convite para conceder acesso.",
+        "confirmDeclineBtn": "Confirmar recusa",
+        "cancel": "Cancelar"
       },
       "learnerDetail": {
         "tabOverview": "Visão geral",
@@ -24359,7 +24365,11 @@
         "versionConflict": "Alguém registou uma nota enquanto escrevia. Recarregue para a ler primeiro.",
         "versionLabel": "Versão {version}",
         "learnerMismatch": "Esta nota foi escrita para um aluno diferente daquele a que a sessão pertence. Nada foi guardado.",
-        "unsavedDraft": "O rascunho da nota de sessão não foi salvo."
+        "unsavedDraft": "O rascunho da nota de sessão não foi salvo.",
+        "confirmFileNoteWarning": "Arquivar bloqueia esta nota no registro da sessão. Alterações futuras exigem um adendo.",
+        "confirmFileNote": "Confirmar arquivamento",
+        "confirmFileAmendment": "Confirmar adendo",
+        "cancel": "Cancelar"
       },
       "rewards": {
         "earnedHeading": "Veja quanto você já conquistou!",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "Sua pergunta ainda não foi adicionada.",
         "deleteBlockedPublished": "Este questionário está publicado. Primeiro despublique ou arquive, depois exclua.",
         "deleteConflict": "Este questionário mudou no servidor desde que você o abriu; ele foi atualizado. Confira novamente antes de excluir.",
-        "checkingImpact": "Verificando…"
+        "checkingImpact": "Verificando…",
+        "unpublishConfirm": "Confirmar despublicação",
+        "unpublishWarning": "Despublicar remove este questionário dos alunos até que você o publique novamente.",
+        "deleteQuestionConfirm": "Confirmar exclusão"
       },
       "therapistCalendar": {
         "title": "Calendário",
@@ -27030,7 +27043,10 @@
         "continue": "Abrir o IEP",
         "importedBody": "{count, plural, one {# item foi adicionado} other {# itens foram adicionados}} ao rascunho do IEP do aluno.",
         "importNeedsEntry": "{count, plural, one {# linha de serviço precisa ser inserida} other {# linhas de serviço precisam ser inseridas}} manualmente no espaço de trabalho do IEP."
-      }
+      },
+      "confirmDiscardDraft": "Descartar este rascunho salvo? O progresso não salvo será removido.",
+      "confirmDiscardBtn": "Confirmar descarte",
+      "cancel": "Cancelar"
     },
     "lifecycle": {
       "evidence_collecting": "◔ Aguardando avaliações",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "As evidências apontam para um equívoco compartilhado.",
         "no_check_in_evidence": "Nenhuma verificação levantou preocupações.",
         "unknown": "Com base nas evidências desta sessão."
-      }
+      },
+      "confirmEndSession": "Encerrar esta sessão de aula ao vivo para todos os alunos?",
+      "confirmEndSessionBtn": "Confirmar encerramento",
+      "cancel": "Cancelar"
     },
     "offline": {
       "title": "Aulas para baixar",

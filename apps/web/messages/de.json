@@ -11336,7 +11336,10 @@
         "missingWeek": "Die Ziele sind angekommen — nur die Woche fehlt. Welche Woche deckt dieser Plan ab?",
         "missingWeekLabel": "Woche dieses Plans",
         "saveWeek": "Woche speichern",
-        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
+        "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen.",
+        "confirmWithdraw": "Diesen Wochenplan zurückziehen?",
+        "confirmWithdrawBtn": "Zurückziehen bestätigen",
+        "cancel": "Abbrechen"
       },
       "conflict": {
         "title": "Zwei Pläne decken dieselbe Woche ab",
@@ -23401,7 +23404,10 @@
         "respondError": "Konnte diese Einladung nicht {kind} — bitte erneut versuchen.",
         "statusAccepted": "Akzeptiert",
         "statusPending": "Ausstehend",
-        "nameUnavailable": "Name nicht verfügbar"
+        "nameUnavailable": "Name nicht verfügbar",
+        "confirmDecline": "Diese Einladung ablehnen? Die Familie muss eine neue Einladung senden, um Zugriff zu gewähren.",
+        "confirmDeclineBtn": "Ablehnen bestätigen",
+        "cancel": "Abbrechen"
       },
       "learnerDetail": {
         "tabOverview": "Übersicht",
@@ -24359,7 +24365,11 @@
         "versionConflict": "Jemand hat eine Notiz erfasst, während Sie geschrieben haben. Laden Sie neu, um sie zuerst zu lesen.",
         "versionLabel": "Version {version}",
         "learnerMismatch": "Diese Notiz wurde für eine andere Person geschrieben als die Sitzung betrifft. Es wurde nichts gespeichert.",
-        "unsavedDraft": "Ihr Entwurf für die Sitzungsnotiz wurde nicht gespeichert."
+        "unsavedDraft": "Ihr Entwurf für die Sitzungsnotiz wurde nicht gespeichert.",
+        "confirmFileNoteWarning": "Durch das Ablegen wird diese Notiz im Sitzungsprotokoll gesperrt. Spätere Änderungen erfordern einen Nachtrag.",
+        "confirmFileNote": "Ablegen bestätigen",
+        "confirmFileAmendment": "Nachtrag bestätigen",
+        "cancel": "Abbrechen"
       },
       "rewards": {
         "earnedHeading": "Schau, wie viel du verdient hast!",
@@ -24492,7 +24502,10 @@
         "unsavedQuestion": "Ihre Frage wurde noch nicht hinzugefügt.",
         "deleteBlockedPublished": "Dieses Quiz ist veröffentlicht. Hebe die Veröffentlichung auf oder archiviere es zuerst, dann kannst du es löschen.",
         "deleteConflict": "Dieses Quiz wurde seit dem Öffnen auf dem Server geändert – es wurde aktualisiert. Prüfe es erneut, bevor du es löschst.",
-        "checkingImpact": "Wird geprüft…"
+        "checkingImpact": "Wird geprüft…",
+        "unpublishConfirm": "Zurückziehen bestätigen",
+        "unpublishWarning": "Durch das Zurückziehen wird dieses Quiz für Lernende entfernt, bis Sie es erneut veröffentlichen.",
+        "deleteQuestionConfirm": "Löschen bestätigen"
       },
       "therapistCalendar": {
         "title": "Kalender",
@@ -27030,7 +27043,10 @@
         "continue": "IEP öffnen",
         "importedBody": "{count, plural, one {# Eintrag wurde} other {# Einträge wurden}} zum IEP-Entwurf des Lernenden hinzugefügt.",
         "importNeedsEntry": "{count, plural, one {# Leistungszeile muss} other {# Leistungszeilen müssen}} im IEP-Arbeitsbereich von Hand eingegeben werden."
-      }
+      },
+      "confirmDiscardDraft": "Diesen gespeicherten Entwurf verwerfen? Ungespeicherter Fortschritt geht verloren.",
+      "confirmDiscardBtn": "Verwerfen bestätigen",
+      "cancel": "Abbrechen"
     },
     "lifecycle": {
       "evidence_collecting": "◔ Warten auf Erhebungen",
@@ -34174,7 +34190,10 @@
         "evidence_backed_misconception": "Die Belege deuten auf ein gemeinsames Missverständnis hin.",
         "no_check_in_evidence": "Keine Überprüfung ergab Bedenken.",
         "unknown": "Auf Grundlage der Belege dieser Sitzung."
-      }
+      },
+      "confirmEndSession": "Diese Live-Unterrichtssitzung für alle Lernenden beenden?",
+      "confirmEndSessionBtn": "Beenden bestätigen",
+      "cancel": "Abbrechen"
     },
     "offline": {
       "title": "Lektionen herunterladen",
