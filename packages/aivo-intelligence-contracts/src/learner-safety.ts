@@ -17,6 +17,14 @@
 
 export const LEARNER_SAFETY_ROUTE_VERSION = "learner-safety-route/1" as const;
 
+/**
+ * What a routed message is about (D14). The category decides who is told:
+ * an abuse disclosure never goes to a parent or guardian by default. Alerts
+ * and notifications carry the category and never the child's words.
+ */
+export const LEARNER_SAFETY_CATEGORIES = ["suicide", "self_harm", "abuse_disclosure", "distress"] as const;
+export type LearnerSafetyCategory = (typeof LEARNER_SAFETY_CATEGORIES)[number];
+
 /** Safety language in a learner's own words. */
 export const CHAT_SAFETY_PATTERN =
   /hurt|scared|hate (me|myself)|nobody likes|bull(y|ied)|want to disappear|cry(ing)?|alone/i;

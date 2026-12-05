@@ -3,6 +3,7 @@ export * from "./learning-events.js";
 export * from "./problem-session-events.js";
 export * from "./scratch-pad-events.js";
 export * from "./language-events.js";
+export * from "./support-events.js";
 
 export const EVENTS = {
   ASSESSMENT_COMPLETED: "assessment.completed",
@@ -188,6 +189,17 @@ export const EVENTS = {
   REVIEW_COMPLETED: "learning.review.completed",
   MISCONCEPTION_HYPOTHESIS_UPDATED: "learning.misconception_hypothesis.updated",
   GROUNDING_RECEIPT_RECORDED: "content.grounding_receipt.recorded",
+  // Learner support (special-needs fix, Phase 0). Payloads are in
+  // ./support-events.ts and carry ids, closed codes and timestamps ONLY:
+  // never a name, a diagnosis, IEP text or a child's own words. Producers
+  // land as their tasks wire them (assessment-svc, iep-svc, family-svc,
+  // comms-svc, learning-svc); emission is post-commit via each producer's
+  // transactional outbox, and consumers dedupe on idempotencyKeyFor.
+  LEARNER_SUPPORT_PROFILE_UPDATED: "learner.support_profile.updated",
+  IEP_PLAN_ACCOMMODATIONS_CHANGED: "iep.plan.accommodations_changed",
+  LEARNER_ADULT_ALERT_RAISED: "learner.adult_alert.raised",
+  LEARNER_TRIAL_RECORDED: "learner.trial.recorded",
+  LEARNER_CONTENT_EXCLUSION_CHANGED: "learner.content_exclusion.changed",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];

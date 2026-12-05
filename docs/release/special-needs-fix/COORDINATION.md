@@ -4,7 +4,1144 @@ This is the shared channel for Claude Code (lead), Codex, Devin and Antigravity 
 
 ## Contracts
 
-Not written yet: the lead fills this in during Phase 0 (CC0) with the types from `packages/aivo-intelligence-contracts/src/learner-support.ts`, verbatim, and the snake_case wire shapes Python reads. No teammate starts coding until the lead posts "Phase 0 pushed" in the handoff log.
+Phase 0 (CC0) is written. Read this section before your first task; ask in the handoff log if a field you need is missing, and do not invent one.
+
+| What | Value |
+| --- | --- |
+| `@aivo/aivo-intelligence-contracts` | 1.8.0 (additive; no 1.7.0 shape changed; every artifact `$id` moved to `/1.8.0/`) |
+| `LEARNER_SUPPORT_PROFILE_VERSION` | `1` |
+| `LEARNER_SUPPORT_RULES_VERSION` | `learner-support-rules/1` |
+| `LEARNER_SAFETY_ROUTE_VERSION` | `learner-safety-route/1` (unchanged until CC12 lands; see "Not in Phase 0") |
+
+### Where things are
+
+| Need | File | Import |
+| --- | --- | --- |
+| Profile, vocabularies, rules (zero-dependency) | `packages/aivo-intelligence-contracts/src/learner-support.ts` | `@aivo/aivo-intelligence-contracts` |
+| Zod schemas (`learnerSupportProfileSchema`, `learnerPresentationSchema`, `supportContextWireSchema`, `trialRecordSchema`, `adultAlertSchema`, `domainPlacementSchema`) | `packages/aivo-intelligence-contracts/src/learner-support-schema.ts` | `@aivo/aivo-intelligence-contracts/schema` |
+| JSON Schema artifacts for Python and other non-TypeScript readers | `packages/aivo-intelligence-contracts/schemas/{LearnerSupportProfile,LearnerPresentation,SupportContext,TrialRecord,AdultAlert}.schema.json` | read the file |
+| Synthetic persona profiles and one fixture per contract | `packages/aivo-intelligence-contracts/src/learner-support-fixtures.ts` | `@aivo/aivo-intelligence-contracts/fixtures` |
+| Parity file for Python (see "Wire shapes for Python") | `packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json` | read the file |
+| The five events and their payloads | `packages/events/src/support-events.ts` | `@aivo/events` |
+| LevelVariant v2, activity `topics` | `packages/content-pack/src/types.ts` | `@aivo/content-pack`, `/authoring`, `/client` |
+| Access support settings for web and mobile | `packages/accessibility-contract/src/support-settings.ts` | `@aivo/accessibility-contract` (zero-dependency), `/schema` (Zod) |
+
+### The rules
+
+One implementation each, in `learner-support.ts`. They are pure and never throw. Call them; do not re-derive them. A TypeScript service that needs a presentation fact reads it from `presentationFor`, never from `functioningLevel`.
+
+```ts
+presentationFor(profile: LearnerSupportProfile, subject: string, adult?: AdultPresentationChoices): LearnerPresentation
+academicTargetFor(profile: LearnerSupportProfile, subject: string): AcademicTarget
+subjectsAndTutorsFor(profile: LearnerSupportProfile, entitled: { subjects: readonly string[]; tutors: readonly string[] }): { subjects: string[]; tutors: string[] }
+speechRequiredFor(profile: Pick<LearnerSupportProfile, "communication">): boolean
+supportAgeBandFor(ageYears: number | null | undefined): SupportAgeBand | null
+supportContextFor(profile: LearnerSupportProfile, subject: string, context: { ageBand: SupportAgeBand | null; adult?: AdultPresentationChoices }): SupportContextWire
+trialEvidenceKind(trial: Pick<TrialRecord, "source" | "promptLevel">): TrialEvidenceKind
+adultAlertIssues(alert: AdultAlert): string[]
+```
+
+What each rule decides:
+
+- **`academicTargetFor`** reads `academic[subject]` and `earlyLearning` only. A measured placement gives `grade_level`; with no placement, an assessed early stage gives `early_learning`; with neither, `not_placed`. A measured placement wins over a recorded early stage. Nothing else in the profile is read.
+- **`subjectsAndTutorsFor`** returns the entitled subjects and tutors unchanged. The profile never removes one. It exists so that every caller that used to filter subjects by functioning level has one function to call instead, and so that the contract test can prove the profile is not an input.
+- **`presentationFor`, `choiceLoad`**: `6` (no reduction) for a subject with a placement, and for a subject with no placement and no early stage. For a subject with no placement, the early stage sets it (`EARLY_STAGE_CHOICE_LOAD`). Only an explicit adult choice lowers it further: the `reduced_choices` token in `profile.parentAccommodations` or in `adult.accommodations` caps it at `REDUCED_CHOICES_LOAD` (3).
+- **`presentationFor`, `readingLoad`**: `grade` for a subject with a placement or with no early stage; otherwise `EARLY_STAGE_READING_LOAD`. Only the `simplified_language` token lowers it (to `short`). `communication.receptive` never changes it: a learner who needs visual support with language still reads at their placement.
+- **`presentationFor`, `responseModes`**: the primary access route first, then the primary communication mode, then every other mode the learner uses. `typing` is offered to any learner who types. `aac` is always in the list.
+- **`speechRequired`** is `true` only when `communication.speechOptional` is not set and `communication.primary` is `speech`. `speech_limited`, AAC, sign, typing, gesture and every other primary mode give `false`.
+- **`pacing`** is `extended` for switch, eye-gaze, head-pointer and partner-assisted access, for an AAC primary mode, for a fatigue-sensitive learner, during return-to-learn, and with the `extended_time` token. It gives time. It never changes difficulty.
+- **`stimulation`** is `low` when `sensory.lowStimulation` or `sensory.photosensitive` is set, for cortical visual impairment, for a hyper or mixed visual or auditory sensitivity, and with the `low_stimulation` token.
+- **`captionsRequired`** for hard of hearing, deaf, a sign primary mode, a recorded sign language, or the `captions` token. **`audioRequired`** when hearing is not `deaf` and the learner is blind, or `readingLoad` is `none` or `symbols`, or the `read_aloud` token is set.
+- **`cviPresentation`** for cortical visual impairment or the `cvi_presentation` token. **`confirmBeforeSubmit`** when `access.confirmBeforeSubmit` is set or with the `confirm_before_submit` token.
+- **"With the token"** always means the token is in `profile.parentAccommodations` or in `adult.accommodations` (the active plan accommodations a caller passes in). Those are the only two places an adult's choice enters `presentationFor`.
+- **`trialEvidenceKind`**: `adult_observation` gives `observational`; a learner response at any prompt level other than `independent` gives `prompt_level`; an independent learner response gives `accuracy`. Only `accuracy` may feed an accuracy figure or mastery.
+- **`adultAlertIssues`**: a `safety_concern` alert must carry a `safetyCategory` and no other reason may; an `abuse_disclosure` alert may not list `parent` or `co_learning_adult` in `deliveredTo` (D14). The Zod schema and the JSON Schema artifact enforce the same two rules.
+
+### The D1 invariant
+
+`packages/aivo-intelligence-contracts/src/learner-support.test.ts` proves, for every persona fixture and four subjects, across more than 100 mutations of `communication`, `access`, `sensory`, `regulation`, `energy`, `healthSafety`, `contentExclusions` and `reportedContext`:
+
+1. `academicTargetFor` is unchanged.
+2. `subjectsAndTutorsFor` returns every entitled subject and tutor.
+3. `choiceLoad` and `readingLoad` are never below what the academic placement, the early stage and an explicit adult choice set.
+
+A change that makes any of these fail is a D1 regression. Do not weaken the test; ask in the handoff log.
+
+### Wire shapes for Python
+
+- **Casing.** `LearnerSupportProfile`, `LearnerPresentation`, `TrialRecord`, `AdultAlert` and the event payloads are camelCase on the wire and at rest, exactly as declared below. Python reads them as dictionaries with those keys. Do not convert them.
+- **`support_context` is the one snake_case block.** learning-svc builds it with `supportContextFor` and sends it on the generation request (CC7); ai-svc and brain-svc read it. Its keys are `SUPPORT_CONTEXT_KEYS`, in this order, and no others. The object is strict: an unknown key is refused. It carries no name, diagnosis, reported category, IEP text or raw id. `content_exclusions` is topic codes only. `early_learning_stage` is set only when the subject's academic target is `early_learning`, and is `null` otherwise. `speech_optional` is `true` whenever speech is not required of this learner, not only when the adult set the flag.
+
+```json
+{
+  "communication_modes": ["aac_symbols", "typing", "gesture"],
+  "access_inputs": ["touch", "keyboard"],
+  "reading_load": "grade",
+  "choice_load": 6,
+  "low_stimulation": true,
+  "photosensitive": false,
+  "cvi_presentation": false,
+  "sensory_sensitivities": {
+    "visual": "typical",
+    "auditory": "hyper",
+    "tactile": "typical",
+    "vestibular": "typical",
+    "proprioceptive": "typical"
+  },
+  "regulation_triggers": ["loud_sound", "transitions"],
+  "demand_style": "direct",
+  "speech_optional": true,
+  "fluency_support": false,
+  "vocal_tics": false,
+  "content_exclusions": [],
+  "age_band": "8_10",
+  "early_learning_stage": null
+}
+```
+
+That example is the registry fixture for a non-speaking learner who uses symbol AAC and types, placed at grade level: `reading_load` is `grade` and `choice_load` is `6`.
+
+- **Parity file.** `packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json` holds every closed vocabulary (`vocabularies`), the rule tables (`tables`), 23 synthetic profiles (`profiles`) and 69 cases (`cases`: profile, subject, age band and adult accommodations, with the expected `presentation`, `academicTarget`, `subjectsAndTutors` and `supportContext`). A Python copy of a rule or a vocabulary is pinned to this file by a test that loads it, the way `packages/lesson-shell/fixtures/generated-activity-contract.json` is used. The file is generated: `pnpm --filter @aivo/aivo-intelligence-contracts run fixtures:generate` writes it and `fixtures:check` fails when it is stale. Never edit it by hand.
+- **Validation.** `schemas/SupportContext.schema.json` and the other four artifacts are JSON Schema draft 2020-12, generated from the Zod schemas. `schemas:check` fails when they are stale.
+
+### Decisions made while writing Phase 0
+
+1. **`DomainPlacement` and the access-plan response modes have one definition, in the contracts.** `@aivo/pedagogy` depends on the contracts and not the reverse, so the definitions moved to `learner-support.ts` and `packages/pedagogy/src/adaptive/types.ts` re-exports them unchanged. The contracts call the response-mode vocabulary `SUPPORT_RESPONSE_MODES` / `SupportResponseMode` because `vocabulary.ts` already exports a different `ResponseMode`. `packages/pedagogy/src/__tests__/support-token-twins.test.ts` holds the two packages together.
+2. **`SUPPORT_TOKENS` is the 21 pedagogy `SUPPORT_KEYS`, in order, plus 16 new tokens** (`dyslexia_font`, `low_stimulation`, `visual_timer`, `movement_breaks`, `confirm_before_submit`, `speech_optional`, `fluency_support`, `speech_intelligibility_support`, `first_then`, `transition_warnings`, `visual_schedule`, `declarative_language`, `literal_language`, `haptic_cues`, `cvi_presentation`, `screen_reader`). The new tokens have no entry in pedagogy's `SUPPORT_CATALOG` yet; CC2 adds delivery for them. Until then a new token is valid in `parentAccommodations` and changes `presentationFor`, but `resolveSupportRequirements` does not deliver it: it reports a required one as `unmappedRequired` and skips a recommended one.
+3. **`AdultAlert` has one field the lead prompt did not list: `safetyCategory`.** The prompt says a `safety_concern` alert "carries a category, never the child's words"; this is that category (`LEARNER_SAFETY_CATEGORIES`: `suicide`, `self_harm`, `abuse_disclosure`, `distress`). It is `null` for every other reason. There is no field for the child's words on the alert or on any event, and the schemas are strict.
+4. **Access support settings are a sibling type, not new fields on `AccessibilityProfile`.** `apps/web/src/components/learner/setup/catalog.ts` turns every boolean on `AccessibilityProfile` into a toggle the learner can flip. `photosensitive` and `cviPresentation` must not be one tap from off, and `dwellMs`, `readAloudRate` and `signLanguage` are not toggles. `AccessSupportSettings` has its own field list, defaults, merge (`mergeAccessSupportSettings`) and refusal rule (`accessSupportClearViolations`): a learner or a device may turn a protective setting on; only an adult turns it off. `lowStimulationApplies` gives a client the same answer as `presentationFor` (the setting, photosensitivity or CVI presentation).
+5. **`@aivo/content-pack` declares `CONTENT_TOPICS` itself**, because it does not depend on the contracts. `packages/lesson-shell/tests/content-topic-twins.test.ts` keeps the two lists identical.
+6. **LevelVariant v2 is carried, not yet applied.** `type`, `choices`, `assetRefs`, `stimulus`, `scoring` and `authoredBy` are optional and old packs validate exactly as before. tutor-runtime applies them in CC6, and the floor checks (asset references resolve, a NON_VERBAL or PRE_SYMBOLIC variant declares `authoredBy`, a template never counts toward a level claim) land in CC6 in measure mode. Read authorship through `variantAuthorship(level, variant)`: an undeclared NON_VERBAL or PRE_SYMBOLIC variant is `template`.
+7. **The early communication stage names and the two stage tables are provisional** (D3 accepted the seven-stage scale; the names are the lead prompt's). A rename is a contract change the lead makes; do not hard-code the strings, import `EARLY_COMMUNICATION_STAGES`.
+8. **Content exclusion sources are `parent`, `iep_team`, `504_team`.** The existing `learner_whole_learner_exclusions` vocabulary has no `parent`; DB-14 adds it.
+9. **Event payloads carry ids, closed codes and timestamps only.** `supportEventPayloadIssues(payload)` returns the path of any forbidden key (`SUPPORT_EVENT_FORBIDDEN_KEYS`); a producer calls it before it enqueues. The codes on a payload are typed as strings because `@aivo/events` is zero-dependency; validate them against the contract vocabularies at the producer.
+10. **`packages/content-pack/src/{index,authoring,client}.ts` have no owner in the table.** The lead edited them only to export the new names from `types.ts`.
+
+### Not in Phase 0
+
+- `screenLearnerMessage` still returns its 1.7.0 shape and still uses the old pattern. CC12 rewrites it, bumps `LEARNER_SAFETY_ROUTE_VERSION` and posts the new result shape here and in the handoff log. Devin (DV13, DV14) and Antigravity (AG13) wait for that entry; `LEARNER_SAFETY_CATEGORIES` is final now.
+- No database column exists yet for the profile, trials, alerts or exclusions. Request the migration by its manifest ID.
+- No producer emits the five events yet. Each lands with the task that owns the write.
+- The support-delivery parity fixture for the web store (CC2, AG2, AG6) is posted here when CC2 lands.
+
+### Declarations, verbatim
+
+The block between the two markers is copied from the source files by `node scripts/special-needs/sync-coordination-contracts.mjs` (`--check` fails when it is stale). The lead reruns it after every contract change. If it disagrees with a source file, the source file is right and the lead has a bug to fix.
+
+<!-- contracts:generated:begin (scripts/special-needs/sync-coordination-contracts.mjs; do not edit by hand) -->
+
+#### Learner support profile
+
+Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
+
+```ts
+/** `LearnerSupportProfile.version`. Bumped only when the profile shape changes. */
+export const LEARNER_SUPPORT_PROFILE_VERSION = 1 as const;
+
+/** Version of the presentation and academic-target rules in this file. */
+export const LEARNER_SUPPORT_RULES_VERSION = "learner-support-rules/1" as const;
+
+/**
+ * How a learner expresses themselves. A mode is never a level: an AAC user,
+ * a signer and a child who types can each work at any grade.
+ */
+export const COMMUNICATION_MODES = [
+  "speech",
+  "speech_limited",
+  "aac_symbols",
+  "aac_text",
+  "sign",
+  "tactile",
+  "typing",
+  "gesture",
+  "pre_intentional",
+] as const;
+
+/**
+ * How a learner takes in language. This drives presentation (visual
+ * supports, a printed alternative to audio) and never the reading load:
+ * simplified language is an explicit adult choice, recorded as the
+ * `simplified_language` support token.
+ */
+export const RECEPTIVE_LEVELS = [
+  "age_typical",
+  "needs_visual_support",
+  "needs_simplified_language",
+  "unknown",
+] as const;
+
+export interface LearnerAacSystem {
+  /** The system or app the learner uses, as the adult named it. */
+  system: string | null;
+  /** The symbol set on the learner's board (D2). */
+  symbolSet: string | null;
+  /** Cells on the learner's main page. */
+  gridSize: number | null;
+  /** Reference to the learner's vocabulary (family-svc AAC vocabulary). */
+  vocabularyRef: string | null;
+}
+
+export interface LearnerCommunicationSupport {
+  /** Every mode the learner uses. */
+  expressive: CommunicationMode[];
+  /** The mode the learner uses most. */
+  primary: CommunicationMode;
+  aac: LearnerAacSystem | null;
+  /** The sign language the learner uses (for example "ASL"), or null. */
+  signLanguage: string | null;
+  receptive: ReceptiveLevel;
+  /**
+   * The language the learner communicates in (BCP-47 base code). It can
+   * differ from the language of instruction: the AAC board follows this one.
+   */
+  communicationLocale: string | null;
+  /** The learner is never required to speak, even when they can. */
+  speechOptional: boolean;
+  /** Unclear speech is never scored as a wrong answer. */
+  speechIntelligibilitySupport: boolean;
+  /** Repetitions, blocks and pauses never lower a score. */
+  fluencySupport: boolean;
+  /** Involuntary words or sounds are never treated as a choice the learner made. */
+  vocalTics: boolean;
+}
+
+/** How a learner operates the device. Never a signal of comprehension. */
+export const ACCESS_INPUTS = [
+  "touch",
+  "mouse",
+  "keyboard",
+  "switch_1",
+  "switch_2",
+  "eye_gaze",
+  "head_pointer",
+  "partner_assisted",
+] as const;
+
+export interface LearnerAccessSupport {
+  inputs: AccessInput[];
+  primary: AccessInput;
+  scanDelayMs: number | null;
+  dwellMs: number | null;
+  minTargetPx: number | null;
+  /** Select, then confirm: a stray touch never submits an answer. */
+  confirmBeforeSubmit: boolean;
+  oneHanded: boolean;
+  /** When the access settings are next due for review (ISO date), or null. */
+  reviewAt: string | null;
+}
+
+export const VISION_STATUSES = [
+  "typical",
+  "low_vision",
+  "blind",
+  "cortical_visual_impairment",
+  "unknown",
+] as const;
+
+export const HEARING_STATUSES = ["typical", "hard_of_hearing", "deaf", "unknown"] as const;
+
+export const SENSORY_CHANNELS = ["visual", "auditory", "tactile", "vestibular", "proprioceptive"] as const;
+
+export const SENSORY_SENSITIVITY_LEVELS = ["typical", "hyper", "hypo", "mixed", "unknown"] as const;
+
+export interface LearnerSensorySupport {
+  vision: VisionStatus;
+  hearing: HearingStatus;
+  sensitivities: Record<SensoryChannel, SensorySensitivityLevel>;
+  /** No flashing or rapid motion, ever (D15 functional flag). */
+  photosensitive: boolean;
+  /** An adult asked for the low-stimulation lesson mode. */
+  lowStimulation: boolean;
+  /** The learner uses tactile or haptic output. */
+  tactileOutput: boolean;
+  /** Saved read-aloud rate (1 is the voice's normal speed), or null for the default. */
+  readAloudRate: number | null;
+}
+
+/** What tends to dysregulate the learner. Closed vocabulary. */
+export const REGULATION_TRIGGERS = [
+  "loud_sound",
+  "bright_light",
+  "crowded_screen",
+  "time_pressure",
+  "unexpected_change",
+  "errors",
+  "waiting",
+  "transitions",
+  "direct_demands",
+] as const;
+
+/** What helps the learner regulate. Closed vocabulary. */
+export const REGULATION_SUPPORTS = [
+  "movement_break",
+  "calm_space",
+  "visual_timer",
+  "first_then",
+  "choice_of_task",
+  "music",
+  "adult_check_in",
+] as const;
+
+export const BREAK_PREFERENCES = ["movement", "calm", "choice"] as const;
+
+export const SESSION_MINUTES_SOURCES = ["adult_report", "observed", "default"] as const;
+
+/**
+ * How instructions are phrased. `declarative` suits demand-avoidant learners:
+ * the tutor describes and invites instead of telling.
+ */
+export const DEMAND_STYLES = ["direct", "declarative"] as const;
+
+export interface LearnerRegulationSupport {
+  triggers: RegulationTrigger[];
+  supports: RegulationSupport[];
+  breakPreference: BreakPreference;
+  /**
+   * Session length. A `default` value is a platform default, never a
+   * measurement, and an adult report always replaces it.
+   */
+  sessionMinutes: { value: number; source: SessionMinutesSource };
+  demandStyle: DemandStyle;
+}
+
+export interface LearnerEnergySupport {
+  fatigueSensitive: boolean;
+  /** A return-to-learn limit after an injury or illness, or null. */
+  returnToLearn: { maxMinutes: number; until: string } | null;
+}
+
+/**
+ * Health and safety: functional flags only (D15). There is no field here for
+ * a medication, a diagnosis, a clinician's note or a medical record, and
+ * none may be added.
+ */
+export interface LearnerHealthSafetyFlags {
+  /** The school holds the plan. AIVO stores only that one exists. */
+  seizurePlanOnFile: boolean;
+  /** Ask "Are you OK?" when the learner stops responding, then alert an adult. */
+  checkWhenUnresponsive: boolean;
+}
+
+/**
+ * The seven-stage early communication scale (D3). The names are provisional
+ * and in AIVO's own wording.
+ */
+export const EARLY_COMMUNICATION_STAGES = [
+  "pre_intentional",
+  "intentional",
+  "unconventional",
+  "conventional",
+  "concrete_symbols",
+  "abstract_symbols",
+  "language",
+] as const;
+
+export const EARLY_LEARNING_SOURCES = ["observational_baseline", "team_report"] as const;
+
+export interface LearnerEarlyLearning {
+  stage: EarlyCommunicationStage;
+  assessedAt: string;
+  source: EarlyLearningSource;
+}
+
+/**
+ * Placement in ONE academic domain. Instructional level sits between what
+ * the learner does alone and what they do with support.
+ *
+ * This is the one definition of the type: `@aivo/pedagogy` re-exports it.
+ */
+export interface DomainPlacement {
+  targetGrade: string;
+  /** Band the learner engages best at during instruction. */
+  currentInstructionalLevel: string;
+  /** Band demonstrated WITHOUT support (independent theta). */
+  currentIndependentLevel: string;
+  /** Band reached WITH support in the dynamic (teach-prompt-retest) pass. */
+  currentSupportedLevel: string;
+  /**
+   * @deprecated An item-count ramp (0.25 → 1.0 by 8 items), not an
+   * uncertainty (review B5). Null on new rows once the writer stops
+   * producing it; read the subject's evidence sufficiency instead
+   * (@aivo/scoring `assessEvidenceSufficiency`, contract §5.7).
+   */
+  confidence: number | null;
+  evidenceSources: string[];
+  lastUpdatedAt: string;
+}
+
+/**
+ * Topics a parent or an IEP or 504 team can withhold for one learner (D16).
+ * Closed vocabulary owned by the product. An exclusion never lowers academic
+ * demand: the planner serves another activity for the same skill.
+ */
+export const CONTENT_TOPICS = [
+  "food_and_eating",
+  "body_and_weight",
+  "death_and_grief",
+  "suicide_and_self_harm",
+  "abuse_and_personal_safety",
+  "family_structure",
+  "romance",
+  "violence",
+] as const;
+
+export const CONTENT_EXCLUSION_SOURCES = ["parent", "iep_team", "504_team"] as const;
+
+export interface LearnerContentExclusion {
+  topic: ContentTopic;
+  source: ContentExclusionSource;
+}
+
+/**
+ * Categories an adult reported. Context only: nothing adapts from them, and
+ * they never reach a learner screen or a model prompt. The first fourteen are
+ * spelled as `services/iep-svc/src/domain/compliance/packs/federal-baseline.ts`
+ * spells the IDEA categories and developmental delay.
+ */
+export const REPORTED_CATEGORIES = [
+  "autism",
+  "deaf_blindness",
+  "deafness",
+  "emotional_disturbance",
+  "hearing_impairment",
+  "intellectual_disability",
+  "multiple_disabilities",
+  "orthopedic_impairment",
+  "other_health_impairment",
+  "specific_learning_disability",
+  "speech_or_language_impairment",
+  "traumatic_brain_injury",
+  "visual_impairment",
+  "developmental_delay",
+  "adhd",
+  "anxiety",
+  "epilepsy_or_photosensitivity",
+  "gifted_or_twice_exceptional",
+] as const;
+
+/**
+ * The closed accommodation vocabulary. An IEP or 504 plan's accommodations
+ * (D8) and a parent's accommodations for a learner with no school plan (TM9)
+ * both arrive as these tokens.
+ *
+ * The first 21 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
+ * order. The rest were added in this round; each is honoured by the task
+ * named beside it, and until that task lands the support plan reports the
+ * token as unmapped rather than guessing.
+ */
+export const SUPPORT_TOKENS = [
+  "read_aloud",
+  "extended_time",
+  "captions",
+  "audio_description",
+  "large_text",
+  "high_contrast",
+  "reduced_motion",
+  "chunking",
+  "simplified_language",
+  "visual_supports",
+  "reduced_choices",
+  "breaks",
+  "switch_access",
+  "aac",
+  "keyboard_input",
+  "speech_to_text",
+  "scribe",
+  "alternative_response",
+  "calculator",
+  "manipulatives",
+  "graphic_organizer",
+  // Added in the special-needs round.
+  "dyslexia_font", // CC2, AG2
+  "low_stimulation", // CC2, AG6
+  "visual_timer", // AG7
+  "movement_breaks", // DV5, AG7
+  "confirm_before_submit", // AG15
+  "speech_optional", // CC13, DV14
+  "fluency_support", // CC13, DV15
+  "speech_intelligibility_support", // CC13
+  "first_then", // AG7
+  "transition_warnings", // AG7
+  "visual_schedule", // AG7
+  "declarative_language", // CC7, CX3
+  "literal_language", // CX3
+  "haptic_cues", // AG16
+  "cvi_presentation", // AG16
+  "screen_reader", // AG11
+] as const;
+
+export const SUPPORT_PROVENANCE_SECTIONS = [
+  "communication",
+  "access",
+  "sensory",
+  "regulation",
+  "energy",
+  "healthSafety",
+  "earlyLearning",
+  "academic",
+  "contentExclusions",
+] as const;
+
+export interface SupportSectionProvenance {
+  /** Where the section came from, for example an evidence bundle or plan id. */
+  source: string;
+  recordedAt: string;
+  recordedByRole: string;
+}
+
+/**
+ * The multi-axis learner support profile (D1). It replaces the five-level
+ * functioning ladder at every runtime decision point. The legacy level
+ * column stays readable for old rows only, as a presentation hint.
+ */
+export interface LearnerSupportProfile {
+  version: typeof LEARNER_SUPPORT_PROFILE_VERSION;
+  learnerId: string;
+  communication: LearnerCommunicationSupport;
+  access: LearnerAccessSupport;
+  sensory: LearnerSensorySupport;
+  regulation: LearnerRegulationSupport;
+  energy: LearnerEnergySupport;
+  healthSafety: LearnerHealthSafetyFlags;
+  /**
+   * Set only when a person assessed the learner on the early communication
+   * scale. A learner with this set and no placement in a subject is taught
+   * from the early learning graph, never from enrolled-grade content.
+   */
+  earlyLearning: LearnerEarlyLearning | null;
+  /**
+   * Measured placements, keyed by canonical subject key. A producer writes a
+   * placement only for a subject it measured; "not measured" is an absent
+   * key, never a placement at the enrolled grade.
+   */
+  academic: Record<string, DomainPlacement>;
+  contentExclusions: LearnerContentExclusion[];
+  /** Accommodations a parent recorded for a learner with no school plan (TM9). */
+  parentAccommodations: SupportToken[];
+  reportedContext: { categories: ReportedCategory[] };
+  provenance: Record<SupportProvenanceSection, SupportSectionProvenance>;
+}
+```
+
+#### Presentation and academic target
+
+Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
+
+```ts
+/**
+ * Response modes a presentation can offer. Identical to `@aivo/pedagogy`
+ * `ResponseMode` (the access-plan vocabulary), which is defined from this
+ * list. It is not the wider `RESPONSE_MODES` evidence vocabulary in
+ * `./vocabulary`.
+ */
+export const SUPPORT_RESPONSE_MODES = [
+  "typing",
+  "speech",
+  "touch",
+  "switch",
+  "eye_gaze",
+  "aac",
+  "partner_assisted",
+] as const;
+
+/**
+ * The most options a learner chooses among at once. 6 is no reduction (the
+ * widest set an activity presents); 4, 3 and 2 are reductions, set only by an
+ * early learning stage or an explicit adult choice.
+ */
+export const CHOICE_LOADS = [2, 3, 4, 6] as const;
+
+/**
+ * How much reading a prompt may ask for, least to most. `grade` means text at
+ * the subject's delivery band; the band itself comes from the placement.
+ */
+export const READING_LOADS = ["none", "symbols", "short", "grade"] as const;
+
+export interface LearnerPresentation {
+  choiceLoad: ChoiceLoad;
+  readingLoad: ReadingLoad;
+  /** The learner's primary way to answer first. Every listed mode is accepted. */
+  responseModes: SupportResponseMode[];
+  speechRequired: boolean;
+  pacing: "standard" | "extended";
+  stimulation: "standard" | "low";
+  cviPresentation: boolean;
+  captionsRequired: boolean;
+  audioRequired: boolean;
+  confirmBeforeSubmit: boolean;
+}
+
+/**
+ * Explicit adult choices that arrive from outside the profile: the
+ * accommodations of an activated IEP or 504 plan (D8), or a teacher's or
+ * therapist's setting. The profile's own `parentAccommodations` are always
+ * read; these are added to them.
+ */
+export interface AdultPresentationChoices {
+  accommodations?: readonly string[];
+}
+
+/** Choice load an early communication stage sets (D3: two, then three, then four). */
+export const EARLY_STAGE_CHOICE_LOAD: Readonly<Record<EarlyCommunicationStage, ChoiceLoad>> = {
+  pre_intentional: 2,
+  intentional: 2,
+  unconventional: 2,
+  conventional: 2,
+  concrete_symbols: 3,
+  abstract_symbols: 4,
+  language: 4,
+};
+
+/** Reading load an early communication stage sets (D3: objects, then photos, then symbols). */
+export const EARLY_STAGE_READING_LOAD: Readonly<Record<EarlyCommunicationStage, ReadingLoad>> = {
+  pre_intentional: "none",
+  intentional: "none",
+  unconventional: "none",
+  conventional: "none",
+  concrete_symbols: "symbols",
+  abstract_symbols: "symbols",
+  language: "short",
+};
+
+/** Choice load the `reduced_choices` accommodation sets. */
+export const REDUCED_CHOICES_LOAD: ChoiceLoad = 3;
+
+/**
+ * What the learner is taught toward in one subject. It reads the subject's
+ * placement and the early learning stage, and nothing else.
+ */
+export type AcademicTarget =
+  | {
+      kind: "grade_level";
+      subject: string;
+      targetGrade: string;
+      instructionalLevel: string;
+      independentLevel: string;
+      supportedLevel: string;
+    }
+  | { kind: "early_learning"; subject: string; stage: EarlyCommunicationStage }
+  | { kind: "not_placed"; subject: string };
+```
+
+#### Generation wire block (`support_context`, snake case)
+
+Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
+
+```ts
+/**
+ * Age bands for generation framing. The boundary at 8 matters: a learner
+ * aged 8 or over never gets preschool characters or framing unless their
+ * family chooses it.
+ */
+export const SUPPORT_AGE_BANDS = ["3_7", "8_10", "11_13", "14_17", "18_21"] as const;
+
+/**
+ * The block ai-svc receives as `support_context` on a generation request,
+ * beside the existing `access_plan`. Snake case, closed codes only.
+ *
+ * It carries no diagnosis, reported category, health flag, name, IEP text or
+ * raw id. `photosensitive` is the one safety field: the generator and the
+ * media check need it to hold back flashing content.
+ */
+export interface SupportContextWire {
+  communication_modes: CommunicationMode[];
+  access_inputs: AccessInput[];
+  reading_load: ReadingLoad;
+  choice_load: ChoiceLoad;
+  low_stimulation: boolean;
+  photosensitive: boolean;
+  cvi_presentation: boolean;
+  sensory_sensitivities: Record<SensoryChannel, SensorySensitivityLevel>;
+  regulation_triggers: RegulationTrigger[];
+  demand_style: DemandStyle;
+  speech_optional: boolean;
+  fluency_support: boolean;
+  vocal_tics: boolean;
+  /** Topic codes only. */
+  content_exclusions: ContentTopic[];
+  age_band: SupportAgeBand | null;
+  early_learning_stage: EarlyCommunicationStage | null;
+}
+
+/** The keys of {@link SupportContextWire}, in wire order. Nothing else may be sent. */
+export const SUPPORT_CONTEXT_KEYS = [
+  "communication_modes",
+  "access_inputs",
+  "reading_load",
+  "choice_load",
+  "low_stimulation",
+  "photosensitive",
+  "cvi_presentation",
+  "sensory_sensitivities",
+  "regulation_triggers",
+  "demand_style",
+  "speech_optional",
+  "fluency_support",
+  "vocal_tics",
+  "content_exclusions",
+  "age_band",
+  "early_learning_stage",
+] as const satisfies readonly (keyof SupportContextWire)[];
+```
+
+#### Trial records
+
+Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
+
+```ts
+/** The prompt hierarchy, least support first. */
+export const PROMPT_LEVELS = [
+  "independent",
+  "gestural",
+  "verbal",
+  "visual",
+  "model",
+  "partial_physical",
+  "full_physical",
+] as const;
+
+export const TRIAL_RESPONSES = [
+  "correct",
+  "incorrect",
+  "no_response",
+  "approximation",
+  "engaged",
+  "refused",
+] as const;
+
+export const TRIAL_SETTINGS = ["school", "home", "clinic", "community", "virtual"] as const;
+
+export const TRIAL_SOURCES = ["learner_response", "adult_observation"] as const;
+
+/**
+ * One trial. Evidence from an adult observation, or with any prompt above
+ * `independent`, is observational or prompt-level evidence: it is labelled
+ * as such and is never counted or shown as accuracy.
+ */
+export interface TrialRecord {
+  learnerId: string;
+  sessionId: string;
+  activityId: string | null;
+  goalId: string | null;
+  objectiveId: string | null;
+  skillId: string | null;
+  taskAnalysisStepId: string | null;
+  trialIndex: number;
+  promptLevel: PromptLevel;
+  response: TrialResponse;
+  latencyMs: number | null;
+  setting: TrialSetting;
+  source: TrialSource;
+  recordedBy: { role: string; userId: string };
+  recordedAt: string;
+}
+
+/** How a trial may be counted. Only `accuracy` evidence feeds an accuracy figure. */
+export type TrialEvidenceKind = "accuracy" | "prompt_level" | "observational";
+```
+
+#### Adult alerts
+
+Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
+
+```ts
+export const ADULT_ALERT_REASONS = [
+  "get_my_adult",
+  "break",
+  "too_hard",
+  "too_loud",
+  "i_feel_bad",
+  "quiet",
+  "distress_detected",
+  "unresponsive",
+  "feel_sick",
+  "safety_concern",
+] as const;
+
+export const ADULT_ALERT_URGENCIES = ["immediate", "soon", "info"] as const;
+
+export const ADULT_ALERT_CONTEXTS = ["school_session", "home", "unknown"] as const;
+
+export const ADULT_ALERT_RECIPIENT_ROLES = [
+  "supervising_teacher",
+  "case_manager",
+  "parent",
+  "co_learning_adult",
+  "school_contact",
+  "designated_reporter",
+  "school_nurse",
+  "safety_moderator",
+] as const;
+
+export const ADULT_ALERT_DELIVERY_STATUSES = ["sent", "queued", "failed"] as const;
+
+/**
+ * An alert raised for a learner. Recipients are resolved on the server only
+ * (D7, D14): a client sends a reason and never names who is told.
+ *
+ * `safetyCategory` is set when, and only when, the reason is
+ * `safety_concern`. A safety alert carries that category and never the
+ * child's words; the designated reporter reads the excerpt inside AIVO.
+ */
+export interface AdultAlert {
+  learnerId: string;
+  reason: AdultAlertReason;
+  urgency: AdultAlertUrgency;
+  context: AdultAlertContext;
+  safetyCategory: LearnerSafetyCategory | null;
+  deliveredTo: Array<{ role: AdultAlertRecipientRole; status: AdultAlertDeliveryStatus }>;
+}
+
+/**
+ * Default urgency by reason (D7). "Too loud", "break" and "quiet" rank below
+ * "Get my adult". The server may raise an urgency; it never lowers one.
+ */
+export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, AdultAlertUrgency>> = {
+  get_my_adult: "immediate",
+  break: "soon",
+  too_hard: "soon",
+  too_loud: "soon",
+  i_feel_bad: "soon",
+  quiet: "soon",
+  distress_detected: "immediate",
+  unresponsive: "immediate",
+  feel_sick: "immediate",
+  safety_concern: "immediate",
+};
+
+/**
+ * Roles that never receive an abuse disclosure by default (D14): the person
+ * the child named may be a family member.
+ */
+export const ABUSE_DISCLOSURE_EXCLUDED_ROLES = ["parent", "co_learning_adult"] as const satisfies readonly AdultAlertRecipientRole[];
+```
+
+#### Learner safety categories
+
+Source: `packages/aivo-intelligence-contracts/src/learner-safety.ts`.
+
+```ts
+/**
+ * What a routed message is about (D14). The category decides who is told:
+ * an abuse disclosure never goes to a parent or guardian by default. Alerts
+ * and notifications carry the category and never the child's words.
+ */
+export const LEARNER_SAFETY_CATEGORIES = ["suicide", "self_harm", "abuse_disclosure", "distress"] as const;
+```
+
+#### Events (`@aivo/events`)
+
+Source: `packages/events/src/support-events.ts`.
+
+```ts
+/** What produced a support profile revision. */
+export const SUPPORT_PROFILE_UPDATE_SOURCES = [
+  "assessment_synthesis",
+  "observational_baseline",
+  "parent_edit",
+  "plan_activation",
+  "access_review",
+  "migration",
+] as const;
+
+/** `learner.support_profile.updated` */
+export interface LearnerSupportProfileUpdated {
+  learnerId: string;
+  tenantId: string | null;
+  /** The `learner_adaptive_profiles` revision that carries the profile. */
+  profileRevisionId: string;
+  supportProfileVersion: number;
+  /**
+   * Section names that changed (the support profile's provenance sections,
+   * plus `parentAccommodations` and `reportedContext`). Names only, never
+   * the values.
+   */
+  changedSections: string[];
+  source: SupportProfileUpdateSource;
+  actorId: string | null;
+  actorRole: string;
+  occurredAt: string;
+}
+
+export const PLAN_ACCOMMODATION_CHANGES = ["activated", "amended", "ended"] as const;
+
+/** `iep.plan.accommodations_changed` */
+export interface IepPlanAccommodationsChanged {
+  learnerId: string;
+  tenantId: string;
+  planId: string;
+  planVersionId: string;
+  /** iep | section_504 | mtss_tier2 | mtss_tier3 (D9). */
+  planType: string;
+  change: PlanAccommodationChange;
+  /** Support tokens now in force that were not before. */
+  added: string[];
+  /** Support tokens no longer in force. */
+  removed: string[];
+  /** Accommodations on the plan with no token mapping yet. A count, never their text. */
+  unmappedCount: number;
+  occurredAt: string;
+}
+
+/** `learner.adult_alert.raised` */
+export interface LearnerAdultAlertRaised {
+  alertId: string;
+  learnerId: string;
+  tenantId: string;
+  /** An AdultAlert reason code. */
+  reason: string;
+  /** immediate | soon | info */
+  urgency: string;
+  /** school_session | home | unknown */
+  context: string;
+  /** Set only for `safety_concern`: suicide | self_harm | abuse_disclosure | distress. */
+  safetyCategory: string | null;
+  /** Who was told, by role, as the server resolved it. */
+  deliveredTo: Array<{ role: string; status: string }>;
+  occurredAt: string;
+}
+
+/** `learner.trial.recorded` */
+export interface LearnerTrialRecorded {
+  trialId: string;
+  learnerId: string;
+  tenantId: string;
+  sessionId: string;
+  goalId: string | null;
+  objectiveId: string | null;
+  skillId: string | null;
+  taskAnalysisStepId: string | null;
+  promptLevel: string;
+  response: string;
+  setting: string;
+  /** learner_response | adult_observation */
+  source: string;
+  /** accuracy | prompt_level | observational. Only `accuracy` may feed an accuracy figure. */
+  evidenceKind: string;
+  recordedByRole: string;
+  occurredAt: string;
+}
+
+export const CONTENT_EXCLUSION_CHANGES = ["set", "cleared"] as const;
+
+/** `learner.content_exclusion.changed` */
+export interface LearnerContentExclusionChanged {
+  learnerId: string;
+  tenantId: string;
+  /** A content topic code (D16). */
+  topic: string;
+  /** parent | iep_team | 504_team */
+  source: string;
+  change: ContentExclusionChange;
+  actorId: string;
+  actorRole: string;
+  occurredAt: string;
+}
+
+/**
+ * Keys a learner-support payload may never carry, at any depth. A producer
+ * runs `supportEventPayloadIssues` before it enqueues.
+ */
+export const SUPPORT_EVENT_FORBIDDEN_KEYS = [
+  "text",
+  "message",
+  "body",
+  "excerpt",
+  "transcript",
+  "words",
+  "quote",
+  "note",
+  "notes",
+  "name",
+  "learnerName",
+  "diagnosis",
+  "diagnoses",
+  "reportedCategories",
+  "medication",
+  "medications",
+  "iepText",
+] as const;
+```
+
+#### Content pack: LevelVariant v2 and activity topics (`@aivo/content-pack`)
+
+Source: `packages/content-pack/src/types.ts`.
+
+```ts
+/**
+ * The authored variant of an activity for one functioning level: how the
+ * prompt is re-presented and how the learner responds. The publish floor
+ * requires a variant for every LOW_VERBAL / NON_VERBAL / PRE_SYMBOLIC level
+ * an activity declares, and rejects verbal response modes on NON_VERBAL /
+ * PRE_SYMBOLIC variants.
+ */
+export interface LevelVariant {
+  /** Re-authored learner-facing prompt for this level. */
+  prompt: string;
+  /** Primary response modality the learner uses at this level. */
+  responseMode: ResponseMode;
+  /**
+   * Optional full set of equivalent response modalities accepted by this
+   * variant (e.g. selection, pointing, aac_symbol, eye_gaze, switch_scan).
+   * When present, planners and sufficiency checks honor every listed mode.
+   */
+  responseModes?: ResponseMode[];
+  /** Concrete supports, e.g. "modeled example", "AAC core board overlay". */
+  supports: string[];
+  /**
+   * What THIS variant elicits, when it differs from the base activity (a
+   * connector-only answer to a sentence-combining task, a single word for a
+   * sentence). The validator requires it whenever a variant narrows a
+   * sentence-production demand: the access mode is fine, the changed
+   * demand must be represented.
+   */
+  evidenceClaim?: EvidenceClaim;
+
+  // ---- LevelVariant v2 (special-needs fix, Phase 0). Every field below is
+  // optional, so packs authored before v2 stay valid. A variant that sets
+  // none of them still means what it meant before: the base activity with a
+  // different prompt and response mode. tutor-runtime applies these fields
+  // in CC6; until then they are carried and ignored. ----
+
+  /**
+   * The activity type this variant renders as, when it differs from the
+   * base activity (a `tap` on two photos in place of a typed `voice` turn).
+   * Absent: the base activity's type.
+   */
+  type?: ActivityType;
+  /**
+   * This variant's OWN choices. When present they replace the base
+   * activity's choices, so a NON_VERBAL or PRE_SYMBOLIC variant is not the
+   * grade-level choice list with a sentence added. The `correct` flag is
+   * authored per variant and is never inferred from position.
+   */
+  choices?: Array<{ id: string; label: string; correct?: boolean; value?: string }>;
+  /**
+   * Symbol, photo or object-cue references for this variant. Ids must
+   * resolve to entries in `pack.assets`, like `Activity.assetRefs`.
+   */
+  assetRefs?: string[];
+  /**
+   * This variant's own stimulus, when the base passage is not what this
+   * learner works from. Absent: the base activity's stimulus. The
+   * stimulus-preservation rule still holds: a variant may replace a
+   * stimulus, it may not silently drop evidence the item needs.
+   */
+  stimulus?: string;
+  /**
+   * How a response to this variant is scored. Absent: `accuracy`.
+   *   accuracy       the learner's own response is right or wrong
+   *   prompt_level   the evidence is how much prompting the response needed
+   *                  (a TrialRecord prompt level), not a right/wrong mark
+   *   observational  an adult records what they saw; never an accuracy figure
+   */
+  scoring?: VariantScoring;
+  /**
+   * Who wrote this variant. Optional on old data; read it through
+   * `variantAuthorship`, which treats an undeclared NON_VERBAL or
+   * PRE_SYMBOLIC variant as `template`. A template variant never counts
+   * toward a level claim (CC6 enforces this in the floor).
+   */
+  authoredBy?: VariantAuthorship;
+}
+
+/** How a response to a variant is scored (LevelVariant v2). */
+export const VARIANT_SCORING_MODES = ["accuracy", "observational", "prompt_level"] as const;
+
+/**
+ * Who wrote a variant (LevelVariant v2).
+ *   human               written by a person for this level
+ *   generated_reviewed  produced by a generator and reviewed by a person
+ *   template            produced by a generator from the STANDARD activity,
+ *                       not reviewed for this level
+ * The value says how the text was made. It never says a specialist approved
+ * it: that is the sign-off table's job (D5).
+ */
+export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "template"] as const;
+
+/** Levels at which an undeclared `authoredBy` is read as `template`. */
+export const TEMPLATE_BY_DEFAULT_LEVELS = ["NON_VERBAL", "PRE_SYMBOLIC"] as const;
+```
+
+#### Access support settings (`@aivo/accessibility-contract`)
+
+Source: `packages/accessibility-contract/src/support-settings.ts`.
+
+```ts
+export interface AccessSupportSettings {
+  /**
+   * Low-stimulation presentation everywhere in a lesson: no confetti, no
+   * decorative animation, no sound effects, no dense backgrounds.
+   */
+  lowStimulation: boolean;
+  /**
+   * Photosensitivity. PROTECTIVE: nothing flashes, strobes or
+   * auto-plays for this learner. Once on, only an adult turns it off.
+   */
+  photosensitive: boolean;
+  /**
+   * Cortical visual impairment presentation: one high-salience colour per
+   * target, a plain background, reduced clutter. PROTECTIVE in the same
+   * sense: a child who needs it may not be able to find the control to turn
+   * it back on.
+   */
+  cviPresentation: boolean;
+  /**
+   * The learner uses a screen reader. Clients choose the non-visual twin of
+   * an interaction (never a step that can only be completed by sight).
+   */
+  screenReader: boolean;
+  /** Ask "is this your answer?" before any answer is submitted. */
+  confirmBeforeSubmit: boolean;
+  /** Dwell time before a gaze or head-pointer target selects, ms. */
+  dwellMs: number;
+  /** Read-aloud rate; 1 is normal speed. */
+  readAloudRate: number;
+  /** The learner's sign language, as a language code; null when not used. */
+  signLanguage: string | null;
+}
+
+export const ACCESS_SUPPORT_FIELDS = [
+  "lowStimulation",
+  "photosensitive",
+  "cviPresentation",
+  "screenReader",
+  "confirmBeforeSubmit",
+  "dwellMs",
+  "readAloudRate",
+  "signLanguage",
+] as const satisfies readonly (keyof AccessSupportSettings)[];
+
+/** Applied when nothing is stored for a learner. */
+export const ACCESS_SUPPORT_DEFAULTS: AccessSupportSettings = {
+  lowStimulation: false,
+  photosensitive: false,
+  cviPresentation: false,
+  screenReader: false,
+  confirmBeforeSubmit: false,
+  dwellMs: DEFAULT_DWELL_MS,
+  readAloudRate: DEFAULT_READ_ALOUD_RATE,
+  signLanguage: null,
+};
+
+/**
+ * Settings a learner, a device or an assessment may turn ON, and only an
+ * adult may turn OFF. Adding protection always wins at once; removing it is
+ * an adult's decision.
+ */
+export const ACCESS_SUPPORT_PROTECTIVE_FIELDS = [
+  "photosensitive",
+  "cviPresentation",
+] as const satisfies readonly AccessSupportBooleanField[];
+
+/**
+ * Supports a learner may not turn off by themselves (a plan or an adult
+ * required them). Only `true` is representable, as in `RequiredSupportFloor`.
+ */
+export type AccessSupportFloor = Partial<Record<AccessSupportBooleanField, true>>;
+```
+
+<!-- contracts:generated:end -->
 
 ## Ownership
 
@@ -16,6 +1153,8 @@ Not written yet: the lead fills this in during Phase 0 (CC0) with the types from
 | Antigravity | apps/web/** (including apps/web/src/server/** and the web database in apps/web/src/server/db/**, each migration reviewed by you), apps/mobile/**, packages/stage-ui/**, packages/stage-runtime/**, packages/learner-ui/**, packages/studio-slices/**, packages/nav-registry/**, web and mobile message files, e2e/tests/special-needs/** and the mobile Maestro flows in apps/mobile/.maestro. |
 
 A change in someone else's paths is a request in the handoff log, naming the owner.
+
+Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's.
 
 ## Decisions
 
@@ -47,7 +1186,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 
 | Task | Findings | Owner | Wave | Depends on | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| CC0 | contracts, board | Claude Code | 0 | - | todo | |
+| CC0 | contracts, board | Claude Code | 0 | - | done | see the Phase 0 handoff entry |
 | CC1 | CT4 | Claude Code | 1 | CC0, D4 | todo | |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
@@ -115,7 +1254,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 
 ## Migrations
 
-The lead writes every `packages/db` migration; Antigravity writes web database migrations and the lead reviews them. Request by ID in the handoff log. Numbers are assigned when written; at setup, `0476` was next in `packages/db/drizzle` and `0076` in `apps/web/src/server/db/migrations`.
+The lead writes every `packages/db` migration; Antigravity writes web database migrations and the lead reviews them. Request by ID in the handoff log. Numbers are assigned when written; at setup, `0476` was next in `packages/db/drizzle` and `0076` in `apps/web/src/server/db/migrations`. Re-checked after both Phase 0 base syncs (2026-12-05 22:51 UTC): still `0476` and `0076`; neither sync added a migration.
 
 | ID | Proposed file | Findings | Requested by | Number | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -146,15 +1285,32 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | --- | --- | --- | --- | --- |
 | 2026-12-05 21:55 | `fbbe8401` | `04ad0c7b` | `fd91c382` (merge commit) | Claude Code (planning session) |
 | 2026-12-05 22:08 | `fbbe8401` | `354d4797` | `5a301891` (merge commit; the pack update follows it) | Claude Code (planning session) |
+| 2026-12-05 22:24 | `fbbe8401` | `afa6bde8` | `63913c98` (merge commit) | Claude Code (lead, Phase 0) |
+| 2026-12-05 22:51 | `fbbe8401` | `22aab2f1` | `be1abb57` (merge commit; the Phase 0 commit follows it) | Claude Code (lead, Phase 0) |
+
+What the two Phase 0 syncs brought in (`354d4797..22aab2f1`, seven commits, 32 files, no migration):
+
+- `2230d76d`: the stage controls in `CodeGridNative.tsx` and `InkCanvasNative.tsx` are 44 pt, and the mobile hit-target audit covers all of `components/stage/`.
+- `d7019691`: `apps/mobile/src/screens/LearnerDetail.tsx` shows a learner's recent Feelings check-ins to their therapist (RT-04); the web Special Needs route admits a therapist only for a learner with an IEP service line they provide.
+- `0ec87b9f`: two Maestro flows, `learner-quiz-take-submit` and `learner-special-needs-feelings`, written and not yet run on a device; `apps/mobile/src/screens/SpecialNeeds.tsx` gained a `testID`.
+- `afa6bde8`: `scripts/check-mastery-write-authority.mjs` drops its hold for the web Special Needs service, which no longer writes mastery.
+- `2583c410`, `b6c6230f`: the 58 dead demo-persona keys are deleted from all ten web message catalogs, and the merged strings use each catalog's glossary terms for "learner" and "PIN".
+- `22aab2f1`: the mobile-launch `lead-status.md` now records both agent intakes and every P0 as closed in code.
+
+Audit citations re-verified: of the 32 files, the audit, the fix plan and the four prompts cite one, `apps/mobile/src/screens/SpecialNeeds.tsx`, without a line number, and the only change to it is the `testID`. No finding changed. The ratchet change agrees with audit revision 3, which already records CS2's mastery write as stopped by RT-04.
 
 ## Mobile-launch boundary
 
-State at the second setup sync (2026-12-05 22:08 UTC, base branch at `354d4797`). Source: `docs/agent-handoff/mobile-launch-redteam-2026-12-05/` and the base branch's commits; that folder's `lead-status.md` predates the latest merges. The lead updates this at every base sync.
+State at the Phase 0 sync (2026-12-05 22:51 UTC, base branch at `22aab2f1`). Source: `docs/agent-handoff/mobile-launch-redteam-2026-12-05/lead-status.md` at that commit, checked against the base branch's commits. The lead updates this at every base sync.
 
-- **Frozen: the therapist screens** (`apps/mobile/src/screens/Therapist*.tsx`). The mobile-launch lead still owes the RT-04 therapist view of a learner's Feelings check-ins.
-- **Frozen: `apps/mobile/src/components/stage/CodeGridNative.tsx` and `InkCanvasNative.tsx`.** The mobile-launch Antigravity report asks its lead to raise their 42-point controls to the minimum target.
-- **Take care: mobile copy and tests.** The mobile-launch lead's RT-63 copy burn-down and RT-44 test review can touch any screen. New mobile text goes through the message catalogs (`apps/mobile/scripts/audit-hardcoded-copy.mjs` fails on new hard-coded copy), and control arrows use `DirArrow` or `useArrow` (`apps/mobile/src/components/DirArrow.tsx`).
-- **Released at this sync:** every file in the mobile-launch Antigravity lane (merged at `d7af9272`), including `learnerProfile.tsx`, `speak.ts`, `SwitchScan.tsx`, `lessonShell.tsx`, `LessonChat.tsx` and `LearnerBits.tsx`; `TeacherSyllabus.tsx` (RT-24, `4654adf3`); `Calm.tsx` and `Quizzes.tsx` (RT-32, `354d4797`). Before changing a file either mobile-launch lane changed, read `report-antigravity.md` or `report-devin.md` in that folder and keep the behaviour it describes.
+- **Frozen: the `ScopeGate` error and retry props in six screens**: `apps/mobile/src/screens/RoleReports.tsx`, `ParentSessions.tsx`, `ParentNotifications.tsx`, `GuardianProgress.tsx`, `ParentSuggestions.tsx` and `Resources.tsx`. The mobile-launch Antigravity lane asked its lead for them; the request is open (P2, no owner yet). Do not change how these screens show a load error or a retry. Other changes to them are allowed; say so in the handoff log so the lead can warn the mobile-launch lead.
+- **Released at this sync: the therapist screens** (`apps/mobile/src/screens/Therapist*.tsx`). The RT-04 therapist view the mobile-launch lead owed is done (`d7019691`), and it landed in `LearnerDetail.tsx`, not in a `Therapist*` file. Keep it: a therapist sees a learner's recent Feelings check-ins only for a learner with an IEP service line they provide.
+- **Released at this sync: `apps/mobile/src/components/stage/CodeGridNative.tsx` and `InkCanvasNative.tsx`** (`2230d76d`). Their controls are 44 pt; `apps/mobile/scripts/audit-design-tokens.mjs` now fails on a smaller target anywhere in `components/stage/`.
+- **Released earlier and still released:** every file in the mobile-launch Antigravity lane (merged at `d7af9272`), including `learnerProfile.tsx`, `speak.ts`, `SwitchScan.tsx`, `lessonShell.tsx`, `LessonChat.tsx` and `LearnerBits.tsx`; `TeacherSyllabus.tsx` (RT-24, `4654adf3`); `Calm.tsx` and `Quizzes.tsx` (RT-32, `354d4797`). `Quizzes.tsx` now also holds the RT-13 answer persistence (answers persist per learner and quiz, leaving asks first, submit sends one idempotency key). Before changing a file either mobile-launch lane changed, read `report-antigravity.md` or `report-devin.md` in that folder and keep the behaviour it describes.
+- **Take care: mobile copy.** The RT-63 burn-down is done and the hard-coded-copy baseline is down to 64 entries. `apps/mobile/scripts/audit-hardcoded-copy.mjs` fails on any new hard-coded copy and on a baseline entry that has been fixed and not removed. New mobile text goes through the message catalogs.
+- **Take care: control arrows.** An ESLint rule rejects literal arrows in control JSX; use `DirArrow` or `useArrow` (`apps/mobile/src/components/DirArrow.tsx`). Lesson-content renderers are exempt as notation.
+- **Take care: web message catalogs.** The mobile-launch lead deleted 58 demo-persona keys from all ten catalogs in `apps/web/messages/` and three i18n gates (strict glossary check, term consistency, i18n audit) now hold the glossary's renderings of "learner" and "PIN". New keys go in all ten catalogs. Every non-English string an agent adds is a machine translation and is recorded as needing native review.
+- **Not ours to run:** the mobile-launch section 5 device checks, the two new Maestro flows and the production-like OTA are for a human on that effort.
 
 ## Bad-data counts
 
@@ -202,3 +1358,21 @@ Done: the owner accepted all decisions D1-D17. Audit revision 3 re-checked every
 For everyone: read `README.md`, `TEAM-PLAN.md` and `DECISIONS.md` in this folder before your prompt's tasks.
 Requests: none.
 Open questions: none.
+
+### Claude Code, 2026-12-05 23:03 UTC, wave 0 / CC0
+**Phase 0 pushed.** Codex, Devin and Antigravity can start the tasks below that wait only on CC0 and accepted decisions.
+Commits: `63913c98` and `be1abb57` (base syncs, see "Base sync"); the Phase 0 commit, `chore(special-needs): shared learner-support contracts and coordination board`, is the one that adds this entry, and its SHA is in the CC0 row of the task board.
+Ran:
+- `pnpm --filter @aivo/aivo-intelligence-contracts test`: 36 files, 1141 tests passed. `schemas:check` and `fixtures:check`: in sync.
+- `pnpm --filter @aivo/events test`: 6 files, 35 passed. `@aivo/accessibility-contract`: 4 files, 62 passed. `@aivo/pedagogy`: 18 files, 236 passed. `@aivo/level-transforms`: 15 passed. `@aivo/tutor-surface-protocol`: 9 files, 121 passed. `@aivo/tutor-runtime`: 2 files, 24 passed.
+- `pnpm --filter @aivo/lesson-shell test`: 273 files, 21871 passed. `pnpm --filter @aivo/content-pack test`: 35 files, 2298 passed.
+- Typecheck, clean: `@aivo/pedagogy`, `@aivo/lesson-shell`, `@aivo/learning-svc`, and `tsc --noEmit` in `services/family-svc`, `tutor-svc`, `assessment-svc`, `recommendation-svc` (after building `services/audit-svc`, which this container had not built; not a code problem) and `packages/accessibility-evidence`. `tsc --noEmit` in `apps/web`: 3 errors, all `r.error is possibly undefined` in `apps/web/src/lib/api/wire/__tests__/transport.test.ts` (lines 232, 243, 252). That test imports none of the packages Phase 0 changed; for Antigravity to look at when convenient, not a Phase 0 regression.
+- `pnpm run audit:public-claims`, `audit:doc-hygiene`, `audit:doc-hygiene:selftest`, `feature-flag:audit`, `learner:safety`, `adaptive:no-bypass`, `curriculum-target:no-bypass`: all pass, 0 findings.
+- `node scripts/special-needs/sync-coordination-contracts.mjs --self-test` (9 checks) and `--check`: pass.
+- No database suite: Phase 0 has no migration.
+Relied on: nothing outside this commit.
+For Codex: read "Contracts", then "Wire shapes for Python". CX1, CX2 and CX9 can start (CX9's lexicon parity waits for CC12, which I do next, and will come as a shared fixture file under `packages/aivo-intelligence-contracts/fixtures/`). Pin any Python copy of a rule or vocabulary to `fixtures/learner-support-parity.json`; do not hand-copy lists. `Activity.topics` exists for CX11 (values from `CONTENT_TOPICS`). LevelVariant v2 fields exist, but do not emit them in bulk until CC6 lands the floor checks.
+For Devin: DV1, DV2, DV3, DV13 and DV14 can start. Alerts: build the `AdultAlert` shape and check it with `adultAlertIssues` (or `adultAlertSchema`) before you store or send it; `safetyCategory` is set only for `safety_concern`. Events: use the payload types in `@aivo/events` and call `supportEventPayloadIssues` before you enqueue. DV4 writes a `LearnerSupportProfile` that `learnerSupportProfileSchema` accepts; derive presentation with `presentationFor`, never from a level. Your chat and homework safety change (DV13, DV14) waits for my CC12 entry, which changes `screenLearnerMessage`'s result.
+For Antigravity: AG1 and AG3 can start; AG2 and AG6 wait for CC2, AG13 for CC12 and DV13. New client settings are `AccessSupportSettings` in `@aivo/accessibility-contract` (decision 4 under "Contracts"): `photosensitive` and `cviPresentation` are protective and only an adult turns them off, so do not add them to the learner setup catalog's toggles. Read the updated "Mobile-launch boundary": the therapist screens and the two stage components are released; six screens' `ScopeGate` error and retry props stay frozen.
+Requests: none.
+Open questions: none blocking. For the owner, already recorded under "Contracts": the seven early-stage names are provisional (D3), and the Spanish safety lexicon and replies in CC12 will need a bilingual reviewer as well as the clinician.
