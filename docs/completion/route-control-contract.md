@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 401 | 308 | 777 |
+| apps/web | 402 | 308 | 777 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 305 |
-| **Repo** | **500 + 119 screens** | **338** | **1859** |
+| **Repo** | **501 + 119 screens** | **338** | **1859** |
 
 ## apps/web
 
@@ -375,6 +375,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/launch/[id]` | teacher | — |
 | `/teacher/learners/provision` | teacher | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/teacher/messages` | teacher | getLearner (service → services/family-svc)<br>listCaseload (service → services/family-svc)<br>listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listThread (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
+| `/teacher/objective-coverage` | teacher | — |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
 | `/teacher/quizzes/[id]` | teacher | addQuizQuestion (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
 | `/teacher/quizzes/[id]/submissions/[submissionId]` | teacher | — |
