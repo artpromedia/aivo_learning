@@ -21813,13 +21813,6 @@
       "discardConfirm": "Descartar",
       "discardCancel": "Continuar editando"
     },
-    "avatarName": {
-      "caregiver": "Vovó Lee",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Sra. Alvarez",
-      "therapist": "David Reyes"
-    },
     "badge": {
       "caregiver": "Acesso de visualização",
       "learner": "Espaço Seguro",
@@ -21832,44 +21825,33 @@
       "acceptError": "Não foi possível aceitar este convite agora — tente novamente.",
       "bannerSub": "Toque para revisar e responder",
       "decline": "Recusar",
-      "doneBody": "Agora você está apoiando o Liam. A Sarah foi notificada.",
       "doneTitle": "Você está na equipe! 🎉",
       "goDashboard": "Ir para o meu painel",
       "invitedAs": "Convidado como {role}",
       "review": "Revisar",
       "roles": {
         "caregiver": {
-          "bannerTitle": "A Sarah convidou você para apoiar o Liam",
-          "blurb": "Acompanhe o progresso do Liam e envie incentivos. O faturamento e a privacidade ficam com a Sarah.",
           "perms": [
-            "Progresso do Liam (somente visualização)",
             "Enviar incentivos",
             "Mensagens da família"
           ],
-          "roleLabel": "Cuidador",
-          "title": "A Sarah convidou você para apoiar o Liam"
+          "roleLabel": "Cuidador"
         },
         "teacher": {
-          "bannerTitle": "A Sarah convidou você para a equipe do Liam",
-          "blurb": "Alinhe as atividades de classe com o aprendizado do Liam no Aivo e acompanhem juntos as metas do IEP.",
           "perms": [
             "Progresso e domínio",
             "Metas e revisões do IEP",
             "Mensagens da família"
           ],
-          "roleLabel": "Professor",
-          "title": "A Sarah convidou você para apoiar o Liam"
+          "roleLabel": "Professor"
         },
         "therapist": {
-          "bannerTitle": "A Sarah convidou você para a equipe do Liam",
-          "blurb": "Apoie as metas de fala do Liam — suas metas de terapia alimentam o IEP dele.",
           "perms": [
             "Metas de terapia",
             "Anotações de sessão e agendamento",
             "Mensagens da família"
           ],
-          "roleLabel": "Terapeuta",
-          "title": "A Sarah convidou você para apoiar o Liam"
+          "roleLabel": "Terapeuta"
         }
       },
       "willSee": "Você poderá ver"
@@ -21930,7 +21912,6 @@
       "home": {
         "calm": "Calma",
         "coachBubble": "Estou tão feliz em ver você. Vamos continuar aprendendo juntos.",
-        "greeting": "Oi, Jordan! 💜",
         "myStages": "Minhas etapas",
         "progressNote": "Continue assim — você está indo muito bem!",
         "progressTitle": "Você está progredindo",
@@ -21997,7 +21978,6 @@
               "title": "Esta semana"
             }
           ],
-          "sub": "Agenda do Liam",
           "title": "Calendário"
         },
         "home": {
@@ -22042,14 +22022,12 @@
                   "sub": "Hoje",
                   "title": "Sequência de 5 dias de estudo"
                 }
-              ],
-              "title": "O que o Liam tem feito"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "O Liam adora isto",
                   "title": "Enviar um elogio"
                 },
                 {
@@ -22060,9 +22038,7 @@
               ],
               "title": "Maneiras de ajudar"
             }
-          ],
-          "sub": "Cuidador · Liam",
-          "title": "Oi, Vovó Lee"
+          ]
         },
         "messages": {
           "sections": [
@@ -22070,12 +22046,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "Obrigada pela ajuda!",
-                  "title": "Sarah (Responsável)"
+                  "sub": "Obrigada pela ajuda!"
                 },
                 {
                   "av": "AT",
-                  "sub": "O Liam está indo muito bem",
                   "title": "Equipe de Tutoria Aivo"
                 }
               ],
@@ -22151,7 +22125,6 @@
               "title": "Recomendados"
             }
           ],
-          "sub": "Dicas para apoiar o Liam",
           "title": "Recursos"
         },
         "settings": {
@@ -22160,7 +22133,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Vovó Lee",
                   "title": "Perfil"
                 },
                 {
@@ -22277,7 +22249,6 @@
           "title": "Calendário"
         },
         "home": {
-          "action": "Abrir aprendizado do Liam",
           "kpis": [
             {
               "label": "Sequência de dias",
@@ -22339,9 +22310,7 @@
               "link": "Agendar",
               "title": "A seguir"
             }
-          ],
-          "sub": "Responsável · Liam",
-          "title": "Oi, Sarah"
+          ]
         },
         "learners": {
           "action": "Adicionar aluno",
@@ -22363,8 +22332,7 @@
                   "sub": "Professor, fonoaudiólogo, cuidador",
                   "title": "Equipe de apoio de 3"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22394,20 +22362,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "O Liam se saiu maravilhosamente",
                   "tag": "1",
                   "title": "Sra. Johnson"
                 },
                 {
                   "av": "DR",
-                  "sub": "Atualização de fala e dicas",
-                  "title": "David Reyes, Fonoaudiólogo"
+                  "sub": "Atualização de fala e dicas"
                 }
               ],
               "title": "Conversas"
             }
           ],
-          "sub": "Equipe de apoio do Liam",
           "title": "Mensagens"
         },
         "progress": {
@@ -22460,7 +22425,6 @@
               "title": "Domínio por matéria"
             }
           ],
-          "sub": "Evolução do Liam",
           "title": "Progresso"
         },
         "reports": {
@@ -22553,7 +22517,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "Perfil"
                 },
                 {
@@ -22652,14 +22615,12 @@
                 {
                   "av": "LH",
                   "sub": "Revisão de IEP em 3 dias",
-                  "tag": "Revisão",
-                  "title": "Liam Hill"
+                  "tag": "Revisão"
                 },
                 {
                   "av": "MC",
                   "sub": "Leitura caiu 8%",
-                  "tag": "Atenção",
-                  "title": "Maya Chen"
+                  "tag": "Atenção"
                 },
                 {
                   "av": "NP",
@@ -22687,7 +22648,6 @@
               "title": "Hoje"
             }
           ],
-          "sub": "Sra. Alvarez · 2º ano",
           "title": "Bom dia"
         },
         "iep": {
@@ -22698,14 +22658,12 @@
                 {
                   "av": "LH",
                   "sub": "6 metas · média de 71%",
-                  "tag": "Em dia",
-                  "title": "Liam Hill"
+                  "tag": "Em dia"
                 },
                 {
                   "av": "MC",
                   "sub": "5 metas · revisão pendente",
-                  "tag": "Revisão",
-                  "title": "Maya Chen"
+                  "tag": "Revisão"
                 },
                 {
                   "av": "JK",
@@ -22738,7 +22696,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Coordenando sobre o Liam",
                   "title": "D. Reyes, Fonoaudiólogo"
                 }
               ],
@@ -22783,7 +22740,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sra. Alvarez",
                   "title": "Perfil"
                 },
                 {
@@ -22827,14 +22783,12 @@
                 {
                   "av": "LH",
                   "sub": "Domínio 71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "Domínio 64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22891,8 +22845,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Seg 9h",
-                  "title": "Liam · Articulação"
+                  "sub": "Seg 9h"
                 },
                 {
                   "icon": "💬",
@@ -22941,14 +22894,12 @@
                 {
                   "av": "LH",
                   "sub": "Articulação",
-                  "tag": "Rede",
-                  "title": "Liam Hill · 9h"
+                  "tag": "Rede"
                 },
                 {
                   "av": "MC",
                   "sub": "Linguagem",
-                  "tag": "Responsável",
-                  "title": "Maya Chen · 10h30"
+                  "tag": "Responsável"
                 },
                 {
                   "av": "NP",
@@ -22963,8 +22914,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "Vence hoje",
-                  "title": "Nota para o Liam"
+                  "sub": "Vence hoje"
                 },
                 {
                   "icon": "🎯",
@@ -22985,7 +22935,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "Em dia",
                   "title": "Articulação /r/ /s/"
                 },
@@ -23018,9 +22967,7 @@
                   "title": "Família Hill"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Coordenando sobre o Liam",
-                  "title": "Sra. Alvarez"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23042,14 +22989,12 @@
                 {
                   "icon": "📝",
                   "sub": "12 de mai. · assinada",
-                  "tag": "Assinada",
-                  "title": "Liam Hill · Articulação"
+                  "tag": "Assinada"
                 },
                 {
                   "icon": "📝",
                   "sub": "11 de mai. · rascunho",
-                  "tag": "Rascunho",
-                  "title": "Maya Chen · Linguagem"
+                  "tag": "Rascunho"
                 }
               ],
               "title": "Recentes"
@@ -23064,13 +23009,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Hoje · 9h",
-                  "title": "Liam Hill"
+                  "sub": "Hoje · 9h"
                 },
                 {
                   "icon": "💬",
-                  "sub": "Hoje · 10h30",
-                  "title": "Maya Chen"
+                  "sub": "Hoje · 10h30"
                 },
                 {
                   "icon": "🔁",
@@ -23090,7 +23033,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, Fonoaudiólogo",
                   "title": "Perfil"
                 },
                 {
@@ -23130,14 +23072,12 @@
                 {
                   "av": "LH",
                   "sub": "Articulação · semanal",
-                  "tag": "Distrito",
-                  "title": "Liam Hill"
+                  "tag": "Distrito"
                 },
                 {
                   "av": "MC",
                   "sub": "Linguagem · quinzenal",
-                  "tag": "Responsável",
-                  "title": "Maya Chen"
+                  "tag": "Responsável"
                 },
                 {
                   "av": "NP",

@@ -21813,13 +21813,6 @@
       "discardConfirm": "放弃",
       "discardCancel": "继续编辑"
     },
-    "avatarName": {
-      "caregiver": "李奶奶",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Alvarez 老师",
-      "therapist": "David Reyes"
-    },
     "badge": {
       "caregiver": "查看权限",
       "learner": "安全空间",
@@ -21832,44 +21825,33 @@
       "acceptError": "暂时无法接受此邀请，请重试。",
       "bannerSub": "点按以查看并回复",
       "decline": "拒绝",
-      "doneBody": "你现在正在支持 Liam。已通知 Sarah。",
       "doneTitle": "你已加入团队！🎉",
       "goDashboard": "前往我的仪表盘",
       "invitedAs": "以 {role} 身份受邀",
       "review": "查看",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah 邀请你来支持 Liam",
-          "blurb": "关注 Liam 的进展并送上鼓励。账单和隐私仍由 Sarah 管理。",
           "perms": [
-            "Liam 的进展（仅查看）",
             "送出鼓励",
             "家庭消息"
           ],
-          "roleLabel": "照护者",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "照护者"
         },
         "teacher": {
-          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
-          "blurb": "将课堂作业与 Liam 在 Aivo 上的学习相协调，并共同跟踪 IEP 目标。",
           "perms": [
             "进展与掌握情况",
             "IEP 目标与评估",
             "家庭消息"
           ],
-          "roleLabel": "教师",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "教师"
         },
         "therapist": {
-          "bannerTitle": "Sarah 邀请你加入 Liam 的团队",
-          "blurb": "支持 Liam 的言语目标——你的治疗目标会纳入他的 IEP。",
           "perms": [
             "治疗目标",
             "会话记录与排期",
             "家庭消息"
           ],
-          "roleLabel": "治疗师",
-          "title": "Sarah 邀请你来支持 Liam"
+          "roleLabel": "治疗师"
         }
       },
       "willSee": "你将能够查看"
@@ -21930,7 +21912,6 @@
       "home": {
         "calm": "平静",
         "coachBubble": "很高兴见到你。让我们继续一起学习吧。",
-        "greeting": "你好，Jordan！💜",
         "myStages": "我的阶段",
         "progressNote": "继续加油——你做得很好！",
         "progressTitle": "你正在进步",
@@ -21997,7 +21978,6 @@
               "title": "本周"
             }
           ],
-          "sub": "Liam 的日程",
           "title": "日历"
         },
         "home": {
@@ -22042,14 +22022,12 @@
                   "sub": "今天",
                   "title": "连续学习 5 天"
                 }
-              ],
-              "title": "Liam 最近的动态"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam 很喜欢这些",
                   "title": "送上一句加油"
                 },
                 {
@@ -22060,9 +22038,7 @@
               ],
               "title": "帮助方式"
             }
-          ],
-          "sub": "看护人 · Liam",
-          "title": "您好，Lee 奶奶"
+          ]
         },
         "messages": {
           "sections": [
@@ -22070,12 +22046,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "谢谢您的帮助！",
-                  "title": "Sarah（家长）"
+                  "sub": "谢谢您的帮助！"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam 表现很棒",
                   "title": "Aivo 辅导团队"
                 }
               ],
@@ -22151,7 +22125,6 @@
               "title": "推荐"
             }
           ],
-          "sub": "支持 Liam 的小贴士",
           "title": "资源"
         },
         "settings": {
@@ -22160,7 +22133,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Lee 奶奶",
                   "title": "个人资料"
                 },
                 {
@@ -22277,7 +22249,6 @@
           "title": "日历"
         },
         "home": {
-          "action": "为 Liam 开启学习",
           "kpis": [
             {
               "label": "连续天数",
@@ -22339,9 +22310,7 @@
               "link": "日程",
               "title": "接下来"
             }
-          ],
-          "sub": "家长 · Liam",
-          "title": "您好，Sarah"
+          ]
         },
         "learners": {
           "action": "添加学习者",
@@ -22363,8 +22332,7 @@
                   "sub": "教师、SLP、看护人",
                   "title": "由 3 人组成的关怀团队"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22394,20 +22362,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam 表现得非常好",
                   "tag": "1",
                   "title": "Johnson 老师"
                 },
                 {
                   "av": "DR",
-                  "sub": "言语进展与建议",
-                  "title": "David Reyes，SLP"
+                  "sub": "言语进展与建议"
                 }
               ],
               "title": "对话"
             }
           ],
-          "sub": "Liam 的关怀团队",
           "title": "消息"
         },
         "progress": {
@@ -22460,7 +22425,6 @@
               "title": "按科目掌握度"
             }
           ],
-          "sub": "Liam 的成长",
           "title": "进度"
         },
         "reports": {
@@ -22553,7 +22517,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "个人资料"
                 },
                 {
@@ -22652,14 +22615,12 @@
                 {
                   "av": "LH",
                   "sub": "3 天后 IEP 复审",
-                  "tag": "复审",
-                  "title": "Liam Hill"
+                  "tag": "复审"
                 },
                 {
                   "av": "MC",
                   "sub": "阅读下降了 8%",
-                  "tag": "关注",
-                  "title": "Maya Chen"
+                  "tag": "关注"
                 },
                 {
                   "av": "NP",
@@ -22687,7 +22648,6 @@
               "title": "今天"
             }
           ],
-          "sub": "Alvarez 老师 · 二年级",
           "title": "早上好"
         },
         "iep": {
@@ -22698,14 +22658,12 @@
                 {
                   "av": "LH",
                   "sub": "6 个目标 · 平均 71%",
-                  "tag": "进展顺利",
-                  "title": "Liam Hill"
+                  "tag": "进展顺利"
                 },
                 {
                   "av": "MC",
                   "sub": "5 个目标 · 待复审",
-                  "tag": "复审",
-                  "title": "Maya Chen"
+                  "tag": "复审"
                 },
                 {
                   "av": "JK",
@@ -22738,7 +22696,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "就 Liam 进行协调",
                   "title": "D. Reyes，SLP"
                 }
               ],
@@ -22783,7 +22740,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 老师",
                   "title": "个人资料"
                 },
                 {
@@ -22827,14 +22783,12 @@
                 {
                   "av": "LH",
                   "sub": "掌握度 71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "掌握度 64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22891,8 +22845,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "周一 9:00",
-                  "title": "Liam · 发音"
+                  "sub": "周一 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22941,14 +22894,12 @@
                 {
                   "av": "LH",
                   "sub": "发音",
-                  "tag": "学区",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "语言",
-                  "tag": "家长",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "家长"
                 },
                 {
                   "av": "NP",
@@ -22963,8 +22914,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "今天到期",
-                  "title": "Liam 的笔记"
+                  "sub": "今天到期"
                 },
                 {
                   "icon": "🎯",
@@ -22985,7 +22935,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "进展顺利",
                   "title": "发音 /r/ /s/"
                 },
@@ -23018,9 +22967,7 @@
                   "title": "Hill 家庭"
                 },
                 {
-                  "av": "MA",
-                  "sub": "就 Liam 进行协调",
-                  "title": "Alvarez 老师"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23042,14 +22989,12 @@
                 {
                   "icon": "📝",
                   "sub": "5 月 12 日 · 已签署",
-                  "tag": "已签署",
-                  "title": "Liam Hill · 发音"
+                  "tag": "已签署"
                 },
                 {
                   "icon": "📝",
                   "sub": "5 月 11 日 · 草稿",
-                  "tag": "草稿",
-                  "title": "Maya Chen · 语言"
+                  "tag": "草稿"
                 }
               ],
               "title": "最近"
@@ -23064,13 +23009,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "今天 · 上午 9:00",
-                  "title": "Liam Hill"
+                  "sub": "今天 · 上午 9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "今天 · 上午 10:30",
-                  "title": "Maya Chen"
+                  "sub": "今天 · 上午 10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23090,7 +23033,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes，言语语言病理学家",
                   "title": "个人资料"
                 },
                 {
@@ -23130,14 +23072,12 @@
                 {
                   "av": "LH",
                   "sub": "发音 · 每周",
-                  "tag": "学区",
-                  "title": "Liam Hill"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "语言 · 每两周",
-                  "tag": "家长",
-                  "title": "Maya Chen"
+                  "tag": "家长"
                 },
                 {
                   "av": "NP",
