@@ -20,8 +20,8 @@ describe("special-needs sessions", () => {
     expect(d).toBeTruthy();
     expect(d!.dyslexia.gate).toBe(80);
     expect(d!.dyslexia.masteryPct).toBe(71); // brain_states reading 0.71
-    expect(d!.dyslexia.letters).toEqual(["sh", "i", "p"]);
-    expect(d!.ef.steps.length).toBe(4);
+    expect(d!.dyslexia.letters).toEqual(["m", "a", "p"]); // RT-04: first item of the reading sequence
+    expect(d!.ef).toBeNull(); // RT-04: no invented plan
     expect(d!.sel.options.length).toBe(6);
     expect(d!.slp.trials).toBe(0);
   });
@@ -75,9 +75,10 @@ describe("SLP (trial-by-trial)", () => {
 });
 
 describe("executive function (chunking)", () => {
-  it("creates a plan and persists per-step done toggles", async () => {
+  it("persists per-step done toggles on an adult-made plan", async () => {
+    await db.insert(s.efPlans).values({ tenantId: T, learnerId: "liam", title: "Science poster", dueLabel: "Monday", steps: [{ n: 1, title: "Pick a planet", time: "5 min", energy: "Low", done: false }] });
     const d = await getSpecialNeeds(db, teacher, "liam");
-    expect(d!.ef.steps.every((st) => !st.done)).toBe(true);
+    expect(d!.ef!.steps.every((st) => !st.done)).toBe(true);
     const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
     expect(r!.ef!.steps.find((st) => st.n === 1)!.done).toBe(true);
     const again = await recordSpecialNeeds(db, teacher, "liam", { mode: "ef", step: 1 });
@@ -89,7 +90,8 @@ describe("executive function (chunking)", () => {
 describe("SEL (self-reported emotion)", () => {
   it("logs an emotion and returns a dignity-first message", async () => {
     const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "sel", emotion: "Worried" });
-    expect(r!.sel!.picked).toBe("Worried");
+    expect(r!.sel!.picked).toBe("worried");
+    expect(r!.sel!.messageCode).toBe("calming");
     expect(r!.sel!.message).toMatch(/okay to feel/i);
     expect((await db.select().from(s.selCheckins).where(eq(s.selCheckins.learnerId, "liam"))).length).toBe(1);
   });

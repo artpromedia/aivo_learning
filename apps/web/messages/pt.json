@@ -2737,7 +2737,8 @@
         "bufferTitle": "Folga embutida",
         "energyBody": "Comece com um passo de baixa energia se estiver cansado — o ânimo vai crescendo.",
         "energyTitle": "Verificação de energia",
-        "sub": "Tarefas grandes parecem menores em pedacinhos. Marque uma como concluída quando quiser — sem cronômetro."
+        "sub": "Tarefas grandes parecem menores em pedacinhos. Marque uma como concluída quando quiser — sem cronômetro.",
+        "empty": "Ainda não há plano. Seu professor ou um adulto pode criar um."
       },
       "sel": {
         "sub": "Não há resposta errada. Escolha a que combina com você.",
@@ -23716,7 +23717,24 @@
         "recordTrial": "Registrar tentativa",
         "ok": "OK",
         "howAreYouFeeling": "Como você está se sentindo?",
-        "speechUnavailable": "A prática de fala ainda não consegue salvar tentativas. Continue praticando em voz alta!"
+        "speechUnavailable": "A prática de fala ainda não consegue salvar tentativas. Continue praticando em voz alta!",
+        "skillLevel": "Leitura · Nível {level}",
+        "hearIt": "Ouvir",
+        "focusEmpty": "Ainda não há plano. Seu professor ou um adulto pode criar um.",
+        "calmBreak": "Fazer uma pausa calma",
+        "tellGrownUp": "Contar a um adulto",
+        "tellGrownUpBody": "Procure um adulto de confiança e conte como você se sente.",
+        "messageCalming": "Obrigado por me contar. Tudo bem se sentir assim.",
+        "messagePositive": "Obrigado por contar como você está!",
+        "speechPractice": "Ouça e depois diga em voz alta.",
+        "feeling": {
+          "happy": "Feliz",
+          "calm": "Calmo",
+          "worried": "Preocupado",
+          "sad": "Triste",
+          "frustrated": "Frustrado",
+          "tired": "Cansado"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Distrito",

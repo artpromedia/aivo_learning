@@ -2737,7 +2737,8 @@
         "bufferTitle": "内置缓冲",
         "energyBody": "如果累了，就从一个轻松的步骤开始——动力会慢慢积累起来。",
         "energyTitle": "精力检查",
-        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。"
+        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。",
+        "empty": "还没有计划。你的老师或大人可以添加一个。"
       },
       "sel": {
         "sub": "没有错误答案。选一个适合你的就好。",
@@ -23716,7 +23717,24 @@
         "recordTrial": "记录练习",
         "ok": "完成",
         "howAreYouFeeling": "你现在感觉怎么样？",
-        "speechUnavailable": "说话练习暂时还不能保存尝试。继续大声练习吧！"
+        "speechUnavailable": "说话练习暂时还不能保存尝试。继续大声练习吧！",
+        "skillLevel": "阅读 · 第 {level} 级",
+        "hearIt": "听一听",
+        "focusEmpty": "还没有计划。你的老师或大人可以添加一个。",
+        "calmBreak": "休息一下，平静一会儿",
+        "tellGrownUp": "告诉大人",
+        "tellGrownUpBody": "找一个你信任的大人，告诉他你的感受。",
+        "messageCalming": "谢谢你告诉我。有这种感觉没关系。",
+        "messagePositive": "谢谢你告诉我！",
+        "speechPractice": "先听，再大声说出来。",
+        "feeling": {
+          "happy": "开心",
+          "calm": "平静",
+          "worried": "担心",
+          "sad": "难过",
+          "frustrated": "沮丧",
+          "tired": "累了"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "学区",

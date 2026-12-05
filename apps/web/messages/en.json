@@ -7036,7 +7036,8 @@
         "energyTitle": "Energy check",
         "energyBody": "Start with a low-energy step if youre tired, momentum builds.",
         "bufferTitle": "Buffer built in",
-        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one."
+        "bufferBody": "A 1-day cushion is added before the real deadline, so a hard day never means a missed one.",
+        "empty": "No plan yet. Your teacher or grown-up can add one."
       },
       "sel": {
         "tag": "Feelings · SEL",
@@ -24965,7 +24966,24 @@
         "recordTrial": "Record trial",
         "ok": "OK",
         "howAreYouFeeling": "How are you feeling?",
-        "speechUnavailable": "Speech practice can't save tries yet. Keep practising out loud!"
+        "speechUnavailable": "Speech practice can't save tries yet. Keep practising out loud!",
+        "skillLevel": "Reading · Level {level}",
+        "hearIt": "Hear it",
+        "focusEmpty": "No plan yet. Your teacher or grown-up can add one.",
+        "calmBreak": "Take a calm break",
+        "tellGrownUp": "Tell a grown-up",
+        "tellGrownUpBody": "Find a grown-up you trust and tell them how you feel.",
+        "messageCalming": "Thank you for telling me. It's okay to feel that way.",
+        "messagePositive": "Thanks for checking in!",
+        "speechPractice": "Listen, then say it out loud.",
+        "feeling": {
+          "happy": "Happy",
+          "calm": "Calm",
+          "worried": "Worried",
+          "sad": "Sad",
+          "frustrated": "Frustrated",
+          "tired": "Tired"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "District",

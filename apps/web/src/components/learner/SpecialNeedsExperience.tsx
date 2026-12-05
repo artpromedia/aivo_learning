@@ -177,8 +177,9 @@ function SlpPanel({ d, learnerId, onTry }: { d: SlpSession; learnerId: string; o
   );
 }
 
-function EfPanel({ d, onToggle }: { d: EfPlan; onToggle: (n: number) => void }) {
+function EfPanel({ d, onToggle }: { d: EfPlan | null; onToggle: (n: number) => void }) {
   const t = useTranslations("learner.specialNeeds");
+  if (!d) return <div className="rounded-lg bg-card p-6 text-sm font-semibold text-muted shadow-none">{t("ef.empty")}</div>;
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_280px]">
       <div className="rounded-lg bg-card p-6 shadow-none">
@@ -221,8 +222,8 @@ function SelPanel({ d, onPick }: { d: SelCheckin; onPick: (emotion: string) => v
       </div>
       <div className="mx-auto grid max-w-[620px] grid-cols-2 gap-3.5 sm:grid-cols-3">
         {d.options.map((f, i) => (
-          <button key={f.label} type="button" aria-pressed={d.picked === f.label} onClick={() => onPick(f.label)}
-            className={cn("flex flex-col items-center justify-center rounded-lg border-2 p-5 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", TINTS[i % TINTS.length], d.picked === f.label ? "border-primary" : "border-transparent")}>
+          <button key={f.code} type="button" aria-pressed={d.picked === f.code} onClick={() => onPick(f.code)}
+            className={cn("flex flex-col items-center justify-center rounded-lg border-2 p-5 shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", TINTS[i % TINTS.length], d.picked === f.code ? "border-primary" : "border-transparent")}>
             <span className="text-4xl" aria-hidden>{f.emoji}</span>
             <span className="mt-1.5 text-base font-bold text-ink">{f.label}</span>
           </button>
