@@ -12,6 +12,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { isUuid } from "../auth.js";
 import { resolveSourceExcerpt } from "../lib/curriculum-authoring.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const internalMaterialSchema = {
   tags: ["Family"],
@@ -271,7 +272,7 @@ export async function registerInternalCurriculumMaterialRoutes(app: FastifyInsta
           degradedReason,
         };
       } catch (error) {
-        request.log.error({ err: error, unitId }, "internal curriculum material lookup failed");
+        familyRouteLog.logger.error({ err: error, unitId }, "internal curriculum material lookup failed");
         return reply.code(503).send({ error: "Material temporarily unavailable" });
       }
     },
