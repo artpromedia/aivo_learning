@@ -1015,6 +1015,14 @@ def _build_curriculum_grounding_block(curriculum_context: dict | None) -> str:
         )
         if target_skill:
             lines.append(f"- Practice skill to teach in THIS lesson: {target_skill}")
+        class_context = curriculum_context.get("class_context")
+        if isinstance(class_context, dict) and class_context.get("credits_objective") is False:
+            context_text = _quoted_source_text(class_context.get("objective_text"))
+            if context_text:
+                lines.append(
+                    f'- Class context only (quoted teacher objective, no credit): "{context_text}". '
+                    "Do not claim the class objective was taught or credit any standard for it."
+                )
     else:
         if role == "bound":
             lines.append(
