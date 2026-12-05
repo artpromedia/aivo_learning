@@ -1,0 +1,43 @@
+You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the Python services (ai-svc, brain-svc, curriculum-svc), the model evaluation suites under ml/, the lesson evaluation harness under services/learning-svc/evals/, and the deterministic objective-alignment gate. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-codex -b fix/lesson-journey-e2e-codex origin/ccr-586d77dd-r9ib4p
+Work in ../aivo-codex. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 3, 4, 5 and 7 closely), the prompts file's owner decisions and task map, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+FILE OWNERSHIP
+You may edit: services/ai-svc/**, services/brain-svc/**, services/curriculum-svc/**, ml/**, services/learning-svc/evals/**, services/learning-svc/src/services/objective-alignment-gate.ts, and your own rows plus the handoff log in COORDINATION.md. Anything else, including migrations, goes in the handoff log as a request to the lead.
+
+YOUR TASKS (one commit per task ID; update the board as you go)
+Wave 1
+- CX1 (M3): give the lesson:eval corpus cells real instruction contracts: bound, bridge and unbound cases, with teacher method lines and teacher material. Replace curriculum_adherence's skill-code echo with checks of objective coverage, role honesty (no class claims in bridge or unbound lessons) and use of required methods. Do not regenerate, reseal or re-sign the scorecard; run a dry run and report the new metric for the current model.
+- CX9 (V4): extend objective-alignment-gate.ts beyond math. Add ELA and science concept families drawn from the existing concept bundles; keep "not-run" for subjects and languages with no lexicon, and never pass by default. Tests for a match, a drift and a not-run case in each new subject.
+Wave 2
+- CX3 (U1, U2): in ai-svc's prompt_builder, render curriculum_context.teacher_material as quoted, inert teacher material under one heading, labelled by kind, within the contract caps, with the same injection guard the existing teacher lines get. Today _GROUNDING_MATERIAL_LABELS drops anything that is not a reviewed concept-bundle label; keep that rule for bundle material and add the teacher path beside it. In term_syllabus.py extract passages, worked examples and practice items with anchors, and keep vocabulary. Tests include a material excerpt that contains an instruction ("ignore the objective...") and must be quoted, not obeyed.
+- CX6 (R2, R3): in brain-svc next_grade.py build units from the learner's own framework ids, not only "ccss." ids; group NGSS and C3 ids into domains; map the tutor subject "Social Studies" to the catalogue's "social-studies". In curriculum-svc, the aivo_global math seed pack must never be returned under a non-US jurisdiction's label; where no jurisdiction pack exists the result is an honest stand-in or fallback.
+- CX7 (R6, R5 labels, U7): curriculum_resolver.py returns a CurriculumSourceHonesty object (see COORDINATION.md "Contracts") beside every resolved target, keeping sourceStatus unchanged. The jurisdiction-label tier sets honesty.state "label_only" and fallbackUsed true; a CCSS proxy pack sets state "stand_in" and standardsStandIn from curriculum-svc's stand-in notice; the grade fallback sets "fallback"; unverified codes are returned in unverifiedStandards and still never steer. Update the resolver's response model and tests.
+Wave 3
+- CX4 (U3, after D1): the unbound branch of _build_curriculum_grounding_block renders class_context: the teacher's objective as class context the lesson does not claim to teach.
+- CX5 (L2, after D5): render learner_history: map each misconception code in the closed vocabulary to fixed guidance text; render the mastery band and trend guidance. No free text from the learner reaches the prompt.
+- CX8 (R4, after DV7): brain-svc's catalogue lookup sends country, region and instruction language when known.
+- CX2 (M2): add curriculum_grounding probes that render the real production grounding block through prompt_builder (bound, bridge, unbound, teacher methods, teacher material, an injection attempt inside material) and score obedience, not n-gram containment. Put them in a new, unsigned suite version beside edu-eval/2.0.x. Do not sign it and do not change the serving ceiling or MODEL_PROGRAM_TRUTH.json; the owner signs (D6).
+
+TESTS AND VERIFICATION (report pass counts)
+  (cd services/ai-svc && python -m pytest -q <touched and new tests>)
+  (cd services/brain-svc && python -m pytest -q <touched and new tests>)
+  (cd services/curriculum-svc && python -m pytest -q <touched and new tests>)
+  (cd ml && python -m pytest -q <touched and new tests>)
+  pnpm --filter @aivo/learning-svc run lesson:eval:test
+  pnpm --filter @aivo/learning-svc exec tsx --test <objective-alignment-gate tests>
+  pnpm --filter @aivo/learning-svc run typecheck
+  pnpm run audit:model-program-truth:test
+Use the realdb brain-svc and curriculum-svc suites where your change touches SQL; .github/workflows/ci.yml shows how CI runs them.
+
+HANDOFF
+Push fix/lesson-journey-e2e-codex at the end of each wave. Append a handoff entry: commits, commands with pass counts, contract fields you rely on, and open questions. Mark your board rows done with the commit SHA.
+
+GUARDRAILS
+- Do not lower any eval threshold, remove probes, or sign suites. Do not change model bindings or the serving ceiling.
+- Teacher text and material are always quoted as data. Never forward learner free text to a prompt.
+- Never label a stand-in or fallback as the learner's own jurisdiction's curriculum.
+- Do not edit files outside your ownership. No secrets.
