@@ -363,7 +363,7 @@ const c = StyleSheet.create({
   cell: { width: 50, height: 50, borderRadius: 9, borderWidth: 1, borderColor: "rgba(255,255,255,.15)", backgroundColor: "rgba(255,255,255,.08)", alignItems: "center", justifyContent: "center" },
   planRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6, minHeight: 44 },
   planLabel: { color: "rgba(255,255,255,.6)", fontWeight: "800", fontSize: 10.5, textTransform: "uppercase", marginRight: 2 },
-  planChip: { width: 42, height: 42, borderRadius: 9, backgroundColor: "rgba(255,255,255,.9)", alignItems: "center", justifyContent: "center" },
+  planChip: { width: 44, height: 44, borderRadius: 9, backgroundColor: "rgba(255,255,255,.9)", alignItems: "center", justifyContent: "center" },
   controlsRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   dirBtn: { width: 46, height: 46, borderRadius: 11, borderWidth: 2, borderColor: "rgba(255,255,255,.3)", backgroundColor: "rgba(255,255,255,.12)", alignItems: "center", justifyContent: "center" },
   goBtn: { height: 46, paddingHorizontal: 22, borderRadius: 999, alignItems: "center", justifyContent: "center" },

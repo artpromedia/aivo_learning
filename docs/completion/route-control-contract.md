@@ -12,8 +12,8 @@ this contract — drift means an unreviewed surface shipped.
 | apps/web | 402 | 308 | 777 |
 | apps/platform-admin | 84 | 19 | 707 |
 | apps/help-center | 15 | 11 | 70 |
-| apps/mobile | 119 (119 registered) | — | 305 |
-| **Repo** | **501 + 119 screens** | **338** | **1859** |
+| apps/mobile | 119 (119 registered) | — | 302 |
+| **Repo** | **501 + 119 screens** | **338** | **1856** |
 
 ## apps/web
 
@@ -611,7 +611,7 @@ this contract — drift means an unreviewed surface shipped.
 | IepLivingCanonical | yes | — |
 | InviteGate | yes | — |
 | LearnerBaseline | yes | — |
-| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
+| LearnerDetail | yes | getBrainCloneReadiness (next-local → web-bff)<br>getBrainCloneState (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getIEPForLearner (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>getLearnerEngagement (service → services/family-svc)<br>getLearnerProgress (service → services/learning-svc)<br>getMasteryMap (service → services/family-svc)<br>getParentGradebook (service → services/family-svc)<br>getSpecialNeeds (next-local → web-bff)<br>inviteParent (service → services/family-svc)<br>listBrainProfileChanges (next-local → web-bff)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | LearnerDownloads | yes | — |
 | LearnerHome | yes | getLearner (service → services/family-svc)<br>getLearnerRewards (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc) |
 | LearnerMyWork | yes | — |
@@ -652,7 +652,7 @@ this contract — drift means an unreviewed surface shipped.
 | ParentSupportRequests | yes | — |
 | Path | yes | getLearnerLevels (service → services/engagement-svc) |
 | PinGate | yes | — |
-| Play | yes | getEngagementState (service → services/engagement-svc)<br>getLeaderboard (service → services/engagement-svc)<br>listChallenges (service → services/engagement-svc)<br>listQuestProgress (service → services/engagement-svc)<br>listQuestWorlds (service → services/engagement-svc)<br>listShopItems (service → services/engagement-svc)<br>purchaseShopItem (service → services/engagement-svc) |
+| Play | yes | getEngagementState (service → services/engagement-svc)<br>listChallenges (service → services/engagement-svc)<br>listQuestWorlds (service → services/engagement-svc) |
 | Privacy | yes | — |
 | ProvisionLearner | yes | previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | Quizzes | yes | getQuizForTaking (service → services/family-svc)<br>listQuizzesForLearner (service → services/family-svc)<br>submitQuiz (service → services/family-svc) |

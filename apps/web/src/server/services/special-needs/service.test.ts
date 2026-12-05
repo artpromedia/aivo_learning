@@ -10,6 +10,8 @@ import { READING_SEQUENCE, PRACTICE_PER_ITEM } from "./reading-sequence";
 const liamSelf: Actor = { id: "liam", role: "learner", tenantId: T };
 const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
 const otherTenantTeacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
+// D. Reyes, SLP provides Liam's speech service (seed iep_services svc2) and serves no other learner.
+const therapist: Actor = { id: "ppl-reyes", role: "therapist", tenantId: T };
 
 let db: Db;
 beforeEach(async () => { db = await createTestDb(); await seed(db); });
@@ -92,5 +94,11 @@ describe("RT-04 recent check-ins (lead addendum)", () => {
 
   it("an adult out of scope is refused", async () => {
     expect(await getSpecialNeeds(db, otherTenantTeacher, "liam")).toBeNull();
+  });
+
+  it("RT-04 therapist view: a therapist sees check-ins only for a learner on their caseload", async () => {
+    await recordSpecialNeeds(db, liamSelf, "liam", { mode: "sel", emotion: "tired" });
+    expect((await getSpecialNeeds(db, therapist, "liam"))!.recentCheckins!.map((c) => c.code)).toEqual(["tired"]);
+    expect(await getSpecialNeeds(db, therapist, "maya")).toBeNull();
   });
 });
