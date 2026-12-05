@@ -52,6 +52,9 @@ interface CanonicalUserRecord {
   primaryRole?: string;
   grades?: string[];
   orgSourcedIds?: string[];
+  zipCode?: string;
+  country?: string;
+  region?: string;
 }
 
 /** Constant time over SHA-256 digests, so the secret's length is not revealed either. */
@@ -243,6 +246,25 @@ async function upsertStudentRecord(
     : undefined;
   const email = typeof record.email === "string" && record.email.includes("@") ? record.email : null;
   const schoolId = await resolveRosterSchoolId(db, tenantId, provider, record.orgSourcedIds);
+  const address = (record as any).addresses?.[0] ?? {};
+  const boundedLocation = (value: unknown, max: number): string | null | undefined => {
+    if (value === undefined || value === null || value === "") return undefined;
+    if (typeof value !== "string" || value.length > max) return null;
+    const normalized = value.trim();
+    return normalized || undefined;
+  };
+  const zipCode = boundedLocation(record.zipCode ?? (record as any).postalCode ?? address.postalCode, 20);
+  const country = boundedLocation(record.country ?? address.country, 10);
+  const region = boundedLocation(record.region ?? address.region, 100);
+  const invalidLocation = [
+    ["zipCode", zipCode],
+    ["country", country],
+    ["region", region],
+  ].find(([, value]) => value === null);
+  if (invalidLocation) return reply.status(400).send({ error: "invalid_location", field: invalidLocation[0] });
+  if (region && /[\u0000-\u001f\u007f]/.test(region)) {
+    return reply.status(400).send({ error: "invalid_location", field: "region" });
+  }
   let result: Awaited<ReturnType<typeof applyLearnerUpsert>>;
   try {
     result = await auditedRosterWrite(db, async (tx) => {
@@ -253,6 +275,9 @@ async function upsertStudentRecord(
         email,
         gradeLevel: firstGrade ?? null,
         schoolId,
+        zipCode,
+        country: country?.toUpperCase(),
+        region,
         provisionedBy: provider === "csv" ? "csv" : "sis",
       });
       if (applied.ok) {

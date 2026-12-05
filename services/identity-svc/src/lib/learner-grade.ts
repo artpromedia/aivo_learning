@@ -398,6 +398,7 @@ export interface PresentedPlacement {
   ageBand: AgeBand | null;
   needsGradeConfirmation: boolean;
   needsDateOfBirth: boolean;
+  locationNeedsConfirmation: boolean;
   dateOfBirth?: string | null;
 }
 
@@ -432,6 +433,7 @@ export function presentLearner<T extends Record<string, any>>(
     ageBand: ageYears === null ? null : ageBandForAge(ageYears),
     needsGradeConfirmation: needsGradeConfirmationFor(row),
     needsDateOfBirth: dob === null,
+    locationNeedsConfirmation: row.country === null || row.country === undefined || row.country === "",
   };
 }
 

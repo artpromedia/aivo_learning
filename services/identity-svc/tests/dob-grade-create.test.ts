@@ -87,6 +87,42 @@ test("a date of birth and no grade selects the grade automatically (suggested_au
   assert.ok(!("gradeNeedsConfirmation" in learner), "the internal column is not sent as is");
 });
 
+test("missing country is not defaulted; location confirmation and supplied region round-trip", { skip: SKIP }, async () => {
+  const { app, db } = await setup();
+  const { learners } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await seedParent(db);
+  const created = await createLearner(app, fam.token, {
+    dateOfBirth: dobForAge(9),
+    zipCode: "55104",
+    region: "MN",
+  });
+  assert.equal(created.statusCode, 200, created.body);
+  const learner = created.json().learner;
+  assert.equal(learner.country, null);
+  assert.equal(learner.locationNeedsConfirmation, true);
+  assert.equal(learner.region, "MN");
+  assert.equal(learner.zipCode, "55104");
+  const [stored] = await db.select().from(learners).where(eq(learners.id, learner.id));
+  assert.equal(stored.country, null, "the service overrides the legacy DB default with NULL");
+
+  const list = await app.inject({ method: "GET", url: "/api/users/learners", headers: { authorization: `Bearer ${fam.token}` } });
+  assert.equal(list.json().find((row: any) => row.id === learner.id).locationNeedsConfirmation, true);
+  const confirmed = await createLearner(app, fam.token, {
+    gradeLevel: "3",
+    country: "US",
+    region: "MN",
+  });
+  assert.equal(confirmed.statusCode, 200, confirmed.body);
+  assert.equal(confirmed.json().learner.locationNeedsConfirmation, false);
+  const invalidRegion = await createLearner(app, fam.token, {
+    gradeLevel: "3",
+    country: "US",
+    region: "x".repeat(101),
+  });
+  assert.equal(invalidRegion.statusCode, 400);
+});
+
 test("an exact grade with a date is labelled against the suggestion; a grade alone is parent_selected and asks for the date", { skip: SKIP }, async () => {
   const { app, db } = await setup();
   const fam = await seedParent(db);
