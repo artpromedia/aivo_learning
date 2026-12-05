@@ -10,7 +10,11 @@ Run with:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/tes
 """
 from __future__ import annotations
 
-from brain_svc.services.next_grade import catalogue_subject, group_skills_into_units
+from brain_svc.services.next_grade import (
+    catalogue_subject,
+    group_skills_into_units,
+    units_from_skills,
+)
 from brain_svc.services.pacing_engine import (
     GRADE_TERMINAL,
     build_summer_bridge,
@@ -71,6 +75,7 @@ def test_catalogue_subject_maps_pacing_names():
     # same CCSS strand as its constituent subjects.
     assert catalogue_subject("Reading & Writing") == "ela"
     assert catalogue_subject("Reading and Writing") == "ela"
+    assert catalogue_subject("Social Studies") == "social-studies"
 
 
 def _skill(sid: str, label: str, source: str) -> dict:
@@ -100,6 +105,45 @@ def test_group_skills_into_units_takes_opening_domains_with_cluster_titles():
         "4",
     )
     assert ela_units[0]["topics"] == ["Phonics and word recognition"]
+
+
+def test_jurisdiction_units_keep_nerdc_and_uk_framework_ids():
+    nigeria = [
+        _skill("ng-nerdc.math.p3.number.addition", "Addition with regrouping", "NERDC P3 Number: addition"),
+        _skill("ng-nerdc.math.p3.number.fractions", "Halves and quarters", "NERDC P3 Number: fractions"),
+        _skill("ng-nerdc.math.p3.geometry.shapes", "Name shapes", "NERDC P3 Geometry: shapes"),
+    ]
+    units = units_from_skills(nigeria, "math", "3")
+    assert [unit["title"] for unit in units] == ["Grade 3 GEOMETRY", "Grade 3 NUMBER"]
+    assert units[1]["topics"] == ["Addition with regrouping", "Halves and quarters"]
+    assert units[1]["skillIds"] == [row["id"] for row in nigeria[:2]]
+    assert units[1]["standards"] == [row["source"] for row in nigeria[:2]]
+
+    uk = _skill("uk-nc.math.y1.number-to-100", "Count to 100", "UK NC Year 1 Number")
+    assert units_from_skills([uk], "math", "K")[0]["skillIds"] == [uk["id"]]
+
+
+def test_ngss_units_group_performance_expectations_by_science_domain():
+    skills = [
+        _skill("ngss.ms-ls1-1.g6", "Cells make living things", "MS-LS1-1"),
+        _skill("ngss.ms-ls2-4.g6", "Changing ecosystems", "MS-LS2-4"),
+        _skill("ngss.ms-ps1-1.g6", "Models of matter", "MS-PS1-1"),
+    ]
+    units = units_from_skills(skills, "science", "6")
+    assert [unit["title"] for unit in units] == ["Grade 6 Life Science", "Grade 6 Physical Science"]
+    assert units[0]["skillIds"] == [row["id"] for row in skills[:2]]
+    assert units[1]["standards"] == ["MS-PS1-1"]
+
+
+def test_c3_units_keep_civics_and_geography_in_distinct_domains():
+    skills = [
+        _skill("c3.3.d1.q1", "Ask a focused question", "D1.1.3-5"),
+        _skill("c3.3.d2.civ.1", "Who holds which public job", "D2.Civ.1.3-5"),
+        _skill("c3.3.d2.geo.1", "Use a map", "D2.Geo.1.3-5"),
+    ]
+    units = units_from_skills(skills, catalogue_subject("Social Studies"), "3", opening_domains=None)
+    assert [unit["title"] for unit in units] == ["Grade 3 Questions and Inquiry", "Grade 3 Civics", "Grade 3 Geography"]
+    assert [unit["skillIds"] for unit in units] == [[row["id"]] for row in skills]
 
 
 _WEEKS = [

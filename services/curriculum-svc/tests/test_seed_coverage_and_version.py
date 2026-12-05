@@ -5,8 +5,8 @@ Pins:
   * the compiled snapshot carries every canonical subject id (the seed
     catalogue exported from @aivo/skill-graphs fills the 14 subjects the
     official imports did not cover);
-  * aivo_global packs are visible to EVERY district (platform-approved
-    baseline until the district curates) while district packs stay scoped;
+  * aivo_global packs provide the US platform baseline while district packs
+    stay scoped and non-US districts serve their own jurisdiction packs;
   * grade-scoped skill lookups still see seed skills (availability derives
     from per-skill gradeBand, not the pack's coarse "K-12" label);
   * curriculumVersion is non-empty, deterministic, and served by /lookup and
@@ -61,13 +61,20 @@ class TestGlobalPackVisibility:
                         district_ids=("d1",)),
         ]
         districts = [District(id="d1", name="One", state="CA", zip_codes=("90001",)),
-                     District(id="d2", name="Two", state="NY", zip_codes=("10001",))]
+                     District(id="d2", name="Two", state="NY", zip_codes=("10001",)),
+                     District(id="d3", name="Three", state="", zip_codes=(), country="NG")]
         return Catalogue(skills, packs, districts, curriculum_version="cv-test")
 
-    def test_global_pack_visible_to_every_district(self):
+    def test_global_pack_visible_to_us_districts(self):
         cat = self._catalogue()
         assert cat.skill_is_available_to_district("aivo.music.rhythm.1", "d1")
         assert cat.skill_is_available_to_district("aivo.music.rhythm.1", "d2")
+
+    def test_global_pack_is_not_served_as_international_jurisdiction_content(self):
+        cat = self._catalogue()
+        assert any(p.id == "aivo-seed-music" for p in cat.list_packs())
+        assert cat.resolve_packs_for_scope(district_id="d3", subject="music") == []
+        assert not cat.skill_is_available_to_district("aivo.music.rhythm.1", "d3")
 
     def test_district_pack_stays_scoped(self):
         cat = self._catalogue()
