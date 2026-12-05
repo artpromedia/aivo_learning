@@ -800,6 +800,7 @@
                 "tests/cc6-studio-class-grounding.test.ts": 10,
                 "tests/cc6-teacher-material.test.ts": 6,
                 "tests/cc9-reserve-curriculum-check.test.ts": 10,
+                "tests/cc9-reserve-curriculum-events.test.ts": 10,
                 "tests/dv11-class-objective-signal-sweep.test.ts": 4
               },
               "integration-svc": {

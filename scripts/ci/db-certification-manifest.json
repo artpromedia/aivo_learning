@@ -1441,6 +1441,11 @@
           "minCases": 10
         },
         {
+          "file": "tests/cc9-reserve-curriculum-events.test.ts",
+          "shard": 3,
+          "minCases": 10
+        },
+        {
           "file": "tests/dv11-class-objective-signal-sweep.test.ts",
           "shard": 3,
           "minCases": 4

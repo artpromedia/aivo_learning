@@ -681,6 +681,11 @@ function countReasons(rows: Array<Record<string, any>>): Record<string, number> 
   return counts;
 }
 
+/** Count and log invalidated rows (`{reason}` each) from a caller's own UPDATE ... RETURNING. */
+export function countReserveInvalidations(rows: Array<Record<string, any>>): Record<string, number> {
+  return countReasons(rows);
+}
+
 /** The row a same-key retry already claimed, when there is one. */
 async function claimedForRequest(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">, requestKey: string): Promise<ReserveItem | null> {
   const res = await tx.execute(sql`
