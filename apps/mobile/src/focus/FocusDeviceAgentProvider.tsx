@@ -44,6 +44,7 @@ import {
   engageFocus,
   getCapabilitySnapshot,
   getLockState,
+  isLessonLockNativeAvailable,
   reconcileNativeSession,
   releaseFocus,
   verifyManagedProvisioning,
@@ -702,7 +703,8 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
         // policy from native truth alone, so the machine's own recovery
         // (and its orphan probe) then reads honest state even when JS
         // storage is empty.
-        if (Platform.OS === "android") {
+        // Decision D8: the Play build has no Lesson Lock module, so there is no native session to settle.
+        if (Platform.OS === "android" && isLessonLockNativeAvailable()) {
           await reconcileNativeSession().catch(() => null);
         }
         // Recovery re-engages BEFORE any pending route intent is honored —
@@ -726,7 +728,9 @@ export function FocusDeviceAgentProvider({ children }: { children: React.ReactNo
     if (!opened || launchGuard !== "ready") return;
     let alive = true;
     void (async () => {
-      if (!credsRef.current && await autoEnroll() === "enrolled") {
+      // Provisioning extras come only from the Lesson Lock module, which the Play build lacks (decision D8).
+      const canAutoEnroll = Platform.OS !== "android" || isLessonLockNativeAvailable();
+      if (!credsRef.current && canAutoEnroll && await autoEnroll() === "enrolled") {
         const loaded = await loadDeviceCredentials();
         if (!alive) return;
         credsRef.current = loaded;

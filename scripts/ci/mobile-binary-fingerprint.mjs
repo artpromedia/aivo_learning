@@ -24,7 +24,8 @@
  *   - The workflow file and mobile-imported tutor service are inputs even
  *     though .github/ and other backend services are otherwise excluded.
  *   - Everything the build bakes in from the environment is an input: every
- *     EXPO_PUBLIC_* variable, the runner image and its version, and the
+ *     EXPO_PUBLIC_* variable, the native prebuild switches (NATIVE_SWITCHES), the
+ *     runner image and its version, and the
  *     platform. CACHE_EPOCH retires every stored binary at once.
  *
  * scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs proves the
@@ -108,9 +109,12 @@ export function inputListing({ repo = ".", rev = "HEAD" } = {}) {
 }
 
 /** The environment the build bakes in or depends on, as sorted "NAME=value" lines. */
+/** Prebuild switches that change the native project without an EXPO_PUBLIC_ prefix (app plugins). */
+export const NATIVE_SWITCHES = ["AIVO_FOCUS_IOS", "AIVO_LESSON_LOCK_ANDROID", "AIVO_SPEECH_CAPTURE_BUILD"];
+
 export function environmentInputs(env = process.env) {
   const lines = Object.keys(env)
-    .filter((name) => name.startsWith("EXPO_PUBLIC_"))
+    .filter((name) => name.startsWith("EXPO_PUBLIC_") || NATIVE_SWITCHES.includes(name))
     .sort()
     .map((name) => `${name}=${env[name]}`);
   // GitHub-hosted runners publish their image and its version; a new image

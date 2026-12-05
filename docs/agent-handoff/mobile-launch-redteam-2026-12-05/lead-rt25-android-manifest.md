@@ -49,8 +49,31 @@ None of this can ship over the air. `runtimeVersion` uses the fingerprint policy
 1. Add the unused permissions to `app.json` `android.blockedPermissions`:
    `android.permission.FOREGROUND_SERVICE`, `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `android.permission.RECEIVE_BOOT_COMPLETED`, `android.permission.SYSTEM_ALERT_WINDOW`, `android.permission.WRITE_EXTERNAL_STORAGE`. Keep `READ_EXTERNAL_STORAGE` until homework photo upload has been tested on an Android 9 device.
 2. A small config plugin (`plugins/withPlayManifestTrim.js`) that marks `expo.modules.audio.service.AudioControlsService` and `AudioRecordingService` with `tools:node="remove"`. Blocking the permissions alone leaves the service declarations, and Play Console may still ask about them.
-3. If D8 keeps Lesson Lock out of the Play build, either exclude `lesson-lock` from Android autolinking for the `production` profile (an `expo.autolinking.android.exclude` entry driven by an env var in `app.config.js`, plus a `withLessonLock` no-op), or keep it and answer the Play device-admin declaration. The first option also drops `lockTaskMode` from `.MainActivity`.
+3. Lesson Lock: done, see "Decision D8" below.
 4. Update `docs/mobile-app/20-android-16-readiness.md` (background section and the App Links prefix count) in the same change.
 5. Verify with `./gradlew :app:processReleaseManifest` before and after. Then test on a device: read-aloud plays with the screen on, push notifications arrive after a reboot, and homework photo upload works on Android 9 and 14.
 
-I have not made these changes. They need decision D8 and a store build, which the release operator owns.
+Items 1, 2, 4 and 5 are not done. They need a store build and device checks, which the release operator owns, and they can ship in the same binary as D1 and D8.
+
+## Decision D8: Lesson Lock is out of the Play build (done 2026-12-05)
+
+The decision: remove the Lesson Lock module and plugin from the Play Store build and keep them for the AIVO Pad build only.
+
+The switch is `AIVO_LESSON_LOCK_ANDROID`, the Android counterpart of `AIVO_FOCUS_IOS`. `plugins/withLessonLock.js` reads it, and it must be exactly `"1"`, `"0"` or unset.
+
+- Unset or `"0"`: the plugin adds nothing, and it deletes a leftover `modules/lesson-lock/expo-module.config.json` from an earlier Pad prebuild. The committed config is now `expo-module.config.pad.json`, which Expo autolinking does not discover, so the module's library manifest is never merged. That removes `LessonLockAdminReceiver` (exported, `BIND_DEVICE_ADMIN`), `LessonLockProvisioningActivity` and `FocusExpiryReceiver`. `.MainActivity` gets no `lockTaskMode`.
+- `"1"`: the plugin copies the Pad config to the discoverable name at prebuild and sets `lockTaskMode="if_whitelisted"`, as before.
+- `EXPO_PUBLIC_FOCUS_ENABLED=true` without the switch is refused, because Android Focus engages through this module.
+
+In `eas.json`, `development` and `production-focus-future` set the switch to `"1"`. `preview` and `production` leave it unset, and `check-release-scope.mjs` fails a store profile that sets it. `packages/mobile-store-contract` names the switch (`LESSON_LOCK_ANDROID_NATIVE_ENV`).
+
+The JS bridge already used `requireOptionalNativeModule`, and every call returns "unavailable" without the module. In addition, `LessonLockProvider` now skips enrollment, policy sync and the lock watchdog on an Android binary without the module. `FocusDeviceAgentProvider` skips the native session reconcile and provisioning auto-enrollment there. iOS is unchanged.
+
+What I checked in this container (Expo SDK 54, no Android SDK):
+
+| Build | `lockTaskMode` in the prebuilt app manifest | `lesson-lock` resolved by Android autolinking |
+|---|---|---|
+| Switch unset (Play) | absent | no (only `aivo-locale-restart`, `stage-pointer`) |
+| `AIVO_LESSON_LOCK_ANDROID=1` (Pad) | present | yes |
+
+Autolinking is the only way the receiver and the provisioning activity reach the merged manifest, so the first row shows they are gone. I could not run Gradle here: there is no Android SDK, and the network policy blocks Google's SDK host. The merged manifest is therefore checked in CI. `mobile-e2e.yml` builds its APK with Gradle from the same native configuration as the Play build (the switch unset). A new step runs `scripts/ci/check-play-manifest.mjs --apk` on that APK, for fresh and cached binaries. The step fails if the dumped manifest contains `com.aivo.lessonlock.`, `lockTaskMode`, `BIND_DEVICE_ADMIN` or `GET_PROVISIONING_MODE`. The APK cache key now includes the native switches, so a Pad-configured APK is never reused for that check. The first E2E run after this merge is the merged-manifest proof. The release operator should also run the checker on the production AAB's manifest before submission.

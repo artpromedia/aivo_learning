@@ -724,6 +724,8 @@ jobs:
             scripts/ci/__tests__/auth-traceability.test.mjs \
             scripts/ci/__tests__/check-image-evidence-policy.test.mjs \
             scripts/ci/__tests__/check-operator-status-drift.test.mjs \
+            scripts/ci/__tests__/check-play-manifest.test.mjs \
+            scripts/ci/__tests__/check-release-scope-lesson-lock.test.mjs \
             scripts/ci/__tests__/check-release-scope-metadata.test.mjs \
             scripts/ci/__tests__/check-wiring-gate.test.mjs \
             scripts/ci/__tests__/clerk-capability-gate.test.mjs \
