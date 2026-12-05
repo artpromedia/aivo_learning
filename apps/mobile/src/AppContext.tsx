@@ -635,6 +635,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         authority.current.beginSession("cold_restore");
         setCurrentUser(u);
         setAuthRole(currentActiveRole() ?? u.role);
+        // RT-02: a restored parent session refreshes the learner picker's family.
+        if (u.role === "parent") void rememberDeviceFamily(u.userId);
       }
       setLaunchSession("ready");
     }).catch(() => { if (alive) setLaunchSession("storage"); });

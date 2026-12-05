@@ -1068,7 +1068,7 @@ function Shell() {
         <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1 }}>
           {pendingDeepLink?.segments[0]==="adult-workspace" && !pendingInviteToken && !guestAuth
             ? <GuestAdultWorkspace initial={nativeWorkspaceRoute(pendingDeepLink.query)} onAuthenticate={authenticateGuest}/>
-            : <Login initialView={guestAuth??"signin"} initialFamily={forceAdult || guestAuth ? null : hasSignedIn.current ? undefined : family} forceAdultEntry={forceAdult || !!guestAuth}/>}
+            : <Login initialView={guestAuth??"signin"} initialFamily={forceAdult || guestAuth ? null : hasSignedIn.current ? undefined : family ?? undefined} forceAdultEntry={forceAdult || !!guestAuth}/>}
         </SafeAreaView>
         {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
             the local teardown runs, so nothing is tappable mid-sign-out. */}

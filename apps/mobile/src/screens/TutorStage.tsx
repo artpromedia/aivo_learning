@@ -846,9 +846,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       const resolverErrorAction = prepareResolverErrorAction(session.errorCode, refusal);
       body = safePlanError ? (
         <View style={s.gate} testID={safePlanError.testId}>
-          <Text style={s.gateTitle}>{safePlanError.title}</Text>
+          <Text style={s.gateTitle}>{t(safePlanError.titleKey)}</Text>
           <Text style={s.gateBody} accessibilityRole="alert">
-            {safePlanError.body}
+            {t(safePlanError.bodyKey)}
           </Text>
           <ScanTarget
             onActivate={() => (safePlanError.action === "retry" ? session.start() : setScreen("home"))}
@@ -1389,7 +1389,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>
-              {learnerSafeSessionErrorCopy(session.errorCode)?.body ?? t(`session.error.${session.errorCode}`)}
+              {t(learnerSafeSessionErrorCopy(session.errorCode)?.bodyKey ?? `session.error.${session.errorCode}`)}
             </Text>
           </View>
         ) : null}
@@ -1759,36 +1759,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
  */
 export function learnerSafeSessionErrorCopy(
   code: string | null | undefined,
-): { title: string; body: string; action: "retry" | "home"; testId: string } | null {
+): { titleKey: string; bodyKey: string; action: "retry" | "home"; testId: string } | null {
+  // RT-30: catalog keys under learner.lesson; the call site translates.
   switch (code) {
     case "iep_goal_not_found_or_inactive":
-      return {
-        title: "This activity isn't on your list right now",
-        body: "Your learning plan was updated. Head back home to pick your next activity.",
-        action: "home",
-        testId: "tutor-error-iep-goal-inactive",
-      };
+      return { titleKey: "session.safe.iepGoalInactive.title", bodyKey: "session.safe.iepGoalInactive.body", action: "home", testId: "tutor-error-iep-goal-inactive" };
     case "iep_goal_removed_by_amendment":
-      return {
-        title: "Your learning path was updated",
-        body: "This activity has been replaced with a newer step. Head back home to continue.",
-        action: "home",
-        testId: "tutor-error-iep-goal-removed",
-      };
+      return { titleKey: "session.safe.iepGoalRemoved.title", bodyKey: "session.safe.iepGoalRemoved.body", action: "home", testId: "tutor-error-iep-goal-removed" };
     case "no_iep_version_in_force":
-      return {
-        title: "Your next activity is getting ready",
-        body: "Check back in a little while or head home to pick another activity.",
-        action: "home",
-        testId: "tutor-error-no-iep-in-force",
-      };
+      return { titleKey: "session.safe.noIepInForce.title", bodyKey: "session.safe.noIepInForce.body", action: "home", testId: "tutor-error-no-iep-in-force" };
     case "profile_temporarily_unavailable":
-      return {
-        title: "Taking a quick pause",
-        body: "Your place is saved. Try again in a moment.",
-        action: "retry",
-        testId: "tutor-error-profile-unavailable",
-      };
+      return { titleKey: "session.safe.profileUnavailable.title", bodyKey: "session.safe.profileUnavailable.body", action: "retry", testId: "tutor-error-profile-unavailable" };
     default:
       return null;
   }

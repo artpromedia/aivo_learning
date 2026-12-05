@@ -67,7 +67,7 @@ import {
   writeSessionPrefsNative,
 } from "@mobile/lib/learnerSetupStore";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
-import { useSessionUserId } from "@mobile/AppContext";
+import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { ScanTarget } from "@mobile/components/SwitchScan";
@@ -113,6 +113,7 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const { theme, a11y, setScanning, scanDelayMs, setScanDelayMs } = useLearnerProfile();
   const learnerId = useSessionUserId();
+  const { logout } = useApp();
   const hit = Math.max(48, a11y.hitTarget);
 
   const [readState, setReadState] = React.useState<ReadState>("loading");
@@ -769,6 +770,16 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
           </View>
         )}
       </View>
+      {/* RT-09: a sign-out on the settings screen the tablet rail opens. */}
+      <Pressable
+        onPress={() => void logout()}
+        accessibilityRole="button"
+        accessibilityLabel={t("signOut")}
+        testID="learner-setup-sign-out"
+        style={[s.signOut, { minHeight: hit, borderColor: C.slateBorder }]}
+      >
+        <Text style={[s.signOutText, { color: theme.text }]}>{t("signOut")}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -777,6 +788,8 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontSize: 24, marginBottom: 2 },
   sub: { fontFamily: FONT.body, fontSize: 13 },
   notice: { fontFamily: FONT.bodyBold, fontSize: 13, minHeight: 20, marginTop: 8, marginBottom: 4 },
+  signOut: { marginTop: 18, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  signOutText: { fontFamily: FONT.bodyBold, fontSize: 16 },
   section: { borderWidth: 1.5, borderRadius: RADIUS.lg, padding: 14, marginBottom: 12, ...shadow(2) },
   sectionHead: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   sectionTitle: { fontFamily: FONT.heading, fontSize: 16 },

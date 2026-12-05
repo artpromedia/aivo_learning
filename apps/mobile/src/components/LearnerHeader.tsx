@@ -30,10 +30,10 @@ const NAV: ReadonlyArray<{ id: string; labelKey: string; icon: string }> = [
 ];
 
 /** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, avatar.
- *  On tablet the left nav rail handles navigation, so the hamburger is hidden.
+ *  The menu shows on every width (RT-09): it holds the only header sign-out.
  *  No name prop = no avatar letter and no greeting: an honest absence, never a
  *  placeholder person (the old hardcoded default name is retired, D9). */
-export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolean }) {
+export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
   const { tierId, setTierId, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
   const [menu, setMenu] = React.useState(false);
@@ -46,11 +46,12 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
   return (
     <View style={s.header}>
       <View style={s.left}>
-        {tablet ? null : (
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
-            <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
-          </Pressable>
-        )}
+        {/* RT-09: the menu (and its sign-out) is reachable on every width; the
+            tablet rail's Settings opens LearnerSetup, which has no sign-out of its own
+            for profiles without a rail. */}
+        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
+          <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
+        </Pressable>
         <Image source={LOGO} style={s.logo} />
       </View>
       <View style={s.right}>
@@ -129,7 +130,7 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
                 </Pressable>
               </View>
             </View>
-            <Pressable onPress={logout} accessibilityRole="button" testID="learner-sign-out" style={s.signout}>
+            <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel={t("signOut")} testID="learner-sign-out" style={s.signout}>
               <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
             </ScrollView>
@@ -144,7 +145,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 10 },
   left: { flexDirection: "row", alignItems: "center", gap: 12 },
   right: { flexDirection: "row", alignItems: "center", gap: 10 },
-  menuBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
+  menuBtn: { width: 48, height: 48, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   logo: { height: 28, width: 96, resizeMode: "contain" },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
   badgeText: { fontWeight: "800", fontSize: 13, color: C.teal },

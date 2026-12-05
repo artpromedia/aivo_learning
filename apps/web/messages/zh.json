@@ -3978,6 +3978,24 @@
           "notReady": "这节课还没准备好。你的学习内容已保存，先选别的吧。",
           "readyTitle": "你现在可以开始其中一个",
           "start": "开始{subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "这个活动现在不在你的列表里",
+            "body": "你的学习计划更新了。回到首页选下一个活动吧。"
+          },
+          "iepGoalRemoved": {
+            "title": "你的学习路线更新了",
+            "body": "这个活动换成了新的一步。回到首页继续吧。"
+          },
+          "noIepInForce": {
+            "title": "你的下一个活动正在准备",
+            "body": "过一会儿再来看看，或者回到首页选别的活动。"
+          },
+          "profileUnavailable": {
+            "title": "休息一下",
+            "body": "你的进度已保存。稍后再试一次。"
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5943,8 @@
         "adultSetBody": "由大人设置 · 想改就问问大人",
         "askFailed": "这次请求没发出去。可以再试一次。",
         "cancelFailed": "暂时没能取消这次请求。"
-      }
+      },
+      "signOut": "退出登录"
     },
     "recognition": {
       "ceremony": {
@@ -23973,7 +23992,12 @@
           "continue": "继续",
           "skip": "我没有 / 暂时跳过"
         },
-        "continueToPlan": "继续选择方案"
+        "continueToPlan": "继续选择方案",
+        "pinConfirm": "请再次输入相同的 PIN，为 {who} 确认。",
+        "pinMismatch": "两次输入的 PIN 不一致。请输入新的 PIN，然后再次确认。",
+        "pinSaved": "{who} 的 PIN 已设置好。",
+        "handOff": "把设备交给 {who}",
+        "backHome": "返回首页"
       },
       "homework": {
         "genericError": "嗯,好像不太顺利——我们再试一次吧。",
@@ -25066,7 +25090,8 @@
         "tryAgain": "重试"
       },
       "pinPad": {
-        "delete": "删除"
+        "delete": "删除",
+        "refused": "这个 PIN 不对，再试一次。"
       },
       "switchScan": {
         "scanning": "扫描中 · {index}/{total}",
@@ -25079,7 +25104,9 @@
       "tutorSurface": {
         "sayOrType": "说出或输入你的答案",
         "typeAnswer": "输入你的答案",
-        "submit": "提交"
+        "submit": "提交",
+        "choiceYes": "是",
+        "choiceNotYet": "还没有"
       },
       "learnerHeader": {
         "safeSpace": "安全空间",

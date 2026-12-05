@@ -4032,6 +4032,24 @@
           "notReady": "Esta lección aún no está lista. Tu trabajo está guardado. Elige otra cosa por ahora.",
           "readyTitle": "Puedes empezar una de estas ahora",
           "start": "Empezar {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Esta actividad no está en tu lista ahora",
+            "body": "Tu plan de aprendizaje cambió. Vuelve al inicio para elegir tu próxima actividad."
+          },
+          "iepGoalRemoved": {
+            "title": "Tu camino de aprendizaje cambió",
+            "body": "Esta actividad se cambió por un paso nuevo. Vuelve al inicio para seguir."
+          },
+          "noIepInForce": {
+            "title": "Tu próxima actividad se está preparando",
+            "body": "Vuelve en un rato o ve al inicio para elegir otra actividad."
+          },
+          "profileUnavailable": {
+            "title": "Una pausa rápida",
+            "body": "Guardamos tu lugar. Inténtalo de nuevo en un momento."
+          }
         }
       },
       "bridge": {
@@ -5979,7 +5997,8 @@
         "adultSetBody": "Lo configuró una persona adulta · pídele que lo cambie",
         "askFailed": "Esa petición no llegó. Puedes intentarlo de nuevo.",
         "cancelFailed": "No pudimos cancelar esa petición ahora."
-      }
+      },
+      "signOut": "Cerrar sesión"
     },
     "recognition": {
       "ceremony": {
@@ -24027,7 +24046,12 @@
           "continue": "Continuar",
           "skip": "No tengo uno / omitir por ahora"
         },
-        "continueToPlan": "Continuar para elegir un plan"
+        "continueToPlan": "Continuar para elegir un plan",
+        "pinConfirm": "Vuelve a introducir el mismo PIN para confirmarlo para {who}.",
+        "pinMismatch": "Los dos PIN no coinciden. Introduce un PIN nuevo y luego confírmalo.",
+        "pinSaved": "El PIN de {who} está listo.",
+        "handOff": "Dale el dispositivo a {who}",
+        "backHome": "Volver al inicio"
       },
       "homework": {
         "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
@@ -25120,7 +25144,8 @@
         "tryAgain": "Reintentar"
       },
       "pinPad": {
-        "delete": "Borrar"
+        "delete": "Borrar",
+        "refused": "Ese PIN no funcionó. Inténtalo de nuevo."
       },
       "switchScan": {
         "scanning": "Escaneando · {index}/{total}",
@@ -25133,7 +25158,9 @@
       "tutorSurface": {
         "sayOrType": "Di o escribe tu respuesta",
         "typeAnswer": "Escribe tu respuesta",
-        "submit": "Enviar"
+        "submit": "Enviar",
+        "choiceYes": "Sí",
+        "choiceNotYet": "Todavía no"
       },
       "learnerHeader": {
         "safeSpace": "Espacio seguro",

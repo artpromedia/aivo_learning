@@ -13,6 +13,7 @@ import { listPendingProfileRecommendations, requiresPlacementConsent } from "@/l
 import type { BrainProfileChangeRecord, ReadinessReport } from "@/lib/brain-clone";
 import { resolveHomeworkStudioDomain } from "@/components/learner/homework/homeworkStudioModel";
 import { useApp, useLearnerApiId, useRouteIntent, useRouteCommand } from "@mobile/AppContext";
+import { GuardianPinReset } from "@mobile/screens/GuardianPinReset";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { OversightCard } from "@mobile/components/OversightCard";
@@ -53,7 +54,7 @@ const masteryLabel: Record<string, string> = { new: "masteryNew", building: "mas
 
 /** Parent/teacher learner profile — tabbed, wired to the shared @/lib/api (parity with LearnerProfile.dc.html). */
 export function LearnerDetail({ tablet }: { tablet?: boolean }) {
-  const { detail, role, setScreen, navigate } = useApp();
+  const { detail, role, setScreen, navigate, currentUser } = useApp();
   const learnerApiId = useLearnerApiId();
   const intent = useRouteIntent("learner-detail");
   const t = useTranslations("mobile.pages.learnerDetail");
@@ -269,6 +270,12 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
                       {role === "teacher" && id ? <DifficultyInbox key={id} learnerId={id} role="teacher" /> : null}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
+                      {/* RT-26: set or reset this learner's PIN in every flag state. */}
+                      {role === "parent" && currentUser && id ? (
+                        <View testID="learner-detail-pin">
+                          <GuardianPinReset parentId={currentUser.userId} requested={id} defaultOpen={false} />
+                        </View>
+                      ) : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
                         : null}

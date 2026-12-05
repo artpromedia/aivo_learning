@@ -8058,6 +8058,24 @@
           "notReady": "This lesson isn't ready yet. Your work is saved. Pick something else for now.",
           "readyTitle": "You can start one of these now",
           "start": "Start {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "This activity isn't on your list right now",
+            "body": "Your learning plan was updated. Head back home to pick your next activity."
+          },
+          "iepGoalRemoved": {
+            "title": "Your learning path was updated",
+            "body": "This activity has been replaced with a newer step. Head back home to continue."
+          },
+          "noIepInForce": {
+            "title": "Your next activity is getting ready",
+            "body": "Check back in a little while or head home to pick another activity."
+          },
+          "profileUnavailable": {
+            "title": "Taking a quick pause",
+            "body": "Your place is saved. Try again in a moment."
+          }
         }
       },
       "bridge": {
@@ -10005,7 +10023,8 @@
         "adultSetBody": "Set up by an adult · ask an adult to change it",
         "askFailed": "That ask did not go through. You can try again.",
         "cancelFailed": "We could not cancel that ask just now."
-      }
+      },
+      "signOut": "Sign out"
     },
     "recognition": {
       "ceremony": {
@@ -25222,7 +25241,12 @@
           "continue": "Continue",
           "skip": "I don't have one / skip for now"
         },
-        "continueToPlan": "Continue to choose a plan"
+        "continueToPlan": "Continue to choose a plan",
+        "pinConfirm": "Enter the same PIN again to confirm it for {who}.",
+        "pinMismatch": "The two PINs didn't match. Enter a new PIN, then confirm it.",
+        "pinSaved": "{who}'s PIN is ready.",
+        "handOff": "Hand the device to {who}",
+        "backHome": "Back to home"
       },
       "homework": {
         "genericError": "Hmm, that didn't work — let's try again.",
@@ -26220,7 +26244,8 @@
         "tryAgain": "Try again"
       },
       "pinPad": {
-        "delete": "Delete"
+        "delete": "Delete",
+        "refused": "That PIN didn't work. Try again."
       },
       "switchScan": {
         "scanning": "Scanning · {index}/{total}",
@@ -26233,7 +26258,9 @@
       "tutorSurface": {
         "sayOrType": "Say or type your answer",
         "typeAnswer": "Type your answer",
-        "submit": "Submit"
+        "submit": "Submit",
+        "choiceYes": "Yes",
+        "choiceNotYet": "Not yet"
       },
       "learnerHeader": {
         "safeSpace": "Safe Space",
