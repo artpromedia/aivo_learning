@@ -3065,7 +3065,13 @@
         "falseLabel": "Falso",
         "savedNote": "Salvo enquanto você responde.",
         "notSavedNote": "Ainda não foi salvo. Suas respostas estão só nesta tela."
-      }
+      },
+      "leaveTitle": "Sair deste quiz? Suas respostas ficam salvas neste aparelho.",
+      "keepGoing": "Continuar",
+      "leaveQuiz": "Sair do quiz",
+      "reviewUnanswered": "Você ainda não respondeu à pergunta {list}.",
+      "answerThem": "Voltar e responder",
+      "submitAnyway": "Enviar mesmo assim"
     },
     "lesson": {
       "servingPaused": {

@@ -3065,7 +3065,13 @@
         "falseLabel": "× ちがう",
         "savedNote": "進むたびに保存しているよ。",
         "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
-      }
+      },
+      "leaveTitle": "このクイズを やめますか？こたえは この そうちに ほぞんされます。",
+      "keepGoing": "つづける",
+      "leaveQuiz": "クイズを やめる",
+      "reviewUnanswered": "もんだい {list} に まだ こたえて いません。",
+      "answerThem": "もどって こたえる",
+      "submitAnyway": "このまま だす"
     },
     "lesson": {
       "servingPaused": {

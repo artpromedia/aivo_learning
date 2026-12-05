@@ -3065,7 +3065,13 @@
         "falseLabel": "Faux",
         "savedNote": "Enregistré au fur et à mesure.",
         "notSavedNote": "Pas encore enregistré. Tes réponses sont seulement sur cet écran."
-      }
+      },
+      "leaveTitle": "Quitter ce quiz ? Tes réponses restent enregistrées sur cet appareil.",
+      "keepGoing": "Continuer",
+      "leaveQuiz": "Quitter le quiz",
+      "reviewUnanswered": "Tu n'as pas encore répondu à la question {list}.",
+      "answerThem": "Revenir et répondre",
+      "submitAnyway": "Envoyer quand même"
     },
     "lesson": {
       "servingPaused": {

@@ -3119,7 +3119,13 @@
         "falseLabel": "Falso",
         "savedNote": "Se guarda mientras avanzas.",
         "notSavedNote": "Todavía no se guarda. Tus respuestas están solo en esta pantalla."
-      }
+      },
+      "leaveTitle": "¿Salir de este cuestionario? Tus respuestas quedan guardadas en este dispositivo.",
+      "keepGoing": "Seguir",
+      "leaveQuiz": "Salir del cuestionario",
+      "reviewUnanswered": "Aún no respondiste la pregunta {list}.",
+      "answerThem": "Volver y responder",
+      "submitAnyway": "Enviar de todos modos"
     },
     "lesson": {
       "servingPaused": {

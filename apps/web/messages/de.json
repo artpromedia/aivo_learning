@@ -3065,7 +3065,13 @@
         "falseLabel": "Falsch",
         "savedNote": "Wird laufend gespeichert.",
         "notSavedNote": "Noch nicht gespeichert. Deine Antworten sind nur auf diesem Bildschirm."
-      }
+      },
+      "leaveTitle": "Dieses Quiz verlassen? Deine Antworten bleiben auf diesem Gerät gespeichert.",
+      "keepGoing": "Weitermachen",
+      "leaveQuiz": "Quiz verlassen",
+      "reviewUnanswered": "Du hast Frage {list} noch nicht beantwortet.",
+      "answerThem": "Zurück und antworten",
+      "submitAnyway": "Trotzdem abgeben"
     },
     "lesson": {
       "servingPaused": {

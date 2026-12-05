@@ -3065,7 +3065,13 @@
         "falseLabel": "错",
         "savedNote": "边做边保存。",
         "notSavedNote": "还没保存。你的答案只在这个屏幕上。"
-      }
+      },
+      "leaveTitle": "要离开这个测验吗？你的答案会保存在这台设备上。",
+      "keepGoing": "继续",
+      "leaveQuiz": "离开测验",
+      "reviewUnanswered": "你还没有回答第 {list} 题。",
+      "answerThem": "回去作答",
+      "submitAnyway": "仍然提交"
     },
     "lesson": {
       "servingPaused": {

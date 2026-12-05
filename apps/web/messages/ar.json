@@ -3065,7 +3065,13 @@
         "falseLabel": "خطأ",
         "savedNote": "يُحفظ أولًا بأول.",
         "notSavedNote": "لم يُحفظ بعد. إجاباتك على هذه الشاشة فقط."
-      }
+      },
+      "leaveTitle": "هل تريد مغادرة هذا الاختبار؟ ستبقى إجاباتك محفوظة على هذا الجهاز.",
+      "keepGoing": "تابع",
+      "leaveQuiz": "غادر الاختبار",
+      "reviewUnanswered": "لم تُجب بعد عن السؤال {list}.",
+      "answerThem": "ارجع وأجب",
+      "submitAnyway": "أرسل على أي حال"
     },
     "lesson": {
       "servingPaused": {

@@ -3520,8 +3520,11 @@ export const listQuizzesForLearner = () =>
   viaService<{ quizzes: LearnerQuizListItem[] }, LearnerQuizListItem[]>("family", "/api/family/learner/quizzes", (w) => w?.quizzes ?? [], () => resolve<LearnerQuizListItem[]>([], []));
 export const getQuizForTaking = (id: ID) =>
   viaService<QuizForTaking, QuizForTaking>("family", `/api/family/quizzes/${encodeURIComponent(id)}`, (w) => w, () => ok<QuizForTaking>({ quiz: { id, title: "" }, questions: [] }));
-export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }) =>
-  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, { method: "POST", body: input }, (w) => w,
+export const submitQuiz = (id: ID, input: { learnerId?: ID; answers: { questionId: ID; response: string | null }[] }, opts: { idempotencyKey?: string } = {}) =>
+  viaServiceWrite<QuizSubmissionResult, QuizSubmissionResult>("family", `/api/family/quizzes/${encodeURIComponent(id)}/submit`, {
+    method: "POST", body: input,
+    ...(opts.idempotencyKey ? { headers: { "Idempotency-Key": opts.idempotencyKey } } : {}),
+  }, (w) => w,
     // Learner-facing: never render a fabricated 0-score for a submission that never landed.
     () => unavailable<QuizSubmissionResult>("FAMILY_SERVICE_UNAVAILABLE", "Quiz submission is unavailable right now.", "AIVO-FAMILY-503"));
 

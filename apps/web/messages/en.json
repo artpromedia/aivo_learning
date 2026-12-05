@@ -7145,7 +7145,13 @@
         "falseLabel": "False",
         "savedNote": "Saved as you go.",
         "notSavedNote": "Not saved yet. Your answers are on this screen only."
-      }
+      },
+      "leaveTitle": "Leave this quiz? Your answers stay saved on this device.",
+      "keepGoing": "Keep going",
+      "leaveQuiz": "Leave quiz",
+      "reviewUnanswered": "You have not answered question {list} yet.",
+      "answerThem": "Go back and answer",
+      "submitAnyway": "Submit anyway"
     },
     "lesson": {
       "servingPaused": {
