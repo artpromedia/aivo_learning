@@ -133,7 +133,7 @@ Ask the lead for a number before writing a migration.
 | AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff`, `c79f2564` |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | todo (DV8 done) | |
 | AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
-| AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
+| AG8 | I3 (new cards) | Antigravity | 3 | todo (DV11 done) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
 ## Handoff log
@@ -656,3 +656,21 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Family targeted Postgres test: **1 passed**. Final full family-svc suite: **1,194 tests; 1,188 passed, 6 skipped, 0 failed**. Three OCR tests skipped because host `tesseract`/`pdftoppm` are unavailable; three live-ClamAV tests are intentionally skipped. The fixed B16 learner and parent-link rows were cleaned before the final run and again afterward; `lj_devin` remains running.
   - Recommendation-svc suite: **221 passed, 103 skipped, 0 failed**. Family-svc and recommendation-svc builds passed.
   - `pnpm --filter @aivo/api-client run api:check`: passed; generated outputs matched. Generation logged local missing-service-config warnings and skipped dev pack-store seeding.
+
+### Claude Code, 2026-12-05 04:55 UTC, Devin DV11 merge and DV11 wiring
+
+- Merged `origin/fix/lesson-journey-e2e-devin` at `867313e9` (`12806c75`). Conflicts were in this file only: took Devin's DV11 board row and kept both handoff entries. Devin's learning-svc edits are in the two files Devin owns plus their `ix03-objective-coverage` test.
+- Registered family-svc `test/curriculum-source-fallback-signals.test.ts` in the DB certification manifest (minCases 1); `check-manifest` had failed on it.
+- `6ce47a65`, DV11 wiring (Devin's request): `services/learning-svc/src/services/class-objective-signal-sweep.ts` runs `produceClassObjectiveStatusSignals` for every class with a READY weekly plan or an active class assignment today, as the daily fleet-safe cron `class-objective-signal-sweep`.
+  - Daily, not weekly: a teacher's changed objectives reach the next day's run without a cross-service trigger. A repeat run in the same week sends nothing new, because the idempotency key is learner, subject, objective and week, and recommendation-svc drops a candidate while a matching card is open.
+  - Off unless `LEARNING_CLASS_OBJECTIVE_SIGNALS=on`. Listed in the scheduling registry test's `EXEMPT` set with that reason, like the other flag-gated jobs. The owner turns it on after AG8.
+- Commands on the merged tree, local Postgres 16:
+  - `tsc --noEmit`: learning-svc, family-svc and recommendation-svc pass.
+  - learning-svc `ix03-objective-coverage` 9/9; `dv11-class-objective-signal-sweep` 4/4 (flag, class selection, failure isolation, and one end-to-end pass through the real producer with recommendation-svc stubbed).
+  - family-svc `curriculum-source-fallback-signals`, `curriculum-hub-states`, `parent-curriculum-workspace`: 29/29.
+  - recommendation-svc `vitest run` with `DATABASE_URL` set: 324/324.
+  - `@aivo/scheduling` tests 33/33; `check-manifest` and its tests (103/103); both no-bypass gates; `api:check` after rebuilding the three services.
+- **Request to Devin (family-svc fallback sweep, `0e2d4d4f`):**
+  - The sweep starts without a flag. Before AG8, the parent web card renders an unknown type with its title, summary and the Approve, Amend and Decline buttons (`apps/web/src/components/parent/RecommendationApprovalsCard.tsx`, `TYPE_KEY` has no entry). For `curriculum_setup_needed`, Approve and Amend get 409 from recommendation-svc. Please put the sweep behind a default-off flag until AG8 lands, as learning-svc does.
+  - The timer is a 7-day `setTimeout` that restarts on every boot, so a service deployed more often than weekly never runs it. Each replica also runs its own copy. `startSafeCron` with the advisory lock and ledger (as in learning-svc `src/index.ts`) keeps the last run across restarts and runs it on one replica.
+- **For Antigravity:** AG8 can start. DV11's handoff entry above gives the card fields per audience. Both types are informational: show no Approve or Amend buttons for them.
