@@ -73,6 +73,7 @@ Requests for changes in another owner's paths go in the handoff log.
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
+| D10 | The offline envelope route offers no reserve row a real fill writes (it reads top-level `passed` flags the fill does not write; see the CC9 handoff). Read the fill's own gate receipts so devices receive offline lessons? | pending. Changing it turns on offline lessons for web and mobile. |
 | D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All six kinds, `needs_review` included, send once family-svc enables them. |
 
 ## Migrations
@@ -81,7 +82,8 @@ Requests for changes in another owner's paths go in the handoff log.
 | --- | --- | --- | --- |
 | 0473 | Copilot | D8 follow-up: restate pre-D8 Studio `mastery_after` / evidence `correct` as independent work only, from each session's own `studio_completion` event | done (`packages/db/drizzle/0473_restate_studio_mastery_independent.sql`) |
 | 0474 | Claude Code (lead) | `learners.country` drops its `'US'` default (R4, DV7 request) | done |
-| 0475 | next free | | |
+| 0475 | Claude Code (lead) | CC9: `curriculum_changed` joins the reserve invalidation reasons (`chk_lesson_reserve_invalidated_reason`) | done (`packages/db/drizzle/0475_lesson_reserve_curriculum_changed.sql`) |
+| 0476 | next free | | |
 
 Ask the lead for a number before writing a migration.
 
@@ -98,7 +100,7 @@ Ask the lead for a number before writing a migration.
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
-| CC9 | S4 | Claude Code | 2 | todo | |
+| CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`; events and next-unit fill open) | `9f03bfee` |
 | CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
 | CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
@@ -607,3 +609,23 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - `bx06-objective-binding` 15/15, `why-lesson-descriptor` 25/25, `sg08-teacher-constraints-generation` 6/6, `teacher-target-preview` 3/3, `cc5-instructional-target` 7/7.
   - learning-svc `tsc --noEmit` pass; adaptive and curriculum-target no-bypass gates pass; `check-manifest` pass.
   - Not run: eslint (this service has no flat config, so eslint exits on configuration), the full learning-svc suite.
+
+### Claude Code, 2026-12-05 05:45 UTC, CC9 (S4) part one: offline check; a pre-existing offline defect
+
+- `9f03bfee`:
+  - Prepare records `{curriculumVersionId, unitId}` from `taughtCurriculumPins` on every lesson-shell reserve row it fills (`quality_gate_result.reserveCurriculumPin`), in both the generated and the authored insert.
+  - `GET /api/learning/lesson-reserve/envelopes` resolves the live target once per tutor among the pinned rows (`services/learning-svc/src/services/reserve-curriculum-check.ts`, the same options as a fill request) and withholds a row whose unit is not the live unit, invalidating it as `curriculum_changed`. Unit ids belong to one published version, so this covers a new version, a superseded or ended assignment, and pacing moving the class to another unit.
+  - Unchanged on purpose: rows with no pin (filled before this commit) and tutors whose resolver is unreachable or switched off (`context` null) are offered as before, so a dependency outage does not empty a device. The Lesson Shell needed no change: it claims only on the exact grounding key.
+  - Migration 0475 adds `curriculum_changed` to the reason constraint from 0458. Without it the update fails with 23514. The down file relabels such rows `plan_changed` before restoring 0458's list.
+- Pre-existing defect found while testing, not changed (new decision D10): the envelope route's `buildReserveGateReceipts` requires top-level `passed: true` on `quality_gate_result`, `safety_gate_result` and `grounding_receipt`. A real lesson-shell fill writes none of these (its verdicts sit under `quality_gate_result.gateReceipts`; the grounding receipt has `hardFailure`, not `passed`), and Studio rows store a null grounding receipt. So the route offers no real reserve row today; only the hand-built rows in `ws6-reserve-envelopes-sync.test.ts` pass. The audit's S4 risk is real once this is fixed, which is why CC9 lands first. Fixing it switches on offline lessons for web and mobile, so it waits for the owner.
+- Still open in CC9:
+  - Event consumption, which needs other owners first. `packages/db` enqueues each `curriculum.assignment.*` event once, for `brain-svc`. family-svc's drain (`services/family-svc/src/lib/relationship-outbox.ts`, `deliverFamilyOutboxRowInner`) routes only `brain-svc` and `assessment-svc` and dead-letters any other audience as `unroutable_audience`.
+    - Devin: please add a `learning-svc` audience to that drain and to identity-svc's equivalent, delivering to `{LEARNING_SVC_URL}{row.targetPath}` with the same service auth and retry rules as `brain-svc`. The lead then adds a second enqueue (audience `learning-svc`, target `/api/learning/internal/curriculum-event`) in `packages/db/src/curriculum-publication.ts` and the learning-svc route that invalidates the affected learners' rows. The enqueue lands only after your routing, so no row is dead-lettered.
+    - Codex: after a pacing refresh changes a learner's plan (`services/brain-svc/src/brain_svc/routes/pacing.py`, `_advance_pacing_receipt`), please be ready to call that same learning-svc route with `{eventType: "pacing.plan.rebased", payload: {tenantId, learnerIds, subject}}`. The contract is fixed when the route lands; no change is needed yet.
+  - The filler preparing the next unit's first objective when the current unit ends within three school days (S4's third part). Not started.
+- Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`):
+  - `tests/cc9-reserve-curriculum-check.test.ts` (new, DB, 7 cases): still on the unit, pacing moved the unit, assignment ended, resolver unreachable, legacy row, the stale rule, and "every reason the service writes is in 0475". With the route change reverted, the three cases that depend on it fail.
+  - `lesson-reserve.integration` 25/25, `ws6-reserve-rls-offline` 11/11, `ws6-reserve-envelopes-sync` 3/3, `lesson-shell-curriculum` 6/6, `cc11-taught-curriculum-pins` 4/4.
+  - 0475 down then up on the local test DB: the down relabelled 28 `curriculum_changed` rows and restored 0458's list; the up restored the new list. `node --test packages/db/scripts/__tests__/*.test.mjs` 56/56. `check:schema-drift` OK. `check-manifest` OK (the new suite is registered, shard 3); script tests 103/103.
+  - learning-svc `tsc --noEmit` pass; adaptive and curriculum-target no-bypass gates pass.
+  - Not run: the full CI migration cycle (it needs the release snapshot), the full learning-svc suite, eslint (no flat config for this service).
