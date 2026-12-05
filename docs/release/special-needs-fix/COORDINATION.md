@@ -76,22 +76,22 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
-| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | todo | |
-| DV2 | TM1 | Devin | 1 | CC0 | todo | |
-| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | todo | |
+| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing done; DB-07 persistence, event pending) | 3c2384c57 |
+| DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696 |
+| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | doing (locale honesty, es set flagged off, safety words, colours done; DB-02 re-sync pending) | 33113f086 |
 | DV4 | LM1, LM3, LM4, LM6, AT9, HM3 (assessment-svc) | Devin | 2 | CC0, D1, D15 | todo | |
 | DV5 | LM2, RS3, CS4, HM2 (tutor-svc) | Devin | 2 | DV4 | todo | |
-| DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | todo | |
+| DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | doing (explicit-column commit done; rest of DV6 open) | 9cb0eebdb |
 | DV7 | TM3, TM9 | Devin | 2 | D8, D9, DV6 | todo | |
 | DV8 | PS2 (baseline), HC2 | Devin | 2 | D3 | todo | |
 | DV9 | TM6, RS2 | Devin | 3 | D6 | todo | |
 | DV10 | TM4 | Devin | 3 | D9, DV7 | todo | |
 | DV11 | TM5, TM7, TM8, DB3 | Devin | 3 | DV6 | todo | |
 | DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | todo | |
-| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | todo | |
-| DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | todo | |
-| DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | todo | |
-| DV16 | EL1, EC1 | Devin | 2 | - | todo | |
+| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | doing (routing done; DB-07/DB-08 persistence, safeguarding route pending) | e761898dc |
+| DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | doing (part 1 key + speech optional done; chat category waits CC12) | 927276b82 |
+| DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | done | b96750467 |
+| DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category done; DB-15 parts pending) | 605e48e42 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | todo | |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | todo | |
@@ -119,21 +119,21 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 
 | ID | Proposed file | Findings | Requested by | Number | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| DB-01 | `0476_sped_decision_rule_canonical` | TM1 | DV2 | | not requested | |
-| DB-02 | `0477_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | | not requested | |
+| DB-01 | `0476_sped_decision_rule_canonical` | TM1 | DV2 | | requested | |
+| DB-02 | `0477_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | | requested | |
 | DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | not requested | |
 | DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | not requested | |
 | DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | not requested | |
 | DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | not requested | |
-| DB-07 | `0482_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | | not requested | |
-| DB-08 | `0483_safeguarding` | SF2 | DV13 | | not requested | |
+| DB-07 | `0482_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | | requested | |
+| DB-08 | `0483_safeguarding` | SF2 | DV13 | | requested | |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | not requested | |
 | DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | not requested | |
 | DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | not requested | |
 | DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | not requested | |
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | not requested | |
 | DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | not requested | |
-| DB-15 | `0490_language_and_category` | EL1, EC1 | DV16 | | not requested | |
+| DB-15 | `0490_language_and_category` | EL1, EC1 | DV16 | | requested | |
 | DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | not requested | |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
@@ -183,7 +183,7 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | Crisis resource table by country and language (CC12, D14) | Claude Code | Person who verifies each number and link | unassigned | not started |
 | Safety routing and disclosure retention (D14) | Devin | Counsel | unassigned | not started |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
-| Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | not started |
+| Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | prepared, flagged off (`packages/aac-bridge/src/vocabulary/coreWords.ts`) |
 | Rewritten NON_VERBAL and PRE_SYMBOLIC variants (CX4) | Codex | Special educator | unassigned | not started |
 | Early learning graph and activities (CX6) | Codex | Special educator or BCBA, and SLP | unassigned | not started |
 | Structured literacy intervention, grades 3-12 (CX7) | Codex | Reading specialist trained in structured literacy | unassigned | not started |
@@ -201,4 +201,16 @@ Commits: `fd91c382` merges `claude/charming-pasteur-fm2wzq` (at `04ad0c7b`, cont
 Done: the owner accepted all decisions D1-D17. Audit revision 3 re-checked every citation in files the base branch changed, at both syncs (CS2 mostly fixed by RT-04; AT3, AT4, CS7, the CS1 mobile citation and a section 11 citation moved; no finding changed). WEB-DB-01 withdrawn. Most mobile files released (see "Mobile-launch boundary"). Next free migration numbers unchanged: `0476` and `0076`. This board seeded.
 For everyone: read `README.md`, `TEAM-PLAN.md` and `DECISIONS.md` in this folder before your prompt's tasks.
 Requests: none.
+Open questions: none.
+
+### Devin, 2026-12-05 23:00 UTC, wave 1 (started before Phase 0) / DV6 (explicit columns), DV2, DV1, DV13, DV15, DV14 part 1, DV16, DV3
+Commits: `9cb0eebdb` DV6 explicit columns, `59cd53696` DV2, `3c2384c57` DV1, `e761898dc` DV13, `b96750467` DV15, `927276b82` DV14 part 1, `605e48e42` DV16, `33113f086` DV3. Nothing here depends on CC0 types; I will merge Phase 0 when it lands and adopt the contract names.
+Ran (real Postgres where SQL is touched): iep-svc vitest 632 tests, 629 passed + 3 that time out only under full-suite load and pass alone (22 of 22); iep-contracts 134 of 134 and `schemas:check` clean (schemas regenerated); family-svc learner-notify 10 of 10, aac-board 4 of 4; comms-svc speech-buddy-safety suites 47 of 47 + new routing 8 of 8; speech-eval 12 of 12; tutor-svc speech-buddy + homework scope 37 of 37; homework-svc adapter 13 of 13; assessment-svc evaluations + category 21 of 21; aac-bridge 87 of 87.
+For Claude Code (DV6): `services/iep-svc/src/lib/version-content.ts` now hashes the frozen `VERSION_CONTENT_COLUMNS`; DB-06, DB-09 and DB-11 can add columns to signed tables. A new column joins the hash only by being added there deliberately.
+For Antigravity (DV2, AG8): the closed set is `DECISION_RULE_KINDS` in `@aivo/iep-contracts` (consecutive_vs_aimline, trend_vs_aimline, mastery_criterion, gas_scale). `POST` measurement plans now refuse legacy names with issue `plan:decision-rule-legacy:<kind>` (400), so `GoalMeasurementPlanBuilder.tsx` must offer only the canonical set. Signed plans with three_consecutive_* compute as consecutive_vs_aimline; four_point_trend and custom return `measurement_plan_invalid` with `decisionRuleChoiceRequired: { legacyKind, options }` and a sufficiency sentence asking the case manager to choose.
+For Antigravity (DV1, AG4): `POST /api/family/notify` reasons are now get_my_adult, need_help, pin_help, unresponsive, feel_sick (high/normal) and break, too_hard, too_loud, quiet (low), i_feel_bad (normal). 201 adds `deliveredTo: [{ role: "parent"|"teacher"|"case_manager"|"school_contact", name }]`. A school-enrolled learner never gets 409 `no_adult_to_notify` (teacher on the roster, canonical case manager, parent; school admins as the designated contact until DB-08). Staff are notified through comms-svc `in-app-notify` (category `adult_alert`). A placeholder parent with no email does not count as an adult.
+For Antigravity and Codex (DV13): `POST /api/comms/internal/speech-buddy-safety` accepts optional `learnerId`, `tenantId`, `context` ("school"|"home"). abuse_disclosure never goes to `to` (guardian); it reaches the designated reporter (school) and always the safety moderator. self_harm at school adds counselors (COUNSELOR staff of the school) and the parent. Codex: please send `learnerId` and `tenantId` from `services/ai-svc/src/ai_svc/speech_buddy/events.py` so school context resolves. The web safety notifier (apps/web, Antigravity) must apply the same rule: never the guardian for abuse disclosures.
+For Antigravity (DV15): speech-eval multipart field `fluencySupport=true` (or `fluency_support`) scores the intended words; response adds `fluencySupport: { applied: true, repetitions }`.
+For Antigravity (DV14, DV16, DV3): homework `profile` accepts `speechOptional` and `communicationMode`. Notices default to the parent language recorded on the latest meeting; `POST /api/iep/notices/:id/issue` returns 409 `translation_required` for a non-English notice whose translation is not_required or pending. assessment-svc stores `speech_or_language_impairment` and returns 422 `developmental_delay_age` outside ages 3 to 9. CoughDrop sync response adds `boardLanguage: { locale, requestedLocale, fallbackToEnglish, reviewStatus }`; tell the parent when `fallbackToEnglish` is true. `SymbolItem.imageUrl` is now optional (absent when `AAC_SYMBOL_BASE_URL` is unset; show the label).
+Requests: DB-01 (TM1 draft rules to canonical names, backup table; signed versions keep their names), DB-02 (re-sync after backup of core rows stored with English labels under a non-en locale), DB-07 (adult alerts + recipients), DB-08 (safeguarding contacts: designated reporter, counselor, school nurse, restricted disclosure excerpt), DB-15 (parent notice locale, translation-not-feasible reason, category repair). Flag: `AAC_UNREVIEWED_CORE_LOCALES` (env, default empty) should become a feature flag that stays off until the bilingual SLP signs. Event: learner.adult_alert.raised.
 Open questions: none.
