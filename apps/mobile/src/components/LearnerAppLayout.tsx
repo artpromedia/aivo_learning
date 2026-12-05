@@ -9,6 +9,9 @@ import { BackButton, NavGuardDialog } from "@mobile/components/NavChromeBits";
 import { NavRail, LearnerTabBar } from "@mobile/components/navchrome";
 import { ErrorBoundary } from "@mobile/components/ErrorBoundary";
 import { StageLayoutContext } from "@mobile/components/learner-stage/StageLayoutContext";
+import { VoiceUnavailableNotice } from "@mobile/components/VoiceUnavailableNotice";
+import { subscribeMissingVoice } from "@mobile/speak";
+import { useLocale } from "@mobile/i18n";
 
 export function LearnerAppLayout({
   tablet,
@@ -27,9 +30,17 @@ export function LearnerAppLayout({
   body: React.ReactNode;
   contentMaxWidth: number;
 }) {
+  const { setScreen } = useApp();
+  const { nativeName } = useLocale();
   const [stageOnly, setStageOnly] = React.useState(false);
+  const [missingVoiceLang, setMissingVoiceLang] = React.useState<string | null>(null);
+  React.useEffect(() => subscribeMissingVoice(setMissingVoiceLang), []);
   const showNav = requestedShowNav && !stageOnly;
-  const screenBody = <ErrorBoundary key={screen} scope={screen}>{body}</ErrorBoundary>;
+  const screenBody = (
+    <ErrorBoundary key={screen} scope={screen} variant="learner" onGoHome={() => setScreen("home")}>
+      {body}
+    </ErrorBoundary>
+  );
   const shellBody = lessonMode ? (
     <View style={{ flex: 1 }}>
       {screenBody}
@@ -63,6 +74,18 @@ export function LearnerAppLayout({
       <View style={{ flex: 1 }}>
         <NavGuardDialog />
         <FocusBlockedCard />
+        {missingVoiceLang ? (
+          <View style={{ paddingHorizontal: 14, paddingTop: 6 }}>
+            <VoiceUnavailableNotice
+              lang={missingVoiceLang}
+              enabled
+              languageName={(loc) => {
+                const base = loc.toLowerCase().split(/[-_]/)[0];
+                return nativeName(base as never) || loc;
+              }}
+            />
+          </View>
+        ) : null}
         {!stageOnly && <LearnerBackRow tint={theme.text} />}
         {lessonMode ? null : <LearnerHeader tablet={tablet} />}
         {shellBody}

@@ -1,14 +1,18 @@
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text } from "./ApprovedType";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { reportBoundaryError } from "@mobile/crashReport";
 import { PreAuthLanguageControl } from "@mobile/components/LanguageSheet";
+import { useLaunch } from "@mobile/launch/launchContext";
+import { Icon } from "@mobile/icons";
+import { speak } from "@mobile/speak";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 
 /**
  * Native error boundary — mounted app-level (last resort) AND per screen
- * (App.tsx ScreenBody, which passes the screen id as `scope`).
+ * (App.tsx ScreenBody / LearnerAppLayout, which passes the screen id as `scope`).
  *
  * A render/runtime error lands here instead of a white screen (or, worse, a
  * partially-rendered surface silently missing data). It also backs the
@@ -16,29 +20,50 @@ import { PreAuthLanguageControl } from "@mobile/components/LanguageSheet";
  * renders without an authenticated session, and this boundary is what turns
  * that invariant violation into a visible, calm, recoverable state.
  *
- * Every catch is reported through the first-party crash pipeline
- * (`@mobile/crashReport` → POST /api/client-errors): anonymous, PII-scrubbed,
- * best-effort — a field crash reaches ops as a stack trace in the server log
- * instead of an App Review screenshot. Console logging stays PII-safe too:
- * only the error name/message and a truncated component stack — never props,
- * state, or user data.
+ * When the ROOT boundary catches while LaunchCoordinator has not yet opened
+ * the destination (`!opened`), it signals `setProblem("failed")` immediately
+ * so the launch surface offers Retry without waiting for the launch timeout,
+ * and resets its error state whenever LaunchCoordinator bumps `attempt`.
  */
-interface ErrorBoundaryState {
-  error: Error | null;
+export interface ErrorBoundaryProps {
+  children: React.ReactNode;
+  scope?: string;
+  /** Learner screens render the child-safe variant with Read aloud + Back to Today. */
+  variant?: "adult" | "learner";
+  /** Called by the learner variant's "Back to Today" action before resetting. */
+  onGoHome?: () => void;
 }
 
-export class ErrorBoundary extends React.Component<
-  { children: React.ReactNode; scope?: string },
-  ErrorBoundaryState
-> {
-  state: ErrorBoundaryState = { error: null };
+interface InnerProps extends ErrorBoundaryProps {
+  resetKey: number;
+  onLaunchCrash?: () => void;
+}
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+interface ErrorBoundaryState {
+  error: Error | null;
+  resetKey: number;
+}
+
+class ErrorBoundaryInner extends React.Component<InnerProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { error: null, resetKey: this.props.resetKey };
+
+  static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { error };
+  }
+
+  static getDerivedStateFromProps(
+    props: InnerProps,
+    state: ErrorBoundaryState,
+  ): Partial<ErrorBoundaryState> | null {
+    if (props.resetKey !== state.resetKey) {
+      return { error: null, resetKey: props.resetKey };
+    }
+    return null;
   }
 
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     reportBoundaryError(error, info, this.props.scope ?? "root");
+    this.props.onLaunchCrash?.();
     // eslint-disable-next-line no-console
     console.error(
       "[ErrorBoundary]",
@@ -52,37 +77,135 @@ export class ErrorBoundary extends React.Component<
 
   render(): React.ReactNode {
     if (!this.state.error) return this.props.children;
-    // Only the ROOT (app-level) fallback offers the language control: it is a
-    // blocking full-screen surface that can appear before sign-in, and the one
-    // place a stuck user may need to change language to read the recovery
-    // copy. Screen-scoped fallbacks keep the shell chrome (and its controls).
-    return <ErrorFallback onRetry={this.reset} showLanguage={!this.props.scope} />;
+    if (this.props.variant === "learner") {
+      return (
+        <LearnerErrorFallback
+          onGoHome={() => {
+            this.props.onGoHome?.();
+            this.reset();
+          }}
+        />
+      );
+    }
+    // Only the ROOT (app-level) fallback offers the language control and OTA
+    // update check: it is a blocking full-screen surface that can appear before
+    // sign-in or after a bundle error.
+    return (
+      <ErrorFallback
+        onRetry={this.reset}
+        showLanguage={!this.props.scope}
+        showUpdateCheck={!this.props.scope}
+      />
+    );
+  }
+}
+
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  const { attempt, opened, setProblem } = useLaunch();
+  const onLaunchCrash = React.useCallback(() => {
+    if (!props.scope && !opened) {
+      setProblem("failed");
+    }
+  }, [props.scope, opened, setProblem]);
+
+  return (
+    <ErrorBoundaryInner
+      {...props}
+      resetKey={attempt}
+      onLaunchCrash={onLaunchCrash}
+    />
+  );
+}
+
+type UpdateCheckStatus = "idle" | "checking" | "upToDate" | "unavailable" | "error";
+
+/**
+ * Guarded OTA update check for the root error fallback: runs
+ * `Updates.checkForUpdateAsync()` -> `fetchUpdateAsync()` -> `reloadAsync()`
+ * when `Updates.isEnabled`, and returns `"unavailable"` otherwise.
+ */
+async function checkAndApplyOtaUpdate(): Promise<UpdateCheckStatus> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const Updates = require("expo-updates") as {
+      isEnabled?: boolean;
+      checkForUpdateAsync?: () => Promise<{ isAvailable?: boolean }>;
+      fetchUpdateAsync?: () => Promise<unknown>;
+      reloadAsync?: () => Promise<void>;
+    };
+    if (
+      Updates?.isEnabled !== true ||
+      typeof Updates.checkForUpdateAsync !== "function" ||
+      typeof Updates.fetchUpdateAsync !== "function" ||
+      typeof Updates.reloadAsync !== "function"
+    ) {
+      return "unavailable";
+    }
+    const result = await Updates.checkForUpdateAsync();
+    if (!result?.isAvailable) return "upToDate";
+    await Updates.fetchUpdateAsync();
+    await Updates.reloadAsync();
+    return "idle";
+  } catch {
+    return "error";
   }
 }
 
 /**
- * The fallback UI, as a FUNCTION component.
- *
- * The boundary itself has to be a class (only classes can catch render
- * errors), and a class cannot call `useTranslations` — which is why this copy
- * was hardcoded English and stayed that way: the one screen a user sees when
- * everything else has failed was the one screen guaranteed not to be in their
- * language. Splitting the fallback out puts it back under the translator.
- *
- * If the locale provider is what failed, `useTranslations` still resolves
- * against English rather than throwing, so the boundary cannot itself crash.
+ * The adult / root fallback UI, as a FUNCTION component so it can read
+ * `useTranslations` (which falls back to English if the locale provider itself
+ * failed).
  */
-function ErrorFallback({ onRetry, showLanguage = false }: { onRetry: () => void; showLanguage?: boolean }) {
+function ErrorFallback({
+  onRetry,
+  showLanguage = false,
+  showUpdateCheck = false,
+}: {
+  onRetry: () => void;
+  showLanguage?: boolean;
+  showUpdateCheck?: boolean;
+}) {
   const t = useTranslations("mobile.components.errorBoundary");
+  const [updateStatus, setUpdateStatus] = React.useState<UpdateCheckStatus>("idle");
+
+  const handleCheckUpdate = async () => {
+    if (updateStatus === "checking") return;
+    setUpdateStatus("checking");
+    const next = await checkAndApplyOtaUpdate();
+    setUpdateStatus(next);
+  };
+
   return (
     <View style={s.wrap}>
       <View style={s.card}>
         <Text style={s.emoji} accessibilityElementsHidden>☁️</Text>
         <Text style={s.title}>{t("title")}</Text>
         <Text style={s.body}>{t("body")}</Text>
-        <Pressable onPress={onRetry} accessibilityRole="button" style={s.btn}>
+        <Pressable onPress={onRetry} accessibilityRole="button" style={s.btn} testID="error-retry">
           <Text style={s.btnText}>{t("tryAgain")}</Text>
         </Pressable>
+        {showUpdateCheck ? (
+          <View style={s.updateWrap}>
+            <Pressable
+              onPress={() => void handleCheckUpdate()}
+              disabled={updateStatus === "checking"}
+              accessibilityRole="button"
+              style={s.secondaryBtn}
+              testID="error-check-update"
+            >
+              <Text style={s.secondaryBtnText}>
+                {updateStatus === "checking" ? t("checkingUpdate") : t("checkUpdate")}
+              </Text>
+            </Pressable>
+            {updateStatus === "upToDate" ? (
+              <Text style={s.updateNote} accessibilityLiveRegion="polite">{t("updateUpToDate")}</Text>
+            ) : updateStatus === "unavailable" ? (
+              <Text style={s.updateNote} accessibilityLiveRegion="polite">{t("updateUnavailable")}</Text>
+            ) : updateStatus === "error" ? (
+              <Text style={s.updateNote} accessibilityLiveRegion="polite">{t("updateError")}</Text>
+            ) : null}
+          </View>
+        ) : null}
         {showLanguage ? (
           <View style={s.language}>
             <PreAuthLanguageControl testIdPrefix="error-language" testID="error-language-trigger" />
@@ -93,13 +216,139 @@ function ErrorFallback({ onRetry, showLanguage = false }: { onRetry: () => void;
   );
 }
 
+/**
+ * Child-safe error fallback for learner screens: picture badge, read-aloud,
+ * large "Back to Today" home action (never looping on a broken screen), and
+ * "Ask a grown-up" guidance.
+ */
+function LearnerErrorFallback({ onGoHome }: { onGoHome: () => void }) {
+  const t = useTranslations("mobile.components.errorBoundary");
+  const [showGrownUpHint, setShowGrownUpHint] = React.useState(false);
+
+  const readAloud = () => {
+    speak(`${t("learnerTitle")} ${t("learnerBody")}`);
+  };
+
+  return (
+    <View style={s.wrap} testID="learner-error-fallback">
+      <View style={s.card}>
+        <View style={s.pictureBadge} accessibilityElementsHidden>
+          <Icon name="calm" size={44} color={C.primary} strokeWidth={1.8} />
+        </View>
+        <Text style={s.title}>{t("learnerTitle")}</Text>
+        <Text style={s.body}>{t("learnerBody")}</Text>
+
+        <ScanTarget id="learner-error-read-aloud" label={t("learnerReadAloud")} onSelect={readAloud}>
+          <Pressable
+            onPress={readAloud}
+            accessibilityRole="button"
+            style={s.readAloudBtn}
+            testID="learner-error-read-aloud"
+          >
+            <Icon name="mic" size={18} color={C.primary} strokeWidth={2} />
+            <Text style={s.secondaryBtnText}>{t("learnerReadAloud")}</Text>
+          </Pressable>
+        </ScanTarget>
+
+        <ScanTarget id="learner-error-home" label={t("learnerBackToToday")} onSelect={onGoHome}>
+          <Pressable
+            onPress={onGoHome}
+            accessibilityRole="button"
+            style={s.learnerHomeBtn}
+            testID="learner-error-home"
+          >
+            <Text style={s.learnerHomeBtnText}>{t("learnerBackToToday")}</Text>
+          </Pressable>
+        </ScanTarget>
+
+        <ScanTarget
+          id="learner-error-grownup"
+          label={t("learnerAskGrownUp")}
+          onSelect={() => setShowGrownUpHint((v) => !v)}
+        >
+          <Pressable
+            onPress={() => setShowGrownUpHint((v) => !v)}
+            accessibilityRole="button"
+            style={s.secondaryBtn}
+            testID="learner-error-grownup"
+          >
+            <Text style={s.secondaryBtnText}>{t("learnerAskGrownUp")}</Text>
+          </Pressable>
+        </ScanTarget>
+
+        {showGrownUpHint ? (
+          <Text style={s.updateNote} accessibilityLiveRegion="polite" testID="learner-error-grownup-hint">
+            {t("learnerAskGrownUpHint")}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
   wrap: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, padding: 24 },
   card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 24, alignItems: "center", maxWidth: 420, width: "100%", borderWidth: 1, borderColor: C.border },
   emoji: { fontSize: 44, marginBottom: 8 },
+  pictureBadge: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: C.primaryWash2,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
+  },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, textAlign: "center" },
-  body: { marginTop: 8, fontSize: 14.5, color: C.muted, textAlign: "center", lineHeight: 20, fontFamily: FONT.body },
-  btn: { marginTop: 18, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 22, paddingVertical: 12 },
+  body: { marginTop: 8, fontSize: 15, color: C.muted, textAlign: "center", lineHeight: 22, fontFamily: FONT.body },
+  btn: {
+    marginTop: 18,
+    minHeight: TARGET.min,
+    justifyContent: "center",
+    borderRadius: RADIUS.md,
+    backgroundColor: C.primary,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+  },
   btnText: { color: C.white, fontWeight: "800", fontSize: 15 },
+  learnerHomeBtn: {
+    marginTop: 16,
+    minHeight: 56,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: RADIUS.md,
+    backgroundColor: C.primary,
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  learnerHomeBtnText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17 },
+  readAloudBtn: {
+    marginTop: 14,
+    minHeight: TARGET.min,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  secondaryBtn: {
+    marginTop: 12,
+    minHeight: TARGET.min,
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.border,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+  },
+  secondaryBtnText: { color: C.ink, fontWeight: "700", fontSize: 14.5 },
+  updateWrap: { marginTop: 4, alignItems: "center", width: "100%" },
+  updateNote: { marginTop: 8, fontSize: 13.5, color: C.muted, textAlign: "center", lineHeight: 19, fontFamily: FONT.body },
   language: { marginTop: 14, alignItems: "center" },
 });
