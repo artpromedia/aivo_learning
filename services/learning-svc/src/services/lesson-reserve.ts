@@ -1453,6 +1453,11 @@ export interface TutorReserveDepth {
  * RESERVE_NEXT_OBJECTIVE_LESSONS). The objective/grounding match is
  * prepare's: the hub cannot plan, so a row for an objective the plan has left
  * is counted until the filler withdraws it or it expires.
+ *
+ * A lesson-shell row whose generated script was retired, or left the
+ * reserve, is not counted: prepare's claim never serves it
+ * (`matchPredicate`), and before the sweep withdrew it the hub called the
+ * tutor ready while prepare answered 503.
  */
 export async function reserveDepthByTutor(db: any, input: { tenantId: string; learnerId: string; profileRevision: string }): Promise<Map<string, TutorReserveDepth>> {
   return withReserveTenantContext(db, input.tenantId, async (tx) => {
@@ -1463,7 +1468,10 @@ export async function reserveDepthByTutor(db: any, input: { tenantId: string; le
        WHERE tenant_id = ${input.tenantId}::uuid AND learner_id = ${input.learnerId}::uuid
          AND state = 'ready' AND expires_at > now() AND profile_revision = ${input.profileRevision}
          AND (format <> 'lesson_shell' OR (prompt_version = ${LESSON_PROMPT_VERSION} AND model_policy_version = ${MODEL_POLICY_VERSION}
-              AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}))
+              AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}
+              AND NOT EXISTS (
+                SELECT 1 FROM generated_lesson_scripts g
+                 WHERE g.id::text = lesson_reserve_items.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve'))))
          AND safety_policy_version = ${reserveSafetyPolicyVersion()}
        GROUP BY tutor_slug`);
     const out = new Map<string, TutorReserveDepth>();

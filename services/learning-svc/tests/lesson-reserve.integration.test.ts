@@ -753,6 +753,11 @@ test("[stub generation] the hub: ready while the fresh path is healthy or a rese
   assert.equal(unhealthy.readinessV2.reserve.readyDays, 0);
   // ...while the learner with a reserve stays ready.
   assert.equal((await readiness(h, fam, TUTOR)).readinessV2.state, "ready");
+  // A row whose generated script was retired is never claimed, so the hub does not count it either,
+  // before or after the sweep withdraws it.
+  const [first] = await items(fam);
+  await h.db.execute(sql`UPDATE generated_lesson_scripts SET retired_at = now(), retirement_reason = 'content_review_revoked' WHERE id::text = ${first.generation_id}`);
+  assert.equal((await readiness(h, fam, TUTOR)).readinessV2.reserve.readyDays, 4);
 });
 
 test("the erasure lifecycle exports (without the answer-bearing script) and erases reserve rows", { skip: SKIP }, async () => {
