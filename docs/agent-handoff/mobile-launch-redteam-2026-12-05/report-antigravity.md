@@ -7,7 +7,7 @@
   - `origin/main` at `fbbe8401c4e34951fc89774167b51206725e58b2`
   - `origin/ccr-20a508a2-wsuxzw` at `70385d3562d34b10c7f81b14dc907525f54c25b0`
   - `origin/ccr-586d77dd-r9ib4p` at `ea67918b08511df1e258c0987131b80232935051`
-- **Code Head SHA (prior to committing this report):** `c10bc8b4` (`git rev-parse HEAD` before adding this report file; this report is committed directly on top of `c10bc8b4`)
+- **Code Head SHA (prior to committing this report update):** `55cba927` (includes Lane B's A5/RT-02 family-memory refresh in `LearnerDeletion.tsx` and `Privacy.tsx`)
 
 ---
 
@@ -94,9 +94,9 @@
 - **Status:** Closed
 - **Changes:**
   - `apps/mobile/src/screens/Billing.tsx` & `apps/mobile/src/components/onboarding/PlanStep.tsx`: hid `SponsorVoucher` and non-StoreKit `FamilyTrialButton` on iOS while keeping both on Android/web.
-  - `apps/mobile/src/components/privacy/LearnerDeletion.tsx`: rendered only the active platform's store subscription link (no Google Play link on iOS, no App Store link on Android).
+  - `apps/mobile/src/components/privacy/LearnerDeletion.tsx` & `apps/mobile/src/screens/Privacy.tsx`: rendered only the active platform's store subscription link (no Google Play link on iOS, no App Store link on Android), and wired `rememberDeviceFamily(parentUserId)` after successful deletion request or withdrawal (closing the Lane B half of A5 / RT-02 that Devin could not reach from Lane A).
   - `apps/mobile/src/screens/LinkRecovery.tsx` & `apps/mobile/src/adultJourney/SignedInAdultInvitation.tsx`: switched web handoff links to `openExternal` with explicit Android Custom Tabs `browserPackage`.
-- **Proving tests:** `apps/mobile/src/__tests__/components/ios-store-compliance-and-handoff.test.tsx`, `signed-in-adult-invitation.test.tsx`, `billing-subjects.test.tsx`.
+- **Proving tests:** `apps/mobile/src/__tests__/components/ios-store-compliance-and-handoff.test.tsx`, `learner-deletion.test.tsx`, `signed-in-adult-invitation.test.tsx`, `billing-subjects.test.tsx`.
 - **Not verified:** On-device Android App Links verification (RT-24; see Requests for the lead).
 
 #### B10 · RT-36 · P1 — Learner error boundary variant
@@ -551,6 +551,9 @@ No edits were made to `apps/mobile/App.tsx`, `apps/mobile/src/AppContext.tsx`, o
     - **RT-24 (Android):** Open `LinkRecovery`, `SignedInAdultInvitation`, and `LegalLinks` on Android with App Links verified to confirm Custom Tabs opens instead of looping back into the app.
     - **RT-29 (iOS/Android):** Switch app locale to non-English (e.g., `ar`, `ja`, `hi`) on a device without that voice pack installed to verify `VoiceUnavailableNotice` appears and installed languages speak in the matching voice.
     - **RT-37 (iPhone):** Open `LessonChat` on an iPhone and focus the text input to verify the keyboard does not occlude the composer.
+11. **Cross-branch compatibility note (checked against `origin/devin/mobile-launch-rt-learner-loop` at `480768fab`):**
+    - Zero overlapping source files and zero real key conflicts across `apps/web/messages/*.json` (only `learning-experience.test.tsx` overlaps in separate test cases).
+    - Remaining Lane A / lead-owned items still open after `480768fab` (left untouched to preserve strict Lane B boundaries): `Quizzes.tsx` `ScanTarget` wrappers and hard-coded English `accessibilityLabel` (`"correct"`/`"incorrect"` at line 311, RT-59 / A16); `TutorStage.tsx`/`LearnerHeader.tsx` using `minTarget(a11y)` instead of fixed `48` (A16); `src/components/mobile-learner-auth-b/index.tsx:78` `width >= 820` check (RT-34); and planner-registered Maestro flows (`learner-special-needs.yaml`, `learner-quiz-take-submit.yaml`, `learner-signin-after-relaunch.yaml`, `parent-first-run-handoff.yaml`).
 
 ---
 
