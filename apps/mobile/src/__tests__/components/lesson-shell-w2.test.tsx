@@ -1225,3 +1225,12 @@ test("P04 completion queued (offline): the way out is offered too", async () => 
   await waitFor(() => expect(screen.getByTestId("lesson-complete-sync-queued", Q)).toBeTruthy(), WAIT);
   expect(screen.getByTestId("lesson-complete-leave", Q)).toBeTruthy();
 });
+
+test("RT-30: the learner-safe session card is translated (es), never the English literal", () => {
+  mockView = viewAt({ status: "error", errorCode: "profile_temporarily_unavailable" as never });
+  const result = render(<LocaleProvider initialLocale="es"><TutorStage /></LocaleProvider>);
+  const gate = screen.getByTestId("tutor-error-profile-unavailable");
+  expect(gate).toHaveTextContent(/Una pausa rápida/);
+  expect(gate).not.toHaveTextContent(/Taking a quick pause|Your place is saved/);
+  result.unmount();
+});

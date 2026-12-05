@@ -1,0 +1,37 @@
+# RT-02: the learner picker survives an app relaunch. The parent signs in
+# (the device remembers the family) and signs out; the app is stopped and
+# launched again WITHOUT clearState, and the learner's tile is still there.
+appId: com.aivo.mobile
+name: learner-signin-after-relaunch
+tags:
+  - learner
+  - journey
+  - release-critical
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+- tapOn:
+    id: "auth-sign-out"
+- stopApp
+- launchApp:
+    clearState: false
+- runFlow:
+    file: ../helpers/legacy-door.yaml
+- tapOn:
+    id: "auth-mode-learner"
+- extendedWaitUntil:
+    visible: "Choose your profile"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+    direction: DOWN
+    timeout: 60000
+    centerElement: true
+- assertVisible:
+    id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"

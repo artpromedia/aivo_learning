@@ -3978,6 +3978,24 @@
           "notReady": "Cette leçon n’est pas encore prête. Ton travail est enregistré. Choisis autre chose pour l’instant.",
           "readyTitle": "Tu peux commencer l’une de celles-ci maintenant",
           "start": "Commencer {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Cette activité n’est pas sur ta liste pour l’instant",
+            "body": "Ton plan a changé. Retourne à l’accueil pour choisir ta prochaine activité."
+          },
+          "iepGoalRemoved": {
+            "title": "Ton parcours a changé",
+            "body": "Cette activité a été remplacée par une nouvelle étape. Retourne à l’accueil pour continuer."
+          },
+          "noIepInForce": {
+            "title": "Ta prochaine activité se prépare",
+            "body": "Reviens un peu plus tard ou retourne à l’accueil pour choisir une autre activité."
+          },
+          "profileUnavailable": {
+            "title": "Petite pause",
+            "body": "Ta place est gardée. Réessaie dans un instant."
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5943,8 @@
         "adultSetBody": "Configuré par un adulte · demande à un adulte pour le changer",
         "askFailed": "Cette demande n'est pas passée. Tu peux réessayer.",
         "cancelFailed": "Nous n'avons pas pu annuler cette demande pour l'instant."
-      }
+      },
+      "signOut": "Se déconnecter"
     },
     "recognition": {
       "ceremony": {
@@ -23973,7 +23992,12 @@
           "continue": "Continuer",
           "skip": "Je n'en ai pas / passer pour l'instant"
         },
-        "continueToPlan": "Continuer vers le choix du forfait"
+        "continueToPlan": "Continuer vers le choix du forfait",
+        "pinConfirm": "Saisissez à nouveau le même code pour le confirmer pour {who}.",
+        "pinMismatch": "Les deux codes ne correspondent pas. Saisissez un nouveau code, puis confirmez-le.",
+        "pinSaved": "Le code de {who} est prêt.",
+        "handOff": "Donner l’appareil à {who}",
+        "backHome": "Retour à l’accueil"
       },
       "homework": {
         "genericError": "Hmm, ça n’a pas marché — réessayons.",
@@ -25066,7 +25090,8 @@
         "tryAgain": "Réessayer"
       },
       "pinPad": {
-        "delete": "Supprimer"
+        "delete": "Supprimer",
+        "refused": "Ce code n’a pas marché. Réessaie."
       },
       "switchScan": {
         "scanning": "Balayage · {index}/{total}",
@@ -25079,7 +25104,9 @@
       "tutorSurface": {
         "sayOrType": "Dites ou saisissez votre réponse",
         "typeAnswer": "Saisissez votre réponse",
-        "submit": "Envoyer"
+        "submit": "Envoyer",
+        "choiceYes": "Oui",
+        "choiceNotYet": "Pas encore"
       },
       "learnerHeader": {
         "safeSpace": "Espace sûr",

@@ -3978,6 +3978,24 @@
           "notReady": "Diese Lektion ist noch nicht bereit. Deine Arbeit ist gespeichert. Wähle fürs Erste etwas anderes.",
           "readyTitle": "Damit kannst du jetzt anfangen",
           "start": "{subject} starten"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Diese Aufgabe ist gerade nicht auf deiner Liste",
+            "body": "Dein Lernplan wurde geändert. Geh zurück zum Start und such dir die nächste Aufgabe aus."
+          },
+          "iepGoalRemoved": {
+            "title": "Dein Lernweg wurde geändert",
+            "body": "Diese Aufgabe wurde durch einen neuen Schritt ersetzt. Geh zurück zum Start, um weiterzumachen."
+          },
+          "noIepInForce": {
+            "title": "Deine nächste Aufgabe wird vorbereitet",
+            "body": "Schau gleich noch einmal vorbei oder such dir am Start eine andere Aufgabe aus."
+          },
+          "profileUnavailable": {
+            "title": "Kurze Pause",
+            "body": "Deine Stelle ist gespeichert. Versuch es gleich noch einmal."
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5943,8 @@
         "adultSetBody": "Von einem Erwachsenen eingerichtet · bitte einen Erwachsenen, es zu ändern",
         "askFailed": "Diese Anfrage ist nicht angekommen. Du kannst es noch mal versuchen.",
         "cancelFailed": "Wir konnten diese Anfrage gerade nicht zurücknehmen."
-      }
+      },
+      "signOut": "Abmelden"
     },
     "recognition": {
       "ceremony": {
@@ -23973,7 +23992,12 @@
           "continue": "Weiter",
           "skip": "Ich habe keins / vorerst überspringen"
         },
-        "continueToPlan": "Weiter zur Tarifauswahl"
+        "continueToPlan": "Weiter zur Tarifauswahl",
+        "pinConfirm": "Geben Sie dieselbe PIN noch einmal ein, um sie für {who} zu bestätigen.",
+        "pinMismatch": "Die beiden PINs stimmen nicht überein. Geben Sie eine neue PIN ein und bestätigen Sie sie.",
+        "pinSaved": "Die PIN von {who} ist bereit.",
+        "handOff": "Gerät an {who} übergeben",
+        "backHome": "Zurück zur Startseite"
       },
       "homework": {
         "genericError": "Hmm, das hat nicht geklappt – versuchen wir es noch mal.",
@@ -25066,7 +25090,8 @@
         "tryAgain": "Erneut versuchen"
       },
       "pinPad": {
-        "delete": "Löschen"
+        "delete": "Löschen",
+        "refused": "Diese PIN hat nicht geklappt. Versuch es noch einmal."
       },
       "switchScan": {
         "scanning": "Abtasten · {index}/{total}",
@@ -25079,7 +25104,9 @@
       "tutorSurface": {
         "sayOrType": "Antwort sagen oder tippen",
         "typeAnswer": "Antwort eingeben",
-        "submit": "Absenden"
+        "submit": "Absenden",
+        "choiceYes": "Ja",
+        "choiceNotYet": "Noch nicht"
       },
       "learnerHeader": {
         "safeSpace": "Sicherer Raum",

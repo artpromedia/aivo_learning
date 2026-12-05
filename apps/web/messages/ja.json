@@ -3978,6 +3978,24 @@
           "notReady": "このレッスンはまだ準備ができていません。学習内容は保存されています。今はほかのものを選んでください。",
           "readyTitle": "今すぐ始められるもの",
           "start": "{subject}を始める"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "このかつどうは今リストにありません",
+            "body": "学習プランが新しくなりました。ホームにもどって次のかつどうをえらんでね。"
+          },
+          "iepGoalRemoved": {
+            "title": "学習のみちが新しくなりました",
+            "body": "このかつどうは新しいステップにかわりました。ホームにもどってつづけてね。"
+          },
+          "noIepInForce": {
+            "title": "次のかつどうをじゅんびしています",
+            "body": "少したってからもう一度見るか、ホームで別のかつどうをえらんでね。"
+          },
+          "profileUnavailable": {
+            "title": "ちょっとひとやすみ",
+            "body": "どこまでやったかは保存されています。少ししてからもう一度ためしてね。"
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5943,8 @@
         "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
         "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
         "cancelFailed": "そのお願いをいま取り消せませんでした。"
-      }
+      },
+      "signOut": "サインアウト"
     },
     "recognition": {
       "ceremony": {
@@ -23973,7 +23992,12 @@
           "continue": "続ける",
           "skip": "持っていない／今はスキップ"
         },
-        "continueToPlan": "プラン選択に進む"
+        "continueToPlan": "プラン選択に進む",
+        "pinConfirm": "{who}のPINを確認するため、同じPINをもう一度入力してください。",
+        "pinMismatch": "2つのPINが一致しません。新しいPINを入力してから、もう一度確認してください。",
+        "pinSaved": "{who}のPINの準備ができました。",
+        "handOff": "端末を{who}にわたす",
+        "backHome": "ホームにもどる"
       },
       "homework": {
         "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
@@ -25066,7 +25090,8 @@
         "tryAgain": "再試行"
       },
       "pinPad": {
-        "delete": "削除"
+        "delete": "削除",
+        "refused": "そのPINはちがいました。もう一度ためしてね。"
       },
       "switchScan": {
         "scanning": "スキャン中 · {index}/{total}",
@@ -25079,7 +25104,9 @@
       "tutorSurface": {
         "sayOrType": "答えを話すか入力してください",
         "typeAnswer": "答えを入力してください",
-        "submit": "送信"
+        "submit": "送信",
+        "choiceYes": "はい",
+        "choiceNotYet": "まだ"
       },
       "learnerHeader": {
         "safeSpace": "セーフスペース",
