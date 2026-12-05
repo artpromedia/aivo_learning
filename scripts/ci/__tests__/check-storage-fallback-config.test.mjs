@@ -44,7 +44,7 @@ test("the committed staging and production values give every SYLLABUS helper dur
   const files = [...new Set(enforced.map((r) => r.file))].sort();
   assert.deepEqual(files, [
     "services/family-svc/src/lib/curriculum-storage.ts",
-    "services/family-svc/src/lib/syllabus-storage.ts",
+    // family-svc's syllabus-storage.ts left with the deprecated teacher syllabus upload (bb83228d).
     "services/identity-svc/src/lib/curriculum-sync-storage.ts",
     "services/identity-svc/src/routes/district-curriculum-library.ts",
   ]);
@@ -76,7 +76,7 @@ test("the values as they stood at 0005a08a7 (no SYLLABUS_* anywhere) fail for bo
       ];
     },
   });
-  assert.equal(findings.length, 8, JSON.stringify(findings, null, 2)); // 4 helpers × 2 environments
+  assert.equal(findings.length, 6, JSON.stringify(findings, null, 2)); // 3 helpers × 2 environments
   assert.ok(findings.every((f) => f.rule === "STORAGE-FALLBACK-UNCONFIGURED"));
   assert.ok(findings.some((f) => /family-svc staging: neither SYLLABUS_S3_BUCKET nor SYLLABUS_STORAGE_DIR is set/.test(f.message)));
   assert.ok(findings.some((f) => /identity-svc production:/.test(f.message)));
