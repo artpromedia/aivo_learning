@@ -26,6 +26,7 @@
  * and the class aggregate carries counts with no ids or levels.
  */
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { objectiveLearningOf, type ObjectiveCoverageLearning } from "@aivo/aivo-intelligence-contracts";
 import { mappingSteers, type MappingStatus } from "./objective-skill-mapping.js";
 import type { ActiveWeeklyPlan } from "./weekly-plan-target.js";
 
@@ -127,6 +128,7 @@ export interface CoverageSessionRow {
   bindingState: string | null;
   bindingObjectiveId: string | null;
   curriculumObjectiveIds: unknown;
+  learningEvidence?: { gradedAttempts: number; independentCorrect: number };
   /** When the lesson finished (completed) or started (open); ISO or Date. */
   at: Date | string | null;
 }
@@ -138,6 +140,7 @@ export interface CoverageCell {
   deliveryBand: string | null;
   inProgress: boolean;
   lastSessionAt: string | null;
+  learning?: ObjectiveCoverageLearning;
 }
 
 function iso(at: Date | string | null): string | null {
@@ -156,6 +159,18 @@ function newest(rows: CoverageSessionRow[]): CoverageSessionRow | null {
 
 function objectiveIdsOf(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+function withLearning(cell: CoverageCell, sessions: CoverageSessionRow[]): CoverageCell {
+  const evidence = sessions.flatMap((session) => session.learningEvidence ? [session.learningEvidence] : []);
+  if (evidence.length === 0) return cell;
+  return {
+    ...cell,
+    learning: objectiveLearningOf(
+      evidence.reduce((total, row) => total + row.gradedAttempts, 0),
+      evidence.reduce((total, row) => total + row.independentCorrect, 0),
+    ),
+  };
 }
 
 /**
@@ -207,21 +222,27 @@ export function coverageCell(
   const legacyBound = week.source === "weekly_plan";
   const taught = matching.filter((s) => s.bindingState === "bound" || (legacyBound && s.bindingState === null));
   if (taught.length) {
-    return { objectiveKey: objective.objectiveKey, state: "taught", deliveryBand: null, inProgress, lastSessionAt: iso(newest(taught)!.at) };
+    return withLearning(
+      { objectiveKey: objective.objectiveKey, state: "taught", deliveryBand: null, inProgress, lastSessionAt: iso(newest(taught)!.at) },
+      taught,
+    );
   }
   const bridge = matching.filter((s) => s.bindingState === "bridge");
   if (bridge.length) {
     const latest = newest(bridge)!;
-    return {
+    return withLearning({
       objectiveKey: objective.objectiveKey,
       state: "building_toward",
       deliveryBand: latest.deliveryLevel ?? null,
       inProgress,
       lastSessionAt: iso(latest.at),
-    };
+    }, bridge);
   }
   if (completed.length) {
-    return { objectiveKey: objective.objectiveKey, state: "practice_only", deliveryBand: null, inProgress, lastSessionAt: iso(newest(completed)!.at) };
+    return withLearning(
+      { objectiveKey: objective.objectiveKey, state: "practice_only", deliveryBand: null, inProgress, lastSessionAt: iso(newest(completed)!.at) },
+      completed,
+    );
   }
   return { objectiveKey: objective.objectiveKey, state: "not_started", deliveryBand: null, inProgress, lastSessionAt: null };
 }

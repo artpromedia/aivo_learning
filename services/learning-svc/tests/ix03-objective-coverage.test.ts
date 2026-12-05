@@ -90,7 +90,7 @@ before(async () => {
   const {
     tenants, users, schools, classrooms, classroomEnrollments, classroomCoTeachers, learners, weeklyPlans,
     lessonSessions, schoolCalendars, curriculumSources, curriculumVersions, curriculumVersionUnits,
-    curriculumUnitObjectives, curriculumAssignments, adaptiveLessonPlans,
+    curriculumUnitObjectives, curriculumAssignments, adaptiveLessonPlans, adaptiveMasteryEvidence,
   } = dbmod;
 
   const [tenant] = await db.insert(tenants).values({ name: `IX03 cov ${RUN}`, type: "B2B_DISTRICT" }).returning();
@@ -181,7 +181,20 @@ before(async () => {
   const wp = (index: number) => ({ weeklyPlan: { id: plan.id, revision: 1, weekStart: PLAN_START, weekEnd: PLAN_END, objectiveIndex: index } });
   const binding = (state: string, extra: Record<string, unknown> = {}) => ({ objectiveBinding: { state, classClaimAllowed: state !== "unbound", ...extra } });
 
-  await session(taught.id, { prov: { ...wp(0), ...binding("bound") }, completedAt: "2026-10-20T15:00:00Z" });
+  const shellTaught = await session(taught.id, { prov: { ...wp(0), ...binding("bound") }, completedAt: "2026-10-20T15:00:00Z" });
+  await db.insert(adaptiveMasteryEvidence).values({
+    tenantId: tenant.id,
+    learnerId: taught.id,
+    lessonSessionId: shellTaught.id,
+    subjectKey: "math",
+    skillId: "ccss-math.4.NBT.B.4",
+    supportLevel: 0,
+    attempted: 3,
+    correct: 3,
+    hintsUsed: 0,
+    outcome: "mastered_independent",
+    sourceSurface: "web_lesson_shell",
+  });
   // Legacy (pre-BX06) row: a weekly-plan session with NO binding taught objective 1.
   await session(taught.id, { day: "2026-10-22", prov: { ...wp(1) } });
   await session(bridge.id, { deliveryLevel: "3", day: "2026-10-21", prov: { ...wp(0), ...binding("bridge", { destinationSkillId: "ccss-math.4.NBT.B.4" }) } });
@@ -209,7 +222,20 @@ before(async () => {
   const sBridgeNoId = await mkLearner("Jon Syllabus", classC.id);
   // Production shape: curriculum_objective_ids is the resolver's WHOLE-unit
   // list; the binding's objectiveId names the one objective the walk served.
-  await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  const studioBound = await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  await db.insert(adaptiveMasteryEvidence).values({
+    tenantId: tenant.id,
+    learnerId: sBound.id,
+    lessonSessionId: studioBound.id,
+    subjectKey: "math",
+    skillId: "ccss-math.4.NBT.B.4",
+    supportLevel: 0,
+    attempted: 2,
+    correct: 2,
+    hintsUsed: 0,
+    outcome: "mastered_independent",
+    sourceSurface: "lesson_studio",
+  });
   // A bridge naming no objective over a one-objective list: that objective.
   const gusBridge = await session(sBridge.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id] });
   await session(sBridgeWide.id, { deliveryLevel: "3", prov: binding("bridge", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
@@ -274,9 +300,15 @@ test("weekly plan: every state from persisted provenance; legacy rule; removed e
   const cells = cellsByName(body);
   assert.deepEqual(cells.get("Ava Taught")!.map((c) => c.state), ["taught", "taught"], "objective 1 taught by a legacy no-binding row");
   assert.equal(cells.get("Ava Taught")![0].lastSessionAt, "2026-10-20T15:00:00.000Z");
+  assert.deepEqual(cells.get("Ava Taught")![0].learning, {
+    gradedAttempts: 3,
+    independentCorrect: 3,
+    learningStatus: "secure",
+  });
   assert.deepEqual(cells.get("Ben Bridge")!.map((c) => c.state), ["building_toward", "practice_only"]);
   assert.equal(cells.get("Ben Bridge")![0].deliveryBand, "3", "the child's own band, on their own bridge cell");
   assert.deepEqual(cells.get("Cal Practice")!.map((c) => c.state), ["practice_only", "practice_only"]);
+  assert.equal(cells.get("Cal Practice")![0].learning, undefined, "completion without evidence stays unscored");
   const dee = cells.get("Dee NotStarted")!;
   assert.deepEqual(dee.map((c) => c.state), ["not_started", "not_started"], "last week's lesson and a reading lesson do not count");
   assert.equal(dee[0].inProgress, true);
@@ -299,7 +331,7 @@ test("class view (no include): counts only — students null, no learner id, nam
   assert.equal(body.students, null);
   assert.equal(body.studentRowsVisible, false);
   assert.deepEqual(body.objectives[0].counts, { taught: 1, building_toward: 1, practice_only: 1, not_started: 1 });
-  for (const leak of [w.taught.id, w.bridge.id, "Ava Taught", "Ben Bridge", "deliveryBand"]) {
+  for (const leak of [w.taught.id, w.bridge.id, "Ava Taught", "Ben Bridge", "deliveryBand", "learning", "gradedAttempts", "independentCorrect"]) {
     assert.ok(!res.body.includes(leak), `class view leaked ${leak}`);
   }
   // Any include value other than "students" is the class view too.
@@ -320,6 +352,11 @@ test("syllabus unit: the paced unit's objectives; bound / bridge by objective id
   ]);
   const cells = cellsByName(body);
   assert.equal(cells.get("Fay Syllabus")![0].state, "taught");
+  assert.deepEqual(cells.get("Fay Syllabus")![0].learning, {
+    gradedAttempts: 2,
+    independentCorrect: 2,
+    learningStatus: "secure",
+  }, "Studio evidence uses the session's curriculum provenance and lesson_studio evidence");
   assert.equal(cells.get("Gus Syllabus")![0].state, "building_toward");
   assert.equal(cells.get("Gus Syllabus")![0].deliveryBand, "2", "the column wins over the plan's band");
   assert.equal(cells.get("Hal Syllabus")![0].state, "practice_only");
