@@ -226,7 +226,7 @@ export function LessonChat({
   }
 
   return (
-    <Modal visible transparent animationType={a11y.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
       <KeyboardAvoidingView
         style={s.sheetWrap}
         behavior={Platform.OS === "ios" ? "padding" : undefined}

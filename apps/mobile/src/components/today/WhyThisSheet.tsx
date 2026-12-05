@@ -52,7 +52,7 @@ export function WhyThisSheet({ item, onClose, onStart, onChoose }: WhyThisSheetP
   const isChoice = item.kind === "choice";
 
   return (
-    <Modal visible transparent animationType={a11y.reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
       <ScanModalScope>
         <View style={s.wrap}>
           <Pressable

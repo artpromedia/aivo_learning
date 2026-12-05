@@ -47,6 +47,7 @@ function Pressable({
   }, [disabled, onPress]);
   return (
     <ScanTarget
+      asChild
       onActivate={activate}
       label={accessibilityLabel}
       enabled={!disabled && Boolean(onPress)}

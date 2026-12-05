@@ -247,7 +247,7 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
     const childStyle = child.props.style;
     const ring = active && { borderRadius: radius + 4, ...s.activeRing };
     return React.cloneElement(child, {
-      accessible: targetEnabled && child.props.accessible !== false,
+      accessible: (scanEnabled ? targetEnabled : true) && child.props.accessible !== false,
       accessibilityRole: child.props.accessibilityRole ?? "button",
       accessibilityLabel: child.props.accessibilityLabel ?? label,
       accessibilityState: { selected: !!active, ...child.props.accessibilityState, disabled: !targetEnabled },

@@ -550,7 +550,7 @@ export function SupportSheet({
   const finalRung = hintCount > 0 && rung >= totalRungs;
 
   return (
-    <Modal visible transparent animationType={a11y.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         {/* The scrim is the leave-without-choosing path, scannable too. */}
         <ScanTarget onActivate={onClose} label={t("closeAria")} radius={0} style={{ flex: 1 }}>
@@ -760,7 +760,7 @@ export function ResponseMethodSheet({
   };
 
   return (
-    <Modal visible transparent animationType={a11y.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
+    <Modal visible transparent animationType={a11y?.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
       <View style={w.sheetWrap}>
         <ScanTarget onActivate={onClose} label={t("close")} radius={0} style={{ flex: 1 }}>
           <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("close")} testID="lesson-method-scrim" />

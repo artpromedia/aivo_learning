@@ -173,7 +173,7 @@ export function LocaleProvider({
   localeRef.current = locale;
 
   useEffect(() => {
-    setSpeechLocale(locale);
+    setSpeechLocale?.(locale);
   }, [locale]);
 
   // Hydrate from the stored preference once (overrides device detection if present).
