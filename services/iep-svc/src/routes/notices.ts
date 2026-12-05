@@ -9,10 +9,10 @@
  * notice is incomplete, and requires a human staff member with notice
  * authority — never a service credential.
  */
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { IepPriorWrittenNotice } from "@aivo/iep-contracts";
-import { isTenantContextId, spedNoticeFamilyReceipts, withTenantContext, spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
+import { isTenantContextId, spedMeetings, spedNoticeFamilyReceipts, withTenantContext, spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
@@ -94,6 +94,34 @@ const PWN_CONTENT_FIELDS = [
   "language",
 ] as const;
 
+export function isEnglish(language: string | null | undefined): boolean {
+  const tag = (language ?? "").trim().toLowerCase();
+  return tag === "" || tag === "en" || tag.startsWith("en-") || tag === "english";
+}
+
+/**
+ * A notice in a language other than English is not deliverable while its
+ * translation is `not_required` or still `pending`: the parent must receive
+ * it in their native language (EL1). Until the team can record why a
+ * translation is not feasible (DB-15), issuance waits for the translation.
+ */
+export function noticeTranslationIssue(language: string | null | undefined, translation: string | null | undefined): string | null {
+  if (isEnglish(language)) return null;
+  if (translation === "machine_translated" || translation === "human_reviewed") return null;
+  return `notice-translation-missing:${(language ?? "").trim().toLowerCase()}:${translation ?? "none"}`;
+}
+
+async function recordedParentLanguage(db: Database, tenantId: string, learnerId: string): Promise<string | null> {
+  const [meeting] = await db
+    .select({ parentLanguage: spedMeetings.parentLanguage })
+    .from(spedMeetings)
+    .where(and(eq(spedMeetings.tenantId, tenantId), eq(spedMeetings.learnerId, learnerId), isNotNull(spedMeetings.parentLanguage)))
+    .orderBy(desc(spedMeetings.createdAt))
+    .limit(1);
+  const lang = meeting?.parentLanguage?.trim();
+  return lang ? lang : null;
+}
+
 export function registerNoticesRoutes(app: FastifyInstance, db: Database): void {
   app.post(
     "/api/iep/learners/:learnerId/notices",
@@ -114,6 +142,10 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
+      // Notice goes in the parent's language (34 CFR 300.503(c)): the caller's
+      // choice, else the parent language the team recorded on the plan's
+      // latest meeting, else English.
+      const noticeLanguage = body.language ?? (await recordedParentLanguage(db, learner.tenantId, learner.id)) ?? "en";
 
       const [row] = await db
         .insert(spedNotices)
@@ -129,8 +161,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
           // for the named recommendation (`domain/recommendations.ts`) —
           // never satisfied by staff approval alone.
           linkedRecommendationId: body.linkedRecommendationId,
-          language: body.language ?? "en",
-          translation: body.translation ?? "not_required",
+          language: noticeLanguage,
+          translation: body.translation ?? (isEnglish(noticeLanguage) ? "not_required" : "pending"),
           deliveryState: "draft",
           createdBy: claims.sub,
         })
@@ -386,6 +418,15 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (!access) return;
       if (notice.deliveryState !== "draft") {
         return reply.status(409).send({ error: `Notice already ${notice.deliveryState}.`, code: "already_issued" });
+      }
+      const translationIssue = noticeTranslationIssue(notice.language, notice.translation);
+      if (translationIssue) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_ISSUANCE_BLOCKED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, details: { issues: [translationIssue] } });
+        return reply.status(409).send({
+          error: "This notice must be translated into the parent's language before it is issued.",
+          code: "translation_required",
+          issues: [translationIssue],
+        });
       }
 
       let pwn: SpedPriorWrittenNoticeRow | undefined;
