@@ -3161,11 +3161,7 @@ export interface paths {
          */
         get: operations["getTeacherSyllabus"];
         put?: never;
-        /**
-         * POST /api/family/teacher/syllabus
-         * @description Stores the syllabus file (S3/Hetzner or local dir), persists a syllabus_uploads row and runs the deterministic tutor-subject alignment pass. status is 'aligned' when at least one subject matched, 'stored' otherwise.
-         */
-        post: operations["postTeacherSyllabus"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -16128,81 +16124,6 @@ export interface operations {
                             [key: string]: unknown;
                         })[];
                         alignedSubjects: string[];
-                    } & {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Default Response */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
-                    } & {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-        };
-    };
-    postTeacherSyllabus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    filename?: string;
-                    contentBase64?: string;
-                    contentType?: string;
-                } & {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Default Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        uploaded: boolean;
-                        key: string;
-                        url?: string;
-                        storage: string;
-                        id: string;
-                        /** @enum {string} */
-                        status: "aligned" | "stored";
-                        alignment: ({
-                            subject: string;
-                            tutorId: string;
-                            tutorName: string;
-                            confidence: number;
-                            matchedTerms: string[];
-                        } & {
-                            [key: string]: unknown;
-                        })[];
-                    } & {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Default Response */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        error: string;
                     } & {
                         [key: string]: unknown;
                     };
