@@ -82,11 +82,6 @@
           "file": "test/curriculum-av-scan.test.ts",
           "gate": "CLAMAV_HOST (live clamd daemon)",
           "reason": "Malware-scanner integration against a live clamd, not Postgres; the scanner contract cases in the same file run everywhere."
-        },
-        {
-          "file": "test/sca-ingestion-extraction.test.ts",
-          "gate": "tesseract + pdftoppm CLIs on PATH",
-          "reason": "Syllabus extraction fidelity with no Postgres. One case reads a five-page scan through the real tesseract and pdftoppm CLIs and skips where they are not installed; the other ten cases run everywhere (OCR goes through an injected driver). The certification leg requires both CLIs as tools of test/teacher-syllabus.test.ts."
         }
       ],
       "suites": [
@@ -261,6 +256,18 @@
         {
           "file": "test/curriculum-legacy-reconcile.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "test/curriculum-parse-malware-hold.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/curriculum-review-reminders.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/curriculum-unit-material.test.ts",
+          "minCases": 4
         },
         {
           "file": "test/d13-teacher-enroll-seat.test.ts",
@@ -455,6 +462,10 @@
           "minCases": 8
         },
         {
+          "file": "test/parent-curriculum-workspace.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/parent-iep-reports.test.ts",
           "minCases": 15
         },
@@ -529,6 +540,14 @@
         {
           "file": "test/role-tasks.test.ts",
           "minCases": 22
+        },
+        {
+          "file": "test/sca-ingestion-extraction.test.ts",
+          "minCases": 13,
+          "tools": [
+            "tesseract",
+            "pdftoppm"
+          ]
         },
         {
           "file": "test/sca-ingestion-parse-jobs.test.ts",
@@ -1391,6 +1410,16 @@
           "file": "tests/c9-generated-activity-route.integration.test.ts",
           "shard": 1,
           "minCases": 5
+        },
+        {
+          "file": "tests/cc4-studio-completion-effects.integration.test.ts",
+          "shard": 3,
+          "minCases": 7
+        },
+        {
+          "file": "tests/cc5-instructional-target.test.ts",
+          "shard": 3,
+          "minCases": 7
         },
         {
           "file": "tests/completion-reconciler.test.ts",
