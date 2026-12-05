@@ -289,8 +289,11 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node scripts/ci/ota-profile-env.mjs env --profile production
 
+      # --clear: babel-preset-expo inlines EXPO_PUBLIC_* while transforming
+      # each module, and Metro's transform cache does not key on those values,
+      # so a warm cache can serve modules built with different (or no) values.
       - name: Bundle check (Metro export — proves the OTA payload builds)
-        run: npx expo export --platform all --output-dir dist
+        run: npx expo export --platform all --clear --output-dir dist
 
       - name: OTA production-config check (bundle carries the production profile)
         working-directory: ${{ github.workspace }}
@@ -525,11 +528,13 @@ jobs:
       # Pre-publish, blocking: export with the same environment `eas update`
       # will use and refuse to publish if the bundle lacks the production auth
       # provider or Clerk key.
+      # The export goes to $RUNNER_TEMP: `eas update` refuses a dirty working
+      # tree in non-interactive mode, and only dist/ is gitignored.
       - name: OTA production-config check (pre-publish, blocking)
         run: |
           set -euo pipefail
-          npx expo export --platform all --output-dir dist-ota-check
-          node ../../scripts/ci/ota-profile-env.mjs check --profile production --dist dist-ota-check
+          npx expo export --platform all --clear --output-dir "${RUNNER_TEMP}/ota-check"
+          node ../../scripts/ci/ota-profile-env.mjs check --profile production --dist "${RUNNER_TEMP}/ota-check"
 
       - name: Publish OTA update (EAS Update -> production)
         env:
@@ -542,7 +547,7 @@ jobs:
         # refused to publish if the policy ever regresses from fingerprint).
         run: |
           set -euo pipefail
-          eas update --branch production --input-dir dist --message "OTA ${OTA_SHA} (candidate-evidence mobile-ota verdict ${VERDICT_SHA256:0:12})" --non-interactive
+          eas update --branch production --input-dir dist --clear-cache --message "OTA ${OTA_SHA} (candidate-evidence mobile-ota verdict ${VERDICT_SHA256:0:12})" --non-interactive
           echo "Published OTA ${OTA_SHA} to the EAS production branch (mobile-ota verdict ${VERDICT_SHA256})." >> "$GITHUB_STEP_SUMMARY"
 
       # Post-publish: the bundle `eas update` exported itself must match the

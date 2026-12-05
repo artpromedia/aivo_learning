@@ -106,7 +106,7 @@ test("bundleProblems passes an inlined bundle", () => {
 
 test("bundleProblems flags a bundle that still reads the auth provider at runtime", () => {
   const bundle = 'var a=(process.env.EXPO_PUBLIC_AUTH_PROVIDER??"").trim();var k="pk_live_abcdefghijklmnop";';
-  assert.match(bundleProblems(bundle, EXPECTED).join("\n"), /EXPO_PUBLIC_AUTH_PROVIDER was not inlined/);
+  assert.match(bundleProblems(bundle, EXPECTED).join("\n"), /EXPO_PUBLIC_AUTH_PROVIDER is read at runtime/);
 });
 
 test("bundleProblems flags a bundle without the Clerk key", () => {
@@ -170,7 +170,7 @@ test("CLI check passes a good export and fails a legacy one on every platform", 
 
     const legacy = run(["check", "--profile", "production", "--dist", badDir, "--eas-json", join(badDir, "eas.json")], EXPECTED);
     assert.equal(legacy.status, 1);
-    assert.match(legacy.stderr, /android: EXPO_PUBLIC_AUTH_PROVIDER was not inlined/);
+    assert.match(legacy.stderr, /android: EXPO_PUBLIC_AUTH_PROVIDER is read at runtime/);
     assert.match(legacy.stderr, /android: EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY value is missing/);
     assert.doesNotMatch(legacy.stderr, /ios:/);
   } finally {

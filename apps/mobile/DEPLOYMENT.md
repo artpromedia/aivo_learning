@@ -44,9 +44,9 @@ gh workflow run mobile.yml --ref main \
 > the `env` block of an `eas.json` build profile; it bundles with the process
 > environment. The workflow therefore exports the `production` profile's
 > `EXPO_PUBLIC_*` values (`scripts/ci/ota-profile-env.mjs env`) before the
-> export, and `scripts/ci/ota-profile-env.mjs check` refuses to publish a bundle
-> that still reads `EXPO_PUBLIC_AUTH_PROVIDER` at runtime or lacks the
-> production Clerk publishable key. Without it an OTA would fall back to the
+> export, and `scripts/ci/ota-profile-env.mjs check` refuses to publish when the
+> environment differs from the profile or when a bundle lacks the production
+> Clerk publishable key (the proof that the bundler saw that environment). Without it an OTA would fall back to the
 > legacy sign-in and drop Clerk on every installed app (RT-45). Change a
 > production value in `eas.json`, never in the workflow; a step-level
 > `EXPO_PUBLIC_*` override would fail the check. If an EAS environment on

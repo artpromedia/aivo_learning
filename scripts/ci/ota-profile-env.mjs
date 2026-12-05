@@ -22,12 +22,20 @@
 //   check  Fail unless (a) every EXPO_PUBLIC_* value in the profile is set to
 //          the same value in this process's environment, and (b) each exported
 //          bundle in <dist>/metadata.json contains the profile's Clerk
-//          publishable key and no unresolved `EXPO_PUBLIC_AUTH_PROVIDER`
-//          reference. babel-preset-expo replaces a static
-//          `process.env.EXPO_PUBLIC_*` read with its value at export time, so
-//          the variable's name only survives in the bundle when the value was
-//          missing. The Clerk key comes from nowhere but the environment, so
-//          its presence shows the profile's env block reached the bundler.
+//          publishable key and no runtime reference to
+//          `EXPO_PUBLIC_AUTH_PROVIDER`.
+//
+//          Why these two together prove the auth provider: in a production
+//          export babel-preset-expo replaces every static
+//          `process.env.EXPO_PUBLIC_*` read with the value it finds in the
+//          environment, and an unset value becomes `undefined`, which a bundle
+//          scan cannot tell apart from "dual" (the string "dual" is in the
+//          bundle anyway, from the comparison in authProvider.ts). So (a)
+//          checks the value babel will inline, and (b) checks that this
+//          environment is the one the bundler saw: the Clerk key comes from
+//          nowhere but the environment. The name check catches a
+//          non-production transform, which keeps the read and resolves it at
+//          runtime from `expo/virtual/env`.
 //
 // Usage:
 //   node scripts/ci/ota-profile-env.mjs env   --profile production [--platform ios|android] [--eas-json apps/mobile/eas.json]
@@ -128,7 +136,7 @@ export function bundleProblems(bundle, expected) {
   const text = Buffer.isBuffer(bundle) ? bundle.toString("latin1") : String(bundle);
   if (expected[AUTH_PROVIDER_KEY] !== undefined && text.includes(AUTH_PROVIDER_KEY)) {
     problems.push(
-      `${AUTH_PROVIDER_KEY} was not inlined (the bundle still reads it at runtime, so it falls back to "legacy")`,
+      `${AUTH_PROVIDER_KEY} is read at runtime (a non-production transform); the shipped value is not fixed by this export`,
     );
   }
   const clerk = expected[CLERK_KEY];
