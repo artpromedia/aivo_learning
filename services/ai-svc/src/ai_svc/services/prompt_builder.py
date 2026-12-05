@@ -8,6 +8,7 @@ from ..prompts.tutor_personas import (
     TUTOR_PERSONAS,
 )
 from .injection_guard import detect_prompt_injection
+from .learner_history import learner_history_guidance
 from .lesson_shell_activities import (
     build_learner_profile_block,
     build_lesson_shell_contract,
@@ -1276,14 +1277,18 @@ Never reference real children or specific personal situations."""
             f"\n\n## Sensory Profile Adjustments\n{_build_sensory_instructions(sensory_profile)}"
         )
 
-    # Adaptive scaffolding from live mastery signals (same block the tutor
-    # system prompt uses): repeated attempts, declining trend, or stable-low
-    # mastery reshape how the content is written, not just what it covers.
-    scaffolding = _build_scaffolding_instructions(
-        attempts_on_current_topic, mastery_trend, current_mastery
-    )
-    if scaffolding:
-        system_prompt += f"\n{scaffolding}"
+    # Structured history matches the shared generation cache dimensions.
+    # Legacy callers can still provide the scalar mastery and attempt signals.
+    history = curriculum_context.get("learner_history") if isinstance(curriculum_context, dict) else None
+    guidance = learner_history_guidance(history)
+    if guidance:
+        system_prompt += "\n\n## Teaching guidance\n" + "\n".join(guidance)
+    else:
+        scaffolding = _build_scaffolding_instructions(
+            attempts_on_current_topic, mastery_trend, current_mastery
+        )
+        if scaffolding:
+            system_prompt += f"\n{scaffolding}"
 
     # ACCESS PLAN — upstream-resolved presentation contract
     # (brain_context.access_plan, resolved by learning-svc). Rendered, never
