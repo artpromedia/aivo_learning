@@ -495,10 +495,19 @@ test("outbox events and audit chain row commit with the publication", { skip: SK
         eq(adaptiveEventOutbox.aggregateId, r.assignmentIds[0]),
       ),
     );
-  assert.equal(events.length, 1);
-  assert.equal(events[0].audience, "brain-svc");
-  assert.equal(events[0].targetPath, "/api/brain/pacing/internal/curriculum-event");
-  const payload = events[0].payload as Record<string, unknown>;
+  // One row per consumer, in the same transaction: brain-svc re-plans
+  // pacing; learning-svc withdraws stored lessons the change makes wrong (CC9).
+  assert.equal(events.length, 2);
+  const brain = events.find((e: any) => e.audience === "brain-svc");
+  const learning = events.find((e: any) => e.audience === "learning-svc");
+  assert.ok(brain && learning, "a brain-svc row and its learning-svc twin");
+  assert.equal(brain.targetPath, "/api/brain/pacing/internal/curriculum-event");
+  assert.equal(learning.targetPath, "/api/learning/internal/curriculum-event");
+  assert.equal(brain.idempotencyKey, `curriculum-assignment-live|${r.assignmentIds[0]}`);
+  assert.equal(learning.idempotencyKey, `learning|${brain.idempotencyKey}`);
+  assert.equal(learning.sourceService, brain.sourceService, "the publisher's own drain delivers both");
+  assert.deepEqual(learning.payload, brain.payload);
+  const payload = brain.payload as Record<string, unknown>;
   assert.equal(payload.curriculumVersionId, version.id);
   assert.equal(payload.scopeId, learner.id);
 
@@ -636,7 +645,7 @@ test("atomic end/archive: assignments end, version archives, outbox event writte
         eq(adaptiveEventOutbox.aggregateId, r.assignmentIds[0]),
       ),
     );
-  assert.equal(events.length, 1);
+  assert.deepEqual(events.map((e: any) => e.audience).sort(), ["brain-svc", "learning-svc"]);
 });
 
 test("separation of duty: approver cannot publish without the acknowledgement", { skip: SKIP }, async () => {

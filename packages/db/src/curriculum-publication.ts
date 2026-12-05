@@ -35,13 +35,38 @@ import {
 } from "./schema/curriculum-alignment.js";
 import { auditEvents } from "./schema/audit.js";
 import { appendAudit } from "./audit-append.js";
-import { enqueueAdaptiveEvent } from "./adaptive-outbox.js";
+import { enqueueAdaptiveEvent, type EnqueueAdaptiveEventInput } from "./adaptive-outbox.js";
 import { settleCurriculumRevision, type CurriculumDraftRevision } from "./curriculum-revision.js";
 
 export * from "./curriculum-revision.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
+
+/** brain-svc's pacing worker re-plans the learners an assignment covers. */
+export const BRAIN_CURRICULUM_EVENT_PATH = "/api/brain/pacing/internal/curriculum-event";
+/** learning-svc's reserve withdraws stored lessons the change makes wrong (CC9, S4). */
+export const LEARNING_CURRICULUM_EVENT_PATH = "/api/learning/internal/curriculum-event";
+/** The learning-svc twin's key: the brain row keeps its own key, which family-svc's status route reads. */
+export const learningCurriculumEventKey = (brainKey: string): string => `learning|${brainKey}`;
+
+/**
+ * Enqueue one curriculum assignment event for both consumers, in the caller's
+ * transaction. The publishing service's outbox drain delivers both rows
+ * (family-svc and identity-svc route `brain-svc` and `learning-svc`).
+ */
+async function enqueueCurriculumEvent(
+  tx: DbLike,
+  event: Omit<EnqueueAdaptiveEventInput, "audience" | "targetPath">,
+): Promise<void> {
+  await enqueueAdaptiveEvent(tx, { ...event, audience: "brain-svc", targetPath: BRAIN_CURRICULUM_EVENT_PATH });
+  await enqueueAdaptiveEvent(tx, {
+    ...event,
+    audience: "learning-svc",
+    targetPath: LEARNING_CURRICULUM_EVENT_PATH,
+    idempotencyKey: learningCurriculumEventKey(event.idempotencyKey),
+  });
+}
 
 /** "parent": a guardian's home curriculum for a learner with no school enrollment (D2); ranks below a teacher's plan. */
 export type PublicationAuthorityLevel = "teacher" | "district" | "platform" | "parent";
@@ -587,28 +612,24 @@ export async function publishCurriculumVersion(
     // ---- Outbox events (same transaction — event iff commit) --------------
     const eventBase = input.idempotencyKey ?? `publish|${input.versionId}|${input.effectiveFrom}`;
     for (const ev of createdEvents) {
-      await enqueueAdaptiveEvent(tx, {
+      await enqueueCurriculumEvent(tx, {
         tenantId: (ev.tenantId as string | null) ?? null,
         eventType: scheduled ? "curriculum.assignment.scheduled" : "curriculum.assignment.published",
         aggregateType: "curriculum_assignment",
         aggregateId: String(ev.assignmentId),
         payload: ev,
         sourceService: input.sourceService,
-        audience: "brain-svc",
-        targetPath: "/api/brain/pacing/internal/curriculum-event",
         idempotencyKey: `curriculum-assignment-live|${ev.assignmentId}`,
       });
     }
     for (const ev of supersededEvents) {
-      await enqueueAdaptiveEvent(tx, {
+      await enqueueCurriculumEvent(tx, {
         tenantId: (ev.tenantId as string | null) ?? null,
         eventType: "curriculum.assignment.superseded",
         aggregateType: "curriculum_assignment",
         aggregateId: String(ev.assignmentId),
         payload: ev,
         sourceService: input.sourceService,
-        audience: "brain-svc",
-        targetPath: "/api/brain/pacing/internal/curriculum-event",
         idempotencyKey: `curriculum-assignment-superseded|${ev.assignmentId}|${eventBase}`,
       });
     }
@@ -710,7 +731,7 @@ export async function endCurriculumAssignments(
         })
         .where(eq(curriculumAssignments.id, row.id));
       endedIds.push(row.id);
-      await enqueueAdaptiveEvent(tx, {
+      await enqueueCurriculumEvent(tx, {
         tenantId: row.tenantId ?? null,
         eventType: "curriculum.assignment.ended",
         aggregateType: "curriculum_assignment",
@@ -728,8 +749,6 @@ export async function endCurriculumAssignments(
           endedReason: input.endedReason,
         },
         sourceService: input.sourceService,
-        audience: "brain-svc",
-        targetPath: "/api/brain/pacing/internal/curriculum-event",
         idempotencyKey: `curriculum-assignment-ended|${row.id}`,
       });
     }
