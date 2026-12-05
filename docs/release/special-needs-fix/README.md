@@ -5,7 +5,7 @@ This pack runs the special-needs fix with four AI coding agents working as one t
 ## Status at setup (2026-12-05)
 
 - **Decisions:** the owner accepted every recommended answer (D1 to D17). Nothing waits on a decision. See `DECISIONS.md`.
-- **Base branches:** the integration branch `ccr-ecadec0d-o88v9d` contains `main` (at `fbbe8401`) and `claude/charming-pasteur-fm2wzq` (at `04ad0c7b`), merged by commit `fd91c382`. Every agent branches from it, and the lead merges both bases in again at the start of each wave.
+- **Base branches:** the integration branch `ccr-ecadec0d-o88v9d` contains `main` (at `fbbe8401`) and `claude/charming-pasteur-fm2wzq` (at `354d4797`), merged by commits `fd91c382` and `5a301891`. Every agent branches from it, and the lead merges both bases in again at the start of each wave.
 - **Audit:** revision 3 re-checked every finding in files the base branch changed. Most of CS2 (the Special Needs page writing mastery from self-report) is already fixed there, so the database delete it needed (WEB-DB-01) is withdrawn.
 - **Work not started:** no agent has run yet. The board in `COORDINATION.md` shows every task as todo.
 
@@ -42,7 +42,7 @@ In the repository the two reference files sit in `docs/release/`, and the rest o
 
 ## Working beside the mobile-launch effort
 
-A separate mobile-launch fix effort is still running on `claude/charming-pasteur-fm2wzq` (`docs/agent-handoff/mobile-launch-redteam-2026-12-05/`). This team merges from that branch and never pushes to it. Mobile files that effort is still changing are frozen for this team and listed under "Mobile-launch boundary" in `COORDINATION.md`. One of them, `apps/mobile/src/learnerProfile.tsx`, is where Antigravity's AG2 needs to add the mobile dyslexia font, so that part of AG2 waits until the mobile-launch Antigravity work merges; the web part goes ahead.
+A separate mobile-launch fix effort is still running on `claude/charming-pasteur-fm2wzq` (`docs/agent-handoff/mobile-launch-redteam-2026-12-05/`). This team merges from that branch and never pushes to it. Both of its agent lanes have merged into that branch, so most mobile files are open to this team. The few it is still changing are frozen and listed under "Mobile-launch boundary" in `COORDINATION.md`; at setup these are the therapist screens (its RT-04 therapist view) and two stage components with an open hit-target request.
 
 ## Rules every agent follows
 

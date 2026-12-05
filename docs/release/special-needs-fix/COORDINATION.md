@@ -144,16 +144,17 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 
 | Date (UTC) | main | claude/charming-pasteur-fm2wzq | Integration after merge | By |
 | --- | --- | --- | --- | --- |
-| 2026-12-05 22:01 | `fbbe8401` | `04ad0c7b` | `fd91c382` (merge commit; the pack commit follows it) | Claude Code (planning session) |
+| 2026-12-05 21:55 | `fbbe8401` | `04ad0c7b` | `fd91c382` (merge commit) | Claude Code (planning session) |
+| 2026-12-05 22:08 | `fbbe8401` | `354d4797` | `5a301891` (merge commit; the pack update follows it) | Claude Code (planning session) |
 
 ## Mobile-launch boundary
 
-State at setup (2026-12-05 22:01 UTC). Source: `docs/agent-handoff/mobile-launch-redteam-2026-12-05/` (`handoff-antigravity.md`, `lead-status.md`, `report-devin.md`). The lead updates this at every base sync.
+State at the second setup sync (2026-12-05 22:08 UTC, base branch at `354d4797`). Source: `docs/agent-handoff/mobile-launch-redteam-2026-12-05/` and the base branch's commits; that folder's `lead-status.md` predates the latest merges. The lead updates this at every base sync.
 
-- **Frozen: the open mobile-launch Antigravity lane** (`antigravity/mobile-launch-rt-store-design`, not merged). Every file in the "Your file lane" section of that folder's `handoff-antigravity.md`. Those that touch this plan most, under `apps/mobile/src/`: `learnerProfile.tsx`, `speak.ts`, `components/SwitchScan.tsx`, `components/lessonShell.tsx` (feedback banners and sheets), `components/lessonShellW2.tsx`, `components/LessonChat.tsx`, `components/LearnerBits.tsx`, `components/today/**`, `components/kindergarten/**`, `screens/HomeworkSession.tsx`, `screens/Settings.tsx`, and the therapist, caregiver and teacher screens it lists; also the `packages/brand/**` contrast tests.
-- **Frozen: open mobile-launch lead items.** `apps/mobile/src/screens/Calm.tsx` and `Quizzes.tsx` (RT-32), `TeacherSyllabus.tsx` (RT-24), the therapist learner view (RT-04).
-- **Not frozen: the mobile-launch Devin lane**, which has merged into the base branch in two passes, the second at `04ad0c7b`, with A8, A11 and A17 closed (`report-devin.md`). Read that report before changing `TutorStage.tsx`, `SpecialNeeds.tsx`, `LearnerDetail.tsx` or `Complete.tsx`.
-- **Released since setup:** none yet.
+- **Frozen: the therapist screens** (`apps/mobile/src/screens/Therapist*.tsx`). The mobile-launch lead still owes the RT-04 therapist view of a learner's Feelings check-ins.
+- **Frozen: `apps/mobile/src/components/stage/CodeGridNative.tsx` and `InkCanvasNative.tsx`.** The mobile-launch Antigravity report asks its lead to raise their 42-point controls to the minimum target.
+- **Take care: mobile copy and tests.** The mobile-launch lead's RT-63 copy burn-down and RT-44 test review can touch any screen. New mobile text goes through the message catalogs (`apps/mobile/scripts/audit-hardcoded-copy.mjs` fails on new hard-coded copy), and control arrows use `DirArrow` or `useArrow` (`apps/mobile/src/components/DirArrow.tsx`).
+- **Released at this sync:** every file in the mobile-launch Antigravity lane (merged at `d7af9272`), including `learnerProfile.tsx`, `speak.ts`, `SwitchScan.tsx`, `lessonShell.tsx`, `LessonChat.tsx` and `LearnerBits.tsx`; `TeacherSyllabus.tsx` (RT-24, `4654adf3`); `Calm.tsx` and `Quizzes.tsx` (RT-32, `354d4797`). Before changing a file either mobile-launch lane changed, read `report-antigravity.md` or `report-devin.md` in that folder and keep the behaviour it describes.
 
 ## Bad-data counts
 
@@ -195,9 +196,9 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 
 ## Handoff log
 
-### Claude Code (planning session), 2026-12-05 22:01 UTC, setup
-Commits: `fd91c382` merges `claude/charming-pasteur-fm2wzq` (at `04ad0c7b`, containing `main` at `fbbe8401`) into `ccr-ecadec0d-o88v9d`; the agent pack commit follows.
-Done: the owner accepted all decisions D1-D17. Audit revision 3 re-checked every citation in files the base branch changed (CS2 mostly fixed by RT-04; AT3, AT4 and CS7 line numbers moved). WEB-DB-01 withdrawn. This board seeded.
+### Claude Code (planning session), 2026-12-05 22:08 UTC, setup
+Commits: `fd91c382` merges `claude/charming-pasteur-fm2wzq` (at `04ad0c7b`, containing `main` at `fbbe8401`) into `ccr-ecadec0d-o88v9d`; `eb5eafd5` adds the agent pack; `5a301891` merges the base branch again at `354d4797`, after the mobile-launch Antigravity lane merged into it; the pack update follows.
+Done: the owner accepted all decisions D1-D17. Audit revision 3 re-checked every citation in files the base branch changed, at both syncs (CS2 mostly fixed by RT-04; AT3, AT4, CS7, the CS1 mobile citation and a section 11 citation moved; no finding changed). WEB-DB-01 withdrawn. Most mobile files released (see "Mobile-launch boundary"). Next free migration numbers unchanged: `0476` and `0076`. This board seeded.
 For everyone: read `README.md`, `TEAM-PLAN.md` and `DECISIONS.md` in this folder before your prompt's tasks.
 Requests: none.
 Open questions: none.

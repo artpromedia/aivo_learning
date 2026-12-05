@@ -1,11 +1,11 @@
 # Special-needs coverage red team: who the platform actually serves
 
 - Date: 2026-12-05
-- Code audited: `main` at `fbbe8401` (merge of PR #550); revision 3 re-checked against `claude/charming-pasteur-fm2wzq` at `04ad0c7b`
+- Code audited: `main` at `fbbe8401` (merge of PR #550); revision 3 re-checked against `claude/charming-pasteur-fm2wzq` at `04ad0c7b`, then at `354d4797`
 - Method: five read-only audits ran in parallel (learner model, condition supports in the learner runtime, content coverage, adult and IEP workflow, and the existing red-team and release docs), and I read the central code paths myself. Findings marked **[checked]** were re-read by the lead at the cited lines. The rest carry the evidence the audits recorded; every agent re-verifies the findings its tasks touch before changing code. Content counts come from loading all 342 registered seed packs at runtime (36,390 activities).
 - Companion: `docs/release/2026-12-05-special-needs-fix-agent-prompts.md` (four-agent fix plan)
 - Revision 2 (same day): adds a category-by-category coverage check (section 12), the findings it produced (section 13) and a database audit (section 14). Three of the new findings are P0 and are added to the verdict.
-- Revision 3 (same day): the fix plan now builds on `claude/charming-pasteur-fm2wzq` at `04ad0c7b`, the mobile-launch integration branch, which contains `main` at `fbbe8401` plus 71 commits. I re-checked every citation that points into a file that branch changed. CS2 is mostly fixed there (RT-04), and three line numbers moved (AT3, AT4, CS7). No other cited line changed.
+- Revision 3 (same day): the fix plan now builds on `claude/charming-pasteur-fm2wzq` at `04ad0c7b`, the mobile-launch integration branch, which contains `main` at `fbbe8401` plus 71 commits. I re-checked every citation that points into a file that branch changed. CS2 is mostly fixed there (RT-04), and three line numbers moved (AT3, AT4, CS7). No other cited line changed. Later the same day that branch moved to `354d4797`, which merged the mobile-launch Antigravity lane; I re-checked again, and two more cited ranges moved (`learnerProfile.tsx` in CS1 and `SwitchScan.tsx` in section 11) with no finding changed.
 
 ## 1. What the product has to do
 
@@ -166,7 +166,7 @@ No symbol images ship in the repo, no symbol set is licensed or referenced, and 
 - The lesson root sets `--learner-font-family`, but only homework reads it (`HomeworkWorkspace.tsx:970`, `HintLadderCard.tsx:102`).
 - No dyslexia-friendly face ships: `apps/web/src/app/fonts` holds DM Sans, Fredoka, JetBrains Mono, Manrope, Nunito and Quicksand, while `apps/web/src/lib/a11y/accessibility-profile.ts:33` says Atkinson Hyperlegible is loaded.
 - learning-svc reads `dyslexiaFont` (the contract field is `dyslexiaFriendlyFont`) and maps it to `large_text` (`services/learning-svc/src/services/support-delivery.ts:107`).
-- Mobile ignores the preference (`apps/mobile/src/learnerProfile.tsx:127-133`); its local toggle changes spacing only.
+- Mobile ignores the preference (`apps/mobile/src/learnerProfile.tsx:149-153`); its local toggle changes spacing only.
 Word-synchronised read-aloud highlighting exists (`webMediaPort.ts:85`, `StageAudioControls.tsx:53-59`) but only behind `learnerStageV1`, which is off by default.
 
 **CS2. The Special Needs page invented mastery and content.** (P0 on `main`; new writes fixed on the base branch) **[checked]**
@@ -232,7 +232,7 @@ The form offers `three_consecutive_below_aimline`, `three_consecutive_above_aiml
 - Diagnoses are filtered out of goal text before it reaches the generator (`iep-goal-summary.ts:146`); the IEP assistant refuses eligibility, diagnosis and placement decisions (`policy.ts:36-78`).
 - Care-team access is deny-by-default and tied to an active service assignment (`authz.ts:1-35`); teachers see a minimal projection (`teacher-projection.ts:8-23`).
 - The target grade is never lowered by delivery level (`curriculum-target.ts:9-13`), and the UI register follows age.
-- One- and two-switch scanning works inside lessons on web and mobile; native switch users go through the OS switch control (`SwitchScan.tsx:127-136`).
+- One- and two-switch scanning works inside lessons on web and mobile; native switch users go through the OS switch control (`SwitchScan.tsx:141-150`).
 - Items are untimed, breaks are untimed, and save-and-exit works.
 - The Calm hub (nine tools, pinned in navigation) and "Get my adult" with honest sent, queued and no-adult states.
 - Choice order is shuffled per activity; access barriers no longer count toward the baseline skip streak (`packages/adaptive-baseline/src/index.ts:163-172`); a motor-access answer no longer makes a child PRE_SYMBOLIC (B-01).

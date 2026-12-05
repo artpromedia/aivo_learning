@@ -23,9 +23,9 @@ The exact path lists are in each prompt's FILE OWNERSHIP section and in `COORDIN
 
 ## Working beside the mobile-launch effort
 
-A mobile-launch fix effort (`docs/agent-handoff/mobile-launch-redteam-2026-12-05/`) is still running on the base branch. Its Devin lane has merged; its Antigravity lane (`antigravity/mobile-launch-rt-store-design`) has not, and its lead has open items on some mobile files (`lead-status.md` in that folder).
+A mobile-launch fix effort (`docs/agent-handoff/mobile-launch-redteam-2026-12-05/`) is still running on the base branch. Its Devin and Antigravity lanes have both merged into the base branch, and its lead still has open items on a few mobile files.
 
-- Any `apps/mobile` file in that open Antigravity lane, or with an open item in its lead status, is frozen for this team. The lead keeps the current list in the "Mobile-launch boundary" section of `COORDINATION.md` and releases files as that work reaches the integration branch.
+- Any `apps/mobile` file with an open mobile-launch item is frozen for this team. The lead keeps the current list in the "Mobile-launch boundary" section of `COORDINATION.md` and releases files as that work reaches the integration branch.
 - Antigravity does the web part of a task first and marks a frozen mobile part as blocked on the board.
 - That effort's decisions are written "mobile-launch D3" and so on. D1 to D17 in this pack are the special-needs decisions.
 - Two of its decisions shape this plan: mobile-launch D3 keeps the Special Needs page (so D10 routes its tabs to the real lesson path rather than removing it), and its RT-04 work already stopped that page's self-report mastery writes and canned plans (so CS2 shrinks to a re-check of past mastery, WEB-DB-02).
