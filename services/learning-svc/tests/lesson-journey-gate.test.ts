@@ -213,7 +213,10 @@ test("V1: drift needs a recognised concept on both sides and no shared one", () 
   assert.equal(objectiveDriftOf("Find the unit rate for one shirt", "Compute a unit rate from a total cost"), false);
   // Unreadable on either side is never drift.
   assert.equal(objectiveDriftOf("Find the cost of one item using equal groups", "Compute a unit rate from a total cost"), false);
-  assert.equal(objectiveDriftOf("Add fractions with like denominators", "Explain the main idea of a passage"), false);
+  assert.equal(objectiveDriftOf("Add fractions with like denominators", "Follow a two-step classroom routine"), false);
+  // CX9 gave the gate ELA concept families, so a main-idea objective is now
+  // readable, and a fractions lesson served for it is drift.
+  assert.equal(objectiveDriftOf("Add fractions with like denominators", "Explain the main idea of a passage"), true);
 });
 
 test("V1: the reviewer judges the contract objective, not the lesson's own wording", async () => {
