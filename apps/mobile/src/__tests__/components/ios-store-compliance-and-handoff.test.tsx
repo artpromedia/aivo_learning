@@ -168,4 +168,17 @@ describe("B9 (RT-22, RT-23, RT-24): platform store compliance and App Link brows
       ),
     );
   });
+
+  it("RT-24: requireCustomTabs fails closed on Android when no Custom Tabs browser exists", async () => {
+    Platform.OS = "android";
+    const { openExternal } = jest.requireActual<typeof import("@mobile/lib/openExternal")>("@mobile/lib/openExternal");
+    jest.mocked(WebBrowser.getCustomTabsSupportingBrowsersAsync).mockResolvedValueOnce({
+      browserPackages: [], servicePackages: [], preferredBrowserPackage: undefined, defaultBrowserPackage: undefined,
+    } as never);
+    const onLaunched = jest.fn();
+    await expect(openExternal("https://app.aivolearning.com/teacher/syllabus", { requireCustomTabs: true, onLaunched }))
+      .rejects.toThrow("no_custom_tabs_browser");
+    expect(WebBrowser.openBrowserAsync).not.toHaveBeenCalled();
+    expect(onLaunched).not.toHaveBeenCalled();
+  });
 });

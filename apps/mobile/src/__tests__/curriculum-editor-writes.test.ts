@@ -135,11 +135,12 @@ test("Save & check validates the revision the save returned", () => {
 test("the web handoff saves first and opens exactly this version", () => {
   const src = screenSrc();
   assert.match(src, /const path = `\/teacher\/syllabus\?versionId=\$\{versionId\}`;/);
-  assert.match(src, /WebBrowser\.openBrowserAsync\(/);
+  // RT-24: the shared helper, failing closed on Android when no Custom Tabs browser exists.
+  assert.match(src, /await openExternal\(url, \{\n\s*requireCustomTabs: true,/);
   const start = src.indexOf("const openOnWeb = async");
   const body = src.slice(start, src.indexOf("const refreshAfterHandoff", start));
   const save = body.indexOf("await saveAtRevision()");
-  const open = body.indexOf("openHandoffBrowser(");
+  const open = body.indexOf("openExternal(");
   assert.ok(save > -1 && open > save, "a dirty draft is saved before the browser opens");
   assert.match(body, /if \(!rev\) \{\n\s*setHandoff\("saveFailed"\);\n\s*return;/, "a failed save aborts the handoff");
   assert.ok(!/Sync now|syncNow/.test(src), "class sync stays admin-scoped: no teacher sync control");
