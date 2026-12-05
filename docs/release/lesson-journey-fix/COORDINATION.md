@@ -124,7 +124,7 @@ Ask the lead for a number before writing a migration.
 | AG2 | I2 (screen) | Antigravity | 3 | done | `cbe9f5e3` |
 | AG3 | U3, U5 (teacher UI) | Antigravity | 2 | done | `37be79e6`, `1b850fbc` |
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | done | `d99602d8` |
-| AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff` |
+| AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff`, `c79f2564` |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
 | AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
@@ -281,4 +281,13 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Backend dependencies / open questions:
   - **Devin (DV3 -> AG4)**: `ParentHomeCurriculumFlow` reads `flags.parentHomeschoolCurriculum === true` from `GET /api/bff/identity/api/users/me/flags` (matching `TeacherCurriculumPageClient`'s `teacherWillTeachPreview` pattern). Because `06cd2acd` added `isParentHomeschoolCurriculumEnabled` inside `family-svc` without registering `parentHomeschoolCurriculum` in `@aivo/feature-flags` / `identity-svc`'s `/api/users/me/flags`, please expose `parentHomeschoolCurriculum` in `/api/users/me/flags` (or add a boolean capability flag on `GET /api/family/learners/:learnerId/curriculum-hub`) so the web UI can detect when DV3 is enabled in staging/prod.
   - **Remaining blocked Antigravity tasks**: `AG1` waits on Claude Code's `CC5` (instructional-target route); `AG6` waits on Devin's `DV8` (blocked on `CX7`); `AG8` waits on Devin's `DV11` (blocked on `CX7`). Ready to implement immediately once those land.
+
+### Antigravity, 2026-12-05 03:36 UTC, AG5 follow-up (migration 0474)
+
+- Commit: `c79f2564` — audited all web and mobile screens rendering `learner.country`. Fixed the one screen with a `"US"` fallback (`apps/web/src/app/admin/district/learners/[id]/page.tsx`): `CurriculumOverride` now renders `current.country` with `emptyValue={t("notRecorded")}` when `null` and initializes the override input to `""` (`placeholder={t("notRecorded")}`) instead of `"US"`. Added regression test `apps/web/src/app/admin/district/learners/[id]/__tests__/null-country.ag5.test.tsx`.
+- Verification: `null-country.ag5.test.tsx`: 1 passed; `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+- Acknowledged for next turn:
+  - **AG4**: ready to switch `ParentHomeCurriculumFlow` to Devin's `family-svc` availability field on the parent curriculum read (dropping the client-side flag/eligibility check while keeping `409 school_enrolled` handling) as soon as Devin posts the field name.
+  - **AG1**: ready to wire `apps/web/src/server/services/adaptive-plan/composer.ts` as soon as `CC5` lands.
+
 
