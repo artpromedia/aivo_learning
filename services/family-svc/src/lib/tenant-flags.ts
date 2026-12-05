@@ -222,7 +222,7 @@ export async function isParentHomeschoolCurriculumEnabled(
     }
   }
 
-  return readBooleanFromSource(env, "CURRICULUM_PARENT_HOMESCHOOL_ENABLED", false);
+  return readBooleanFromSource(env, "AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL", false);
 }
 
 /**

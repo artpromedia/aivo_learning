@@ -9,7 +9,7 @@ const SKIP = dbSuiteSkip();
 const STORAGE_DIR = mkdtempSync(path.join(tmpdir(), "dv3-parent-curriculum-"));
 const originalStorageDir = process.env.SYLLABUS_STORAGE_DIR;
 const originalS3Bucket = process.env.SYLLABUS_S3_BUCKET;
-const originalFeatureFlag = process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED;
+const originalFeatureFlag = process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL;
 process.env.SYLLABUS_STORAGE_DIR = STORAGE_DIR;
 delete process.env.SYLLABUS_S3_BUCKET;
 
@@ -20,7 +20,7 @@ const originalNodeEnv = process.env.NODE_ENV;
 async function bootstrap() {
   if (shared) return shared;
   process.env.NODE_ENV = "test";
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "true";
   const Fastify = (await import("fastify")).default;
   const schema = await import("@aivo/db");
   const { initKeys } = await import("@aivo/security");
@@ -44,8 +44,8 @@ after(async () => {
   rmSync(STORAGE_DIR, { recursive: true, force: true });
   if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
   else process.env.NODE_ENV = originalNodeEnv;
-  if (originalFeatureFlag === undefined) delete process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED;
-  else process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = originalFeatureFlag;
+  if (originalFeatureFlag === undefined) delete process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL;
+  else process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = originalFeatureFlag;
   if (originalStorageDir === undefined) delete process.env.SYLLABUS_STORAGE_DIR;
   else process.env.SYLLABUS_STORAGE_DIR = originalStorageDir;
   if (originalS3Bucket === undefined) delete process.env.SYLLABUS_S3_BUCKET;
@@ -112,8 +112,8 @@ async function hubRequest(app: any, user: any, tenantId: string, learnerId: stri
 test("DV3: flag-off, non-guardian, and enrolled learners are refused", { skip: SKIP }, async () => {
   const { app, db, schema } = await bootstrap();
   const { tenant, parent, learner } = await world(db, schema);
-  const off = process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED;
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "false";
+  const off = process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL;
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "false";
   const flagOff = await parentRequest(
     app,
     parent,
@@ -123,7 +123,7 @@ test("DV3: flag-off, non-guardian, and enrolled learners are refused", { skip: S
     {},
   );
   assert.equal(flagOff.statusCode, 404);
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = off ?? "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = off ?? "true";
 
   const [otherParent] = await db
     .insert(schema.users)
@@ -217,8 +217,8 @@ test("DV3: flag-off, non-guardian, and enrolled learners are refused", { skip: S
 test("DV3 hub: parent-home verdict is disabled when the feature flag is off", { skip: SKIP }, async () => {
   const { app, db, schema } = await bootstrap();
   const { tenant, parent, learner } = await world(db, schema);
-  const oldFlag = process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED;
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "false";
+  const oldFlag = process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL;
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "false";
   const response = await hubRequest(app, parent, tenant.id, learner.id);
   assert.equal(response.statusCode, 200, response.body);
   assert.deepEqual(response.json().parentHomeCurriculum, {
@@ -230,13 +230,13 @@ test("DV3 hub: parent-home verdict is disabled when the feature flag is off", { 
     state: null,
     standardsStandIn: null,
   });
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = oldFlag ?? "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = oldFlag ?? "true";
 });
 
 test("DV3 hub: homeschool owner receives an eligible parent-home verdict", { skip: SKIP }, async () => {
   const { app, db, schema } = await bootstrap();
   const { tenant, parent, learner } = await world(db, schema);
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "true";
   const response = await hubRequest(app, parent, tenant.id, learner.id);
   assert.equal(response.statusCode, 200, response.body);
   assert.deepEqual(response.json().parentHomeCurriculum, {
@@ -259,7 +259,7 @@ test("DV3 hub: active classroom enrollment blocks parent-home eligibility", { sk
     .values({ schoolId: school.id, tenantId: tenant.id, name: uniq("classroom"), teacherId: teacher.id } as any)
     .returning();
   await db.insert(schema.classroomEnrollments).values({ classroomId: classroom.id, learnerId: learner.id } as any);
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "true";
   const response = await hubRequest(app, parent, tenant.id, learner.id);
   assert.equal(response.statusCode, 200, response.body);
   assert.deepEqual(response.json().parentHomeCurriculum, {
@@ -286,7 +286,7 @@ test("DV3 hub: an accepted teacher link blocks parent-home eligibility without s
     acceptedAt: new Date(),
     source: "parent_invited",
   } as any);
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "true";
   const response = await hubRequest(app, parent, tenant.id, learner.id);
   assert.equal(response.statusCode, 200, response.body);
   assert.equal(learner.schoolId, null);
@@ -313,7 +313,7 @@ test("DV3 hub: a read-only caregiver receives not_owner", { skip: SKIP }, async 
     status: "ACCEPTED",
     acceptedAt: new Date(),
   } as any);
-  process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = "true";
+  process.env.AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL = "true";
   const response = await hubRequest(app, caregiver, tenant.id, learner.id, "CAREGIVER");
   assert.equal(response.statusCode, 200, response.body);
   assert.equal(response.json().readOnly, true);
