@@ -1,0 +1,64 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/CurriculumSourceHonesty.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/CurriculumSourceHonesty",
+  "definitions": {
+    "CurriculumSourceHonesty": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "aligned",
+            "label_only",
+            "stand_in",
+            "fallback"
+          ]
+        },
+        "fallbackUsed": {
+          "type": "boolean"
+        },
+        "standardsStandIn": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "framework": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "framework",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unverifiedStandards": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "state",
+        "fallbackUsed",
+        "standardsStandIn",
+        "unverifiedStandards"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

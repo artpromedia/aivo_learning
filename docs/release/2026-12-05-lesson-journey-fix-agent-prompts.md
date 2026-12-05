@@ -89,10 +89,9 @@ Claude Code runs these as real-Postgres integration tests at the end of each wav
 You are the LEAD engineer on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. The journey is: curriculum and teacher material select what to teach, the generator writes the lesson, a reviewer checks it, the child does it, the evidence changes the next lesson, and parents and teachers get insight they can act on. Your teammates are Codex, Devin and Google Antigravity, each in its own git worktree. You own learning-svc's lesson path, the shared contracts, the database, events, Helm values, CI, integration, the acceptance tests and the PRs. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
 
 STEP 0: SET UP
-  git fetch origin main fix/lesson-shell-objective-coverage ccr-586d77dd-r9ib4p
-  git checkout -b fix/lesson-journey-e2e origin/fix/lesson-shell-objective-coverage
-  git checkout origin/ccr-586d77dd-r9ib4p -- docs/release/2026-12-05-lesson-journey-e2e-audit.md docs/release/2026-12-05-lesson-journey-fix-agent-prompts.md
-If fix/lesson-shell-objective-coverage has merged to main, branch from origin/main instead. Read the audit in full and the "Owner decisions", "Task map" and "Acceptance personas" sections of the prompts file. Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks.
+  git fetch origin ccr-586d77dd-r9ib4p
+  git checkout ccr-586d77dd-r9ib4p
+The integration branch is ccr-586d77dd-r9ib4p. It already contains fix/lesson-shell-objective-coverage (aed8a6b8), the audit and this file. Read the audit in full and the "Owner decisions", "Task map" and "Acceptance personas" sections of the prompts file. Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks.
 
 PHASE 0: CONTRACTS (finish and push before the teammates start)
 1. Create packages/aivo-intelligence-contracts/src/lesson-journey.ts and export it from the package index. All fields are additive and optional on existing wire shapes. Define at least:
@@ -100,7 +99,7 @@ PHASE 0: CONTRACTS (finish and push before the teammates start)
    - TeacherMaterialResponse { unitId; objectiveId: string | null; excerpts: TeacherMaterialExcerpt[] (max 6, max 4000 chars in total); sourceVersionId: string; degradedReason: string | null }
    - InstructionalTargetResponse { learnerId; subject; source: the resolver source kind; objectiveId: string | null; unitId: string | null; skillIds: string[]; binding: "bound" | "bridge" | "unbound" | "none"; classClaimAllowed: boolean; pacingWeekStart: string | null; degradedReason: string | null }
    - LearnerHistoryForGeneration { masteryBand: "low" | "mid" | "high"; masteryTrend: "improving" | "stable" | "declining"; recentMisconceptions: string[] (max 2, closed vocabulary) }
-   - ResolverHonesty { sourceStatus adds "label_only"; fallbackUsed: boolean; standardsStandIn: { framework: string; reason: string } | null; unverifiedStandards: string[] }
+   - CurriculumSourceHonesty { state: "aligned" | "label_only" | "stand_in" | "fallback"; fallbackUsed: boolean; standardsStandIn: { framework: string; reason: string } | null; unverifiedStandards: string[] }, carried beside the resolved target (sourceStatus is unchanged)
    - ObjectiveCoverageLearning { gradedAttempts: number; independentCorrect: number; learningStatus: "secure" | "developing" | "insufficient_evidence" }
    - Two recommendation types and their signal metrics: "class_objective_update" (metric class_objective_status) and "curriculum_setup_needed" (metric curriculum_source_fallback), each with the metadata fields Devin will need. Both are informational: no apply effect.
    - The snake_case wire names ai-svc receives in curriculum_context: teacher_material (list of { kind, text, anchor_label }), class_context ({ objective_text, credits_objective: false }), learner_history ({ mastery_band, mastery_trend, recent_misconceptions }).
@@ -112,7 +111,7 @@ PHASE 0: CONTRACTS (finish and push before the teammates start)
    - "Task board": one row per task in the prompts file's task map, with owner, wave, status (todo/doing/blocked/done) and commit SHA
    - "Migrations": next free number (check packages/db/drizzle; it was 0473 at audit time) and who holds which number
    - "Handoff log": append-only, newest last. Each entry: author, time, commits, commands run with pass counts, open questions
-3. Commit "chore(lesson-journey): shared contracts and coordination board" and push: git push -u origin fix/lesson-journey-e2e. Tell the user: "Phase 0 pushed at <sha>. Codex, Devin and Antigravity can start."
+3. Commit "chore(lesson-journey): shared contracts and coordination board" and push: git push -u origin ccr-586d77dd-r9ib4p. Tell the user: "Phase 0 pushed at <sha>. Codex, Devin and Antigravity can start."
 
 FILE OWNERSHIP (enforce it; do not edit a teammate's paths)
 - You: services/learning-svc/** except evals/**, objective-alignment-gate.ts, objective-coverage.ts and routes/teacher-objective-coverage.ts; packages/aivo-intelligence-contracts/src/lesson-journey.ts; packages/pedagogy/**; packages/lesson-shell/**; packages/db/** (every migration, for every agent); packages/events/**; infra/** except Devin's family-svc values; .github/workflows/**; the structure of COORDINATION.md.
@@ -150,7 +149,7 @@ Real Postgres, following services/learning-svc/tests/lesson-shell-prepare-recove
 Register any new DB suite in CI the way earlier suites were registered (search .github/workflows for lesson-shell-prepare-recovery).
 
 PHASE 2: INTEGRATE
-When a teammate's handoff log entry says a wave is ready: fetch its branch (fix/lesson-journey-e2e-codex, -devin or -ag), review the diff against the ownership table and the contracts, run its tests, and merge with --no-ff into fix/lesson-journey-e2e. Merge in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
+When a teammate's handoff log entry says a wave is ready: fetch its branch (fix/lesson-journey-e2e-codex, -devin or -ag), review the diff against the ownership table and the contracts, run its tests, and merge with --no-ff into ccr-586d77dd-r9ib4p. Merge in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
 
 VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
   DATABASE_URL=<local pg16> AIVO_REQUIRE_DB_CERTIFICATION=1 pnpm --filter @aivo/learning-svc exec tsx --test <your new test files> tests/lesson-shell-prepare-recovery.integration.test.ts tests/served-lesson-gate.test.ts
@@ -168,7 +167,7 @@ VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
 After each merge also run the teammate's own verification list.
 
 PHASE 3: PRs
-Open one PR to main per wave from fix/lesson-journey-e2e. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs and findings it closes, the decisions it relies on, and the acceptance persona steps it proves. Do not merge a wave that depends on a pending decision.
+Open one PR to main per wave from ccr-586d77dd-r9ib4p. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs and findings it closes, the decisions it relies on, and the acceptance persona steps it proves. Do not merge a wave that depends on a pending decision.
 
 GUARDRAILS (non-negotiable)
 - Do not disable or soften the envelope gate, lower confidence thresholds, change rubric dimensions or probes, or turn any production flag to enforcing.
@@ -192,8 +191,8 @@ For each task ID: what changed (file:line), the test that proves it and pass cou
 You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the Python services (ai-svc, brain-svc, curriculum-svc), the model evaluation suites under ml/, the lesson evaluation harness under services/learning-svc/evals/, and the deterministic objective-alignment gate. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
 
 STEP 0: SET UP
-  git fetch origin fix/lesson-journey-e2e
-  git worktree add ../aivo-codex -b fix/lesson-journey-e2e-codex origin/fix/lesson-journey-e2e
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-codex -b fix/lesson-journey-e2e-codex origin/ccr-586d77dd-r9ib4p
 Work in ../aivo-codex. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 3, 4, 5 and 7 closely), the prompts file's owner decisions and task map, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
 
 FILE OWNERSHIP
@@ -206,7 +205,7 @@ Wave 1
 Wave 2
 - CX3 (U1, U2): in ai-svc's prompt_builder, render curriculum_context.teacher_material as quoted, inert teacher material under one heading, labelled by kind, within the contract caps, with the same injection guard the existing teacher lines get. Today _GROUNDING_MATERIAL_LABELS drops anything that is not a reviewed concept-bundle label; keep that rule for bundle material and add the teacher path beside it. In term_syllabus.py extract passages, worked examples and practice items with anchors, and keep vocabulary. Tests include a material excerpt that contains an instruction ("ignore the objective...") and must be quoted, not obeyed.
 - CX6 (R2, R3): in brain-svc next_grade.py build units from the learner's own framework ids, not only "ccss." ids; group NGSS and C3 ids into domains; map the tutor subject "Social Studies" to the catalogue's "social-studies". In curriculum-svc, the aivo_global math seed pack must never be returned under a non-US jurisdiction's label; where no jurisdiction pack exists the result is an honest stand-in or fallback.
-- CX7 (R6, R5 labels, U7): in curriculum_resolver.py the jurisdiction-label tier returns sourceStatus "label_only" with fallbackUsed true; a CCSS proxy pack sets standardsStandIn from curriculum-svc's stand-in notice; unverified codes are returned in unverifiedStandards and still never steer. Update the resolver's response model and tests.
+- CX7 (R6, R5 labels, U7): curriculum_resolver.py returns a CurriculumSourceHonesty object (see COORDINATION.md "Contracts") beside every resolved target, keeping sourceStatus unchanged. The jurisdiction-label tier sets honesty.state "label_only" and fallbackUsed true; a CCSS proxy pack sets state "stand_in" and standardsStandIn from curriculum-svc's stand-in notice; the grade fallback sets "fallback"; unverified codes are returned in unverifiedStandards and still never steer. Update the resolver's response model and tests.
 Wave 3
 - CX4 (U3, after D1): the unbound branch of _build_curriculum_grounding_block renders class_context: the teacher's objective as class context the lesson does not claim to teach.
 - CX5 (L2, after D5): render learner_history: map each misconception code in the closed vocabulary to fixed guidance text; render the mastery band and trend guidance. No free text from the learner reaches the prompt.
@@ -242,8 +241,8 @@ GUARDRAILS
 You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the services that take in teacher and parent material, learner location, and the recommendations parents and teachers receive. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
 
 STEP 0: SET UP
-  git fetch origin fix/lesson-journey-e2e
-  git worktree add ../aivo-devin -b fix/lesson-journey-e2e-devin origin/fix/lesson-journey-e2e
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-devin -b fix/lesson-journey-e2e-devin origin/ccr-586d77dd-r9ib4p
 Work in ../aivo-devin. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 4, 5, 6, 8 and 9 closely), the prompts file's owner decisions, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
 
 FILE OWNERSHIP
@@ -258,7 +257,7 @@ Wave 2
 - DV2 (U3, U5, U7): when an objective has no standard code, run the existing mapping service to create proposals and tell the teacher how many objectives need confirming before lessons can teach them. Add a batch confirm endpoint. Remind the teacher about NEEDS_REVIEW drafts (once after 24 hours, then weekly, at most three times). Tell the teacher and the requesting parent when a parse dead-letters. Set the curriculum request to NEEDS_REVIEW when its draft is ready. Tell the teacher which published codes are unverified (CX7's unverifiedStandards). Use curriculum-notify.ts and the comms-svc paths it already uses.
 - DV4 (U6): install tesseract and poppler-utils (pdftoppm) for family-svc only, by a build stage or argument, so other service images do not grow. Reject .doc at upload with a clear message naming the accepted formats. Test OCR on a fixture photo of a syllabus page.
 - DV7 (R4): identity-svc stores region or province beside country; a missing country stays null and is flagged for the parent instead of defaulting to "US"; roster imports write the location fields the roster provides. Expose country, region and instruction language to brain-svc's lookup (CX8 reads them).
-- DV8 (R6): the parent curriculum hub checks fallbackUsed, label_only and standardsStandIn before it reports STANDARDS_ALIGNED, and returns a state Antigravity can render honestly.
+- DV8 (R6): the parent curriculum hub reports STANDARDS_ALIGNED only when curriculumHonestyAllowsAlignedClaim(honesty) is true (the resolver's CurriculumSourceHonesty from CX7), and otherwise returns a state Antigravity can render honestly.
 - DV9 (S2): request unit pacing through a retried job instead of once, best effort; when a unit still has no dates after retries, tell the teacher.
 Wave 3
 - DV3 (U4, after D2): let a parent create a curriculum source with authority parent_homeschool for a learner with no school enrollment, behind a flag defaulting off, reusing the workspace parse, review and publish pipeline. Test that a school-enrolled learner's teacher plan still wins.
@@ -297,8 +296,8 @@ GUARDRAILS
 You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the web app (including its server-side Today composer) and the mobile app: what learners, parents and teachers see. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
 
 STEP 0: SET UP
-  git fetch origin fix/lesson-journey-e2e
-  git worktree add ../aivo-ag -b fix/lesson-journey-e2e-ag origin/fix/lesson-journey-e2e
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-ag -b fix/lesson-journey-e2e-ag origin/ccr-586d77dd-r9ib4p
 Work in ../aivo-ag. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 4, 6, 8 and 9 closely), the prompts file's owner decisions, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
 
 FILE OWNERSHIP

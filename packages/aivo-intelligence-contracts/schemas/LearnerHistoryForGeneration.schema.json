@@ -1,0 +1,45 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/LearnerHistoryForGeneration.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/LearnerHistoryForGeneration",
+  "definitions": {
+    "LearnerHistoryForGeneration": {
+      "type": "object",
+      "properties": {
+        "masteryBand": {
+          "type": "string",
+          "enum": [
+            "low",
+            "mid",
+            "high"
+          ]
+        },
+        "masteryTrend": {
+          "type": "string",
+          "enum": [
+            "rising",
+            "stable",
+            "declining",
+            "volatile",
+            "unknown"
+          ]
+        },
+        "recentMisconceptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.-]{1,95}$"
+          },
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "masteryBand",
+        "masteryTrend",
+        "recentMisconceptions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
