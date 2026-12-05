@@ -9,7 +9,7 @@
  * SLP scoring has no real ASR wired yet and this surface captures no audio to send one — recording
  * a trial honestly refuses instead of fabricating a score (see `scoringAvailable` and PORT-NOTES).
  */
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { type Actor, isReadScopedRole } from "../../core/rbac";
@@ -17,7 +17,7 @@ import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { readingItemFor, type ReadingLevel } from "./reading-sequence";
 import { PHONEMES, CUEING_LEVELS, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
-import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep, SelEmotionCode } from "@/lib/contracts/types";
+import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep, SelEmotionCode, SelCheckinEntry } from "@/lib/contracts/types";
 
 /** Learner participates in their OWN session; read-scoped roles use guardianIds; staff/admin tenant-scoped. */
 export async function canParticipate(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
@@ -246,6 +246,22 @@ async function recordSel(db: Db, actor: Actor, learnerId: string, emotion: strin
   return selState(code);
 }
 
+/**
+ * RT-04 (lead addendum): an adult the service admits sees the learner's recent check-ins
+ * (14 days, newest first, at most 30). These are the web store's rows; engagement-svc keeps a
+ * separate `sel_checkins` that this does not read.
+ */
+const CHECKIN_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
+async function recentCheckins(db: Db, actor: Actor, learnerId: string, now = Date.now()): Promise<SelCheckinEntry[]> {
+  const rows = await db.select().from(s.selCheckins)
+    .where(and(eq(s.selCheckins.tenantId, actor.tenantId), eq(s.selCheckins.learnerId, learnerId), gte(s.selCheckins.createdAt, new Date(now - CHECKIN_WINDOW_MS))))
+    .orderBy(desc(s.selCheckins.createdAt)).limit(30);
+  return rows.flatMap((r) => {
+    const code = selEmotionCode(r.emotion);
+    return code ? [{ code, at: new Date(r.createdAt).toISOString() }] : [];
+  });
+}
+
 // ---- combined read + record dispatcher ----
 export async function getSpecialNeeds(db: Db, actor: Actor, learnerId: string): Promise<SpecialNeedsData | null> {
   if (!(await canParticipate(db, actor, learnerId))) return null;
@@ -255,6 +271,7 @@ export async function getSpecialNeeds(db: Db, actor: Actor, learnerId: string): 
     slp: await slpSession(db, actor, learnerId),
     ef: await efPlan(db, actor, learnerId),
     sel: await selCheckin(db, actor, learnerId),
+    ...(actor.role === "learner" ? {} : { recentCheckins: await recentCheckins(db, actor, learnerId) }),
   };
 }
 

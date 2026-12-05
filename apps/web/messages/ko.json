@@ -23494,7 +23494,9 @@
         "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다",
         "sessionsNoReview": "{total}개 세션 중 {done}개 · 검토 날짜 미기록",
         "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
-        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록"
+        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록",
+        "feelingsTitle": "최근 기분",
+        "feelingsEmpty": "최근 14일 동안 기분 기록이 없어요."
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",

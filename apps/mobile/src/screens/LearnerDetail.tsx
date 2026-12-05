@@ -276,6 +276,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                           <GuardianPinReset parentId={currentUser.userId} requested={id} defaultOpen={false} />
                         </View>
                       ) : null}
+                      {role === "parent" && id ? <RecentFeelingsCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
                         : null}
@@ -1250,3 +1251,27 @@ const s = StyleSheet.create({
   teamName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
   teamEmail: { fontSize: 12, color: C.muted },
 });
+
+/** RT-04 (lead addendum): the learner's recent Feelings check-ins, read through the Special Needs route. */
+export function RecentFeelingsCard({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("mobile.pages.learnerDetail");
+  const tf = useTranslations("mobile.pages.specialNeeds");
+  const r = useData(() => api.getSpecialNeeds(learnerId), [learnerId], null);
+  if (r.status !== "success") return null;
+  const items = r.data?.recentCheckins ?? [];
+  return (
+    <View testID="learner-detail-feelings" style={{ marginTop: 16 }}>
+      <Text style={{ fontFamily: FONT.headingMd, fontSize: 17, color: C.ink }}>{t("feelingsTitle")}</Text>
+      {items.length === 0 ? (
+        <Text testID="learner-detail-feelings-empty" style={{ color: C.muted, marginTop: 6 }}>{t("feelingsEmpty")}</Text>
+      ) : (
+        items.map((c) => (
+          <View key={`${c.code}-${c.at}`} testID="learner-detail-feeling-row" style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: C.divider }}>
+            <Text style={{ color: C.ink, fontWeight: "700" }}>{tf(`feeling.${c.code}`)}</Text>
+            <Text style={{ color: C.muted }}>{new Date(c.at).toLocaleString()}</Text>
+          </View>
+        ))
+      )}
+    </View>
+  );
+}

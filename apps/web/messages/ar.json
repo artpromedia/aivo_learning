@@ -23494,7 +23494,9 @@
         "progressStale": "آخر قياس قبل أكثر من {days} يومًا — تحتاج إلى مراجعة",
         "sessionsNoReview": "{done} من {total} جلسات · لا يوجد تاريخ مراجعة مُسجَّل",
         "sessionsNoTotal": "{done} جلسات مُنجَزة · المراجعة التالية {review}",
-        "sessionsNoTotalNoReview": "{done} جلسات مُنجَزة · لا يوجد تاريخ مراجعة مُسجَّل"
+        "sessionsNoTotalNoReview": "{done} جلسات مُنجَزة · لا يوجد تاريخ مراجعة مُسجَّل",
+        "feelingsTitle": "المشاعر الأخيرة",
+        "feelingsEmpty": "لا توجد تسجيلات للمشاعر في آخر 14 يومًا."
       },
       "brainCloneWatch": {
         "confHigh": "ثقة عالية",
