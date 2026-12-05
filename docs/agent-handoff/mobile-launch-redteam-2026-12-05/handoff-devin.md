@@ -21,8 +21,8 @@ You own these files. Change nothing outside them except tests, the catalog names
 - `apps/mobile/src/components/PinPad.tsx`, `LearnerHeader.tsx`, `TutorSurfaceRenderer.tsx`, `lessonShell.tsx` (`CompleteCard` only; Antigravity edits the feedback banners in the same file), `apps/mobile/src/icons.tsx` (add glyphs only)
 - `apps/mobile/src/lib/lastLessonRewards.ts`, `src/navigation/navState.ts` (only if a guard change needs it)
 - `apps/web/src/lib/api/wire/transport.ts` and `base.ts` (RT-27 only; the web app shares them, so the change must be opt-in and leave web behaviour unchanged)
-- `apps/web/src/server/services/special-needs/service.ts` and its tests
-- Catalog namespaces (all 10 locale files): `mobile.learner.complete`, `mobile.pages.pinGate`, `mobile.components.pinPad`, `mobile.pages.login`, `mobile.accountEntry` (read-only reuse is fine), `mobile.pages.onboarding`, `mobile.pages.specialNeeds`, `learner.lesson`, the quiz namespace `Quizzes.tsx` already uses, the projects namespace `LearnerProjectWorkspace.tsx` already uses
+- `apps/web/src/server/services/special-needs/**` (service, a new sequence data file, tests), `apps/web/src/app/api/learn/special-needs/[learnerId]/route.ts`, `apps/web/src/components/learner/SpecialNeedsExperience.tsx` (only to keep it working with the code-based response), and the `SpecialNeedsData` types in `apps/web/src/lib/contracts/types.ts`
+- Catalog namespaces (all 10 locale files): `mobile.learner.complete`, `mobile.pages.pinGate`, `mobile.components.pinPad`, `mobile.pages.login`, `mobile.accountEntry` (read-only reuse is fine), `mobile.pages.onboarding`, `mobile.pages.specialNeeds`, `learner.specialNeeds`, `learner.lesson`, the quiz namespace `Quizzes.tsx` already uses, the projects namespace `LearnerProjectWorkspace.tsx` already uses
 - New Maestro flows under `apps/mobile/.maestro/flows/` named in the findings
 
 Antigravity owns `Settings.tsx`, `Billing.tsx`, `ClerkAuth.tsx`, `LinkRecovery.tsx`, `LearnerMyWork.tsx`, `ClassworkItem.tsx`, `TodayTasks.tsx`, `HomeworkSession.tsx`, `LearnerDownloads.tsx`, `LearnerSurfaces.tsx`, `Play.tsx`, `WebHandoff.tsx`, `ErrorBoundary.tsx`, `src/launch/**`, `speak.ts`, `navchrome.tsx`, `LearnerBits.tsx`, the staff screens and the design-system files. If you need a change there, write it under "Requests for the lead". Text arrows (`←`, `→`) in your files are left for the lead's RT-35 sweep; do not convert them.
@@ -97,15 +97,36 @@ Antigravity owns `Settings.tsx`, `Billing.tsx`, `ClerkAuth.tsx`, `LinkRecovery.t
 
 **Tests.** Jest: `LearnerDetail` shows the set/reset PIN action with entry v2 off; it calls `setLearnerPin` and refreshes the family memory.
 
-### A7 · RT-04 · P0 · Special Needs taps write a child's reading mastery
+### A7 · RT-04 · P0 · Special Needs practice is not launch quality: keep it and fix it
 
-**Evidence.** `SpecialNeeds.tsx:89` "Got it" posts a dyslexia attempt. `apps/web/src/server/services/special-needs/service.ts:57-66` adds 4% to `brainStates.masteryLevels.reading` per tap and publishes `EVENTS.MASTERY_UPDATED` (egressed to integrations). Ten taps on the same static word ("ship") add 40%. The SLP tab shows "Speech trial saved." (`SpecialNeeds.tsx:66`) while `recordSlp` writes only an audit row `slp_trial_unavailable` (`service.ts:145-170`). The screen is a learner nav destination (`packages/nav-registry/src/registry.ts:99`).
+**Decision D3 (2026-12-05): Special Needs stays in the learner menu.** It is a core part of the product. Do not remove the destination; bring all four tabs (Reading, Speech, Focus, Feelings) to launch quality. This is the largest item in your lane; if you run short of time, finish the server changes and the Reading and Speech tabs first and report the rest as partial.
+
+**Evidence (re-verified by the lead at `fbbe8401`).**
+1. **Reading.** Every learner gets the same lesson: sound "/sh/", word "ship", letters sh-i-p, label "Reading · Orton-Gillingham L3" (`apps/web/src/server/services/special-needs/service.ts:48-55`). "Got it" is the child's own claim, yet each tap adds 4% to `brainStates.masteryLevels.reading` and publishes `EVENTS.MASTERY_UPDATED` (`service.ts:57-66`). Ten taps add 40%. The card shows "{pct}% to gate {gate}" (`SpecialNeeds.tsx:81`). The data promises "Hear: sound plays", but the mobile screen never plays a sound: there is no `speak` call in `SpecialNeeds.tsx`.
+2. **Speech.** The server is honest: it writes no trial and returns `scoringAvailable: false` (`service.ts:92-95`, `:149-170`), and the web panel hides Record in that case (`apps/web/src/components/learner/SpecialNeedsExperience.tsx:132-152`). Mobile ignores the flag, always shows "Record trial" (`SpecialNeeds.tsx:121`), then shows "Speech trial saved." (`:65`).
+3. **Focus.** The first read creates a "Book report, due Friday" plan with four invented steps for every learner (`service.ts:173-185`; `ensureEfPlan` runs inside `getSpecialNeeds`). A child with no book report is shown one, and a read writes a row.
+4. **Feelings.** Check-ins are stored (`service.ts:213-218`), but no screen on web or mobile reads them; nothing calls engagement-svc `GET /api/engagement/sel/checkins/:learnerId`. A child who taps "Worried" or "Sad" gets a text reply and no adult ever sees it. The English label is the stored value.
+5. **Copy and access.** The header reads "Dyslexia, speech, focus, and SEL supports sync with the learning backend." (`mobile.pages.specialNeeds.sub`). Server strings (skill label, speech feedback, Focus titles, Feelings replies) are English in every locale. The tabs have no selected state, and the controls are not `ScanTarget`s.
 
 **Required behaviour.**
-- Server: `recordDyslexia` records the attempt as practice evidence only (audit or evidence row). It never writes `brainStates.masteryLevels` and never publishes `MASTERY_UPDATED`. Mastery stays with the scorer.
-- Client: the SLP action shows an honest unavailable state and never the "saved" banner when nothing was saved. Remove developer and clinical copy from the learner view (the "sync with the learning backend" header, "{pct}% to gate {gate}", the "Dyslexia" mode label). If a learner-safe version is not possible in this pass, remove the destination from the learner drawer and say so in your report (README decision D3 lets the lead pick).
+- **Server (`service.ts`, serves web and mobile).**
+  - A learner's own "Got it" is practice evidence: write an audit or evidence row, never `brainStates.masteryLevels`, never `MASTERY_UPDATED`. When an adult in scope runs the session for the learner (`canParticipate` already allows teachers, therapists and guardians), record the attempt as observed evidence through the path the mastery scorer already reads. If no such path exists, keep it audit-only and say so in your report; do not invent a scorer.
+  - Serve Reading items from a short ordered sequence (sound, word, letters, level) chosen by the learner's practice count, not one fixed word. Put the sequence in one data file next to `phonemes.ts`, keep "/sh/ ship" as one item, and mark the file "needs specialist review" (decision D9).
+  - Stop creating a default Focus plan on read. Return no plan when no adult has created one. Treat existing rows that exactly match the old seed (title "Book report" with the four default steps) as no plan; do not delete data. Report how you detect them.
+  - Return codes instead of English for the skill label, speech feedback, Feelings options and replies, and store Feelings as a stable code (`happy`, `calm`, `worried`, `sad`, `frustrated`, `tired`). Keep the response shape backward-compatible for the web panel or update the panel in the same commit.
+- **Mobile (`SpecialNeeds.tsx`).**
+  - Reading: tapping the word or a sound box reads it aloud with `speak`; add a "Hear it" button. Remove "% to gate" from the child view. Translate the skill label from its code.
+  - Speech: respect `scoringAvailable` exactly as the web does. When it is false, the tab is a practice card (target word, placement cue, "Hear it" model) with no Record button and no "saved" message.
+  - Focus: show the adult-made plan, or an empty state ("No plan yet. Your teacher or grown-up can add one.").
+  - Feelings: localized labels from codes. For worried, sad, frustrated and tired, offer "Take a calm break" (navigates to `calm`) and "Tell a grown-up". Do not claim an adult was notified unless they were.
+  - Replace the header copy with a child-facing line. Tabs get `accessibilityRole="tab"` and `accessibilityState={{ selected }}`; all controls meet `Math.max(TARGET.min, a11y.hitTarget)` and sit in `ScanTarget`.
+- **Adults can see Feelings check-ins.** Show the learner's recent check-ins (code, localized label, time) on the parent's `LearnerDetail`. First confirm engagement-svc's read route is reachable from the app with the parent's token and returns only that parent's learners; if it is not, stop and describe what is missing under "Requests for the lead" rather than building a new endpoint. The therapist view is a request for the lead.
 
-**Tests.** Web service test: `recordDyslexia(correct=true)` leaves `brain_states` unchanged and publishes no `MASTERY_UPDATED`. Jest: SLP record never renders the saved banner when the response reports no trial.
+**Tests.**
+- New web service test (`apps/web/src/server/services/special-needs/service.test.ts`): a learner self-tap with `correct=true` leaves `brain_states` unchanged and publishes no `MASTERY_UPDATED`; an adult-run attempt follows the evidence path you chose; `getSpecialNeeds` creates no `ef_plans` row; a seed-matching plan reads as no plan; Feelings stores a code. Keep `SpecialNeedsExperience.slp.test.tsx` green.
+- Jest (`src/__tests__/screens/special-needs.test.tsx`): with `scoringAvailable: false`, no Record button and no "saved" text; tapping the word calls `speak`; no "%" or "gate" text; no "Book report" for a learner with no plan; "Worried" shows a calm-break action that navigates to `calm`; tabs expose selected state; nothing renders in English under `es`.
+- Jest on `LearnerDetail`: recent check-ins render with localized labels.
+- Maestro `learner-special-needs.yaml`: open from the drawer, visit each tab, tap "Hear it", pick "Worried", reach Calm.
 
 ### A8 · RT-05 · P0 · Reopening a project shows a blank editor and saving overwrites the work
 

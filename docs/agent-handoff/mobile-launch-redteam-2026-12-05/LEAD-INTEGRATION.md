@@ -6,7 +6,7 @@ Claude Code is the lead. Devin and Antigravity write code on their own branches 
 
 1. Commit this folder on `ccr-20a508a2-wsuxzw` and push. Give both agents the resulting SHA as their base.
 2. Give Devin `SHARED-BRIEF.md` and `handoff-devin.md`. Give Antigravity `SHARED-BRIEF.md` and `handoff-antigravity.md`. Each also needs `README.md` for evidence.
-3. Ask a human for decisions D1, D2, D3 and D7 (`README.md`) now. Neither agent is blocked on them, but the lead needs them before merge.
+3. Ask a human for decisions D1, D2, D7 and D9 (`README.md`) now; D3 is decided (keep Special Needs and fix it). Neither agent is blocked on them, but the lead needs them before merge.
 
 ## 1. Lead-owned work (start while the agents run)
 
@@ -19,6 +19,7 @@ Claude Code is the lead. Devin and Antigravity write code on their own branches 
 | RT-44 | Make release-critical tests assert what the learner reads: completion name and lesson wording, no "Jordan", PIN retry, profile tile after relaunch. Devin adds most of the flows; the lead checks they assert copy, not just testIDs. | `.maestro/flows/**`, jest |
 | RT-64, RT-63 | Extend `audit-hardcoded-copy.mjs` to `.ts` files, object-literal `title/body/message/label` and accessibility props; add a check for unused demo catalog keys. Run after both merges, since it will flag strings in both lanes. | `apps/mobile/scripts/` |
 | RT-24 | Switch `TeacherSyllabus.tsx` to Antigravity's `openExternal` helper. | `TeacherSyllabus.tsx` |
+| RT-04 | After Devin confirms the engagement-svc check-in read route, add the learner's recent Feelings check-ins to the therapist's learner view (care-team scope only). Get the D9 specialist sign-off on the Reading sequence and Speech targets before the pull request. | therapist screens, `README.md` D9 |
 | RT-43 | With a human, sign up a new email and phone parent on a production-like build and confirm Clerk bot protection does not hand off to the web. | device |
 
 ## 2. Intake of each agent branch
@@ -83,6 +84,7 @@ All must pass locally before the pull request:
   - finish a lesson: real name, real recap, "Back to Today", Back does not start a new lesson;
   - hardware Back mid-lesson asks first (Android);
   - learner sign-out on the iPad;
+  - Special Needs: each tab opens; Reading reads the word aloud; Speech shows no Record button and no "saved"; Focus shows no invented plan; "Worried" offers a calm break; the parent sees the check-in on the learner's page;
   - Billing on iOS and Android: renewal statement, Terms and Privacy links, store price, no voucher or Google Play link on iOS;
   - VoiceOver: correct and try-again are spoken; Arabic: arrows point the right way, read-aloud uses an Arabic voice or says none is available;
   - tutor chat input stays above the keyboard on iPhone;
