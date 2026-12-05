@@ -11,6 +11,7 @@ import { Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { canRetryAfterOutcome } from "@mobile/lib/reviewCheck";
 import { TutorBadge } from "@mobile/components/today/TutorBadge";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 
 /**
  * L03 — Keep-It-Fresh delayed retrieval — native twin of web ReviewCheck
@@ -52,11 +53,23 @@ export function ReviewCheck() {
   const checkId = intent?.params.checkId ?? "";
   const [envelope, setEnvelope] = React.useState<SourceEnvelope<ReviewCheckVM> | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ step: "question", attempt: 1, submitting: false });
+  const [loadAttempt, setLoadAttempt] = React.useState(0);
 
   React.useEffect(() => {
     if (!checkId) return;
-    void fetchReviewCheck(checkId).then(setEnvelope);
-  }, [checkId]);
+    let active = true;
+    setEnvelope(null);
+    void fetchReviewCheck(checkId).then((next) => {
+      if (active) setEnvelope(next);
+    });
+    return () => {
+      active = false;
+    };
+  }, [checkId, loadAttempt]);
+
+  const retryLoad = React.useCallback(() => {
+    setLoadAttempt((n) => n + 1);
+  }, []);
 
   const backToday = React.useCallback(() => {
     if (!goBack()) navigate("home");
@@ -99,7 +112,10 @@ export function ReviewCheck() {
         kind="not-found"
         title={t("unavailableTitle")}
         body={t("unavailableBody")}
-        actions={[{ label: t("backToday"), onPress: backToday }]}
+        actions={[
+          { label: t("tryAgain"), onPress: retryLoad, primary: true },
+          { label: t("backToday"), onPress: backToday },
+        ]}
       />
     );
   }
@@ -108,9 +124,11 @@ export function ReviewCheck() {
 
   return (
     <View style={{ gap: 12 }} testID="review-root">
-      <Pressable onPress={backToday} accessibilityRole="button" hitSlop={8}>
-        <Text style={s.back}>← {t("backToday")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={backToday} label={t("backToday")} radius={RADIUS.md}>
+        <Pressable onPress={backToday} accessibilityRole="button" hitSlop={8}>
+          <Text style={s.back}>← {t("backToday")}</Text>
+        </Pressable>
+      </ScanTarget>
       <View style={s.card}>
         <View style={s.header}>
           <TutorBadge tutor={check.tutor} size={40} />
@@ -136,23 +154,32 @@ export function ReviewCheck() {
             <Text style={s.noRush}>{t("noRush")}</Text>
             <View style={{ gap: 8 }} accessibilityRole="radiogroup" accessibilityLabel={check.prompt}>
               {check.choices.map((choice, idx) => (
-                <Pressable
+                <ScanTarget
                   key={choice.id}
-                  testID={"review-choice-" + idx}
-                  disabled={phase.submitting}
-                  onPress={() => respond(choice.id, phase.attempt)}
-                  accessibilityRole="radio"
-                  style={[s.choiceRow, phase.submitting ? { opacity: 0.6 } : null]}
+                  onActivate={() => respond(choice.id, phase.attempt)}
+                  label={choice.label}
+                  enabled={!phase.submitting}
+                  radius={RADIUS.lg}
                 >
-                  <View style={s.radioDot} />
-                  {choice.emoji ? <Text style={s.choiceEmoji}>{choice.emoji}</Text> : null}
-                  <Text style={s.choiceLabel}>{choice.label}</Text>
-                </Pressable>
+                  <Pressable
+                    testID={"review-choice-" + idx}
+                    disabled={phase.submitting}
+                    onPress={() => respond(choice.id, phase.attempt)}
+                    accessibilityRole="radio"
+                    style={[s.choiceRow, phase.submitting ? { opacity: 0.6 } : null]}
+                  >
+                    <View style={s.radioDot} />
+                    {choice.emoji ? <Text style={s.choiceEmoji}>{choice.emoji}</Text> : null}
+                    <Text style={s.choiceLabel}>{choice.label}</Text>
+                  </Pressable>
+                </ScanTarget>
               ))}
             </View>
-            <Pressable onPress={backToday} accessibilityRole="button" style={s.skipRow} hitSlop={8}>
-              <Text style={s.skip}>{t("skip")}</Text>
-            </Pressable>
+            <ScanTarget onActivate={backToday} label={t("skip")} radius={RADIUS.md}>
+              <Pressable onPress={backToday} accessibilityRole="button" style={s.skipRow} hitSlop={8}>
+                <Text style={s.skip}>{t("skip")}</Text>
+              </Pressable>
+            </ScanTarget>
           </>
         ) : phase.step === "queued" ? (
           <View testID="review-queued">
@@ -161,12 +188,16 @@ export function ReviewCheck() {
               <Text style={s.panelBody}>{t("queuedBody")}</Text>
             </View>
             <View style={s.actionRow}>
-              <Pressable onPress={() => respond(phase.choiceId, phase.attempt)} accessibilityRole="button" style={s.cta}>
-                <Text style={s.ctaText}>{t("queuedRetry")}</Text>
-              </Pressable>
-              <Pressable onPress={backToday} accessibilityRole="button" style={s.outlineBtn}>
-                <Text style={s.outlineBtnText}>{t("backToday")}</Text>
-              </Pressable>
+              <ScanTarget onActivate={() => respond(phase.choiceId, phase.attempt)} label={t("queuedRetry")} radius={RADIUS.pill}>
+                <Pressable onPress={() => respond(phase.choiceId, phase.attempt)} accessibilityRole="button" style={s.cta}>
+                  <Text style={s.ctaText}>{t("queuedRetry")}</Text>
+                </Pressable>
+              </ScanTarget>
+              <ScanTarget onActivate={backToday} label={t("backToday")} radius={RADIUS.pill}>
+                <Pressable onPress={backToday} accessibilityRole="button" style={s.outlineBtn}>
+                  <Text style={s.outlineBtnText}>{t("backToday")}</Text>
+                </Pressable>
+              </ScanTarget>
             </View>
           </View>
         ) : (
@@ -200,9 +231,11 @@ function AnsweredPanel({ outcome, onBack }: { outcome: ReviewOutcome | null; onB
           <Text style={[s.outcomeChipText, { color: OUTCOME_FG[outcome] }]}>{t(CHIP_KEY[outcome])}</Text>
         </View>
       ) : null}
-      <Pressable onPress={onBack} accessibilityRole="button" style={[s.cta, { marginTop: 16, alignSelf: "flex-start" }]}>
-        <Text style={s.ctaText}>{t("backToday")}</Text>
-      </Pressable>
+      <ScanTarget onActivate={onBack} label={t("backToday")} radius={RADIUS.pill}>
+        <Pressable onPress={onBack} accessibilityRole="button" style={[s.cta, { marginTop: 16, alignSelf: "flex-start" }]}>
+          <Text style={s.ctaText}>{t("backToday")}</Text>
+        </Pressable>
+      </ScanTarget>
     </View>
   );
 }
@@ -242,13 +275,17 @@ function ResultPanel({
         </View>
       ) : null}
       <View style={s.actionRow}>
-        <Pressable onPress={onBack} accessibilityRole="button" style={s.cta}>
-          <Text style={s.ctaText}>{t("backToday")}</Text>
-        </Pressable>
-        {onRetry ? (
-          <Pressable onPress={onRetry} accessibilityRole="button" style={s.outlineBtn} testID="review-try-again">
-            <Text style={s.outlineBtnText}>{t("tryAgain")}</Text>
+        <ScanTarget onActivate={onBack} label={t("backToday")} radius={RADIUS.pill}>
+          <Pressable onPress={onBack} accessibilityRole="button" style={s.cta}>
+            <Text style={s.ctaText}>{t("backToday")}</Text>
           </Pressable>
+        </ScanTarget>
+        {onRetry ? (
+          <ScanTarget onActivate={onRetry} label={t("tryAgain")} radius={RADIUS.pill}>
+            <Pressable onPress={onRetry} accessibilityRole="button" style={s.outlineBtn} testID="review-try-again">
+              <Text style={s.outlineBtnText}>{t("tryAgain")}</Text>
+            </Pressable>
+          </ScanTarget>
         ) : null}
       </View>
     </View>

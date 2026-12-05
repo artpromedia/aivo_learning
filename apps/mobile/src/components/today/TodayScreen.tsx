@@ -15,6 +15,7 @@ import { resolveDeepRoute } from "@mobile/routeParity";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { speak } from "@mobile/speak";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { TodayPlanCard } from "./TodayPlanCard";
 import { WhyThisSheet } from "./WhyThisSheet";
 import { todayCommandId } from "@/lib/today-command";
@@ -168,16 +169,18 @@ export function TodayScreen({ envelope, reload, density }: TodayScreenProps) {
             {t("progress", { done, total })}
           </Text>
         )}
-        <Pressable
-          onPress={() => speak(greeting + ". " + subline)}
-          accessibilityRole="button"
-          accessibilityLabel={t("readAloud")}
-          style={s.roundBtn}
-        >
-          <Text accessibilityElementsHidden style={{ fontSize: 17 }}>
-            🔊
-          </Text>
-        </Pressable>
+        <ScanTarget onActivate={() => speak(greeting + ". " + subline)} label={t("readAloud")} radius={22}>
+          <Pressable
+            onPress={() => speak(greeting + ". " + subline)}
+            accessibilityRole="button"
+            accessibilityLabel={t("readAloud")}
+            style={s.roundBtn}
+          >
+            <Text accessibilityElementsHidden style={{ fontSize: 17 }}>
+              🔊
+            </Text>
+          </Pressable>
+        </ScanTarget>
       </View>
       {planDay ? <Text style={s.planDay}>{t("planDay", { date: planDay })}</Text> : null}
       {!plan.workload?.conflict && typeof plan.workload?.remainingMinutes === "number" ? (

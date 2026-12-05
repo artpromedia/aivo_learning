@@ -35,13 +35,15 @@
  * an in-tree panel the root bar already covers.
  */
 import * as React from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { Text, TextInput } from "./ApprovedType";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { api } from "@mobile/shared";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
+import { useLearnerProfile } from "@mobile/learnerProfile";
+import { minTarget } from "@mobile/lib/minTarget";
 
 export interface LessonChatProps {
   /** "sheet" = phone bottom sheet; "panel" = Pad/tablet right rail panel. */
@@ -79,6 +81,8 @@ export function LessonChat({
   onDiscoveryFailure,
 }: LessonChatProps) {
   const t = useTranslations("learner.lesson");
+  const { a11y } = useLearnerProfile();
+  const closeSize = minTarget(a11y);
   const [messages, setMessages] = React.useState<ChatMessage[]>([]);
   const [input, setInput] = React.useState("");
   const [thinking, setThinking] = React.useState(false);
@@ -129,12 +133,12 @@ export function LessonChat({
         <Text style={[s.headerTitle, { color: tutor.color }]} numberOfLines={1}>
           {t("chatTitle", { tutor: tutor.name })}
         </Text>
-        <ScanTarget onActivate={onClose} label={t("a11y.closeChat")} radius={16}>
+        <ScanTarget onActivate={onClose} label={t("a11y.closeChat")} radius={Math.round(closeSize / 2)}>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t("a11y.closeChat")}
-            style={s.closeBtn}
+            style={[s.closeBtn, { minWidth: closeSize, minHeight: closeSize, borderRadius: Math.round(closeSize / 2) }]}
           >
             <Text style={[s.closeBtnText, { color: tutor.color }]}>✕</Text>
           </Pressable>
@@ -222,8 +226,12 @@ export function LessonChat({
   }
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}><ScanModalScope>
-      <View style={s.sheetWrap}>
+    <Modal visible transparent animationType={a11y.reduceMotion ? "none" : "slide"} onRequestClose={onClose}><ScanModalScope>
+      <KeyboardAvoidingView
+        style={s.sheetWrap}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        testID="lesson-chat-keyboard-avoid"
+      >
         {/* Tap-outside scrim. Deliberately NOT a scan target: it duplicates the
             header's ✕ (which is one), and a full-screen invisible target in the
             cycle would be a trap rather than an affordance. */}
@@ -241,7 +249,7 @@ export function LessonChat({
               sheet (spec §10). Renders nothing while scanning is off. */}
           <ScanControlBar inline />
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </ScanModalScope></Modal>
   );
 }
@@ -288,7 +296,7 @@ const s = StyleSheet.create({
 
   header: { flexDirection: "row", alignItems: "center", gap: 9, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1 },
   headerTitle: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 15 },
-  closeBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: "rgba(255,255,255,0.75)", alignItems: "center", justifyContent: "center" },
+  closeBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(255,255,255,0.75)", alignItems: "center", justifyContent: "center" },
   closeBtnText: { fontSize: 14, fontWeight: "800" },
 
   guardrail: { backgroundColor: C.successWashCool, borderBottomWidth: 1, borderBottomColor: C.successBorderTint, paddingHorizontal: 16, paddingVertical: 9 },

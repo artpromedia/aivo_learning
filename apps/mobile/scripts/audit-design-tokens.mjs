@@ -52,6 +52,76 @@ const HEX_EXEMPT_FILES = new Set(["src/theme.ts", "src/tierTheme.ts"]);
 const LEARNER_FACE = /FONT\.(body|bodyBold|bodyMd)\b/;
 const ADULT_PALETTE = /C\.slate/;
 
+const LEARNER_TARGET_FILE =
+  /^src\/(?:screens\/(?:Learner|Play\.tsx|Tutors\.tsx|ReviewCheck\.tsx|EntryCheck\.tsx|HomeworkSession\.tsx)|components\/(?:LearnerBits\.tsx|LessonChat\.tsx|lessonShell|SwitchScan\.tsx|stage\/StageSceneNative\.tsx|kindergarten\/|today\/|learner-stage\/))/;
+const MIN_HIT_TARGET = 44;
+
+function extractSmallStyleRules(source) {
+  const small = new Map();
+  // Match single-line or multi-line StyleSheet entry keys and check explicit
+  // numeric width / height / minHeight below MIN_HIT_TARGET.
+  const sheetRe = /StyleSheet\.create\(\{([\s\S]*?)\n\}\);/g;
+  let sheetMatch;
+  while ((sheetMatch = sheetRe.exec(source))) {
+    const body = sheetMatch[1];
+    const entryRe = /^\s{2}([A-Za-z_$][\w$]*)\s*:\s*\{([^}]*)\}/gm;
+    let m;
+    while ((m = entryRe.exec(body))) {
+      const [, name, props] = m;
+      const bad = findSmallDim(props);
+      if (bad) small.set(name, bad);
+    }
+  }
+  return small;
+}
+
+function findSmallDim(text) {
+  const dimRe = /\b(width|height|minHeight)\s*:\s*(\d+(?:\.\d+)?)\b/g;
+  let m;
+  while ((m = dimRe.exec(text))) {
+    const val = Number(m[2]);
+    if (val > 0 && val < MIN_HIT_TARGET) {
+      return `${m[1]}: ${val}`;
+    }
+  }
+  return null;
+}
+
+function checkLearnerPressables(rel, source, findings) {
+  if (!LEARNER_TARGET_FILE.test(rel)) return;
+  const smallStyles = extractSmallStyleRules(source);
+  const tagRe = /<Pressable\b([\s\S]*?)>/g;
+  let m;
+  while ((m = tagRe.exec(source))) {
+    const attrs = m[1];
+    if (/\bhitSlop\b/.test(attrs)) continue;
+    const line = source.slice(0, m.index).split("\n").length;
+    const inlineSmall = findSmallDim(attrs);
+    if (inlineSmall) {
+      findings.push({
+        file: rel,
+        line,
+        rule: "small-learner-pressable",
+        detail: `${inlineSmall} without hitSlop`,
+      });
+      continue;
+    }
+    const styleRefs = attrs.match(/\b[a-zA-Z_$][\w$]*\.([a-zA-Z_$][\w$]*)\b/g) ?? [];
+    for (const ref of styleRefs) {
+      const key = ref.split(".")[1];
+      if (smallStyles.has(key)) {
+        findings.push({
+          file: rel,
+          line,
+          rule: "small-learner-pressable",
+          detail: `${ref} (${smallStyles.get(key)}) without hitSlop`,
+        });
+        break;
+      }
+    }
+  }
+}
+
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
@@ -68,7 +138,8 @@ const findings = [];
 for (const file of walk(SRC)) {
   // POSIX separators so HEX_EXEMPT_FILES matches on Windows too.
   const rel = relative(ROOT, file).replaceAll("\\", "/");
-  const lines = readFileSync(file, "utf8").split("\n");
+  const source = readFileSync(file, "utf8");
+  const lines = source.split("\n");
 
   lines.forEach((line, i) => {
     if (!HEX_EXEMPT_FILES.has(rel)) {
@@ -84,13 +155,16 @@ for (const file of walk(SRC)) {
       });
     }
   });
+
+  checkLearnerPressables(rel, source, findings);
 }
 
 const rawColour = findings.filter((f) => f.rule === "raw-colour");
 const typeface = findings.filter((f) => f.rule === "learner-face-on-adult-surface");
+const smallPressables = findings.filter((f) => f.rule === "small-learner-pressable");
 
 if (process.argv.includes("--json")) {
-  console.log(JSON.stringify({ findings, summary: { rawColour: rawColour.length, typeface: typeface.length } }, null, 2));
+  console.log(JSON.stringify({ findings, summary: { rawColour: rawColour.length, typeface: typeface.length, smallPressables: smallPressables.length } }, null, 2));
 } else {
   if (typeface.length) {
     console.error(`✗ ${typeface.length} adult surface(s) using the learner typeface:\n`);
@@ -109,6 +183,14 @@ if (process.argv.includes("--json")) {
     console.error("`pnpm --filter @aivo/design-tokens build` and use C.<token> / ART.<token>.");
   } else {
     console.log("✓ no raw colour literals");
+  }
+
+  if (smallPressables.length) {
+    console.error(`\n✗ ${smallPressables.length} learner Pressable(s) under ${MIN_HIT_TARGET}pt without hitSlop:\n`);
+    for (const f of smallPressables) console.error(`  ${f.file}:${f.line}  ${f.detail}`);
+    console.error(`\nUse minTarget(a11y) / TARGET.min (>= ${MIN_HIT_TARGET}pt) or add hitSlop to meet the floor.`);
+  } else {
+    console.log(`✓ learner Pressables meet the ${MIN_HIT_TARGET}pt hit-target floor`);
   }
 }
 

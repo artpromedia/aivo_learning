@@ -85,13 +85,20 @@ describe("shadeHex", () => {
 });
 
 describe("tier theme contrast", () => {
+  const ACCENT_INK_BY_TIER = {
+    EARLY: "#854D0E",
+    MIDDLE: "#FFB700",
+    HIGH: "#6D28D9",
+  } as const;
+
   for (const [variant, data] of [
     ["classic", TIER_THEME_DATA],
     ["warm", TIER_THEME_DATA_WARM],
   ] as const) {
     for (const tier of ["EARLY", "MIDDLE", "HIGH"] as const) {
-      it(`${variant} ${tier} text and primary colors retain their contrast`, () => {
-        const { colors } = data[tier];
+      it(`${variant} ${tier} text, primary, and accent-as-text colors retain their contrast`, () => {
+        const { colors, mobile } = data[tier];
+        const accentInk = ACCENT_INK_BY_TIER[tier];
         expect(contrastRatio(colors.text, colors.bg)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(colors.text, colors.surfaceAlt)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(colors.textSoft, colors.surface)).toBeGreaterThanOrEqual(4.5);
@@ -99,6 +106,11 @@ describe("tier theme contrast", () => {
         if (colors.primarySoft.startsWith("#")) {
           expect(contrastRatio(colors.primary, colors.primarySoft)).toBeGreaterThanOrEqual(3);
         }
+        // Accent-as-text pairs (RT-32): tab bar active label and tier accentInk on all surfaces.
+        expect(contrastRatio(mobile.tabBarActive, mobile.tabBar)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(accentInk, colors.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(accentInk, colors.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(accentInk, colors.surfaceAlt)).toBeGreaterThanOrEqual(4.5);
       });
     }
   }

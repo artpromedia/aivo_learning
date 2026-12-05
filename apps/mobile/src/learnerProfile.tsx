@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo } from "react-native";
-import { TIERS, a11yFor, type TierId, type TierTheme, type SupportLevel, type A11ySettings } from "@mobile/tierTheme";
+import { TIERS, a11yFor, tierForGrade, type TierId, type TierTheme, type SupportLevel, type A11ySettings } from "@mobile/tierTheme";
 import {
   ACCESSIBILITY_DEFAULTS,
   clampScanDelayMs,
@@ -9,6 +9,7 @@ import {
 import { SAFE_UNKNOWN_DENSITY, isLearnerPresentationProfile, type LearnerPresentationMode } from "@aivo/learner-ui/presentation";
 import { SUPPORT_LEVEL_BY_PROFILE, SUPPORT_PROFILE_BY_LEVEL } from "@/components/home/contract";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
+import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 
 interface LearnerProfileState {
@@ -94,16 +95,27 @@ function pushPrefs(learnerId: string, patch: Partial<AccessibilityProfile>): voi
  *  learner everywhere (A11-02). */
 export function LearnerProfileProvider({
   children,
-  initialTier = "early",
+  initialTier,
+  gradeBand,
   initialLevel = 1,
 }: {
   children: React.ReactNode;
   initialTier?: TierId;
+  gradeBand?: string | null;
   initialLevel?: SupportLevel;
 }) {
   const { currentUser } = useApp();
   const learnerId = currentUser?.role === "learner" ? currentUser.userId : null;
-  const [tierId, setTierId] = React.useState<TierId>(initialTier);
+  const userGradeBand =
+    gradeBand ??
+    ((currentUser as { gradeBand?: string | null } | null)?.gradeBand ?? undefined);
+  const seededTier: TierId = initialTier ?? (userGradeBand ? tierForGrade(userGradeBand) : "early");
+  const userChoseTierRef = React.useRef(Boolean(initialTier));
+  const [tierId, setTierIdState] = React.useState<TierId>(seededTier);
+  const setTierId = React.useCallback((next: TierId) => {
+    userChoseTierRef.current = true;
+    setTierIdState(next);
+  }, []);
   const [level, setLevelState] = React.useState<SupportLevel>(initialLevel);
   // D0: the provider BOOTS in safe_unknown. Until the shell's presentation
   // resolution reports a real answer, the exposed a11y settings sit on the
@@ -117,13 +129,20 @@ export function LearnerProfileProvider({
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
 
   React.useEffect(() => {
+    if (!userChoseTierRef.current && userGradeBand) {
+      setTierIdState(tierForGrade(userGradeBand));
+    }
+  }, [userGradeBand]);
+
+  React.useEffect(() => {
     let active = true;
     AccessibilityInfo.isReduceMotionEnabled?.().then((v) => { if (active) setSystemReduceMotion(!!v); }).catch(() => {});
     const sub = AccessibilityInfo.addEventListener?.("reduceMotionChanged", (v) => setSystemReduceMotion(!!v));
     return () => { active = false; sub?.remove?.(); };
   }, []);
 
-  // Seed from the canonical store on sign-in so settings roam across devices.
+  // Seed from the canonical store on sign-in so settings roam across devices,
+  // and resolve the learner's grade band to seed the age-tier theme (RT-32).
   React.useEffect(() => {
     if (!learnerId) return;
     let alive = true;
@@ -133,8 +152,18 @@ export function LearnerProfileProvider({
       if (typeof prefs.audioFirst === "boolean") setAudioFirstState(prefs.audioFirst);
       if (typeof prefs.aacScanDelayMs === "number") setScanDelayState(clampScanDelayMs(prefs.aacScanDelayMs));
     });
+    if (!userChoseTierRef.current && !userGradeBand && typeof api?.getLearner === "function") {
+      void Promise.resolve(api.getLearner(learnerId))
+        .then((res) => {
+          if (!alive || userChoseTierRef.current) return;
+          if (res?.status === "success" && res.data?.gradeBand) {
+            setTierIdState(tierForGrade(res.data.gradeBand));
+          }
+        })
+        .catch(() => {});
+    }
     return () => { alive = false; };
-  }, [learnerId]);
+  }, [learnerId, userGradeBand]);
 
   // The header's legacy level picker and the shell's resolution both steer the
   // SAME dial, kept in sync in both directions: an explicit picker choice is
