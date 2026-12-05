@@ -36,6 +36,59 @@ export class ParentHomeCurriculumLookupError extends Error {
   }
 }
 
+export async function hasParentHomeCurriculumSchoolEnrollment(
+  db: any,
+  learner: ParentHomeCurriculumLearner,
+  tenantId: string,
+  claims?: { sub: string; tenantId: string; role: string; learnerId?: string },
+): Promise<boolean> {
+  const runScoped = <T>(query: (tx: any) => Promise<T>) =>
+    claims ? runPrincipalScoped(db, claims, query) : query(db);
+  const [enrollment] = (await runScoped((tx) =>
+    tx
+      .select({ id: classroomEnrollments.id })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+      .where(
+        and(
+          eq(classroomEnrollments.learnerId, learner.id),
+          isNull(classroomEnrollments.removedAt),
+          eq(classrooms.tenantId, tenantId),
+        ),
+      )
+      .limit(1),
+  )) as any[];
+  if (
+    learner.schoolId ||
+    learner.schoolingMode === "in_school" ||
+    learner.schoolingMode === "hybrid" ||
+    enrollment
+  ) {
+    return true;
+  }
+
+  const teacherIds = await runScoped(async (tx) => {
+    const legacy = await tx
+      .select({ userId: learnerTeachers.teacherUserId })
+      .from(learnerTeachers)
+      .where(eq(learnerTeachers.learnerId, learner.id));
+    const grants = await tx
+      .select({ userId: learnerAccessGrants.userId })
+      .from(learnerAccessGrants)
+      .where(eq(learnerAccessGrants.learnerId, learner.id));
+    return [...new Set([...legacy, ...grants].map((row: any) => String(row.userId)).filter(Boolean))];
+  });
+  for (const teacherId of teacherIds) {
+    const teacher = await resolveTeacherLink(
+      db,
+      { sub: teacherId, tenantId: String(learner.tenantId) },
+      learner.id,
+    );
+    if (teacher.allow) return true;
+  }
+  return false;
+}
+
 export async function resolveParentHomeCurriculumVerdict(
   db: any,
   claims: { sub: string; tenantId: string; role: string; learnerId?: string },
@@ -73,72 +126,20 @@ export async function resolveParentHomeCurriculumVerdict(
     return { enabled: true, eligible: false, reason: "not_owner", learner: null, failure: "learner_not_found" };
   }
 
-  const [enrollment] = (await runPrincipalScoped(db, claims, (tx: any) =>
-    tx
-      .select({ id: classroomEnrollments.id })
-      .from(classroomEnrollments)
-      .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
-      .where(
-        and(
-          eq(classroomEnrollments.learnerId, learnerId),
-          isNull(classroomEnrollments.removedAt),
-          eq(classrooms.tenantId, tenantId),
-        ),
-      )
-      .limit(1),
-  )) as any[];
-  if (
-    learner.schoolId ||
-    learner.schoolingMode === "in_school" ||
-    learner.schoolingMode === "hybrid" ||
-    enrollment
-  ) {
-    return {
-      enabled: true,
-      eligible: false,
-      reason: "school_enrolled",
-      learner: {
-        id: String(learner.id),
-        tenantId: String(learner.tenantId),
-        schoolingMode: learner.schoolingMode ?? null,
-        schoolId: learner.schoolId ?? null,
-      },
-      failure: null,
-    };
-  }
-
-  const teacherIds = await runPrincipalScoped(db, claims, async (tx: any) => {
-    const legacy = await tx
-      .select({ userId: learnerTeachers.teacherUserId })
-      .from(learnerTeachers)
-      .where(eq(learnerTeachers.learnerId, learnerId));
-    const grants = await tx
-      .select({ userId: learnerAccessGrants.userId })
-      .from(learnerAccessGrants)
-      .where(eq(learnerAccessGrants.learnerId, learnerId));
-    return [...new Set([...legacy, ...grants].map((row: any) => String(row.userId)).filter(Boolean))];
-  });
   try {
-    for (const teacherId of teacherIds) {
-      const teacher = await resolveTeacherLink(
-        db,
-        { sub: teacherId, tenantId: String(learner.tenantId) },
-        learnerId,
-      );
-      if (teacher.allow) {
-        return {
-          enabled: true,
-          eligible: false,
-          reason: "school_enrolled",
-          learner: {
-            id: String(learner.id),
-            tenantId: String(learner.tenantId),
-            schoolingMode: learner.schoolingMode ?? null,
-            schoolId: learner.schoolId ?? null,
-          },
-          failure: null,
-        };
-      }
+    if (await hasParentHomeCurriculumSchoolEnrollment(db, learner, tenantId, claims)) {
+      return {
+        enabled: true,
+        eligible: false,
+        reason: "school_enrolled",
+        learner: {
+          id: String(learner.id),
+          tenantId: String(learner.tenantId),
+          schoolingMode: learner.schoolingMode ?? null,
+          schoolId: learner.schoolId ?? null,
+        },
+        failure: null,
+      };
     }
   } catch (error) {
     throw new ParentHomeCurriculumLookupError(error);

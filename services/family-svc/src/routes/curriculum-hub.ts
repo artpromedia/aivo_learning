@@ -70,7 +70,7 @@ import { registerCurriculumEffectiveSourcesRoutes } from "./curriculum-effective
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
 
 /** Subjects the hub always shows (canonical short keys). */
-const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
+export const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
 
 const OPEN_REQUEST_STATUSES = ["SENT", "DELIVERED", "ACCEPTED"] as const;
 
