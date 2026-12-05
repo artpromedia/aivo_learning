@@ -41,6 +41,7 @@ describe("ProvisionLearner", () => {
     expect(mockApi.provisionLearner).toHaveBeenCalledWith(expect.objectContaining({
       name: "Maya Chen",
       guardianEmail: "parent@example.test",
+      country: undefined,
     }));
   });
 

@@ -429,6 +429,13 @@ export async function POST(req: Request) {
     const idemKey = req.headers.get("idempotency-key") || "";
     if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/.test(idemKey)) return fail("IDEMPOTENCY_KEY_REQUIRED", "Please retry this save with the same operation reference.", 428);
 
+    if (body?.region !== undefined && body.region !== null) {
+      if (typeof body.region !== "string" || body.region.length > 100 || /[\u0000-\u001f\u007f]/.test(body.region)) {
+        return failTyped("INVALID_REGION", "Enter a valid region or province (up to 100 characters).", 400, { retryable: false });
+      }
+    }
+    const normalizedRegion = typeof body?.region === "string" ? body.region.trim() || undefined : undefined;
+
     const db = await getDb();
     const postalCode = location && "zip" in location && location.zip ? location.zip.trim().slice(0, 5) : null;
     const country = postalCode ? "US" : location && "country" in location && location.country ? location.country.trim().toUpperCase() : null;
@@ -460,9 +467,9 @@ export async function POST(req: Request) {
       location: forwardLocation,
       schoolingMode: schoolingMode.value,
       supportPreferences: body?.supportPreferences,
-      zipCode: typeof body?.zipCode === "string" ? body.zipCode : undefined,
-      country: typeof body?.country === "string" ? body.country : undefined,
-      region: body?.region,
+      zipCode: typeof body?.zipCode === "string" ? body.zipCode.trim() || undefined : undefined,
+      country: typeof body?.country === "string" ? body.country.trim().toUpperCase() || undefined : undefined,
+      region: normalizedRegion,
     });
     // Only seat-licensed (school/district) tenants can hit this: identity-svc
     // enforces the contract's seat limit. Family accounts are never capped —
