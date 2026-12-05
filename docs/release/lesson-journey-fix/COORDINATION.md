@@ -109,17 +109,17 @@ Ask the lead for a number before writing a migration.
 | CX9 | V4 | Codex | 1 | todo | |
 | DV1 | U1 (material route) | Devin | 2 | done | `b85029df1` |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | done | `b47653579` |
-| DV3 | U4 | Devin | 3 | todo (D2 accepted) | |
+| DV3 | U4 | Devin | 3 | done | `06cd2acd3` |
 | DV4 | U6 | Devin | 2 | done | `bb8236fd1` |
 | DV5 | U8 | Devin | 1 | done | `bb83228d7` |
-| DV6 | U9 | Devin | 3 | todo (D7 accepted) | |
+| DV6 | U9 | Devin | 3 | done | `2a7f62460` |
 | DV7 | R4 (identity) | Devin | 2 | done | `727888767` |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | done | `632d91541` |
-| DV10 | I2 (coverage data) | Devin | 3 | todo (CC4 done) | |
-| DV11 | I3 | Devin | 3 | blocked (DV10, CX7) | |
+| DV10 | I2 (coverage data) | Devin | 3 | done | `281c3a3e1` |
+| DV11 | I3 | Devin | 3 | blocked (CX7) | |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
-| DV13 | S3 (content) | Devin | 3 | blocked (DV1) | |
+| DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
 | AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
 | AG2 | I2 (screen) | Antigravity | 3 | blocked (DV10) | |
 | AG3 | U3, U5 (teacher UI) | Antigravity | 2 | blocked (DV2) | |
@@ -145,7 +145,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Commits: `bb83228d7` (DV5, retire teacher syllabus POST); `242b54f8b` (DV12, remove rules without producers).
 - DV5 removed the POST handler, schema and storage helper while retaining GET reads. The caller audit found no web/mobile upload caller; `TeacherHomeV2` reads through the GET list route. `api:check` requires generated outputs committed, so the family OpenAPI JSON and TypeScript artifacts are included. Request for AG9: remove the web `api.uploadSyllabus` definition and test plus the BFF POST allowlist entry.
 - DV12 retains the producer-backed `scratchpad_success_rate` rule and removes the `no_scratchpad_success_rate` branch and geometry candidate. Repository search excluding docs and `node_modules` found the unsupported metric names only in the negative regression-test fixture.
-- Verification: `pnpm --filter @aivo/recommendation-svc test` passed (34 files, 220 tests passed, 103 skipped across 13 files). `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/lj_devin ./node_modules/.bin/tsx --test test/teacher-syllabus.test.ts` from `services/family-svc` passed (2/2). `pnpm --filter @aivo/api-client run api:check` passed after DV5 was committed. `git diff --check` passed.
+- Verification: `pnpm --filter @aivo/recommendation-svc test` passed (34 files, 220 tests passed, 103 skipped across 13 files). With `DATABASE_URL` set to the reused local `lj_devin` database, `./node_modules/.bin/tsx --test test/teacher-syllabus.test.ts` from `services/family-svc` passed (2/2). `pnpm --filter @aivo/api-client run api:check` passed after DV5 was committed. `git diff --check` passed.
 - `pnpm --filter @aivo/family-svc test` reported 1164 tests: 1156 passed, 4 skipped, 4 failed. The failures were the B16 fixed learner ID already present on the reused `lj_devin` database and RLS runtime-role checks requiring `AIVO_RLS_RUNTIME_DATABASE_URL` in `care-support-evidence.test.ts` and `role-task-http.test.ts`. The base versions of those test files contain the same required-variable assertions; no separate base execution was run. Neither service defines a `typecheck` script.
 - Open item: provide the explicitly provisioned non-bypassing app_runtime database URL to run the two RLS runtime-role checks. No Devin-side design questions remain.
 
@@ -274,3 +274,31 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - B11 first failed with `ERR_MODULE_NOT_FOUND` for unbuilt workspace packages (`@aivo/aac-bridge`, `@aivo/special-interest-engine`). `turbo run build` on the service dependencies fixed it; this is an environment issue, not a code issue.
   - Not run: the full `pnpm test` script.
 - Next: wave 2, starting with CC5 (instructional-target route for AG1).
+
+### Devin, 2026-12-05 02:51 UTC, Wave 3
+
+- Merged `origin/ccr-586d77dd-r9ib4p` at `ef9e5ed84` with merge commit `b64529293`. Resolved the `COORDINATION.md` board conflict by retaining DV9's completed row and CC4's landed status; the handoff log entries were preserved. CX7 is still `todo`, so DV11 remains blocked on CX7 only.
+- Task commits:
+  - `06cd2acd3` — DV3, parent-homeschool curriculum workspace.
+  - `2a7f62460` — DV6, production malware-scan hold and ClamAV configuration.
+  - `4f22b32e2` — DV13, sanitized classwork method excerpts.
+  - `281c3a3e1` — DV10, objective-coverage learning data.
+- DV3 adds the flag-gated parent curriculum routes, checks guardian write access and homeschool eligibility, and publishes learner-scoped parent assignments below teacher precedence. The resolver test asserts teacher precedence `0` over parent precedence `-1`.
+- DV6 rescans stored documents before production parsing, holds scanner-unavailable jobs in `scan_pending` without burning attempts, and configures staging/prod `CLAMAV_HOST` external-secret references without adding values.
+- DV13 emits bounded, sanitized `method` excerpts for aligned classwork only, behind the existing instructional-focus gate and tenant-scoped query.
+- DV10 adds `learning` (`ObjectiveCoverageLearning`) to student cells using evidence from the exact sessions selected by the existing cell rules. Shell and Studio (`source_surface = lesson_studio`) are covered; completion without evidence omits `learning`. Class aggregates remain counts-only.
+- Verification:
+  - DV3/DV6 targeted Postgres tests: 5 passed; `caregiver-typed-denials.test.ts`: 14 passed.
+  - Full family-svc suite: 1,183 tests, 1,167 passed and 10 failed. Failures included the B16 fixed-ID collision and RLS runtime-role checks requiring `AIVO_RLS_RUNTIME_DATABASE_URL` / a non-bypassing `app_runtime` connection. This full run preceded the final typed-404 response adjustment; the targeted caregiver-denial suite passed afterward.
+  - Family-svc build: pass. Integration-svc build: pass; integration-svc suite: 92 files, 859 passed, 10 skipped (4 files skipped).
+  - `pnpm --filter @aivo/api-client run api:check`: pass.
+  - Staging/prod family-svc Helm renders passed and include the `CLAMAV_HOST` refs at `aivo-staging/family-svc` and `aivo-prod/family-svc`, property `CLAMAV_HOST`.
+  - Staging env check reported 107 required values missing/invalid; production strict env check reported 131 missing/invalid and 51 semantic failures. No secret values were added.
+  - With `DATABASE_URL` set to the reused local `lj_devin` database, `pnpm --filter @aivo/learning-svc exec tsx --test tests/ix03-objective-coverage.test.ts`: 8 passed, 0 failed.
+  - `pnpm --filter @aivo/learning-svc run typecheck`: pass.
+- Requests / handoffs:
+  - Antigravity: build the parent homeschool curriculum UI against DV3's routes.
+  - Lead: update the comment in lead-owned `infra/k8s/base/clamav.yaml`.
+  - Ops: confirm the staging/prod Vault `CLAMAV_HOST` property exists before deployment.
+  - AG2: DV10's field is `learning` (`ObjectiveCoverageLearning`) on each student cell of `GET /api/learning/teacher/classes/:classId/objective-coverage`.
+  - DV11 stays blocked on CX7; the merged board still lists CX7 as `todo`.
