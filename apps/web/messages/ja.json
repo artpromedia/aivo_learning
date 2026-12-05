@@ -23253,7 +23253,8 @@
         "disclosureAutoRenewGoogle": "現在の期間が終了する少なくとも24時間前までにキャンセルしない限り、サブスクリプションは自動更新されます。Google Playのアカウント設定からいつでも管理・キャンセルできます。",
         "consentStoreWithPrice": "利用規約とプライバシーポリシーに同意し、キャンセルするまで自動更新される月額 {price} のサブスクリプションに登録します。",
         "consentStoreTrialWithPrice": "利用規約とプライバシーポリシーに同意します — {days}日間の無料トライアル終了後、キャンセルしない限り月額 {price} で自動更新されます。",
-        "consentStoreDefault": "利用規約、プライバシーポリシー、および上記の自動更新サブスクリプション条件に同意します。"
+        "consentStoreDefault": "利用規約、プライバシーポリシー、および上記の自動更新サブスクリプション条件に同意します。",
+        "manageExistingExternalIos": "このサブスクリプションはApp Store以外で管理されています。変更を行うには、最初に契約したサービスをご利用ください。"
       },
       "parentCalendar": {
         "title": "カレンダー",

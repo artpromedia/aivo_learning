@@ -23253,7 +23253,8 @@
         "disclosureAutoRenewGoogle": "Das Abonnement verlängert sich automatisch, sofern es nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt wird. Verwaltung oder Kündigung jederzeit in den Google Play-Kontoeinstellungen.",
         "consentStoreWithPrice": "Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu und abonniere für {price} pro Monat mit automatischer Verlängerung bis zur Kündigung.",
         "consentStoreTrialWithPrice": "Ich stimme den Nutzungsbedingungen und der Datenschutzerklärung zu — nach meiner {days}-tägigen kostenlosen Testphase verlängert sich das Abo für {price} pro Monat, sofern ich nicht kündige.",
-        "consentStoreDefault": "Ich stimme den Nutzungsbedingungen, der Datenschutzerklärung und den oben genannten Bedingungen zur automatischen Verlängerung zu."
+        "consentStoreDefault": "Ich stimme den Nutzungsbedingungen, der Datenschutzerklärung und den oben genannten Bedingungen zur automatischen Verlängerung zu.",
+        "manageExistingExternalIos": "Dieses Abonnement wird außerhalb des App Store verwaltet. Nutzen Sie den Dienst, bei dem Sie es ursprünglich abgeschlossen haben, um Änderungen vorzunehmen."
       },
       "parentCalendar": {
         "title": "Kalender",

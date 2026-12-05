@@ -677,8 +677,9 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
       return;
     }
     if (!EXTERNAL_CHECKOUT_ENABLED) {
-      // Play build + web-purchased sub: name the surface, never a Stripe URL.
-      setActionError(t("manageOnWebNamed"));
+      // Play build + web-purchased sub: name the surface, never a Stripe URL;
+      // on iOS keep wording neutral without directing users to an external website.
+      setActionError(isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed"));
       return;
     }
     if (!confirming) { setConfirming(true); return; }
@@ -694,7 +695,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
 
   // Manage subscription (design F7, gap G-12): routed by purchase origin —
   // stripe → Billing Portal (only when external checkout is allowed; a Play
-  // build names aivolearning.com instead), apple → the StoreKit
+  // build names aivolearning.com instead, and iOS stays neutral), apple → the StoreKit
   // manage-subscriptions sheet, google → the Play subscription center.
   const manageSubscription = async () => {
     if (origin === "apple") {
@@ -718,7 +719,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
       return;
     }
     if (EXTERNAL_CHECKOUT_ENABLED) { await openPortal(); return; }
-    setActionError(t("manageOnWebNamed"));
+    setActionError(isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed"));
   };
 
   // The CTA hides while we wait on payment/verification, and on store-policy
@@ -902,7 +903,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
             />
           </View>
         ) : (
-          <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>
+          <Text style={s.webHint}>{isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed")}</Text>
         )
       ) : null}
 
@@ -1268,7 +1269,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
                         else await Linking.openURL(result.data.portalUrl);
                       } catch { setActionError(td("unavailable")); }
                       finally { setPortalBusy(false); }
-                    }} /> : <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>}
+                    }} /> : <Text style={s.webHint}>{isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed")}</Text>}
                 </View>
               )}
             {p!.sponsorshipType === "enterprise" ? (

@@ -23253,7 +23253,8 @@
         "disclosureAutoRenewGoogle": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可随时在 Google Play 账户设置中管理或取消。",
         "consentStoreWithPrice": "我同意使用条款和隐私政策，并以每月 {price} 订阅，自动续订直至取消。",
         "consentStoreTrialWithPrice": "我同意使用条款和隐私政策 — 在 {days} 天免费试用结束后，除非我取消，否则订阅将以每月 {price} 自动续订。",
-        "consentStoreDefault": "我同意使用条款、隐私政策及上述自动续订订阅条款。"
+        "consentStoreDefault": "我同意使用条款、隐私政策及上述自动续订订阅条款。",
+        "manageExistingExternalIos": "此订阅在 App Store 之外管理。请通过您最初订阅的服务进行更改。"
       },
       "parentCalendar": {
         "title": "日历",

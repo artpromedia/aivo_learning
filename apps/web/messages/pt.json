@@ -23253,7 +23253,8 @@
         "disclosureAutoRenewGoogle": "A assinatura renova automaticamente, salvo cancelamento pelo menos 24 horas antes do fim do período atual. Gerencie ou cancele quando quiser nas configurações da conta do Google Play.",
         "consentStoreWithPrice": "Concordo com os Termos de Uso e a Política de Privacidade e em assinar por {price} por mês, com renovação automática até o cancelamento.",
         "consentStoreTrialWithPrice": "Concordo com os Termos de Uso e a Política de Privacidade — após minha avaliação gratuita de {days} dias, minha assinatura renovará por {price} por mês salvo cancelamento.",
-        "consentStoreDefault": "Concordo com os Termos de Uso, a Política de Privacidade e os termos de renovação automática acima."
+        "consentStoreDefault": "Concordo com os Termos de Uso, a Política de Privacidade e os termos de renovação automática acima.",
+        "manageExistingExternalIos": "Esta assinatura é gerenciada fora da App Store. Use o serviço em que você assinou originalmente para fazer alterações."
       },
       "parentCalendar": {
         "title": "Calendário",

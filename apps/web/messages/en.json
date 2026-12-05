@@ -24461,7 +24461,8 @@
         "disclosureAutoRenewGoogle": "Subscription renews automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel anytime in Google Play account settings.",
         "consentStoreWithPrice": "I agree to the Terms of Use and Privacy Policy and to subscribe for {price} per month, renewing automatically until cancelled.",
         "consentStoreTrialWithPrice": "I agree to the Terms of Use and Privacy Policy — after my {days}-day free trial ends, my subscription will renew at {price} per month unless cancelled.",
-        "consentStoreDefault": "I agree to the Terms of Use and Privacy Policy and to the auto-renewing subscription terms shown above."
+        "consentStoreDefault": "I agree to the Terms of Use and Privacy Policy and to the auto-renewing subscription terms shown above.",
+        "manageExistingExternalIos": "This subscription is managed outside the App Store. Use the service where you originally subscribed to make changes."
       },
       "parentCalendar": {
         "title": "Calendar",
