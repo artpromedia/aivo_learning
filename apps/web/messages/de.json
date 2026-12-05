@@ -23494,7 +23494,9 @@
         "progressStale": "Letzte Messung vor über {days} Tagen – Überprüfung fällig",
         "sessionsNoReview": "{done} von {total} Sitzungen · kein Überprüfungstermin erfasst",
         "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
-        "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst"
+        "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst",
+        "feelingsTitle": "Gefühle zuletzt",
+        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",

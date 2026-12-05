@@ -23494,7 +23494,9 @@
         "progressStale": "Dernière mesure il y a plus de {days} jours — à revoir",
         "sessionsNoReview": "{done} sur {total} séances · aucune date de revue enregistrée",
         "sessionsNoTotal": "{done} séances travaillées · prochaine revue {review}",
-        "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée"
+        "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée",
+        "feelingsTitle": "Émotions récentes",
+        "feelingsEmpty": "Aucun relevé d'émotion ces 14 derniers jours."
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",

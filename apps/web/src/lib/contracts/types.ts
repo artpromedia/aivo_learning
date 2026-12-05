@@ -676,8 +676,10 @@ export type SelEmotionCode = "happy" | "calm" | "worried" | "sad" | "frustrated"
 /** RT-04: `code` / `picked` / `messageCode` are stable codes; `label` / `message` are the English fallback. */
 export interface SelOption { code: SelEmotionCode; emoji: string; label: string }
 export interface SelCheckin { options: SelOption[]; picked?: SelEmotionCode; message?: string; messageCode?: "calming" | "positive" }
-/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). */
-export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan | null; sel: SelCheckin }
+export interface SelCheckinEntry { code: SelEmotionCode; at: string }
+/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). `recentCheckins` is
+ *  present only for an adult caller (14 days, newest first, at most 30); never for the learner. */
+export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan | null; sel: SelCheckin; recentCheckins?: SelCheckinEntry[] }
 
 // ============================================================================
 // Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs

@@ -23548,7 +23548,9 @@
         "progressStale": "Última medición hace más de {days} días: toca revisar",
         "sessionsNoReview": "{done} de {total} sesiones · sin fecha de revisión registrada",
         "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
-        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada"
+        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada",
+        "feelingsTitle": "Sentimientos recientes",
+        "feelingsEmpty": "Sin registros de sentimientos en los últimos 14 días."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",

@@ -23494,7 +23494,9 @@
         "progressStale": "अंतिम माप {days} दिन से अधिक पुराना — समीक्षा आवश्यक",
         "sessionsNoReview": "{total} में से {done} सत्र · कोई समीक्षा तिथि दर्ज नहीं",
         "sessionsNoTotal": "{done} सत्र किए गए · अगली समीक्षा {review}",
-        "sessionsNoTotalNoReview": "{done} सत्र किए गए · कोई समीक्षा तिथि दर्ज नहीं"
+        "sessionsNoTotalNoReview": "{done} सत्र किए गए · कोई समीक्षा तिथि दर्ज नहीं",
+        "feelingsTitle": "हाल की भावनाएँ",
+        "feelingsEmpty": "पिछले 14 दिनों में कोई भावना चेक-इन नहीं।"
       },
       "brainCloneWatch": {
         "confHigh": "उच्च विश्वास",

@@ -9,6 +9,7 @@ import { READING_SEQUENCE, PRACTICE_PER_ITEM } from "./reading-sequence";
 
 const liamSelf: Actor = { id: "liam", role: "learner", tenantId: T };
 const teacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: T };
+const otherTenantTeacher: Actor = { id: "ppl-alvarez", role: "teacher", tenantId: "tenant-other" };
 
 let db: Db;
 beforeEach(async () => { db = await createTestDb(); await seed(db); });
@@ -70,5 +71,26 @@ describe("RT-04 Feelings", () => {
     const rows = await db.select().from(s.selCheckins).where(eq(s.selCheckins.learnerId, "liam"));
     expect(rows.map((row) => row.emotion).sort()).toEqual(["tired", "worried"]);
     expect((await getSpecialNeeds(db, liamSelf, "liam"))!.sel.options.map((o) => o.code)).toEqual(["happy", "calm", "worried", "sad", "frustrated", "tired"]);
+  });
+});
+
+describe("RT-04 recent check-ins (lead addendum)", () => {
+  it("an adult in scope gets recent check-ins newest first as codes; older than 14 days are left out", async () => {
+    await db.insert(s.selCheckins).values({ tenantId: T, learnerId: "liam", emotion: "Sad", createdAt: new Date(Date.now() - 20 * 24 * 3600 * 1000) });
+    await recordSpecialNeeds(db, liamSelf, "liam", { mode: "sel", emotion: "happy" });
+    await new Promise((r) => setTimeout(r, 5));
+    await recordSpecialNeeds(db, liamSelf, "liam", { mode: "sel", emotion: "worried" });
+    const d = await getSpecialNeeds(db, teacher, "liam");
+    expect(d!.recentCheckins!.map((c) => c.code)).toEqual(["worried", "happy"]);
+    expect(typeof d!.recentCheckins![0].at).toBe("string");
+  });
+
+  it("the learner reading their own data gets no history list", async () => {
+    await recordSpecialNeeds(db, liamSelf, "liam", { mode: "sel", emotion: "worried" });
+    expect((await getSpecialNeeds(db, liamSelf, "liam"))!.recentCheckins).toBeUndefined();
+  });
+
+  it("an adult out of scope is refused", async () => {
+    expect(await getSpecialNeeds(db, otherTenantTeacher, "liam")).toBeNull();
   });
 });

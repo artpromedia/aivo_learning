@@ -24702,7 +24702,9 @@
         "progressStale": "Last measured over {days} days ago — due for review",
         "sessionsNoReview": "{done} of {total} sessions · no review date recorded",
         "sessionsNoTotal": "{done} sessions worked · next review {review}",
-        "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded"
+        "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded",
+        "feelingsTitle": "Recent feelings",
+        "feelingsEmpty": "No feelings check-ins in the last 14 days."
       },
       "brainInsights": {
         "title": "Learning insights",
