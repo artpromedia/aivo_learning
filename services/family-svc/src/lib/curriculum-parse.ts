@@ -36,9 +36,11 @@ import {
   curriculumParseJobs,
   curriculumUnitObjectives,
   curriculumObjectiveStandards,
+  curriculumRequests,
   curriculumVersionUnits,
   curriculumVersions,
 } from "@aivo/db";
+import { sendCurriculumParseFailureNotices } from "./curriculum-notify.js";
 import { extractSyllabusText, type ExtractedSyllabusText } from "./syllabus-alignment.js";
 import {
   buildSourceAnchor,
@@ -50,7 +52,8 @@ import {
 } from "./source-fidelity.js";
 import { readCurriculumDocument } from "./curriculum-storage.js";
 import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
-import { dedupeStandardCodes, isFragmentOf } from "./objective-mapping.js";
+import { dedupeStandardCodes, isFragmentOf, mapCurriculumVersionObjectives } from "./objective-mapping.js";
+import { familyRouteLog } from "./route-log.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
 const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
@@ -532,6 +535,11 @@ export async function runOneParseJob(
       // terminally failed extraction converges them to NEEDS_CORRECTION
       // naming the failure (never a silent PROCESSING strand).
       await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
+      await sendCurriculumParseFailureNotices(db, familyRouteLog.logger, {
+        documentId: String(due.documentId),
+      }).catch((err) =>
+        familyRouteLog.logger.warn({ err: (err as Error).message, documentId: due.documentId }, "parse failure notification failed"),
+      );
     }
   };
 
@@ -875,12 +883,65 @@ export async function runOneParseJob(
         .update(curriculumDocuments)
         .set({ parseStatus: "parsed", errorMeta: {}, updatedAt: new Date() })
         .where(eq(curriculumDocuments.id, due.documentId));
+      if (typeof meta.curriculumRequestId === "string") {
+        const [linkedRequest] = await tx
+          .select()
+          .from(curriculumRequests)
+          .where(
+            and(
+              eq(curriculumRequests.id, meta.curriculumRequestId),
+              eq(curriculumRequests.linkedDocumentId, due.documentId),
+              eq(curriculumRequests.status, "IN_PROGRESS"),
+            ),
+          )
+          .for("update");
+        if (linkedRequest) {
+          const events = Array.isArray(linkedRequest.statusEvents) ? linkedRequest.statusEvents : [];
+          await tx
+            .update(curriculumRequests)
+            .set({
+              status: "NEEDS_REVIEW",
+              linkedVersionId: versionId,
+              statusEvents: [
+                ...events,
+                {
+                  at: new Date().toISOString(),
+                  from: linkedRequest.status,
+                  to: "NEEDS_REVIEW",
+                  actorId: due.requestedBy ?? doc.uploadedBy,
+                },
+              ],
+              updatedAt: new Date(),
+            } as any)
+            .where(eq(curriculumRequests.id, linkedRequest.id));
+        }
+      }
       return true;
     });
     if (!committed) return lost;
 
     // B06: idempotent — fills only still-empty waiting plans.
     await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
+    const [version] = await db
+      .select({
+        id: curriculumVersions.id,
+        tenantId: curriculumVersions.tenantId,
+        subject: curriculumVersions.subject,
+        gradeLevel: curriculumVersions.gradeLevel,
+      })
+      .from(curriculumVersions)
+      .where(eq(curriculumVersions.id, versionId))
+      .limit(1);
+    if (version) {
+      await mapCurriculumVersionObjectives(db, {
+        versionId: version.id,
+        tenantId: version.tenantId,
+        subject: version.subject,
+        grade: version.gradeLevel,
+      }).catch((err) =>
+        familyRouteLog.logger.warn({ err: (err as Error).message, versionId }, "parse-time curriculum mapping failed"),
+      );
+    }
 
     return { ran: true, jobId: due.id, outcome: "succeeded", versionId };
   } catch (err) {
