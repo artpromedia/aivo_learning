@@ -348,6 +348,17 @@ export interface PrepareRefusalDiagnosis {
   contentSource: string | null;
   fallbacksTried: string[];
   scriptRetired: boolean | null;
+  /** The refusal's own code (`lesson_generation_unavailable`, ...); the hint reads it, the one-line description does not repeat it. */
+  code: string | null;
+  /**
+   * Why the server refused, as a code: for `lesson_generation_unavailable`,
+   * why fresh generation failed (`ai_unreachable`, `fresh_deadline_exceeded`,
+   * ...). Before this field the 2026-12-05 seed preflight showed only the
+   * 503 and the stored-lesson count, and the cause sat in pod logs.
+   */
+  reason: string | null;
+  /** The state the server reports for the refusal (`preparing`, `paused`). */
+  state: string | null;
 }
 
 export interface HttpTransport {
@@ -1047,6 +1058,9 @@ export function parsePrepareRefusal(body: unknown): PrepareRefusalDiagnosis {
     contentSource: safeRefusalCode(j.contentSource),
     fallbacksTried: safeRefusalCodes(j.fallbacksTried),
     scriptRetired: typeof j.scriptRetired === "boolean" ? j.scriptRetired : null,
+    code: safeRefusalCode(j.code),
+    reason: safeRefusalCode(j.reason),
+    state: safeRefusalCode(j.state),
   };
 }
 
@@ -1056,7 +1070,8 @@ function refusalHasDiagnosis(d: PrepareRefusalDiagnosis): boolean {
     d.verdictSource !== null ||
     d.reviewFailureReasons.length > 0 ||
     d.verdictId !== null ||
-    d.fallbacksTried.length > 0
+    d.fallbacksTried.length > 0 ||
+    d.reason !== null
   );
 }
 
@@ -1069,6 +1084,7 @@ export function describePrepareRefusal(d: PrepareRefusalDiagnosis): string {
   if (!refusalHasDiagnosis(d)) return "";
   const parts: string[] = [];
   if (d.retryable !== null) parts.push(`retryable: ${d.retryable}`);
+  if (d.reason) parts.push(`reason: ${d.reason}${d.state ? ` (${d.state})` : ""}`);
   if (d.verdictOutcome || d.verdictSource) parts.push(`verdict: ${d.verdictOutcome ?? "none"} (${d.verdictSource ?? "unknown"})`);
   if (d.reviewFailureReasons.length > 0) parts.push(`reasons: ${d.reviewFailureReasons.join(", ")}`);
   if (d.verdictId) parts.push(`verdictId: ${d.verdictId}`);
@@ -1108,6 +1124,46 @@ function reviewNotCompletedHint(reasons: readonly string[]): string {
   return cls
     ? "the review threw before a verdict (error class above): read learning-svc logs under the request id above"
     : "the review did not complete: read learning-svc logs under the request id above";
+}
+
+/**
+ * Why no generated lesson could be served, from the reason the server gave
+ * with `lesson_generation_unavailable`. Prepare refuses this way only after
+ * fresh generation failed AND no ready stored lesson matched the request's
+ * key (objective, grade target, profile revision, learner context, prompt,
+ * model and safety versions, grounding). A stocked reserve with this refusal
+ * means the stored lessons were made for a different key.
+ */
+const NO_MATCHING_STORED_LESSON =
+  "no ready stored lesson matched this request (objective, grade target, profile revision, learner context, " +
+  "prompt, model and safety versions); a stocked reserve here means its lessons were made for another key";
+function generationUnavailableHint(reason: string | null): string | null {
+  switch (reason) {
+    case "ai_unreachable":
+      return `fresh generation could not reach ai-svc or its model, and ${NO_MATCHING_STORED_LESSON}: check ai-svc and the hosted test bridge under the request id above`;
+    case "fresh_deadline_exceeded":
+      return (
+        `fresh generation did not answer within LESSON_FRESH_DEADLINE_MS, and ${NO_MATCHING_STORED_LESSON}: ` +
+        "check generation latency under the request id above and whether the reserve fill for this learner and tutor ran after the last profile or plan change"
+      );
+    case "quality_gate_failed":
+    case "grounding_gate_failed":
+    case "schema_invalid":
+    case "invalid_json":
+    case "cached_invalid":
+    case "cached_inputs_mismatch":
+      return `the model's lesson failed a deterministic check (reason above), and ${NO_MATCHING_STORED_LESSON}: read learning-svc logs under the request id above for the check's detail`;
+    case "required_sources_missing":
+      return "this lesson needs pinned source material and the request pinned none, so nothing can be generated for it: check the learner's curriculum assignment and its source material";
+    case "flag_off":
+      return "learning-svc's lesson script mode is authored_only while this tenant takes generated lessons only: check the lesson script mode on the deployment";
+    case "served_gate_rejected":
+      return `a lesson was generated and the served-lesson gate refused it, and ${NO_MATCHING_STORED_LESSON}`;
+    case "no_generated_lesson":
+      return "content selection ended without a generated lesson (no adaptive plan, a concept or an empty cell): read the lesson_generation_unavailable log line under the request id above (wouldHaveServed)";
+    default:
+      return null;
+  }
 }
 
 /**
@@ -1154,6 +1210,10 @@ export function prepareRefusalHint(failedGates: readonly string[], d: PrepareRef
     lines.push(`gate(s) outside the review failed (${otherGates.join(", ")}): these are deterministic checks of the lesson or of this learner's accommodations`);
   }
   if (d.fallbacksTried.includes("authored")) lines.push("the authored fallback was tried through the same gate and refused too");
+  if (d.code === "lesson_generation_unavailable") {
+    const generation = generationUnavailableHint(d.reason);
+    if (generation) lines.push(generation);
+  }
   return lines.length > 0 ? lines.join(". ") : null;
 }
 
