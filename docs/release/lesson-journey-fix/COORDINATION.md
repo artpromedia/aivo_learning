@@ -126,7 +126,7 @@ Ask the lead for a number before writing a migration.
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
 | AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
-| AG7 | I1 (Studio in adult views) | Antigravity | 1 | todo (CC4 done) | |
+| AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
@@ -234,3 +234,21 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - B11 first failed with `ERR_MODULE_NOT_FOUND` for unbuilt workspace packages (`@aivo/aac-bridge`, `@aivo/special-interest-engine`). `turbo run build` on the service dependencies fixed it; this is an environment issue, not a code issue.
   - Not run: the full `pnpm test` script.
 - Next: wave 2, starting with CC5 (instructional-target route for AG1).
+
+### Antigravity, 2026-12-05 02:56 UTC, wave 1: AG7
+
+- Commit: `d27f3e09` (AG7 / I1).
+- Audited parent lesson summaries, session review (web parent, web learner, mobile parent, mobile learner), and "Why this lesson?" against CC4's Studio `SessionSummary` and provenance payloads:
+  - Fixed mobile `apps/mobile/src/screens/SessionReview.tsx`: guarded `summary.nextUp` so Studio summaries (`nextUp: ""`) no longer render an empty "Next step" card; added defensive guards for `masteryFrom`/`masteryTo`, `flagsUsed`, and `supportsActive`; rendered `redteamD03.parent.unscored` when `summary.scored === false`; and added honest content-source provenance (`readContentProvenance`/`resolveSourceLabelId` using existing `lesson.source.*` keys present in all 10 locales, rendering nothing when absent and never naming a provider or model).
+  - Hardened web `apps/web/src/components/parent/views/LessonShellSummaryCard.tsx` (`summary.confidence?.start`) and `apps/web/src/components/parent/SessionReviewClient.tsx` (`supportsActive`/`flagsUsed` nullish guards).
+  - Added Studio summary regression tests (scored and unscored CC4 shapes) in `apps/mobile/src/__tests__/components/session-review.test.tsx`, `apps/web/src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx`, and `apps/web/src/components/parent/SessionReviewClient.test.tsx`, plus no-client-inference tests for `curriculumSource: "lesson_studio_assignment"` in `apps/web/src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts` and `apps/mobile/src/__tests__/why-lesson-chip.test.ts`.
+- Server-side follow-up noted for Claude Code ("Why this lesson?" for Studio sessions):
+  1. `services/learning-svc/src/services/why-lesson.ts` (`assembleWhyLessonDescriptor`) checks `AUTHORITATIVE_CURRICULUM_SOURCES` (does not include `lesson_studio_assignment`) and reads `prov.unit` / `prov.objectiveText` (whereas `lesson-studio-provenance.ts` persists `prov.unitTitle` and `prov.objectiveBinding.objectiveText`). As a result, a bound Studio session currently resolves to a degraded `no_authoritative_curriculum_source` descriptor rather than a goal card. Clients keep rendering server descriptors verbatim and never infer a class claim from `lesson_studio_assignment`.
+  2. `POST /api/learning/lesson-studio/prepare` (`lessonSequenceDocumentSchema`) does not return `sessionId` or `whyLesson` to `StudioSequenceClient.tsx` / `StudioSequence.tsx`, so live Studio stages cannot mount `WhyLessonPanel`/`WhyLessonChip` until the prepare document carries it.
+- Commands run:
+  - `pnpm --filter @aivo/web exec vitest run src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx src/components/parent/views/GentleLessonShellSummaries.test.tsx src/components/parent/SessionReviewClient.test.tsx src/components/learner/lesson-shell/SessionReviewClient.test.tsx src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts src/components/learner/lesson-shell/WhyLessonChip.test.ts`: 6 files, 38 passed.
+  - `apps/mobile`: Jest (`session-review.test.tsx`, `parent-sessions-navigation.test.tsx`): 2 suites, 18 passed; Node parity (`session-review-parity.test.ts`, `why-lesson-chip.test.ts`): 18 passed; `npm run audit:copy`: pass.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`, `pnpm run check:mobile-web-parity`, `pnpm run mobile:parity:strict`, `pnpm run check:no-coming-soon`, `pnpm run i18n:call-sites` (1340 files, 0 defects), `pnpm run mobile:i18n-consumption` (119/119 screens, 0 regressions): all pass.
+- Next: starting Wave 2/3 tasks whose backend contracts are ready on Devin's branch (`AG5` from DV7, `AG3` from DV2, `AG2` from DV10, `AG4` from DV3), and `AG1` as soon as `CC5` lands.
