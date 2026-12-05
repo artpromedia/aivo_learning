@@ -466,3 +466,13 @@ tags:
     direction: DOWN
     timeout: 20000
 - assertVisible: "Here's what you worked through"
+# RT-01: the celebration names the signed-in learner and never the old
+# placeholder child; RT-11: the primary exit is "Back to Today".
+- assertVisible: ".*${MAESTRO_LEARNER_NAME}.*"
+- assertNotVisible: ".*Jordan.*"
+- assertVisible:
+    id: "complete-back-to-today"
+- tapOn:
+    id: "complete-back-to-today"
+- assertNotVisible:
+    id: "learner-session-complete"

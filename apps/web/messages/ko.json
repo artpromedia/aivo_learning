@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "차분히 쉬어 가기",
-        "recap": [
-          "돈 관련 문장제 문제를 풀었어요",
-          "수직선을 사용했어요",
-          "필요할 때 힌트를 요청했어요"
-        ],
         "recapTitle": "오늘 해낸 것들이에요",
         "seeRewards": "내 보상 보기",
         "sub": "오늘 집중력과 끈기를 보여 줬어요.",
-        "title": "숙제 완료\n정말 잘했어, Jordan!",
         "growth": "성장",
         "starsEarned": "별 +{stars}개 획득 ⭐",
         "levelSuffix": "  ·  레벨 {level}",
         "newBadge": "🏅 새 배지: {names}",
-        "newBadges": "🏅 새 배지: {names}"
+        "newBadges": "🏅 새 배지: {names}",
+        "titleLesson": "레슨 완료",
+        "titleLessonNamed": "레슨 완료\n정말 잘했어, {name}!",
+        "titleHomework": "숙제 완료",
+        "titleHomeworkNamed": "숙제 완료\n정말 잘했어, {name}!",
+        "backToToday": "오늘로 돌아가기",
+        "recapGoal": "연습한 내용: {goal}",
+        "recapIndependent": "{total}개 중 {solo}개를 혼자 해냈어요",
+        "recapMinutes": "{count, plural, other {#분 동안 배웠어요}}",
+        "recapHints": "{count, plural, other {힌트를 #번 썼어요}}",
+        "recapNoHints": "힌트 없이 해냈어요",
+        "recapBreaks": "{count, plural, other {휴식을 #번 했어요}}"
       },
       "home": {
         "calm": "차분히",

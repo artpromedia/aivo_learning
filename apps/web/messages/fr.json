@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "Faire une pause au calme",
-        "recap": [
-          "Résolu le problème d'argent",
-          "Utilisé une droite numérique",
-          "Demandé un indice quand il le fallait"
-        ],
         "recapTitle": "Voici ce que tu as accompli",
         "seeRewards": "Voir mes récompenses",
         "sub": "Tu as fait preuve de concentration et de persévérance aujourd'hui.",
-        "title": "Devoirs terminés\nBeau travail, Jordan !",
         "growth": "progression",
         "starsEarned": "+{stars} étoiles gagnées ⭐",
         "levelSuffix": "  ·  Niveau {level}",
         "newBadge": "🏅 Nouveau badge : {names}",
-        "newBadges": "🏅 Nouveaux badges : {names}"
+        "newBadges": "🏅 Nouveaux badges : {names}",
+        "titleLesson": "Leçon terminée",
+        "titleLessonNamed": "Leçon terminée\nBeau travail, {name} !",
+        "titleHomework": "Devoirs terminés",
+        "titleHomeworkNamed": "Devoirs terminés\nBeau travail, {name} !",
+        "backToToday": "Retour à Aujourd’hui",
+        "recapGoal": "Tu as travaillé : {goal}",
+        "recapIndependent": "{solo} sur {total} réussis tout seul",
+        "recapMinutes": "{count, plural, one {# minute d’apprentissage} other {# minutes d’apprentissage}}",
+        "recapHints": "{count, plural, one {# indice utilisé} other {# indices utilisés}}",
+        "recapNoHints": "Fait sans aucun indice",
+        "recapBreaks": "{count, plural, one {# pause prise} other {# pauses prises}}"
       },
       "home": {
         "calm": "Calme",

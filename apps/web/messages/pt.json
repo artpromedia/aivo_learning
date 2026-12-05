@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "Faça uma pausa para se acalmar",
-        "recap": [
-          "Resolveu o problema com palavras sobre dinheiro",
-          "Usou uma reta numérica",
-          "Pediu uma dica quando precisou"
-        ],
         "recapTitle": "Veja o que você concluiu",
         "seeRewards": "Ver minhas recompensas",
         "sub": "Você mostrou foco e persistência hoje.",
-        "title": "Lição de casa concluída\nÓtimo trabalho, Jordan!",
         "growth": "progresso",
         "starsEarned": "+{stars} estrelas ganhas ⭐",
         "levelSuffix": "  ·  Nível {level}",
         "newBadge": "🏅 Nova medalha: {names}",
-        "newBadges": "🏅 Novas medalhas: {names}"
+        "newBadges": "🏅 Novas medalhas: {names}",
+        "titleLesson": "Aula concluída",
+        "titleLessonNamed": "Aula concluída\nÓtimo trabalho, {name}!",
+        "titleHomework": "Lição de casa concluída",
+        "titleHomeworkNamed": "Lição de casa concluída\nÓtimo trabalho, {name}!",
+        "backToToday": "Voltar para Hoje",
+        "recapGoal": "Você praticou: {goal}",
+        "recapIndependent": "Acertou {solo} de {total} sozinho",
+        "recapMinutes": "{count, plural, one {# minuto de aprendizado} other {# minutos de aprendizado}}",
+        "recapHints": "{count, plural, one {Usou # dica} other {Usou # dicas}}",
+        "recapNoHints": "Fez sem nenhuma dica",
+        "recapBreaks": "{count, plural, one {Fez # pausa} other {Fez # pausas}}"
       },
       "home": {
         "calm": "Calma",

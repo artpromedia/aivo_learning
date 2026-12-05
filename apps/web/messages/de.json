@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "Mach eine ruhige Pause",
-        "recap": [
-          "Die Textaufgabe zum Geld gelöst",
-          "Einen Zahlenstrahl verwendet",
-          "Bei Bedarf um einen Tipp gebeten"
-        ],
         "recapTitle": "Das hast du geschafft",
         "seeRewards": "Meine Belohnungen ansehen",
         "sub": "Du hast heute Konzentration und Ausdauer gezeigt.",
-        "title": "Hausaufgabe erledigt\nTolle Arbeit, Jordan!",
         "growth": "Fortschritt",
         "starsEarned": "+{stars} Sterne verdient ⭐",
         "levelSuffix": "  ·  Stufe {level}",
         "newBadge": "🏅 Neues Abzeichen: {names}",
-        "newBadges": "🏅 Neue Abzeichen: {names}"
+        "newBadges": "🏅 Neue Abzeichen: {names}",
+        "titleLesson": "Lektion geschafft",
+        "titleLessonNamed": "Lektion geschafft\nTolle Arbeit, {name}!",
+        "titleHomework": "Hausaufgabe erledigt",
+        "titleHomeworkNamed": "Hausaufgabe erledigt\nTolle Arbeit, {name}!",
+        "backToToday": "Zurück zu Heute",
+        "recapGoal": "Geübt: {goal}",
+        "recapIndependent": "{solo} von {total} allein geschafft",
+        "recapMinutes": "{count, plural, one {# Minute gelernt} other {# Minuten gelernt}}",
+        "recapHints": "{count, plural, one {# Tipp benutzt} other {# Tipps benutzt}}",
+        "recapNoHints": "Ganz ohne Tipps geschafft",
+        "recapBreaks": "{count, plural, one {# Pause gemacht} other {# Pausen gemacht}}"
       },
       "home": {
         "calm": "Ruhe",

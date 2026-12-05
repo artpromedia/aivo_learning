@@ -32,7 +32,7 @@ import { speak, stopSpeaking } from "@mobile/speak";
 import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
-import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { rememberLessonCompletion, rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
@@ -741,6 +741,29 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   );
 
   const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
+  // RT-01 / RT-11: hand the celebration screen the REAL session (name, mode,
+  // summary, goal) and REPLACE the stage entry so Back never re-enters (and
+  // re-prepares) the lesson.
+  const goToComplete = () => {
+    const scope = { accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId };
+    rememberLessonRewards(scope, session.rewards);
+    const summary = session.summary;
+    const evidence = summary?.scored === true ? summary.independent : undefined;
+    const gradedTotal = evidence ? evidence.solo + evidence.supported : 0;
+    const profileName = learner.status === "success" && learner.data?.id === learnerId ? learner.data.firstName : undefined;
+    const learnerName = (profileName ?? currentUser?.firstName ?? "").trim() || null;
+    rememberLessonCompletion(scope, summary ? {
+      mode: sessionMode,
+      learnerName,
+      stars: summary.stars,
+      mins: summary.mins,
+      hintsUsed: summary.hintsUsed,
+      breaks: summary.breaks,
+      independent: evidence && gradedTotal > 0 ? { solo: evidence.solo, total: gradedTotal } : null,
+      goal: session.lessonGoal?.goal?.trim() || null,
+    } : null);
+    navigate("complete", { mode: "replace", stageTutor: stageTutor ?? null });
+  };
   let body: React.ReactNode;
   let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
@@ -1093,9 +1116,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                 parentDestination: "tutors",
               }),
             }) : undefined}
-            onDone={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }}
+            onDone={goToComplete}
           />
-          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }} />
+          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={goToComplete} />
         </View>
       )
     );

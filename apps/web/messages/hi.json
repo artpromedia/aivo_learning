@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "एक शांत विराम लें",
-        "recap": [
-          "पैसे वाली शब्द-समस्या हल की",
-          "एक संख्या रेखा का उपयोग किया",
-          "ज़रूरत पड़ने पर संकेत माँगा"
-        ],
         "recapTitle": "आपने जो पूरा किया, वह यहाँ है",
         "seeRewards": "मेरे पुरस्कार देखें",
         "sub": "आपने आज एकाग्रता और लगन दिखाई।",
-        "title": "होमवर्क पूरा हुआ\nबहुत बढ़िया काम, Jordan!",
         "growth": "प्रगति",
         "starsEarned": "+{stars} सितारे मिले ⭐",
         "levelSuffix": "  ·  स्तर {level}",
         "newBadge": "🏅 नया बैज: {names}",
-        "newBadges": "🏅 नए बैज: {names}"
+        "newBadges": "🏅 नए बैज: {names}",
+        "titleLesson": "पाठ पूरा हुआ",
+        "titleLessonNamed": "पाठ पूरा हुआ\nबहुत बढ़िया काम, {name}!",
+        "titleHomework": "होमवर्क पूरा हुआ",
+        "titleHomeworkNamed": "होमवर्क पूरा हुआ\nबहुत बढ़िया काम, {name}!",
+        "backToToday": "आज पर वापस जाएँ",
+        "recapGoal": "आपने अभ्यास किया: {goal}",
+        "recapIndependent": "{total} में से {solo} खुद से किए",
+        "recapMinutes": "{count, plural, one {# मिनट सीखा} other {# मिनट सीखा}}",
+        "recapHints": "{count, plural, one {# संकेत लिया} other {# संकेत लिए}}",
+        "recapNoHints": "बिना किसी संकेत के किया",
+        "recapBreaks": "{count, plural, one {# ब्रेक लिया} other {# ब्रेक लिए}}"
       },
       "home": {
         "calm": "शांत",
