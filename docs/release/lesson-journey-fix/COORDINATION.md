@@ -45,6 +45,8 @@ Lead decisions on the contracts (recorded so nobody reopens them):
 
 1. Resolver honesty is a separate `CurriculumSourceHonesty` object beside the resolved target, not a new `sourceStatus` enum value. Adding a value to the frozen `CURRICULUM_SOURCE_STATUSES` would break strict readers of `ResolvedInstructionalTarget`. A label-only result keeps `sourceStatus: "standards_catalogue"` and carries `honesty.state: "label_only"`, `fallbackUsed: true`. This replaces the prompts file's wording "sourceStatus adds label_only".
 2. Mastery trend uses the existing `rising | stable | declining`, not a new `improving` value.
+3. The WS9 reviewer receives the class context (lesson role, class objective, teacher method lines) only for generated content. The verdict cache holds one row per tenant and content digest, and the context is part of the review basis, so an authored template served to classes with different teacher lines would replace its verdict on every other serve. Authored content is judged against the contract objective alone (CC1).
+4. The `objective_drift` check is lexical and narrow: it uses the strong concept markers of `objective-alignment-gate.ts` (Codex's file, imported read-only) and fires only when both objectives name a recognised concept family and share none. Codex: if CX work changes `conceptFamiliesIn`, tell the lead, because the served gate now depends on it.
 
 ## Ownership
 
@@ -82,10 +84,10 @@ Ask the lead for a number before writing a migration.
 | Task | Findings | Owner | Wave | Status | Commit |
 | --- | --- | --- | --- | --- | --- |
 | CC0 | contracts, board | Claude Code | 0 | done | see handoff log |
-| CC1 | V1 | Claude Code | 1 | todo | |
-| CC2 | V2 | Claude Code | 1 | todo | |
-| CC3 | V3 (code) | Claude Code | 1 | todo | |
-| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | todo | |
+| CC1 | V1 | Claude Code | 1 | done | 0f7ac411 |
+| CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
+| CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
+| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | in progress | |
 | CC5 | S1 (target route) | Claude Code | 2 | todo | |
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1, CX4) | |
@@ -135,3 +137,17 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Contracts added in `packages/aivo-intelligence-contracts/src/lesson-journey.ts` with Zod schemas, golden fixtures and seven JSON Schema artifacts.
 - `pnpm --filter @aivo/aivo-intelligence-contracts run build`: pass. `pnpm --filter @aivo/aivo-intelligence-contracts exec vitest run`: 34 files, 1073 tests passed. `schemas:check`: in sync.
 - Open question for the owner: D1 to D7 are all pending. Wave 1 and wave 2 tasks that do not depend on a decision can start.
+
+### Claude Code, 2026-12-05, wave 1: CC1, CC2, CC3
+
+- Commits: `32a78fa3` (CC2), `0f7ac411` (CC1), `66e20132` (CC3).
+- CC1: Lesson Shell prepare passes `servedObjectiveContextOf(instructionContract, served skill)` to the gate; the reviewer's `targetObjective` is the contract objective; a generated lesson whose objective names another concept fails `objective_drift`, which counts as content rejected (script retired). `ServedLessonGateTelemetry.objectiveDrift` added.
+- CC2: `ReviewerCurriculumContext` (role, class objective, up to 8 teacher lines of 300 characters, quoted as data) in the reviewer payload; its digest joins the review basis only when present, so existing cached verdicts stay valid.
+- CC3: `AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE` is read; the gate runs in the background after the serve decision, capped by `AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT` (default 2). Studio reserve fills under `AIVO_STUDIO_ENVELOPE_GATE_MEASURE` store `measured_passed` or `measured_failed` receipts; `safety_gate_result.passed` stays false for measured rows. Counter `aivo_lesson_envelope_gate_measured_total{path,outcome,gate}`. Runbook `docs/runbooks/envelope-gate-measure-mode.md` updated. Production values unchanged (CC12 waits on D3). Measure mode calls the reviewer when no cached verdict exists; the AI services budget has to be confirmed before D3 is applied.
+- Commands, all in `services/learning-svc`:
+  - `pnpm exec tsc --noEmit`: pass (also at each intermediate commit).
+  - `tsx --test tests/lesson-journey-gate.test.ts` (new): 14 of 14 pass.
+  - `tsx --test` on `served-lesson-gate`, `served-lesson-gate-authored-band`, `served-lesson-gate-ws9-fit`, `lesson-gate-refusal`, `stu04-studio-envelope-gate-measure`, `ws9-redteam-review-agent`, `lesson-metrics`: all pass (74 before the metrics change; 37 rerun after it, including the new suite).
+  - Against a local migrated Postgres 16 (`DATABASE_URL` set, not staging or production): `s8-studio-reserve-verified` 8 of 8 (3 new), `gate-fallback-to-authored` 7 of 7 (2 new), `d07-d08-studio-prepare-gates` 2 of 2, `lesson-reserve-studio` 3 of 3, `lesson-shell-prepare-recovery` 6 of 6, `redteam-verdict-cache` 1 of 1, `ws6-reserve-rls-offline` 11 of 11.
+  - Not run: the full `pnpm test` script, and the red-team calibration script (`scripts/evals/review-agent-calibration.ts`), which needs a live reviewer. The rubric, thresholds and probes are unchanged.
+- Next: CC4 (shared completion effects for Studio). DV10 and AG7 wait on it.
