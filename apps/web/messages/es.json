@@ -33883,7 +33883,12 @@
         },
         "notCounted": "{count, plural, one {# revisión aún no cuenta} other {# revisiones aún no cuentan}}",
         "note": "Cada objetivo muestra solo su propio trabajo revisado. Terminar el proyecto no significa que se lograron todos los objetivos."
-      }
+      },
+      "draftChoiceTitle": "Tienes cambios que aún no se han guardado.",
+      "keepDraft": "Quedarme con mis cambios nuevos",
+      "useSaved": "Usar mi trabajo guardado",
+      "nothingToSave": "Todavía no hay nada nuevo que guardar.",
+      "emptyNotSaved": "Escribe algo primero. Tu trabajo guardado sigue aquí."
     },
     "voice": {
       "goalSaveFailed": "Aún no pudimos guardar tu objetivo.",

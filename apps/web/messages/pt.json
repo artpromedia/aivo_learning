@@ -33829,7 +33829,12 @@
         },
         "notCounted": "{count, plural, one {# avaliação ainda não conta} other {# avaliações ainda não contam}}",
         "note": "Cada objetivo mostra só o seu próprio trabalho avaliado. Terminar o projeto não significa que todos os objetivos foram alcançados."
-      }
+      },
+      "draftChoiceTitle": "Você tem mudanças que ainda não foram salvas.",
+      "keepDraft": "Manter minhas mudanças novas",
+      "useSaved": "Usar meu trabalho salvo",
+      "nothingToSave": "Ainda não há nada novo para salvar.",
+      "emptyNotSaved": "Escreva algo primeiro. Seu trabalho salvo continua aqui."
     },
     "voice": {
       "goalSaveFailed": "Ainda não foi possível salvar sua meta.",

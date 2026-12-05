@@ -33829,7 +33829,12 @@
         },
         "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
         "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
-      }
+      },
+      "draftChoiceTitle": "Du hast Änderungen, die noch nicht gespeichert sind.",
+      "keepDraft": "Meine neuen Änderungen behalten",
+      "useSaved": "Meine gespeicherte Arbeit verwenden",
+      "nothingToSave": "Noch nichts Neues zum Speichern.",
+      "emptyNotSaved": "Schreib zuerst etwas. Deine gespeicherte Arbeit ist noch da."
     },
     "voice": {
       "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.",

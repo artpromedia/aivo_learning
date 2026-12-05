@@ -33881,7 +33881,12 @@
         },
         "notCounted": "{count, plural, one {# review isn't counted yet} other {# reviews aren't counted yet}}",
         "note": "Each goal shows only its own reviewed work. Finishing the project doesn't mean every goal is met."
-      }
+      },
+      "draftChoiceTitle": "You have changes that are not saved yet.",
+      "keepDraft": "Keep my new changes",
+      "useSaved": "Use my saved work",
+      "nothingToSave": "Nothing new to save yet.",
+      "emptyNotSaved": "Write something first. Your saved work is still here."
     },
     "voice": {
       "goalSaveFailed": "We couldn’t save your goal yet.",

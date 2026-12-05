@@ -33829,7 +33829,12 @@
         },
         "notCounted": "{count, plural, one {# évaluation n’est pas encore comptée} other {# évaluations ne sont pas encore comptées}}",
         "note": "Chaque objectif ne montre que son propre travail évalué. Finir le projet ne veut pas dire que tous les objectifs sont atteints."
-      }
+      },
+      "draftChoiceTitle": "Tu as des modifications qui ne sont pas encore enregistrées.",
+      "keepDraft": "Garder mes nouvelles modifications",
+      "useSaved": "Utiliser mon travail enregistré",
+      "nothingToSave": "Rien de nouveau à enregistrer pour l'instant.",
+      "emptyNotSaved": "Écris quelque chose d'abord. Ton travail enregistré est toujours là."
     },
     "voice": {
       "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.",

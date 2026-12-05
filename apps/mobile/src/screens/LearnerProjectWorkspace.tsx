@@ -67,18 +67,20 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
   const [photoUri, setPhotoUri] = React.useState<string | null>(null);
   const [photoMime, setPhotoMime] = React.useState<string | null>(null);
   const [conflict, setConflict] = React.useState<ProjectConflict | null>(null);
+  // RT-05: a stored draft that differs from the saved revision waits for the child to choose.
+  const [draftChoice, setDraftChoice] = React.useState<string | null>(null);
+  const savedText = React.useRef("");
   const [message, setMessage] = React.useState("");
   const [portfolioMessage, setPortfolioMessage] = React.useState("");
   const artifact = project?.artifacts[0];
   const editKey = React.useRef(newIdempotencyKey());
-  const reload = React.useCallback(async () => { if (!projectId) return; const result = await getProject(projectId); setLoadFailed(!result.ok); if (result.ok) { setProject(result.data); const initial = result.data.artifacts[0]?.revisions.find((r) => r.revisionId === result.data.artifacts[0]?.currentRevisionId)?.content; if (initial?.kind === "text") setText(initial.text); } }, [projectId]);
+  const reload = React.useCallback(async () => { if (!projectId) return; const result = await getProject(projectId); setLoadFailed(!result.ok); if (result.ok) { setProject(result.data); const initial = result.data.artifacts[0]?.revisions.find((r) => r.revisionId === result.data.artifacts[0]?.currentRevisionId)?.content; if (initial?.kind === "text") { savedText.current = initial.text; setText(initial.text); } } }, [projectId]);
   React.useEffect(() => { void reload(); }, [reload]);
   React.useEffect(() => {
     if (!accountId || !projectId || !artifact) return;
     const key = `lx:draft:${accountId}:${projectId}:${artifact.artifactId}`;
     let active = true;
-    setText("");
-    void AsyncStorage.getItem(key).then((draft) => { if (active) setText(draft ?? ""); });
+    void AsyncStorage.getItem(key).then((draft) => { if (active && draft !== null && draft !== savedText.current) setDraftChoice(draft); });
     return () => { active = false; };
   }, [accountId, projectId, artifact?.artifactId]);
   const saveDraft = (value: string) => { setText(value); if (accountId && projectId && artifact) void AsyncStorage.setItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`, value); };
@@ -87,7 +89,9 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
     : <MobileState kind="loading" testID="learner-project-loading" />}</Page>;
   const revisionId = artifact?.currentRevisionId ?? "";
   const save = async () => {
-    if (!artifact || !revisionId) return;
+    if (!artifact || !revisionId || draftChoice !== null) return;
+    if (text === savedText.current) { setMessage(t("projects.nothingToSave")); return; }
+    if (!text.trim() && savedText.current.trim()) { setMessage(t("projects.emptyNotSaved")); return; }
     const result = await saveArtifactRevision(projectId, artifact.artifactId, { baseRevisionId: revisionId, content: { kind: "text", text }, clientEditId: editKey.current });
     if (result.ok) { await AsyncStorage.removeItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`); editKey.current = newIdempotencyKey(); setConflict(null); setMessage(t("projects.revisionSaved")); await reload(); }
     else if (result.kind === "conflict") setConflict(conflictText(result.body, text, t("projects.differentWorkKind")));
@@ -141,7 +145,7 @@ export function LearnerProjectWorkspace({ tablet = false }: { tablet?: boolean }
     }
   };
   return <Page title={project.question}><View style={tablet ? styles.row : styles.column}>
-    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.yourWork")}</Heading>{artifact ? <Field label={t("projects.artifactTextLabel", { title: artifact.title })} value={text} onChangeText={saveDraft} multiline /> : <Notice>{t("projects.differentWorkKind")}</Notice>}<Button label={t("projects.saveVersion")} onPress={() => void save()} primary />{message ? <Notice>{message}</Notice> : null}
+    <View style={styles.column}><View style={styles.card}><Heading>{t("projects.yourWork")}</Heading>{artifact && draftChoice !== null ? <View testID="project-draft-choice"><Notice>{t("projects.draftChoiceTitle")}</Notice><Button label={t("projects.keepDraft")} primary onPress={() => { setText(draftChoice); setDraftChoice(null); }} /><Button label={t("projects.useSaved")} onPress={() => { setText(savedText.current); setDraftChoice(null); void AsyncStorage.removeItem(`lx:draft:${accountId}:${projectId}:${artifact.artifactId}`); }} /></View> : artifact ? <Field label={t("projects.artifactTextLabel", { title: artifact.title })} value={text} onChangeText={saveDraft} multiline /> : <Notice>{t("projects.differentWorkKind")}</Notice>}<Button label={t("projects.saveVersion")} onPress={() => void save()} primary />{message ? <Notice>{message}</Notice> : null}
       {conflict ? <View style={styles.card}><Heading>{t("projects.versionConflict")}</Heading><View style={tablet ? styles.row : styles.column}><Notice>{`${t("projects.yourVersion")}: ${conflict.mine}`}</Notice><Notice>{`${t("projects.otherVersion")}: ${conflict.theirs}`}</Notice></View><Button label={t("projects.keepMine")} onPress={() => void resolveConflict(conflict.mineRevisionId, conflict.theirsRevisionId)} /><Button label={t("projects.keepOther")} onPress={() => void resolveConflict(conflict.theirsRevisionId, conflict.mineRevisionId)} /><Button label={t("projects.putBothTogether")} onPress={() => void resolveConflict(conflict.theirsRevisionId, undefined, `${conflict.theirs}\n\n${conflict.mine}`)} /></View> : null}
       <Field label={t("projects.photoDescriptionRequired")} value={altText} onChangeText={setAltText} /><Button label={t("projects.addPhoto")} onPress={() => void capture()} disabled={!altText.trim()} />{photoUri ? <Button label={t("projects.choosePhoto")} onPress={() => void uploadProjectPhoto(projectId, photoUri, altText, photoMime ?? undefined).then((r) => setMessage(r.ok ? t(`projects.photoStates.${r.data.state}`) : t("projects.photoUploadUnavailable")))} /> : null}
     </View></View>

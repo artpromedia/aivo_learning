@@ -33829,7 +33829,12 @@
         },
         "notCounted": "{count, plural, other {검토 #건은 아직 반영되지 않았습니다}}",
         "note": "각 목표는 그 목표에 대해 검토된 작업만 보여 줍니다. 프로젝트를 끝냈다고 모든 목표를 달성한 것은 아닙니다."
-      }
+      },
+      "draftChoiceTitle": "아직 저장하지 않은 변경 사항이 있어요.",
+      "keepDraft": "새로 바꾼 내용 유지하기",
+      "useSaved": "저장한 작업 사용하기",
+      "nothingToSave": "아직 새로 저장할 내용이 없어요.",
+      "emptyNotSaved": "먼저 무언가를 써 주세요. 저장한 작업은 그대로 있어요."
     },
     "voice": {
       "goalSaveFailed": "아직 목표를 저장하지 못했어요.",

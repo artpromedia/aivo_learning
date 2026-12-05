@@ -328,6 +328,7 @@ describe("mobile learning-experience screens", () => {
     first.unmount();
 
     const sameAccount = render(<LearnerProjectWorkspace />);
+    fireEvent.press(await screen.findByLabelText("projects.keepDraft"));
     const restored = await screen.findByLabelText("projects.artifactTextLabel");
     await waitFor(() => expect(restored.props.value).toBe("Saved only for this account"));
     sameAccount.unmount();
@@ -336,6 +337,39 @@ describe("mobile learning-experience screens", () => {
     render(<LearnerProjectWorkspace />);
     const isolated = await screen.findByLabelText("projects.artifactTextLabel");
     await waitFor(() => expect(isolated.props.value).not.toBe("Saved only for this account"));
+  });
+
+  it("RT-05: reopening with no draft shows the saved revision", async () => {
+    render(<LearnerProjectWorkspace />);
+    const editor = await screen.findByLabelText("projects.artifactTextLabel");
+    await waitFor(() => expect(editor.props.value).toBe("Starting plan"));
+    expect(screen.queryByTestId("project-draft-choice")).toBeNull();
+  });
+
+  it("RT-05: a stored draft that differs asks the child to choose", async () => {
+    mockStorage.set("lx:draft:learner-1:project-1:artifact-1", "My new idea");
+    const first = render(<LearnerProjectWorkspace />);
+    expect(await screen.findByTestId("project-draft-choice")).toBeTruthy();
+    fireEvent.press(screen.getByLabelText("projects.keepDraft"));
+    expect((await screen.findByLabelText("projects.artifactTextLabel")).props.value).toBe("My new idea");
+    first.unmount();
+
+    render(<LearnerProjectWorkspace />);
+    fireEvent.press(await screen.findByLabelText("projects.useSaved"));
+    expect((await screen.findByLabelText("projects.artifactTextLabel")).props.value).toBe("Starting plan");
+    await waitFor(() => expect(mockStorage.has("lx:draft:learner-1:project-1:artifact-1")).toBe(false));
+  });
+
+  it("RT-05: saving after reopening without edits, or with an empty editor, never replaces the revision", async () => {
+    render(<LearnerProjectWorkspace />);
+    const editor = await screen.findByLabelText("projects.artifactTextLabel");
+    await waitFor(() => expect(editor.props.value).toBe("Starting plan"));
+    fireEvent.press(screen.getByLabelText("projects.saveVersion"));
+    expect(await screen.findByText("projects.nothingToSave")).toBeTruthy();
+    fireEvent.changeText(editor, "   ");
+    fireEvent.press(screen.getByLabelText("projects.saveVersion"));
+    expect(await screen.findByText("projects.emptyNotSaved")).toBeTruthy();
+    expect(api.saveArtifactRevision).not.toHaveBeenCalled();
   });
 
   it("completes a project using its baseVersion after reflection is skipped", async () => {

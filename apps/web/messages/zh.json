@@ -33829,7 +33829,12 @@
         },
         "notCounted": "{count, plural, other {# 条评审暂未计入}}",
         "note": "每个目标只显示针对它评审过的作品。完成项目并不代表所有目标都已达成。"
-      }
+      },
+      "draftChoiceTitle": "你有还没保存的修改。",
+      "keepDraft": "保留我的新修改",
+      "useSaved": "使用我保存的作品",
+      "nothingToSave": "还没有新的内容可以保存。",
+      "emptyNotSaved": "先写点什么吧。你保存的作品还在这里。"
     },
     "voice": {
       "goalSaveFailed": "暂时无法保存你的目标。",
