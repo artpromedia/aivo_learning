@@ -117,6 +117,7 @@ from aivo_ml.evals.suite_signing import (  # noqa: E402
     version_change_blockers,
     write_suite_record,
 )
+from aivo_ml.evals.suite_v2 import EDU_EVAL_SUITE_V2  # noqa: E402
 
 MARKER_SCAN_ROOTS = (REPO_ROOT / "ml" / "evals", REPO_ROOT / "docs")
 
@@ -244,13 +245,6 @@ def cmd_write_holdout_spec(args: argparse.Namespace) -> int:
     return 0
 
 
-def _latest_code_version(suite_id: str) -> str:
-    versions = [v for v in EDU_EVAL_SUITES if v.startswith(f"{suite_id}/")]
-    if not versions:
-        raise UsageRefused(f"REFUSED: no code-defined suite with id {suite_id!r}")
-    return max(versions, key=lambda v: tuple(int(x) for x in v.split("/", 1)[1].split(".")))
-
-
 def _build_record(
     which: str,
     registered_at: str | None,
@@ -259,8 +253,11 @@ def _build_record(
     derive_from: str | None = None,
 ) -> dict[str, Any]:
     if which == "edu-eval":
+        # Keep the published suite family as the default. The unsigned curriculum
+        # suite can be inspected explicitly with --version.
+        default_version = EDU_EVAL_SUITE_V2.version
         if version is None or version in EDU_EVAL_SUITES:
-            code_version = version or _latest_code_version("edu-eval")
+            code_version = version or default_version
             if supersedes is not None or derive_from is not None:
                 raise UsageRefused(
                     "REFUSED: --supersedes/--from apply to a DERIVED version only; "
@@ -269,7 +266,7 @@ def _build_record(
             return edu_eval_suite_record(EDU_EVAL_SUITES[code_version], REPO_ROOT, registered_at)
         # A version that is not in code: derive it from a code suite. This
         # is how an evaluator-only change gets its new suite version.
-        base_version = derive_from or _latest_code_version("edu-eval")
+        base_version = derive_from or default_version
         if base_version not in EDU_EVAL_SUITES:
             raise UsageRefused(f"REFUSED: --from {base_version!r} is not a code-defined suite")
         if supersedes is None:

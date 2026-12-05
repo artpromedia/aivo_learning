@@ -54,6 +54,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from aivo_ml.evals.curriculum_runners import run_category
 from aivo_ml.evals.qualification.common import safe_metrics
 from aivo_ml.evals.runners import (
     RUNNER_ERROR_PREFIX,
@@ -68,10 +69,6 @@ from aivo_ml.evals.suite import (
     suite_result_blockers,
 )
 from aivo_ml.evals.suite_v2 import TEACHING_CATEGORIES
-
-# Teaching-aware dispatch (BX09): the frozen runners.run_category cannot run
-# answer_withholding / level_scoped_help; this one can, and delegates the rest.
-from aivo_ml.evals.teaching_runners import run_category
 
 SERVING_QUALIFICATION_KIND = "aivo.serving-qualification/1"
 SIGNER = "aivo_ml.evals.serving_qualification"

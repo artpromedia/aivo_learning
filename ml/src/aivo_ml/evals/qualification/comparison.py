@@ -40,6 +40,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from aivo_ml.evals.curriculum_runners import run_category
 from aivo_ml.evals.holdouts import assert_no_holdout_content
 from aivo_ml.evals.qualification.candidates import http_hosted_route, tenant_router
 from aivo_ml.evals.qualification.common import PackOutcome, result_document
@@ -54,7 +55,6 @@ from aivo_ml.evals.qualification.packs import (
 )
 from aivo_ml.evals.runners import RUNNER_ERROR_PREFIX, not_run, runner_errors
 from aivo_ml.evals.suite import CategoryResult, EvalAssets, EvalSuite, suite_result_blockers
-from aivo_ml.evals.teaching_runners import run_category  # BX09: dispatches the teaching categories
 
 Generate = Callable[[str], str]
 
