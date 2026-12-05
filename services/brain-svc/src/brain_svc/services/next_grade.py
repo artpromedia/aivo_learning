@@ -21,7 +21,7 @@ import logging
 import os
 import re
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, TypedDict
 
 import httpx
 
@@ -348,17 +348,29 @@ def _lookup_params(
     return params
 
 
-def learner_catalogue_location(learner: Mapping[str, Any]) -> dict[str, str]:
+class CatalogueLocation(TypedDict, total=False):
+    """The keyword arguments `learner_catalogue_location` can supply. Typed
+    per key so `**location` is checked against each callee's parameters."""
+
+    country: str
+    region: str
+    language: str
+
+
+def learner_catalogue_location(learner: Mapping[Any, Any]) -> CatalogueLocation:
     """The learner's recorded location and explicit instructional language.
 
     Omit absent inputs so the catalogue can resolve or refuse based on what
     is known. A legacy free-text language profile isn't an edition tag.
+    Accepts a plain dict or a SQLAlchemy ``RowMapping``.
     """
-    location: dict[str, str] = {}
-    for field in ("country", "region"):
-        value = learner.get(field)
-        if isinstance(value, str) and value.strip():
-            location[field] = value.strip()
+    location: CatalogueLocation = {}
+    country = learner.get("country")
+    if isinstance(country, str) and country.strip():
+        location["country"] = country.strip()
+    region = learner.get("region")
+    if isinstance(region, str) and region.strip():
+        location["region"] = region.strip()
     language = learner.get("instruction_language")
     if isinstance(language, str) and re.fullmatch(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,2}", language.strip()):
         tag = language.strip()
