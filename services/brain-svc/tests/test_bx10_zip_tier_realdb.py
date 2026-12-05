@@ -238,6 +238,36 @@ def test_homeschooler_follows_the_state_and_never_the_public_district_order(rows
         db.close()
 
 
+def test_resolver_exposes_unverified_published_codes_without_steering(rows):
+    with SessionLocal() as db:
+        db.execute(
+            text(
+                """INSERT INTO curriculum_objective_standards
+                       (objective_id, standard_code, validation_status)
+                   VALUES (:objective_id, :code, :status)"""
+            ),
+            [
+                {"objective_id": rows["obj_a"], "code": code, "status": status}
+                for code, status in (
+                    ("1.NBT.A.1", "valid"),
+                    ("1.NBT.A.2", "pending"),
+                    ("1.NBT.A.2", "pending"),
+                    ("1.NBT.A.3", "unrecognized"),
+                    ("1.NBT.A.4", "invalid"),
+                )
+            ],
+        )
+        db.commit()
+
+        ctx = _resolve(db, rows["kid"])
+
+    assert ctx["sourceStatus"] == "published"
+    assert ctx["honesty"]["unverifiedStandards"] == ["1.NBT.A.2", "1.NBT.A.3"]
+    assert ctx["standards"] == ["1.NBT.A.1"]
+    assert ctx["provenance"]["standardCodes"] == ["1.NBT.A.1"]
+    assert ctx["objectiveDetails"][0]["standardCodes"] == ["1.NBT.A.1"]
+
+
 def test_teacher_syllabus_beats_district_beats_zip_on_real_rows(rows):
     ids = rows
     extra = {k: str(uuid.uuid4()) for k in (

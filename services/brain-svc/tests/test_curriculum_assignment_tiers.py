@@ -534,6 +534,30 @@ def test_assignment_backed_context_exposes_unit_and_objective_ids():
     assert ctx["fallbackUsed"] is False
 
 
+def test_unverified_standard_is_excluded_even_when_the_pacing_week_supplies_it():
+    db = FakeDB(
+        learner=_learner(),
+        plan=_plan(),
+        current_week=_week(standards=["4.NF.A.1", "4.NF.A.2"]),
+        assignments=[_assignment()],
+        version_units=[{"id": "unit-1", "title": "Fractions"}],
+        unit_objectives=[
+            {
+                "id": "obj-1",
+                "objective_text": "Compare fractions",
+                "unverified_standard_codes": ["CCSS.Math.Content.4.NF.A.1"],
+            }
+        ],
+    )
+
+    ctx = _resolve(db)
+
+    assert ctx["honesty"]["unverifiedStandards"] == ["CCSS.Math.Content.4.NF.A.1"]
+    assert ctx["standards"] == ["4.NF.A.2"]
+    assert ctx["provenance"]["standardCodes"] == ["4.NF.A.2"]
+    assert ctx["objectiveDetails"][0]["standardCodes"] == []
+
+
 # =====================================================================
 # F12-5 — home-mode published-plan tier (parity with school mode)
 # =====================================================================
