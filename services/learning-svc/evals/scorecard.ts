@@ -32,8 +32,8 @@ import type { Corpus } from "./corpus.js";
 import { allGatesPass, type GateResults } from "./gates.js";
 import type { CellRunResult } from "./runner.js";
 
-// 1.1.0 (BX09): adds the required no_answer_leakage gate.
-export const EVALUATOR_VERSION = "lesson-eval/1.1.0";
+// 1.2.0 (CX1): curriculum adherence checks teaching and scored activities.
+export const EVALUATOR_VERSION = "lesson-eval/1.2.0";
 
 /** Placeholder digest for local/uncertified artifacts (matches the schema
  * example) — a real digest is REQUIRED for status "certified". */
@@ -114,6 +114,7 @@ export function buildScorecard(input: BuildScorecardInput): LessonScorecard {
       budget: input.corpus.budget,
       cells: input.corpus.cells.length,
       adversarialCells: input.corpus.adversarial.length,
+      curriculumCells: input.corpus.curriculum.length,
     },
     generation: generationSummary(input.results),
   };

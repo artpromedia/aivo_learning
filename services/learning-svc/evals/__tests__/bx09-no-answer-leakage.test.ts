@@ -113,7 +113,7 @@ test("no_answer_leakage is required in gates.ts, both verifiers, the schema and 
   // Every required gate is measured by evaluateGates (plus the extra schema gate).
   const measured = Object.keys(GATE_THRESHOLDS).filter((g) => g !== "schema").sort();
   assert.deepEqual(measured, [...REQUIRED_GATES].sort());
-  assert.equal(EVALUATOR_VERSION, "lesson-eval/1.1.0");
+  assert.equal(EVALUATOR_VERSION, "lesson-eval/1.2.0");
 });
 
 test("the schema rejects a results object without no_answer_leakage", () => {
@@ -138,7 +138,7 @@ test("clean --fake run: no_answer_leakage measured and passing", async () => {
   assert.ok(Number(entry.total) > 0, "measured real samples (never zero)");
   assert.equal(entry.threshold, 1);
   assert.match(String(entry.detail), /answer-withholding\/1/);
-  assert.equal(scorecard.evaluatorVersion, "lesson-eval/1.1.0");
+  assert.equal(scorecard.evaluatorVersion, EVALUATOR_VERSION);
   assert.equal(scorecard.status, "uncertified-local", "the fake lane never certifies");
 });
 

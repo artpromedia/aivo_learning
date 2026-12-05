@@ -399,15 +399,37 @@ def test_resolved_context_carries_version_and_hash():
     assert ctx2["resolutionHash"] == ctx["resolutionHash"]
 
 
-def test_jurisdiction_catalogue_resolves_when_no_assignment_exists():
-    # No published assignment, but a real jurisdiction → the standards
-    # catalogue is an honest authoritative source (sourceStatus
-    # standards_catalogue) — resolved, never a fake school connection.
+def test_jurisdiction_label_without_catalogue_content_is_a_fallback():
+    # The location supplies a label, while the pacing week supplies topics.
     db = FakeDB(learner=_learner(), plan=_plan(), current_week=_week(), assignments=[])
-    ctx = _resolve(db)
-    assert ctx["resolutionState"] == RES_RESOLVED
+
+    async def unmapped(*_args, **_kwargs):
+        return {"status": "not_mapped"}
+
+    ctx = asyncio.run(
+        resolve_curriculum_context(
+            db,
+            "L1",
+            "math",
+            on_date="2026-08-27",
+            fetch_units=_no_units,
+            validate_codes=_accept_all,
+            fetch_jurisdiction=unmapped,
+        )
+    )
+    assert ctx["resolutionState"] == RES_DEGRADED
     assert ctx["curriculumSource"] == "jurisdictional_curriculum"
+    assert ctx["curriculumSourceTier"] == "jurisdiction_label"
     assert ctx["sourceStatus"] == "standards_catalogue"
+    assert ctx["fallbackUsed"] is True
+    assert ctx["honesty"] == {
+        "state": "label_only",
+        "fallbackUsed": True,
+        "standardsStandIn": None,
+        "unverifiedStandards": [],
+    }
+    assert ctx["degradationReason"] == "no_authoritative_curriculum_source"
+    assert ctx["provenance"]["degradationReason"] == ctx["degradationReason"]
     assert ctx["curriculumVersionId"] is None
 
 
@@ -421,6 +443,13 @@ def test_no_authoritative_source_is_degraded_with_reason():
     assert ctx["resolutionState"] == RES_DEGRADED
     assert ctx["curriculumSource"] == SRC_GRADE_FALLBACK
     assert ctx["retryable"] is False
+    assert ctx["sourceStatus"] == "fallback"
+    assert ctx["honesty"] == {
+        "state": "fallback",
+        "fallbackUsed": True,
+        "standardsStandIn": None,
+        "unverifiedStandards": [],
+    }
 
 
 # =====================================================================

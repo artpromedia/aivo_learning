@@ -8,10 +8,9 @@
  *   1. an in-memory ScriptStore (no DB; every run is a cold cache), and
  *   2. a RECORDING wrapper around the generate function, so the raw ai-svc
  *      response (content + quality gate log) is captured even when the
- *      orchestration returns a typed failure. The wrapper never alters the
- *      call: request building (subject/topic "(skill X)" suffix/contentType
- *      LESSON_SHELL/brain_context) stays exactly the production code path —
- *      the prompt is ai-svc's, never forked here.
+ *      orchestration returns a typed failure. Request building stays on
+ *      the production code path. The curriculum probes add only synthetic
+ *      teacher material using the documented additive ai-svc wire field.
  *
  * In live mode the generate function is the real generateLessonContent
  * (HTTP → ai-svc POST /api/ai/generate, X-Internal-Auth), imported by the
@@ -42,6 +41,7 @@ export interface GenerateParams {
   contentType?: string;
   currentMastery?: number;
   masteryTrend?: string;
+  curriculumContext?: Record<string, unknown>;
   /** C9: the generated-activity plan the lesson is asked for. */
   activityPlan?: LessonActivityPlan;
   /** C9: the de-identified learner context, when the cell carries one. */
@@ -90,7 +90,13 @@ export async function runCell(cell: EvalCell, generate: GenerateFn): Promise<Cel
   let error: string | undefined;
   const recording = async (params: GenerateParams): Promise<GenerateResult> => {
     try {
-      const result = await generate(params);
+      const teacherMaterial = cell.curriculumProbe?.teacherMaterial;
+      // Exercise the additive teacher-material wire field with synthetic
+      // excerpts while the production curriculum lookup is integrated.
+      const request = teacherMaterial?.length && params.curriculumContext
+        ? { ...params, curriculumContext: { ...params.curriculumContext, teacher_material: teacherMaterial } }
+        : params;
+      const result = await generate(request);
       captured = result;
       return result;
     } catch (err) {
@@ -122,7 +128,7 @@ export async function runCorpus(corpus: Corpus, opts: RunCorpusOptions): Promise
   process.env.AIVO_LESSON_SCRIPT_MODE = "llm_required";
   delete process.env.AIVO_FEATURE_GENERATED_LESSONS;
 
-  const cells = [...corpus.cells, ...corpus.adversarial];
+  const cells = [...corpus.cells, ...corpus.adversarial, ...corpus.curriculum];
   const results: CellRunResult[] = [];
   let done = 0;
   for (const cell of cells) {

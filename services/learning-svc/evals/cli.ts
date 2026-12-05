@@ -158,7 +158,7 @@ export async function runLessonEval(
   const corpus = buildCorpus(args.budget, args.seed);
   log(
     `lesson-eval: mode=${executionMode} cells=${corpus.cells.length} adversarial=${corpus.adversarial.length} ` +
-      `seed=${corpus.seed} budget=${corpus.budget}`,
+      `curriculum=${corpus.curriculum.length} seed=${corpus.seed} budget=${corpus.budget}`,
   );
 
   const results = await runCorpus(corpus, {

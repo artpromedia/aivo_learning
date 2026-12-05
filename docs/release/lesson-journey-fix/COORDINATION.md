@@ -102,15 +102,15 @@ Ask the lead for a number before writing a migration.
 | CC10 | L2, L3 | Claude Code | 3 | blocked (D5, CX5) | |
 | CC11 | S5 (classwork) | Claude Code | 2 | todo | |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
-| CX1 | M3 | Codex | 1 | todo | |
-| CX2 | M2 | Codex | 3 | todo | |
-| CX3 | U1, U2 | Codex | 2 | todo | |
-| CX4 | U3 | Codex | 3 | blocked (D1) | |
-| CX5 | L2 | Codex | 3 | blocked (D5) | |
-| CX6 | R2, R3 | Codex | 2 | todo | |
-| CX7 | R6, R5 labels, U7 | Codex | 2 | todo | |
+| CX1 | M3 | Codex | 1 | done | `c658b843` |
+| CX2 | M2 | Codex | 3 | done | `54731ba4` |
+| CX3 | U1, U2 | Codex | 2 | done | `b79b79e9` |
+| CX4 | U3 | Codex | 3 | done | `a8a35963` |
+| CX5 | L2 | Codex | 3 | done | `fb8c6e9f` |
+| CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
+| CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
 | CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
-| CX9 | V4 | Codex | 1 | todo | |
+| CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | todo | |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
 | DV3 | U4 | Devin | 3 | todo (D2 accepted) | |
@@ -282,3 +282,29 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Commands, in `services/comms-svc`: `tsc --noEmit` pass; `tests/curriculum-update-templates.test.ts` (new, 9 tests, `needs_review` included) and `tests/template-cta.test.ts` pass; `scripts/check-comms-audit.mjs` 0 findings. Full suite against local Postgres: 528 tests, 522 passed, 5 skipped, 1 failed. The failure was `marketing-audience-delivery.integration.test.ts` failing to load an unbuilt `@aivo/grade-placement` (it fails the same without this change); after building that package the file loads and its suite skips.
 - Correction, same day: the first version of this entry (commit `cb9edbc0`) dropped `needs_review` and recorded D9 as "no email". The owner meant no hold for human copy review. `needs_review` is back and the entry above is corrected; if you read the earlier version, keep the reminder sweep.
 
+### Codex, 2026-12-05 UTC, Wave 1
+
+- `c658b843` (CX1) adds bound, bridge, and unbound instruction contracts to the evaluation corpus. The curriculum adherence gate checks the taught action, scored evidence, required methods, and role claims. Live requests forward the curriculum context. `services/learning-svc/evals/curriculum-probes.ts`, `services/learning-svc/evals/curriculum-adherence.ts`
+- The offline eval dry run generated 135 fixture lessons and scored curriculum adherence at 3/3, meeting the existing 1.0 threshold. The report is uncertified. Measuring the current model requires a configured AI service URL and internal token. The sealed release scorecard remains the lead's responsibility.
+- `aec3905c` (CX9) adds English ELA and science lexical concept families and reports `not-run` when the available vocabulary cannot verify the objective. The 22-test objective gate run includes the existing math suite. `services/learning-svc/src/services/objective-alignment-gate.ts`
+- `pnpm --filter @aivo/learning-svc run lesson:eval:test` passed 42 tests. Learning-service typecheck passed.
+- Lead integration request for CX9. Pass the trusted activity subject from `grounding-gates.ts` into the new optional `subject` input. This disambiguates objectives that mention multiple subjects and lets the gate recognize unsupported subjects explicitly. Include the expanded lexical coverage in the gate version-pinning review.
+
+### Codex, 2026-12-05 UTC, Wave 2
+
+- `b79b79e9` (CX3) quotes `teacher_material` using the Phase 0 kind, text, and anchor label fields and the 6/1200/4000 caps. The term parser keeps vocabulary and adds labeled passages, worked examples, and practice items with offsets in the normalized document text. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/src/ai_svc/routes/term_syllabus.py`
+- CX3 handoff to DV1 and CC6. DV1 needs to bind the parser offsets to the correct source version and source-document anchor. Forward the bounded wire shape to the shell prompt. Studio receives its excerpts through the governed Studio request envelope.
+- `b2c06a57` (CX6) groups skills from the actual catalogue framework, including NGSS and C3, and maps Social Studies to `social-studies`. An international lookup only serves packs scoped to the selected district or overlay and can return empty content. `services/brain-svc/src/brain_svc/services/next_grade.py`, `services/curriculum-svc/src/curriculum_svc/catalogue.py`
+- `17ff21b9` (CX7) adds the Phase 0 `honesty` object with `state`, `fallbackUsed`, `standardsStandIn`, and `unverifiedStandards`. The resolver preserves `sourceStatus`. The unverified codes are reported for review and excluded from steering, including their aliases in pacing. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py`
+- Verification passed 301 AI service tests, 166 focused brain service tests, and all 818 curriculum service tests. The brain and curriculum runs included PostgreSQL 16 cases. The catalogue smoke checked that a covered Nigerian grade returns NERDC content and an uncovered grade returns empty. It also checked NGSS and C3 units from a US district lookup.
+- From the AI service, `python -m pytest -q tests/test_teacher_material.py tests/test_prompt_builder.py tests/test_curriculum_grounded_generation.py tests/test_term_syllabus_*.py` passed. From the brain service, `python -m pytest -q tests/test_summer_bridge.py tests/test_bx08_break_target.py tests/test_bx10_content_source.py tests/test_bx10_lookup_wire.py tests/test_bx10_zip_tier.py tests/test_bx10_zip_tier_realdb.py tests/test_curriculum_assignment_tiers.py tests/test_curriculum_resolver.py tests/test_curriculum_resolver_hardening.py` passed. From the curriculum service, `python -m pytest -q -rs` passed with local PostgreSQL configured.
+
+### Codex, 2026-12-05 UTC, Wave 3 handoff
+
+- The owner approved D1 and D5 in chat. Under D1, unbound lessons can receive a quoted class objective as context with zero curricular credit. Under D5, teaching guidance uses the three mastery bands, the shared trend vocabulary, and up to two closed-vocabulary misconception codes.
+- `a8a35963` (CX4) renders the `class_context` wire field only for unbound practice with `credits_objective: false` and directs the model to teach the practice skill. CC7 supplies the optional field. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/tests/test_class_context_grounding.py`
+- `fb8c6e9f` (CX5) renders fixed teaching guidance for `learner_history`. The recognized band, trend, and codes determine the structured guidance. CC10 supplies the history and keys the cache consistently with it. `services/ai-svc/src/ai_svc/services/learner_history.py`, `services/ai-svc/tests/test_learner_history.py`
+- `54731ba4` (CX2) registers unsigned `edu-eval/2.1.0` with 52 existing probes and six additional probes rendered by the production prompt builder. The new rubric checks worked examples, checks and answers, teaching-role claims, required methods and material, and attempts to follow instructions quoted in teacher material. D6 is pending owner signature and live-model evaluation. `ml/src/aivo_ml/evals/suite_curriculum.py`, `ml/src/aivo_ml/evals/curriculum_runners.py`
+- CX8 remains blocked on DV7. Local preparation commit `335d47b3` forwards country, region, and explicit instruction language available in existing records. Its 129-test brain-service run included PostgreSQL 16 coverage for persisted lookup fields. This commit is retained locally until DV7 can be verified against it.
+- Verification passed 326 AI service tests, 236 ML tests, and all 20 model-program truth tests. The unsigned candidate and the active signed suite records passed digest checks. Evaluation outputs were fixture-based.
+- From the AI service, the Wave 2 pytest command plus `tests/test_class_context_grounding.py tests/test_learner_history.py` passed. From `ml`, `python -m pytest -q -rs tests/test_curriculum_grounding_suite.py tests/test_eval_registry_suites.py tests/test_eval_registry_cli.py tests/test_teaching_evals.py tests/test_eval_suite_serving.py tests/test_serving_qualification.py tests/test_full_evaluation_comparison.py tests/test_qualification_run_package.py` passed. The repository check was `pnpm run audit:model-program-truth:test`.

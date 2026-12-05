@@ -40,6 +40,7 @@ def test_break_preview_is_not_claimed_as_the_zip_catalogue():
     assert cat.unit_bands == ["4"]
     assert zj["contentSource"] is None
     assert ctx["provenance"]["zipJurisdiction"]["contentSource"] is None
+    assert ctx["honesty"]["standardsStandIn"] is None
 
 
 def test_pacing_week_content_is_not_claimed_as_the_zip_catalogue():
@@ -49,11 +50,14 @@ def test_pacing_week_content_is_not_claimed_as_the_zip_catalogue():
     assert ctx["activeUnit"] == "Fractions"  # the pacing week's unit
     assert ctx["curriculumSourceTier"] == TIER_ZIP_JURISDICTION
     assert ctx["zipJurisdiction"]["contentSource"] is None
+    assert ctx["honesty"]["standardsStandIn"] is None
 
 
 def test_zip_catalogue_content_is_claimed_when_it_supplied_the_lesson():
     ctx, _u = _resolve(FakeDB(_learner()), _zz_jurisdiction())
     assert ctx["zipJurisdiction"]["contentSource"] == "state_standards"
     assert ctx["standards"] == ["ZZ.M.1.1", "ZZ.M.1.2", "ZZ.M.1.3"]
+    assert ctx["honesty"]["state"] == "aligned"
+    assert ctx["honesty"]["standardsStandIn"] is None
     va, _u = _resolve(FakeDB(_learner(grade_level="3", zip_code="22030")), _va_jurisdiction())
     assert va["zipJurisdiction"]["contentSource"] == "ccss_catalogue"

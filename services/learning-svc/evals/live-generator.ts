@@ -37,6 +37,7 @@ export function makeLiveGenerator(env: NodeJS.ProcessEnv = process.env): Generat
         content_type: params.contentType || "LESSON",
         ...(params.currentMastery !== undefined ? { current_mastery: params.currentMastery } : {}),
         ...(params.masteryTrend !== undefined ? { mastery_trend: params.masteryTrend } : {}),
+        ...(params.curriculumContext ? { curriculum_context: params.curriculumContext } : {}),
         // C9: the generated-activity plan the result is validated against,
         // and the learner context when the cell carries one. Without the
         // plan ai-svc would write its band default and every cell would fail

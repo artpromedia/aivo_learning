@@ -284,6 +284,17 @@ def test_virginia_zip_without_sol_ingested_is_an_honest_ccss_proxy():
     assert zj["stateOrder"] is None and zj["stateStandardsIngested"] is False
     assert zj["contentSource"] == "ccss_catalogue"
     assert "stand-in" in zj["adultNotice"]  # adult-only notice, passed through
+    assert ctx["honesty"] == {
+        "state": "stand_in",
+        "fallbackUsed": False,
+        "standardsStandIn": {
+            "framework": "us-ccss",
+            "reason": VA_PROVENANCE["adultNotice"],
+        },
+        "unverifiedStandards": [],
+    }
+    assert ctx["sourceStatus"] == "standards_catalogue"
+    assert ctx["fallbackUsed"] is False
 
 
 def test_split_zip_returns_candidates_and_guesses_nothing():
