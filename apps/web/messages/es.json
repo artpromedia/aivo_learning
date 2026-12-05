@@ -1710,6 +1710,9 @@
       "countryLabel": "País",
       "countryPlaceholder": "Código de dos letras, p. ej., MX",
       "countryInvalid": "Escribe el código de dos letras de tu país",
+      "regionLabel": "Región o provincia (opcional)",
+      "regionPlaceholder": "p. ej., Ontario, Inglaterra, Lagos",
+      "regionInvalid": "Introduce una región o provincia válida (hasta 100 caracteres)",
       "districtTitle": "¿En qué distrito escolar está {name}?",
       "districtBody": "Tu código postal abarca más de un distrito escolar. Elige el de la escuela de {name}.",
       "confirmTitle": "¿Es este el distrito escolar de {name}?",
@@ -8731,7 +8734,60 @@
         "district_changed": "Cambió el distrito",
         "unknown": "Registro del centro actualizado"
       },
-      "unknownCode": "Código: {code}"
+      "unknownCode": "Código: {code}",
+      "homeUpload": {
+        "title": "Currículo en casa",
+        "subtitle": "Sube o pega un programa o plan de estudio para {name}. Revisarás las unidades extraídas antes de que las lecciones lo sigan.",
+        "schoolEnrolledNotice": "{name} está inscrito en una escuela, por lo que las lecciones siguen el currículo escolar o docente en lugar de una carga en casa.",
+        "inputModeLabel": "Cómo añadir tu currículo en casa",
+        "modeFile": "Subir archivo",
+        "modePaste": "Pegar texto del programa",
+        "subjectLabel": "Materia",
+        "titleLabel": "Título del plan",
+        "titlePlaceholder": "p. ej., Matemáticas de 4.º en casa",
+        "fileLabel": "Archivo del currículo",
+        "fileHint": "PDF, Word (.docx), texto, CSV o imagen hasta 25 MB.",
+        "pasteLabel": "Pega unidades y objetivos",
+        "pastePlaceholder": "Unidad 1: Fracciones\n- Comparar fracciones con distinto denominador",
+        "reviewBeforeLessonsNote": "Los borradores no guían las lecciones de {name} hasta que los revisas y publicas.",
+        "uploadCta": "Subir y analizar",
+        "uploading": "Subiendo…",
+        "uploadedToast": "Currículo en casa subido y en cola de análisis.",
+        "uploadFailedTitle": "No se completó la carga",
+        "uploadFailed": "No se pudo subir el currículo en casa en este momento.",
+        "scanPendingBody": "Tu archivo espera el análisis de seguridad antes de procesarse.",
+        "parseQueuedBody": "Tu archivo se está analizando en unidades y objetivos. Actualiza cuando termine para revisar y publicar.",
+        "retryParse": "Intentar analizar de nuevo",
+        "parseQueuedToast": "El análisis se volvió a poner en cola.",
+        "retryParseFailed": "No se pudo reintentar el análisis ahora.",
+        "refreshDrafts": "Comprobar borrador",
+        "versionsHeading": "Tus versiones del currículo en casa",
+        "statusDraft": "Borrador — revisar antes de enseñar",
+        "statusPublished": "Publicado",
+        "reviewDraftCta": "Revisar y publicar",
+        "viewPublishedCta": "Ver unidades",
+        "archiveCta": "Archivar",
+        "reviewTitle": "Revisar currículo en casa",
+        "reviewErrorTitle": "No se pudo actualizar el currículo en casa",
+        "loadVersionFailed": "No se pudo cargar este borrador.",
+        "untitledUnit": "Unidad sin título",
+        "unitTitleLabel": "Unidad {n}",
+        "removeUnit": "Quitar unidad",
+        "objectivesLabel": "Objetivos de aprendizaje",
+        "objectiveItemLabel": "Objetivo {n}",
+        "removeObjective": "Quitar objetivo",
+        "addObjective": "Añadir objetivo",
+        "addUnit": "Añadir unidad",
+        "savedToast": "Borrador guardado.",
+        "saveFailed": "No se pudieron guardar los cambios.",
+        "publishCta": "Publicar para {name}",
+        "publishedToast": "Currículo en casa publicado para {name}.",
+        "publishFailed": "No se pudo publicar este currículo en casa.",
+        "archiveConfirmTitle": "¿Archivar este currículo en casa?",
+        "archiveConfirmBody": "Las lecciones de {name} dejarán de seguir esta versión. El historial de aprendizaje permanece intacto.",
+        "archivedToast": "Currículo en casa archivado.",
+        "archiveFailed": "No se pudo archivar este currículo en casa."
+      }
     },
     "readiness": {
       "title": "Preparación de la línea base",
@@ -10778,7 +10834,8 @@
         "parsed": "Analizado",
         "infected": "No pasó el análisis de malware",
         "download": "Descargar",
-        "empty": "Aún no hay documentos de origen."
+        "empty": "Aún no hay documentos de origen.",
+        "reupload": "Volver a subir"
       },
       "conflict": {
         "title": "¿Qué versión quieres?",
@@ -10931,6 +10988,32 @@
       },
       "mine": {
         "empty": "Aún no hay planes de estudios — carga o escribe uno para comenzar."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# borrador del plan está pendiente de revisión} other {# borradores del plan están pendientes de revisión}}",
+        "needsReviewBody": "Los borradores no guían las lecciones de los estudiantes hasta que los revisas y publicas.",
+        "needsReviewCta": "Revisar ahora",
+        "parseFailedTitle": "{count, plural, one {# archivo subido no se pudo analizar} other {# archivos subidos no se pudieron analizar}}",
+        "parseFailedBody": "Vuelve a intentar el análisis o sube una copia más clara para extraer los objetivos de clase."
+      },
+      "mappings": {
+        "title": "Asignación de habilidades a objetivos",
+        "needsAttention": "{count, plural, one {# objetivo necesita confirmar su asignación de habilidad antes de guiar las lecciones.} other {# objetivos necesitan confirmar su asignación de habilidades antes de guiar las lecciones.}}",
+        "unmappedHint": "No se encontró una coincidencia automática de habilidad. Las lecciones de este objetivo serán solo de práctica hasta asignarlo.",
+        "proposedLabel": "Coincidencia de habilidad propuesta",
+        "statusProposed": "Requiere confirmación",
+        "statusUnmapped": "Requiere asignación",
+        "statusConfirmed": "Confirmado",
+        "statusNoMatch": "Solo práctica",
+        "confidence": "{percent}% de coincidencia",
+        "confirmAll": "Confirmar todas las propuestas ({count})",
+        "confirmSelected": "Confirmar seleccionadas ({count})",
+        "confirming": "Confirmando…",
+        "confirmedToast": "{count, plural, one {Se confirmó # asignación de objetivo.} other {Se confirmaron # asignaciones de objetivos.}}",
+        "confirmFailed": "No se pudieron confirmar las asignaciones seleccionadas.",
+        "loadFailed": "No se pudieron cargar las asignaciones de objetivos en este momento.",
+        "unverifiedTitle": "Códigos de estándares sin verificar",
+        "unverifiedBody": "Estos códigos de estándares no se encontraron en el catálogo verificado. No guían las lecciones hasta que se corrijan o asignen a una habilidad:"
       }
     },
     "classroomSync": {
@@ -11414,6 +11497,54 @@
       "pendingOnlyNotice": "Esta cola solo muestra revisiones pendientes. Las revisiones decididas no están disponibles aquí.",
       "confirmed": "Confirmada",
       "rejected": "Rechazada"
+    },
+    "objectiveCoverage": {
+      "navLink": "Cobertura de objetivos",
+      "title": "Cobertura de objetivos",
+      "subtitle": "Consulta cómo se enseñaron los objetivos de clase de esta semana y qué demostraron los estudiantes de forma independiente.",
+      "backToCurriculum": "Volver al currículo",
+      "noClassesTitle": "Aún no hay aulas",
+      "noClassesBody": "Cuando tengas un aula activa, podrás ver aquí la cobertura semanal de objetivos.",
+      "noObjectiveTitle": "No hay ningún objetivo de clase programado esta semana",
+      "noObjectiveBody": "Publica una unidad con fechas o añade un plan semanal para seguir la cobertura.",
+      "manageCurriculumCta": "Abrir espacio de currículo",
+      "noStudentsBody": "No hay estudiantes activos inscritos en esta aula.",
+      "weekWindow": "Semana del {start} – {end}",
+      "privacyClassNote": "La vista de clase muestra solo recuentos, sin nombres individuales ni niveles de entrega.",
+      "privacyStudentNote": "El nivel de entrega aparece solo en la celda «Avanzando hacia» del propio estudiante.",
+      "classSummaryTitle": "Resumen de cobertura de la clase",
+      "studentMatrixTitle": "Cobertura por estudiante",
+      "steeringActive": "Guía lecciones",
+      "steeringPracticeOnly": "Solo práctica (sin asignar)",
+      "inProgress": "En curso",
+      "deliveryBandLabel": "Nivel de entrega: {band}",
+      "controls": {
+        "classroom": "Aula",
+        "subject": "Materia",
+        "week": "Semana de",
+        "viewMode": "Modo de vista",
+        "byClass": "Por clase",
+        "byStudent": "Por estudiante"
+      },
+      "source": {
+        "weeklyPlan": "Plan semanal",
+        "syllabusUnit": "Unidad publicada del programa"
+      },
+      "states": {
+        "taught": "Enseñado",
+        "building_toward": "Avanzando hacia",
+        "practice_only": "Solo práctica",
+        "not_started": "No iniciado"
+      },
+      "learning": {
+        "secure": "Consolidado",
+        "developing": "En desarrollo",
+        "insufficient_evidence": "Falta evidencia",
+        "evidenceCount": "{independent} de {attempts} independientes"
+      },
+      "columns": {
+        "student": "Estudiante"
+      }
     }
   },
   "marketing": {

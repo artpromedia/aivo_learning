@@ -152,20 +152,20 @@ export function SessionReviewClient({
             <dt className="text-sm font-bold text-muted">{t("fieldDate")}</dt>
             <dd className="text-right text-sm font-extrabold text-ink">{dateText}</dd>
           </div>
-          {summary.supportsActive.length > 0 && (
+          {(summary.supportsActive ?? []).length > 0 && (
             <div className="flex justify-between gap-4 border-b border-subtle pb-2.5">
               <dt className="text-sm font-bold text-muted">{t("fieldSupports")}</dt>
               <dd className="text-right text-sm font-semibold text-ink-2">
-                {summary.supportsActive.join(" · ")}
+                {(summary.supportsActive ?? []).join(" · ")}
               </dd>
             </div>
           )}
-          {summary.flagsUsed.length > 0 && (
+          {(summary.flagsUsed ?? []).length > 0 && (
             <div className="flex flex-col gap-1 border-b border-subtle pb-2.5">
               <dt className="text-sm font-bold text-muted">{t("fieldNoticed")}</dt>
               <dd>
                 <ul className="mt-0.5 flex flex-col gap-1">
-                  {summary.flagsUsed.map((flag) => (
+                  {(summary.flagsUsed ?? []).map((flag) => (
                     <li key={flag} className="text-sm text-ink-2">
                       {flag}
                     </li>

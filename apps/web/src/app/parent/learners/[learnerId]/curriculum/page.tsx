@@ -23,6 +23,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
 import { ParentWeekSources } from "@/components/parent/curriculum/ParentWeekSources";
+import { ParentHomeCurriculumFlow } from "@/components/parent/curriculum/ParentHomeCurriculumFlow";
 import { CurriculumStatusBadge } from "@/components/parent/curriculum/CurriculumStatusBadge";
 import { RequestTimeline } from "@/components/parent/curriculum/RequestTimeline";
 import {
@@ -205,9 +206,22 @@ export default function CurriculumTab() {
     </Modal>
   );
 
+  const homeCurriculumSection = (
+    <ParentHomeCurriculumFlow
+      learnerId={learnerId}
+      learnerName={name}
+      readOnly={readOnly}
+      schoolingMode={aff.schoolingMode}
+      schoolId={aff.schoolId}
+      gradeLevel={learner.data?.gradeLevel ?? null}
+      versions={data.versions}
+      onChanged={reloadAll}
+    />
+  );
+
   if (showEmpty) {
     return (
-      <>
+      <div className="space-y-5">
         <EmptyState
           title={t("empty.title")}
           body={t("empty.body", { name })}
@@ -219,13 +233,14 @@ export default function CurriculumTab() {
             )
           }
         />
+        {homeCurriculumSection}
         {readOnly && (
           <p className="mt-3 flex items-center gap-2 text-sm font-bold text-muted" role="note">
             <Eye className="size-4 shrink-0" aria-hidden /> {t("readOnly", { name })}
           </p>
         )}
         {changeSchoolModal}
-      </>
+      </div>
     );
   }
 
@@ -310,6 +325,10 @@ export default function CurriculumTab() {
           )}
         </div>
       </Card>
+
+      {/* ---- AG4 (U4, after D2): parent home-curriculum upload & review,
+              shown only when DV3's flag is on and learner has no school enrollment ---- */}
+      {homeCurriculumSection}
 
       {/* ---- RT D1 screen 5: this week & sources (weekly plans, conflicts,
               direct upload) — real family-svc state, adult-only provenance ---- */}

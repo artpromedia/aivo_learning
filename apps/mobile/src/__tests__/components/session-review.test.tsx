@@ -171,6 +171,94 @@ describe("SessionReview", () => {
     expect(screen.getByText("Supports: 6")).toBeTruthy();
   });
 
+  it("AG7 (I1): renders a scored Studio summary cleanly with no empty Next step card and honest provenance", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-studio-1",
+        summary: {
+          ...summaryFixture({
+            lesson: "Fractions on a number line",
+            skillCode: "u.math.ccss.4-nf-a-1",
+            mins: 9,
+            hintsUsed: 1,
+            breaks: 0,
+            stars: 4,
+            masteryFrom: 45,
+            masteryTo: 68,
+            confidence: {},
+            flagsUsed: [],
+            supportsActive: [],
+            nextUp: "",
+            homeworkTie: null,
+            scored: true,
+            independent: { solo: 3, supported: 1 },
+            attempted: 4,
+          }),
+          lessonSurface: "lesson_studio",
+          contentSource: "generated",
+          generationMode: "llm_test_bridge",
+        },
+        createdAt: "2026-12-05T02:00:00.000Z",
+      }),
+    );
+    const view = render(<SessionReview />);
+
+    await waitFor(() => expect(screen.getByText("Ada finished “Fractions on a number line” with Nova")).toBeTruthy());
+    expect(screen.getByText("Attempted steps: 4")).toBeTruthy();
+    expect(screen.getByText("Independent 3 · With support 1")).toBeTruthy();
+    expect(screen.getByText("45% → 68%")).toBeTruthy();
+    expect(screen.getByTestId("session-review-source-label")).toBeTruthy();
+    expect(screen.getByText("AI generated & safety checked")).toBeTruthy();
+    // Studio emits nextUp: "", empty flagsUsed/supportsActive/confidence, and no explainer — none are invented.
+    expect(screen.queryByText("Next step")).toBeNull();
+    expect(screen.queryByText("What Nova noticed")).toBeNull();
+    expect(screen.queryByText(/Supports active:/)).toBeNull();
+    expect(screen.queryByText(/Confidence:/)).toBeNull();
+    expect(screen.queryByText("Homework connection")).toBeNull();
+    expect(screen.queryByTestId("session-review-unscored")).toBeNull();
+    const rendered = JSON.stringify(view.toJSON()).toLowerCase();
+    for (const forbidden of ["openai", "anthropic", "claude", "gpt", "gemini"]) {
+      expect(rendered).not.toContain(forbidden);
+    }
+  });
+
+  it("AG7 (I1): renders an unscored Studio summary honestly without an independent split or Next step card", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-studio-2",
+        summary: {
+          ...summaryFixture({
+            lesson: "Fraction exploration",
+            skillCode: "obj-uuid-1",
+            mins: 6,
+            hintsUsed: 0,
+            breaks: 0,
+            stars: 0,
+            masteryFrom: 45,
+            masteryTo: 45,
+            confidence: {},
+            flagsUsed: [],
+            supportsActive: [],
+            nextUp: "",
+            homeworkTie: null,
+            scored: false,
+            attempted: 2,
+          }),
+          lessonSurface: "lesson_studio",
+        },
+        createdAt: "2026-12-05T02:10:00.000Z",
+      }),
+    );
+    render(<SessionReview />);
+
+    await waitFor(() => expect(screen.getByText("Ada finished “Fraction exploration” with Nova")).toBeTruthy());
+    expect(screen.getByTestId("session-review-unscored")).toBeTruthy();
+    expect(screen.getByText("No scored work was recorded.")).toBeTruthy();
+    expect(screen.queryByText(/Independent \d+ · With support/)).toBeNull();
+    expect(screen.queryByText("Next step")).toBeNull();
+    expect(screen.queryByTestId("session-review-source-label")).toBeNull();
+  });
+
   it("an unfinished session says so instead of claiming completion", async () => {
     mockGetSummary.mockImplementation(() =>
       ok({ sessionId: "s-42", summary: summaryFixture({ completed: false }), createdAt: "2026-08-01T15:30:00.000Z" }),

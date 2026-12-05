@@ -125,12 +125,12 @@ Ask the lead for a number before writing a migration.
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
 | AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
-| AG2 | I2 (screen) | Antigravity | 3 | blocked (DV10) | |
-| AG3 | U3, U5 (teacher UI) | Antigravity | 2 | blocked (DV2) | |
-| AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
-| AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
+| AG2 | I2 (screen) | Antigravity | 3 | done | `cbe9f5e3` |
+| AG3 | U3, U5 (teacher UI) | Antigravity | 2 | done | `37be79e6`, `1b850fbc` |
+| AG4 | U4 (parent upload UI) | Antigravity | 3 | done | `d99602d8` |
+| AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff`, `c79f2564` |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
-| AG7 | I1 (Studio in adult views) | Antigravity | 1 | todo (CC4 done) | |
+| AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
@@ -344,6 +344,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Migration `0473_restate_studio_mastery_independent` (with its down) restates pre-D8 Studio rows from each session's own `studio_completion` event: `supported` = counted steps whose receipt status was `supported`; `mastery_after` becomes round(100 × (counted − supported) / scored) and the `lesson_studio` evidence row's `correct` becomes counted − supported, with `outcome` reclassified (`mastered_with_support` at ≥ 0.8, else `emerging`). Guards make it exact and idempotent: only rows still carrying the old-formula value are touched, and only when the event's `counts`-marked steps equal `countedSteps`; a mismatched, multi-skill, unscored or non-completed row is left alone. XP untouched. Both directions recompute from the immutable event payload, so nothing is destroyed.
 - Validated against a scratch Postgres 16: 24 checks covering restatement (100→50, 100→0, 100→80), every guard (post-D8 row, no-support, counts mismatch, multi-key, abandoned, non-studio surface), double-apply idempotency, the down's reversal, and re-apply.
 - The read-only count the D8 entry asked for, run 2026-12-05 against production and staging (inside the learning-svc pod, aggregates only): **0 `studio_completion` events in both**, so 0 inflated sessions, 0 learners affected, 0 still-latest scores. No Studio lesson has been completed in either environment yet; the migration protects any database that did (and every future restore of one).
+
 ### Claude Code, 2026-12-05, lead items requested by Devin
 
 - Done on `ccr-586d77dd-r9ib4p` (one commit, see `git log`):
@@ -414,3 +415,59 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Local family RLS checks: provisioned `app_runtime` only against `lj_devin` with `--disposable-cluster`; the generated `/home/ubuntu/lj-runtime-role.env` stayed outside the repository at mode `600`. Provisioning verified `current_user=app_runtime`, `rolsuper=false`, and `rolbypassrls=false`. `care-support-evidence.test.ts`: **11 passed**; `role-task-http.test.ts`: **1 passed**.
 - Wave 3 `scripts/env/check-env.mjs --env staging` and `--env production --strict` runs were local validators only. They read the local matrix JSON and this VM's `process.env`, made no network connections, and touched no live environment, which is why so many values showed as missing.
 - The owner completed the DV6 Vault request: `secret/aivo-staging/family-svc` and `secret/aivo-prod/family-svc` now have `CLAMAV_HOST=clamav.aivo.svc.cluster.local`; `clamd` returned `PONG` from both pods.
+
+### Antigravity, 2026-12-05 02:56 UTC, wave 1: AG7
+
+- Commit: `d27f3e09` (AG7 / I1).
+- Audited parent lesson summaries, session review (web parent, web learner, mobile parent, mobile learner), and "Why this lesson?" against CC4's Studio `SessionSummary` and provenance payloads:
+  - Fixed mobile `apps/mobile/src/screens/SessionReview.tsx`: guarded `summary.nextUp` so Studio summaries (`nextUp: ""`) no longer render an empty "Next step" card; added defensive guards for `masteryFrom`/`masteryTo`, `flagsUsed`, and `supportsActive`; rendered `redteamD03.parent.unscored` when `summary.scored === false`; and added honest content-source provenance (`readContentProvenance`/`resolveSourceLabelId` using existing `lesson.source.*` keys present in all 10 locales, rendering nothing when absent and never naming a provider or model).
+  - Hardened web `apps/web/src/components/parent/views/LessonShellSummaryCard.tsx` (`summary.confidence?.start`) and `apps/web/src/components/parent/SessionReviewClient.tsx` (`supportsActive`/`flagsUsed` nullish guards).
+  - Added Studio summary regression tests (scored and unscored CC4 shapes) in `apps/mobile/src/__tests__/components/session-review.test.tsx`, `apps/web/src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx`, and `apps/web/src/components/parent/SessionReviewClient.test.tsx`, plus no-client-inference tests for `curriculumSource: "lesson_studio_assignment"` in `apps/web/src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts` and `apps/mobile/src/__tests__/why-lesson-chip.test.ts`.
+- Server-side follow-up noted for Claude Code ("Why this lesson?" for Studio sessions):
+  1. `services/learning-svc/src/services/why-lesson.ts` (`assembleWhyLessonDescriptor`) checks `AUTHORITATIVE_CURRICULUM_SOURCES` (does not include `lesson_studio_assignment`) and reads `prov.unit` / `prov.objectiveText` (whereas `lesson-studio-provenance.ts` persists `prov.unitTitle` and `prov.objectiveBinding.objectiveText`). As a result, a bound Studio session currently resolves to a degraded `no_authoritative_curriculum_source` descriptor rather than a goal card. Clients keep rendering server descriptors verbatim and never infer a class claim from `lesson_studio_assignment`.
+  2. `POST /api/learning/lesson-studio/prepare` (`lessonSequenceDocumentSchema`) does not return `sessionId` or `whyLesson` to `StudioSequenceClient.tsx` / `StudioSequence.tsx`, so live Studio stages cannot mount `WhyLessonPanel`/`WhyLessonChip` until the prepare document carries it.
+- Commands run:
+  - `pnpm --filter @aivo/web exec vitest run src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx src/components/parent/views/GentleLessonShellSummaries.test.tsx src/components/parent/SessionReviewClient.test.tsx src/components/learner/lesson-shell/SessionReviewClient.test.tsx src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts src/components/learner/lesson-shell/WhyLessonChip.test.ts`: 6 files, 38 passed.
+  - `apps/mobile`: Jest (`session-review.test.tsx`, `parent-sessions-navigation.test.tsx`): 2 suites, 18 passed; Node parity (`session-review-parity.test.ts`, `why-lesson-chip.test.ts`): 18 passed; `npm run audit:copy`: pass.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`, `pnpm run check:mobile-web-parity`, `pnpm run mobile:parity:strict`, `pnpm run check:no-coming-soon`, `pnpm run i18n:call-sites` (1340 files, 0 defects), `pnpm run mobile:i18n-consumption` (119/119 screens, 0 regressions): all pass.
+- Next: starting Wave 2/3 tasks whose backend contracts are ready on Devin's branch (`AG5` from DV7, `AG3` from DV2, `AG2` from DV10, `AG4` from DV3), and `AG1` as soon as `CC5` lands.
+
+### Antigravity, 2026-12-05 03:25 UTC, waves 2 & 3: AG5, AG3, AG2, AG4
+
+- Commits:
+  - `a39c7eff` — **AG5 (R4)**: Added optional non-US region/province capture (`normalizeRegion`, `REGION_MAX_LENGTH = 100`, ASCII control-char rejection matching DV7 `invalid_region`) and `buildLearnerLocationPayload` to `apps/web/src/lib/onboarding/zip.ts`, wired into `apps/web/src/app/onboarding/learner/new/page.tsx`, `apps/mobile/src/screens/Onboarding.tsx`, `apps/web/src/lib/api/index.ts`, `apps/web/src/lib/api/learner-create-operation.ts`, and `apps/web/src/app/api/parent/learners/route.ts`. Removed silent `"US"` country defaults in `apps/web/src/components/provision/ProvisionLearnerWizard.tsx` and `apps/mobile/src/screens/ProvisionLearner.tsx`. Added `onboarding.addLearner.region*` keys to all 10 `apps/web/messages/*.json` locales.
+  - `37be79e6`, `1b850fbc` — **AG3 (U3, U5)**: Allowlisted `POST /api/teacher/curriculum/versions/:param/mappings/confirm-batch` (DV2) in `apps/web/src/lib/services/bff-allowlist.ts`. Extended `apps/web/src/lib/api/teacher-curriculum.ts` with `mappingAttention`, `unverifiedStandards`, `getCurriculumMappings`, and `confirmCurriculumMappingsBatch`. Created `apps/web/src/components/teacher/curriculum/ObjectiveMappingsPanel.tsx` (mounted in both `ReviewEditor.tsx` and `PublishedDetail.tsx`) showing unmapped/proposed objectives with verbatim skill proposals, subset or batch-all confirmation, and an unverified standard codes callout. Added top-level `NEEDS_REVIEW` drafts banner and parse-failure banner (with Retry parse + Re-upload) to `TeacherCurriculumPageClient.tsx` and added Re-upload beside Retry parse in `DocumentsPanel.tsx`. Added `teacher.curriculum.{banners,mappings,documents.reupload}` keys to all 10 locales.
+  - `cbe9f5e3` — **AG2 (I2)**: Created `apps/web/src/lib/api/objective-coverage.ts`, `apps/web/src/components/teacher/objective-coverage/ObjectiveCoverageClient.tsx`, and `/teacher/objective-coverage` (`apps/web/src/app/teacher/objective-coverage/page.tsx`, linked from `TeacherCurriculumPageClient.tsx` and registered in `apps/mobile/src/routeParity.ts`). Calls `GET /api/learning/teacher/classes/:classId/objective-coverage` with class counts-only view by default (no `include=students`, zero student IDs or delivery bands) and per-student matrix on toggle (`include=students`), rendering `taught`, `building_toward`, `practice_only`, `not_started`, and DV10's `learning` (`ObjectiveCoverageLearning`) only when present. Enforces the privacy invariant in both parser and UI (`visibleDeliveryBand`): `deliveryBand` is shown ONLY on a child's own `building_toward` cell. Added `teacher.objectiveCoverage.*` keys to all 10 locales.
+  - `d99602d8` — **AG4 (U4, after D2)**: Allowlisted DV3's 6 `/api/parent/curriculum/learners/:param/...` routes under `family` in `apps/web/src/lib/services/bff-allowlist.ts`. Created `apps/web/src/lib/api/parent-curriculum.ts` and `apps/web/src/components/parent/curriculum/ParentHomeCurriculumFlow.tsx`, mounted in `apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx` ONLY when DV3's `parentHomeschoolCurriculum` flag is on AND `isEligibleForParentHomeCurriculum` confirms no school enrollment (`!readOnly`, no `schoolId`, not `in_school`/`hybrid`). Supports file upload or text paste, `scan_pending` / queued parse receipts, retry parse, draft unit/objective editing (`PUT .../units` with `expectedRevision`), publish (`POST .../publish`), archive (`POST .../archive`), and `409 school_enrolled` handling. Added `parent.curriculum.homeUpload.*` keys to all 10 locales.
+- Verification (all passing):
+  - Web Vitest:
+    - AG5 (`zip.test.ts`, `zip-step.fx10.test.tsx`, `add-learner-exact-grade.test.tsx`, `provision-support-needs.test.tsx`): 4 files, 49 passed.
+    - AG3 (`src/components/teacher/curriculum/`): 7 files, 125 passed (14 new in `ObjectiveMappings.ag3.test.tsx`, including all 10 locales).
+    - AG2 (`ObjectiveCoverageClient.ag2.test.tsx`): 1 file, 13 passed (including privacy invariant and all 10 locales).
+    - AG4 (`src/components/parent/curriculum/`): 4 files, 70 passed (15 new in `ParentHomeCurriculumFlow.ag4.test.tsx`, including all 10 locales).
+    - BFF allowlist (`src/server/__tests__/bff-allowlist.test.ts`): 1 file, 24 passed.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`: pass (web 882 call sites / 914 requests; platform-admin 236 call sites / 271 requests).
+  - `node apps/web/scripts/check-api-no-fabricated-success.mjs`: pass (163 write call sites, 0 issues).
+  - `pnpm run no-fabricated-read-fallbacks`: pass (113 api files, 0 issues).
+  - `pnpm run check:mobile-web-parity`: pass (5 role groups).
+  - `pnpm run mobile:parity:strict`: pass (5 roles × 147 parity entries, 0 issues).
+  - `pnpm run check:no-coming-soon`: pass (7682 files, 0 issues).
+  - `pnpm run i18n:audit`: pass (0 findings, 0 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps; reverted generated `docs/i18n/platform-i18n-matrix.json` to stay within file ownership).
+  - `pnpm run i18n:call-sites`: pass (1343 files, 0 defects).
+  - `pnpm run mobile:i18n-consumption`: pass (0 regressions).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors); `npm run audit:copy`: pass; Jest (`ProvisionLearner.test.tsx`, `session-review.test.tsx`): 2 suites, 19 passed; `npm test`: 1560 passed (0 fail, 0 skipped).
+- Backend dependencies / open questions:
+  - **Devin (DV3 -> AG4)**: `ParentHomeCurriculumFlow` reads `flags.parentHomeschoolCurriculum === true` from `GET /api/bff/identity/api/users/me/flags` (matching `TeacherCurriculumPageClient`'s `teacherWillTeachPreview` pattern). Because `06cd2acd` added `isParentHomeschoolCurriculumEnabled` inside `family-svc` without registering `parentHomeschoolCurriculum` in `@aivo/feature-flags` / `identity-svc`'s `/api/users/me/flags`, please expose `parentHomeschoolCurriculum` in `/api/users/me/flags` (or add a boolean capability flag on `GET /api/family/learners/:learnerId/curriculum-hub`) so the web UI can detect when DV3 is enabled in staging/prod.
+  - **Remaining blocked Antigravity tasks**: `AG1` waits on Claude Code's `CC5` (instructional-target route); `AG6` waits on Devin's `DV8` (blocked on `CX7`); `AG8` waits on Devin's `DV11` (blocked on `CX7`). Ready to implement immediately once those land.
+
+### Antigravity, 2026-12-05 03:36 UTC, AG5 follow-up (migration 0474)
+
+- Commit: `c79f2564` — audited all web and mobile screens rendering `learner.country`. Fixed the one screen with a `"US"` fallback (`apps/web/src/app/admin/district/learners/[id]/page.tsx`): `CurriculumOverride` now renders `current.country` with `emptyValue={t("notRecorded")}` when `null` and initializes the override input to `""` (`placeholder={t("notRecorded")}`) instead of `"US"`. Added regression test `apps/web/src/app/admin/district/learners/[id]/__tests__/null-country.ag5.test.tsx`.
+- Verification: `null-country.ag5.test.tsx`: 1 passed; `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+- Acknowledged for next turn:
+  - **AG4**: ready to switch `ParentHomeCurriculumFlow` to Devin's `family-svc` availability field on the parent curriculum read (dropping the client-side flag/eligibility check while keeping `409 school_enrolled` handling) as soon as Devin posts the field name.
+  - **AG1**: ready to wire `apps/web/src/server/services/adaptive-plan/composer.ts` as soon as `CC5` lands.
+

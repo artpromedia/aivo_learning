@@ -29,16 +29,25 @@ test("both surfaces use the shared ZIP helpers", () => {
   assert.match(districtConfirm, /confirmAffiliation\(learnerId/);
 });
 
-test("mobile Continue is gated on a valid ZIP or country, and forwards it", () => {
+test("mobile Continue is gated on a valid ZIP or country+region, and forwards them honestly", () => {
   assert.match(mobile, /const canCreate = !!name\.trim\(\) && dobState\.kind === "ok" && !serverDobProblem && !!grade && placeOk;/);
   assert.match(mobile, /disabled=\{!canCreate \|\| busy\} onPress=\{createLearner\}/);
   assert.match(mobile, /submitLearnerCreate\(pendingLearnerCreateRef\.current,/);
   assert.match(mobile, /pendingLearnerCreateRef\.current = pending/);
   assert.match(operation, /create\(\{ \.\.\.pending\.body, idempotencyKey: pending\.key \}\)/);
   assert.match(operation, /create\(\{ \.\.\.next\.body, idempotencyKey: next\.key \}\)/);
-  assert.match(mobile, /\{ zipCode: zip5, country: "US" \}/);
-  assert.match(mobile, /\{ country: countryCode \}/);
-  for (const id of ["onboarding-zip-input", "onboarding-country-input", "onboarding-outside-us", "onboarding-district", "district-not-sure"]) {
+  assert.match(mobile, /normalizeRegion\(region\)/);
+  assert.match(mobile, /buildLearnerLocationPayload\(/);
+  assert.match(web, /normalizeRegion\(region\)/);
+  assert.match(web, /buildLearnerLocationPayload\(/);
+  for (const id of [
+    "onboarding-zip-input",
+    "onboarding-country-input",
+    "onboarding-region-input",
+    "onboarding-outside-us",
+    "onboarding-district",
+    "district-not-sure",
+  ]) {
     assert.ok(mobile.includes(`testID="${id}"`), id);
   }
 });

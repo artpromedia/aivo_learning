@@ -37,7 +37,13 @@ function historyChain(
   return chain;
 }
 
-export function PublishedTab({ onOpen }: { onOpen?: (versionId: string) => void }) {
+export function PublishedTab({
+  onOpen,
+  onReupload,
+}: {
+  onOpen?: (versionId: string) => void;
+  onReupload?: () => void;
+}) {
   const t = useTranslations("teacher.curriculum");
   const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
@@ -181,7 +187,7 @@ export function PublishedTab({ onOpen }: { onOpen?: (versionId: string) => void 
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div>{list}</div>
-      <DocumentsPanel />
+      <DocumentsPanel onReupload={onReupload} />
 
       <ConfirmDialog
         open={archiving !== null}

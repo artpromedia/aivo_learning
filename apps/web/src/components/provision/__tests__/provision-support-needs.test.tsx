@@ -86,6 +86,7 @@ describe("FX05 provisioning support-needs step", () => {
     expect(sent.hasIep).toBeUndefined();
     expect(sent.functioningLevelHint).toBeUndefined();
     expect(sent.sensoryFlags).toBeUndefined();
+    expect(sent.country).toBeUndefined();
     expect(view!.intlErrors).toEqual([]);
   });
 
