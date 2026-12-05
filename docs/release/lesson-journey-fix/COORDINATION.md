@@ -109,10 +109,10 @@ Ask the lead for a number before writing a migration.
 | CX9 | V4 | Codex | 1 | todo | |
 | DV1 | U1 (material route) | Devin | 2 | done | `b85029df1` |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | done | `b47653579` |
-| DV3 | U4 | Devin | 3 | done | `06cd2acd3` |
+| DV3 | U4 | Devin | 3 | done | `06cd2acd3`, `5102deae3` |
 | DV4 | U6 | Devin | 2 | done | `bb8236fd1` |
 | DV5 | U8 | Devin | 1 | done | `bb83228d7` |
-| DV6 | U9 | Devin | 3 | done | `2a7f62460` |
+| DV6 | U9 | Devin | 3 | done | `2a7f62460`, `05b970b8d` |
 | DV7 | R4 (identity) | Devin | 2 | done | `727888767` |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | done | `632d91541` |
@@ -302,3 +302,26 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Ops: confirm the staging/prod Vault `CLAMAV_HOST` property exists before deployment.
   - AG2: DV10's field is `learning` (`ObjectiveCoverageLearning`) on each student cell of `GET /api/learning/teacher/classes/:classId/objective-coverage`.
   - DV11 stays blocked on CX7; the merged board still lists CX7 as `todo`.
+
+### Devin, 2026-12-05 03:06 UTC, DV3/DV6 review follow-up
+
+- Task commits:
+  - `5102deae3` — DV3 parent authority and learner-assignment regressions.
+  - `05b970b8d` — DV6 missing stored-file failure and regression.
+  - `bd60a73d5` — generated family API-client artifacts required to include the existing parent curriculum routes.
+- DV3 now writes `authority_level = "parent"` (the database column is `varchar(16)` without a check constraint). `PublicationAuthorityLevel` remains the lead-owned TypeScript-only union, so this route uses the requested narrow cast. No runtime allowlist/validation was found in `packages/db/src/curriculum-publication.ts` or family-svc readers.
+- The helper's `linkExisting.rejectOtherAuthority` conflict loop only considers exact `(scopeType, scopeId)` pairs. Its family-svc caller, `syllabus-link`, targets `CLASSROOM`; parent publishes target `LEARNER`, and teacher learner publishes do not pass `linkExisting`. A live parent assignment therefore cannot trigger this teacher conflict path. The DB-backed test publishes a teacher version successfully with a live parent assignment, preserves an existing district `LEARNER` assignment through the parent publish, and asserts teacher precedence `0` remains above parent precedence `-1`.
+- DV6 now fails a required scan through the existing failure path when storage returns no body: `stored_file_missing` immediately dead-letters the job and persists the same document error code. Only scanner unavailability enters `scan_pending` without consuming attempts; a storage-read exception follows `document_read_failed`, not the scanner hold.
+- Verification:
+  - `parent-curriculum-workspace.test.ts`: 2 passed; `curriculum-parse-malware-hold.test.ts`: 4 passed.
+  - `pnpm --filter @aivo/family-svc build`: passed.
+  - Final `pnpm --filter @aivo/family-svc test`, after removing the stale fixed-ID B16 learner and orphan primary `learner_parents` row: 1,184 total, 1,175 passed, 6 skipped, 3 failures as counted by Node (two failing leaf tests plus the enclosing care-support suite). B16 passed on this run. The first cleanup removed the learner but left the orphan parent row; the B16 uniqueness failure exposed it, and both rows were removed before this definitive run.
+  - Every failing leaf test was rerun in a clean detached worktree at `origin/ccr-586d77dd-r9ib4p` (`ef9e5ed84f32`) against the same `lj_devin` database and with `AIVO_RLS_RUNTIME_DATABASE_URL` unset:
+
+| File | Failing test | Clean-base result | Classification |
+| --- | --- | --- | --- |
+| `care-support-evidence.test.ts` | `non-bypassing app_runtime supports cross-tenant collaborators and denies revoked replays` | Same assertion fails: `AIVO_RLS_RUNTIME_DATABASE_URL must identify the explicitly provisioned app_runtime connection` (`:173`). | Pre-existing environment requirement; not a new failure. |
+| `role-task-http.test.ts` | `task HTTP query, scope, serialization and continuation use current authenticated identity` | Same assertion fails: `Explicit non-bypassing runtime connection is required for this integration check` (`:65`). | Pre-existing environment requirement; not a new failure. |
+
+  - `api:check` first found the parent curriculum route definitions missing from the generated family artifacts. After committing those generated files as `bd60a73d5`, `pnpm --filter @aivo/api-client run api:check` passed. Generation logged the existing local-config warnings and skipped dev pack-store seeding.
+- Request to lead: add `"parent"` to `PublicationAuthorityLevel` in `packages/db/src/curriculum-publication.ts`; the union was intentionally not changed in this work.
