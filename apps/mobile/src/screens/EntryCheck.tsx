@@ -24,11 +24,12 @@ import {
   scheduleTimingTask,
   type TimingSchedule,
 } from "@mobile/lib/entryCheckAudio";
-import { useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { MobileButton, MobileCard, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 
 /**
  * D01 bounded entry check — native twin of web EntryCheckClient (brief P2b).
@@ -86,6 +87,7 @@ function Rail({ position, bound }: { position: number; bound: number }) {
 
 export function EntryCheck() {
   const t = useTranslations();
+  const { navigate } = useApp();
   const intent = useRouteIntent("entry-check");
   const sessionId = (intent?.params?.sessionId ?? intent?.params?.id ?? "") as string;
   // PIN learner mode: the learner's own id comes from the session —
@@ -248,18 +250,24 @@ export function EntryCheck() {
           ) : (
             <View>
               <Text style={s.body} accessibilityLiveRegion="polite">{t("entryCheck.access.tapAlong", { beat: Math.max(0, scBeat + 1) })}</Text>
-              <Pressable testID="sound-check-tap" accessibilityRole="button" onPressIn={() => scTaps.current.push(entryClock())}
-                style={[s.bigTap, scBeat < 0 && { opacity: 0.6 }]}>
-                <Text style={s.bigTapText}>{t("entryCheck.access.tap")}</Text>
-              </Pressable>
+              <ScanTarget onActivate={() => scTaps.current.push(entryClock())} label={t("entryCheck.access.tap")} radius={RADIUS.md}>
+                <Pressable testID="sound-check-tap" accessibilityRole="button" onPressIn={() => scTaps.current.push(entryClock())}
+                  style={[s.bigTap, scBeat < 0 && { opacity: 0.6 }]}>
+                  <Text style={s.bigTapText}>{t("entryCheck.access.tap")}</Text>
+                </Pressable>
+              </ScanTarget>
             </View>
           )}
-          <Pressable disabled={busy} onPress={() => void accessDone("failed")} accessibilityRole="button">
-            <Text style={s.link}>{t("entryCheck.access.noSound")}</Text>
-          </Pressable>
-          <Pressable disabled={busy} onPress={() => void accessDone("declined")} accessibilityRole="button">
-            <Text style={s.link}>{t("entryCheck.access.skipSound")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={() => void accessDone("failed")} label={t("entryCheck.access.noSound")} enabled={!busy} radius={RADIUS.md}>
+            <Pressable disabled={busy} onPress={() => void accessDone("failed")} accessibilityRole="button">
+              <Text style={s.link}>{t("entryCheck.access.noSound")}</Text>
+            </Pressable>
+          </ScanTarget>
+          <ScanTarget onActivate={() => void accessDone("declined")} label={t("entryCheck.access.skipSound")} enabled={!busy} radius={RADIUS.md}>
+            <Pressable disabled={busy} onPress={() => void accessDone("declined")} accessibilityRole="button">
+              <Text style={s.link}>{t("entryCheck.access.skipSound")}</Text>
+            </Pressable>
+          </ScanTarget>
           <Text style={s.note}>{t("entryCheck.access.visualNote")}</Text>
         </MobileCard>
       )}
@@ -281,9 +289,11 @@ export function EntryCheck() {
                   <Text style={[s.ringText, beat >= current.leadInBeats && { color: C.white }]}>{beat >= 0 ? beat + 1 : ""}</Text>
                 </View>
                 <Text style={s.body}>{beat < current.leadInBeats ? t("entryCheck.task.timing.leadIn") : t("entryCheck.task.timing.tapNow")}</Text>
-                <Pressable testID="timing-tap" accessibilityRole="button" onPressIn={tap} style={s.bigTap}>
-                  <Text style={s.bigTapText}>{t("entryCheck.task.timing.tap", { count: tapCount })}</Text>
-                </Pressable>
+                <ScanTarget onActivate={tap} label={t("entryCheck.task.timing.tap", { count: tapCount })} radius={RADIUS.md}>
+                  <Pressable testID="timing-tap" accessibilityRole="button" onPressIn={tap} style={s.bigTap}>
+                    <Text style={s.bigTapText}>{t("entryCheck.task.timing.tap", { count: tapCount })}</Text>
+                  </Pressable>
+                </ScanTarget>
                 <Btn testID="entry-check-timing-submit" label={t("entryCheck.task.timing.submit")} disabled={busy || tapCount === 0} onPress={() => finishTiming(current)} />
               </>
             )
@@ -296,23 +306,30 @@ export function EntryCheck() {
                   <View key={i} style={[s.pulseBar, { width: p >= 2 ? 36 : 18 }]} />
                 ))}
               </View>
-              {current.options.map((o) => (
-                <Pressable key={o.id} testID={`choice-${o.id}`} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: choice === o.id }}
-                  onPress={() => setChoice(o.id)} style={[s.option, choice === o.id && s.optionOn]}>
-                  <View style={{ alignItems: "center", justifyContent: "center", minHeight: 30 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                      {o.pattern.map((p, i) => <NoteGlyph key={i} kind={p} />)}
-                    </View>
-                  </View>
-                  <Text style={s.optionName}>{o.pattern.map((p) => (p === "h" ? t("entryCheck.task.half") : t("entryCheck.task.quarter"))).join(", ")}</Text>
-                </Pressable>
-              ))}
+              {current.options.map((o) => {
+                const patternLabel = o.pattern.map((p) => (p === "h" ? t("entryCheck.task.half") : t("entryCheck.task.quarter"))).join(", ");
+                return (
+                  <ScanTarget key={o.id} onActivate={() => setChoice(o.id)} label={patternLabel} enabled={!busy} radius={RADIUS.md}>
+                    <Pressable testID={`choice-${o.id}`} disabled={busy} accessibilityRole="button" accessibilityState={{ selected: choice === o.id }}
+                      onPress={() => setChoice(o.id)} style={[s.option, choice === o.id && s.optionOn]}>
+                      <View style={{ alignItems: "center", justifyContent: "center", minHeight: 30 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                        <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
+                          {o.pattern.map((p, i) => <NoteGlyph key={i} kind={p} />)}
+                        </View>
+                      </View>
+                      <Text style={s.optionName}>{patternLabel}</Text>
+                    </Pressable>
+                  </ScanTarget>
+                );
+              })}
               <Btn testID="entry-check-choice-submit" label={t("entryCheck.task.choice.submit")} disabled={busy || !choice} onPress={() => choice && void submit(current, { choiceId: choice })} />
             </>
           )}
-          <Pressable onPress={() => void submit(current, { playbackFailed: true })} accessibilityRole="button">
-            <Text style={s.link}>{t("entryCheck.task.cantPlay")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={() => void submit(current, { playbackFailed: true })} label={t("entryCheck.task.cantPlay")} radius={RADIUS.md}>
+            <Pressable onPress={() => void submit(current, { playbackFailed: true })} accessibilityRole="button">
+              <Text style={s.link}>{t("entryCheck.task.cantPlay")}</Text>
+            </Pressable>
+          </ScanTarget>
         </MobileCard>
       )}
 
@@ -335,6 +352,7 @@ export function EntryCheck() {
           <Text testID={session.status === "skipped" ? "entry-check-skipped" : "entry-check-completed"} style={s.cardTitle}>{t(session.status === "skipped" ? "entryCheck.skipped.title" : "entryCheck.complete.title")}</Text>
           <Text style={s.body}>{t(session.status === "skipped" ? "entryCheck.skipped.body" : "entryCheck.complete.body", { n: progress?.position ?? 0 })}</Text>
           {session.status === "completed" && <Text style={s.note}>{t("entryCheck.complete.notAssessed")}</Text>}
+          <Btn testID="entry-check-back-today" label={t("learner.review.backToday")} onPress={() => navigate("home", { mode: "reset" })} />
         </MobileCard>
       )}
 
@@ -354,7 +372,9 @@ export function EntryCheck() {
 
 function Btn({ label, onPress, disabled, ghost, testID }: { label: string; onPress: () => void; disabled?: boolean; ghost?: boolean; testID?: string }) {
   return (
-    <MobileButton testID={testID} label={label} onPress={onPress} disabled={disabled} variant={ghost ? "outline" : "primary"} />
+    <ScanTarget onActivate={onPress} label={label} enabled={!disabled} radius={RADIUS.md}>
+      <MobileButton testID={testID} label={label} onPress={onPress} disabled={disabled} variant={ghost ? "outline" : "primary"} />
+    </ScanTarget>
   );
 }
 

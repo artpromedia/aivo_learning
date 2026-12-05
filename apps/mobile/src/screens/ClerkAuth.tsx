@@ -38,6 +38,7 @@ import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { OtpInput } from "@mobile/components/auth/OtpInput";
+import { LegalLinks } from "@mobile/components/LegalLinks";
 import { MobileButton, MobileCard, MobileField, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { exchangeClerkSession, requestClerkIdentityReview, setActiveRole, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
@@ -943,6 +944,7 @@ export function ClerkStart({
           testID="auth-learner-mode"
         />
         <Text style={s.terms}>{t("start.learnerHint")}</Text>
+        <LegalLinks testIDPrefix="clerk-start-legal" />
     </ClerkCard>
   );
 }
@@ -984,6 +986,7 @@ export function ClerkEmailEntry({
       />
       {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
       <Cta label={t("email.cta")} busy={busy} disabled={!valid} onPress={() => onSubmit(email.trim().toLowerCase())} testID="auth-clerk-email-submit" />
+      <LegalLinks testIDPrefix="clerk-email-legal" />
     </ClerkCard>
   );
 }
@@ -1012,6 +1015,7 @@ export function ClerkWebSignup({ onBack }: { onBack: () => void }) {
         onPress={() => void WebBrowser.openBrowserAsync(webSignupUrl())}
         testID="auth-web-signup-open"
       />
+      <LegalLinks testIDPrefix="clerk-web-signup-legal" />
     </ClerkCard>
   );
 }

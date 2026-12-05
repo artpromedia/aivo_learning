@@ -13,6 +13,7 @@ import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
 import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { useParentalGate } from "@mobile/components/ParentalGate";
 
 /**
  * Classwork item detail (Classroom Sync L2, web /learner/classwork/[itemId]
@@ -24,12 +25,21 @@ import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mob
  * screen. Turning in always happens at the source.
  */
 export function ClassworkItem({ tablet }: { tablet?: boolean }) {
-  const { navigate, goBack } = useApp();
+  const { navigate, goBack, role } = useApp();
   const intent = useRouteIntent("classwork-item");
   const t = useTranslations("learner.classwork");
   const tAuthA = useTranslations("mobileLearnerAuthA.classworkItem");
   const tShared = useTranslations("integrations.classroomSync");
   const learnerId = useSessionUserId();
+  const { runGated, gateElement } = useParentalGate(!role || role === "learner");
+  const openExternalLink = React.useCallback(
+    (url: string) => {
+      runGated(() => {
+        void Linking.openURL(url).catch(() => {});
+      });
+    },
+    [runGated],
+  );
   const itemId = intent?.params.itemId ?? "";
   const [launching, setLaunching] = React.useState(false);
   const [launchError, setLaunchError] = React.useState(false);
@@ -109,7 +119,7 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
         </Text>
         {att.url ? (
           <Pressable
-            onPress={() => att.url && Linking.openURL(att.url)}
+            onPress={() => att.url && openExternalLink(att.url)}
             accessibilityRole="link"
             accessibilityLabel={t("openIn", { provider: providerName })}
             style={s.link}
@@ -163,7 +173,7 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
 
         {item.alternateUrl ? (
           <Pressable
-            onPress={() => item.alternateUrl && Linking.openURL(item.alternateUrl)}
+            onPress={() => item.alternateUrl && openExternalLink(item.alternateUrl)}
             accessibilityRole="link"
             accessibilityLabel={t("openIn", { provider: providerName })}
             testID="classwork-item-open-source"
@@ -181,6 +191,7 @@ export function ClassworkItem({ tablet }: { tablet?: boolean }) {
   return (
     <MobileThemeProvider tone="learner">
       <View style={[s.root, tablet && s.tablet]}>
+        {gateElement}
         {detail.status === "loading" ? (
           <MobileState kind="loading" testID="classwork-item-loading" />
         ) : detail.status === "error" && (detail.error?.code === "SVC_404" || detail.error?.code === "NOT_FOUND") ? (

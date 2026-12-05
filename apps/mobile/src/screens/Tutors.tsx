@@ -26,6 +26,7 @@ import { availabilityNotice } from "@/lib/api/effective-availability";
 import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -223,18 +224,22 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
       {notice && <Text accessibilityLiveRegion="polite">{ta(notice)}</Text>}
       {/* Header row · back, title, read aloud (W1 §7.3). */}
       <View style={s.headerRow}>
-        <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
-          <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}>←</Text>
-        </Pressable>
+        <ScanTarget onActivate={goHome} label={t("backAria")} radius={22}>
+          <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
+            <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}>←</Text>
+          </Pressable>
+        </ScanTarget>
         <Text style={[s.title, { fontSize: p.vars.h2 }]}>{discTitle}</Text>
-        <Pressable
-          onPress={() => speak(discTitle)}
-          accessibilityRole="button"
-          accessibilityLabel={t("readAloudAria")}
-          style={s.roundBtn}
-        >
-          <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => speak(discTitle)} label={t("readAloudAria")} radius={22}>
+          <Pressable
+            onPress={() => speak(discTitle)}
+            accessibilityRole="button"
+            accessibilityLabel={t("readAloudAria")}
+            style={s.roundBtn}
+          >
+            <Text accessibilityElementsHidden style={{ fontSize: 19 }}>🔊</Text>
+          </Pressable>
+        </ScanTarget>
       </View>
 
       {lessonServingPaused ? (
@@ -276,9 +281,11 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           <Image source={CLOUD} accessibilityElementsHidden style={{ height: 76, width: 96, resizeMode: "contain", opacity: 0.9 }} />
           <Text accessibilityRole="alert" style={s.downTitle}>{t("registryDownTitle")}</Text>
           <Text style={s.downBody}>{t("registryDownBody")}</Text>
-          <Pressable onPress={tutors.reload} accessibilityRole="button" testID="tutors-retry" style={s.solidBtn}>
-            <Text style={s.solidBtnText}>{t("lockedRetry")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={tutors.reload} label={t("lockedRetry")} radius={RADIUS.pill}>
+            <Pressable onPress={tutors.reload} accessibilityRole="button" testID="tutors-retry" style={s.solidBtn}>
+              <Text style={s.solidBtnText}>{t("lockedRetry")}</Text>
+            </Pressable>
+          </ScanTarget>
           {lastTriedAt ? (
             <Text style={s.downMeta}>
               {t("lastTried", { time: lastTriedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) })}
@@ -297,23 +304,29 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           {inProgress ? (
             <View accessibilityLabel={t("continueWith")}>
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("continueWith")}</Text>
-              <Pressable
-                onPress={() => continueRun(inProgress)}
-                accessibilityRole="button"
-                testID="tutors-continue"
-                style={[s.card, s.continueCard, { borderRadius: p.vars.radius }]}
+              <ScanTarget
+                onActivate={() => continueRun(inProgress)}
+                label={`${getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · ${inProgress.title}`}
+                radius={p.vars.radius}
               >
-                <TutorTileBox tutorKey={inProgress.tutorId} size={56} />
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={s.continueTitle} numberOfLines={2}>
-                    {getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · {inProgress.title}
-                  </Text>
-                  <Text style={s.continueMeta}>{t("continueMeta")}</Text>
-                </View>
-                <View style={s.continueChip}>
-                  <Text style={s.continueChipText}>{t("continueChip")}</Text>
-                </View>
-              </Pressable>
+                <Pressable
+                  onPress={() => continueRun(inProgress)}
+                  accessibilityRole="button"
+                  testID="tutors-continue"
+                  style={[s.card, s.continueCard, { borderRadius: p.vars.radius }]}
+                >
+                  <TutorTileBox tutorKey={inProgress.tutorId} size={56} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.continueTitle} numberOfLines={2}>
+                      {getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · {inProgress.title}
+                    </Text>
+                    <Text style={s.continueMeta}>{t("continueMeta")}</Text>
+                  </View>
+                  <View style={s.continueChip}>
+                    <Text style={s.continueChipText}>{t("continueChip")}</Text>
+                  </View>
+                </Pressable>
+              </ScanTarget>
             </View>
           ) : null}
 
@@ -325,22 +338,29 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                 {madeForYou.map((run) => {
                   const shell = getTutorShell(run.tutorId);
                   return (
-                    <Pressable
+                    <ScanTarget
                       key={run.id}
-                      onPress={() => openPreview(run.tutorId)}
-                      accessibilityRole="button"
-                      testID={`tutors-made-${run.tutorId}`}
-                      style={[s.card, s.madeCard, { borderRadius: p.vars.radius, width: tablet ? "31%" : "100%" }]}
+                      onActivate={() => openPreview(run.tutorId)}
+                      label={run.title}
+                      radius={p.vars.radius}
+                      style={{ width: tablet ? "31%" : "100%" }}
                     >
-                      <TutorTileBox tutorKey={run.tutorId} size={52} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
-                        <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
-                        <Text style={[s.madeVerb, { color: shell?.color ?? C.primary }]}>
-                          {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
-                        </Text>
-                      </View>
-                    </Pressable>
+                      <Pressable
+                        onPress={() => openPreview(run.tutorId)}
+                        accessibilityRole="button"
+                        testID={`tutors-made-${run.tutorId}`}
+                        style={[s.card, s.madeCard, { borderRadius: p.vars.radius, width: "100%" }]}
+                      >
+                        <TutorTileBox tutorKey={run.tutorId} size={52} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
+                          <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
+                          <Text style={[s.madeVerb, { color: shell?.color ?? C.primary }]}>
+                            {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
+                          </Text>
+                        </View>
+                      </Pressable>
+                    </ScanTarget>
                   );
                 })}
               </View>
@@ -354,17 +374,19 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
                 {recents.map((run) => {
                   const when = relativeDay(run.completedAt ?? run.startedAt, locale);
+                  const recentName = getTutorShell(run.tutorId)?.name ?? run.tutorId;
                   return (
-                    <Pressable
-                      key={run.id}
-                      onPress={() => openPreview(run.tutorId)}
-                      accessibilityRole="button"
-                      style={s.recentPill}
-                    >
-                      <TutorTileBox tutorKey={run.tutorId} size={36} />
-                      <Text style={s.recentName}>{getTutorShell(run.tutorId)?.name ?? run.tutorId}</Text>
-                      {when ? <Text style={s.recentWhen}>{when}</Text> : null}
-                    </Pressable>
+                    <ScanTarget key={run.id} onActivate={() => openPreview(run.tutorId)} label={recentName} radius={RADIUS.pill}>
+                      <Pressable
+                        onPress={() => openPreview(run.tutorId)}
+                        accessibilityRole="button"
+                        style={s.recentPill}
+                      >
+                        <TutorTileBox tutorKey={run.tutorId} size={36} />
+                        <Text style={s.recentName}>{recentName}</Text>
+                        {when ? <Text style={s.recentWhen}>{when}</Text> : null}
+                      </Pressable>
+                    </ScanTarget>
                   );
                 })}
               </ScrollView>
@@ -379,15 +401,16 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                 {INTENTS.filter((chip) => orderedTutors.some((tut) => tut.id === chip.tutorId)).map((chip) => {
                   const shell = getTutorShell(chip.tutorId);
                   return (
-                    <Pressable
-                      key={chip.key}
-                      onPress={() => openPreview(chip.tutorId)}
-                      accessibilityRole="button"
-                      style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
-                    >
-                      <Icon name="tutor" size={18} color={C.ink} strokeWidth={1.75} />
-                      <Text style={s.intentChipText}>{t(chip.key)}</Text>
-                    </Pressable>
+                    <ScanTarget key={chip.key} onActivate={() => openPreview(chip.tutorId)} label={t(chip.key)} radius={RADIUS.pill}>
+                      <Pressable
+                        onPress={() => openPreview(chip.tutorId)}
+                        accessibilityRole="button"
+                        style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
+                      >
+                        <Icon name="tutor" size={18} color={C.ink} strokeWidth={1.75} />
+                        <Text style={s.intentChipText}>{t(chip.key)}</Text>
+                      </Pressable>
+                    </ScanTarget>
                   );
                 })}
               </View>
@@ -402,9 +425,11 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
             </View>
             {collapsed ? (
               <View style={{ alignItems: "flex-end", marginTop: 8 }}>
-                <Pressable onPress={() => setAllOpen(true)} accessibilityRole="button" testID="tutors-show-all" style={s.outlineBtn}>
-                  <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("showAll")}</Text>
-                </Pressable>
+                <ScanTarget onActivate={() => setAllOpen(true)} label={t("showAll")} radius={RADIUS.pill}>
+                  <Pressable onPress={() => setAllOpen(true)} accessibilityRole="button" testID="tutors-show-all" style={s.outlineBtn}>
+                    <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("showAll")}</Text>
+                  </Pressable>
+                </ScanTarget>
               </View>
             ) : (
               <View style={[s.grid, { marginTop: 8 }]}>
@@ -443,66 +468,66 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     : forYou || recent
                       ? t("verbJumpBack")
                       : t("verbMeet", { name: tut.name });
+                  const cardLabel = locked
+                    ? t("cardLocked", { name: tut.name, subject: subjectLabel })
+                    : t("cardAria", { name: tut.name, subject: subjectLabel });
                   return (
                     <View key={tut.id} style={{ width: cols === 1 ? "100%" : "31%", gap: 8 }}>
-                    <Pressable
-                      key={tut.id}
-                      onPress={() => openPreview(tut.id)}
-                      accessibilityRole="button"
-                      accessibilityLabel={
-                        locked
-                          ? t("cardLocked", { name: tut.name, subject: subjectLabel })
-                          : t("cardAria", { name: tut.name, subject: subjectLabel })
-                      }
-                      testID={`tutors-card-${tut.id}`}
-                      style={[
-                        s.card,
-                        s.tutorCard,
-                        { borderRadius: p.vars.radius, width: "100%" },
-                        locked && { backgroundColor: C.warmSoftBg },
-                      ]}
-                    >
-                      <TutorTileBox tutorKey={tut.id} size={56} locked={locked} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
-                        <View style={s.tutorNameRow}>
-                          <Text style={s.tutorName}>{tut.name}</Text>
-                          {badge ? (
-                            <View style={[s.badge, { backgroundColor: badge.bg }]}>
-                              <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
-                            </View>
-                          ) : null}
-                        </View>
-                        <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
-                        {(() => {
-                          const lvl = levelByTutor.get(tut.id);
-                          if (!lvl || locked) return null;
-                          const copy = describeLevel({ deliveryBand: lvl.deliveryBand, gradeBand: lvl.gradeBand }, "learner");
-                          return (
-                            <Text testID={`level-chip-${tut.id}`} style={[s.tutorSubject, { color: lvl.caughtUp ? C.teal : C.primaryDeeper }]} numberOfLines={1}>
-                              {lvl.caughtUp ? `${tr(copy.primary.key, copy.primary.values)} · ${tp("caughtUp")}` : tr(copy.primary.key, copy.primary.values)}
+                    <ScanTarget onActivate={() => openPreview(tut.id)} label={cardLabel} radius={p.vars.radius}>
+                      <Pressable
+                        onPress={() => openPreview(tut.id)}
+                        accessibilityRole="button"
+                        accessibilityLabel={cardLabel}
+                        testID={`tutors-card-${tut.id}`}
+                        style={[
+                          s.card,
+                          s.tutorCard,
+                          { borderRadius: p.vars.radius, width: "100%" },
+                          locked && { backgroundColor: C.warmSoftBg },
+                        ]}
+                      >
+                        <TutorTileBox tutorKey={tut.id} size={56} locked={locked} />
+                        <View style={{ flex: 1, minWidth: 0 }}>
+                          <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
+                          <View style={s.tutorNameRow}>
+                            <Text style={s.tutorName}>{tut.name}</Text>
+                            {badge ? (
+                              <View style={[s.badge, { backgroundColor: badge.bg }]}>
+                                <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
+                              </View>
+                            ) : null}
+                          </View>
+                          <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
+                          {(() => {
+                            const lvl = levelByTutor.get(tut.id);
+                            if (!lvl || locked) return null;
+                            const copy = describeLevel({ deliveryBand: lvl.deliveryBand, gradeBand: lvl.gradeBand }, "learner");
+                            return (
+                              <Text testID={`level-chip-${tut.id}`} style={[s.tutorSubject, { color: lvl.caughtUp ? C.teal : C.primaryDeeper }]} numberOfLines={1}>
+                                {lvl.caughtUp ? `${tr(copy.primary.key, copy.primary.values)} · ${tp("caughtUp")}` : tr(copy.primary.key, copy.primary.values)}
+                              </Text>
+                            );
+                          })()}
+                          <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
+                          {readinessLine ? (
+                            <Text testID={`tutors-card-${tut.id}-readiness-${ready!.readiness}`} style={s.tutorPromise} numberOfLines={2}>
+                              {readinessLine}
                             </Text>
-                          );
-                        })()}
-                        <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
-                        {readinessLine ? (
-                          <Text testID={`tutors-card-${tut.id}-readiness-${ready!.readiness}`} style={s.tutorPromise} numberOfLines={2}>
-                            {readinessLine}
+                          ) : null}
+                          {/* Semantic entitlement state (WS2): the flows assert
+                              tutors-card-<slug>-unlocked/-locked by id on the
+                              EXISTING verb line — a locked manifest tutor fails
+                              as a named entitlement verdict, never an anonymous
+                              "(Jump back in|Meet .*)" scroll timeout. */}
+                          <Text
+                            testID={tutorCardEntitlementTestId(tut)}
+                            style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
+                          >
+                            {verb} <Text accessibilityElementsHidden>→</Text>
                           </Text>
-                        ) : null}
-                        {/* Semantic entitlement state (WS2): the flows assert
-                            tutors-card-<slug>-unlocked/-locked by id on the
-                            EXISTING verb line — a locked manifest tutor fails
-                            as a named entitlement verdict, never an anonymous
-                            "(Jump back in|Meet .*)" scroll timeout. */}
-                        <Text
-                          testID={tutorCardEntitlementTestId(tut)}
-                          style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
-                        >
-                          {verb} <Text accessibilityElementsHidden>→</Text>
-                        </Text>
-                      </View>
-                    </Pressable>
+                        </View>
+                      </Pressable>
+                    </ScanTarget>
                     {outcome && outcome.kind !== "ready" && <LearnerNextStepNative outcome={outcome} availableActions={["practice", "start_lesson", "check_later", "baseline"]} onAction={(action) => action === "baseline" ? navigate("baseline") : openPreview(tut.id)} onReadAloud={speak} />}
                     </View>
                   );
@@ -512,15 +537,17 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
           </View> : null}
 
           {/* Homework mode entry · never entitlement-gated (a mode, not a tutor). */}
-          <Pressable onPress={() => navigate("homework")} accessibilityRole="button" testID="tutors-homework" style={s.hwEntry}>
-            <View style={s.hwEntryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-              <Text style={{ fontSize: 28 }}>🎒</Text>
-            </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={s.hwEntryTitle}>{th("title")}</Text>
-              <Text style={s.hwEntryBody}>{th("promise")}</Text>
-            </View>
-          </Pressable>
+          <ScanTarget onActivate={() => navigate("homework")} label={th("title")} radius={RADIUS.lg}>
+            <Pressable onPress={() => navigate("homework")} accessibilityRole="button" testID="tutors-homework" style={s.hwEntry}>
+              <View style={s.hwEntryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                <Text style={{ fontSize: 28 }}>🎒</Text>
+              </View>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.hwEntryTitle}>{th("title")}</Text>
+                <Text style={s.hwEntryBody}>{th("promise")}</Text>
+              </View>
+            </Pressable>
+          </ScanTarget>
         </>
       ) : null}
     </View>

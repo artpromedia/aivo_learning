@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   NAV_REGISTRY,
@@ -18,6 +20,15 @@ import {
 
 const ROLES: NavRole[] = ["learner", "parent", "teacher", "therapist", "caregiver"];
 
+function lookupCatalog(catalog: Record<string, unknown>, dottedKey: string): unknown {
+  return dottedKey.split(".").reduce<unknown>((acc, part) => {
+    if (acc && typeof acc === "object" && part in (acc as Record<string, unknown>)) {
+      return (acc as Record<string, unknown>)[part];
+    }
+    return undefined;
+  }, catalog);
+}
+
 describe("registry shape", () => {
   it("has a unique id per role", () => {
     for (const role of ROLES) {
@@ -31,6 +42,20 @@ describe("registry shape", () => {
       const tabs = phoneTabs(role, "native");
       expect(tabs.map((t) => t.phoneTab), `${role} phone tabs`).toEqual([1, 2, 3, 4]);
       for (const tab of tabs) expect(tab.nativeLabelKey, `${role}/${tab.id} needs a label`).toBeTruthy();
+    }
+  });
+
+  it("resolves every nativeLabelKey in apps/web/messages/en.json (RT-38)", () => {
+    const enPath = resolve(__dirname, "../../../apps/web/messages/en.json");
+    const en = JSON.parse(readFileSync(enPath, "utf8")) as Record<string, unknown>;
+    for (const role of ROLES) {
+      for (const dest of nativeDestinations(role)) {
+        const value = lookupCatalog(en, dest.nativeLabelKey);
+        expect(
+          typeof value === "string" && value.trim().length > 0,
+          `${role}/${dest.id} nativeLabelKey "${dest.nativeLabelKey}" missing in apps/web/messages/en.json`,
+        ).toBe(true);
+      }
     }
   });
 

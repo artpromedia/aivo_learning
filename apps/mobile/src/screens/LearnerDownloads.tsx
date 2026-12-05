@@ -255,6 +255,15 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
     && record.grantStatus === "ready" && !packages.some((item) => item.packageId === record.packageId));
   const unit = useTranslations("mobileLearnerAuthA.learnerDownloads");
   const screenTitle = unit("title");
+  const formatBytes = (bytes: number): string => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) {
+      const kb = bytes / 1024;
+      return `${kb % 1 === 0 ? kb.toFixed(0) : kb.toFixed(1)} KB`;
+    }
+    const mb = bytes / (1024 * 1024);
+    return `${mb % 1 === 0 ? mb.toFixed(0) : mb.toFixed(1)} MB`;
+  };
   return (
     <MobileThemeProvider tone="learner">
       <ScrollView contentContainerStyle={styles.page} testID="learner-downloads-root">
@@ -285,57 +294,48 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
       const record = records[item.packageId];
       const status = record?.status;
       return <MobileCard key={item.packageId} style={styles.card} title={item.title} testID={`offline-package-${item.packageId}`}>
-        <Text style={styles.body}>{`${t("offline.size")}: ${item.totalBytes > 0 ? `${item.totalBytes} ${t("offline.bytes")}` : actionText("mobileFoundation.unavailableTitle")}`}</Text>
+        <Text style={styles.body}>{`${t("offline.size")}: ${item.totalBytes > 0 ? formatBytes(item.totalBytes) : actionText("mobileFoundation.unavailableTitle")}`}</Text>
         <Text style={styles.body}>{`${t("offline.languages")}: ${item.languages.length ? item.languages.join(", ") : actionText("mobileFoundation.unavailableTitle")}`}</Text>
         <Text style={styles.body}>{`${t("offline.accessModes")}: ${item.accessModes.length ? item.accessModes.join(", ") : actionText("mobileFoundation.unavailableTitle")}`}</Text>
         {item.objectives.length ? <Text style={styles.body}>{item.objectives.map((objective) => objective.label).join(", ")}</Text> : null}
         <Text style={styles.body}>{`${t("offline.supports")}: ${item.worksOffline.join(", ") || t("offline.no")}`}</Text>
         {item.notAvailableOffline.length ? <Text style={styles.body}>{`${t("offline.unsupported")}: ${item.notAvailableOffline.join(", ")}`}</Text> : null}
-        {canVerify && status?.state === "ready" && record?.grantStatus === "ready" ? <MobileListRow title={t("offline.availableInApp")} /> : null}
-        {status?.state === "downloading" ? <Notice>{status.bytesTotal > 0 ? `${t("offline.loading")} · ${status.bytesDone}/${status.bytesTotal} ${t("offline.bytes")}` : t("offline.loading")}</Notice> : null}
+        {canVerify && status?.state === "ready" && record?.grantStatus === "ready" ? <MobileListRow title={t("offline.savedForLater")} /> : null}
+        {status?.state === "downloading" ? <Notice>{status.bytesTotal > 0 ? `${t("offline.loading")} · ${formatBytes(status.bytesDone)} / ${formatBytes(status.bytesTotal)}` : t("offline.loading")}</Notice> : null}
         {status?.state === "interrupted" ? <Notice>{t("offline.needsConnection")}</Notice> : null}
         {status?.state === "expired" || status?.state === "update_needed"
           ? <Notice>{t("offline.needsConnection")}</Notice>
           : null}
-        {status?.state === "failed" ? <Notice>
-          {t("offline.needsConnection")}
-          {status.missing?.length ? ` · missing: ${status.missing.join(", ")}` : ""}
-          {status.mismatched?.length ? ` · mismatched: ${status.mismatched.join(", ")}` : ""}
-          {status.storage ? ` · storage: ${status.storage}` : ""}
-        </Notice> : null}
+        {status?.state === "failed" ? <Notice>{t("offline.needsConnection")}</Notice> : null}
         {record?.evidenceState === "pending_validation" || errors[item.packageId] === "pending_validation"
           ? <Notice>{t("offline.waitingToCheck")}</Notice>
           : null}
         {record?.contactActions?.includes("correct_device_clock")
-          ? <Notice>Check your device date and time settings, then reconnect.</Notice>
+          ? <Notice>{t("offline.clockCheck")}</Notice>
           : null}
           {errors[item.packageId] && errors[item.packageId] !== "pending_validation"
           ? <Notice>
             {errors[item.packageId] === "manifest_verification_unavailable"
-              ? "Can't verify downloads on this build yet."
+              ? t("offline.verifyUnavailable")
               : errors[item.packageId] === "storage_insufficient"
-                ? "Not enough free storage for this download. Free up space and try again."
+                ? t("offline.storageInsufficient")
                 : t("offline.needsConnection")}
           </Notice>
           : null}
-        {canVerify ? <MobileButton
+        {canVerify && status?.state !== "ready" ? <MobileButton
           label={status?.state === "interrupted" ? actionText("common.actions.tryAgain") : actionText("common.actions.download")}
           onPress={() => void download(item)}
           loading={status?.state === "downloading"}
-          disabled={status?.state === "ready"}
           testID={`offline-download-${item.packageId}`}
         /> : null}
-        {canVerify && record?.status.state === "ready" && record.grantStatus === "ready"
-          ? <MobileButton label={actionText("common.actions.tryAgain")} onPress={() => void reconnect(record)} variant="outline" testID={`offline-reconnect-${item.packageId}`} />
-          : null}
       </MobileCard>;
         }) : null}
         {learnerId && offlineAvailable && !catalogDisabled ? deviceReady.map((record) => <MobileCard key={`device-${record.packageId}`} style={styles.card} title={record.manifest.objectives.map((objective) => objective.label).join(", ") || record.packageId} testID={`offline-device-package-${record.packageId}`}>
-          <MobileListRow title={t("offline.availableInApp")} />
+          <MobileListRow title={t("offline.savedForLater")} />
           <Text style={styles.body}>{`${t("offline.languages")}: ${record.manifest.languages.join(", ")}`}</Text>
           {errors.catalog ? <Notice>{t("offline.needsConnection")}</Notice> : null}
         </MobileCard>) : null}
-        {!canVerify && learnerId && offlineAvailable && !catalogDisabled ? <Notice>{"Can't verify downloads on this build yet."}</Notice> : null}
+        {!canVerify && learnerId && offlineAvailable && !catalogDisabled ? <Notice>{t("offline.verifyUnavailable")}</Notice> : null}
         {queueNotices}
       </ScrollView>
     </MobileThemeProvider>

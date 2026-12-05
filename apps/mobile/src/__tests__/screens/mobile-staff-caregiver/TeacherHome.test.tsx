@@ -71,4 +71,13 @@ describe("TeacherHome", () => {
     ] as never)?.reviewId).toBe("review-1");
     expect(firstPendingDomainReview([])).toBeUndefined();
   });
+
+  it("RT-51: empty TeacherHome offers Add learner action that opens learner provisioning", () => {
+    const { fireEvent } = require("@testing-library/react-native");
+    mockAppState.screen = "home";
+    const screen = render(<TeacherHome />);
+    const btn = screen.getByTestId("teacher-home-empty-add-learner");
+    fireEvent.press(btn);
+    expect(mockAppState.setScreen).toHaveBeenCalledWith("provision");
+  });
 });

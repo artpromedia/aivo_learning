@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Pressable, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
-import { C, FONT } from "@mobile/theme";
+import { C, FONT, SPACE } from "@mobile/theme";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { AuthorableLearner, IepPerson, CreateIepDraftInput } from "@/lib/api";
@@ -73,6 +73,7 @@ export function IepCreate() {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [resumable, setResumable] = React.useState<{ draft: Draft; stepIdx: number } | null>(null);
+  const [armDiscardDraft, setArmDiscardDraft] = React.useState(false);
   const [resumeKey, setResumeKey] = React.useState(0);
   // Stable ids for this wizard's items on the canonical draft: a retried save is the same write.
   const canonicalIds = React.useRef<ItemIds>({});
@@ -216,6 +217,7 @@ export function IepCreate() {
           <View style={s.resumeRow}>
             <Pressable
               onPress={() => {
+                setArmDiscardDraft(false);
                 setDraft(resumable.draft);
                 setResumeKey((key) => key + 1);
                 setStepIdx(Math.min(Math.max(resumable.stepIdx, 0), STEPS.length - 1));
@@ -227,15 +229,44 @@ export function IepCreate() {
             >
               <Text style={s.miniPrimaryText}>{tm("resumeDraft")}</Text>
             </Pressable>
-            <Pressable
-              onPress={() => { clearLocalDraft(); setResumable(null); }}
-              accessibilityRole="button"
-              accessibilityLabel={tm("discardDraft")}
-              style={s.miniBtn}
-            >
-              <Text style={s.miniBtnText}>{tm("discardDraft")}</Text>
-            </Pressable>
+            {!armDiscardDraft ? (
+              <Pressable
+                onPress={() => setArmDiscardDraft(true)}
+                accessibilityRole="button"
+                accessibilityLabel={tm("discardDraft")}
+                style={s.miniBtn}
+              >
+                <Text style={s.miniBtnText}>{tm("discardDraft")}</Text>
+              </Pressable>
+            ) : null}
           </View>
+          {armDiscardDraft ? (
+            <View style={{ marginTop: SPACE.xs, gap: SPACE.xs }}>
+              <Text style={s.resumeText}>{tm("confirmDiscardDraft")}</Text>
+              <View style={s.resumeRow}>
+                <Pressable
+                  onPress={() => {
+                    setArmDiscardDraft(false);
+                    clearLocalDraft();
+                    setResumable(null);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={tm("confirmDiscardBtn")}
+                  style={s.miniPrimary}
+                >
+                  <Text style={s.miniPrimaryText}>{tm("confirmDiscardBtn")}</Text>
+                </Pressable>
+                <Pressable
+                  onPress={() => setArmDiscardDraft(false)}
+                  accessibilityRole="button"
+                  accessibilityLabel={tm("cancel")}
+                  style={s.miniBtn}
+                >
+                  <Text style={s.miniBtnText}>{tm("cancel")}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : null}
         </View>
       ) : null}
 

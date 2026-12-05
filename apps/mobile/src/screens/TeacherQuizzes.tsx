@@ -319,7 +319,9 @@ function QuizDetail({
   const [banner, setBanner] = React.useState<Banner | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [statusBusy, setStatusBusy] = React.useState(false);
+  const [armUnpublish, setArmUnpublish] = React.useState(false);
   const [armDelete, setArmDelete] = React.useState(false);
+  const [armDeleteQuestionId, setArmDeleteQuestionId] = React.useState<string | null>(null);
   const [deleting, setDeleting] = React.useState(false);
   const [removingId, setRemovingId] = React.useState<string | null>(null);
   // Pre-delete impact gate (design F1): the version token from the impact
@@ -340,6 +342,7 @@ function QuizDetail({
       return;
     }
     setArmDelete(false);
+    setArmUnpublish(false);
     setStatusBusy(true);
     const res = await api.updateQuiz(id, { status: next });
     setStatusBusy(false);
@@ -467,7 +470,18 @@ function QuizDetail({
             <View style={s.actionRow}>
               {status !== "archived" ? (
                 <Pressable
-                  onPress={() => changeStatus(status === "published" ? "draft" : "published")}
+                  onPress={() => {
+                    if (status === "published") {
+                      if (!armUnpublish) {
+                        setArmDelete(false);
+                        setArmUnpublish(true);
+                        return;
+                      }
+                      void changeStatus("draft");
+                    } else {
+                      void changeStatus("published");
+                    }
+                  }}
                   disabled={statusBusy || deleting}
                   accessibilityRole="button"
                   accessibilityState={{ disabled: statusBusy || deleting }}
@@ -475,7 +489,13 @@ function QuizDetail({
                 >
                   {statusBusy ? <ActivityIndicator size="small" color={C.card} /> : null}
                   <Text style={s.primaryBtnText}>
-                    {statusBusy ? t("working") : status === "published" ? t("unpublish") : t("publish")}
+                    {statusBusy
+                      ? t("working")
+                      : status === "published"
+                        ? armUnpublish
+                          ? t("unpublishConfirm")
+                          : t("unpublish")
+                        : t("publish")}
                   </Text>
                 </Pressable>
               ) : (
@@ -490,8 +510,17 @@ function QuizDetail({
                   <Text style={s.primaryBtnText}>{statusBusy ? t("working") : t("unarchive")}</Text>
                 </Pressable>
               )}
+              {armUnpublish && status === "published" ? (
+                <Pressable
+                  onPress={() => setArmUnpublish(false)}
+                  accessibilityRole="button"
+                  style={s.ghostBtn}
+                >
+                  <Text style={s.ghostBtnText}>{t("cancel")}</Text>
+                </Pressable>
+              ) : null}
               <Pressable
-                onPress={() => { setArmDelete(false); setEditing((v) => !v); }}
+                onPress={() => { setArmDelete(false); setArmUnpublish(false); setEditing((v) => !v); }}
                 accessibilityRole="button"
                 accessibilityState={{ expanded: editing }}
                 style={s.ghostBtn}
@@ -528,6 +557,9 @@ function QuizDetail({
                 </Text>
               </Pressable>
             </View>
+            {armUnpublish && status === "published" ? (
+              <Text style={[s.meta, { marginBottom: SPACE.sm }]}>{t("unpublishWarning")}</Text>
+            ) : null}
 
             {editing ? (
               <DetailsEditor
@@ -591,20 +623,45 @@ function QuizDetail({
                           <Text style={s.answerLine}>{t("answerLine", { answer: q.correctAnswer ?? "" })}</Text>
                         ) : null}
                       </View>
-                      <Pressable
-                        onPress={() => removeQuestion(q.id)}
-                        disabled={removingId === q.id}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("deleteQuestion")}
-                        accessibilityState={{ disabled: removingId === q.id }}
-                        style={s.qDelete}
-                      >
-                        {removingId === q.id ? (
-                          <ActivityIndicator size="small" color={C.dangerInk} />
-                        ) : (
-                          <Text style={s.qDeleteText}>✕</Text>
-                        )}
-                      </Pressable>
+                      {armDeleteQuestionId === q.id ? (
+                        <View style={{ flexDirection: "row", gap: SPACE.xs, alignItems: "center" }}>
+                          <Pressable
+                            onPress={() => {
+                              setArmDeleteQuestionId(null);
+                              void removeQuestion(q.id);
+                            }}
+                            disabled={removingId === q.id}
+                            accessibilityRole="button"
+                            accessibilityLabel={t("deleteQuestionConfirm")}
+                            accessibilityState={{ disabled: removingId === q.id }}
+                            style={[s.dangerBtn, s.dangerBtnArmed]}
+                          >
+                            <Text style={s.dangerBtnText}>{t("deleteQuestionConfirm")}</Text>
+                          </Pressable>
+                          <Pressable
+                            onPress={() => setArmDeleteQuestionId(null)}
+                            accessibilityRole="button"
+                            style={s.ghostBtn}
+                          >
+                            <Text style={s.ghostBtnText}>{t("cancel")}</Text>
+                          </Pressable>
+                        </View>
+                      ) : (
+                        <Pressable
+                          onPress={() => setArmDeleteQuestionId(q.id)}
+                          disabled={removingId === q.id}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("deleteQuestion")}
+                          accessibilityState={{ disabled: removingId === q.id }}
+                          style={s.qDelete}
+                        >
+                          {removingId === q.id ? (
+                            <ActivityIndicator size="small" color={C.dangerInk} />
+                          ) : (
+                            <Text style={s.qDeleteText}>✕</Text>
+                          )}
+                        </Pressable>
+                      )}
                     </View>
                   </MobileCard>
                 ))}

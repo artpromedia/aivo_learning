@@ -12,6 +12,7 @@ import { shareJsonExport } from "@mobile/lib/reportFile";
 import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState, ParentCard, StatusPill, ListGroup, ListGroupRow } from "@mobile/components/mobile-parent";
 
 import { LearnerDeletion } from "@mobile/components/privacy/LearnerDeletion";
+import { LegalLinks } from "@mobile/components/LegalLinks";
 
 type Policy = { name: string; desc: string; version: string };
 type Subprocessor = { name: string; desc: string };
@@ -189,6 +190,9 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
             <StatusPill label={policy.version} tone="info" />
           </View>
         ))}
+        <View style={{ marginTop: 10 }}>
+          <LegalLinks align="left" testIDPrefix="privacy-legal" />
+        </View>
       </ParentCard>
       <ParentCard style={{ marginTop: 14 }}>
         <Text style={s.section}>{t("subprocessorsTitle")}</Text>

@@ -4,6 +4,7 @@ import { Text } from "@mobile/components/ApprovedType";
 import { C, FONT, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
+import { useErrorText, useSupportRefText, type ResultError } from "@mobile/lib/useErrorText";
 import { discoveryFailure } from "@/lib/discovery-hold";
 import type {
   HomeworkSolutionRevealBlock,
@@ -33,6 +34,8 @@ export function HomeworkSolutionRevealNative({
   onReadAloud?: (text: string) => void;
 }) {
   const t = useTranslations("homeworkSolutionReveal");
+  const errorText = useErrorText();
+  const supportRefText = useSupportRefText();
   const [items, setItems] = React.useState<Record<string, HomeworkSolutionRevealItem>>(
     () => Object.fromEntries(
       Object.values(initialBlock?.items ?? {}).map((item) => [`${item.itemNumber}:${item.questionRevision}`, item]),
@@ -42,7 +45,8 @@ export function HomeworkSolutionRevealNative({
   const [collapsed, setCollapsed] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
   const [retryAvailable, setRetryAvailable] = React.useState(true);
-  const [error, setError] = React.useState<{ code: string; message?: string } | null>(null);
+  const [error, setError] = React.useState<ResultError | null>(null);
+  const [showSupportRef, setShowSupportRef] = React.useState(false);
   React.useEffect(() => setRetryAvailable(true), [itemNumber, questionRevision]);
 
   React.useEffect(() => {
@@ -172,9 +176,24 @@ export function HomeworkSolutionRevealNative({
               <Text>{error.code === "solution_reveal_in_progress" ? t("inProgress")
                 : error.code === "solution_reveal_verification_required" ? t("verificationRequired")
                   : error.code === "solution_reveal_unavailable" || error.code === "SVC_503" ? t("unavailable")
-                    : error.message ?? ""}</Text>
+                    : error.code === "solution_reveal_blocked" && error.message ? error.message
+                      : errorText(error, t("unavailable"))}</Text>
+              {supportRefText(error) ? (
+                showSupportRef ? (
+                  <Text style={styles.note} testID="homework-solution-support-ref">{supportRefText(error)}</Text>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() => setShowSupportRef(true)}
+                    style={styles.button}
+                    testID="homework-solution-tell-grownup"
+                  >
+                    <Text style={styles.buttonText}>{t("tellGrownUp")}</Text>
+                  </Pressable>
+                )
+              ) : null}
               {(error.code === "solution_reveal_in_progress" || error.code === "solution_reveal_unavailable" || error.code === "SVC_503") && retryAvailable ? (
-                <Pressable accessibilityRole="button" onPress={() => { setRetryAvailable(false); void reveal(); }}><Text>{t("retry")}</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={() => { setRetryAvailable(false); setShowSupportRef(false); void reveal(); }} style={styles.button}><Text style={styles.buttonText}>{t("retry")}</Text></Pressable>
               ) : null}
             </View>
           ) : (

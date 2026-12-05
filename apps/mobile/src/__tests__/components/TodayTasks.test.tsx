@@ -6,7 +6,11 @@ import { TodayTasks } from "@mobile/components/learner-stage/TodayTasks";
 import { todayFixture } from "./TodayTasks.fixture";
 import * as ReactNative from "react-native";
 
-jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key, useLocale: () => ({ locale: "en" }) }));
+jest.mock("@mobile/i18n", () => ({
+  useTranslations: () => (key: string, params?: Record<string, unknown>) =>
+    params && "a" in params && "b" in params ? `${params.a} × ${params.b}` : key,
+  useLocale: () => ({ locale: "en" }),
+}));
 const props = () => ({ vm: todayFixture, choices: {}, onActivate: jest.fn(), onRefresh: jest.fn(), onChoose: jest.fn(), onRetrySync: jest.fn(), onNavigate: jest.fn() });
 
 test("native short landscape keeps the primary compact with one Continue label", () => {
@@ -80,6 +84,13 @@ test("native picture-first Today opens Help and Break without expanding More", a
     expect(StyleSheet.flatten(takeBreak.props.style).minHeight).toBe(96);
     expect(view.queryByTestId("today-work")).toBeNull();
     await act(async () => fireEvent.press(help));
+    expect(view.getByTestId("parental-gate-modal")).toBeTruthy();
+    expect(openUrl).not.toHaveBeenCalled();
+    const qNode = view.getByTestId("parental-gate-question");
+    const qText = Array.isArray(qNode.props.children) ? qNode.props.children.join("") : String(qNode.props.children);
+    const match = qText.match(/(\d+)\s*[×x*]\s*(\d+)/);
+    fireEvent.changeText(view.getByTestId("parental-gate-input"), String(Number(match![1]) * Number(match![2])));
+    await act(async () => fireEvent.press(view.getByTestId("parental-gate-submit")));
     expect(openUrl).toHaveBeenCalledWith("https://help.aivolearning.com");
     await act(async () => fireEvent.press(takeBreak));
     expect(input.onNavigate).toHaveBeenCalledWith("/learner/calm");

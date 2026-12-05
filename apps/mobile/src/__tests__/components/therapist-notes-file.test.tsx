@@ -25,7 +25,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react-nativ
 jest.mock("@mobile/AppContext", () => ({
   useRouteIntent: () => null,
   useSessionTenantId: () => "tenant-1",
-  useApp: () => ({ scenario: "populated", role: "therapist", setScreen: jest.fn() }),
+  useApp: () => ({ scenario: "populated", role: "therapist", setScreen: jest.fn(), registerNavGuard: () => () => {} }),
 }));
 
 const LEARNER = "5e4b6fd1-b51d-4462-b2c3-ac5f97964142";
@@ -89,13 +89,18 @@ beforeEach(() => {
   answers = [];
 });
 
+function pressFileNote() {
+  fireEvent.press(screen.getByTestId("therapist-file-note"));
+  fireEvent.press(screen.getByTestId("therapist-file-note"));
+}
+
 describe("TherapistNotes — File note through the real client", () => {
   it("sends a key that fits, keeps the draft on a server failure, and retries under the SAME key", async () => {
     answers = [{ status: 500, body: { error: "session_note_write_failed", ref: "req-1" } }, filed(true)];
     const rendered = render(<TherapistNotes />);
     fireEvent.press(await screen.findByTestId(`therapist-client-${LEARNER}`));
     fireEvent.changeText(screen.getByTestId("therapist-note-input"), NOTE);
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText(/Something went wrong on our side/);
     // Nothing lost: text, learner and session are exactly as typed.
     expect(screen.getByTestId("therapist-note-input").props.value).toBe(NOTE);
@@ -106,7 +111,7 @@ describe("TherapistNotes — File note through the real client", () => {
     expect(ref).toBe("Support reference: AIVO-SVC-500 · req-1");
     expect(ref).not.toContain("articulation");
 
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText("Note filed — this session no longer needs one.");
     const testIds: string[] = [];
     const collectTestIds = (node: unknown) => {
@@ -140,10 +145,10 @@ describe("TherapistNotes — File note through the real client", () => {
   it("an edit after a failure is a different submission — it goes out under a fresh key", async () => {
     answers = [{ status: 500, body: { error: "session_note_write_failed" } }, filed(true)];
     const input = await openComposerFor(LEARNER);
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText(/Something went wrong on our side/);
     fireEvent.changeText(input, `${NOTE} Added cueing detail.`);
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText("Note filed — this session no longer needs one.");
     const [first, edited] = sent();
     expect(edited.body).toBe(`${NOTE} Added cueing detail.`);
@@ -165,10 +170,10 @@ describe("TherapistNotes — File note through the real client", () => {
       { status: 409, body: { error: "version_conflict", currentVersion: 2, currentBody: "colleague's note" } },
     ];
     await openComposerFor(LEARNER);
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText(/written for a different learner/);
     const reads = mockListNotes.mock.calls.length;
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText(/Someone else filed a note while you were writing/);
     // The history is re-read so the next filing carries the current version.
     await waitFor(() => expect(mockListNotes.mock.calls.length).toBeGreaterThan(reads));
@@ -211,7 +216,7 @@ describe("TherapistNotes — the history is the filed note, in the selected cont
     const first = render(<TherapistNotes />);
     fireEvent.press(await screen.findByTestId(`therapist-client-${LEARNER}`));
     fireEvent.changeText(await screen.findByTestId("therapist-note-input"), NOTE);
-    fireEvent.press(screen.getByTestId("therapist-file-note"));
+    pressFileNote();
     await screen.findByText("Note filed — this session no longer needs one.");
     // The composer is cleared, so the text on screen is the HISTORY's row.
     expect(screen.getByTestId("therapist-note-input").props.value).toBe("");

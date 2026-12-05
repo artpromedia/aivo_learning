@@ -26,7 +26,8 @@ export interface TierTheme {
   cardBorder: string;
   text: string;        // primary text
   textMuted: string;   // secondary text
-  accent: string;      // tier accent (stars, active)
+  accent: string;      // tier accent (stars, fills, active rings)
+  accentInk: string;   // WCAG AA (>=4.5:1) accent text color on bg/surface/card
   radius: number;
   pace: number;        // paceMultiplier for tutoring
 }
@@ -37,17 +38,17 @@ const CLASSIC_TIERS: Record<TierId, TierTheme> = {
   early: {
     id: "early", nameKey: `${TIER_KEY}.tierName.early`, bandKey: `${TIER_KEY}.tierBand.early`, dark: false,
     bg: "#FFFAEF", surface: "#FBF1D9", card: "#FFFCF4", cardBorder: "#F0E7D0",
-    text: "#2A2433", textMuted: "#8A7F6B", accent: "#FFB700", radius: 22, pace: 1.5,
+    text: "#2A2433", textMuted: "#8A7F6B", accent: "#FFB700", accentInk: "#854D0E", radius: 22, pace: 1.5,
   },
   middle: {
     id: "middle", nameKey: `${TIER_KEY}.tierName.middle`, bandKey: `${TIER_KEY}.tierBand.middle`, dark: true,
     bg: "#1F1535", surface: "#2A1F4D", card: "#2A1F4D", cardBorder: "#3C2F62",
-    text: "#F4F1FB", textMuted: "#B7AED4", accent: "#FFB700", radius: 14, pace: 1.0,
+    text: "#F4F1FB", textMuted: "#B7AED4", accent: "#FFB700", accentInk: "#FFB700", radius: 14, pace: 1.0,
   },
   high: {
     id: "high", nameKey: `${TIER_KEY}.tierName.high`, bandKey: `${TIER_KEY}.tierBand.high`, dark: false,
     bg: "#F4EFE6", surface: "#EBE2D2", card: "#FAF6EE", cardBorder: "#E5DCC9",
-    text: "#2A2433", textMuted: "#7A7290", accent: "#7C3AED", radius: 16, pace: 0.8,
+    text: "#2A2433", textMuted: "#7A7290", accent: "#7C3AED", accentInk: "#6D28D9", radius: 16, pace: 0.8,
   },
 };
 
@@ -71,6 +72,7 @@ const WARM_TIERS: Record<TierId, TierTheme> = Object.fromEntries(
         radius: source.radius.md,
         textMuted: source.colors.textSoft,
         accent: classic.accent === "#7C3AED" ? source.colors.primary : classic.accent,
+        accentInk: classic.accentInk,
       },
     ];
   }),

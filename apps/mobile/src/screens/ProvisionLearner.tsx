@@ -8,6 +8,7 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile-foundation";
 import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,6 +37,8 @@ export function ProvisionLearner() {
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<NonNullable<Result["data"]> | null>(null);
+  const hasDraft = !result && [name, grade, guardianEmail, guardianName, zipCode, country, region].some((v) => v.trim().length > 0);
+  useUnsavedChanges("provision-learner", hasDraft && !busy, t("unsavedDraft"));
 
   // Live curriculum preview — same resolver create-learner runs (debounced).
   const [preview, setPreview] = React.useState<NonNullable<Preview["data"]> | null>(null);

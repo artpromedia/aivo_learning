@@ -28,6 +28,7 @@ const mockLogout = jest.fn();
 const mockStrings: Record<string, string> = {
   "offline.waitingToCheck": "Waiting to check",
   "offline.needsConnection": "Reconnect to review this work. Your work is still here.",
+  "offline.verifyUnavailable": "Can't verify downloads on this build yet.",
   "coLearning.confirmDescription": "Confirm helping {learnerName} before coaching.",
   "coLearning.lessonTitleLabel": "Lesson",
   "coLearning.lessonSubjectLabel": "Subject",

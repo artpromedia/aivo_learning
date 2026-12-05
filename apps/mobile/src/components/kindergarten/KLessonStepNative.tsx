@@ -23,6 +23,7 @@ import {
 } from "./kModel";
 import { KStageMeter } from "./KStageMeter";
 import { kStyles as s } from "./kStyles";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 
 /**
  * One served K lesson step (K-L2…K-L8; docs/frontend/k-screens). Native twin
@@ -128,9 +129,11 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           ) : (
             <>
               {onSpeak ? (
-                <Pressable accessibilityRole="button" style={[s.pill, { marginTop: 8, alignSelf: "flex-start" }]} onPress={() => onSpeak(step.prompt)}>
-                  <Text style={s.pillText}>{t("hearAgain")}</Text>
-                </Pressable>
+                <ScanTarget onActivate={() => onSpeak(step.prompt)} label={t("hearAgain")} radius={999}>
+                  <Pressable accessibilityRole="button" style={[s.pill, { marginTop: 8, alignSelf: "flex-start" }]} onPress={() => onSpeak(step.prompt)}>
+                    <Text style={s.pillText}>{t("hearAgain")}</Text>
+                  </Pressable>
+                </ScanTarget>
               ) : null}
               {anyItemHasPhonemes ? (
                 <View style={[s.warn, { marginTop: 8 }]} testID="k-phoneme-adult-note">
@@ -159,17 +162,19 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           <View style={s.row}>
             {step.countTargets.map((o) => {
               const touched = work.touches.some((x) => x.targetId === o.id);
+              const touch = () => setWork((w) => addTouch(w, o.id, Date.now()));
               return (
-                <Pressable
-                  key={o.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={o.label}
-                  accessibilityState={{ selected: touched, disabled: Boolean(outcome) }}
-                  disabled={Boolean(outcome)}
-                  testID={`k-count-${o.id}`}
-                  style={[s.counter, touched && s.counterOn]}
-                  onPress={() => setWork((w) => addTouch(w, o.id, Date.now()))}
-                />
+                <ScanTarget key={o.id} onActivate={touch} label={o.label} enabled={!outcome} radius={999}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={o.label}
+                    accessibilityState={{ selected: touched, disabled: Boolean(outcome) }}
+                    disabled={Boolean(outcome)}
+                    testID={`k-count-${o.id}`}
+                    style={[s.counter, touched && s.counterOn]}
+                    onPress={touch}
+                  />
+                </ScanTarget>
               );
             })}
           </View>
@@ -201,64 +206,77 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           <View style={s.row}>
             {step.choices.map((item) => (
               <View key={item.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: heldItem === item.id }}
-                  disabled={Boolean(outcome)}
-                  testID={`k-item-${item.id}`}
-                  style={[s.choice, heldItem === item.id && s.choiceOn]}
-                  onPress={() => setHeldItem(item.id)}
-                >
-                  <Text style={s.choiceText}>{item.label}{work.placements[item.id] ? " ✓" : ""}</Text>
-                </Pressable>
-                {canSpeakItem(item) ? (
+                <ScanTarget onActivate={() => setHeldItem(item.id)} label={item.label} enabled={!outcome} radius={16}>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={t("hearLabel", { label: item.label })}
-                    testID={`k-speak-choice-${item.id}`}
-                    style={s.pill}
-                    onPress={() => onSpeak?.(item.label)}
+                    accessibilityState={{ selected: heldItem === item.id }}
+                    disabled={Boolean(outcome)}
+                    testID={`k-item-${item.id}`}
+                    style={[s.choice, heldItem === item.id && s.choiceOn]}
+                    onPress={() => setHeldItem(item.id)}
                   >
-                    <Text style={s.pillText}>🔊</Text>
+                    <Text style={s.choiceText}>{item.label}{work.placements[item.id] ? " ✓" : ""}</Text>
                   </Pressable>
+                </ScanTarget>
+                {canSpeakItem(item) ? (
+                  <ScanTarget onActivate={() => onSpeak?.(item.label)} label={t("hearLabel", { label: item.label })} radius={999}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t("hearLabel", { label: item.label })}
+                      testID={`k-speak-choice-${item.id}`}
+                      style={s.pill}
+                      onPress={() => onSpeak?.(item.label)}
+                    >
+                      <Text style={s.pillText}>🔊</Text>
+                    </Pressable>
+                  </ScanTarget>
                 ) : null}
               </View>
             ))}
           </View>
           <View style={{ flexDirection: "row", gap: 10 }}>
-            {(step.bins ?? []).map((bin) => (
-              <View key={bin.id} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <Pressable
-                  accessibilityRole="button"
-                  disabled={!heldItem || Boolean(outcome)}
-                  testID={`k-bin-${bin.id}`}
-                  style={[s.bin, { flex: 1 }]}
-                  onPress={() => {
-                    if (!heldItem) return;
-                    setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
-                    setHeldItem(null);
-                  }}
-                >
-                  <Text style={s.h}>{bin.label}</Text>
-                </Pressable>
-                {canSpeakItem(bin) ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t("hearLabel", { label: bin.label })}
-                    testID={`k-speak-bin-${bin.id}`}
-                    style={s.pill}
-                    onPress={() => onSpeak?.(bin.label)}
-                  >
-                    <Text style={s.pillText}>🔊</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            ))}
+            {(step.bins ?? []).map((bin) => {
+              const place = () => {
+                if (!heldItem) return;
+                setWork((w) => ({ ...w, placements: { ...w.placements, [heldItem]: bin.id } }));
+                setHeldItem(null);
+              };
+              return (
+                <View key={bin.id} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <ScanTarget onActivate={place} label={bin.label} enabled={Boolean(heldItem) && !outcome} radius={16} style={{ flex: 1 }}>
+                    <Pressable
+                      accessibilityRole="button"
+                      disabled={!heldItem || Boolean(outcome)}
+                      testID={`k-bin-${bin.id}`}
+                      style={[s.bin, { flex: 1 }]}
+                      onPress={place}
+                    >
+                      <Text style={s.h}>{bin.label}</Text>
+                    </Pressable>
+                  </ScanTarget>
+                  {canSpeakItem(bin) ? (
+                    <ScanTarget onActivate={() => onSpeak?.(bin.label)} label={t("hearLabel", { label: bin.label })} radius={999}>
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={t("hearLabel", { label: bin.label })}
+                        testID={`k-speak-bin-${bin.id}`}
+                        style={s.pill}
+                        onPress={() => onSpeak?.(bin.label)}
+                      >
+                        <Text style={s.pillText}>🔊</Text>
+                      </Pressable>
+                    </ScanTarget>
+                  ) : null}
+                </View>
+              );
+            })}
           </View>
           <View style={s.row}>
-            <Pressable accessibilityRole="button" style={s.pill} onPress={() => setWork((w) => ({ ...w, placements: {} }))}>
-              <Text style={s.pillText}>{t("startOver")}</Text>
-            </Pressable>
+            <ScanTarget onActivate={() => setWork((w) => ({ ...w, placements: {} }))} label={t("startOver")} radius={999}>
+              <Pressable accessibilityRole="button" style={s.pill} onPress={() => setWork((w) => ({ ...w, placements: {} }))}>
+                <Text style={s.pillText}>{t("startOver")}</Text>
+              </Pressable>
+            </ScanTarget>
           </View>
         </View>
       ) : null}
@@ -267,26 +285,30 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
         <View style={s.row}>
           {step.choices.map((c) => (
             <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: work.selectedChoiceId === c.id, disabled: Boolean(outcome) }}
-                disabled={Boolean(outcome)}
-                testID={`k-choice-${c.id}`}
-                style={[s.choice, work.selectedChoiceId === c.id && s.choiceOn]}
-                onPress={() => select(c.id)}
-              >
-                <Text style={s.choiceText}>{c.label}</Text>
-              </Pressable>
-              {canSpeakItem(c) ? (
+              <ScanTarget onActivate={() => select(c.id)} label={c.label} enabled={!outcome} radius={16}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={t("hearLabel", { label: c.label })}
-                  testID={`k-speak-choice-${c.id}`}
-                  style={s.pill}
-                  onPress={() => onSpeak?.(c.label)}
+                  accessibilityState={{ selected: work.selectedChoiceId === c.id, disabled: Boolean(outcome) }}
+                  disabled={Boolean(outcome)}
+                  testID={`k-choice-${c.id}`}
+                  style={[s.choice, work.selectedChoiceId === c.id && s.choiceOn]}
+                  onPress={() => select(c.id)}
                 >
-                  <Text style={s.pillText}>🔊</Text>
+                  <Text style={s.choiceText}>{c.label}</Text>
                 </Pressable>
+              </ScanTarget>
+              {canSpeakItem(c) ? (
+                <ScanTarget onActivate={() => onSpeak?.(c.label)} label={t("hearLabel", { label: c.label })} radius={999}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("hearLabel", { label: c.label })}
+                    testID={`k-speak-choice-${c.id}`}
+                    style={s.pill}
+                    onPress={() => onSpeak?.(c.label)}
+                  >
+                    <Text style={s.pillText}>🔊</Text>
+                  </Pressable>
+                </ScanTarget>
               ) : null}
             </View>
           ))}
@@ -295,9 +317,11 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
 
       {onHelp && step.phase !== "summative" && !outcome ? (
         <View style={s.row}>
-          <Pressable accessibilityRole="button" style={s.pill} onPress={onHelp} testID="k-help">
-            <Text style={s.pillText}>{t("helpMe")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={onHelp} label={t("helpMe")} radius={999}>
+            <Pressable accessibilityRole="button" style={s.pill} onPress={onHelp} testID="k-help">
+              <Text style={s.pillText}>{t("helpMe")}</Text>
+            </Pressable>
+          </ScanTarget>
         </View>
       ) : null}
 
@@ -312,29 +336,37 @@ export function KLessonStepNative(props: KLessonStepNativeProps) {
           <View style={outcome.feedback === "celebrate" ? s.ok : s.info} testID={`k-feedback-${outcome.feedback}`} accessibilityLiveRegion="polite">
             <Text style={[s.h, { textAlign: "center", fontSize: 20 }]}>{t(`feedback.${outcome.feedback}`)}</Text>
           </View>
-          <Pressable accessibilityRole="button" style={s.cta} testID="k-next" onPress={() => onContinue(outcome.nextStepId)}>
-            <Text style={s.ctaText}>{t("next")}</Text>
-          </Pressable>
+          <ScanTarget onActivate={() => onContinue(outcome.nextStepId)} label={t("next")} radius={16}>
+            <Pressable accessibilityRole="button" style={s.cta} testID="k-next" onPress={() => onContinue(outcome.nextStepId)}>
+              <Text style={s.ctaText}>{t("next")}</Text>
+            </Pressable>
+          </ScanTarget>
         </>
       ) : voiceOnly ? (
-        <Pressable accessibilityRole="button" style={[s.cta, s.ctaSecondary]} testID="k-skip" onPress={() => onSkip(step.stepId)}>
-          <Text style={s.ctaTextDark}>{t("skip")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => onSkip(step.stepId)} label={t("skip")} radius={16}>
+          <Pressable accessibilityRole="button" style={[s.cta, s.ctaSecondary]} testID="k-skip" onPress={() => onSkip(step.stepId)}>
+            <Text style={s.ctaTextDark}>{t("skip")}</Text>
+          </Pressable>
+        </ScanTarget>
       ) : step.interaction === "narration" ? (
-        <Pressable accessibilityRole="button" style={s.cta} testID="k-ready" onPress={() => onContinue(null)}>
-          <Text style={s.ctaText}>{t("ready")}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => onContinue(null)} label={t("ready")} radius={16}>
+          <Pressable accessibilityRole="button" style={s.cta} testID="k-ready" onPress={() => onContinue(null)}>
+            <Text style={s.ctaText}>{t("ready")}</Text>
+          </Pressable>
+        </ScanTarget>
       ) : (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ disabled: !ready }}
-          disabled={!ready}
-          testID="k-submit"
-          style={[s.cta, !ready && s.ctaOff]}
-          onPress={() => void submit()}
-        >
-          <Text style={s.ctaText}>{submitLabel}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => void submit()} label={submitLabel} enabled={ready} radius={16}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !ready }}
+            disabled={!ready}
+            testID="k-submit"
+            style={[s.cta, !ready && s.ctaOff]}
+            onPress={() => void submit()}
+          >
+            <Text style={s.ctaText}>{submitLabel}</Text>
+          </Pressable>
+        </ScanTarget>
       )}
     </View>
   );

@@ -71,5 +71,5 @@ export function TodayTasksEntry({ scope, offline = false }: { scope: TodayScope;
     onActivate={today.activate} onTaskFocus={today.selectTask} onRefresh={today.reload} onChoose={today.choose} choices={today.choices} choiceBusy={today.choiceBusy}
     pending={today.refreshVisible} loading={today.pending && !today.vm} failure={offline && canReadReserve ? "offline" : today.failure} workAttention={today.workAttention} syncPending={today.syncPending} onRetrySync={today.retrySync}
     minimumTarget={Math.max(56, a11y.hitTarget)} theme={theme.dark ? "dark" : "light"} band={tierId === "high" ? "secondary" : tierId} reducedMotion={a11y.reduceMotion} pictureFirst={presentationMode === "safe_unknown" || presentationMode === "pre_symbolic" || presentationMode === "non_verbal"}
-    onNavigate={navigateToday} offlineReserve={offlineReserve} secondary={<><LxCapabilityLinks variant="learner" learnerId={scope.learnerId} /><HolidayTodayCard learnerId={scope.learnerId} /></>} /></View>;
+    onNavigate={navigateToday} offlineReserve={offlineReserve} role={role} secondary={<><LxCapabilityLinks variant="learner" learnerId={scope.learnerId} /><HolidayTodayCard learnerId={scope.learnerId} /></>} /></View>;
 }

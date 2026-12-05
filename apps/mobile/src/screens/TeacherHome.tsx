@@ -184,13 +184,21 @@ export function TeacherHome() {
     }
 
     if (list.length === 0) {
-      // No-class guidance (board 1i): header + ONE guidance card.
+      // No-class guidance (board 1i): header + ONE guidance card with Add learner action.
       return (
         <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
           <MobileCard style={s.workspaceCard}>
             <Text style={s.guideTitle}>{t("noClassTitle")}</Text>
             <Text style={s.guideBody}>{t("noClassBody")}</Text>
+            <View style={{ marginTop: SPACE.md }}>
+              <MobileButton
+                label={t("addLearner")}
+                icon="students"
+                onPress={() => setScreen("provision")}
+                testID="teacher-home-empty-add-learner"
+              />
+            </View>
           </MobileCard>
         </View>
       );

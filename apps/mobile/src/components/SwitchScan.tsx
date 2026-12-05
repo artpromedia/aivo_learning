@@ -2,10 +2,24 @@ import * as React from "react";
 import { switchScanKeyboardAction } from "./switchScanKeyboard";
 import { View, Pressable, Platform, StyleSheet, type PressableProps } from "react-native";
 import { Text } from "./ApprovedType";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak } from "@mobile/speak";
 import { useTranslations } from "@mobile/i18n";
+
+const FallbackInsetsContext = React.createContext<{ bottom?: number } | null>(null);
+function resolveSafeAreaInsetsContext(): React.Context<{ bottom?: number } | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require("react-native-safe-area-context") as {
+      SafeAreaInsetsContext?: React.Context<{ bottom?: number } | null>;
+    };
+    return mod?.SafeAreaInsetsContext ?? FallbackInsetsContext;
+  } catch {
+    return FallbackInsetsContext;
+  }
+}
+const SafeAreaInsetsContext = resolveSafeAreaInsetsContext();
 
 interface Target { id: string; fn: () => void; label?: string; scope?: string }
 interface ScanCtx {
@@ -182,9 +196,15 @@ export function SwitchScanProvider({ children }: { children: React.ReactNode }) 
 export function ScanControlBar({ inline }: { inline?: boolean }) {
   const t = useTranslations("mobile.components.switchScan");
   const bar = React.useContext(BarCtx);
+  const insets = React.useContext(SafeAreaInsetsContext);
   if (!bar || !bar.scanning || bar.total === 0) return null;
+  const floatOffset = inline ? undefined : { bottom: 18 + (insets?.bottom ?? 0) };
   return (
-    <View style={[s.bar, inline ? s.barInline : s.barFloat]} accessibilityRole="toolbar">
+    <View
+      testID={inline ? "switch-scan-bar-inline" : "switch-scan-bar"}
+      style={[s.bar, inline ? s.barInline : s.barFloat, floatOffset]}
+      accessibilityRole="toolbar"
+    >
       <View style={{ flex: 1 }}>
         <Text style={s.barTitle}>{t("scanning", { index: bar.index, total: bar.total })}</Text>
         <Text testID="switch-scan-current" accessibilityLabel={bar.label} style={s.barHint}>{bar.label || t("hint")}</Text>
@@ -240,7 +260,7 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
     const childStyle = child.props.style;
     const ring = active && { borderRadius: radius + 4, ...s.activeRing };
     return React.cloneElement(child, {
-      accessible: targetEnabled && child.props.accessible !== false,
+      accessible: (scanEnabled ? targetEnabled : true) && child.props.accessible !== false,
       accessibilityRole: child.props.accessibilityRole ?? "button",
       accessibilityLabel: child.props.accessibilityLabel ?? label,
       accessibilityState: { selected: !!active, ...child.props.accessibilityState, disabled: !targetEnabled },
@@ -289,8 +309,8 @@ const s = StyleSheet.create({
   barInline: { marginTop: 10 },
   barTitle: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
   barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
-  nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
+  nextBtn: { minHeight: TARGET.min, justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
   nextText: { color: C.white, fontWeight: "800", fontSize: 13 },
-  selectBtn: { backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
+  selectBtn: { minHeight: TARGET.min, justifyContent: "center", backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
   selectText: { color: C.ink, fontWeight: "800", fontSize: 14 },
 });

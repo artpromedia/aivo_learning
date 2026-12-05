@@ -28,6 +28,7 @@ import { APPLE_SKU, GOOGLE_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIde
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { SubscriptionStatusCard } from "@mobile/components/billing/SubscriptionStatusCard";
 import { ProrationExplainer } from "@mobile/components/billing/ProrationExplainer";
+import { SubscriptionDisclosure } from "@mobile/components/billing/SubscriptionDisclosure";
 import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, StatusPill } from "@mobile/components/mobile-parent";
 
 /**
@@ -676,8 +677,9 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
       return;
     }
     if (!EXTERNAL_CHECKOUT_ENABLED) {
-      // Play build + web-purchased sub: name the surface, never a Stripe URL.
-      setActionError(t("manageOnWebNamed"));
+      // Play build + web-purchased sub: name the surface, never a Stripe URL;
+      // on iOS keep wording neutral without directing users to an external website.
+      setActionError(isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed"));
       return;
     }
     if (!confirming) { setConfirming(true); return; }
@@ -693,7 +695,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
 
   // Manage subscription (design F7, gap G-12): routed by purchase origin —
   // stripe → Billing Portal (only when external checkout is allowed; a Play
-  // build names aivolearning.com instead), apple → the StoreKit
+  // build names aivolearning.com instead, and iOS stays neutral), apple → the StoreKit
   // manage-subscriptions sheet, google → the Play subscription center.
   const manageSubscription = async () => {
     if (origin === "apple") {
@@ -717,7 +719,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
       return;
     }
     if (EXTERNAL_CHECKOUT_ENABLED) { await openPortal(); return; }
-    setActionError(t("manageOnWebNamed"));
+    setActionError(isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed"));
   };
 
   // The CTA hides while we wait on payment/verification, and on store-policy
@@ -728,6 +730,21 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
   // a dead CTA, never a hidden Stripe URL.
   const iosPurchaseFlow = checkoutFlow && isIos && iapOk;
   const androidPlayFlow = checkoutFlow && playOk;
+  const isStorePurchaseRail = iosPurchaseFlow || androidPlayFlow;
+  const chosenStorePrice = switchable(chosen)
+    ? iosPurchaseFlow || appleSwitchFlow
+      ? applePriceFor(chosen)
+      : androidPlayFlow || googleSwitchFlow
+        ? playPriceFor(chosen)
+        : null
+    : null;
+  const effectiveConsentCopy = isStorePurchaseRail
+    ? chosenDef && chosenStorePrice
+      ? typeof chosenDef.trialDays === "number" && chosenDef.trialDays > 0
+        ? t("consentStoreTrialWithPrice", { price: chosenStorePrice, days: chosenDef.trialDays })
+        : t("consentStoreWithPrice", { price: chosenStorePrice })
+      : t("consentStoreDefault")
+    : consentCopy;
   const prorationOpen = prorating && (googleSwitchFlow || appleSwitchFlow);
   const showCta =
     !awaitingPayment && !verifying && !prorationOpen &&
@@ -886,7 +903,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
             />
           </View>
         ) : (
-          <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>
+          <Text style={s.webHint}>{isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed")}</Text>
         )
       ) : null}
 
@@ -1001,7 +1018,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
         </View>
       ) : null}
 
-      {needsCheckout && checkoutLearner && chosenDef?.trialDays === 0 && (chosen === "pro" || chosen === "premium") ? (
+      {!isIos && needsCheckout && checkoutLearner && chosenDef?.trialDays === 0 && (chosen === "pro" || chosen === "premium") ? (
         <FamilyTrialButton
           key={checkoutLearner + chosen}
           learnerId={checkoutLearner}
@@ -1053,7 +1070,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
             <View style={[s.checkbox, termsAgreed && s.checkboxOn]}>
               {termsAgreed ? <Icon name="check" size={12} color="#fff" strokeWidth={2.8} /> : null}
             </View>
-            <Text style={s.consentText}>{consentCopy}</Text>
+            <Text style={s.consentText}>{effectiveConsentCopy}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -1127,7 +1144,17 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
         // ?plan assertion is id + state, immune to catalog renames like the
         // staging "AIVO " prefix (§04.5).
         <View style={{ marginTop: 18 }} testID="billing-cta" accessibilityValue={{ text: chosen ?? "" }}>
-          <View style={(checkoutFlow && !checkoutReady) || iapBusy || playBusy || switchBusy ? { opacity: 0.55 } : undefined}>
+          {(iosPurchaseFlow || androidPlayFlow || appleSwitchFlow || googleSwitchFlow) && switchable(chosen) ? (
+            <SubscriptionDisclosure
+              store={iosPurchaseFlow || appleSwitchFlow ? "apple" : "google"}
+              planName={planName(chosen)}
+              storePrice={chosenStorePrice}
+              billingPeriod={chosenDef?.interval === "year" ? "year" : "month"}
+              trialDays={chosenDef?.trialDays ?? 0}
+              testID="billing-subscription-disclosure"
+            />
+          ) : null}
+          <View style={[{ marginTop: 12 }, ((checkoutFlow && !checkoutReady) || iapBusy || playBusy || switchBusy) ? { opacity: 0.55 } : undefined]}>
             <MobileButton
               label={
                 !subscriptionKnown
@@ -1242,7 +1269,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
                         else await Linking.openURL(result.data.portalUrl);
                       } catch { setActionError(td("unavailable")); }
                       finally { setPortalBusy(false); }
-                    }} /> : <Text style={s.webHint}>{t("manageOnWebNamed")}</Text>}
+                    }} /> : <Text style={s.webHint}>{isIos ? t("manageExistingExternalIos") : t("manageOnWebNamed")}</Text>}
                 </View>
               )}
             {p!.sponsorshipType === "enterprise" ? (
@@ -1253,7 +1280,7 @@ const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free"
         )}
       </ParentResultBoundary>}
 
-      {learner && lp && lp.canManagePlan !== false && lp.sponsorshipType !== "enterprise" && <SponsorVoucher key={learner.id} learnerId={learner.id} refresh={learnerPlanR.reload} />}
+      {!isIos && learner && lp && lp.canManagePlan !== false && lp.sponsorshipType !== "enterprise" && <SponsorVoucher key={learner.id} learnerId={learner.id} refresh={learnerPlanR.reload} />}
 
       {/* Free-plan weekly learning-time meter — rendered only when the server
           says usage is metered (web TutorTimeCard parity). */}

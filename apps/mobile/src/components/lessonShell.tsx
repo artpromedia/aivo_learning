@@ -48,6 +48,7 @@ import { ScienceActivityNative } from "@mobile/components/stage/band/science/Sci
 import { reportError } from "@mobile/crashReport";
 import { UNKNOWN_ACTIVITY_ERROR_NAME, unknownActivityAction, unknownActivityMessage, type UnknownActivitySurface } from "@/lib/lesson-shell/unknown-activity";
 import { useTranslations } from "@mobile/i18n";
+import { useAnnounce } from "@mobile/lib/useAnnounce";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
@@ -1604,28 +1605,6 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
   responseInterpretation?: AnswerResponse["responseInterpretation"];
 }) {
   const t = useTranslations("learner.lesson");
-  if (
-    responseInterpretation?.version === "numeric-interpretation/v1" &&
-    responseInterpretation.status !== "valid"
-  ) {
-    return (
-      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
-        <Text style={s.bannerText}>{t(`responseInterpretation.${responseInterpretation.status}`)}</Text>
-      </View>
-    );
-  }
-  if (
-    responseInterpretation?.version === "speech-interpretation/v1" &&
-    responseInterpretation.status === "unscored"
-  ) {
-    return (
-      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
-        <Text style={s.bannerText}>{t("responseInterpretation.unscoredSpeech")}</Text>
-      </View>
-    );
-  }
-  const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
-  if (!feedback && !hasSupportPanel && !supportNotice) return null;
   const supportNoticeText = supportNotice
     ? supportNotice.kind === "none_available"
       ? supportNotice.control === "hint"
@@ -1635,6 +1614,42 @@ export function FeedbackBanner({ phase, feedback, revealedHints, anotherWayText,
         ? t("support.offline")
         : t("support.failed")
     : null;
+  const numericGuidance =
+    responseInterpretation?.version === "numeric-interpretation/v1" &&
+    responseInterpretation.status !== "valid"
+      ? t(`responseInterpretation.${responseInterpretation.status}`)
+      : null;
+  const speechGuidance =
+    responseInterpretation?.version === "speech-interpretation/v1" &&
+    responseInterpretation.status === "unscored"
+      ? t("responseInterpretation.unscoredSpeech")
+      : null;
+  const announcement =
+    numericGuidance ??
+    speechGuidance ??
+    (feedback && phase === "right"
+      ? `${workedTogether ? t("workedTogether") : t("feedbackOkTitle")}. ${feedback}`
+      : feedback && phase === "wrong"
+        ? `${t("feedbackRetryTitle")}. ${feedback}`
+        : feedback ?? supportNoticeText);
+  useAnnounce(announcement, `${phase}:${responseInterpretation?.status ?? ""}:${supportNotice?.kind ?? ""}`);
+
+  if (numericGuidance) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{numericGuidance}</Text>
+      </View>
+    );
+  }
+  if (speechGuidance) {
+    return (
+      <View style={[s.banner, s.bannerNeutral]} accessibilityLiveRegion="polite" testID="response-interpretation-guidance">
+        <Text style={s.bannerText}>{speechGuidance}</Text>
+      </View>
+    );
+  }
+  const hasSupportPanel = revealedHints.length > 0 || Boolean(anotherWayText) || Boolean(encouragement);
+  if (!feedback && !hasSupportPanel && !supportNotice) return null;
 
   let card: React.ReactNode = null;
   if (feedback && phase === "right") {

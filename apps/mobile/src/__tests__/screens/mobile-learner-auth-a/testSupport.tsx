@@ -82,7 +82,11 @@ export function renderMobileScreen(modulePath: string, exportName: string, props
     }),
   }));
   jest.doMock("@mobile/useLearnerNames", () => ({ useLearnerNames: () => (id: string) => id }));
-  jest.doMock("@mobile/lib/useErrorText", () => ({ useErrorText: () => (error: unknown, fallback: string) => fallback }));
+  jest.doMock("@mobile/lib/useErrorText", () => ({
+    useErrorText: () => (_error: unknown, fallback: string) => fallback,
+    useSupportRefText: () => (error: { ref?: string } | null | undefined) =>
+      error?.ref ? `Support ref: ${error.ref}` : null,
+  }));
   jest.doMock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
   jest.doMock("@mobile/presentationResolution", () => ({
     useLearnerPresentationResolution: () => ({

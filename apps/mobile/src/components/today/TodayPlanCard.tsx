@@ -6,6 +6,7 @@ import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import { C, FONT, GRADIENT_CTA, RADIUS, TARGET, shadow, shadowPurple } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { planCtaKey, planStatusKey } from "@mobile/lib/todayPlan";
+import { ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorBadge } from "./TutorBadge";
 
 /**
@@ -89,43 +90,49 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
         </Text>
       </View>
       {item.whyThis ? (
-        <Pressable
-          onPress={() => onWhyThis(item)}
-          accessibilityRole="button"
-          accessibilityLabel={t("whyThis")}
-          // The learner's own target, not a fixed constant (GL-F11).
-          style={[s.whyBtn, { width: target, height: target, borderRadius: target / 2 }]}
-        >
-          <Text style={s.whyBtnText}>?</Text>
-        </Pressable>
+        <ScanTarget asChild onActivate={() => onWhyThis(item)} label={t("whyThis")} radius={target / 2}>
+          <Pressable
+            onPress={() => onWhyThis(item)}
+            accessibilityRole="button"
+            accessibilityLabel={t("whyThis")}
+            // The learner's own target, not a fixed constant (GL-F11).
+            style={[s.whyBtn, { width: target, height: target, borderRadius: target / 2 }]}
+          >
+            <Text style={s.whyBtnText}>?</Text>
+          </Pressable>
+        </ScanTarget>
       ) : null}
       {unavailable ? null : primaryCta ? (
-        <Pressable
-          onPress={() => onStart(item)}
-          accessibilityRole="button"
-          testID={"plan-cta-" + item.kind}
-          // Shadow is a motion-adjacent flourish; at a zero motion budget the
-          // card stays flat.
-          style={[s.ctaWrap, d.motionBudget > 0 ? shadowPurple(6) : null]}
-        >
-          <LinearGradient
-            colors={GRADIENT_CTA}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[s.ctaGrad, { minHeight: target }]}
+        <ScanTarget onActivate={() => onStart(item)} label={t(ctaKey)} radius={RADIUS.pill}>
+          <Pressable
+            onPress={() => onStart(item)}
+            accessibilityRole="button"
+            testID={"plan-cta-" + item.kind}
+            // Shadow is a motion-adjacent flourish; at a zero motion budget the
+            // card stays flat.
+            style={[s.ctaWrap, d.motionBudget > 0 ? shadowPurple(6) : null]}
           >
-            <Text style={s.ctaText}>{t(ctaKey)}</Text>
-          </LinearGradient>
-        </Pressable>
+            <LinearGradient
+              colors={GRADIENT_CTA}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[s.ctaGrad, { minHeight: target }]}
+            >
+              <Text style={s.ctaText}>{t(ctaKey)}</Text>
+            </LinearGradient>
+          </Pressable>
+        </ScanTarget>
       ) : (
-        <Pressable
-          onPress={() => onStart(item)}
-          accessibilityRole="button"
-          testID={"plan-cta-" + item.kind}
-          style={[s.outlineBtn, { minHeight: target }]}
-        >
-          <Text style={s.outlineBtnText}>{t(ctaKey)}</Text>
-        </Pressable>
+        <ScanTarget onActivate={() => onStart(item)} label={t(ctaKey)} radius={RADIUS.pill}>
+          <Pressable
+            onPress={() => onStart(item)}
+            accessibilityRole="button"
+            testID={"plan-cta-" + item.kind}
+            style={[s.outlineBtn, { minHeight: target }]}
+          >
+            <Text style={s.outlineBtnText}>{t(ctaKey)}</Text>
+          </Pressable>
+        </ScanTarget>
       )}
     </View>
   );

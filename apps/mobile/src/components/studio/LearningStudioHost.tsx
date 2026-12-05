@@ -99,34 +99,34 @@ export interface LearningStudioHostProps {
 }
 
 interface NativeThemeStyle {
-  badge: string;
+  badgeKey: "theme.standard" | "theme.kindergarten" | "theme.homework";
+  progressKey: "progress.standard" | "progress.kindergarten" | "progress.homework";
   surfaceBg: string;
   cardBorder: string;
   accentBg: string;
-  progressLabel: (current: number, total: number) => string;
 }
 
 const NATIVE_THEME_CONFIG: Record<LessonEnvelopeTheme, NativeThemeStyle> = {
   standard: {
-    badge: "Learning Studio",
+    badgeKey: "theme.standard",
+    progressKey: "progress.standard",
     surfaceBg: C.slateSurface,
     cardBorder: C.slateBorder,
     accentBg: C.primary,
-    progressLabel: (current, total) => `Step ${current} of ${total}`,
   },
   kindergarten: {
-    badge: "Kindergarten Studio",
+    badgeKey: "theme.kindergarten",
+    progressKey: "progress.kindergarten",
     surfaceBg: C.warnWashCream,
     cardBorder: C.warnBorderGold,
     accentBg: C.successAccent,
-    progressLabel: (current, total) => `Star ${current} of ${total}`,
   },
   homework: {
-    badge: "Homework Studio",
+    badgeKey: "theme.homework",
+    progressKey: "progress.homework",
     surfaceBg: C.infoWashSky,
     cardBorder: C.infoBorder,
     accentBg: C.infoAccent,
-    progressLabel: (current, total) => `Problem Step ${current} of ${total}`,
   },
 };
 
@@ -886,7 +886,7 @@ export function LearningStudioHost({
               activity={{
                 id: item.id,
                 type: item.kind === "audio" ? "audio" : "video",
-                title: item.alt ?? (item.kind === "audio" ? "Lesson audio" : "Lesson video"),
+                title: item.alt ?? (item.kind === "audio" ? t("lessonAudio") : t("lessonVideo")),
                 prompt: item.transcript ?? item.alt ?? "",
                 stimulus: item.transcript,
                 assetRefs: item.captionsSrc ? [item.id, `${item.id}-captions`] : [item.id],
@@ -904,7 +904,7 @@ export function LearningStudioHost({
                         id: `${item.id}-captions`,
                         kind: "captions" as const,
                         src: item.captionsSrc,
-                        label: "Captions",
+                        label: t("captions"),
                         default: true,
                       },
                     ]
@@ -929,7 +929,7 @@ export function LearningStudioHost({
       <View style={styles.headerRow}>
         <View style={styles.headerMeta}>
           <Text testID="studio-theme-badge" style={styles.themeBadge}>
-            {themeConfig.badge}
+            {t(themeConfig.badgeKey)}
           </Text>
           <Text style={[styles.objectiveTitle, profile.largeText && styles.objectiveTitleLarge]}>
             {validEnvelope.objective.title}
@@ -937,7 +937,7 @@ export function LearningStudioHost({
         </View>
         <View style={styles.headerActions}>
           <Text testID="studio-step-progress" style={styles.progressText}>
-            {themeConfig.progressLabel(safeIndex + 1, sequence.length)}
+            {t(themeConfig.progressKey, { current: safeIndex + 1, total: sequence.length })}
           </Text>
           {onBack ? (
             <EnvelopeButton accessibilityRole="button" accessibilityLabel={t("back")} onPress={onBack} style={styles.backButton}>
