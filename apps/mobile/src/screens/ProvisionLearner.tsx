@@ -9,6 +9,7 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile-foundation";
 import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -151,7 +152,7 @@ function BackLink({ onPress }: { onPress: () => void }) {
   const t = useTranslations("mobile.pages.provisionLearner");
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={{ alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", marginBottom: SPACE.xs }}>
-      <Text style={s.back}>‹ {t("students")}</Text>
+      <Text style={s.back}><DirArrow dir="back" variant="chevron" />{" "}{t("students")}</Text>
     </Pressable>
   );
 }

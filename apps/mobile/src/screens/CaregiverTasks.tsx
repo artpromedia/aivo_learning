@@ -14,6 +14,7 @@ import { isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { resolveTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Caregiver Tasks (D05 mobile parity, 2026-09-17 handoff) — the respond
@@ -189,7 +190,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
               style={{ minHeight: TARGET.min, justifyContent: "center" }}
             >
               <Text style={s.link}>
-                {resolveTaskAction(task).status === "ok" ? t("openAssignments") : hc("taskCannotOpenYet")} ›
+                {resolveTaskAction(task).status === "ok" ? t("openAssignments") : hc("taskCannotOpenYet")}{" "}<DirArrow dir="forward" variant="chevron" />
               </Text>
             </Pressable>
           </View>
@@ -210,7 +211,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
               style={{ minHeight: TARGET.min, justifyContent: "center" }}
             >
               <Text style={s.link}>
-                {resolveTaskAction(task).status === "ok" ? t("openSessions") : hc("taskCannotOpenYet")} ›
+                {resolveTaskAction(task).status === "ok" ? t("openSessions") : hc("taskCannotOpenYet")}{" "}<DirArrow dir="forward" variant="chevron" />
               </Text>
             </Pressable>
           </View>

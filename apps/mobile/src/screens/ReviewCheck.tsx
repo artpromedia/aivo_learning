@@ -12,6 +12,7 @@ import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { canRetryAfterOutcome } from "@mobile/lib/reviewCheck";
 import { TutorBadge } from "@mobile/components/today/TutorBadge";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * L03 — Keep-It-Fresh delayed retrieval — native twin of web ReviewCheck
@@ -127,7 +128,7 @@ export function ReviewCheck() {
     <View style={{ gap: 12 }} testID="review-root">
       <ScanTarget onActivate={backToday} label={t("backToday")} radius={RADIUS.md}>
         <Pressable onPress={backToday} accessibilityRole="button" hitSlop={8}>
-          <Text style={s.back}>← {t("backToday")}</Text>
+          <Text style={s.back}><DirArrow dir="back" />{" "}{t("backToday")}</Text>
         </Pressable>
       </ScanTarget>
       <View style={s.card}>

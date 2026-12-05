@@ -7,6 +7,7 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { minTarget } from "@mobile/lib/minTarget";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * "← Home" back affordance used by the learner sub-screens. Re-themes per age
@@ -32,7 +33,7 @@ export function BackToHome({ label }: { label?: string }) {
           { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: targetHeight },
         ]}
       >
-        <Text style={[s.text, { color: theme.accentInk }]}>←  {resolvedLabel}</Text>
+        <Text style={[s.text, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{resolvedLabel}</Text>
       </Pressable>
     </ScanTarget>
   );

@@ -33,6 +33,7 @@ import { Icon } from "@mobile/icons";
 import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
 import { TodayTasksEntry } from "@mobile/components/today/TodayTasksEntry";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Learner home · Aivo redesign W1 (w1-spec.md §7.1/§7.2), the native twin of
@@ -325,7 +326,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
                       <Text style={s.recTitle} numberOfLines={2}>{run.title}</Text>
                       <Text style={s.recWhy} numberOfLines={2}>{getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}`)}</Text>
                       <Text style={[s.recVerb, { color: getTutorShell(run.tutorId)?.color ?? C.primary }]}>
-                        {t(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
+                        {t(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
                       </Text>
                     </View>
                   </Pressable>
@@ -812,7 +813,7 @@ function PreSymbolicHome({
           {tiles.map((tile, i) => (
             <React.Fragment key={tile.key}>
               {i > 0 ? (
-                <Text accessibilityElementsHidden style={{ fontSize: 22, color: C.warmDashedIdle }}>→</Text>
+                <Text accessibilityElementsHidden style={{ fontSize: 22, color: C.warmDashedIdle }}><DirArrow dir="forward" /></Text>
               ) : null}
               <View style={[s.presymTileWrap, tile.key === "then" && { opacity: 0.65 }]}>
                 <View

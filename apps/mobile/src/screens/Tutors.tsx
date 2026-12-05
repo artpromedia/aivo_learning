@@ -27,6 +27,7 @@ import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailabil
 import { LearnerNextStepNative } from "@mobile/components/LearnerNextStepNative";
 import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/learnerOutcome";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -226,7 +227,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
       <View style={s.headerRow}>
         <ScanTarget onActivate={goHome} label={t("backAria")} radius={22}>
           <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
-            <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}>←</Text>
+            <Text accessibilityElementsHidden style={{ fontSize: 18, color: C.warmInk }}><DirArrow dir="back" /></Text>
           </Pressable>
         </ScanTarget>
         <Text style={[s.title, { fontSize: p.vars.h2 }]}>{discTitle}</Text>
@@ -356,7 +357,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
                           <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
                           <Text style={[s.madeVerb, { color: shell?.color ?? C.primary }]}>
-                            {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden>→</Text>
+                            {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
                           </Text>
                         </View>
                       </Pressable>
@@ -523,7 +524,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                             testID={tutorCardEntitlementTestId(tut)}
                             style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
                           >
-                            {verb} <Text accessibilityElementsHidden>→</Text>
+                            {verb} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
                           </Text>
                         </View>
                       </Pressable>

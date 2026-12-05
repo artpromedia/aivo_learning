@@ -60,6 +60,7 @@ import {
   useHomeworkMsg,
 } from "@mobile/components/homeworkJourney";
 import { homeworkChatFailure, useHomeworkCapabilities, type HomeworkChatFailure } from "@mobile/lib/homeworkHelper";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export function HomeworkSession({ tablet }: { tablet?: boolean }) {
   return (
@@ -1158,7 +1159,7 @@ function WorkspaceBody({
           testID="homework-session-save-exit"
           style={[s.back, s.card, { minHeight: 44 }, savingExit && s.dim]}
         >
-          <Text style={s.backText}>←  {t("saveExit")}</Text>
+          <Text style={s.backText}><DirArrow dir="back" />{"  "}{t("saveExit")}</Text>
         </Pressable>
       </ScanTarget>
 
@@ -1408,7 +1409,7 @@ function WorkspaceBody({
                 style={[s.softBtn, { minHeight: 44, marginTop: 8 }]}
               >
                 <Text style={[s.softBtnText, { color: C.primaryDeep }]}>
-                  {msg("studioGoAttempt", "Next: My attempt →")}
+                  {msg("studioGoAttempt", "Try my own answer")}{" "}<DirArrow dir="forward" />
                 </Text>
               </Pressable>
             </View>
@@ -1713,7 +1714,7 @@ function WorkspaceBody({
             accessibilityRole="button"
             style={[s.softBtn, { minHeight: 44 }, index === 0 && s.dim]}
           >
-            <Text style={s.softBtnText}>←  {tw("prev")}</Text>
+            <Text style={s.softBtnText}><DirArrow dir="back" />{"  "}{tw("prev")}</Text>
           </Pressable>
         </ScanTarget>
         <ScanTarget asChild label={tw("next")} enabled={index < total - 1} onActivate={() => goTo(index + 1)}>
@@ -1723,7 +1724,7 @@ function WorkspaceBody({
             accessibilityRole="button"
             style={[s.softBtn, { minHeight: 44 }, index >= total - 1 && s.dim]}
           >
-            <Text style={s.softBtnText}>{tw("next")}  →</Text>
+            <Text style={s.softBtnText}>{tw("next")}{"  "}<DirArrow dir="forward" /></Text>
           </Pressable>
         </ScanTarget>
       </View>

@@ -4,6 +4,7 @@ import { Text } from "./ApprovedType";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { minTarget } from "@mobile/lib/minTarget";
 import { TIER_ORDER, TIERS } from "@mobile/tierTheme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -36,7 +37,9 @@ const NAV: ReadonlyArray<{ id: string; labelKey: string; icon: string }> = [
  *  placeholder person (the old hardcoded default name is retired, D9). */
 export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
-  const { tierId, setTierId, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
+  const { tierId, setTierId, scanning, setScanning, audioFirst, setAudioFirst, a11y } = useLearnerProfile();
+  // RT-31: every control in the learner menu meets the 44pt floor and the learner's own target size.
+  const target = { minHeight: minTarget(a11y), justifyContent: "center" as const };
   const [menu, setMenu] = React.useState(false);
   const t = useTranslations("mobile.components.learnerHeader");
   // Root-scoped translator for keys carried as data (NAV labels, tier names).
@@ -50,7 +53,7 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
         {/* RT-09: the menu (and its sign-out) is reachable on every width; the
             tablet rail's Settings opens LearnerSetup, which has no sign-out of its own
             for profiles without a rail. */}
-        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
+        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={[s.menuBtn, { minWidth: minTarget(a11y), minHeight: minTarget(a11y) }]}>
           <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
         </Pressable>
         <Image source={LOGO} style={s.logo} />
@@ -86,7 +89,7 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
               const active = screen === it.id;
               return (
                 <ScanTarget key={it.id} asChild onActivate={() => go(it.id)} label={tRoot(it.labelKey)}>
-                <Pressable onPress={() => go(it.id)} accessibilityRole="button" testID={`learner-menu-item-${it.id}`} style={[s.item, active && { backgroundColor: C.primaryWash }]}>
+                <Pressable onPress={() => go(it.id)} accessibilityRole="button" testID={`learner-menu-item-${it.id}`} style={[s.item, target, active && { backgroundColor: C.primaryWash }]}>
                   <View style={[s.itemIcon, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
                     <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
                   </View>
@@ -101,7 +104,7 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
                 Setup (screen id "setup", screens/LearnerSetup.tsx), where
                 helps are one tap to add and adult-required ones route to the
                 adult workflow. */}
-            <Pressable onPress={() => go("setup")} accessibilityRole="button" testID="learner-setup-link" style={s.setupRow}>
+            <Pressable onPress={() => go("setup")} accessibilityRole="button" testID="learner-setup-link" style={[s.setupRow, target]}>
               <View style={[s.itemIcon, { backgroundColor: C.primaryWash3 }]}>
                 <Icon name="settings" size={16} color={C.primary} />
               </View>
@@ -116,7 +119,7 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
                 {TIER_ORDER.map((id) => {
                   const active = tierId === id;
                   return (
-                    <Pressable key={id} onPress={() => setTierId(id)} style={[s.prefPill, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                    <Pressable key={id} onPress={() => setTierId(id)} style={[s.prefPill, target, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
                       <Text style={[s.prefPillText, active && { color: C.white }]} numberOfLines={1}>{tRoot(TIERS[id].nameKey)}</Text>
                     </Pressable>
                   );
@@ -126,16 +129,16 @@ export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
             <View style={s.prefBlock}>
               <Text style={s.prefLabel}>{t("access")}</Text>
               <View style={s.prefRow}>
-                <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, target, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
                   <Text style={[s.togglePillText, scanning && { color: C.white }]}>{t("switchScan", { state: scanning ? t("on") : t("off") })}</Text>
                 </Pressable>
-                <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
+                <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, target, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
                   <Text style={[s.togglePillText, audioFirst && { color: C.white }]}>{t("audioFirst", { state: audioFirst ? t("on") : t("off") })}</Text>
                 </Pressable>
               </View>
             </View>
             <ScanTarget asChild onActivate={logout} label={t("signOut")}>
-            <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel={t("signOut")} testID="learner-sign-out" style={s.signout}>
+            <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel={t("signOut")} testID="learner-sign-out" style={[s.signout, target]}>
               <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
             </ScanTarget>

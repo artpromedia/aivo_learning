@@ -15,9 +15,11 @@ import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { recoveryFor } from "@mobile/recoveryFor";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { minTarget } from "@mobile/lib/minTarget";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * Learner "my quizzes" — REAL: api.listQuizzesForLearner() (family-svc scopes
@@ -131,11 +133,11 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
                     </View>
                     {q.submitted ? (
                       <View style={[s.goCircle, { backgroundColor: theme.surface }]}>
-                        <Text style={[s.goArrow, { color: theme.textMuted }]}>→</Text>
+                        <Text style={[s.goArrow, { color: theme.textMuted }]}><DirArrow dir="forward" /></Text>
                       </View>
                     ) : (
                       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.goCircle, shadowPurple(8)]}>
-                        <Text style={[s.goArrow, { color: C.white }]}>→</Text>
+                        <Text style={[s.goArrow, { color: C.white }]}><DirArrow dir="forward" /></Text>
                       </LinearGradient>
                     )}
                   </Pressable>
@@ -242,17 +244,17 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     // its record attribute — "direct-to-take, for the linked quiz" is an id
     // assertion, never a copy regex (handoff §04.1).
     <View testID="quiz-take-root" accessibilityValue={{ text: id }}>
-      <Pressable onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
-        <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
+      <Pressable onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+        <Text style={[s.backText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("back")}</Text>
       </Pressable>
       {pendingLeave ? (
         <View testID="quiz-leave-confirm" style={[s.qCard, cardStyle, { marginBottom: 12, gap: 10 }]} accessibilityLiveRegion="polite">
           <Text style={[s.qPrompt, { color: theme.text }]}>{t("leaveTitle")}</Text>
-          <Pressable testID="quiz-leave-stay" onPress={() => setPendingLeave(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
-            <Text style={[s.backText, { color: theme.accent }]}>{t("keepGoing")}</Text>
+          <Pressable testID="quiz-leave-stay" onPress={() => setPendingLeave(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+            <Text style={[s.backText, { color: theme.accentInk }]}>{t("keepGoing")}</Text>
           </Pressable>
-          <Pressable testID="quiz-leave-go" onPress={() => { const go = pendingLeave; setPendingLeave(null); go(); }} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
-            <Text style={[s.backText, { color: theme.accent }]}>{t("leaveQuiz")}</Text>
+          <Pressable testID="quiz-leave-go" onPress={() => { const go = pendingLeave; setPendingLeave(null); go(); }} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+            <Text style={[s.backText, { color: theme.accentInk }]}>{t("leaveQuiz")}</Text>
           </Pressable>
         </View>
       ) : null}
@@ -287,7 +289,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                 <Text style={[s.resultMeta, { color: theme.textMuted }]}>{result.score} / {result.maxScore}</Text>
                 <Pressable onPress={() => leave(true)} accessibilityRole="button" style={[s.primary, shadowPurple(12), { marginTop: 14 }]}>
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: a11y.hitTarget }]}>
-                    <Text style={s.primaryText}>{t("title")}  →</Text>
+                    <Text style={s.primaryText}>{t("title")}{"  "}<DirArrow dir="forward" /></Text>
                   </LinearGradient>
                 </Pressable>
               </View>
@@ -304,7 +306,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                   >
                     <View style={s.qHead}>
                       <View style={[s.qNum, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
-                        <Text style={[s.qNumText, { color: theme.accent }]}>{i + 1}</Text>
+                        <Text style={[s.qNumText, { color: theme.accentInk }]}>{i + 1}</Text>
                       </View>
                       <Text style={[s.qPrompt, { color: theme.text }]}>{q.prompt}</Text>
                       {verdict ? (
@@ -337,12 +339,12 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                               accessibilityLabel={opt}
                               style={[
                                 s.option,
-                                { borderColor: theme.cardBorder, minHeight: Math.max(44, a11y.hitTarget) },
+                                { borderColor: theme.cardBorder, minHeight: minTarget(a11y) },
                                 q.type === "true_false" && { flex: 1 },
-                                selected && { borderColor: theme.accent, borderWidth: 2 },
+                                selected && { borderColor: theme.accentInk, borderWidth: 2 },
                               ]}
                             >
-                              <View style={[s.optDot, { borderColor: selected ? theme.accent : theme.cardBorder }, selected && { backgroundColor: theme.accent }]}>
+                              <View style={[s.optDot, { borderColor: selected ? theme.accentInk : theme.cardBorder }, selected && { backgroundColor: theme.accentInk }]}>
                                 {selected ? <Text style={s.optDotCheck}>✓</Text> : null}
                               </View>
                               <Text
@@ -350,7 +352,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                                   s.optText,
                                   { color: theme.text },
                                   q.type === "true_false" && { textTransform: "capitalize" },
-                                  selected && { color: theme.accent, fontWeight: "800" },
+                                  selected && { color: theme.accentInk, fontWeight: "800" },
                                 ]}
                               >
                                 {opt}
@@ -370,11 +372,11 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
             {review && !result ? (
               <View testID="quiz-review" style={[s.qCard, cardStyle, { marginTop: 14, gap: 10 }]} accessibilityLiveRegion="polite">
                 <Text style={[s.qPrompt, { color: theme.text }]}>{t("reviewUnanswered", { list: review.join(", ") })}</Text>
-                <Pressable testID="quiz-review-back" onPress={() => setReview(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
-                  <Text style={[s.backText, { color: theme.accent }]}>{t("answerThem")}</Text>
+                <Pressable testID="quiz-review-back" onPress={() => setReview(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+                  <Text style={[s.backText, { color: theme.accentInk }]}>{t("answerThem")}</Text>
                 </Pressable>
-                <Pressable testID="quiz-review-submit" onPress={() => void submit(data!.questions, true)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
-                  <Text style={[s.backText, { color: theme.accent }]}>{t("submitAnyway")}</Text>
+                <Pressable testID="quiz-review-submit" onPress={() => void submit(data!.questions, true)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+                  <Text style={[s.backText, { color: theme.accentInk }]}>{t("submitAnyway")}</Text>
                 </Pressable>
               </View>
             ) : null}

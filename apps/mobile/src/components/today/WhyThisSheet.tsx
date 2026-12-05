@@ -7,6 +7,7 @@ import { useTranslations } from "@mobile/i18n";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 import { TutorBadge } from "./TutorBadge";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 export interface WhyThisSheetProps {
   item: TodayPlanItemVM | null;
@@ -111,7 +112,7 @@ export function WhyThisSheet({ item, onClose, onStart, onChoose }: WhyThisSheetP
                           <Text style={s.choiceTitle}>{choice.title}</Text>
                           <Text style={s.choiceSubtitle}>{choice.subtitle}</Text>
                         </View>
-                        <Text style={s.choiceArrow}>→</Text>
+                        <Text style={s.choiceArrow}><DirArrow dir="forward" /></Text>
                       </Pressable>
                     </ScanTarget>
                   ))}

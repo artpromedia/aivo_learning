@@ -22,6 +22,7 @@ import { navIntent } from "@mobile/routeParity";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
 import { KRubricReviewNative } from "@mobile/components/kindergarten/KRubricReviewNative";
 import { decideKReview, toKRubricReviewItem } from "@/lib/api/k-review";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /** Teacher home / class roster — REAL: listStudentsForTeacher → LearnerDetail.
  *  On the roster (students) view, "Add learner" opens the provisioning screen
@@ -399,7 +400,7 @@ export function TeacherHome() {
                 {t("snapshotStudents", { count: list.length })} · {t("snapshotIeps", { count: iepCount })}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t("iepLink")} onPress={() => navigate("iep")} hitSlop={8}>
-                <Text style={s.snapLink}>{t("iepLink")} →</Text>
+                <Text style={s.snapLink}>{t("iepLink")}{" "}<DirArrow dir="forward" /></Text>
               </Pressable>
             </View>
           </MobileCard>

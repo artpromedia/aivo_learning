@@ -32,6 +32,7 @@ import {
   pendingAdultNotifies,
   type AdultNotifyDelivery,
 } from "@/lib/api/learner-notify";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 /**
  * The Calm Space regulation hub · native twin of web RegulationHub (redesign
@@ -187,7 +188,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             testID="calm-back-to-hub"
             style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
           >
-            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.title")}</Text>
+            <Text style={[s.backChipText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("hub.title")}</Text>
           </Pressable>
         </ScanTarget>
       ) : (
@@ -198,7 +199,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             testID="calm-back-home"
             style={[s.backChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
           >
-            <Text style={[s.backChipText, { color: theme.accent }]}>←  {t("hub.home")}</Text>
+            <Text style={[s.backChipText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("hub.home")}</Text>
           </Pressable>
         </ScanTarget>
       )}
@@ -210,7 +211,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
           testID="calm-lowstim-chip"
           style={[s.lowStimChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
         >
-          <Icon name="calm" size={18} color={theme.accent} />
+          <Icon name="calm" size={18} color={theme.accentInk} />
           <Text style={[s.lowStimText, { color: theme.text }]}>
             {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
           </Text>
@@ -237,7 +238,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: Math.max(110, a11y.hitTarget + 38) }]}
           >
             <View style={s.cardIcon} accessible={false}>
-              <Icon name={TOOL_ICON[entry.id]} size={28} color={theme.accent} />
+              <Icon name={TOOL_ICON[entry.id]} size={28} color={theme.accentInk} />
             </View>
             <Text style={[s.cardLabel, { color: theme.text }]}>{t(entry.labelKey)}</Text>
             <Text style={[s.cardSub, { color: theme.textMuted }]}>{t(entry.subKey)}</Text>
@@ -256,7 +257,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
         {header}
         <View style={s.titleRow}>
           <Text style={[s.title, { color: theme.text }]}>{t("hub.title")}</Text>
-          <Icon name="calm" size={24} color={theme.accent} />
+          <Icon name="calm" size={24} color={theme.accentInk} />
         </View>
         <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("hub.subtitle")}</Text>
 
@@ -282,9 +283,9 @@ export function Calm({ tablet }: { tablet?: boolean }) {
                 onPress={onBackToLesson}
                 accessibilityRole="button"
                 testID="calm-back-to-lesson"
-                style={[s.returnBtn, { backgroundColor: theme.accent, marginBottom: 10 }]}
+                style={[s.returnBtn, { backgroundColor: theme.accentInk, marginBottom: 10 }]}
               >
-                <Text style={s.returnBtnText}>{t("hub.backToLesson")}  →</Text>
+                <Text style={[s.returnBtnText, { color: theme.dark ? theme.bg : C.white }]}>{t("hub.backToLesson")}{"  "}<DirArrow dir="forward" /></Text>
               </Pressable>
             </ScanTarget>
           ) : null}
@@ -293,9 +294,9 @@ export function Calm({ tablet }: { tablet?: boolean }) {
               onPress={onReturn}
               accessibilityRole="button"
               testID="calm-return-cta"
-              style={[s.returnBtn, { backgroundColor: theme.accent }]}
+              style={[s.returnBtn, { backgroundColor: theme.accentInk }]}
             >
-              <Text style={s.returnBtnText}>{t("hub.returnHome")}  →</Text>
+              <Text style={[s.returnBtnText, { color: theme.dark ? theme.bg : C.white }]}>{t("hub.returnHome")}{"  "}<DirArrow dir="forward" /></Text>
             </Pressable>
           </ScanTarget>
         </View>
@@ -368,7 +369,7 @@ function ToolPanel({
       {/* Never disabled, never counts anything down. */}
       <ScanTarget onActivate={onDone} label={t("done")} radius={RADIUS.lg}>
         <Pressable onPress={onDone} accessibilityRole="button" testID="calm-tool-done" style={[p.doneBtn, { borderColor: theme.cardBorder }]}>
-          <Text style={[p.doneBtnText, { color: theme.accent }]}>{t("done")}</Text>
+          <Text style={[p.doneBtnText, { color: theme.accentInk }]}>{t("done")}</Text>
         </Pressable>
       </ScanTarget>
     </View>
@@ -472,7 +473,7 @@ function BreatheTool({
           style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
         >
           <Text accessibilityElementsHidden importantForAccessibility="no">{voice ? "🔈" : "🔇"}</Text>
-          <Text style={[b.voiceText, { color: theme.accent }]}>
+          <Text style={[b.voiceText, { color: theme.accentInk }]}>
             {voice ? t("breathe.voiceOn") : t("breathe.voiceOff")}
           </Text>
         </Pressable>
@@ -558,7 +559,7 @@ function StepGuideTool({
               style={[
                 g.step,
                 { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                active && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                active && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
               ]}
             >
               <Text style={[g.stepText, { color: active ? theme.text : theme.textMuted }, active && g.stepTextActive]}>
@@ -581,7 +582,7 @@ function StepGuideTool({
             testID="calm-step-back"
             style={[g.navBtn, { borderColor: theme.cardBorder }, atFirst && g.navBtnDim]}
           >
-            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.back")}</Text>
+            <Text style={[g.navBtnText, { color: theme.accentInk }]}>{t("steps.back")}</Text>
           </Pressable>
         </ScanTarget>
         <ScanTarget onActivate={() => setIndex((i) => Math.min(steps.length - 1, i + 1))} label={t("steps.next")} radius={RADIUS.md} enabled={!atLast}>
@@ -593,7 +594,7 @@ function StepGuideTool({
             testID="calm-step-next"
             style={[g.navBtn, { borderColor: theme.cardBorder }, atLast && g.navBtnDim]}
           >
-            <Text style={[g.navBtnText, { color: theme.accent }]}>{t("steps.next")}</Text>
+            <Text style={[g.navBtnText, { color: theme.accentInk }]}>{t("steps.next")}</Text>
           </Pressable>
         </ScanTarget>
       </View>
@@ -648,7 +649,7 @@ function CalmSoundsTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDon
                 style={[
                   g.soundBtn,
                   { backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  selected && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                  selected && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
                 ]}
               >
                 <Text accessibilityElementsHidden importantForAccessibility="no">{SOUND_EMOJI[id]}</Text>
@@ -704,8 +705,8 @@ function LowStimTool({
           testID="calm-lowstim-toggle"
           style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
         >
-          <Icon name="calm" size={20} color={theme.accent} />
-          <Text style={[b.voiceText, { color: theme.accent }]}>
+          <Icon name="calm" size={20} color={theme.accentInk} />
+          <Text style={[b.voiceText, { color: theme.accentInk }]}>
             {lowStim ? t("lowStim.on") : t("lowStim.off")}
           </Text>
         </Pressable>
@@ -797,11 +798,11 @@ function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: ()
                 style={[
                   g.aacCell,
                   { minHeight: cellMinHeight, backgroundColor: theme.card, borderColor: theme.cardBorder },
-                  selected && !urgent && { borderColor: theme.accent, backgroundColor: C.primaryWash4 },
+                  selected && !urgent && { borderColor: theme.accentInk, backgroundColor: C.primaryWash4 },
                   urgent && { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
                 ]}
               >
-                <Icon name={NEED_ICON[id]} size={24} color={urgent ? C.stateRecoveryFg : theme.accent} />
+                <Icon name={NEED_ICON[id]} size={24} color={urgent ? C.stateRecoveryFg : theme.accentInk} />
                 <Text style={[g.aacLabel, { color: urgent ? C.stateRecoveryFg : theme.text }]}>
                   {labelFor(id)}
                 </Text>

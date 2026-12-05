@@ -53,6 +53,7 @@ import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { EvidenceFormActivityNative } from "@mobile/components/EvidenceFormActivityNative";
 import { GeneratedActivityWorkspaceNative, GeneratedStudioWorkspaceNative, type GeneratedWorkspaceProps } from "@mobile/components/lessonShellGeneratedActivity";
 import { StoryStepPanelNative, GameStepPanelNative } from "@mobile/components/StoryAndGameStepPanelsNative";
+import { useArrow } from "@mobile/components/DirArrow";
 
 // ---------------------------------------------------------------------------
 // Primary CTA treatment (Aivo redesign W6 §1)
@@ -1138,6 +1139,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, reveal, o
 }
 
 function OrderPicker(props: StepActivityProps) {
+  const arrow = useArrow();
   const { step, renderProfile, awaitingNext, phase, reveal, onAnswer } = props;
   const t = useTranslations("learner.lesson");
   const items = step.items ?? [];
@@ -1183,7 +1185,7 @@ function OrderPicker(props: StepActivityProps) {
         })}
       </View>
       {revealOrder ? (
-        <Text style={s.smallStep} testID="lesson-order-reveal">{t("orderReveal")}: {revealOrder.map((i) => items[i]?.t).join(" → ")}</Text>
+        <Text style={s.smallStep} testID="lesson-order-reveal">{t("orderReveal")}: {revealOrder.map((i) => items[i]?.t).join(` ${arrow("forward")} `)}</Text>
       ) : null}
       <View style={{ flexDirection: "row", gap: 10 }}>
         <ScanTarget

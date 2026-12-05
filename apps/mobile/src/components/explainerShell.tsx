@@ -31,6 +31,7 @@ import { useTranslations } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
+import { DirArrow } from "@mobile/components/DirArrow";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
@@ -364,7 +365,7 @@ function ExplainerPlayerNative({
             testID="explainer-skip-persistent"
             style={s.skipPersistent}
           >
-            <Text style={[s.skipPersistentText, { color: tutor.color }]}>{t("skipToLesson")} →</Text>
+            <Text style={[s.skipPersistentText, { color: tutor.color }]}>{t("skipToLesson")}{" "}<DirArrow dir="forward" /></Text>
           </Pressable>
         </ScanTarget>
         {reducedMotion ? (
