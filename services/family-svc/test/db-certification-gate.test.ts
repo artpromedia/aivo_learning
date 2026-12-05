@@ -12,9 +12,11 @@
  * All but the runtime-role case need no database and run everywhere; that one
  * is DB-gated like every real-Postgres suite (it runs in the certification job).
  */
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
@@ -60,6 +62,41 @@ test("certification run (AIVO_REQUIRE_DB_CERTIFICATION=1) without DATABASE_URL: 
   assert.equal(r.skipped, 0, r.out);
   assert.ok(r.fail >= 1, r.out);
   assert.match(r.out, /AIVO_REQUIRE_DB_CERTIFICATION=1 but DATABASE_URL is not set/);
+});
+
+const NEVER_CONTACTED_DB = "postgres://nobody@127.0.0.1:1/never_contacted";
+const OCR_CASES = ["--test-name-pattern", "PNG fixture is OCR'd|scanned PDF with empty text layer"];
+const PATH_WITHOUT_OCR = mkdtempSync(path.join(tmpdir(), "aivo-no-ocr-path-"));
+after(() => rmSync(PATH_WITHOUT_OCR, { recursive: true, force: true }));
+
+test("ordinary curriculum OCR run without CLIs skips loudly", () => {
+  const r = runSuite(
+    "test/sca-ingestion-extraction.test.ts",
+    childEnv({ DATABASE_URL: NEVER_CONTACTED_DB, PATH: PATH_WITHOUT_OCR }),
+    OCR_CASES,
+  );
+  assert.equal(r.status, 0, r.out);
+  assert.equal(r.fail, 0, r.out);
+  assert.equal(r.pass, 0, r.out);
+  assert.equal(r.skipped, 2, r.out);
+  assert.match(r.out, /# SKIP tesseract\/pdftoppm not installed on this host/);
+});
+
+test("certification curriculum OCR run without CLIs fails instead of skipping", () => {
+  const r = runSuite(
+    "test/sca-ingestion-extraction.test.ts",
+    childEnv({
+      AIVO_REQUIRE_DB_CERTIFICATION: "1",
+      DATABASE_URL: NEVER_CONTACTED_DB,
+      PATH: PATH_WITHOUT_OCR,
+    }),
+    OCR_CASES,
+  );
+  assert.notEqual(r.status, 0, r.out);
+  assert.equal(r.skipped, 0, r.out);
+  assert.equal(r.pass, 0, r.out);
+  assert.equal(r.fail, 2, r.out);
+  assert.match(r.out, /AIVO_REQUIRE_DB_CERTIFICATION=1: required prerequisite missing — tesseract\/pdftoppm not installed/);
 });
 
 test(

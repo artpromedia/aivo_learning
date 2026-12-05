@@ -1,10 +1,8 @@
 /**
- * Deterministic syllabus → tutor-subject alignment.
+ * Deterministic document extraction and subject-alignment helpers for teacher uploads.
  *
- * Runs inline at upload time (POST /api/family/teacher/syllabus): the
- * syllabus text is scanned for subject keywords and matched against the AIVO
- * tutor team. No ML, no network — a keyword heuristic, and the UI only claims
- * exactly that ("AIVO matches your syllabus to tutor subjects").
+ * Curriculum parsing and weekly-plan ingestion use the extraction helper. The
+ * text-processing and subject-matching heuristics stay local: no ML or network.
  *
  * The subject → tutor registry below is a hardcoded mirror of the canonical
  * web registry in apps/web/src/lib/tutors.ts (TUTORS). If a tutor/subject is
