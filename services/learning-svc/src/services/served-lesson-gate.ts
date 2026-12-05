@@ -42,6 +42,7 @@ import {
   type RedteamAnswerKeyExpectation,
   type RedteamReviewVerdict,
   type RedteamReviewerModelClient,
+  type ReviewerCurriculumContext,
 } from "./redteam-review-agent.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
@@ -470,6 +471,8 @@ interface VerdictRequest {
   reviewerClient?: RedteamReviewerModelClient;
   /** Trusted serving-surface facts for the reviewer context. */
   surfaceNotes?: readonly string[];
+  /** Audit V2: role, class objective and teacher method lines. */
+  curriculumContext?: ReviewerCurriculumContext | null;
   signal?: AbortSignal;
   requestId?: string;
 }
@@ -504,6 +507,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     locale: input.locale,
     accommodationTokens: input.requiredAccommodations,
     surfaceNotes: input.surfaceNotes,
+    curriculumContext: input.curriculumContext ?? null,
   });
   const [cached] = await atReviewStage("verdict_cache_read", () =>
     db
@@ -537,6 +541,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       accommodationTokens: input.requiredAccommodations,
       locale: input.locale,
       ...(input.surfaceNotes?.length ? { surfaceNotes: input.surfaceNotes } : {}),
+      ...(input.curriculumContext ? { curriculumContext: input.curriculumContext } : {}),
       generatorModelId: input.generatorModelId,
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
