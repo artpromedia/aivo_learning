@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "उस सहायता प्रयास को सहेजा नहीं जा सका।",
         "title": "सीखने में सहायता",
-        "sub": "डिस्लेक्सिया, वाणी, ध्यान और SEL सहायता, सीखने के बैकएंड के साथ सिंक होती हैं।",
+        "sub": "पढ़ना, बोलना, ध्यान और भावनाओं का अभ्यास करें।",
         "dyslexia": "पठन",
         "slp": "वाणी",
         "ef": "ध्यान",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "वाणी परीक्षण सहेजा गया।",
         "focusStepUpdated": "ध्यान चरण अपडेट किया गया।",
         "emotionCheckInSaved": "{emotion} चेक-इन सहेजा गया।",
-        "masteryToGate": "स्तर {gate} तक {pct}%",
         "blend": "{sound} को मिलाएँ",
         "gotIt": "समझ गया",
         "practiceAgain": "फिर से अभ्यास करें",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials} परीक्षण दर्ज किए गए",
         "recordTrial": "परीक्षण दर्ज करें",
         "ok": "ठीक",
-        "howAreYouFeeling": "आप कैसा महसूस कर रहे हैं?"
+        "howAreYouFeeling": "आप कैसा महसूस कर रहे हैं?",
+        "speechUnavailable": "बोलने का अभ्यास अभी कोशिशें सेव नहीं कर सकता। ज़ोर से अभ्यास करते रहें!"
       },
       "teacherHome": {
         "sourceDistrict": "ज़िला",

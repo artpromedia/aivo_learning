@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
         "title": "Lernhilfen",
-        "sub": "Hilfen für Legasthenie, Sprache, Konzentration und soziales-emotionales Lernen werden mit dem Lern-Backend synchronisiert.",
+        "sub": "Übe Lesen, Sprechen, Konzentration und Gefühle.",
         "dyslexia": "Lesen",
         "slp": "Sprache",
         "ef": "Konzentration",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "Sprechversuch gespeichert.",
         "focusStepUpdated": "Konzentrationsschritt aktualisiert.",
         "emotionCheckInSaved": "Check-in „{emotion}“ gespeichert.",
-        "masteryToGate": "{pct}% bis Stufe {gate}",
         "blend": "Verbinde {sound}",
         "gotIt": "Verstanden",
         "practiceAgain": "Noch einmal üben",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials} Versuche erfasst",
         "recordTrial": "Versuch erfassen",
         "ok": "OK",
-        "howAreYouFeeling": "Wie fühlst du dich?"
+        "howAreYouFeeling": "Wie fühlst du dich?",
+        "speechUnavailable": "Die Sprechübung kann Versuche noch nicht speichern. Übe weiter laut!"
       },
       "teacherHome": {
         "sourceDistrict": "Bezirk",

@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "Não foi possível salvar essa tentativa de apoio.",
         "title": "Apoios de aprendizagem",
-        "sub": "Os apoios de dislexia, fala, foco e SEL sincronizam com o backend de aprendizagem.",
+        "sub": "Pratique leitura, fala, foco e sentimentos.",
         "dyslexia": "Leitura",
         "slp": "Fala",
         "ef": "Foco",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "Tentativa de fala salva.",
         "focusStepUpdated": "Etapa de foco atualizada.",
         "emotionCheckInSaved": "Check-in de {emotion} salvo.",
-        "masteryToGate": "{pct}% para o nível {gate}",
         "blend": "Junte {sound}",
         "gotIt": "Entendi",
         "practiceAgain": "Praticar de novo",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials} tentativas registradas",
         "recordTrial": "Registrar tentativa",
         "ok": "OK",
-        "howAreYouFeeling": "Como você está se sentindo?"
+        "howAreYouFeeling": "Como você está se sentindo?",
+        "speechUnavailable": "A prática de fala ainda não consegue salvar tentativas. Continue praticando em voz alta!"
       },
       "teacherHome": {
         "sourceDistrict": "Distrito",

@@ -23752,7 +23752,7 @@
       "specialNeeds": {
         "saveError": "No se pudo guardar ese intento de apoyo.",
         "title": "Apoyos de aprendizaje",
-        "sub": "Los apoyos de dislexia, habla, concentración y SEL se sincronizan con el backend de aprendizaje.",
+        "sub": "Practica lectura, habla, concentración y sentimientos.",
         "dyslexia": "Lectura",
         "slp": "Habla",
         "ef": "Concentración",
@@ -23762,7 +23762,6 @@
         "speechTrialSaved": "Ensayo de habla guardado.",
         "focusStepUpdated": "Paso de concentración actualizado.",
         "emotionCheckInSaved": "Registro de {emotion} guardado.",
-        "masteryToGate": "{pct}% para el nivel {gate}",
         "blend": "Combina {sound}",
         "gotIt": "¡Lo tengo!",
         "practiceAgain": "Practicar de nuevo",
@@ -23770,7 +23769,8 @@
         "trialsRecorded": "{trials} ensayos registrados",
         "recordTrial": "Registrar ensayo",
         "ok": "Listo",
-        "howAreYouFeeling": "¿Cómo te sientes?"
+        "howAreYouFeeling": "¿Cómo te sientes?",
+        "speechUnavailable": "La práctica del habla todavía no puede guardar intentos. ¡Sigue practicando en voz alta!"
       },
       "teacherHome": {
         "sourceDistrict": "Distrito",

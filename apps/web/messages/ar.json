@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "تعذّر حفظ محاولة الدعم هذه.",
         "title": "أدوات دعم التعلّم",
-        "sub": "تتزامن أدوات دعم عسر القراءة والنطق والتركيز والتعلّم الاجتماعي العاطفي مع الواجهة الخلفية للتعلّم.",
+        "sub": "تدرّب على القراءة والكلام والتركيز والمشاعر.",
         "dyslexia": "القراءة",
         "slp": "النطق",
         "ef": "التركيز",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "تم حفظ محاولة النطق.",
         "focusStepUpdated": "تم تحديث خطوة التركيز.",
         "emotionCheckInSaved": "تم حفظ تسجيل الحالة «{emotion}».",
-        "masteryToGate": "{pct}% للوصول إلى المستوى {gate}",
         "blend": "ادمج {sound}",
         "gotIt": "فهمت",
         "practiceAgain": "تدرّب مرة أخرى",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "تم تسجيل {trials} محاولة",
         "recordTrial": "تسجيل محاولة",
         "ok": "تم",
-        "howAreYouFeeling": "كيف تشعر؟"
+        "howAreYouFeeling": "كيف تشعر؟",
+        "speechUnavailable": "تمارين الكلام لا تستطيع حفظ المحاولات بعد. واصل التدرّب بصوت عالٍ!"
       },
       "teacherHome": {
         "sourceDistrict": "المنطقة التعليمية",

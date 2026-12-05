@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "そのサポートの試行を保存できませんでした。",
         "title": "学習サポート",
-        "sub": "ディスレクシア、発話、集中、SEL のサポートは学習バックエンドと同期します。",
+        "sub": "読む・話す・集中・気持ちの練習をしよう。",
         "dyslexia": "読み",
         "slp": "発話",
         "ef": "集中",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "発話のトライアルを保存しました。",
         "focusStepUpdated": "集中ステップを更新しました。",
         "emotionCheckInSaved": "「{emotion}」のチェックインを保存しました。",
-        "masteryToGate": "ゲート{gate}まで {pct}%",
         "blend": "{sound} をブレンドしよう",
         "gotIt": "できた",
         "practiceAgain": "もう一度練習",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials} 回のトライアルを記録",
         "recordTrial": "トライアルを記録",
         "ok": "完了",
-        "howAreYouFeeling": "今の気持ちはどう？"
+        "howAreYouFeeling": "今の気持ちはどう？",
+        "speechUnavailable": "話す練習はまだ記録をのこせません。声に出して練習をつづけよう！"
       },
       "teacherHome": {
         "sourceDistrict": "学区",
