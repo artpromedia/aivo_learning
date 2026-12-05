@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "このキューには保留中のレビューのみ表示されます。判定済みのレビューはここでは利用できません。",
       "confirmed": "確認済み",
       "rejected": "却下"
+    },
+    "objectiveCoverage": {
+      "navLink": "目標の達成状況",
+      "title": "目標の達成状況",
+      "subtitle": "今週のクラス目標がどのように指導され、児童が自力でどこまで習得したかを確認します。",
+      "backToCurriculum": "カリキュラムに戻る",
+      "noClassesTitle": "クラスがまだありません",
+      "noClassesBody": "有効なクラスが登録されると、週ごとの目標達成状況をここで確認できます。",
+      "noObjectiveTitle": "今週のクラス目標が設定されていません",
+      "noObjectiveBody": "日程付きの単元を公開するか週間計画を追加すると、達成状況を追跡できます。",
+      "manageCurriculumCta": "カリキュラムを開く",
+      "noStudentsBody": "このクラスに在籍中の児童はいません。",
+      "weekWindow": "対象週：{start} – {end}",
+      "privacyClassNote": "クラス表示では人数のみを表示し、児童名や指導レベルは表示しません。",
+      "privacyStudentNote": "指導レベルは、その児童の「目標に向けて学習中」セルにのみ表示されます。",
+      "classSummaryTitle": "クラス全体の集計",
+      "studentMatrixTitle": "児童ごとの状況",
+      "steeringActive": "レッスンに反映中",
+      "steeringPracticeOnly": "練習のみ（未マッピング）",
+      "inProgress": "進行中",
+      "deliveryBandLabel": "指導レベル：{band}",
+      "controls": {
+        "classroom": "クラス",
+        "subject": "教科",
+        "week": "対象週",
+        "viewMode": "表示モード",
+        "byClass": "クラス別",
+        "byStudent": "児童別"
+      },
+      "source": {
+        "weeklyPlan": "週間計画",
+        "syllabusUnit": "公開済み単元"
+      },
+      "states": {
+        "taught": "指導済み",
+        "building_toward": "目標に向けて学習中",
+        "practice_only": "練習のみ",
+        "not_started": "未着手"
+      },
+      "learning": {
+        "secure": "定着",
+        "developing": "習得途中",
+        "insufficient_evidence": "データ不足",
+        "evidenceCount": "自力正解 {independent} / {attempts}"
+      },
+      "columns": {
+        "student": "児童"
+      }
     }
   },
   "marketing": {

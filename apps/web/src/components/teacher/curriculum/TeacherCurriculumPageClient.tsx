@@ -58,6 +58,7 @@ export function TeacherCurriculumPageClient({
 }) {
   const t = useTranslations("teacher.curriculum");
   const tw = useTranslations("teacher.willTeach");
+  const tcCov = useTranslations("teacher.objectiveCoverage");
   const ta = useTranslations("teacher.assistant");
   const tc = useTranslations("common");
   const errorText = useErrorText();
@@ -211,6 +212,12 @@ export function TeacherCurriculumPageClient({
               {ta("entryCta")}
             </Link>
           ) : null}
+          <Link
+            href="/teacher/objective-coverage"
+            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
+          >
+            {tcCov("navLink")}
+          </Link>
           {showWillTeach ? (
             <Link
               href="/teacher/will-teach"

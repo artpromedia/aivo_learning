@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "इस कतार में केवल लंबित समीक्षाएँ दिखती हैं। जिन समीक्षाओं पर निर्णय हो चुका है, वे यहाँ उपलब्ध नहीं हैं।",
       "confirmed": "पुष्ट",
       "rejected": "अस्वीकृत"
+    },
+    "objectiveCoverage": {
+      "navLink": "उद्देश्य कवरेज",
+      "title": "उद्देश्य कवरेज",
+      "subtitle": "देखें कि इस सप्ताह के कक्षा उद्देश्य कैसे पढ़ाए गए और छात्रों ने स्वतंत्र रूप से क्या सीखा।",
+      "backToCurriculum": "पाठ्यक्रम पर वापस जाएँ",
+      "noClassesTitle": "अभी कोई कक्षा नहीं है",
+      "noClassesBody": "सक्रिय कक्षा होने पर आप यहाँ साप्ताहिक उद्देश्य कवरेज देख सकते हैं।",
+      "noObjectiveTitle": "इस सप्ताह के लिए कोई कक्षा उद्देश्य निर्धारित नहीं है",
+      "noObjectiveBody": "कवरेज ट्रैक करने के लिए तिथियों वाली पाठ्यक्रम इकाई प्रकाशित करें या साप्ताहिक योजना जोड़ें।",
+      "manageCurriculumCta": "पाठ्यक्रम कार्यक्षेत्र खोलें",
+      "noStudentsBody": "इस कक्षा में कोई सक्रिय छात्र नामांकित नहीं है।",
+      "weekWindow": "सप्ताह: {start} – {end}",
+      "privacyClassNote": "कक्षा दृश्य केवल संख्याएँ दिखाता है — किसी छात्र का नाम या शिक्षण स्तर नहीं।",
+      "privacyStudentNote": "शिक्षण स्तर केवल छात्र के अपने «लक्ष्य की ओर बढ़ रहा है» सेल में दिखता है।",
+      "classSummaryTitle": "कक्षा कवरेज सारांश",
+      "studentMatrixTitle": "छात्रवार कवरेज",
+      "steeringActive": "पाठों का मार्गदर्शन कर रहा है",
+      "steeringPracticeOnly": "केवल अभ्यास (अमैप्ड)",
+      "inProgress": "प्रगति पर",
+      "deliveryBandLabel": "शिक्षण स्तर: {band}",
+      "controls": {
+        "classroom": "कक्षा",
+        "subject": "विषय",
+        "week": "सप्ताह",
+        "viewMode": "दृश्य मोड",
+        "byClass": "कक्षा के अनुसार",
+        "byStudent": "छात्र के अनुसार"
+      },
+      "source": {
+        "weeklyPlan": "साप्ताहिक योजना",
+        "syllabusUnit": "प्रकाशित पाठ्यक्रम इकाई"
+      },
+      "states": {
+        "taught": "पढ़ाया गया",
+        "building_toward": "लक्ष्य की ओर बढ़ रहा है",
+        "practice_only": "केवल अभ्यास",
+        "not_started": "शुरू नहीं हुआ"
+      },
+      "learning": {
+        "secure": "सुदृढ़",
+        "developing": "विकासशील",
+        "insufficient_evidence": "और साक्ष्य आवश्यक",
+        "evidenceCount": "{attempts} में से {independent} स्वतंत्र"
+      },
+      "columns": {
+        "student": "छात्र"
+      }
     }
   },
   "marketing": {

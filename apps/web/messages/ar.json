@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "تعرض هذه القائمة المراجعات المعلّقة فقط. لا تتوفر المراجعات التي حُسمت هنا.",
       "confirmed": "مؤكد",
       "rejected": "مرفوض"
+    },
+    "objectiveCoverage": {
+      "navLink": "تغطية الأهداف",
+      "title": "تغطية الأهداف",
+      "subtitle": "اطلع على كيفية تدريس أهداف الصف هذا الأسبوع وما أظهره الطلاب بشكل مستقل.",
+      "backToCurriculum": "العودة إلى المنهج",
+      "noClassesTitle": "لا توجد فصول بعد",
+      "noClassesBody": "بمجرد وجود فصل نشط، يمكنك متابعة تغطية الأهداف الأسبوعية هنا.",
+      "noObjectiveTitle": "لا يوجد هدف صفي مجدول لهذا الأسبوع",
+      "noObjectiveBody": "انشر وحدة منهج بتواريخ أو أضف خطة أسبوعية لمتابعة تغطية الأهداف.",
+      "manageCurriculumCta": "فتح مساحة المنهج",
+      "noStudentsBody": "لا يوجد طلاب نشطون مسجلون في هذا الفصل.",
+      "weekWindow": "أسبوع {start} – {end}",
+      "privacyClassNote": "يعرض عرض الصف الأعداد فقط — دون أسماء طلاب أو مستويات تقديم.",
+      "privacyStudentNote": "يظهر مستوى التقديم فقط في خلية «قيد التدرج نحو الهدف» الخاصة بالطالب نفسه.",
+      "classSummaryTitle": "ملخص تغطية الصف",
+      "studentMatrixTitle": "تغطية الطلاب",
+      "steeringActive": "يوجّه الدروس",
+      "steeringPracticeOnly": "للتدريب فقط (غير مربوط)",
+      "inProgress": "قيد التنفيذ",
+      "deliveryBandLabel": "مستوى التقديم: {band}",
+      "controls": {
+        "classroom": "الفصل",
+        "subject": "المادة",
+        "week": "أسبوع",
+        "viewMode": "وضع العرض",
+        "byClass": "حسب الصف",
+        "byStudent": "حسب الطالب"
+      },
+      "source": {
+        "weeklyPlan": "الخطة الأسبوعية",
+        "syllabusUnit": "وحدة منهج منشورة"
+      },
+      "states": {
+        "taught": "تم تدريسه",
+        "building_toward": "قيد التدرج نحو الهدف",
+        "practice_only": "للتدريب فقط",
+        "not_started": "لم يبدأ"
+      },
+      "learning": {
+        "secure": "متقن",
+        "developing": "قيد التطور",
+        "insufficient_evidence": "يحتاج إلى مزيد من الأدلة",
+        "evidenceCount": "{independent} من {attempts} بشكل مستقل"
+      },
+      "columns": {
+        "student": "الطالب"
+      }
     }
   },
   "marketing": {

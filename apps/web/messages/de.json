@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "Diese Warteschlange zeigt nur ausstehende Prüfungen. Entschiedene Prüfungen sind hier nicht verfügbar.",
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
+    },
+    "objectiveCoverage": {
+      "navLink": "Lernzielabdeckung",
+      "title": "Lernzielabdeckung",
+      "subtitle": "Sehen Sie, wie die Klassenziele dieser Woche unterrichtet wurden und was Schülerinnen und Schüler selbstständig gezeigt haben.",
+      "backToCurriculum": "Zurück zum Lehrplan",
+      "noClassesTitle": "Noch keine Klassen",
+      "noClassesBody": "Sobald Sie eine aktive Klasse haben, können Sie hier die wöchentliche Lernzielabdeckung einsehen.",
+      "noObjectiveTitle": "Kein Klassenziel für diese Woche geplant",
+      "noObjectiveBody": "Veröffentlichen Sie eine Unterrichtseinheit mit Zeitraum oder erstellen Sie einen Wochenplan.",
+      "manageCurriculumCta": "Lehrplanbereich öffnen",
+      "noStudentsBody": "In dieser Klasse sind keine aktiven Schülerinnen und Schüler eingeschrieben.",
+      "weekWindow": "Woche {start} – {end}",
+      "privacyClassNote": "Die Klassenansicht zeigt nur Anzahlen — keine einzelnen Namen oder Förderstufen.",
+      "privacyStudentNote": "Die Förderstufe erscheint nur in der eigenen Zelle „Auf dem Weg dorthin“.",
+      "classSummaryTitle": "Klassenübersicht",
+      "studentMatrixTitle": "Abdeckung nach Lernenden",
+      "steeringActive": "Steuert Lektionen",
+      "steeringPracticeOnly": "Nur Übung (nicht zugeordnet)",
+      "inProgress": "In Arbeit",
+      "deliveryBandLabel": "Stufe: {band}",
+      "controls": {
+        "classroom": "Klasse",
+        "subject": "Fach",
+        "week": "Woche ab",
+        "viewMode": "Ansichtsmodus",
+        "byClass": "Nach Klasse",
+        "byStudent": "Nach Lernenden"
+      },
+      "source": {
+        "weeklyPlan": "Wochenplan",
+        "syllabusUnit": "Veröffentlichte Lehrplaneinheit"
+      },
+      "states": {
+        "taught": "Unterrichtet",
+        "building_toward": "Auf dem Weg dorthin",
+        "practice_only": "Nur Übung",
+        "not_started": "Nicht begonnen"
+      },
+      "learning": {
+        "secure": "Sicher",
+        "developing": "In Entwicklung",
+        "insufficient_evidence": "Mehr Nachweise nötig",
+        "evidenceCount": "{independent} von {attempts} selbstständig"
+      },
+      "columns": {
+        "student": "Lernende Person"
+      }
     }
   },
   "marketing": {

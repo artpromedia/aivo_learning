@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "이 대기열에는 보류 중인 검토만 표시됩니다. 결정이 완료된 검토는 여기서 볼 수 없습니다.",
       "confirmed": "확인됨",
       "rejected": "거부됨"
+    },
+    "objectiveCoverage": {
+      "navLink": "목표 달성 현황",
+      "title": "목표 달성 현황",
+      "subtitle": "이번 주 학급 목표가 어떻게 지도되었는지와 학생이 스스로 보여준 학습 결과를 확인합니다.",
+      "backToCurriculum": "교육과정으로 돌아가기",
+      "noClassesTitle": "아직 학급이 없습니다",
+      "noClassesBody": "활성 학급이 등록되면 여기에서 주간 목표 달성 현황을 볼 수 있습니다.",
+      "noObjectiveTitle": "이번 주에 예정된 학급 목표가 없습니다",
+      "noObjectiveBody": "일정이 포함된 단원을 게시하거나 주간 계획을 추가해 현황을 추적하세요.",
+      "manageCurriculumCta": "교육과정 작업공간 열기",
+      "noStudentsBody": "이 학급에 등록된 활성 학생이 없습니다.",
+      "weekWindow": "기간: {start} – {end}",
+      "privacyClassNote": "학급 보기는 인원수만 표시하며 개별 학생 이름이나 지도 수준을 표시하지 않습니다.",
+      "privacyStudentNote": "지도 수준은 해당 학생의 '목표 도달 준비 중' 셀에만 표시됩니다.",
+      "classSummaryTitle": "학급 요약",
+      "studentMatrixTitle": "학생별 현황",
+      "steeringActive": "수업에 반영됨",
+      "steeringPracticeOnly": "연습 전용 (미매핑)",
+      "inProgress": "진행 중",
+      "deliveryBandLabel": "지도 수준: {band}",
+      "controls": {
+        "classroom": "학급",
+        "subject": "과목",
+        "week": "해당 주",
+        "viewMode": "보기 모드",
+        "byClass": "학급별",
+        "byStudent": "학생별"
+      },
+      "source": {
+        "weeklyPlan": "주간 계획",
+        "syllabusUnit": "게시된 교육과정 단원"
+      },
+      "states": {
+        "taught": "지도 완료",
+        "building_toward": "목표 도달 준비 중",
+        "practice_only": "연습 전용",
+        "not_started": "시작 전"
+      },
+      "learning": {
+        "secure": "안정적",
+        "developing": "발전 중",
+        "insufficient_evidence": "추가 근거 필요",
+        "evidenceCount": "독립 정답 {independent}/{attempts}"
+      },
+      "columns": {
+        "student": "학생"
+      }
     }
   },
   "marketing": {

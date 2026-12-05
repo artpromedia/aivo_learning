@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "Cette file affiche uniquement les révisions en attente. Les révisions déjà décidées ne sont pas disponibles ici.",
       "confirmed": "Confirmée",
       "rejected": "Rejetée"
+    },
+    "objectiveCoverage": {
+      "navLink": "Couverture des objectifs",
+      "title": "Couverture des objectifs",
+      "subtitle": "Consultez comment les objectifs de la semaine ont été enseignés et ce que les élèves ont démontré en autonomie.",
+      "backToCurriculum": "Retour au programme",
+      "noClassesTitle": "Aucune classe pour l'instant",
+      "noClassesBody": "Dès qu'une classe est active, vous pourrez suivre ici la couverture hebdomadaire des objectifs.",
+      "noObjectiveTitle": "Aucun objectif de classe prévu cette semaine",
+      "noObjectiveBody": "Publiez une unité datée ou ajoutez un plan hebdomadaire pour suivre la couverture.",
+      "manageCurriculumCta": "Ouvrir l'espace programme",
+      "noStudentsBody": "Aucun élève actif n'est inscrit dans cette classe.",
+      "weekWindow": "Semaine du {start} – {end}",
+      "privacyClassNote": "La vue classe affiche uniquement des totaux — aucun nom d'élève ni niveau de présentation.",
+      "privacyStudentNote": "Le niveau de présentation n'apparaît que dans la cellule « En progression vers » de l'élève.",
+      "classSummaryTitle": "Résumé de couverture de la classe",
+      "studentMatrixTitle": "Couverture par élève",
+      "steeringActive": "Guide les leçons",
+      "steeringPracticeOnly": "Pratique uniquement (non associé)",
+      "inProgress": "En cours",
+      "deliveryBandLabel": "Niveau de présentation : {band}",
+      "controls": {
+        "classroom": "Classe",
+        "subject": "Matière",
+        "week": "Semaine du",
+        "viewMode": "Mode d'affichage",
+        "byClass": "Par classe",
+        "byStudent": "Par élève"
+      },
+      "source": {
+        "weeklyPlan": "Plan hebdomadaire",
+        "syllabusUnit": "Unité publiée du programme"
+      },
+      "states": {
+        "taught": "Enseigné",
+        "building_toward": "En progression vers",
+        "practice_only": "Pratique uniquement",
+        "not_started": "Non commencé"
+      },
+      "learning": {
+        "secure": "Acquis",
+        "developing": "En cours d'acquisition",
+        "insufficient_evidence": "Preuves insuffisantes",
+        "evidenceCount": "{independent} sur {attempts} en autonomie"
+      },
+      "columns": {
+        "student": "Élève"
+      }
     }
   },
   "marketing": {

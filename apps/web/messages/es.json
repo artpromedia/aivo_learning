@@ -11444,6 +11444,54 @@
       "pendingOnlyNotice": "Esta cola solo muestra revisiones pendientes. Las revisiones decididas no están disponibles aquí.",
       "confirmed": "Confirmada",
       "rejected": "Rechazada"
+    },
+    "objectiveCoverage": {
+      "navLink": "Cobertura de objetivos",
+      "title": "Cobertura de objetivos",
+      "subtitle": "Consulta cómo se enseñaron los objetivos de clase de esta semana y qué demostraron los estudiantes de forma independiente.",
+      "backToCurriculum": "Volver al currículo",
+      "noClassesTitle": "Aún no hay aulas",
+      "noClassesBody": "Cuando tengas un aula activa, podrás ver aquí la cobertura semanal de objetivos.",
+      "noObjectiveTitle": "No hay ningún objetivo de clase programado esta semana",
+      "noObjectiveBody": "Publica una unidad con fechas o añade un plan semanal para seguir la cobertura.",
+      "manageCurriculumCta": "Abrir espacio de currículo",
+      "noStudentsBody": "No hay estudiantes activos inscritos en esta aula.",
+      "weekWindow": "Semana del {start} – {end}",
+      "privacyClassNote": "La vista de clase muestra solo recuentos, sin nombres individuales ni niveles de entrega.",
+      "privacyStudentNote": "El nivel de entrega aparece solo en la celda «Avanzando hacia» del propio estudiante.",
+      "classSummaryTitle": "Resumen de cobertura de la clase",
+      "studentMatrixTitle": "Cobertura por estudiante",
+      "steeringActive": "Guía lecciones",
+      "steeringPracticeOnly": "Solo práctica (sin asignar)",
+      "inProgress": "En curso",
+      "deliveryBandLabel": "Nivel de entrega: {band}",
+      "controls": {
+        "classroom": "Aula",
+        "subject": "Materia",
+        "week": "Semana de",
+        "viewMode": "Modo de vista",
+        "byClass": "Por clase",
+        "byStudent": "Por estudiante"
+      },
+      "source": {
+        "weeklyPlan": "Plan semanal",
+        "syllabusUnit": "Unidad publicada del programa"
+      },
+      "states": {
+        "taught": "Enseñado",
+        "building_toward": "Avanzando hacia",
+        "practice_only": "Solo práctica",
+        "not_started": "No iniciado"
+      },
+      "learning": {
+        "secure": "Consolidado",
+        "developing": "En desarrollo",
+        "insufficient_evidence": "Falta evidencia",
+        "evidenceCount": "{independent} de {attempts} independientes"
+      },
+      "columns": {
+        "student": "Estudiante"
+      }
     }
   },
   "marketing": {

@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "此队列仅显示待处理的审阅。此处无法查看已作出决定的审阅。",
       "confirmed": "已确认",
       "rejected": "已驳回"
+    },
+    "objectiveCoverage": {
+      "navLink": "目标覆盖情况",
+      "title": "目标覆盖情况",
+      "subtitle": "查看本周课堂目标的教学情况以及学生独立完成的学习表现。",
+      "backToCurriculum": "返回课程管理",
+      "noClassesTitle": "暂无班级",
+      "noClassesBody": "拥有活跃班级后，可在此查看每周目标覆盖情况。",
+      "noObjectiveTitle": "本周未安排课堂目标",
+      "noObjectiveBody": "发布带有进度日期的课程单元或添加周计划，即可跟踪目标覆盖情况。",
+      "manageCurriculumCta": "打开课程工作区",
+      "noStudentsBody": "此班级暂无在读学生。",
+      "weekWindow": "周次：{start} – {end}",
+      "privacyClassNote": "班级视图仅显示人数统计，不包含个别学生姓名或教学层级。",
+      "privacyStudentNote": "教学层级仅在学生本人的「逐步达成中」单元格中显示。",
+      "classSummaryTitle": "班级覆盖汇总",
+      "studentMatrixTitle": "学生覆盖明细",
+      "steeringActive": "正在指导课程",
+      "steeringPracticeOnly": "仅练习（未映射）",
+      "inProgress": "进行中",
+      "deliveryBandLabel": "教学层级：{band}",
+      "controls": {
+        "classroom": "班级",
+        "subject": "学科",
+        "week": "所在周",
+        "viewMode": "查看方式",
+        "byClass": "按班级",
+        "byStudent": "按学生"
+      },
+      "source": {
+        "weeklyPlan": "周计划",
+        "syllabusUnit": "已发布课程单元"
+      },
+      "states": {
+        "taught": "已教授",
+        "building_toward": "逐步达成中",
+        "practice_only": "仅练习",
+        "not_started": "未开始"
+      },
+      "learning": {
+        "secure": "已掌握",
+        "developing": "发展中",
+        "insufficient_evidence": "需要更多证据",
+        "evidenceCount": "独立正确 {independent} / {attempts}"
+      },
+      "columns": {
+        "student": "学生"
+      }
     }
   },
   "marketing": {

@@ -11390,6 +11390,54 @@
       "pendingOnlyNotice": "Esta fila mostra apenas revisões pendentes. Revisões já decididas não estão disponíveis aqui.",
       "confirmed": "Confirmada",
       "rejected": "Rejeitada"
+    },
+    "objectiveCoverage": {
+      "navLink": "Cobertura de objetivos",
+      "title": "Cobertura de objetivos",
+      "subtitle": "Veja como os objetivos da turma nesta semana foram ensinados e o que os estudantes demonstraram de forma independente.",
+      "backToCurriculum": "Voltar ao currículo",
+      "noClassesTitle": "Nenhuma turma ainda",
+      "noClassesBody": "Quando você tiver uma turma ativa, poderá acompanhar aqui a cobertura semanal de objetivos.",
+      "noObjectiveTitle": "Nenhum objetivo de turma programado para esta semana",
+      "noObjectiveBody": "Publique uma unidade com datas ou adicione um plano semanal para acompanhar a cobertura.",
+      "manageCurriculumCta": "Abrir espaço de currículo",
+      "noStudentsBody": "Nenhum estudante ativo está matriculado nesta turma.",
+      "weekWindow": "Semana de {start} – {end}",
+      "privacyClassNote": "A visão da turma mostra apenas contagens — sem nomes individuais nem níveis de entrega.",
+      "privacyStudentNote": "O nível de entrega aparece apenas na própria célula «Construindo para» do estudante.",
+      "classSummaryTitle": "Resumo de cobertura da turma",
+      "studentMatrixTitle": "Cobertura por estudante",
+      "steeringActive": "Orientando aulas",
+      "steeringPracticeOnly": "Somente prática (sem mapeamento)",
+      "inProgress": "Em andamento",
+      "deliveryBandLabel": "Nível de entrega: {band}",
+      "controls": {
+        "classroom": "Turma",
+        "subject": "Disciplina",
+        "week": "Semana de",
+        "viewMode": "Modo de visualização",
+        "byClass": "Por turma",
+        "byStudent": "Por estudante"
+      },
+      "source": {
+        "weeklyPlan": "Plano semanal",
+        "syllabusUnit": "Unidade publicada do currículo"
+      },
+      "states": {
+        "taught": "Ensinado",
+        "building_toward": "Construindo para",
+        "practice_only": "Somente prática",
+        "not_started": "Não iniciado"
+      },
+      "learning": {
+        "secure": "Consolidado",
+        "developing": "Em desenvolvimento",
+        "insufficient_evidence": "Precisa de mais evidências",
+        "evidenceCount": "{independent} de {attempts} independentes"
+      },
+      "columns": {
+        "student": "Estudante"
+      }
     }
   },
   "marketing": {

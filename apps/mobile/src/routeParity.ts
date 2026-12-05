@@ -348,6 +348,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // District launch teacher setup (T1-T3, web /teacher/launch/[id]): web-only
     // setup workflow that hands off to the browser without native screens.
     "launch/[id]": { mobileScreen: "web-handoff", component: "WebHandoff" },
+    // Objective coverage matrix (AG2 / I2, web /teacher/objective-coverage):
+    // wide per-class and per-student matrix hands off to the browser.
+    "objective-coverage": { mobileScreen: "web-handoff", component: "WebHandoff" },
   },
   therapist: {
     "": { mobileScreen: "home", component: "TherapistHome" },

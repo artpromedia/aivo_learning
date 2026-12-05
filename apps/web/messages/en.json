@@ -12000,6 +12000,54 @@
       "pendingOnlyNotice": "This queue only shows pending reviews. Decided reviews aren't available here.",
       "confirmed": "Confirmed",
       "rejected": "Rejected"
+    },
+    "objectiveCoverage": {
+      "navLink": "Objective coverage",
+      "title": "Objective coverage",
+      "subtitle": "See how this week's class objectives were taught and what students demonstrated independently.",
+      "backToCurriculum": "Back to curriculum",
+      "noClassesTitle": "No classrooms yet",
+      "noClassesBody": "Once you have an active classroom, you can view weekly objective coverage here.",
+      "noObjectiveTitle": "No class objective scheduled for this week",
+      "noObjectiveBody": "Publish a curriculum unit with pacing dates or add a weekly plan to track objective coverage.",
+      "manageCurriculumCta": "Open curriculum workspace",
+      "noStudentsBody": "No active students are enrolled in this classroom.",
+      "weekWindow": "Week of {start} – {end}",
+      "privacyClassNote": "Class view shows counts only — no individual student names or delivery levels.",
+      "privacyStudentNote": "Delivery level appears only on a student's own Building toward cell.",
+      "classSummaryTitle": "Class coverage summary",
+      "studentMatrixTitle": "Student coverage",
+      "steeringActive": "Steering lessons",
+      "steeringPracticeOnly": "Practice only (unmapped)",
+      "inProgress": "In progress",
+      "deliveryBandLabel": "Delivery level: {band}",
+      "controls": {
+        "classroom": "Classroom",
+        "subject": "Subject",
+        "week": "Week of",
+        "viewMode": "Coverage view mode",
+        "byClass": "By class",
+        "byStudent": "By student"
+      },
+      "source": {
+        "weeklyPlan": "Weekly plan",
+        "syllabusUnit": "Published syllabus unit"
+      },
+      "states": {
+        "taught": "Taught",
+        "building_toward": "Building toward",
+        "practice_only": "Practice only",
+        "not_started": "Not started"
+      },
+      "learning": {
+        "secure": "Secure",
+        "developing": "Developing",
+        "insufficient_evidence": "Needs more evidence",
+        "evidenceCount": "{independent} of {attempts} independent"
+      },
+      "columns": {
+        "student": "Student"
+      }
     }
   },
   "therapist": {
