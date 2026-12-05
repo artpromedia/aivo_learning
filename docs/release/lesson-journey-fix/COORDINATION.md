@@ -100,7 +100,7 @@ Ask the lead for a number before writing a migration.
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
-| CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`; events and next-unit fill open) | `9f03bfee` |
+| CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`, next-unit fill `c5a209da`; event invalidation waits on Devin's drain routing) | `9f03bfee`, `c5a209da` |
 | CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
 | CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
@@ -674,3 +674,14 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - The sweep starts without a flag. Before AG8, the parent web card renders an unknown type with its title, summary and the Approve, Amend and Decline buttons (`apps/web/src/components/parent/RecommendationApprovalsCard.tsx`, `TYPE_KEY` has no entry). For `curriculum_setup_needed`, Approve and Amend get 409 from recommendation-svc. Please put the sweep behind a default-off flag until AG8 lands, as learning-svc does.
   - The timer is a 7-day `setTimeout` that restarts on every boot, so a service deployed more often than weekly never runs it. Each replica also runs its own copy. `startSafeCron` with the advisory lock and ledger (as in learning-svc `src/index.ts`) keeps the last run across restarts and runs it on one replica.
 - **For Antigravity:** AG8 can start. DV11's handoff entry above gives the card fields per audience. Both types are informational: show no Approve or Amend buttons for them.
+
+### Claude Code, 2026-12-05 05:15 UTC, CC9 part two: next-unit fill
+
+- Hourly check: no new commits on the Codex, Devin or Antigravity branches.
+- `c5a209da`: when the class unit today's lessons were planned for ends within the learner's next three school days, the reserve filler also prepares the next unit's first objective.
+  - Prepare accepts `reserveOn` from the reserve filler identity only: a date after today and at most 45 days ahead. It resolves the target as it stands that day (`on` to brain-svc) and records the day as `effectiveOn` in the row's curriculum pin. The rows are planned from that day, so they expire counting from then.
+  - Until its day, a row filled ahead is not claimed (its grounding key names the next unit), is not withdrawn as off-plan, and is not judged by today's same-objective rule, because the next unit's first objective can share today's skill code. The offline envelope route withholds it without invalidating it. From its day it is an ordinary row.
+  - The lookahead reads the pinned version's units from `curriculum_version_units` (term, then order) and the learner's school days from `upcomingSchoolDays` (family rest and offline days, school breaks and terms).
+  - "Today" for the due check is the UTC date, so in a timezone far from UTC a row filled ahead becomes due up to a day early or late.
+- Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc9-reserve-curriculum-check` 10/10, whose fill-ahead case fails with the due-day rules removed; `lesson-reserve.integration` 25/25; `ws6-reserve-rls-offline` 11/11; `ws6-reserve-envelopes-sync` 3/3; `lesson-reserve-deadline` 1/1; `lesson-reserve-generate` 2/2; `lesson-shell-curriculum` 6/6; `cc11-taught-curriculum-pins` 4/4; `check-manifest` (cc9 minCases raised to 10) and both no-bypass gates.
+- CC9 now waits only on event-driven invalidation, which needs Devin's `learning-svc` audience in the family and identity outbox drains (request in the CC9 part one entry).
