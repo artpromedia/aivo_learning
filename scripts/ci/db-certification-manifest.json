@@ -1431,6 +1431,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/dv11-class-objective-signal-sweep.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
           "shard": 3,
           "minCases": 2

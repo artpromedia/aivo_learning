@@ -24,6 +24,11 @@ import {
 import { registerLessonReserveRoutes } from "./routes/lesson-reserve.js";
 import { nightlyReserveFillOnce } from "./services/lesson-reserve-runner.js";
 import { sweepReserveOnce } from "./services/lesson-reserve.js";
+import {
+  CLASS_OBJECTIVE_SIGNAL_SWEEP_JOB,
+  classObjectiveSignalsEnabled,
+  sweepClassObjectiveSignalsOnce,
+} from "./services/class-objective-signal-sweep.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -322,6 +327,26 @@ export async function buildApp() {
       },
     });
     app.addHook("onClose", async () => reserveSweepHandle.stop());
+
+    // DV11 (audit I3): daily class objective status signals to
+    // recommendation-svc for parent and teacher cards. Off unless
+    // LEARNING_CLASS_OBJECTIVE_SIGNALS=on; see class-objective-signal-sweep.ts.
+    if (classObjectiveSignalsEnabled()) {
+      const classObjectiveSignalHandle = startSafeCron({
+        jobName: CLASS_OBJECTIVE_SIGNAL_SWEEP_JOB,
+        periodMs: 24 * 60 * 60 * 1000,
+        tickIntervalMs: 15 * 60 * 1000,
+        lock: createDrizzleAdvisoryLock(dbAny),
+        ledger: createDrizzleLedger(dbAny),
+        log: learningRouteLog.logger as never,
+        run: async () => {
+          const stats = await sweepClassObjectiveSignalsOnce(db, { log: learningRouteLog.logger });
+          const failed = stats.failedClassrooms + stats.failedLearners;
+          return { status: failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.emittedSignals, failed };
+        },
+      });
+      app.addHook("onClose", async () => classObjectiveSignalHandle.stop());
+    }
 
     // E2: physical deletion of project media queued by erasure, learner
     // deletes and rejected uploads (opaque keys only). Only a confirmed delete
