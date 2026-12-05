@@ -572,6 +572,7 @@ import {
 import {
   AUTHORITATIVE_CURRICULUM_SOURCES,
   resolveInstructionalTarget,
+  taughtCurriculumPins,
   type ResolvedTargetBundle,
 } from "../services/instructional-target.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
@@ -3511,6 +3512,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const externalFocusEntry = holidayLaunch ? null : targetBundle.externalFocusEntry;
     const externalFocusRun = externalFocusEntry !== null && body.supplemental !== true;
+    // CC11 (audit S5): the version, unit and objective this lesson teaches.
+    // Under approved classwork that formed the planner's target, these are
+    // the alignment's, not the resolver's active unit and objective list.
+    const taughtPins = taughtCurriculumPins(targetBundle);
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
@@ -4162,13 +4167,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             deliveryLevel: adaptivePlan.targets.deliveryLevel,
             gradeTargetSource: adaptivePlan.targets.source,
             curriculumVersionId:
-              (unpinnedObjective ? null : targetBundle.provenance.curriculumVersionId) ??
+              (unpinnedObjective ? null : taughtPins.curriculumVersionId) ??
               curriculumVersionPin?.curriculumVersionId ??
               null,
             curriculumDigest: curriculumVersionPin?.digest ?? null,
-            unitId: unpinnedObjective ? null : targetBundle.provenance.curriculumUnitId,
+            unitId: unpinnedObjective ? null : taughtPins.curriculumUnitId,
             objectiveId:
-              unpinnedObjective ? null : (targetBundle.provenance.curriculumObjectiveIds[0] ?? null),
+              unpinnedObjective ? null : (taughtPins.curriculumObjectiveIds[0] ?? null),
             sourceType: mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : authoritySourceType,
             plannerTargetSource:
               mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : targetBundle.plannerTargetSource,
@@ -6595,8 +6600,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // ---- Curriculum provenance (syllabus-sync WS3, migration 0132/0182):
           // the SAME canonical pins the general sessions route persists — a
           // shell lesson is never silently un-attributed again. Supplemental
-          // launches claim no published provenance; an external-focus run pins
-          // the alignment's canonical ids from the queue row.
+          // launches claim no published provenance; a run whose planner target
+          // came from approved classwork pins the alignment's unit and the one
+          // objective it taught (CC11, taughtCurriculumPins).
           schoolingMode: targetBundle.provenance.schoolingMode,
           deliveryMode: targetBundle.provenance.deliveryMode,
           curriculumSource: targetBundle.provenance.curriculumSource,
@@ -6605,15 +6611,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           pacingWeekId: targetBundle.provenance.pacingWeekId,
           effectiveDate: targetBundle.provenance.effectiveDate,
           curriculumVersionId:
-            body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+            body.supplemental === true ? null : taughtPins.curriculumVersionId,
           curriculumUnitId:
-            body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+            body.supplemental === true ? null : taughtPins.curriculumUnitId,
           // BX06: with teacherAlignment off the class objective is visible but
           // did not steer, so this lesson is never counted toward it.
           curriculumObjectiveIds:
             body.supplemental === true || targetBundle.teacherTarget?.reason === "teacher_alignment_off"
               ? []
-              : targetBundle.provenance.curriculumObjectiveIds,
+              : taughtPins.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----

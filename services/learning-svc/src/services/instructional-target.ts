@@ -252,6 +252,52 @@ export function curriculumProvenanceValues(
   };
 }
 
+/** The curriculum pins a lesson row and its instruction contract record. */
+export interface TaughtCurriculumPins {
+  curriculumVersionId: string | null;
+  curriculumUnitId: string | null;
+  curriculumObjectiveIds: string[];
+}
+
+/**
+ * CC11 (audit S5): the curriculum pins of the objective the planner TAUGHT.
+ *
+ * When approved classwork formed the planner's target (`external_alignment`),
+ * the lesson taught the alignment's objective, in the alignment's unit. The
+ * resolver's columns name the active unit and its whole objective list, so
+ * recording them credited the lesson to objectives it did not teach and sent
+ * the wrong unit to the LMS. In that case the pins are the planner target's
+ * version, unit and single objective. Every other planner source keeps the
+ * resolver's columns unchanged.
+ *
+ * The version is the same either way: `canonicalTargetForPlanner` admits an
+ * alignment only on the resolver's published version. A target with no
+ * objective id falls back to the resolver's columns rather than recording
+ * an empty list.
+ */
+export function taughtCurriculumPins(
+  bundle: {
+    provenance: Pick<CurriculumProvenanceColumns, "curriculumVersionId" | "curriculumUnitId" | "curriculumObjectiveIds">;
+    plannerTargetSource: PlannerTargetSource;
+    canonicalForPlanner: CanonicalCurriculumTargetLike | null;
+  },
+): TaughtCurriculumPins {
+  const resolver: TaughtCurriculumPins = {
+    curriculumVersionId: bundle.provenance.curriculumVersionId,
+    curriculumUnitId: bundle.provenance.curriculumUnitId,
+    curriculumObjectiveIds: bundle.provenance.curriculumObjectiveIds,
+  };
+  const target = bundle.canonicalForPlanner;
+  if (bundle.plannerTargetSource !== "external_alignment" || !target) return resolver;
+  const objectiveId = typeof target.objectiveId === "string" && target.objectiveId ? target.objectiveId : null;
+  if (!objectiveId) return resolver;
+  const unitId = typeof target.unitId === "string" && target.unitId ? target.unitId : null;
+  const versionId = typeof target.curriculumVersionId === "string" && target.curriculumVersionId
+    ? target.curriculumVersionId
+    : resolver.curriculumVersionId;
+  return { curriculumVersionId: versionId, curriculumUnitId: unitId, curriculumObjectiveIds: [objectiveId] };
+}
+
 // Sources that carry an authoritative curriculum-synced published plan.
 export const AUTHORITATIVE_CURRICULUM_SOURCES = new Set([
   "teacher_uploaded_plan",
