@@ -54,10 +54,18 @@ export interface ScopedLearners {
   setActiveLearnerId: (id: string) => void;
   /** caregiver, >1 granted learner, none chosen yet — force an explicit pick. */
   mustChoose: boolean;
-  /** caregiver: grants/learners still loading. */
+  /** caregiver: grants/learners/effective-permissions still loading. */
   loading: boolean;
   /** caregiver: zero ACCEPTED grants — nothing has been shared with them. */
   noAccess: boolean;
+  /** caregiver: reading the grant list failed. */
+  grantsError: boolean;
+  /** caregiver: effective-permissions read for the active learner is pending. */
+  effectiveLoading: boolean;
+  /** caregiver: effective-permissions read for the active learner failed. */
+  effectiveError: boolean;
+  /** Retry grant and permission reads after an error. */
+  retry: () => void;
   /** Effective permissions for the ACTIVE learner (caregiver only; null for parent). */
   effective: EffectivePermissionResult | null;
   /** Permission check for the active learner. Parent → always true (owns the roster). */
@@ -121,9 +129,7 @@ export function useGuardianLearners(opts: { permission?: string } = {}): ScopedL
     ? selected ?? (list.length === 1 ? list[0] : undefined)
     : selected ?? list[0];
   const mustChoose = isCaregiver && !active && list.length > 1;
-  const loading = isCaregiver
-    ? grantRefs.status === "loading" || cgLearners.status === "loading"
-    : roster.status === "loading";
+  const grantsError = isCaregiver && grantRefs.status === "error";
   const noAccess = isCaregiver && grantRefs.status === "success" && (grantRefs.data ?? []).length === 0;
 
   // Effective permissions for the active learner (caregiver only), re-read on
@@ -136,12 +142,26 @@ export function useGuardianLearners(opts: { permission?: string } = {}): ScopedL
     [isCaregiver, active?.id],
     null,
   );
+  const effectiveLoading = isCaregiver && Boolean(active) && effectiveR.status === "loading";
+  const effectiveError = isCaregiver && Boolean(active) && effectiveR.status === "error";
+  const loading = isCaregiver
+    ? grantRefs.status === "loading" || cgLearners.status === "loading" || effectiveLoading
+    : roster.status === "loading";
   const effective = effectiveR.data ?? null;
   const can = React.useCallback(
     (key: string) => (isCaregiver ? hasPermission(effective ?? undefined, key) : true),
     [isCaregiver, effective],
   );
   const permitted = opts.permission ? can(opts.permission) : true;
+  const retry = React.useCallback(() => {
+    if (isCaregiver) {
+      grantRefs.reload();
+      cgLearners.reload();
+      effectiveR.reload();
+    } else {
+      roster.reload();
+    }
+  }, [isCaregiver, grantRefs.reload, cgLearners.reload, effectiveR.reload, roster.reload]);
 
   return {
     scope: isCaregiver ? "caregiver" : "parent",
@@ -152,6 +172,10 @@ export function useGuardianLearners(opts: { permission?: string } = {}): ScopedL
     mustChoose,
     loading,
     noAccess,
+    grantsError,
+    effectiveLoading,
+    effectiveError,
+    retry,
     effective,
     can,
     permitted,
@@ -215,9 +239,11 @@ export function LearnerSwitcher({ list, activeId, onPick, workspace = false }: {
  * active learner. For parents this is a transparent pass-through (they own
  * their roster). For caregivers it renders the honest state instead of the
  * data whenever authority is absent:
+ *   • grant/permission error    → unavailable notice with Retry
+ *   • grants or effective busy  → loading state (never "Not shared")
  *   • no ACCEPTED grants        → "nothing shared with you yet"
  *   • multiple grants, no pick  → "choose a learner"
- *   • active learner, no key    → "not shared" (per-domain permission denied)
+ *   • active learner, no key    → "not shared" (only after confirmed read)
  * so a caregiver read is impossible without a current, permission-checked grant.
  */
 export function ScopeGate({
@@ -227,6 +253,10 @@ export function ScopeGate({
   hasActive,
   permitted,
   loading,
+  grantsError = false,
+  effectiveLoading = false,
+  effectiveError = false,
+  onRetry,
   sectionKey,
   children,
 }: {
@@ -236,6 +266,10 @@ export function ScopeGate({
   hasActive: boolean;
   permitted: boolean;
   loading: boolean;
+  grantsError?: boolean;
+  effectiveLoading?: boolean;
+  effectiveError?: boolean;
+  onRetry?: () => void;
   /** Section key under mobile.pages.scopeGate.sections. A KEY, not a phrase:
    *  it is interpolated into a sentence, and passing an English fragment
    *  ("the calendar") meant every locale produced a half-translated message
@@ -245,25 +279,67 @@ export function ScopeGate({
 }) {
   const t = useTranslations("mobile.pages.scopeGate");
   if (scope === "parent") return <>{children}</>;
-  if (loading && !hasActive) return null;
+  if (grantsError || effectiveError) {
+    return (
+      <Notice
+        testID="scope-gate-error"
+        title={t("unavailableTitle")}
+        body={t("unavailableBody")}
+        retryLabel={onRetry ? t("retry") : undefined}
+        onRetry={onRetry}
+      />
+    );
+  }
+  if (loading || effectiveLoading) {
+    return <Notice testID="scope-gate-loading" title={t("loadingTitle")} body={t("loadingBody")} />;
+  }
   if (noAccess) {
-    return <Notice title={t("noAccessTitle")} body={t("noAccessBody")} />;
+    return <Notice testID="scope-gate-no-access" title={t("noAccessTitle")} body={t("noAccessBody")} />;
   }
   if (mustChoose) {
-    return <Notice title={t("chooseTitle")} body={t("chooseBody")} />;
+    return <Notice testID="scope-gate-choose" title={t("chooseTitle")} body={t("chooseBody")} />;
   }
   if (hasActive && !permitted) {
-    return <Notice title={t("notSharedTitle")} body={t("notSharedBody", { section: t(`sections.${sectionKey}`) })} />;
+    return (
+      <Notice
+        testID="scope-gate-not-shared"
+        title={t("notSharedTitle")}
+        body={t("notSharedBody", { section: t(`sections.${sectionKey}`) })}
+      />
+    );
   }
   if (!hasActive) return null;
   return <>{children}</>;
 }
 
-function Notice({ title, body }: { title: string; body: string }) {
+function Notice({
+  title,
+  body,
+  retryLabel,
+  onRetry,
+  testID,
+}: {
+  title: string;
+  body: string;
+  retryLabel?: string;
+  onRetry?: () => void;
+  testID?: string;
+}) {
   return (
-    <View style={s.notice} accessibilityRole="summary">
+    <View style={s.notice} accessibilityRole="summary" testID={testID}>
       <Text style={s.noticeTitle}>{title}</Text>
       <Text style={s.noticeBody}>{body}</Text>
+      {retryLabel && onRetry ? (
+        <Pressable
+          onPress={onRetry}
+          accessibilityRole="button"
+          accessibilityLabel={retryLabel}
+          testID="scope-gate-retry"
+          style={s.retryBtn}
+        >
+          <Text style={s.retryText}>{retryLabel}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -277,4 +353,16 @@ const s = StyleSheet.create({
   notice: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16 },
   noticeTitle: { fontWeight: "800", fontSize: 15, color: C.ink, marginBottom: 4 },
   noticeBody: { fontSize: 13, color: C.muted, lineHeight: 19 },
+  retryBtn: {
+    marginTop: 12,
+    alignSelf: "flex-start",
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 16,
+    borderRadius: RADIUS.md,
+    borderWidth: 1,
+    borderColor: C.primary,
+    backgroundColor: C.primaryWash2,
+  },
+  retryText: { fontWeight: "800", fontSize: 13, color: C.primary },
 });

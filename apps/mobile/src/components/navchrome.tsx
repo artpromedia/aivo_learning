@@ -12,6 +12,17 @@ import { moreFor, tabsFor, type NavItem } from "@mobile/nav";
 import { shellIdentity } from "@mobile/identity";
 import { Avatar } from "@mobile/components/ui";
 import { useNavBadge } from "@mobile/navigation/navBadges";
+import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
+
+/** Resolve navigate options for a nav-registry item (B15 / RT-38). */
+function navOptionsFor(role: Role, item: NavItem) {
+  if (item.id !== "web-handoff") return undefined;
+  const isNavRole = role === "learner" || role === "parent" || role === "teacher" || role === "therapist" || role === "caregiver";
+  const dest = nativeDestinations(isNavRole ? role : "learner").find(
+    (d) => d.mobileScreen === "web-handoff" && d.nativeLabelKey === item.labelKey,
+  );
+  return dest ? { intent: { canonicalPath: dest.route } } : undefined;
+}
 
 /**
  * Bottom tab bar: the role's four primary destinations plus More.
@@ -31,9 +42,16 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
   const tabs = tabsFor(role);
 
   return (
-    <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
+    <View accessibilityRole="tablist" style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} learner={role === "learner"} />
+        <TabButton
+          key={`${it.id}:${it.labelKey}`}
+          item={it}
+          active={activeTab === it.id}
+          onPress={() => navigate(it.id, navOptionsFor(role, it))}
+          label={t(it.labelKey)}
+          learner={role === "learner"}
+        />
       ))}
       <TabButton
         item={{ id: "__more", labelKey: "mobile.nav.more", icon: "more" }}
@@ -64,23 +82,25 @@ export function LearnerTabBar() {
   const [calmFocused, setCalmFocused] = React.useState(false);
 
   return (
-    <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]} testID="learner-tabbar">
+    <View accessibilityRole="tablist" style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]} testID="learner-tabbar">
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} learner />
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id, navOptionsFor("learner", it))} label={t(it.labelKey)} learner />
       ))}
       {calm ? (
-        <Pressable
-          onPress={() => navigate(calm.mobileScreen)}
-          testID="learner-tab-calm"
-          accessibilityRole="tab"
-          accessibilityState={{ selected: calmActive }}
-          accessibilityLabel={t("learner.home.calmCorner")}
-          onFocus={() => setCalmFocused(true)}
-          onBlur={() => setCalmFocused(false)}
-          style={[s.calmPin, calmActive && { borderColor: C.calmFg }, calmFocused && s.focus]}
-        >
-          <Icon name="calm" color={C.calmFg} strokeWidth={1.75} />
-        </Pressable>
+        <ScanTarget onActivate={() => navigate(calm.mobileScreen)} label={t("learner.home.calmCorner")} radius={16}>
+          <Pressable
+            onPress={() => navigate(calm.mobileScreen)}
+            testID="learner-tab-calm"
+            accessibilityRole="tab"
+            accessibilityState={{ selected: calmActive }}
+            accessibilityLabel={t("learner.home.calmCorner")}
+            onFocus={() => setCalmFocused(true)}
+            onBlur={() => setCalmFocused(false)}
+            style={[s.calmPin, calmActive && { borderColor: C.calmFg }, calmFocused && s.focus]}
+          >
+            <Icon name="calm" color={C.calmFg} strokeWidth={1.75} />
+          </Pressable>
+        </ScanTarget>
       ) : null}
     </View>
   );
@@ -103,7 +123,8 @@ function TabButton({
   const [focused, setFocused] = React.useState(false);
   const activeColor = learner ? C.primary : C.actionBg;
   const badge = useNavBadge(item.badgeSource);
-  return (
+  const a11yLabel = badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge });
+  const button = (
     <Pressable
       onPress={onPress}
       // Stable E2E anchor per destination (nav-tab-home, nav-tab-learners, …):
@@ -114,7 +135,7 @@ function TabButton({
       // The count belongs in the accessible NAME: a screen-reader user gets
       // "Messages, 3 unread" from the tab itself rather than a stray "3" that
       // reads out with no idea what it counts.
-      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      accessibilityLabel={a11yLabel}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[s.tabBtn, active && { backgroundColor: learner ? C.primaryWash : C.warmSoftBg }, focused && s.focus]}
@@ -129,6 +150,12 @@ function TabButton({
         {label}
       </Text>
     </Pressable>
+  );
+  if (!learner) return button;
+  return (
+    <ScanTarget onActivate={onPress} label={a11yLabel} radius={RADIUS.action} style={{ flex: 1 }}>
+      {button}
+    </ScanTarget>
   );
 }
 
@@ -182,46 +209,54 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   const t = useTranslations();
   const identity = shellIdentity(currentUser, role);
   const { top, utility } = moreFor(role);
-  const select = (id: string) => { navigate(id); onClose(); };
+  const select = (item: NavItem) => {
+    navigate(item.id, navOptionsFor(role, item));
+    onClose();
+  };
 
   const group = (items: NavItem[]) => (
     <View style={s.grid}>
       {items.map((it) => (
-        <MoreRow key={it.id} item={it} active={activeTab === it.id} onPress={() => select(it.id)} learner={role === "learner"} />
+        <MoreRow key={`${it.id}:${it.labelKey}`} item={it} active={activeTab === it.id} onPress={() => select(it)} learner={role === "learner"} />
       ))}
     </View>
   );
 
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={t("mobile.actions.close")} />
-      <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 18) }]}>
-        <View style={s.grabber} />
-        <ScrollView showsVerticalScrollIndicator={false}>
-          <View style={s.sheetHead}>
-            <Avatar text={identity.initials} bg={identity.background} size={44} radius={22} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontWeight: "800", fontSize: 15, color: C.ink }} numberOfLines={1}>
-                {identity.name ?? t("mobile.identity.unnamed")}
-              </Text>
-              <Text style={{ fontSize: 12.5, color: C.muted }}>{t(`mobile.roleName.${role}`)}</Text>
+      <ScanModalScope>
+        <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={t("mobile.actions.close")} />
+        <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 18) }]}>
+          <View style={s.grabber} />
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={s.sheetHead}>
+              <Avatar text={identity.initials} bg={identity.background} size={44} radius={22} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: "800", fontSize: 15, color: C.ink }} numberOfLines={1}>
+                  {identity.name ?? t("mobile.identity.unnamed")}
+                </Text>
+                <Text style={{ fontSize: 12.5, color: C.muted }}>{t(`mobile.roleName.${role}`)}</Text>
+              </View>
             </View>
-          </View>
 
-          {group(top)}
-          {utility.length > 0 ? (
-            <>
-              <Text style={s.groupHeading}>{t("mobile.nav.sectionUtility")}</Text>
-              {group(utility)}
-            </>
-          ) : null}
+            {group(top)}
+            {utility.length > 0 ? (
+              <>
+                <Text style={s.groupHeading}>{t("mobile.nav.sectionUtility")}</Text>
+                {group(utility)}
+              </>
+            ) : null}
 
-          <ScenarioToggle />
-          <Pressable onPress={onClose} style={s.closeBtn} accessibilityRole="button">
-            <Text style={{ fontWeight: "800", fontSize: 14, color: C.primary }}>{t("mobile.actions.close")}</Text>
-          </Pressable>
-        </ScrollView>
-      </View>
+            <ScenarioToggle />
+            <ScanTarget onActivate={onClose} label={t("mobile.actions.close")} radius={14}>
+              <Pressable onPress={onClose} style={s.closeBtn} accessibilityRole="button">
+                <Text style={{ fontWeight: "800", fontSize: 14, color: C.primary }}>{t("mobile.actions.close")}</Text>
+              </Pressable>
+            </ScanTarget>
+          </ScrollView>
+          <ScanControlBar inline />
+        </View>
+      </ScanModalScope>
     </Modal>
   );
 }
@@ -233,12 +268,13 @@ function MoreRow({ item, active, onPress, learner }: { item: NavItem; active: bo
   const action = learner ? C.primary : C.actionBg;
   const badge = useNavBadge(item.badgeSource);
   const label = t(item.labelKey);
-  return (
+  const a11yLabel = badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge });
+  const row = (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      accessibilityLabel={a11yLabel}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={[s.gridBtn, active ? { borderColor: action, backgroundColor: C.warmSoftBg } : null, focused && s.focus]}
@@ -254,6 +290,12 @@ function MoreRow({ item, active, onPress, learner }: { item: NavItem; active: bo
       <View style={{ marginLeft: "auto" }}><Badge count={badge} inline /></View>
     </Pressable>
   );
+  if (!learner) return row;
+  return (
+    <ScanTarget onActivate={onPress} label={a11yLabel} radius={RADIUS.row} style={{ width: "48%", flexGrow: 1 }}>
+      {row}
+    </ScanTarget>
+  );
 }
 
 /**
@@ -266,7 +308,7 @@ export function NavRail({
   tier,
 }: {
   role: Role;
-  tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean };
+  tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; accentInk?: string; dark: boolean };
 }) {
   const { activeTab, navigate, currentUser } = useApp();
   const identity = shellIdentity(currentUser, role);
@@ -275,21 +317,23 @@ export function NavRail({
   const bg = tier?.card ?? C.card;
   const border = tier?.cardBorder ?? C.border;
   const idle = tier?.textMuted ?? C.muted;
-  const activeColor = tier?.accent ?? (role === "learner" ? C.primary : C.actionBg);
+  const activeColor = tier?.accentInk ?? tier?.accent ?? (role === "learner" ? C.primary : C.actionBg);
   const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : C.primaryWash3;
+  const isLearner = role === "learner";
 
   return (
-    <View style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
+    <View accessibilityRole="tablist" style={[s.rail, { backgroundColor: bg, borderRightColor: border }]}>
       <ScrollView contentContainerStyle={{ alignItems: "center", paddingVertical: 18, gap: 4 }} showsVerticalScrollIndicator={false}>
         {items.map((it) => (
           <RailButton
-            key={it.id}
+            key={`${it.id}:${it.labelKey}`}
             item={it}
             active={activeTab === it.id}
-            onPress={() => navigate(it.id)}
+            onPress={() => navigate(it.id, navOptionsFor(role, it))}
             activeColor={activeColor}
             idle={idle}
             activeBg={activeBg}
+            learner={isLearner}
           />
         ))}
         <View style={{ marginTop: 10 }}>
@@ -302,21 +346,22 @@ export function NavRail({
 
 /** One rail item, with its live badge. */
 function RailButton({
-  item, active, onPress, activeColor, idle, activeBg,
+  item, active, onPress, activeColor, idle, activeBg, learner,
 }: {
   item: NavItem; active: boolean; onPress: () => void;
-  activeColor: string; idle: string; activeBg: string;
+  activeColor: string; idle: string; activeBg: string; learner?: boolean;
 }) {
   const t = useTranslations();
   const [focused, setFocused] = React.useState(false);
   const badge = useNavBadge(item.badgeSource);
   const label = t(item.labelKey);
-  return (
+  const a11yLabel = badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge });
+  const btn = (
     <Pressable
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityState={{ selected: active }}
-      accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
+      accessibilityLabel={a11yLabel}
       // The SAME contract id the phone tab bar carries (nav-tab-<id>): a flow
       // that reaches a destination by id must not care which chrome renders
       // it — the tablet lane (nightly 34434510318) lost parent-learner-switch
@@ -337,6 +382,12 @@ function RailButton({
         {label}
       </Text>
     </Pressable>
+  );
+  if (!learner) return btn;
+  return (
+    <ScanTarget onActivate={onPress} label={a11yLabel} radius={14}>
+      {btn}
+    </ScanTarget>
   );
 }
 

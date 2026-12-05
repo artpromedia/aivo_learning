@@ -23,11 +23,16 @@ function statusTone(status: string): "ok" | "warn" | "info" | "neutral" | "dange
 
 export function LearnerWork() {
   const t = useTranslations("scratchPadReview");
-  useApp();
-  const { list: learnerList, active: learner, setActiveLearnerId } = useGuardianLearners();
+  const { role, detail, intent } = useApp();
+  const isStaff = role === "teacher" || role === "therapist";
+  const { list: learnerList, active: guardianLearner, setActiveLearnerId } = useGuardianLearners();
+  const intentLearnerId = intent?.screen === "learner-work" ? intent.params?.learnerId : undefined;
+  const targetLearnerId = isStaff
+    ? (intentLearnerId ?? detail ?? undefined)
+    : guardianLearner?.id;
   const result = useData<ScratchPadHistory | undefined>(
-    () => (learner ? api.getScratchPadHistory(learner.id) : present<ScratchPadHistory | undefined>(undefined)),
-    [learner?.id],
+    () => (targetLearnerId ? api.getScratchPadHistory(targetLearnerId) : present<ScratchPadHistory | undefined>(undefined)),
+    [targetLearnerId],
     undefined as never,
   );
   const state = resultState(result, { isEmpty: (data) => !data || data.history.length === 0 });
@@ -37,7 +42,7 @@ export function LearnerWork() {
     <ParentPage
       title={t("title")}
       subtitle={t("parentIntro")}
-      trailing={<LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />}
+      trailing={isStaff ? undefined : <LearnerSwitcher list={learnerList} activeId={guardianLearner?.id} onPick={setActiveLearnerId} />}
     >
       {resultPanelKind ? (
         <ParentResultPanel kind={resultPanelKind} onRetry={state.onRetry} />

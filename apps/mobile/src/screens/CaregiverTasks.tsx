@@ -13,6 +13,7 @@ import { MobileField, MobileState } from "@mobile/components/mobile-foundation";
 import { isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { resolveTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 /**
  * Caregiver Tasks (D05 mobile parity, 2026-09-17 handoff) — the respond
@@ -233,6 +234,7 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
   const [notes, setNotes] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [phase, setPhase] = React.useState<"idle" | "saved_not_completed" | "failed" | "done">("idle");
+  useUnsavedChanges(`caregiver-observation-${task.id}`, notes.trim().length > 0 && !busy && phase !== "done", t("unsavedObservation"));
   // B12: the saved contribution's identity — completion references it, and
   // a retry after a saved response re-attempts ONLY completion (a mobile
   // retry never creates a second observation).

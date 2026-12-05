@@ -14,6 +14,7 @@ import { MobileCard, MobileField, MobileButton } from "@mobile/components/mobile
 
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText, useSupportRefText } from "@mobile/lib/useErrorText";
+import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
 /**
  * Therapist session notes (GL-F06).
@@ -99,6 +100,8 @@ export function TherapistNotes() {
   const key = learnerId && sessionId ? `${learnerId}::${sessionId}` : null;
   const text = key ? (drafts[key] ?? "") : "";
   const [busy, setBusy] = React.useState(false);
+  const hasDraft = Object.values(drafts).some((v) => v.trim().length > 0);
+  useUnsavedChanges("therapist-notes", hasDraft && !busy, t("unsavedDraft"));
   const [banner, setBanner] = React.useState<string | null>(null);
   const [bannerTestId, setBannerTestId] = React.useState<string | null>(null);
   // The sanitized support reference of a FAILED save (outside production
