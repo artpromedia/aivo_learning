@@ -28,7 +28,12 @@ import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
-import { gateServedShellLesson, unifiedEnvelopeGatesEnabled, type ServedLessonGateTelemetry } from "../services/served-lesson-gate.js";
+import {
+  gateServedShellLesson,
+  servedObjectiveContextOf,
+  unifiedEnvelopeGatesEnabled,
+  type ServedLessonGateTelemetry,
+} from "../services/served-lesson-gate.js";
 import { buildLessonGateRefusal, classifyServedGateFailure } from "../services/lesson-gate-refusal.js";
 import {
   classifyPrepareOperationRow,
@@ -6411,9 +6416,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let servedEnvelope: LessonEnvelope | null = null;
     let gateTelemetry: ServedLessonGateTelemetry | null = null;
     const gateStartedAt = Date.now();
-    if (unifiedEnvelopeGatesEnabled()) {
+    const shellGateInput = (): Parameters<typeof gateServedShellLesson>[1] => {
       const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
-      const gate = await gateServedShellLesson(db, {
+      return {
         tenantId,
         learnerId,
         lesson: composed.lesson,
@@ -6432,9 +6437,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
         contentModel: provenance.contentModel,
         contentSource: provenance.contentSource,
+        // Audit V1/V2: judge the lesson against the contract objective of the
+        // served skill, with its role and the teacher's method lines. An
+        // open-topic serve pins no curriculum and claims none.
+        objectiveContext: openTopicServe
+          ? null
+          : servedObjectiveContextOf(instructionContract, { skillCode: effectiveSkillCode || composed.lesson.skillCode, graphSkillIds: servedGraphSkillIds }),
         signal: prepareDeadlineCtrl.signal,
         requestId: prepareRequestId,
-      });
+      };
+    };
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gate = await gateServedShellLesson(db, shellGateInput());
       gateTelemetry = gate.telemetry ?? null;
       if (gate.ok && gate.participationAdvisory) {
         learningRouteLog.logger.warn(
