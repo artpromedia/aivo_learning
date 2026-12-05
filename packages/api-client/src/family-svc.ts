@@ -3464,6 +3464,23 @@ export interface paths {
         patch: operations["updateCurriculumVersionMappings"];
         trace?: never;
     };
+    "/api/teacher/curriculum/versions/{versionId}/mappings/confirm-batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the proposed objective mappings in a curriculum version */
+        post: operations["confirmCurriculumMappingsBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teacher/curriculum/versions/{versionId}/archive": {
         parameters: {
             query?: never;
@@ -12699,6 +12716,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/family/internal/curriculum/units/{unitId}/material": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get bounded source material for a published curriculum unit */
+        get: operations["internalCurriculumUnitMaterial"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/family/learners/{learnerId}/weekly-highlights": {
         parameters: {
             query?: never;
@@ -17965,6 +17999,81 @@ export interface operations {
             };
             /** @description Default Response */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    confirmCurriculumMappingsBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                versionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    objectiveIds?: string[];
+                    all?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -36540,6 +36649,101 @@ export interface operations {
                         error: string;
                     } & {
                         [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    internalCurriculumUnitMaterial: {
+        parameters: {
+            query: {
+                tenantId: string;
+                objectiveId?: string;
+            };
+            header?: never;
+            path: {
+                unitId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        unitId: string;
+                        objectiveId: null | string;
+                        excerpts: {
+                            /** @enum {string} */
+                            kind: "passage" | "worked_example" | "practice_item" | "vocabulary" | "method";
+                            text: string;
+                            anchor: {
+                                documentId: string;
+                                page: null | number;
+                                section: null | string;
+                            };
+                            unitId: string;
+                            objectiveId: null | string;
+                            contentHash: string;
+                        }[];
+                        sourceVersionId: null | string;
+                        /** @enum {null|string} */
+                        degradedReason: "no_published_version" | "no_extracted_text" | "no_anchors" | "scan_pending" | "unavailable" | null;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
+                        unitId?: string;
+                        objectiveId?: null | string;
+                        excerpts?: Record<string, never>[];
+                        sourceVersionId?: null | string;
+                        degradedReason?: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error?: string;
                     };
                 };
             };
