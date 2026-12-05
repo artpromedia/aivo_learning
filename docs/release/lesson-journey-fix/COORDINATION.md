@@ -101,7 +101,7 @@ Ask the lead for a number before writing a migration.
 | CX5 | L2 | Codex | 3 | done | `fb8c6e9f` |
 | CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
 | CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
-| CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
+| CX8 | R4 (lookup) | Codex | 3 | done | `492f28bc` |
 | CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | todo | |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
@@ -162,3 +162,11 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - CX8 remains blocked on DV7. Local preparation commit `335d47b3` forwards country, region, and explicit instruction language available in existing records. Its 129-test brain-service run included PostgreSQL 16 coverage for persisted lookup fields. This commit is retained locally until DV7 can be verified against it.
 - Verification passed 326 AI service tests, 236 ML tests, and all 20 model-program truth tests. The unsigned candidate and the active signed suite records passed digest checks. Evaluation outputs were fixture-based.
 - From the AI service, the Wave 2 pytest command plus `tests/test_class_context_grounding.py tests/test_learner_history.py` passed. From `ml`, `python -m pytest -q -rs tests/test_curriculum_grounding_suite.py tests/test_eval_registry_suites.py tests/test_eval_registry_cli.py tests/test_teaching_evals.py tests/test_eval_suite_serving.py tests/test_serving_qualification.py tests/test_full_evaluation_comparison.py tests/test_qualification_run_package.py` passed. The repository check was `pnpm run audit:model-program-truth:test`.
+
+### Codex, 2026-12-05 UTC, CX8 after DV7
+
+- `492f28bc` (CX8) uses DV7's persisted country, region, and postal code alongside the explicit instruction language in `language_profiles`. The resolver, grade and summer lookups, pacing refresh, and pull-standards validation all forward the catalogue inputs. Pacing batches distinguish location and language in their lookup cache. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py:1976`, `services/brain-svc/src/brain_svc/services/next_grade.py:351`, `services/brain-svc/src/brain_svc/routes/curriculum.py:73`, `services/brain-svc/src/brain_svc/services/curriculum_validator.py:88`
+- International queries retain the stored postal code. US ZIP inference requires an exact ZIP or ZIP+4. Catalogue location evidence stays in the lookup, and the extraction prompt receives the validated standard codes. D4 governs any expansion of school curriculum selection to region-only evidence.
+- Verified DV7 `72788876` and follow-up `b484c8c7` on Devin's branch. Applied lead migration 0474 in local PostgreSQL 16 and confirmed that `learners.country` is nullable with no default.
+- A local England lookup pinned the UK curriculum with `GB`, `England`, and `en-GB`. The fixture served units for `Year-1` and returned empty content for normalized grade `1`. Native grade mapping is a separate input for CC8.
+- Brain verification passed 282 tests, including PostgreSQL fixtures. From `services/brain-svc`, the pytest run used `tests/test_curriculum_validator.py tests/test_generation_failure_isolation.py tests/test_bx10_lookup_wire.py tests/test_bx10_zip_tier.py tests/test_bx10_zip_tier_realdb.py tests/test_curriculum_resolver.py tests/test_ws2_calendar_holiday_fixes.py tests/test_bx08_lifecycle_realdb.py tests/test_bx08_break_target.py tests/test_bx08_break_target_realdb.py tests/test_ix03_lms_calendar_import_realdb.py tests/test_curriculum_assignment_tiers.py tests/test_curriculum_resolver_hardening.py`. The catalogue run passed 68 tests with `python -m pytest -q tests/test_jurisdiction.py tests/test_bx10_state_standards.py`. Ruff passed on the changed brain-service files.
