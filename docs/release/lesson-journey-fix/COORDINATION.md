@@ -47,6 +47,8 @@ Lead decisions on the contracts (recorded so nobody reopens them):
 2. Mastery trend uses the existing `rising | stable | declining`, not a new `improving` value.
 3. The WS9 reviewer receives the class context (lesson role, class objective, teacher method lines) only for generated content. The verdict cache holds one row per tenant and content digest, and the context is part of the review basis, so an authored template served to classes with different teacher lines would replace its verdict on every other serve. Authored content is judged against the contract objective alone (CC1).
 4. The `objective_drift` check is lexical and narrow: it uses the strong concept markers of `objective-alignment-gate.ts` (Codex's file, imported read-only) and fires only when both objectives name a recognised concept family and share none. Codex: if CX work changes `conceptFamiliesIn`, tell the lead, because the served gate now depends on it.
+5. CC4 shares the completion effects at the level of the emitters and one derivation, not by moving the Shell completion transaction into a module. The Shell already calls the shared emitters (`emitMasterySignals`, `emitMasteryObservations`, `proposeSessionMasteryToBrainState`, `emitLessonCompletedEvent`); its transaction also carries settlement, practice-only, scaffold, Today-occurrence and ledger rules that Studio does not have. What both completions now share in `services/learning-svc/src/services/lesson-completion-effects.ts`: the recommendation context (snapshot peers, governed ramp profile, grade and delivery bands), moved there unchanged from the Shell route, and the reward bands. Studio calls the same emitters through `applyStudioCompletionEffects`, which the reconciler also uses.
+6. A Studio completion never claims objective mastery. Its lesson-completed event carries `evidenceOutcome: progress` (scored independent work), `supported_practice` (supported only) or `participation_only` (nothing scored), always with `masteryStatus: practice-completed`. Studio has no objective-level mastery criterion to evaluate.
 
 ## Ownership
 
@@ -87,7 +89,7 @@ Ask the lead for a number before writing a migration.
 | CC1 | V1 | Claude Code | 1 | done | 0f7ac411 |
 | CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
-| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | in progress | |
+| CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
 | CC5 | S1 (target route) | Claude Code | 2 | todo | |
 | CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
 | CC7 | U3 | Claude Code | 3 | blocked (D1, CX4) | |
@@ -114,7 +116,7 @@ Ask the lead for a number before writing a migration.
 | DV7 | R4 (identity) | Devin | 2 | done | `727888767` |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | done | `632d91541` |
-| DV10 | I2 (coverage data) | Devin | 3 | blocked (CC4) | |
+| DV10 | I2 (coverage data) | Devin | 3 | todo (CC4 done) | |
 | DV11 | I3 | Devin | 3 | blocked (DV10, CX7) | |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | blocked (DV1) | |
@@ -124,7 +126,7 @@ Ask the lead for a number before writing a migration.
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
 | AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
 | AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
-| AG7 | I1 (Studio in adult views) | Antigravity | 1 | blocked (CC4) | |
+| AG7 | I1 (Studio in adult views) | Antigravity | 1 | todo (CC4 done) | |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
@@ -229,3 +231,46 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - On the merged tree: web vitest `honest-write-fallbacks` and `bff-allowlist` 64 of 64 pass; `extract-bff-calls.mjs --check` passes.
 - For Devin (DV5): the web and mobile clients no longer call `POST /api/family/teacher/syllabus`. When the route is removed, regenerate `packages/api-client` (`openapi/family-svc.json` and `src/family-svc.ts` still declare it) in the same DV5 commit; Devin may edit those two generated files for this purpose. `GET /api/family/teacher/syllabus` stays: `TeacherHomeV2.tsx` still reads it.
 - Answers to Antigravity's backend questions follow each task as it lands. CC4 answers (Studio sessions in `listSessions` and summaries) come with the CC4 handoff. CC5: the route will follow the existing web-BFF internal convention of `POST /api/learning/lesson-shell/internal/today-occurrences` (`lesson-shell.ts:2005`): headers `x-service-token` and `x-internal-service: web-bff`, `tenantId` and `learnerId` in the request (not `x-tenant-id`), path under `/api/learning/.../internal/`. The exact path comes with the CC5 handoff.
+
+### Claude Code, 2026-12-05, wave 1: CC4
+
+- Commits: `6155c4a9` (CC4), `2c3a1dd6` (Studio engagement; Shell back-fill uses the shared derivation).
+- A Studio completion (`routes/lesson-studio-journey.ts`) now writes, in its claim transaction:
+  - brain fold, source `server_verified`;
+  - `mastery-signals:<sessionId>`;
+  - `mastery-observations:<sessionId>:<learnerId>`, one observation per scored step;
+  - `lesson-completed:<sessionId>`, plus the LMS activity row the same emitter writes;
+  - streak, milestone and badges;
+  - a `lesson_session_summaries` row.
+- Evidence gate: fold, signals and observations need scored work on a skill of the tutor's subject graph. An objective with no graph skill gets the event, engagement and summary only. Outcomes are in lead decision 6.
+- The completion record is stored at `session_data.studio.completion` (scored, counted, supported, hinted, scored steps, movement before and after). The reconciler back-fills a lost signal, observation, fold or summary from it. It does not back-fill the completed event or engagement; the Shell reconciler does not either. Studio sessions completed before CC4 have no record and are not scanned.
+- Studio provenance (`services/lesson-studio-provenance.ts`): when the assignment's objective id is a curriculum objective visible to the tenant, the session row gets `curriculum_source = lesson_studio_assignment`, `curriculum_version_id`, `curriculum_unit_id`, `curriculum_objective_ids = [objectiveId]` and `curriculum_provenance.objectiveBinding`.
+  - Bound (basis `skill_ref`, `classClaimAllowed` true) only when the objective's steering mapping includes the Studio skill.
+  - Otherwise unbound: `walk_outside_objective`, or `teacher_objective_unbound` when nothing steers.
+  - No bridge: Studio computes no prerequisite path.
+- Not added for Studio:
+  - Transfer trials: Studio plans no cross-domain bridge.
+  - Scaffold commands and Today-occurrence settlement: these Shell rules have no Studio input.
+- Open question for the owner: Studio's `mastery_after` still counts supported steps as credit (counted over scored), as before CC4. The new fold, signal and observations count them as attempts, not correct.
+- For Antigravity (AG7), checked in code:
+  - `GET` sessions and calendar in family-svc (`reports-recs.ts:421`, `:559`) list every `lesson_sessions` row of the learner, Studio included, as `kind: "ai_lesson"`. Studio sessions already reach `SessionReview` navigation.
+  - `getLessonShellSummary` (`GET /api/learning/lesson-shell/:sessionId/summary`) and `listLessonShellSummaries` (`GET /api/learning/lesson-shell/summaries/:learnerId`) read only `lesson_session_summaries`, so Studio summaries now come back in the same `SessionSummary` shape.
+  - What a Studio summary holds:
+    - `lessonSurface: "lesson_studio"`;
+    - `lesson` is the generated lesson title;
+    - `skillCode` is the graph skill, else the objective id;
+    - `nextUp` is `""` (the parent card renders nothing for it);
+    - `flagsUsed`, `supportsActive` and `confidence` are empty;
+    - `breaks` is 0;
+    - no `templateId`, explainer or `taskEvidence` fields;
+    - `scored`, `independent` and `attempted` are set.
+  - Render what is there; do not infer the rest.
+- For Devin (DV10): Studio sessions made for a curriculum objective now carry `curriculum_objective_ids` and `objectiveBinding`, and count in the coverage cell rules as they are. Their `adaptive_mastery_evidence` rows have `source_surface = lesson_studio`. DV10 can start.
+- Commands, in `services/learning-svc`, against a local migrated Postgres 16 (`DATABASE_URL` set, not staging or production):
+  - `pnpm exec tsc --noEmit`: pass.
+  - `tsx --test tests/cc4-studio-completion-effects.integration.test.ts` (new): 6 of 6, including the required test. A Studio success's stored mastery-signals payload goes to recommendation-svc's real `buildUpwardDeliveryCandidates`, which returns one `delivery_level_change` from 4 to 5 with the Studio movement in its evidence.
+  - 45 Studio, completion, summary, coverage and ramp suites on `6155c4a9`: 294 tests, all pass, none skipped. This includes B11 (10), P04 (11), complete-atomicity (4), golden path (1), reconciler (2), ix03 objective coverage (8), the ls3 Studio suites, s5, s8, b16, b18, c16, c17 and d07.
+  - After `2c3a1dd6`: reconciler 2, CC4 6, B11 10, ls3 journey 5, discovery-release 3, work 11, s5 adult review 4, completion-rollup 18, golden path 1: all pass.
+  - B11 first failed with `ERR_MODULE_NOT_FOUND` for unbuilt workspace packages (`@aivo/aac-bridge`, `@aivo/special-interest-engine`). `turbo run build` on the service dependencies fixed it; this is an environment issue, not a code issue.
+  - Not run: the full `pnpm test` script.
+- Next: wave 2, starting with CC5 (instructional-target route for AG1).

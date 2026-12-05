@@ -37,6 +37,8 @@ import { readFileSync } from "node:fs";
 import { and, eq, sql } from "drizzle-orm";
 import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lessonStudioReviews } from "@aivo/db";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
+import type { StudioCompletionRecord } from "./lesson-completion-effects.js";
+import { studioCurriculumColumns } from "./lesson-studio-provenance.js";
 import { timingSafeEqualString } from "@aivo/security";
 import {
   LESSON_ERROR_CONTRACT,
@@ -629,6 +631,8 @@ export interface StudioSessionData {
     steps: Record<string, unknown>;
     updatedAt: string;
     completedAt: string | null;
+    /** CC4: what the completion established, written with the COMPLETED claim (read by the reconciler). */
+    completion?: StudioCompletionRecord;
   };
 }
 
@@ -726,6 +730,9 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
   const objective = current.objective as StudioObjective;
   const tutorSku = TUTOR_KEY_TO_SKU[current.tutorSlug as TutorKey] ?? current.tutorSlug;
   const accepted = ctx.accepted;
+  // CC4 (I1): the curriculum objective the assignment was made for, so the
+  // teacher's objective coverage counts the Studio lesson (null: not a curriculum objective).
+  const curriculum = await studioCurriculumColumns(tx, { tenantId: current.tenantId, learnerId: current.learnerId, objective });
   const sessionData: StudioSessionData = {
     format: LESSON_STUDIO_FORMAT,
     studio: {
@@ -788,6 +795,7 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
       sessionData,
       taskOccurrenceId: current.taskOccurrenceId,
       assignmentId: current.assignmentId,
+      ...(curriculum ?? {}),
     })
     .returning({ id: lessonSessions.id });
   const superseded = Array.isArray(current.supersededGenerations) ? [...(current.supersededGenerations as unknown[])] : [];

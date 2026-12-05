@@ -344,7 +344,6 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
-  buildRampCurrentProfile,
   emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
@@ -488,8 +487,8 @@ import {
   deriveSkillEvidenceState,
   generationCurrentMastery,
   masteredSkillIdsFrom,
-  snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
+import { deriveRecommendationSignalContext, rewardBandsFor } from "../services/lesson-completion-effects.js";
 import { loadBaselinePrerequisiteEvidence } from "../services/baseline-skill-evidence.js";
 import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
@@ -10033,95 +10032,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           guided: s.guided,
         }),
       );
-      // Snapshot peers from durable session evidence: the best masteryAfter
-      // each PREVIOUSLY-taught skill reached (same source the sequencer
-      // trusts). Three sessions on three skills → the third completion
-      // carries 1 movement + 2 snapshots = the 3 distinct skills the upward
-      // rule requires.
-      // WS5 (R07): snapshots carry each skill's CURRENT evidence (the
-      // canonical per-skill state's latest observation), never its
-      // best-ever score — a credible regression lowers the snapshot.
-      const pastSessions = await db
-        .select({ masteryAfter: lessonSessions.masteryAfter, completedAt: lessonSessions.completedAt })
-        .from(lessonSessions)
-        .where(and(
-          eq(lessonSessions.learnerId, row.learnerId),
-          eq(lessonSessions.tutorSku, row.tutorSku),
-          eq(lessonSessions.status, "COMPLETED"),
-        ))
-        .orderBy(desc(lessonSessions.completedAt))
-        .limit(25);
-      const pastEvidence = deriveSkillEvidenceState(
-        pastSessions as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
-        { now },
-      );
-      // Only REAL graph nodes ride as snapshot signals: a practice_only
-      // homework frame's display key ("Guided homework support") and an
-      // open-topic `open:<slug>` key are durable masteryAfter evidence, but
-      // neither is a skill — lifting them here let a homework label count
-      // toward the upward delivery rule's distinct-skill floor (launch
-      // red-team review, confirmed P2).
-      const snapshotSubject = shellData.tutorSlug
-        ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
-        : null;
-      const subjectGraphsList = snapshotSubject ? graphsForSubject(snapshotSubject) : [];
-      const subjectGraphIds = new Set(
-        subjectGraphsList.flatMap((g) => g.skills.map((sk) => sk.id)),
-      );
-      const subjectGraphBandById = new Map<string, string>(
-        subjectGraphsList.flatMap((g) => g.skills.map((sk) => [sk.id, sk.gradeBand] as const)),
-      );
-      for (const sm of signalMovements) {
-        const band = subjectGraphBandById.get(sm.skillId);
-        if (band) sm.skillGradeBand = band;
-      }
-      const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
-        .filter(
-          ([skill, score]) =>
-            subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
-        )
-        .map(([skillId, score]) => ({
-          skillId,
-          score: Math.min(1, score / 100),
-          ...(subjectGraphBandById.has(skillId)
-            ? { skillGradeBand: subjectGraphBandById.get(skillId) }
-            : {}),
-        }));
-
-      const rawAlignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
-      // WS1.5: Read the SAME governed placement overlay the planner uses
-      // (alignmentWithGovernedPlacements), never raw learners.curriculum_alignment alone.
-      const rampProfileLookup = await lookupGoverningProfile(db, {
+      // Snapshot peers, the governed ramp profile and the grade/delivery
+      // band annotations (WS5 R07, WS1.4, WS1.5): one derivation shared with
+      // the Studio completion and the reconciler (lesson-completion-effects).
+      const {
+        pastEvidence,
+        snapshots,
+        currentProfile: rampCurrentProfile,
+      } = await deriveRecommendationSignalContext(db, {
         tenantId: row.tenantId,
         learnerId: row.learnerId,
+        tutorSku: row.tutorSku,
+        tutorSlug: shellData.tutorSlug,
+        subjectKey,
+        sessionSkills,
+        signalMovements,
+        learner: learnerRow,
+        now,
       });
-      const rampGovernedPlacements =
-        rampProfileLookup.status === "approved"
-          ? ((rampProfileLookup.revision.academicPlacements ?? null) as Parameters<
-              typeof alignmentWithGovernedPlacements
-            >[1])
-          : null;
-      const [profileNow] = await db
-        .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
-        .from(learnerProfiles)
-        .where(eq(learnerProfiles.learnerId, row.learnerId));
-      const baselineCompletedAt = profileNow?.baselineCompletedAt
-        ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
-        : undefined;
-      const rampCurrentProfile = buildRampCurrentProfile({
-        rawAlignment: rawAlignmentNow,
-        academicPlacements: rampGovernedPlacements,
-        learnerGradeLevel: learnerRow?.gradeLevel ?? null,
-        baselineCompletedAt,
-      });
-      const currentSubjectDeliveryBand =
-        (subjectKey ? rampCurrentProfile.deliveryLevels?.[subjectKey] : undefined) ??
-        rampCurrentProfile.deliveryLevel;
-      if (currentSubjectDeliveryBand) {
-        for (const sm of signalMovements) {
-          sm.deliveryBand = currentSubjectDeliveryBand;
-        }
-      }
 
       // Mastery-evidence inputs (spec §12/§16) — read-only lookups for both
       // governed completion projection (G3) and transactional writes below.
@@ -10353,18 +10281,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // SERVER-GRADED evidence — independent vs supported counts, the graph
       // skills, first-evidence detection against the durable per-skill
       // state, and the delivery-vs-grade bands for the on-grade bonus.
-      const alignmentForRewards = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
-      const rewardDeliveryBand =
-        (subjectKey &&
-          alignmentForRewards.delivery_levels &&
-          typeof alignmentForRewards.delivery_levels === "object" &&
-          typeof (alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] === "string"
-            ? ((alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] as string)
-            : null) ??
-        (typeof alignmentForRewards.delivery_level === "string" ? alignmentForRewards.delivery_level : null);
-      const rewardGradeBand =
-        (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
-        (learnerRow?.gradeLevel ?? null);
+      const { deliveryBand: rewardDeliveryBand, gradeBand: rewardGradeBand } = rewardBandsFor(learnerRow, subjectKey);
       const lessonCompletedPayload: LessonCompletedEventPayload = {
         completionId: deriveCompletionId(row.tenantId, row.learnerId, sessionId),
         masteryStatus: derivedCompletion.masteryStatus,
@@ -10853,9 +10770,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               shellData.supportLedger?.readiness.status === "blocked_recoverable",
             templateGradeBand:
               probeTemplate?.gradeBand ?? shellData.placementProbe.deliveryLevel ?? undefined,
-            enrolledBand:
-              (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
-              learnerRow?.gradeLevel ?? null,
+            // The enrolled band is the reward grade band (raw grade_band, else grade level).
+            enrolledBand: rewardGradeBand,
           });
           if (probeBand) {
             await applyPlacementProbeResult(tx, learningRouteLog.logger, {

@@ -31,7 +31,17 @@ import { eq, and, ne } from "drizzle-orm";
 import { lessonSessions, lessonShellEvents } from "@aivo/db";
 import { completeUsageForLessonSession } from "@aivo/entitlement-runtime";
 import { LESSON_JOURNEY_CONTRACT, journeyStepStateFor, studioCheckStatusFor, type LessonJourneyDocument } from "@aivo/lesson-studio";
+import { canonicalSubjectKey } from "@aivo/scoring";
 import { persistMasteryEvidence } from "../services/adaptive-lesson-planner.js";
+import { recordLessonEngagement } from "../services/completion-rollup.js";
+import {
+  applyStudioCompletionEffects,
+  deriveRecommendationSignalContext,
+  studioCompletionRecord,
+  studioCompletionSessionOf,
+  studioLearnerFacts,
+  type StudioScoredStep,
+} from "../services/lesson-completion-effects.js";
 import type { StudioSessionData } from "../services/lesson-studio-generation.js";
 import type { StudioObjective, StudioPlanRecord } from "../services/lesson-studio-plan.js";
 import { STUDIO_ADVANCE_EVENT, STUDIO_COMPLETION_EVENT, currentReceipt, ledgerOf, stepAdvanceable, type StudioStepFacts } from "../services/lesson-studio-work.js";
@@ -134,6 +144,7 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
     let supported = 0;
     let hinted = 0;
     const perStep: Array<{ occurrenceId: string; status: string | null; counts: boolean; scorer: string | null }> = [];
+    const scoredSteps: StudioScoredStep[] = [];
     for (const [index, occ] of ctx.occurrences.entries()) {
       const stepLedger = ledgerOf(nextStudio.steps, occ);
       const receipt = stepLedger.checked && stepLedger.checked.workDigest === stepLedger.workDigest ? stepLedger.checked.receipt : null;
@@ -142,18 +153,46 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
       if (!receipt || !scorer || (ctx.evidence[index] ?? "review") !== "review") continue;
       if (receipt.status !== "independent" && receipt.status !== "supported" && !(receipt.status === "submitted" && receipt.reasonCode === "criteria_not_met")) continue;
       scored += 1;
+      scoredSteps.push({ occurrenceId: occ, status: receipt.status, counts: Boolean(receipt.countsTowardMastery), hintUsed: Boolean(stepLedger.checked?.hintUsed) });
       if (receipt.countsTowardMastery) {
         counted += 1;
         if (receipt.status === "supported") supported += 1;
         if (stepLedger.checked?.hintUsed) hinted += 1;
       }
     }
+    // CC4: the learning effects a Shell completion leaves (fold, signals,
+    // observations, lesson-completed event, adult summary), from the same
+    // scored steps. The record is persisted with the claim so the reconciler
+    // re-applies a lost effect with the same numbers.
+    const subjectKey = canonicalSubjectKey(row.subject) ?? canonicalSubjectKey(planRecord.subjectSlug ?? "") ?? undefined;
+    const learner = await studioLearnerFacts(tx, ctx.assignment.learnerId);
+    const signalContext = await deriveRecommendationSignalContext(tx, {
+      tenantId: ctx.assignment.tenantId,
+      learnerId: ctx.assignment.learnerId,
+      tutorSku: row.tutorSku,
+      tutorSlug: ctx.assignment.tutorSlug,
+      subjectKey,
+      sessionSkills: new Set([objective.graphSkillId ?? skillId]),
+      signalMovements: [],
+      learner,
+      now,
+      excludeSessionId: ctx.lessonSessionId,
+    });
+    const completion = studioCompletionRecord({
+      skillId,
+      graphSkillId: objective.graphSkillId ?? null,
+      lessonTitle: ctx.stored.lesson.title || objective.text,
+      attempted: perStep.filter((s) => s.status !== null).length,
+      scoredSteps,
+      context: signalContext,
+    });
+    const completedData: StudioSessionData = { ...nextData, studio: { ...nextStudio, completion } };
     const [claimed] = await tx
       .update(lessonSessions)
       .set({
         status: "COMPLETED",
         completedAt: now,
-        sessionData: nextData,
+        sessionData: completedData,
         xpEarned: counted * 10,
         masteryAfter: scored > 0 ? { [skillId]: Math.round((100 * counted) / scored) } : {},
       })
@@ -177,6 +216,16 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
           modelVersion: ctx.generation.modelVersion.slice(0, 120),
         });
       }
+      await applyStudioCompletionEffects(tx, learningRouteLog.logger, {
+        session: studioCompletionSessionOf(row, ctx.assignment.tutorSlug, now),
+        learner,
+        record: completion,
+        context: signalContext,
+        subjectKey,
+      });
+      // Streak, milestone and badges, committed with the claim as the Shell
+      // completion does (the parent home week strip reads the milestone).
+      await recordLessonEngagement(tx, learningRouteLog.logger, { learnerId: ctx.assignment.learnerId, subject: row.subject, sessionId: ctx.lessonSessionId, now });
       await tx.insert(lessonShellEvents).values({
         lessonSessionId: ctx.lessonSessionId,
         tenantId: ctx.assignment.tenantId,
@@ -189,7 +238,7 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
       });
       completedSessionId = ctx.lessonSessionId;
     }
-    return journeyDocumentFor(ctx, nextData, "advanced");
+    return journeyDocumentFor(ctx, completedData, "advanced");
   });
   if (completedSessionId) {
     // Usage metering closes after the claim, as the lesson-shell completion does (best effort; it has its own sweeper).
