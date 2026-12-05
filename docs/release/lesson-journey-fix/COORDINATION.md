@@ -97,7 +97,7 @@ Ask the lead for a number before writing a migration.
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
 | CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
 | CC5 | S1 (target route) | Claude Code | 2 | done | see handoff log |
-| CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
+| CC6 | U1, U2, S6 | Claude Code | 2 | in progress (Lesson Shell material `102f3e5a`; Studio parity open) | `102f3e5a` |
 | CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
 | CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
 | CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`, next-unit fill `c5a209da`; event invalidation waits on Devin's drain routing) | `9f03bfee`, `c5a209da` |
@@ -685,3 +685,12 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - "Today" for the due check is the UTC date, so in a timezone far from UTC a row filled ahead becomes due up to a day early or late.
 - Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc9-reserve-curriculum-check` 10/10, whose fill-ahead case fails with the due-day rules removed; `lesson-reserve.integration` 25/25; `ws6-reserve-rls-offline` 11/11; `ws6-reserve-envelopes-sync` 3/3; `lesson-reserve-deadline` 1/1; `lesson-reserve-generate` 2/2; `lesson-shell-curriculum` 6/6; `cc11-taught-curriculum-pins` 4/4; `check-manifest` (cc9 minCases raised to 10) and both no-bypass gates.
 - CC9 now waits only on event-driven invalidation, which needs Devin's `learning-svc` audience in the family and identity outbox drains (request in the CC9 part one entry).
+
+### Claude Code, 2026-12-05 05:20 UTC, CC6 part one: teacher material in Lesson Shell generation
+
+- Hourly check: no new commits on the Codex, Devin or Antigravity branches.
+- `102f3e5a`: Lesson Shell generation fetches the teacher's material for the unit and objective the lesson teaches from Devin's DV1 route (`GET /api/family/internal/curriculum/units/:unitId/material`, header `x-internal-key`) and sends it to ai-svc as `curriculum_context.teacher_material` in Codex's wire shape (`teacherMaterialWire`, quoted as inert data by CX3). The excerpts pass through `capTeacherMaterial`. Each excerpt's kind and content hash join the script grounding key, so a lesson written from one version of the material is not served for another.
+  - Only a lesson that teaches the unit objective gets material: no class-objective binding, or a `bound` one. Bridge and unbound practice lessons get none, so the material cannot make a lesson look like a class objective it does not teach. That case stays with CC7 and D1.
+  - Off unless `LEARNING_TEACHER_MATERIAL=on`. learning-svc also needs `FAMILY_SVC_URL` and `INTERNAL_SERVICE_KEY` (or `INTERNAL_SERVICE_TOKEN`), which the helm values do not set for learning-svc yet. A missing setting, a refusal, a timeout (1.5 s) or a body that does not parse gives no material, and the lesson is generated as before.
+- Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc6-teacher-material` 6/6, whose end-to-end case (reserve fill through the prepare route to the ai-svc request) fails with the cell wiring removed; `lesson-script-generator` 22/22; `lesson-script-generator-grounding` 10/10; `r04-cache-identity` 4/4; `bx06-objective-binding` 15/15; `sg08-teacher-constraints-generation` 6/6; `cre-generated-only-readiness` 7/7; `c9-generated-activity` 16/16; `c9-generated-activity-prompt-examples` 46/46; `cre-iep-goal-summary` 20/20; `c9-studio-task` 7/7; `lesson-metrics` 4/4; `cc9-reserve-curriculum-check` 10/10; `check-manifest` (`cc6-teacher-material` registered, shard 3, minCases 6) and both no-bypass gates.
+- CC6 part two (Studio sends the same grounding block: unit, teacher constraints, lesson role, source anchor and material) is next.
