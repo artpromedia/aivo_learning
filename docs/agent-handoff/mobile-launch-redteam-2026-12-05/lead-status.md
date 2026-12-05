@@ -49,14 +49,14 @@ A7 tells Devin to show check-ins on the parent's `LearnerDetail` through engagem
 
 ## Decisions needed from a human
 
-The plan asks for these before the merge. Neither agent is blocked by them. D3 is decided.
+The plan asks for these before the merge. Neither agent is blocked by them. D3 is decided; D7 is answered for launch.
 
 | ID | Question | What the lead does with the answer |
 |---|---|---|
 | D1 | Which configuration ships: account entry v2, activation v2, unified studio, and the per-tenant learner stage v1 flag? | Sets which flag states the device checks cover. RT-01 must be fixed either way. |
 | D2 | Apple Kids Category and Google Designed for Families: yes or no? | Yes makes RT-21 a P0 and needs Antigravity's parental gate on every link out and every purchase. It also makes `SYSTEM_ALERT_WINDOW` (RT-25) a review risk. |
 | D3 | **Decided 2026-12-05:** keep Special Needs in the learner menu and fix all four tabs to launch quality, per RT-04 and Devin item A7. | Recorded in `README.md` and `handoff-devin.md` at `70385d35`. The device checks now include each Special Needs tab. |
-| D7 | Has any production OTA already been published from `mobile.yml`? Is there an EAS environment on expo.dev? | If an OTA was published, installed apps may already be running without Clerk. That needs a corrective OTA from the fixed workflow as soon as the release operator can dispatch it. |
+| D7 | **Answered 2026-12-05:** treat it as if no production OTA has been published from `mobile.yml`. Whether an EAS environment exists on expo.dev is still open, but the RT-45 fix does not depend on it: OTA values come from `eas.json`. | No corrective OTA is needed. The first production OTA must come from the fixed workflow, after one production-like OTA to an internal channel confirms that sign-in still offers Clerk (plan section 5). If the project moves to Expo SDK 55, `eas update` will require `--environment`, and that open half of D7 must be settled first. |
 | D8 | Does the Lesson Lock device-admin receiver belong in the Play build? (Now informed by `lead-rt25-android-manifest.md`.) | Decides the manifest-trim change, which needs a store build. |
 
 ## Next steps
