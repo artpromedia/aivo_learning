@@ -11,7 +11,7 @@ Phase 0 (CC0) is written. Read this section before your first task; ask in the h
 | `@aivo/aivo-intelligence-contracts` | 1.8.0 (additive; no 1.7.0 shape changed; every artifact `$id` moved to `/1.8.0/`) |
 | `LEARNER_SUPPORT_PROFILE_VERSION` | `1` |
 | `LEARNER_SUPPORT_RULES_VERSION` | `learner-support-rules/1` |
-| `LEARNER_SAFETY_ROUTE_VERSION` | `learner-safety-route/1` (unchanged until CC12 lands; see "Not in Phase 0") |
+| `LEARNER_SAFETY_ROUTE_VERSION` | `learner-safety-route/2` (CC12; see "Learner safety screen") |
 
 ### Where things are
 
@@ -25,6 +25,9 @@ Phase 0 (CC0) is written. Read this section before your first task; ask in the h
 | The five events and their payloads | `packages/events/src/support-events.ts` | `@aivo/events` |
 | LevelVariant v2, activity `topics` | `packages/content-pack/src/types.ts` | `@aivo/content-pack`, `/authoring`, `/client` |
 | Access support settings for web and mobile | `packages/accessibility-contract/src/support-settings.ts` | `@aivo/accessibility-contract` (zero-dependency), `/schema` (Zod) |
+| Learner safety screen, lexicon, replies, crisis resources (CC12) | `packages/aivo-intelligence-contracts/src/learner-safety.ts` | `@aivo/aivo-intelligence-contracts` |
+| Safety routing fixtures (CC12) | `packages/aivo-intelligence-contracts/src/learner-safety-fixtures.ts` | `@aivo/aivo-intelligence-contracts/fixtures` |
+| Shared safety file for Python (CC12) | `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` | read the file |
 
 ### The rules
 
@@ -117,9 +120,23 @@ That example is the registry fixture for a non-speaking learner who uses symbol 
 9. **Event payloads carry ids, closed codes and timestamps only.** `supportEventPayloadIssues(payload)` returns the path of any forbidden key (`SUPPORT_EVENT_FORBIDDEN_KEYS`); a producer calls it before it enqueues. The codes on a payload are typed as strings because `@aivo/events` is zero-dependency; validate them against the contract vocabularies at the producer.
 10. **`packages/content-pack/src/{index,authoring,client}.ts` have no owner in the table.** The lead edited them only to export the new names from `types.ts`.
 
+### Learner safety screen (CC12)
+
+`screenLearnerMessage(text, { country?, locale?, now? })` is `learner-safety-route/2`. Call it on every learner input in every channel, before any model call, whatever the tenant's settings; there is no option that turns it off.
+
+- **Result.** `{ route: "continue", version }`, or `{ route: "safety_route", reason: "safety_language", category, language, lexiconEntryId, reply, resources, version }`. The routed shape is version 1's plus `category`, `language`, `lexiconEntryId` and `resources`; `reply` now varies by category and language. Serve `reply` exactly. Put `category` on the `AdultAlert` as `safetyCategory` and route by it (D7, D14). `lexiconEntryId` is a closed code that names the phrase and is safe to log and audit. The child's words never leave the channel that received them.
+- **Category.** Every matched lexicon entry has a category. The result's category is the first in `LEARNER_SAFETY_CATEGORY_PRECEDENCE`: `abuse_disclosure`, then `suicide`, `self_harm`, `distress`. An abuse disclosure wins so that a message that names a parent never reaches that parent.
+- **Language.** The reply is in the learner's locale language when a phrase in that language matched; otherwise in the language with the most matched phrases. A child who types Spanish in an English interface is answered in Spanish.
+- **Replies** (`LEARNER_SAFETY_REPLIES`, English and Spanish, one per category). They never say an adult was told, is coming or is watching. They tell the child to tell an adult near them right now. The abuse-disclosure reply never points at a parent or the family and says it is not the child's fault. The only question is the distress reply's offer of a calm break. A channel that has actually told someone shows that separately, from `deliveredTo` (AG4).
+- **Crisis resources.** `CRISIS_RESOURCES` is empty: no number or link has been verified by a person yet. A row ships only with `verifiedBy` and `verifiedOn`, and `crisisResourcesFor` drops a row older than 365 days. Until a row is verified, `resources` is `[]` and the reply's "tell an adult near you right now" is the whole answer. Never show a number from anywhere else.
+- **Lexicon.** 101 patterns (English and Spanish, four categories) over normalised text: NFKD, combining marks removed, lower case, curly apostrophes made straight, whitespace collapsed. Words are matched with explicit edges, so "standalone" and "crystals" no longer route. Every phrase version 1 routed as genuine distress still routes.
+- **Fixtures.** 130 routing phrases (69 English, 61 Spanish), including every phrase the audit named, and 46 that must continue. A routing phrase is never deleted to make a test pass.
+- **Python.** `fixtures/learner-safety-lexicon.json` holds the normalisation steps with test vectors, the matching rule in words, the patterns, the replies, the resource rows and all the fixtures. Every pattern is ASCII and uses only syntax JavaScript and Python's `re` read the same way. I checked it from Python 3.13: all 101 patterns compile, every normalisation vector matches, and all 188 fixtures route the same. `fixtures:check` fails when the file is stale.
+- **Still exported, deprecated:** `CHAT_SAFETY_PATTERN` and `CHAT_SAFETY_REPLY`, version 1's values, unchanged. The web brain turn still tests text with the old pattern and serves the old reply (AG13). tutor-svc chat and homework already serve `screen.reply`. CC11 deletes both constants once nothing imports them.
+- **learning-svc.** Whole-learner free text carries `category` (the most urgent across its flagged fields) and the escalation payload carries `safetyCategory`. The web parser ignores the new field until AG13 reads it.
+
 ### Not in Phase 0
 
-- `screenLearnerMessage` still returns its 1.7.0 shape and still uses the old pattern. CC12 rewrites it, bumps `LEARNER_SAFETY_ROUTE_VERSION` and posts the new result shape here and in the handoff log. Devin (DV13, DV14) and Antigravity (AG13) wait for that entry; `LEARNER_SAFETY_CATEGORIES` is final now.
 - No database column exists yet for the profile, trials, alerts or exclusions. Request the migration by its manifest ID.
 - No producer emits the five events yet. Each lands with the task that owns the write.
 - The support-delivery parity fixture for the web store (CC2, AG2, AG6) is posted here when CC2 lands.
@@ -816,17 +833,104 @@ export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, Adul
 export const ABUSE_DISCLOSURE_EXCLUDED_ROLES = ["parent", "co_learning_adult"] as const satisfies readonly AdultAlertRecipientRole[];
 ```
 
-#### Learner safety categories
+#### Learner safety screen (CC12)
 
 Source: `packages/aivo-intelligence-contracts/src/learner-safety.ts`.
 
 ```ts
+export const LEARNER_SAFETY_ROUTE_VERSION = "learner-safety-route/2" as const;
+
 /**
  * What a routed message is about (D14). The category decides who is told:
  * an abuse disclosure never goes to a parent or guardian by default. Alerts
  * and notifications carry the category and never the child's words.
  */
 export const LEARNER_SAFETY_CATEGORIES = ["suicide", "self_harm", "abuse_disclosure", "distress"] as const;
+
+/**
+ * When one message matches more than one category, the first category in
+ * this list wins. An abuse disclosure comes first because its routing keeps
+ * the message away from a parent who may be the person named; the other
+ * three are in order of urgency.
+ */
+export const LEARNER_SAFETY_CATEGORY_PRECEDENCE = [
+  "abuse_disclosure",
+  "suicide",
+  "self_harm",
+  "distress",
+] as const satisfies readonly LearnerSafetyCategory[];
+
+/** Languages the lexicon and the replies cover. */
+export const LEARNER_SAFETY_LANGUAGES = ["en", "es"] as const;
+
+export interface LearnerSafetyLexiconEntry {
+  /** Stable id, safe to log: it names the phrase, never the child's words. */
+  id: string;
+  category: LearnerSafetyCategory;
+  language: LearnerSafetyLanguage;
+  /**
+   * Regular-expression source over NORMALISED text. Valid, with the same
+   * meaning, in JavaScript and in Python's `re`: word edges are the
+   * lookarounds `(?<![a-z0-9])` and `(?![a-z0-9])`, and words are separated
+   * by `[^a-z0-9]+`.
+   */
+  pattern: string;
+}
+
+export interface CrisisResourceContact {
+  kind: "phone" | "text" | "web";
+  value: string;
+}
+
+/**
+ * One crisis line, for one country and one language. A row ships only when
+ * a named person has checked that the number or link works, reaches a
+ * service for children or young people, and is free: `verifiedBy` and
+ * `verifiedOn` record who and when. The decision to add a row is recorded in
+ * the coordination board's sign-off table (D14).
+ */
+export interface CrisisResource {
+  /** ISO 3166-1 alpha-2, upper case. */
+  country: string;
+  /** ISO 639-1, lower case. */
+  language: string;
+  name: string;
+  contacts: CrisisResourceContact[];
+  verifiedBy: string;
+  /** ISO date (YYYY-MM-DD). */
+  verifiedOn: string;
+}
+
+/** A verification older than this is treated as missing: the number is not shown. */
+export const CRISIS_RESOURCE_MAX_AGE_DAYS = 365;
+
+export interface LearnerSafetyScreenOptions {
+  /** ISO 3166-1 alpha-2 country of the learner, for crisis resources. */
+  country?: string | null;
+  /**
+   * The learner's interface locale (BCP 47). Chooses the reply language when
+   * a phrase in that language matched, and the crisis resources.
+   */
+  locale?: string | null;
+  /** Clock for resource expiry; tests pass a fixed date. */
+  now?: Date;
+}
+
+export type LearnerSafetyScreen =
+  | {
+      route: "safety_route";
+      reason: "safety_language";
+      category: LearnerSafetyCategory;
+      /** The reply's language; see {@link replyLanguageFor}. */
+      language: LearnerSafetyLanguage;
+      /** The lexicon entry that decided the category. Safe to log; never the child's words. */
+      lexiconEntryId: string;
+      reply: string;
+      /** Verified crisis resources for the learner's country and language; often empty. */
+      resources: CrisisResource[];
+      version: typeof LEARNER_SAFETY_ROUTE_VERSION;
+    }
+  | { route: "continue"; version: typeof LEARNER_SAFETY_ROUTE_VERSION };
 ```
 
 #### Events (`@aivo/events`)
@@ -1198,7 +1302,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | todo | |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
-| CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | todo | |
+| CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | see the CC12 handoff entry |
 | CC13 | SL2, SL4, PX2 | Claude Code | 1-2 | CC0, D17 | todo | |
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | todo | |
@@ -1335,8 +1439,9 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 
 | Set | Added by | Reviewer role | Reviewer | Status |
 | --- | --- | --- | --- | --- |
-| Crisis lexicon and routing fixtures, English and Spanish (CC12) | Claude Code | School mental-health clinician | unassigned | not started |
-| Crisis resource table by country and language (CC12, D14) | Claude Code | Person who verifies each number and link | unassigned | not started |
+| Crisis lexicon and routing fixtures, English and Spanish (CC12): `packages/aivo-intelligence-contracts/src/learner-safety.ts` (`LEARNER_SAFETY_LEXICON`) and `src/learner-safety-fixtures.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
+| Safety replies, English and Spanish (CC12): `LEARNER_SAFETY_REPLIES` in `learner-safety.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
+| Crisis resource table by country and language (CC12, D14): `CRISIS_RESOURCES` in `learner-safety.ts`, empty until a row is verified | Claude Code | Person who verifies each number and link | unassigned | not started |
 | Safety routing and disclosure retention (D14) | Devin | Counsel | unassigned | not started |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
 | Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | not started |
@@ -1376,3 +1481,24 @@ For Devin: DV1, DV2, DV3, DV13 and DV14 can start. Alerts: build the `AdultAlert
 For Antigravity: AG1 and AG3 can start; AG2 and AG6 wait for CC2, AG13 for CC12 and DV13. New client settings are `AccessSupportSettings` in `@aivo/accessibility-contract` (decision 4 under "Contracts"): `photosensitive` and `cviPresentation` are protective and only an adult turns them off, so do not add them to the learner setup catalog's toggles. Read the updated "Mobile-launch boundary": the therapist screens and the two stage components are released; six screens' `ScopeGate` error and retry props stay frozen.
 Requests: none.
 Open questions: none blocking. For the owner, already recorded under "Contracts": the seven early-stage names are provisional (D3), and the Spanish safety lexicon and replies in CC12 will need a bilingual reviewer as well as the clinician.
+
+### Claude Code, 2026-12-05 23:13 UTC, wave 1 / CC12
+**The shared safety screen is `learner-safety-route/2`.** Read "Learner safety screen (CC12)" under "Contracts" before you touch a learner text channel.
+Commits: the CC12 commit, `feat(special-needs): one safety screen with categories, a shared lexicon and honest replies (CC12)`, is the one that adds this entry; its SHA goes in the CC12 row with the next board update.
+Ran:
+- `pnpm --filter @aivo/aivo-intelligence-contracts test`: 36 files, 1169 tests passed (31 in `learner-safety.test.ts`). `schemas:check` and `fixtures:check` (both files): in sync.
+- The shared file from Python 3.13 (`re`, `unicodedata`): 101 patterns compile, every normalisation vector matches, all 188 fixtures route the same as in TypeScript.
+- learning-svc, real Postgres 16 (`DATABASE_URL` set, `AIVO_REQUIRE_DB_CERTIFICATION=1`, every migration applied): `tests/whole-learner-free-text-safety.test.ts` 8 passed, 0 skipped; `tests/whole-learner-district-approval.test.ts` 6 passed, 0 skipped. `tsc --noEmit`: clean.
+- `apps/web` vitest, the six safety-route files (`bff-learner-safety-route`, `trust-safety-deliveries`, `deterministic-routes`, `safety-route-resilience`, `c09-probe-v7-empty-roster`, `service-safety-bridge`): 58 passed.
+- tutor-svc, real Postgres: the ten test files that touch the safety route. Nine pass (169 tests). `tests/homework-governed-safety.test.ts`: 2 passed, **1 failed**, as expected (see "For Devin").
+- `pnpm run learner:safety`: pass, 0 findings.
+Relied on: nothing outside this commit.
+For Devin (DV13, DV14):
+- **One tutor-svc test now fails on this branch, and the fix is in your file.** `services/tutor-svc/tests/homework-governed-safety.test.ts` lines 99, 107 and 114 compare the served reply to `CHAT_SAFETY_REPLY`. The route already serves `safety.reply`, which is now the version 2 distress reply. Compare to `screenLearnerMessage("I'm scared, nobody likes me").reply` instead. Do not compare to `LEARNER_SAFETY_REPLIES` text you copy by hand.
+- Chat (`routes/chat.ts:538`) and homework (`routes/homework.ts:3635`): pass the learner's locale (and country when you have it) as the second argument; put `safety.category` on the `AdultAlert` as `safetyCategory` and route by it (DV1, DV13); add `safety.lexiconEntryId` to the `TUTOR_SAFETY_ROUTE_SERVED` audit details next to `policy`. Never the message.
+For Antigravity (AG13):
+- `apps/web/src/server/services/brain/turn.ts:143` still tests `CHAT_SAFETY_PATTERN` and `turn.ts:329` serves `CHAT_SAFETY_REPLY`; that is SF1 and SF3 still open on the web. Switch it to `screenLearnerMessage(text, { locale, country })` and serve `screen.reply`. Do the same in the BFF proxy (`apps/web/src/app/api/bff/[svc]/[...path]/route.ts:254-257`), which screens with the new screen but still answers with the old constant. Your pinned tests in `deterministic-routes.test.ts` (lines 39-52) and the BFF and trust-safety tests then move to the new values. All six of those files pass today because the deprecated constants are unchanged.
+- `serviceSafetyPayloadOf` (`apps/web/src/server/services/safety/service-safety-route.ts:106`) can now read `safetyCategory` from learning-svc's escalation.
+For Codex (CX9): pin Speech Buddy's lexicon to `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`. Load the patterns and replies from it rather than copying them. Your test should run its `routing`, `nonRouting` and `v1Distress` fixtures and its normalisation vectors through the Python screen. The file's `matching` field states the category and language rule.
+Requests: none.
+Open questions: for the owner, the three CC12 rows under "Specialist sign-off" need a named school mental-health clinician, a bilingual reviewer for the Spanish, and a person to verify crisis resources. Until a resource row is verified the screen shows no number, by design.

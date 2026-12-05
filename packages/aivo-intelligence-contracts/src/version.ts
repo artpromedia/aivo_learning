@@ -26,7 +26,14 @@
  * content topics, reported categories, support tokens), and the learner
  * safety categories. `DomainPlacement` and the access-plan response modes
  * move here as their one definition; @aivo/pedagogy re-exports them
- * unchanged. Every 1.7.0 shape is unchanged.
+ * unchanged. The learner safety screen is learner-safety-route/2 (CC12): a
+ * category on every routed result, one English and Spanish lexicon with
+ * word boundaries shared with the Python copy through
+ * fixtures/learner-safety-lexicon.json, replies that never claim an adult
+ * was told, and crisis resources only from verified rows. Its result gains
+ * fields and its replies change; the version 1 pattern and reply stay
+ * exported, deprecated, until their last callers move. Every 1.7.0 shape is
+ * unchanged.
  *
  * 1.7.0 (additive, BK-F3 placement areas — docs/assessment/four-area-discovery/
  * bk-f3-discovery-areas-design.md): family-learning-profile/2.1 = 2.0 plus

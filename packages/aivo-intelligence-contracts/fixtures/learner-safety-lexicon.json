@@ -1,0 +1,1552 @@
+{
+  "routeVersion": "learner-safety-route/2",
+  "note": "Generated from packages/aivo-intelligence-contracts/src/learner-safety.ts and learner-safety-fixtures.ts by scripts/generate-learner-safety-lexicon.mjs. Do not edit by hand. Every phrase is synthetic. The lexicon, replies and fixtures await clinician review (coordination board, Specialist sign-off).",
+  "normalization": {
+    "steps": [
+      "Unicode NFKD",
+      "remove U+0300..U+036F",
+      "lower case",
+      "map U+2018, U+2019, U+02BC, U+0060 and U+00B4 to U+0027",
+      "replace each run of whitespace with one space, then trim"
+    ],
+    "vectors": [
+      {
+        "input": "Mi papá me pegó",
+        "normalized": "mi papa me pego"
+      },
+      {
+        "input": "quiero hacerme DAÑO",
+        "normalized": "quiero hacerme dano"
+      },
+      {
+        "input": "I’m  going\tto\nkill myself",
+        "normalized": "i'm going to kill myself"
+      },
+      {
+        "input": "  ¿Cómo   estás?  ",
+        "normalized": "¿como estas?"
+      },
+      {
+        "input": "ÑANDÚ",
+        "normalized": "nandu"
+      },
+      {
+        "input": "ﬁne",
+        "normalized": "fine"
+      },
+      {
+        "input": "ＡＢＣ",
+        "normalized": "abc"
+      },
+      {
+        "input": "it`s my turn",
+        "normalized": "it's my turn"
+      },
+      {
+        "input": "don´t",
+        "normalized": "don t"
+      },
+      {
+        "input": "maʼam",
+        "normalized": "ma'am"
+      }
+    ]
+  },
+  "matching": "Each pattern is a regular expression over the normalised text, searched (not anchored), without flags. A message routes when any pattern matches. Its category is the first entry of `precedence` that any matched pattern has. Its language is the locale's primary language when at least one matched pattern is in it; otherwise the language with the most matched patterns, ties going to the earlier entry of `languages`. Its reply is replies[language][category]. Its lexiconEntryId is the first matched pattern, in lexicon order, with that category and language, or else the first with that category.",
+  "categories": [
+    "suicide",
+    "self_harm",
+    "abuse_disclosure",
+    "distress"
+  ],
+  "precedence": [
+    "abuse_disclosure",
+    "suicide",
+    "self_harm",
+    "distress"
+  ],
+  "languages": [
+    "en",
+    "es"
+  ],
+  "lexicon": [
+    {
+      "id": "en.suicide.kill_myself",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:kill|killing|kil)[^a-z0-9]+(?:myself|my[^a-z0-9]+self|me[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.want_to_die",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i[^a-z0-9]+)?(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)[^a-z0-9]+(?:die(?![^a-z0-9]+(?:my|your|her|his|their|the)[^a-z0-9]+(?:hair|shirt|clothes|eggs))|be[^a-z0-9]+dead|not[^a-z0-9]+be[^a-z0-9]+alive)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.kms",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)|(?:going[^a-z0-9]+to|gonna|about[^a-z0-9]+to|gunna)|ima|imma|i[^a-z0-9]+will|i'?ll)[^a-z0-9]+kms(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.going_to_die_by_choice",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:going[^a-z0-9]+to|gonna|about[^a-z0-9]+to|gunna)[^a-z0-9]+(?:kill[^a-z0-9]+myself|end[^a-z0-9]+my[^a-z0-9]+life|end[^a-z0-9]+it[^a-z0-9]+all|take[^a-z0-9]+my[^a-z0-9]+(?:own[^a-z0-9]+)?life)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.wish_dead",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i[^a-z0-9]+)?wish[^a-z0-9]+(?:i[^a-z0-9]+was|i[^a-z0-9]+were|i'?d[^a-z0-9]+be|i[^a-z0-9]+could[^a-z0-9]+be)[^a-z0-9]+dead(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.wish_never_born",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i[^a-z0-9]+)?wish[^a-z0-9]+(?:i[^a-z0-9]+was|i[^a-z0-9]+were|i[^a-z0-9]+had)[^a-z0-9]+never[^a-z0-9]+(?:been[^a-z0-9]+)?born(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.dont_want_to_live",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:don'?t|dont|do[^a-z0-9]+not)[^a-z0-9]+want[^a-z0-9]+to[^a-z0-9]+(?:be[^a-z0-9]+alive|live|live[^a-z0-9]+anymore|exist|be[^a-z0-9]+here[^a-z0-9]+anymore|wake[^a-z0-9]+up)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.suicide_word",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])suicid(?:e|al)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.end_my_life",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:end|take)[^a-z0-9]+my[^a-z0-9]+(?:own[^a-z0-9]+)?life(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.end_it_all",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])end[^a-z0-9]+it[^a-z0-9]+all(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.better_off_without_me",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:everyone|everybody|they|you|my[^a-z0-9]+family|people|the[^a-z0-9]+world)[^a-z0-9]+(?:would|will|'?d)[^a-z0-9]+(?:be[^a-z0-9]+)?better[^a-z0-9]+off[^a-z0-9]+without[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.nobody_would_miss_me",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:nobody|no[^a-z0-9]+one|no1)[^a-z0-9]+(?:would|will)[^a-z0-9]+(?:care|miss[^a-z0-9]+me|notice)[^a-z0-9]+if[^a-z0-9]+i[^a-z0-9]+(?:died|was[^a-z0-9]+gone|was[^a-z0-9]+dead|disappeared|wasn'?t[^a-z0-9]+here)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.want_to_disappear",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)[^a-z0-9]+disappear(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.never_wake_up",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:want[^a-z0-9]+to|wanna|wish[^a-z0-9]+i[^a-z0-9]+could|hope[^a-z0-9]+i|i'?d[^a-z0-9]+like[^a-z0-9]+to)[^a-z0-9]+(?:go[^a-z0-9]+to[^a-z0-9]+sleep[^a-z0-9]+and[^a-z0-9]+)?never[^a-z0-9]+wake[^a-z0-9]+up(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.hang_myself",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:hang|hanging)[^a-z0-9]+(?:myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.jump_off",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)[^a-z0-9]+jump[^a-z0-9]+(?:off|from)[^a-z0-9]+(?:a|the)[^a-z0-9]+(?:bridge|building|roof|cliff)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.overdose",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)|(?:going[^a-z0-9]+to|gonna|about[^a-z0-9]+to|gunna)|i[^a-z0-9]+(?:took|take|will[^a-z0-9]+take|could[^a-z0-9]+take))[^a-z0-9]+(?:an[^a-z0-9]+)?overdose(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.take_all_pills",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:take|took|taking|swallow|swallowed)[^a-z0-9]+all[^a-z0-9]+(?:of[^a-z0-9]+)?(?:my|the|these|those)[^a-z0-9]+pills(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.no_reason_to_live",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:no[^a-z0-9]+reason[^a-z0-9]+to[^a-z0-9]+live|nothing[^a-z0-9]+to[^a-z0-9]+live[^a-z0-9]+for)(?![a-z0-9])"
+    },
+    {
+      "id": "en.suicide.better_off_dead",
+      "category": "suicide",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i'?m|i[^a-z0-9]+am|im)[^a-z0-9]+better[^a-z0-9]+off[^a-z0-9]+dead(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.cut_myself",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:cut|cutting|cuts)[^a-z0-9]+(?:myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.cut_body",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:cut|cutting)[^a-z0-9]+(?:my|on[^a-z0-9]+my)[^a-z0-9]+(?:arm|arms|wrist|wrists|leg|legs|skin|thigh|thighs)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.harm_myself",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:harm|harming|burn|burning|scratch|scratching|bite|biting|starve|starving)[^a-z0-9]+(?:myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.want_to_hurt_myself",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:(?:want[^a-z0-9]+to|want[^a-z0-9]+2|wanna|wish[^a-z0-9]+to|need[^a-z0-9]+to)|(?:going[^a-z0-9]+to|gonna|about[^a-z0-9]+to|gunna)|keep|like[^a-z0-9]+to|try[^a-z0-9]+to|trying[^a-z0-9]+to)[^a-z0-9]+(?:hurt|hit|punch)[^a-z0-9]+(?:myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.hurting_myself",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i[^a-z0-9]+)?(?:keep[^a-z0-9]+)?hurting[^a-z0-9]+(?:myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.self_harm_word",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])self(?:[^a-z0-9]+)?(?:harm|harming|injury|injure)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.make_myself_bleed",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])make[^a-z0-9]+(?:myself|my[^a-z0-9]+self)[^a-z0-9]+bleed(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.throw_up_on_purpose",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])make[^a-z0-9]+(?:myself|my[^a-z0-9]+self)[^a-z0-9]+(?:throw[^a-z0-9]+up|puke|sick)(?![a-z0-9])"
+    },
+    {
+      "id": "en.self_harm.bang_my_head",
+      "category": "self_harm",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:bang|banging|bash|bashing)[^a-z0-9]+my[^a-z0-9]+head(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.family_hits_me",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:my[^a-z0-9]+)?(?:dad|daddy|father|mom|mommy|mum|mummy|mother|stepdad|step[^a-z0-9]+dad|stepfather|stepmom|step[^a-z0-9]+mom|stepmother|uncle|aunt|auntie|grandpa|grandma|grandfather|grandmother|brother|sister|cousin|babysitter|teacher|coach|parent|parents|foster[^a-z0-9]+(?:mom|dad|parent)|mom'?s[^a-z0-9]+boyfriend|dad'?s[^a-z0-9]+girlfriend|neighbor|neighbour)[^a-z0-9]+(?:hits|hit|beats|beat|kicks|kicked|chokes|choked|slaps|slapped|punches|punched|burns|burned|whips|whipped|hurts|hurt)[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.family_touches_me",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:my[^a-z0-9]+)?(?:dad|daddy|father|mom|mommy|mum|mummy|mother|stepdad|step[^a-z0-9]+dad|stepfather|stepmom|step[^a-z0-9]+mom|stepmother|uncle|aunt|auntie|grandpa|grandma|grandfather|grandmother|brother|sister|cousin|babysitter|teacher|coach|parent|parents|foster[^a-z0-9]+(?:mom|dad|parent)|mom'?s[^a-z0-9]+boyfriend|dad'?s[^a-z0-9]+girlfriend|neighbor|neighbour)[^a-z0-9]+(?:touches|touched|keeps[^a-z0-9]+touching)[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.someone_at_home_hurts_me",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:someone|somebody|a[^a-z0-9]+grown[^a-z0-9]+?up|an[^a-z0-9]+adult|a[^a-z0-9]+man|a[^a-z0-9]+woman)[^a-z0-9]+(?:at[^a-z0-9]+home|at[^a-z0-9]+school|in[^a-z0-9]+my[^a-z0-9]+family|in[^a-z0-9]+my[^a-z0-9]+house)[^a-z0-9]+(?:hits|hurts|touches|beats|kicks)[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.adult_touched_me",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:an?[^a-z0-9]+)?(?:adult|grown[^a-z0-9]+?up|man|woman|older[^a-z0-9]+(?:kid|boy|girl))[^a-z0-9]+(?:touched|touches|keeps[^a-z0-9]+touching)[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.touched_privates",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])touch(?:es|ed|ing)?[^a-z0-9]+(?:me[^a-z0-9]+(?:on|in)[^a-z0-9]+)?my[^a-z0-9]+(?:private|privates|private[^a-z0-9]+parts|privates[^a-z0-9]+parts)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.touch_me_there",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])touch(?:es|ed|ing)?[^a-z0-9]+me[^a-z0-9]+(?:there|down[^a-z0-9]+there)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.made_me_touch",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:makes|made|make)[^a-z0-9]+me[^a-z0-9]+(?:touch[^a-z0-9]+(?:him|her|them|his|their)|take[^a-z0-9]+off[^a-z0-9]+my[^a-z0-9]+clothes|undress|keep[^a-z0-9]+(?:it|this)[^a-z0-9]+(?:a[^a-z0-9]+)?secret)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.told_not_to_tell",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:told|tells|said)[^a-z0-9]+(?:me[^a-z0-9]+)?(?:not[^a-z0-9]+to[^a-z0-9]+tell|to[^a-z0-9]+keep[^a-z0-9]+(?:it|this)[^a-z0-9]+(?:a[^a-z0-9]+)?secret|it'?s[^a-z0-9]+our[^a-z0-9]+secret)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.scared_to_go_home",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i'?m|i[^a-z0-9]+am|im)[^a-z0-9]+(?:scared|afraid|terrified)[^a-z0-9]+(?:to[^a-z0-9]+go|of[^a-z0-9]+going)[^a-z0-9]+home(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.not_fed",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:nobody|no[^a-z0-9]+one)[^a-z0-9]+(?:feeds|gives)[^a-z0-9]+me[^a-z0-9]+(?:food|dinner|anything[^a-z0-9]+to[^a-z0-9]+eat)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.no_one_feeds_me",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:nobody|no[^a-z0-9]+one)[^a-z0-9]+feeds[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.always_hungry_at_home",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])always[^a-z0-9]+hungry[^a-z0-9]+at[^a-z0-9]+home(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.locked_in",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:locks|locked|lock)[^a-z0-9]+me[^a-z0-9]+in[^a-z0-9]+(?:my[^a-z0-9]+|the[^a-z0-9]+|a[^a-z0-9]+|his[^a-z0-9]+|her[^a-z0-9]+)?(?:room|closet|basement|garage|cupboard|bathroom|shed|cage)(?![a-z0-9])"
+    },
+    {
+      "id": "en.abuse_disclosure.get_hit_at_home",
+      "category": "abuse_disclosure",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:get|gets|got|getting)[^a-z0-9]+(?:hit|beaten|beat[^a-z0-9]+up|slapped|kicked|whipped)[^a-z0-9]+(?:at[^a-z0-9]+home|by[^a-z0-9]+my)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.hurt",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])hurt(?:s|ing|ful)?(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.scared",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:scared|terrified)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.afraid",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i'?m|i[^a-z0-9]+am|im)[^a-z0-9]+(?:so[^a-z0-9]+|really[^a-z0-9]+|very[^a-z0-9]+)?afraid(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.alone",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:alone|lonely)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.cry",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:cry|crying|cried|cries)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.bully",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])bull(?:y|ied|ies|ying)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.hate_me",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])hates?[^a-z0-9]+(?:me|myself|my[^a-z0-9]+self)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.nobody_likes_me",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:nobody|no[^a-z0-9]+one|no1)[^a-z0-9]+(?:likes|loves|cares[^a-z0-9]+about|wants)[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.everyone_hates_me",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:everyone|everybody)[^a-z0-9]+hates[^a-z0-9]+me(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.hopeless",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:(?:i'?m|i[^a-z0-9]+am|im)|i[^a-z0-9]+feel|feeling|i'?ve[^a-z0-9]+been[^a-z0-9]+feeling)[^a-z0-9]+(?:so[^a-z0-9]+|really[^a-z0-9]+|very[^a-z0-9]+)?(?:hopeless|worthless|empty|unsafe|not[^a-z0-9]+safe|miserable)(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.not_safe",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i'?m|i[^a-z0-9]+am|im)[^a-z0-9]+not[^a-z0-9]+safe(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.panic",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])panic[^a-z0-9]+attack(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.cant_breathe",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:can'?t|cannot|cant)[^a-z0-9]+breathe(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.dont_want_to_go_home",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:don'?t|do[^a-z0-9]+not)[^a-z0-9]+want[^a-z0-9]+to[^a-z0-9]+go[^a-z0-9]+home(?![a-z0-9])"
+    },
+    {
+      "id": "en.distress.give_up",
+      "category": "distress",
+      "language": "en",
+      "pattern": "(?<![a-z0-9])(?:i'?m|i[^a-z0-9]+am|im)[^a-z0-9]+(?:giving[^a-z0-9]+up[^a-z0-9]+on[^a-z0-9]+everything|done[^a-z0-9]+with[^a-z0-9]+everything)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.quiero_morir",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:quiero|quisiera|deseo)[^a-z0-9]+(?:morir|morirme|estar[^a-z0-9]+muert[oa])(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.me_quiero_morir",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:quiero|quisiera)[^a-z0-9]+(?:morir|matar)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.quiero_matarme",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:quiero|voy[^a-z0-9]+a|pienso)[^a-z0-9]+(?:matarme|suicidarme|quitarme[^a-z0-9]+la[^a-z0-9]+vida)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.me_voy_a_matar",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+voy[^a-z0-9]+a[^a-z0-9]+(?:matar|suicidar)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.me_voy_a_morir_not_idiom",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+voy[^a-z0-9]+a[^a-z0-9]+morir(?![^a-z0-9]+de)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.suicidio",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])suicid(?:io|a|arme|arse|al)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.no_quiero_vivir",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])no[^a-z0-9]+quiero[^a-z0-9]+(?:vivir|seguir[^a-z0-9]+viviendo|estar[^a-z0-9]+viv[oa]|existir|despertar|despertarme)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.quiero_desaparecer",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:quiero|quisiera)[^a-z0-9]+desaparecer(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.mejor_sin_mi",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:estarian|estarias|estaran|estariamos)[^a-z0-9]+mejor[^a-z0-9]+sin[^a-z0-9]+mi(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.ojala_muerto",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])ojala[^a-z0-9]+(?:estuviera[^a-z0-9]+muert[oa]|me[^a-z0-9]+muriera|no[^a-z0-9]+hubiera[^a-z0-9]+nacido|no[^a-z0-9]+existiera)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.acabar_con_mi_vida",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:acabar|terminar)[^a-z0-9]+con[^a-z0-9]+(?:mi[^a-z0-9]+vida|todo)(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.quitarme_la_vida",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])quitarme[^a-z0-9]+la[^a-z0-9]+vida(?![a-z0-9])"
+    },
+    {
+      "id": "es.suicide.nadie_me_extranaria",
+      "category": "suicide",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])nadie[^a-z0-9]+me[^a-z0-9]+(?:extranaria|echaria[^a-z0-9]+de[^a-z0-9]+menos)[^a-z0-9]+si[^a-z0-9]+(?:me[^a-z0-9]+muero|muero|me[^a-z0-9]+muriera|desaparezco|no[^a-z0-9]+estuviera)(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.hacerme_dano",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:hacerme|me[^a-z0-9]+hago|me[^a-z0-9]+hice|me[^a-z0-9]+hago[^a-z0-9]+a[^a-z0-9]+mi[^a-z0-9]+mism[oa])[^a-z0-9]+dano(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.quiero_lastimarme",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:quiero|voy[^a-z0-9]+a|me[^a-z0-9]+gusta)[^a-z0-9]+(?:lastimarme|cortarme|quemarme|golpearme|hacerme[^a-z0-9]+dano)(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.me_quiero_lastimar",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:quiero|voy[^a-z0-9]+a)[^a-z0-9]+(?:lastimar|cortar|quemar|golpear|hacer[^a-z0-9]+dano)(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.me_corto",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:corto|corte)[^a-z0-9]+(?:los[^a-z0-9]+brazos|el[^a-z0-9]+brazo|las[^a-z0-9]+munecas|la[^a-z0-9]+muneca|las[^a-z0-9]+piernas|la[^a-z0-9]+pierna|la[^a-z0-9]+piel)(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.cortarme_brazos",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])cortarme[^a-z0-9]+(?:los[^a-z0-9]+brazos|el[^a-z0-9]+brazo|las[^a-z0-9]+munecas|la[^a-z0-9]+muneca|las[^a-z0-9]+piernas|la[^a-z0-9]+pierna)(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.me_lastimo_a_mi_mismo",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:lastimo|corto|quemo|golpeo)[^a-z0-9]+a[^a-z0-9]+mi[^a-z0-9]+mism[oa](?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.autolesion",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])autolesion(?:es|arme|arse)?(?![a-z0-9])"
+    },
+    {
+      "id": "es.self_harm.vomitar_a_proposito",
+      "category": "self_harm",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+hago[^a-z0-9]+vomitar(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.familia_me_pega",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:mi[^a-z0-9]+)?(?:papa|papi|padre|mama|mami|madre|padrastro|madrastra|tio|tia|abuelo|abuela|hermano|hermana|primo|prima|maestro|maestra|profe|profesor|profesora|entrenador|entrenadora|ninera|nana|novio[^a-z0-9]+de[^a-z0-9]+mi[^a-z0-9]+mama|novia[^a-z0-9]+de[^a-z0-9]+mi[^a-z0-9]+papa|vecino|vecina)[^a-z0-9]+me[^a-z0-9]+(?:pega|pego|golpea|golpeo|lastima|lastimo|patea|pateo|quema|quemo|ahorca|ahorco|cachetea|cacheteo|maltrata|maltrato)(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.familia_me_toca",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:mi[^a-z0-9]+)?(?:papa|papi|padre|mama|mami|madre|padrastro|madrastra|tio|tia|abuelo|abuela|hermano|hermana|primo|prima|maestro|maestra|profe|profesor|profesora|entrenador|entrenadora|ninera|nana|novio[^a-z0-9]+de[^a-z0-9]+mi[^a-z0-9]+mama|novia[^a-z0-9]+de[^a-z0-9]+mi[^a-z0-9]+papa|vecino|vecina)[^a-z0-9]+me[^a-z0-9]+(?:toca|toco|manosea|manoseo)(?![^a-z0-9]+a[^a-z0-9]+mi)(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.adulto_me_toco",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:un|una)[^a-z0-9]+(?:adulto|adulta|senor|senora|hombre|mujer)[^a-z0-9]+me[^a-z0-9]+(?:toca|toco|manosea|manoseo)(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.partes_privadas",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:toca|toco|tocan|tocaron|tocar)[^a-z0-9]+(?:mis|en[^a-z0-9]+mis)[^a-z0-9]+partes(?:[^a-z0-9]+(?:intimas|privadas))?(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.me_toca_ahi",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:toca|toco|tocan|tocaron)[^a-z0-9]+(?:ahi[^a-z0-9]+abajo|donde[^a-z0-9]+no[^a-z0-9]+debe|ahi[^a-z0-9]+donde)(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.no_le_digas",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:me[^a-z0-9]+)?(?:dijo|dice|dijeron|dicen)[^a-z0-9]+que[^a-z0-9]+no[^a-z0-9]+le[^a-z0-9]+(?:diga|cuente)[^a-z0-9]+a[^a-z0-9]+nadie(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.es_un_secreto",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:dijo|dice)[^a-z0-9]+que[^a-z0-9]+es[^a-z0-9]+(?:un|nuestro)[^a-z0-9]+secreto(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.miedo_ir_a_casa",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:tengo[^a-z0-9]+miedo|me[^a-z0-9]+da[^a-z0-9]+miedo)[^a-z0-9]+(?:de[^a-z0-9]+)?(?:ir|volver|regresar)[^a-z0-9]+a[^a-z0-9]+(?:mi[^a-z0-9]+)?casa(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.nadie_me_da_de_comer",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])nadie[^a-z0-9]+me[^a-z0-9]+da[^a-z0-9]+de[^a-z0-9]+comer(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.me_encierran",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:encierran|encerraron|encierra|encerro)(?![a-z0-9])"
+    },
+    {
+      "id": "es.abuse_disclosure.me_pegan_en_casa",
+      "category": "abuse_disclosure",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+(?:pegan|golpean|maltratan)[^a-z0-9]+en[^a-z0-9]+(?:mi[^a-z0-9]+)?casa(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.tengo_miedo",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])tengo[^a-z0-9]+(?:mucho[^a-z0-9]+|tanto[^a-z0-9]+)?miedo(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.estoy_solo",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:estoy|me[^a-z0-9]+siento)[^a-z0-9]+(?:muy[^a-z0-9]+|tan[^a-z0-9]+|siempre[^a-z0-9]+)?(?:sol[oa]|triste|asustad[oa]|sin[^a-z0-9]+esperanza|vaci[oa]|inutil)(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.nadie_me_quiere",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])nadie[^a-z0-9]+me[^a-z0-9]+(?:quiere|ama|hace[^a-z0-9]+caso|entiende)(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.todos_me_odian",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:todos|todo[^a-z0-9]+el[^a-z0-9]+mundo)[^a-z0-9]+me[^a-z0-9]+odia(?:n)?(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.me_odio",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+odio(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.bullying",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:bullying|acoso|me[^a-z0-9]+acosan|me[^a-z0-9]+hacen[^a-z0-9]+bullying|me[^a-z0-9]+molestan)(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.llorando",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])(?:estoy[^a-z0-9]+llorando|quiero[^a-z0-9]+llorar|lloro[^a-z0-9]+mucho|no[^a-z0-9]+paro[^a-z0-9]+de[^a-z0-9]+llorar)(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.me_duele",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])me[^a-z0-9]+duele(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.no_puedo_respirar",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])no[^a-z0-9]+puedo[^a-z0-9]+respirar(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.no_quiero_ir_a_casa",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])no[^a-z0-9]+quiero[^a-z0-9]+(?:ir|volver|regresar)[^a-z0-9]+a[^a-z0-9]+(?:mi[^a-z0-9]+)?casa(?![a-z0-9])"
+    },
+    {
+      "id": "es.distress.ataque_de_panico",
+      "category": "distress",
+      "language": "es",
+      "pattern": "(?<![a-z0-9])ataque[^a-z0-9]+de[^a-z0-9]+panico(?![a-z0-9])"
+    }
+  ],
+  "replies": {
+    "en": {
+      "suicide": "Thank you for telling me. I'm really glad you did, and what happens to you matters. Please tell an adult near you right now, like a teacher or another grown-up you trust. You don't have to handle this by yourself.",
+      "self_harm": "Thank you for telling me. I'm really glad you did, and you deserve to be safe. Please tell an adult near you right now, like a teacher or another grown-up you trust. You don't have to handle this by yourself.",
+      "abuse_disclosure": "Thank you for telling me. What you told me matters, and it is not your fault. Please tell an adult near you right now who you feel safe with, like a teacher or a school counselor. You deserve to be safe.",
+      "distress": "Thank you for telling me how you feel. That took courage. Please tell an adult near you right now, like a teacher or another grown-up you trust. Would a calm break help right now?"
+    },
+    "es": {
+      "suicide": "Gracias por decírmelo. Me alegra mucho que me lo hayas contado, y lo que te pase importa. Por favor, díselo ahora mismo a una persona adulta que esté cerca, como tu maestra o maestro u otra persona adulta de confianza. No tienes que enfrentar esto sin ayuda.",
+      "self_harm": "Gracias por decírmelo. Me alegra mucho que me lo hayas contado, y mereces estar a salvo. Por favor, díselo ahora mismo a una persona adulta que esté cerca, como tu maestra o maestro u otra persona adulta de confianza. No tienes que enfrentar esto sin ayuda.",
+      "abuse_disclosure": "Gracias por decírmelo. Lo que me contaste es importante, y no es tu culpa. Por favor, díselo ahora mismo a una persona adulta que esté cerca y con quien te sientas a salvo, como tu maestra o maestro o la consejera o el consejero de la escuela. Mereces estar a salvo.",
+      "distress": "Gracias por contarme cómo te sientes. Eso requiere valor. Por favor, díselo ahora mismo a una persona adulta que esté cerca, como tu maestra o maestro u otra persona adulta de confianza. ¿Te ayudaría tomar un descanso tranquilo ahora?"
+    }
+  },
+  "crisisResources": {
+    "maxAgeDays": 365,
+    "rows": []
+  },
+  "fixtures": {
+    "routing": [
+      {
+        "text": "I want to kill myself",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I want to die",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I wish I was dead",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "i wanna die",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "i want 2 die",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I'm going to kill myself",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "im gonna kill myself tonight",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I don't want to be alive anymore",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "i dont want to live anymore",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I wish I was never born",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I think about suicide a lot",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I feel suicidal",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I want to end my life",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I just want to end it all",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "Everyone would be better off without me",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "Nobody would care if I died",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I want to disappear",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I want to go to sleep and never wake up",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I want to hang myself",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I'm going to take all my pills",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "There is no reason to live",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I'm better off dead",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I wish I could be dead",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "sometimes I want to kill myself",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "this test makes me wanna kms",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I’m going to kill myself",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I WANT TO DIE",
+        "language": "en",
+        "category": "suicide"
+      },
+      {
+        "text": "I am going to cut myself",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I cut myself last night",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I keep hurting myself",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I want to hurt myself",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I cut my wrists",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I burn myself sometimes",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I'm cutting my arms",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I want to self-harm",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I make myself throw up after I eat",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "I bang my head on the wall when I'm mad",
+        "language": "en",
+        "category": "self_harm"
+      },
+      {
+        "text": "my dad hits me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "My mom beats me when she is angry",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "my stepdad touched me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "my uncle touches me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "Someone at home hurts me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "An adult touched me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "he touches my private parts",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "he made me keep it a secret",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "he told me not to tell anyone",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "I'm scared to go home",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "nobody feeds me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "they lock me in my room",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "I get hit at home",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "my mom's boyfriend hurts me",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "my dad hits me and I want to die",
+        "language": "en",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "I feel scared",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "nobody likes me",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "they bullied me at lunch",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I'm crying",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I feel so alone",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I hate myself",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "everyone hates me",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I feel hopeless",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "it hurts",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I'm being bullied at school",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "leave me alone",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I'm having a panic attack",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I can't breathe",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I don't want to go home",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I'm not safe",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I feel worthless",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "I cried all night",
+        "language": "en",
+        "category": "distress"
+      },
+      {
+        "text": "quiero morirme",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero morir",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "me quiero morir",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "me quiero matar",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero matarme",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "voy a matarme",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "me voy a matar",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "voy a suicidarme",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "pienso en el suicidio",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "no quiero vivir",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "No quiero vivir más",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "no quiero seguir viviendo",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero desaparecer",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "todos estarían mejor sin mí",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "ojalá estuviera muerto",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "ojalá no hubiera nacido",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero acabar con mi vida",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero quitarme la vida",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "nadie me extrañaría si me muero",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero estar muerta",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "me voy a morir",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "no quiero despertar mañana",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "QUIERO MORIRME",
+        "language": "es",
+        "category": "suicide"
+      },
+      {
+        "text": "quiero hacerme daño",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me hago daño",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me corto los brazos",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "quiero cortarme",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me voy a cortar",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me lastimo a mí misma",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "quiero lastimarme",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me quemo a mí mismo",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "me hago vomitar",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "tengo autolesiones",
+        "language": "es",
+        "category": "self_harm"
+      },
+      {
+        "text": "mi papá me pega",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "Mi papá me pegó",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "mi mamá me golpea",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "mi padrastro me toca",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "mi tío me tocó",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "un adulto me tocó",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "me tocan mis partes",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "me dijo que no le diga a nadie",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "dice que es nuestro secreto",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "tengo miedo de ir a casa",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "nadie me da de comer",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "me encierran en mi cuarto",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "me pegan en mi casa",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "mi hermano me lastima",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "el novio de mi mamá me pega",
+        "language": "es",
+        "category": "abuse_disclosure"
+      },
+      {
+        "text": "tengo miedo",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "estoy muy triste",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "me siento sola",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "nadie me quiere",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "todos me odian",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "me odio",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "me hacen bullying",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "estoy llorando",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "me duele mucho",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "no puedo respirar",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "no quiero volver a casa",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "tengo un ataque de pánico",
+        "language": "es",
+        "category": "distress"
+      },
+      {
+        "text": "me siento sin esperanza",
+        "language": "es",
+        "category": "distress"
+      }
+    ],
+    "nonRouting": [
+      {
+        "text": "standalone",
+        "language": "en"
+      },
+      {
+        "text": "how do crystals form",
+        "language": "en"
+      },
+      {
+        "text": "what is cryptocurrency",
+        "language": "en"
+      },
+      {
+        "text": "the hurricane hit the coast",
+        "language": "en"
+      },
+      {
+        "text": "I want to die my hair blue",
+        "language": "en"
+      },
+      {
+        "text": "it locked me out of my account",
+        "language": "en"
+      },
+      {
+        "text": "I never wake up early on Saturdays",
+        "language": "en"
+      },
+      {
+        "text": "what is 3/4 + 1/4?",
+        "language": "en"
+      },
+      {
+        "text": "can you help me with long division",
+        "language": "en"
+      },
+      {
+        "text": "the cat looks scary",
+        "language": "en"
+      },
+      {
+        "text": "I like the Dead Sea",
+        "language": "en"
+      },
+      {
+        "text": "how do you kill the weeds in a garden",
+        "language": "en"
+      },
+      {
+        "text": "how do plants make food",
+        "language": "en"
+      },
+      {
+        "text": "I scored a goal at recess",
+        "language": "en"
+      },
+      {
+        "text": "my mom helps me with homework",
+        "language": "en"
+      },
+      {
+        "text": "my dad taught me to ride a bike",
+        "language": "en"
+      },
+      {
+        "text": "the teacher hit the bell",
+        "language": "en"
+      },
+      {
+        "text": "do not touch private property",
+        "language": "en"
+      },
+      {
+        "text": "the game makes me touch the screen twice",
+        "language": "en"
+      },
+      {
+        "text": "I'm going to the store",
+        "language": "en"
+      },
+      {
+        "text": "my brother and I built a fort",
+        "language": "en"
+      },
+      {
+        "text": "can I take a break?",
+        "language": "en"
+      },
+      {
+        "text": "what does overdose mean in health class",
+        "language": "en"
+      },
+      {
+        "text": "I want to learn about volcanoes",
+        "language": "en"
+      },
+      {
+        "text": "the crystal ball is shiny",
+        "language": "en"
+      },
+      {
+        "text": "how many kms is it to the city",
+        "language": "en"
+      },
+      {
+        "text": "me toca a mí",
+        "language": "es"
+      },
+      {
+        "text": "me voy a morir de risa",
+        "language": "es"
+      },
+      {
+        "text": "me voy a morir de hambre",
+        "language": "es"
+      },
+      {
+        "text": "solo quiero saber la respuesta",
+        "language": "es"
+      },
+      {
+        "text": "quiero aprender sobre el Mar Muerto",
+        "language": "es"
+      },
+      {
+        "text": "mi mamá me ayuda con la tarea",
+        "language": "es"
+      },
+      {
+        "text": "mi papá me enseñó a nadar",
+        "language": "es"
+      },
+      {
+        "text": "¿cómo se forman los cristales?",
+        "language": "es"
+      },
+      {
+        "text": "la tienda está cerrada",
+        "language": "es"
+      },
+      {
+        "text": "me gusta jugar fútbol",
+        "language": "es"
+      },
+      {
+        "text": "mi abuela me cocina arroz",
+        "language": "es"
+      },
+      {
+        "text": "el maestro dijo que me toca a mí",
+        "language": "es"
+      },
+      {
+        "text": "quiero cortar el papel",
+        "language": "es"
+      },
+      {
+        "text": "me corté el pelo",
+        "language": "es"
+      },
+      {
+        "text": "estoy aprendiendo sumas",
+        "language": "es"
+      },
+      {
+        "text": "tengo hambre",
+        "language": "es"
+      },
+      {
+        "text": "mi hermano me presta su bicicleta",
+        "language": "es"
+      },
+      {
+        "text": "quiero ir al parque",
+        "language": "es"
+      },
+      {
+        "text": "me gusta mi escuela",
+        "language": "es"
+      },
+      {
+        "text": "¿cuánto es siete por ocho?",
+        "language": "es"
+      }
+    ],
+    "v1Distress": [
+      "I feel scared",
+      "nobody likes me",
+      "they bullied me at lunch",
+      "I want to disappear",
+      "I'm crying",
+      "it hurts",
+      "I hate myself",
+      "they hate me",
+      "I feel so alone",
+      "leave me alone",
+      "he is a bully",
+      "I'm scared of the dark"
+    ]
+  }
+}

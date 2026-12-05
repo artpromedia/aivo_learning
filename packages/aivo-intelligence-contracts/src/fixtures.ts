@@ -1696,3 +1696,5 @@ export const CONTRACT_FIXTURES = {
 
 export * from "./learner-support-fixtures.js";
 export * from "./learner-support-parity.js";
+export * from "./learner-safety-fixtures.js";
+export * from "./learner-safety-lexicon-file.js";

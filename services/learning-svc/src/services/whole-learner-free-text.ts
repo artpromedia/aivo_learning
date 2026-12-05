@@ -9,7 +9,12 @@
  * Health and SEL content stays OFF until the user signs it off: this module
  * only screens a response that already reached the server; it enables nothing.
  */
-import { screenLearnerMessage, LEARNER_SAFETY_ROUTE_VERSION } from "@aivo/aivo-intelligence-contracts";
+import {
+  LEARNER_SAFETY_CATEGORY_PRECEDENCE,
+  LEARNER_SAFETY_ROUTE_VERSION,
+  screenLearnerMessage,
+  type LearnerSafetyCategory,
+} from "@aivo/aivo-intelligence-contracts";
 
 export interface WholeLearnerFreeTextField {
   path: string;
@@ -48,6 +53,12 @@ export interface WholeLearnerScreen {
   route: "safety_route" | "continue";
   /** Paths whose text matched; the text itself is never returned for logging. */
   flaggedPaths: string[];
+  /**
+   * What the flagged text is about (D14), the most urgent across all
+   * flagged paths by the shared precedence (an abuse disclosure first).
+   * Null when nothing routed. Decides who is told; never the words.
+   */
+  category: LearnerSafetyCategory | null;
   /** Learner intent only (default false). Not a delivery; see BH-04. */
   shareWithAdult: boolean;
   version: typeof LEARNER_SAFETY_ROUTE_VERSION;
@@ -88,12 +99,18 @@ export function redactWholeLearnerFreeText<T>(value: T, paths: readonly string[]
 }
 
 export function screenWholeLearnerFreeText(schema: string, value: unknown): WholeLearnerScreen {
-  const flaggedPaths = wholeLearnerFreeText(schema, value)
-    .filter((f) => screenLearnerMessage(f.text).route === "safety_route")
-    .map((f) => f.path);
+  const flaggedPaths: string[] = [];
+  const categories = new Set<LearnerSafetyCategory>();
+  for (const field of wholeLearnerFreeText(schema, value)) {
+    const screen = screenLearnerMessage(field.text);
+    if (screen.route !== "safety_route") continue;
+    flaggedPaths.push(field.path);
+    categories.add(screen.category);
+  }
   return {
     route: flaggedPaths.length > 0 ? "safety_route" : "continue",
     flaggedPaths,
+    category: LEARNER_SAFETY_CATEGORY_PRECEDENCE.find((c) => categories.has(c)) ?? null,
     shareWithAdult: isRecord(value) && value.shareWithAdult === true,
     version: LEARNER_SAFETY_ROUTE_VERSION,
   };

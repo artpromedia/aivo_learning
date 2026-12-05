@@ -106,9 +106,20 @@ const SOURCES = [
     ],
   },
   {
-    heading: "Learner safety categories",
+    heading: "Learner safety screen (CC12)",
     file: "packages/aivo-intelligence-contracts/src/learner-safety.ts",
-    names: ["LEARNER_SAFETY_CATEGORIES"],
+    names: [
+      "LEARNER_SAFETY_ROUTE_VERSION",
+      "LEARNER_SAFETY_CATEGORIES",
+      "LEARNER_SAFETY_CATEGORY_PRECEDENCE",
+      "LEARNER_SAFETY_LANGUAGES",
+      "LearnerSafetyLexiconEntry",
+      "CrisisResourceContact",
+      "CrisisResource",
+      "CRISIS_RESOURCE_MAX_AGE_DAYS",
+      "LearnerSafetyScreenOptions",
+      "LearnerSafetyScreen",
+    ],
   },
   {
     heading: "Events (`@aivo/events`)",

@@ -22,8 +22,11 @@ shape; every artifact `$id` moved to `/1.8.0/`.
     `speechRequiredFor`, `supportContextFor`, `trialEvidenceKind`,
     `adultAlertIssues`;
   - `TrialRecord`, `AdultAlert`, and the closed vocabularies they use;
-  - `LEARNER_SAFETY_CATEGORIES` in `learner-safety.ts` (the screen itself is
-    unchanged until the CC12 task lands).
+  - the learner safety screen, now `learner-safety-route/2` (CC12): a
+    category on every routed result, one English and Spanish lexicon with
+    word boundaries, replies that never claim an adult was told, and crisis
+    resources only from verified rows. The Python copy pins to
+    `fixtures/learner-safety-lexicon.json`.
 - **The rule this version exists for (decision D1):** communication, access,
   sensory and regulation decide presentation only. Only per-subject academic
   placement, an assessed early learning stage and an explicit adult choice
