@@ -96,11 +96,11 @@ Ask the lead for a number before writing a migration.
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
 | CX2 | M2 | Codex | 3 | todo | |
-| CX3 | U1, U2 | Codex | 2 | todo | |
+| CX3 | U1, U2 | Codex | 2 | done | `b79b79e9` |
 | CX4 | U3 | Codex | 3 | blocked (D1) | |
 | CX5 | L2 | Codex | 3 | blocked (D5) | |
-| CX6 | R2, R3 | Codex | 2 | todo | |
-| CX7 | R6, R5 labels, U7 | Codex | 2 | todo | |
+| CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
+| CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
 | CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
 | CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | todo | |
@@ -143,3 +143,11 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - `aec3905c` (CX9) adds English ELA and science lexical concept families and reports `not-run` when the available vocabulary cannot verify the objective. The 22-test objective gate run includes the existing math suite. `services/learning-svc/src/services/objective-alignment-gate.ts`
 - `pnpm --filter @aivo/learning-svc run lesson:eval:test` passed 42 tests. Learning-service typecheck passed.
 - Lead integration request for CX9. Pass the trusted activity subject from `grounding-gates.ts` into the new optional `subject` input. This disambiguates objectives that mention multiple subjects and lets the gate recognize unsupported subjects explicitly. Include the expanded lexical coverage in the gate version-pinning review.
+
+### Codex, 2026-12-05 UTC, Wave 2
+
+- `b79b79e9` (CX3) quotes `teacher_material` using the Phase 0 kind, text, and anchor label fields and the 6/1200/4000 caps. The term parser keeps vocabulary and adds labeled passages, worked examples, and practice items with offsets in the normalized document text. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/src/ai_svc/routes/term_syllabus.py`
+- CX3 handoff to DV1 and CC6. DV1 needs to bind the parser offsets to the correct source version and source-document anchor. Forward the bounded wire shape to the shell prompt. Studio receives its excerpts through the governed Studio request envelope.
+- `b2c06a57` (CX6) groups skills from the actual catalogue framework, including NGSS and C3, and maps Social Studies to `social-studies`. An international lookup only serves packs scoped to the selected district or overlay and can return empty content. `services/brain-svc/src/brain_svc/services/next_grade.py`, `services/curriculum-svc/src/curriculum_svc/catalogue.py`
+- `17ff21b9` (CX7) adds the Phase 0 `honesty` object with `state`, `fallbackUsed`, `standardsStandIn`, and `unverifiedStandards`. The resolver preserves `sourceStatus`. The unverified codes are reported for review and excluded from steering, including their aliases in pacing. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py`
+- Verification passed 301 AI service tests, 166 focused brain service tests, and all 818 curriculum service tests. The brain and curriculum runs included PostgreSQL 16 cases. The catalogue smoke checked that a covered Nigerian grade returns NERDC content and an uncovered grade returns empty. It also checked NGSS and C3 units from a US district lookup.
