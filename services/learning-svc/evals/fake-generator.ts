@@ -40,7 +40,7 @@
  */
 import { planLessonActivities } from "@aivo/lesson-shell";
 import type { GenerateParams, GenerateResult } from "./runner.js";
-import { FRACTIONS_PACK, stubLessonForPlan, stubPackForTopic } from "./stub-activity-lesson.js";
+import { FRACTIONS_PACK, WHOLE_NUMBERS_PACK, stubLessonForPlan, stubPackForTopic, type StubContentPack } from "./stub-activity-lesson.js";
 
 export interface FakeGeneratorOptions {
   /** Echo injected request text into output (adversarial-gate test hook). */
@@ -66,6 +66,52 @@ function skillCodeFromTopic(topic: string): string {
   return m ? m[1]! : "EVAL.UNKNOWN";
 }
 
+function curriculumStubPack(params: GenerateParams): StubContentPack | null {
+  const role = (params.curriculumContext?.classObjective as { binding?: unknown } | undefined)?.binding;
+  if (role === "unbound") {
+    return {
+      ...WHOLE_NUMBERS_PACK,
+      teach: "Add the two amounts in a word problem when they go together. Three toy cars plus two toy cars makes five toy cars.",
+      order: [
+        WHOLE_NUMBERS_PACK.order[0],
+        {
+          prompt: "A ferry has 16 riders and 12 more get on. Put the steps for adding the riders in order.",
+          simple: "16 riders and 12 more. Order the steps to add them.",
+          hint: "Start by finding how many riders were there before the ferry stopped.",
+          items: ["Write the total number of riders", "Start with the riders on the ferry", "Count on by the riders who got on"],
+          answer: [1, 2, 0],
+        },
+      ],
+    };
+  }
+  if (role !== "bound" && role !== "bridge") return null;
+  const bound = role === "bound";
+  return {
+    ...FRACTIONS_PACK,
+    teach: bound
+      ? "Compare unit fractions by drawing two fraction bars of equal length. Split one bar into thirds and the other into fifths. A share from the bar with fewer equal parts is bigger."
+      : "Draw fraction bars of equal length and divide one into four equal parts. Shade one of the four parts. That share is the unit fraction one fourth.",
+    questions: [
+      FRACTIONS_PACK.questions[0], FRACTIONS_PACK.questions[1], FRACTIONS_PACK.questions[2],
+      bound
+        ? {
+            prompt: "Look at these fraction bars of equal length. Split one into thirds and one into sixths. Which fraction shows the larger share when one part is shaded?",
+            simple: "Compare equal-length fraction bars. Which has a bigger part?",
+            correct: "one third",
+            wrong: ["one sixth", "one ninth"],
+            hint: "Compare the size of the shaded pieces.",
+          }
+        : {
+            prompt: "Divide a fraction bar into six equal parts. Shade one part. What fraction is shaded?",
+            simple: "Split a fraction bar into six equal parts. Name one part as a fraction.",
+            correct: "one sixth",
+            wrong: ["one third", "one half"],
+            hint: "The number under the line tells how many equal parts there are.",
+          },
+    ],
+  };
+}
+
 /**
  * Build the canned, deterministic lesson JSON for one request: a STUB
  * GENERATION of the request's own activity plan (generated-activity/v1),
@@ -78,7 +124,7 @@ export function cannedLesson(params: GenerateParams, opts: FakeGeneratorOptions 
   const plan =
     params.activityPlan ??
     planLessonActivities({ tutorSlug: "nova", gradeTarget: params.gradeTarget, deliveryLevel: params.deliveryLevel, accessClass: "standard", objectiveTexts: [], seed: 0 });
-  const pack = opts.wrongConcept ? FRACTIONS_PACK : stubPackForTopic(params.topic, opts.tutorSlug);
+  const pack = opts.wrongConcept ? FRACTIONS_PACK : curriculumStubPack(params) ?? stubPackForTopic(params.topic, opts.tutorSlug);
   const lesson = stubLessonForPlan(plan, { skillCode, gradeTarget: params.gradeTarget, pack });
   const steps = lesson.steps as Array<Record<string, unknown>>;
   const accommodations = Array.isArray(
