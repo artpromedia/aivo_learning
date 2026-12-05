@@ -325,7 +325,7 @@ def test_split_zip_ending_in_grade_fallback_says_why():
 def test_learner_leaid_is_preferred_over_the_zip():
     j = _zz_jurisdiction()
     _resolve(FakeDB(_learner(district_id="9900001")), j)
-    assert j.calls[0][2] == {"zip_code": "99001", "district_id": "9900001"}
+    assert j.calls[0][2] == {"zip_code": "99001", "district_id": "9900001", "country": "US"}
     j2 = _zz_jurisdiction()
     _resolve(FakeDB(_learner(district_id="tx-houston-isd")), j2)
     assert j2.calls[0][2]["district_id"] is None  # a slug never outranks the ZIP

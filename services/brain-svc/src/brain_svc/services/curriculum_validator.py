@@ -22,7 +22,11 @@ from dataclasses import dataclass
 
 import httpx
 
-from brain_svc.services.next_grade import curriculum_lookup_url
+from brain_svc.services.next_grade import (
+    catalogue_district_id,
+    curriculum_lookup_url,
+    normalize_us_zip,
+)
 
 logger = logging.getLogger("brain-svc.curriculum_validator")
 
@@ -89,6 +93,7 @@ async def fetch_valid_codes(
     region: str | None = None,
     postal_code: str | None = None,
     district_id: str | None = None,
+    language: str | None = None,
     timeout_seconds: float = 3.0,
 ) -> set[str] | None:
     """Fetch the set of catalogue-valid skill codes for a jurisdiction from
@@ -99,14 +104,22 @@ async def fetch_valid_codes(
         params["subject"] = subject
     if grade_band:
         params["gradeBand"] = grade_band
+    country = (country or "").strip().upper()
     if country:
         params["country"] = country
     if region:
         params["region"] = region
+    district = catalogue_district_id(district_id, country)
+    if district:
+        params["districtId"] = district
     if postal_code:
-        params["postalCode"] = postal_code
-    if district_id:
-        params["districtId"] = district_id
+        if (country and country != "US") or normalize_us_zip(postal_code):
+            params["postalCode"] = postal_code
+        elif not district:
+            # An unconfirmed postal value must not be truncated into a US ZIP.
+            return None
+    if language:
+        params["language"] = language
     if not any(k in params for k in ("subject", "gradeBand")):
         # Nothing to scope a lookup by — refuse rather than fetch the world.
         return None
@@ -145,6 +158,7 @@ async def validate_against_catalogue(
     region: str | None = None,
     postal_code: str | None = None,
     district_id: str | None = None,
+    language: str | None = None,
 ) -> ValidationResult:
     """Fetch valid codes for the jurisdiction and validate ``proposed``.
 
@@ -159,6 +173,7 @@ async def validate_against_catalogue(
         region=region,
         postal_code=postal_code,
         district_id=district_id,
+        language=language,
     )
     if valid_codes is None:
         return ValidationResult(

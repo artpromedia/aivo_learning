@@ -24,6 +24,7 @@ from brain_svc.services.holiday_planner import (
     build_holiday_plan_days,
 )
 from brain_svc.services.lms_calendar_import import decide_lms_import
+from brain_svc.services.pacing_refresh import _memoized
 
 # No default database: the infra-free python-validate job has none, and a
 # hard-coded localhost DSN made the real-Postgres test below fail there with
@@ -34,6 +35,32 @@ if DB_URL.startswith("postgres://"):
     DB_URL = "postgresql://" + DB_URL[len("postgres://") :]
 
 requires_database = pytest.mark.skipif(not DB_URL, reason="no test database configured")
+
+
+def test_catalogue_batch_memo_separates_jurisdictions_and_instruction_languages():
+    calls = []
+
+    async def fetch(subject, grade_band, **location):
+        calls.append((subject, grade_band, location))
+        return [{"title": f"Lookup {len(calls)}"}]
+
+    async def run():
+        cached = _memoized(fetch)
+        quebec_french = await cached("math", "3", country="CA", region="QC", language="fr")
+        quebec_english = await cached("math", "3", country="CA", region="QC", language="en")
+        ontario_english = await cached("math", "3", country="CA", region="ON", language="en")
+        washington = await cached("math", "3", country="US", region="WA", language="en")
+        western_australia = await cached("math", "3", country="AU", region="WA", language="en")
+
+        assert quebec_french == [{"title": "Lookup 1"}]
+        assert quebec_english == [{"title": "Lookup 2"}]
+        assert ontario_english == [{"title": "Lookup 3"}]
+        assert washington == [{"title": "Lookup 4"}]
+        assert western_australia == [{"title": "Lookup 5"}]
+        assert await cached("math", "3", country="CA", region="QC", language="fr") == quebec_french
+
+    asyncio.run(run())
+    assert len(calls) == 5
 
 
 def test_decide_lms_import_allows_same_connection_course_remap_when_owner_not_live():

@@ -87,7 +87,7 @@ from brain_svc.services.curriculum_resolver import (
     resolve_subject_source,
     select_active_assignment,
 )
-from brain_svc.services.next_grade import fetch_grade_units
+from brain_svc.services.next_grade import fetch_grade_units, learner_catalogue_location
 from brain_svc.services.pacing_engine import (
     build_pacing_weeks,
     flatten_unit_weeks,
@@ -387,7 +387,10 @@ def _load_learner(db: Any, learner_id: str) -> dict | None:
             text(
                 """SELECT id, tenant_id, grade_level, curriculum_framework,
                           curriculum_alignment, schooling_mode, subject_source_policies,
-                          school_id, district_id, affiliation_status, zip_code
+                          school_id, district_id, affiliation_status, zip_code, country, region,
+                          (SELECT lp.preferred_instruction_language
+                           FROM language_profiles lp WHERE lp.learner_id = learners.id
+                           ORDER BY lp.created_at DESC, lp.id DESC LIMIT 1) AS instruction_language
                    FROM learners WHERE id = CAST(:lid AS uuid)"""
             ),
             {"lid": learner_id},
@@ -984,6 +987,7 @@ async def _create_plan(
             grade,
             zip_code=str(learner["zip_code"]) if learner.get("zip_code") else None,
             district_id=str(learner["district_id"]) if learner.get("district_id") else None,
+            **learner_catalogue_location(learner),
         )
         scope = scope_from_catalogue_units(
             units or [],
@@ -1050,13 +1054,21 @@ async def _create_plan(
 # Batch + repair
 # ---------------------------------------------------------------------------
 def _memoized(fetch_units: FetchUnits) -> FetchUnits:
-    """One catalogue fetch per (subject, grade, zip, district) per batch —
+    """One catalogue fetch per subject, grade and lookup context per batch —
     a district-wide calendar publish must not fan out one request per
     learner."""
     cache: dict[tuple, list[dict]] = {}
 
     async def _fetch(subject: str, grade_band: str, **kwargs: Any) -> list[dict]:
-        key = (subject, grade_band, kwargs.get("zip_code"), kwargs.get("district_id"))
+        key = (
+            subject,
+            grade_band,
+            kwargs.get("zip_code"),
+            kwargs.get("district_id"),
+            kwargs.get("country"),
+            kwargs.get("region"),
+            kwargs.get("language"),
+        )
         if key not in cache:
             cache[key] = list(await fetch_units(subject, grade_band, **kwargs) or [])
         return cache[key]

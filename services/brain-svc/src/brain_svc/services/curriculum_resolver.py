@@ -57,12 +57,15 @@ from brain_svc.services.calendar_resolution import (
 )
 from brain_svc.services.next_grade import (
     ZIP_STATUS_RESOLVED,
+    catalogue_district_id,
     catalogue_subject,
     ccss_short_code,
     crosswalk_code,
     fetch_next_grade_units,
     fetch_zip_jurisdiction,
     is_state_skill,
+    learner_catalogue_location,
+    normalize_us_zip,
 )
 from brain_svc.services.pacing_engine import (
     BREAK_WEEK_KINDS,
@@ -1074,6 +1077,7 @@ async def _preview_units(
             preview_band,
             zip_code=learner.get("zip_code"),
             district_id=learner.get("district_id"),
+            **learner_catalogue_location(learner),
         )
         if preview_band
         else []
@@ -1216,6 +1220,7 @@ async def _catalogue_content(
         normalize_grade(grade_level),
         zip_code=learner.get("zip_code"),
         district_id=learner.get("district_id"),
+        **learner_catalogue_location(learner),
     )
     if units:
         _remember_keys(content, units)
@@ -1657,19 +1662,17 @@ def is_leaid(value: Any) -> bool:
     return len(s) == _LEAID_LEN and s.isdigit()
 
 
-def _zip5(value: Any) -> str | None:
-    s = str(value or "").strip()[:5]
-    return s if len(s) == 5 and s.isdigit() else None
-
-
 def zip_lookup_district_id(learner: Any) -> str | None:
     """The district id the ZIP tier sends: the learner's LEAID when it is one
     (preferred — the canonical id since BX10 phase 1); a non-LEAID id only
     when there is no ZIP to resolve instead."""
-    did = learner.get("district_id")
+    country = learner_catalogue_location(learner).get("country")
+    did = catalogue_district_id(learner.get("district_id"), country)
+    if country and country.upper() != "US":
+        return did
     if is_leaid(did):
         return str(did).strip()
-    if did and not _zip5(learner.get("zip_code")):
+    if did and not normalize_us_zip(learner.get("zip_code")):
         return str(did)
     return None
 
@@ -1734,6 +1737,7 @@ def build_zip_jurisdiction_block(
     enrolled_grade: str | None,
     district_public: dict | None = None,
     content_supplied: bool = True,
+    international: bool = False,
 ) -> dict:
     """Pure: the top-level ``zipJurisdiction`` block (contract B.2) from a
     :func:`fetch_zip_jurisdiction` result. ``adultNotice`` is curriculum-svc's
@@ -1748,27 +1752,30 @@ def build_zip_jurisdiction_block(
     raw_district = zj.get("district")
     district: dict = raw_district if isinstance(raw_district, dict) else {}
     raw_prov = zj.get("standardsProvenance")
-    prov: dict = raw_prov if isinstance(raw_prov, dict) else {}
+    prov: dict = raw_prov if not international and isinstance(raw_prov, dict) else {}
     skills = [s for s in (zj.get("skills") or []) if isinstance(s, dict)]
     provenance = prov.get("provenance")
     state_code = prov.get("stateCode") or district.get("state")
     framework = (
-        _state_framework_id(skills, prov) if provenance == "state_standards" else prov.get("framework")
+        _state_framework_id(skills, prov)
+        if provenance == "state_standards"
+        else (prov.get("framework") or zj.get("authorityFramework"))
     )
     resolved = status == ZIP_STATUS_RESOLVED
     if not content_supplied:
         content_source = None
     elif district_public:
         content_source = "district_public_curriculum"
-    elif resolved and zj.get("units"):
+    elif resolved and zj.get("units") and not international:
         content_source = "state_standards" if provenance == "state_standards" else "ccss_catalogue"
     else:
+        # The legacy contentSource vocabulary only identifies US sources.
         content_source = None
     return {
         "tier": TIER_ZIP_JURISDICTION,
         "status": status,
-        "zip": _zip5(zip_code),
-        "leaid": district.get("leaid") if resolved else None,
+        "zip": normalize_us_zip(zip_code) if not international else None,
+        "leaid": district.get("leaid") if resolved and not international else None,
         "districtName": district.get("name") if resolved else None,
         "state": state_code if resolved else None,
         "framework": framework if resolved else None,
@@ -2009,7 +2016,10 @@ async def resolve_curriculum_context(
                               subject_source_policies, summer_bridge_preference,
                               jurisdiction, district_id, district_name, school_id,
                               zip_code, country, region,
-                              affiliation_status, parent_confirmed_at
+                              affiliation_status, parent_confirmed_at,
+                              (SELECT lp.preferred_instruction_language
+                               FROM language_profiles lp WHERE lp.learner_id = learners.id
+                               ORDER BY lp.created_at DESC, lp.id DESC LIMIT 1) AS instruction_language
                        FROM learners WHERE id = :lid"""
                 ),
                 {"lid": learner_id},
@@ -2179,22 +2189,33 @@ async def resolve_curriculum_context(
     strong_pick = bool(tier_candidates[TIER_TEACHER_PLAN]) or (
         school_bound and bool(tier_candidates[TIER_SCHOOL] or tier_candidates[TIER_DISTRICT])
     )
+    lookup_location = learner_catalogue_location(learner)
+    lookup_country = lookup_location.get("country")
+    international = bool(lookup_country and lookup_country.upper() != "US")
+    postal_code = str(learner.get("zip_code") or "").strip() or None
+    us_zip = normalize_us_zip(postal_code) if not international else None
+    lookup_district = zip_lookup_district_id(learner)
     zj: dict | None = None
     if not strong_pick:
         zj = await fetch_jurisdiction(
             subject,
             enrolled_grade,
-            zip_code=_zip5(learner.get("zip_code")),
-            district_id=zip_lookup_district_id(learner),
+            zip_code=postal_code if international else us_zip,
+            district_id=lookup_district,
+            **lookup_location,
         )
         if not isinstance(zj, dict):
             zj = {"status": "unavailable"}
-        if zj.get("status") == ZIP_STATUS_RESOLVED:
+        # Country and region refine the lookup. A new region-only district
+        # match does not take over a school learner's curriculum selection.
+        if zj.get("status") == ZIP_STATUS_RESOLVED and (
+            not school_bound or us_zip or lookup_district
+        ):
             raw_zd = zj.get("district")
             zd: dict = raw_zd if isinstance(raw_zd, dict) else {}
             tier_candidates[TIER_ZIP_JURISDICTION] = (
-                zd.get("leaid")
-                or _zip5(learner.get("zip_code"))
+                (zd.get("leaid") if not international else None)
+                or us_zip
                 or zd.get("id")
                 or "zip_jurisdiction"
             )
@@ -2220,7 +2241,7 @@ async def resolve_curriculum_context(
     public_mode_ok = schooling_mode in (MODE_IN_SCHOOL, MODE_NOT_IN_SCHOOL) or (
         schooling_mode == MODE_HYBRID and subject_source == "school"
     )
-    if source_tier == TIER_ZIP_JURISDICTION and zj and public_mode_ok:
+    if source_tier == TIER_ZIP_JURISDICTION and zj and public_mode_ok and not international:
         leaid = (
             str(learner.get("district_id")).strip()
             if is_leaid(learner.get("district_id"))
@@ -2423,10 +2444,11 @@ async def resolve_curriculum_context(
                     catalogue_validation_keys(units),
                     subject=catalogue_subject(subject),
                     grade_band=preview["previewBand"],
-                    country=learner.get("country"),
-                    region=learner.get("region"),
-                    postal_code=learner.get("zip_code"),
+                    country=lookup_country,
+                    region=lookup_location.get("region"),
+                    postal_code=postal_code,
                     district_id=learner.get("district_id"),
+                    language=lookup_location.get("language"),
                     validate_codes=validate_codes,
                 )
                 if val_reason:
@@ -2493,10 +2515,11 @@ async def resolve_curriculum_context(
             validation_keys,
             subject=catalogue_subject(subject),
             grade_band=enrolled_grade,
-            country=learner.get("country"),
-            region=learner.get("region"),
-            postal_code=learner.get("zip_code"),
-            district_id=learner.get("district_id"),
+            country=lookup_country,
+            region=lookup_location.get("region"),
+            postal_code=postal_code,
+            district_id=lookup_district if source_tier == TIER_ZIP_JURISDICTION else learner.get("district_id"),
+            language=lookup_location.get("language"),
             validate_codes=validate_codes,
         )
         keep = publish_validated | set(checked)
@@ -2533,6 +2556,7 @@ async def resolve_curriculum_context(
             enrolled_grade=enrolled_grade,
             district_public=district_public,
             content_supplied=zip_content_supplied,
+            international=international,
         )
         if zj is not None
         else None
@@ -3289,6 +3313,7 @@ async def _validate_standards(
     region: str | None,
     postal_code: str | None,
     district_id: str | None,
+    language: str | None = None,
     validate_codes: Callable[..., Awaitable[Any]] | None = None,
 ) -> tuple[list[str], str | None]:
     """Validate proposed standard codes against curriculum-svc. Returns the
@@ -3313,6 +3338,7 @@ async def _validate_standards(
             region=region,
             postal_code=postal_code,
             district_id=district_id,
+            language=language,
         )
     except Exception as exc:
         logger.warning("standard validation error: %s", exc)
