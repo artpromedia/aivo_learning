@@ -22,19 +22,25 @@
  * session evidence; a fold proposal recomputed later is only this
  * service's proposal — the owner recomputes and adjudicates regardless.
  *
+ * Lesson Studio sessions (CC4) are reconciled the same way from the
+ * completion record their claim wrote (`session_data.studio.completion`):
+ * signals, observations, fold and summary, through the same
+ * `applyStudioCompletionEffects` the live completion runs. A Studio session
+ * completed before that record existed is not scanned.
+ *
  * Scheduled from index.ts with the startSafeCron pattern of
  * "learning-outbox-drain"; `completionBacklog` powers the read-only
  * /internal/completion-backlog visibility endpoint.
  */
 import { taskObservationFields } from "./task-support/runtime.js";
-import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   adaptiveEventOutbox,
   brainStates,
-  learnerProfiles,
   learners,
   lessonSessions,
   lessonSessionSummaries,
+  lessonStudioAssignments,
 } from "@aivo/db";
 import { buildSessionSummary, getTutorShell, splitIndependentEvidence, type LessonShellState } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -58,6 +64,14 @@ import {
 } from "./mastery-signal-emitter.js";
 import { applyScaffoldEvidence, type ScaffoldLevels, type SessionSkillEvidence } from "./scaffold-fading.js";
 import { resolveGraphEvidenceKeying } from "./graph-evidence.js";
+import {
+  applyStudioCompletionEffects,
+  deriveRecommendationSignalContext,
+  studioCompletionSessionOf,
+  studioLearnerFacts,
+  type StudioCompletionEffect,
+  type StudioCompletionRecord,
+} from "./lesson-completion-effects.js";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -282,20 +296,200 @@ async function scanGaps(
   return { scanned: rows.length, gaps };
 }
 
+interface StudioSessionRow {
+  id: string;
+  tenantId: string;
+  learnerId: string;
+  subject: string;
+  tutorSku: string;
+  startedAt: Date | null;
+  completedAt: Date | null;
+  sessionData: unknown;
+  contentSource: string | null;
+  generationMode: string | null;
+  taskOccurrenceId: string | null;
+  curriculumUnitId: string | null;
+  curriculumProvenance: unknown;
+}
+
+interface StudioGap {
+  row: StudioSessionRow;
+  record: StudioCompletionRecord;
+  assignmentRowId: string | null;
+  missingSummary: boolean;
+  missingKeys: string[];
+}
+
+function studioRecordOf(row: { sessionData: unknown }): { record: StudioCompletionRecord; assignmentRowId: string | null } | null {
+  const studio = (row.sessionData as { studio?: { completion?: StudioCompletionRecord; assignmentRowId?: string } } | null)?.studio;
+  if (!studio?.completion || studio.completion.version !== 1) return null;
+  return { record: studio.completion, assignmentRowId: studio.assignmentRowId ?? null };
+}
+
+/**
+ * Expected outbox keys for one completed Studio session: the same env gates
+ * as the Shell, and the Studio evidence gate (scored work on a skill-graph
+ * skill; `applyStudioCompletionEffects` writes nothing else).
+ */
+export function expectedStudioOutboxKeys(
+  row: { id: string; learnerId: string; subject: string },
+  record: Pick<StudioCompletionRecord, "graphSkillId" | "scored">,
+): string[] {
+  if (record.graphSkillId === null || record.scored <= 0) return [];
+  const keys: string[] = [];
+  if (profileRecommendationsV2Enabled()) keys.push(`mastery-signals:${row.id}`);
+  if (masteryModelEnabled()) keys.push(`mastery-observations:${row.id}:${row.learnerId}`);
+  keys.push(masteryFoldCommandKey(row.id, projectionSubjectKeys(row.subject).projectionKey));
+  return keys;
+}
+
+function studioEffectsFor(row: { id: string; learnerId: string; subject: string }, missingKeys: readonly string[], missingSummary: boolean): Set<StudioCompletionEffect> {
+  const missing = new Set(missingKeys);
+  const only = new Set<StudioCompletionEffect>();
+  if (missing.has(`mastery-signals:${row.id}`)) only.add("signals");
+  if (missing.has(`mastery-observations:${row.id}:${row.learnerId}`)) only.add("observations");
+  if (missing.has(masteryFoldCommandKey(row.id, projectionSubjectKeys(row.subject).projectionKey))) only.add("fold");
+  if (missingSummary) only.add("summary");
+  return only;
+}
+
+async function scanStudioGaps(
+  db: DbLike,
+  opts: Required<Pick<CompletionReconcileOptions, "windowHours" | "limit">> & { now: Date },
+): Promise<{ scanned: number; gaps: StudioGap[] }> {
+  const cutoff = new Date(opts.now.getTime() - opts.windowHours * 60 * 60 * 1000);
+  const rows = (await db
+    .select({
+      id: lessonSessions.id,
+      tenantId: lessonSessions.tenantId,
+      learnerId: lessonSessions.learnerId,
+      subject: lessonSessions.subject,
+      tutorSku: lessonSessions.tutorSku,
+      startedAt: lessonSessions.startedAt,
+      completedAt: lessonSessions.completedAt,
+      sessionData: lessonSessions.sessionData,
+      contentSource: lessonSessions.contentSource,
+      generationMode: lessonSessions.generationMode,
+      taskOccurrenceId: lessonSessions.taskOccurrenceId,
+      curriculumUnitId: lessonSessions.curriculumUnitId,
+      curriculumProvenance: lessonSessions.curriculumProvenance,
+    })
+    .from(lessonSessions)
+    .where(
+      and(
+        eq(lessonSessions.status, "COMPLETED"),
+        gte(lessonSessions.completedAt, cutoff),
+        sql`(${lessonSessions.sessionData} -> 'studio' -> 'completion') is not null`,
+      ),
+    )
+    .orderBy(desc(lessonSessions.completedAt))
+    .limit(opts.limit)) as StudioSessionRow[];
+  if (rows.length === 0) return { scanned: 0, gaps: [] };
+
+  const summaryRows = (await db
+    .select({ lessonSessionId: lessonSessionSummaries.lessonSessionId })
+    .from(lessonSessionSummaries)
+    .where(inArray(lessonSessionSummaries.lessonSessionId, rows.map((r) => r.id)))) as Array<{ lessonSessionId: string }>;
+  const haveSummary = new Set(summaryRows.map((r) => r.lessonSessionId));
+
+  const expected = new Map<string, { record: StudioCompletionRecord; assignmentRowId: string | null; keys: string[] }>();
+  const allKeys: string[] = [];
+  for (const row of rows) {
+    const found = studioRecordOf(row);
+    if (!found) continue;
+    const keys = expectedStudioOutboxKeys(row, found.record);
+    expected.set(row.id, { ...found, keys });
+    allKeys.push(...keys);
+  }
+  const haveKeys = new Set<string>();
+  if (allKeys.length > 0) {
+    const outboxRows = (await db
+      .select({ idempotencyKey: adaptiveEventOutbox.idempotencyKey })
+      .from(adaptiveEventOutbox)
+      .where(inArray(adaptiveEventOutbox.idempotencyKey, allKeys))) as Array<{ idempotencyKey: string }>;
+    for (const r of outboxRows) haveKeys.add(r.idempotencyKey);
+  }
+  const gaps: StudioGap[] = [];
+  for (const row of rows) {
+    const found = expected.get(row.id);
+    if (!found) continue;
+    const missingKeys = found.keys.filter((k) => !haveKeys.has(k));
+    const missingSummary = !haveSummary.has(row.id);
+    if (missingKeys.length > 0 || missingSummary) {
+      gaps.push({ row, record: found.record, assignmentRowId: found.assignmentRowId, missingSummary, missingKeys });
+    }
+  }
+  return { scanned: rows.length, gaps };
+}
+
+async function backfillStudioSession(
+  db: DbLike,
+  log: LogLike,
+  gap: StudioGap,
+): Promise<{ signals: number; observations: number; folds: number; scaffolds: number; summaries: number }> {
+  const { row, record } = gap;
+  const [assignment] = gap.assignmentRowId
+    ? ((await db
+        .select({ tutorSlug: lessonStudioAssignments.tutorSlug, plan: lessonStudioAssignments.plan })
+        .from(lessonStudioAssignments)
+        .where(eq(lessonStudioAssignments.id, gap.assignmentRowId))
+        .limit(1)) as Array<{ tutorSlug: string; plan: unknown }>)
+    : [];
+  if (!assignment) {
+    log.warn({ event: "completion_reconcile.studio_assignment_missing", sessionId: row.id }, "studio session has no assignment row; nothing back-filled");
+    return { signals: 0, observations: 0, folds: 0, scaffolds: 0, summaries: 0 };
+  }
+  const completedAt = row.completedAt ?? new Date();
+  const subjectSlug = (assignment.plan as { subjectSlug?: string } | null)?.subjectSlug ?? "";
+  const subjectKey = canonicalSubjectKey(row.subject) ?? canonicalSubjectKey(subjectSlug) ?? undefined;
+  const learner = await studioLearnerFacts(db, row.learnerId);
+  const only = studioEffectsFor(row, gap.missingKeys, gap.missingSummary);
+  const context = only.has("signals")
+    ? await deriveRecommendationSignalContext(db, {
+        tenantId: row.tenantId,
+        learnerId: row.learnerId,
+        tutorSku: row.tutorSku,
+        tutorSlug: assignment.tutorSlug,
+        subjectKey,
+        sessionSkills: new Set([record.graphSkillId ?? record.skillId]),
+        signalMovements: [],
+        learner,
+        now: completedAt,
+        excludeSessionId: row.id,
+      })
+    : null;
+  const applied = await applyStudioCompletionEffects(db, log, {
+    session: studioCompletionSessionOf(row, assignment.tutorSlug, completedAt),
+    learner,
+    record,
+    context,
+    subjectKey,
+    only,
+  });
+  const out = {
+    signals: applied.signals ? 1 : 0,
+    observations: applied.observations ? 1 : 0,
+    folds: applied.fold ? 1 : 0,
+    scaffolds: 0,
+    summaries: applied.summary ? 1 : 0,
+  };
+  log.info({ event: "completion_reconcile.backfilled", sessionId: row.id, learnerId: row.learnerId, surface: "lesson_studio", ...out }, "completion effects back-filled for a COMPLETED studio session");
+  return out;
+}
+
 /** Read-only visibility for /internal/completion-backlog. */
 export async function completionBacklog(
   db: DbLike,
   opts: CompletionReconcileOptions = {},
 ): Promise<CompletionBacklog> {
   const windowHours = opts.windowHours ?? 48;
-  const { scanned, gaps } = await scanGaps(db, {
-    windowHours,
-    limit: opts.limit ?? 200,
-    now: opts.now ?? new Date(),
-  });
+  const scanOpts = { windowHours, limit: opts.limit ?? 200, now: opts.now ?? new Date() };
+  const shell = await scanGaps(db, scanOpts);
+  const studio = await scanStudioGaps(db, scanOpts);
+  const gaps: Array<{ missingSummary: boolean; missingKeys: string[] }> = [...shell.gaps, ...studio.gaps];
   return {
     windowHours,
-    scanned,
+    scanned: shell.scanned + studio.scanned,
     sessionsWithGaps: gaps.length,
     missingSummaries: gaps.filter((g) => g.missingSummary).length,
     missingOutboxRows: gaps.reduce((acc, g) => acc + g.missingKeys.length, 0),
@@ -330,12 +524,22 @@ export async function reconcileCompletedSessionsOnce(
     limit: opts.limit ?? 200,
     now,
   });
-  stats.scanned = scanned;
-  stats.sessionsWithGaps = gaps.length;
+  const studio = await scanStudioGaps(db, {
+    windowHours: opts.windowHours ?? 48,
+    limit: opts.limit ?? 200,
+    now,
+  });
+  stats.scanned = scanned + studio.scanned;
+  stats.sessionsWithGaps = gaps.length + studio.gaps.length;
 
-  for (const gap of gaps) {
+  const work: Array<() => Promise<{ signals: number; observations: number; folds: number; scaffolds: number; summaries: number }>> = [
+    ...gaps.map((gap) => () => backfillSession(db, log, gap)),
+    ...studio.gaps.map((gap) => () => backfillStudioSession(db, log, gap)),
+  ];
+  const sessionIds = [...gaps.map((g) => g.row.id), ...studio.gaps.map((g) => g.row.id)];
+  for (const [index, run] of work.entries()) {
     try {
-      const applied = await backfillSession(db, log, gap);
+      const applied = await run();
       stats.enqueuedSignals += applied.signals;
       stats.enqueuedObservations += applied.observations;
       stats.enqueuedFolds += applied.folds;
@@ -344,7 +548,7 @@ export async function reconcileCompletedSessionsOnce(
     } catch (err) {
       stats.failed += 1;
       log.error(
-        { event: "completion_reconcile.session_failed", sessionId: gap.row.id, err },
+        { event: "completion_reconcile.session_failed", sessionId: sessionIds[index], err },
         "completion back-fill failed for one session (retried next run)",
       );
     }
@@ -424,38 +628,26 @@ async function backfillSession(
       };
     });
     const sessionSkills = new Set(perSkill.keys());
-    const pastSessions = (await db
-      .select({ masteryAfter: lessonSessions.masteryAfter })
-      .from(lessonSessions)
-      .where(
-        and(
-          eq(lessonSessions.learnerId, row.learnerId),
-          eq(lessonSessions.tutorSku, row.tutorSku),
-          eq(lessonSessions.status, "COMPLETED"),
-          ne(lessonSessions.id, row.id),
-        ),
-      )
-      .orderBy(desc(lessonSessions.completedAt))
-      .limit(25)) as Array<{ masteryAfter: unknown }>;
-    const bestBySkill = new Map<string, number>();
-    for (const p of pastSessions) {
-      for (const [skill, score] of Object.entries((p.masteryAfter ?? {}) as Record<string, number>)) {
-        if (typeof score === "number") bestBySkill.set(skill, Math.max(bestBySkill.get(skill) ?? 0, score));
-      }
-    }
-    const snapshots = [...bestBySkill.entries()]
-      .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
-      .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
-
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
       .where(eq(learners.id, row.learnerId));
-    const [profileRow] = await db
-      .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
-      .from(learnerProfiles)
-      .where(eq(learnerProfiles.learnerId, row.learnerId));
-    const alignment = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+    // CC4: the derivation the completion route runs (current per-skill
+    // evidence, graph-only snapshots, governed ramp profile, grade and
+    // delivery bands). This back-fill used best-ever snapshots of any key and
+    // the raw alignment, which the route stopped doing (WS5 R07, WS1.5).
+    const { snapshots, currentProfile } = await deriveRecommendationSignalContext(db, {
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      tutorSku: row.tutorSku,
+      tutorSlug: shell.tutorSlug,
+      subjectKey,
+      sessionSkills,
+      signalMovements,
+      learner: learnerRow,
+      now: completedAt,
+      excludeSessionId: row.id,
+    });
     await emitMasterySignals({
       db,
       tenantId: row.tenantId,
@@ -464,21 +656,7 @@ async function backfillSession(
       movements:
         signalMovements.length > 0 ? signalMovements : movements.map((m) => ({ ...m, subjectKey })),
       snapshots,
-      currentProfile: {
-        gradeBand:
-          typeof alignment.grade_band === "string"
-            ? alignment.grade_band
-            : (learnerRow?.gradeLevel ?? undefined),
-        deliveryLevel:
-          typeof alignment.delivery_level === "string" ? alignment.delivery_level : undefined,
-        deliveryLevels:
-          alignment.delivery_levels && typeof alignment.delivery_levels === "object"
-            ? (alignment.delivery_levels as Record<string, string>)
-            : undefined,
-        ...(profileRow?.baselineCompletedAt
-          ? { baselineCompletedAt: new Date(profileRow.baselineCompletedAt as unknown as string | Date).toISOString() }
-          : {}),
-      },
+      currentProfile,
     });
     applied.signals += 1;
   }

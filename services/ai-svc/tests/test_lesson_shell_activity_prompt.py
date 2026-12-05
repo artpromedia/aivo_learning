@@ -235,6 +235,17 @@ def test_unscored_work_carries_no_mastery_and_is_marked_as_passable():
     assert "not scored; may be passed" in _prompt(plan)
 
 
+def test_the_objective_coverage_label_and_worked_example_rules_are_stated():
+    # objective_teaching_quality (red-team review): the scored steps plus the
+    # check cover every named action, labels never carry the rule being
+    # applied, and the teach step's worked example is finished.
+    prompt = _prompt()
+    assert "practice or check EVERY action" in prompt
+    assert "never spend two scored steps on the same action" in prompt
+    assert "a choice or tile label is only the answer term itself" in prompt
+    assert "carried through to its finished answer" in prompt
+
+
 def test_the_grade_goal_survives_simplified_instructions():
     prompt = _prompt()
     assert "Simplify the LANGUAGE, never the concepts." in prompt

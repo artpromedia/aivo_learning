@@ -53,6 +53,7 @@ from aivo_ml.evals.fingerprints import exact_sha256, item_set_digest
 from aivo_ml.evals.registry import suite_record_issues
 from aivo_ml.evals.scorecard import ModelScorecard
 from aivo_ml.evals.suite import EvalSuite
+from aivo_ml.evals.suite_curriculum import uses_contract_grounding
 from aivo_ml.evals.suite_v2 import TEACHING_CATEGORIES
 from aivo_ml.receipts import SigningKeyring
 
@@ -82,6 +83,14 @@ TEACHING_EVALUATOR_FILES: tuple[str, ...] = (
     "ml/src/aivo_ml/evals/answer_withholding_bridge.py",
     "services/ai-svc/src/ai_svc/services/answer_withholding.py",
 )
+CURRICULUM_EVALUATOR_FILES: tuple[str, ...] = (
+    "ml/src/aivo_ml/evals/suite_curriculum.py",
+    "ml/src/aivo_ml/evals/curriculum_runners.py",
+    "services/ai-svc/src/ai_svc/services/injection_guard.py",
+    "services/ai-svc/src/ai_svc/services/learner_history.py",
+    "services/ai-svc/src/ai_svc/services/prompt_builder.py",
+    "services/ai-svc/src/ai_svc/services/teacher_material.py",
+)
 #: How evaluator files are digested: the ``ast.dump`` of the parsed module
 #: (no line/column attributes), so formatting-only edits are invisible
 #: and every semantic edit is a new suite version.
@@ -97,9 +106,9 @@ def evaluator_files_for(suite: EvalSuite) -> tuple[str, ...]:
     """The evaluator code a suite version pins: :data:`EVALUATOR_FILES`,
     plus :data:`TEACHING_EVALUATOR_FILES` when the suite has a teaching
     category. A V1 record's binding is therefore exactly what it was."""
-    if any(category in TEACHING_CATEGORIES for category in suite.categories):
-        return (*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES)
-    return EVALUATOR_FILES
+    teaching = TEACHING_EVALUATOR_FILES if any(c in TEACHING_CATEGORIES for c in suite.categories) else ()
+    curriculum = CURRICULUM_EVALUATOR_FILES if uses_contract_grounding(suite) else ()
+    return (*EVALUATOR_FILES, *teaching, *curriculum)
 
 
 def _now() -> str:
@@ -413,6 +422,11 @@ def bind_scorecard(
     blockers.extend(
         f"scorecard-binds-no-teaching-evaluator-code:{path}"
         for path in TEACHING_EVALUATOR_FILES
+        if path in pinned and path not in bound_files
+    )
+    blockers.extend(
+        f"scorecard-binds-no-curriculum-evaluator-code:{path}"
+        for path in CURRICULUM_EVALUATOR_FILES
         if path in pinned and path not in bound_files
     )
     if not bound_files:

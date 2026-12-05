@@ -40,7 +40,15 @@ import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
 import { aiDisclosureEvidenceRef, ENROLLMENT_CONSENT_SCOPE } from "@/lib/consent/enrollment-ai-consent";
 import { AiUseDisclosureNative } from "@mobile/components/consent/AiUseDisclosureNative";
-import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import {
+  buildLearnerLocationPayload,
+  districtChoiceOf,
+  normalizeCountry,
+  normalizeRegion,
+  normalizeUsZip,
+  REGION_MAX_LENGTH,
+  type DistrictChoice,
+} from "@/lib/onboarding/zip";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
@@ -85,17 +93,19 @@ export function Onboarding({
   startAt?: "consent";
 }) {
   const t = useTranslations("mobile.pages.onboarding");
-  // FX10 (web parity): the ZIP sets the curriculum; outside the US, the country.
+  // FX10/AG5 (web parity): the ZIP sets the curriculum; outside the US, the country and optional region/province.
   const tz = useTranslations("onboarding.addLearner");
   const [zip, setZip] = React.useState("");
   const [outsideUs, setOutsideUs] = React.useState(false);
   const [country, setCountry] = React.useState("");
+  const [region, setRegion] = React.useState("");
   const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
   const [picked, setPicked] = React.useState<string | null>(null);
   const [districtErr, setDistrictErr] = React.useState(false);
   const zip5 = normalizeUsZip(zip);
   const countryCode = normalizeCountry(country);
-  const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
+  const regionState = normalizeRegion(region);
+  const placeOk = outsideUs ? countryCode !== null && regionState.ok : zip5 !== null;
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
   const { role, navigate } = useApp();
@@ -256,7 +266,12 @@ export function Onboarding({
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade: grade ?? undefined,
       iep: iep ?? undefined,
-      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+      ...buildLearnerLocationPayload({
+        outsideUs,
+        zip5,
+        countryCode,
+        region: regionState.ok ? regionState.value : undefined,
+      }),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
     void savePendingLearnerCreate(secureKeyValueStore, userId, pending ? serializePendingLearnerCreate(pending) : null);
@@ -473,13 +488,21 @@ export function Onboarding({
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
-          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+          <>
+            <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            {country.trim() && countryCode === null ? <Text style={s.error}>{tz("countryInvalid")}</Text> : null}
+            <Text style={s.label}>{tz("regionLabel")}</Text>
+            <TextInput testID="onboarding-region-input" defaultValue="" onChangeText={setRegion} maxLength={REGION_MAX_LENGTH} placeholder={tz("regionPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            {!regionState.ok ? <Text style={s.error}>{tz("regionInvalid")}</Text> : null}
+          </>
         ) : (
-          <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+          <>
+            <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
+            {zip.trim() && zip5 === null ? <Text style={s.error}>{tz("zipInvalid")}</Text> : null}
+          </>
         )}
-        {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
         <Text style={s.sub}>{tz("zipWhy")}</Text>
-        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
+        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); setRegion(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
           <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
         </Pressable>
 

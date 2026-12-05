@@ -67,6 +67,7 @@ import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
 import { registerBrainCorrectionRoutes } from "./routes/brain-corrections.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
 import { registerInternalGuardianRoutes } from "./routes/internal-guardians.js";
+import { registerInternalCurriculumMaterialRoutes } from "./routes/internal-curriculum-material.js";
 import { registerWeeklyHighlightsRoutes } from "./routes/weekly-highlights.js";
 import { registerWebHandoffRoutes } from "./routes/web-handoffs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
@@ -193,6 +194,7 @@ export async function buildApp() {
   // Internal (x-internal-key) guardian roster for the web app's child-safety
   // authority checks (C09) — ids only, never a name.
   await registerInternalGuardianRoutes(app);
+  await registerInternalCurriculumMaterialRoutes(app);
   await registerWeeklyHighlightsRoutes(app);
   await registerWebHandoffRoutes(app);
   await registerFamilyGovernanceRoutes(app);
@@ -348,6 +350,71 @@ async function start() {
   };
   let timer = setTimeout(sweep, PARSE_SWEEP_MS + Math.floor(Math.random() * 5000));
   timer.unref();
+
+  // Curriculum drafts that remain in NEEDS_REVIEW receive one reminder at
+  // 24 hours and at most two weekly reminders after that. Outbox uniqueness
+  // makes concurrent replicas safe without a separate lock.
+  const { sweepCurriculumReviewReminders } = await import("./lib/curriculum-notify.js");
+  const REVIEW_REMINDER_SWEEP_MS = 60 * 60 * 1000;
+  const reminderSweep = async () => {
+    try {
+      const result = await sweepCurriculumReviewReminders((app as any).db, logger);
+      if (result.queued > 0) {
+        logger.info({ queued: result.queued }, "curriculum review reminders queued");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum review reminder sweep failed");
+    } finally {
+      reminderTimer = setTimeout(reminderSweep, REVIEW_REMINDER_SWEEP_MS + Math.floor(Math.random() * 15000));
+      reminderTimer.unref();
+    }
+  };
+  let reminderTimer = setTimeout(reminderSweep, REVIEW_REMINDER_SWEEP_MS + Math.floor(Math.random() * 15000));
+  reminderTimer.unref();
+
+  const { sweepUnitPacing } = await import("./lib/unit-pacing.js");
+  const PACING_RETRY_SWEEP_MS = 60 * 1000;
+  const pacingSweep = async () => {
+    try {
+      const result = await sweepUnitPacing((app as any).db, logger);
+      if (result.retried > 0) {
+        logger.info({ retried: result.retried, completed: result.completed, failed: result.failed }, "curriculum unit pacing retried");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum unit pacing sweep failed");
+    } finally {
+      pacingTimer = setTimeout(pacingSweep, PACING_RETRY_SWEEP_MS + Math.floor(Math.random() * 15000));
+      pacingTimer.unref();
+    }
+  };
+  let pacingTimer = setTimeout(pacingSweep, PACING_RETRY_SWEEP_MS + Math.floor(Math.random() * 15000));
+  pacingTimer.unref();
+
+  const { sweepCurriculumSourceFallbackSignals } = await import("./lib/curriculum-source-fallback-signals.js");
+  const CURRICULUM_SOURCE_SIGNAL_SWEEP_MS = 7 * 24 * 60 * 60 * 1000;
+  const curriculumSourceSignalSweep = async () => {
+    try {
+      const result = await sweepCurriculumSourceFallbackSignals((app as any).db, {
+        log: logger,
+      });
+      if (result.signals > 0) {
+        logger.info(result, "curriculum source fallback signals swept");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum source fallback signal sweep failed");
+    } finally {
+      curriculumSourceSignalTimer = setTimeout(
+        curriculumSourceSignalSweep,
+        CURRICULUM_SOURCE_SIGNAL_SWEEP_MS + Math.floor(Math.random() * 15 * 60 * 1000),
+      );
+      curriculumSourceSignalTimer.unref();
+    }
+  };
+  let curriculumSourceSignalTimer = setTimeout(
+    curriculumSourceSignalSweep,
+    CURRICULUM_SOURCE_SIGNAL_SWEEP_MS + Math.floor(Math.random() * 15 * 60 * 1000),
+  );
+  curriculumSourceSignalTimer.unref();
 
   // Planning-assistant session TTL sweep (WS17): open sessions past their
   // expiry transition to terminal EXPIRED (routes already fail closed on

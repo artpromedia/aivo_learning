@@ -19,6 +19,8 @@
  */
 import { and, eq } from "drizzle-orm";
 import type { Lesson } from "@aivo/lesson-shell";
+import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
+import { graphSkillIdsMatchSkill, skillCodeMatchesSkill, type LessonInstructionContract } from "@aivo/pedagogy";
 import type { LessonEnvelope, LessonEnvelopeReviewVerdict } from "@aivo/lesson-studio";
 import { authoredVariantCertifications, redteamReviewVerdicts } from "@aivo/db";
 import type { ServedLessonDelivery } from "./generated-studio-v1/src/core/projectServedLesson.js";
@@ -42,10 +44,13 @@ import {
   type RedteamAnswerKeyExpectation,
   type RedteamReviewVerdict,
   type RedteamReviewerModelClient,
+  type ReviewerCurriculumContext,
 } from "./redteam-review-agent.js";
+import { conceptFamiliesIn } from "./objective-alignment-gate.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { recordEnvelopeGateMeasured } from "../lib/metrics.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
 const REDTEAM_REVIEW_TIMEOUT_ENV = "AIVO_REDTEAM_REVIEW_TIMEOUT_MS";
@@ -193,6 +198,93 @@ export function servedRedteamReviewTimeoutMs(env: NodeJS.ProcessEnv = process.en
  */
 export function studioEnvelopeGateMeasured(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "true", "on"].includes((env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE ?? "").trim().toLowerCase());
+}
+
+/**
+ * Audit V3: with the unified gates off (production), the Lesson Shell runs the
+ * same gate measure-only when this flag is on. The review runs in the
+ * background after the serve decision, so it never blocks or slows a serve:
+ * the verdict is cached per content digest and the outcome is logged.
+ */
+export function lessonShellEnvelopeGateMeasured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return ["1", "true", "on"].includes((env.AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE ?? "").trim().toLowerCase());
+}
+
+const DEFAULT_MEASURED_GATE_MAX_IN_FLIGHT = 2;
+
+/** Background measured reviews allowed at once per process (AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT, 1-16). */
+export function measuredGateMaxInFlight(env: NodeJS.ProcessEnv = process.env): number {
+  const parsed = Number.parseInt(env.AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT?.trim() ?? "", 10);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 16 ? parsed : DEFAULT_MEASURED_GATE_MAX_IN_FLIGHT;
+}
+
+let measuredShellGatesInFlight = 0;
+
+export interface MeasuredShellGateHandle {
+  /** False when the per-process cap was reached and this serve was not measured. */
+  scheduled: boolean;
+  /** Resolves with the gate result (null when skipped or the run threw). */
+  done: Promise<ServedLessonGateResult | null>;
+}
+
+/**
+ * Run the Lesson Shell gate measure-only, in the background. Never throws,
+ * never blocks the caller, and ignores the request's abort signal (the serve
+ * it measures has already been decided). Skips, and says so in the log, when
+ * the in-flight cap is reached.
+ */
+export function scheduleMeasuredShellGate(
+  db: any,
+  input: ServedLessonGateInput,
+  env: NodeJS.ProcessEnv = process.env,
+): MeasuredShellGateHandle {
+  const max = measuredGateMaxInFlight(env);
+  if (measuredShellGatesInFlight >= max) {
+    learningRouteLog.logger.info(
+      { event: "lesson_shell_envelope_gate_measured", outcome: "skipped_busy", requestId: input.requestId ?? null, inFlight: measuredShellGatesInFlight, max },
+      "lesson-shell measured gate skipped: in-flight cap reached",
+    );
+    recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: "skipped_busy" });
+    return { scheduled: false, done: Promise.resolve(null) };
+  }
+  measuredShellGatesInFlight += 1;
+  const { signal: _ignored, ...unsignalled } = input;
+  const done = new Promise<ServedLessonGateResult | null>((resolve) => {
+    setImmediate(() => {
+      gateServedShellLesson(db, unsignalled)
+        .then(
+          (result) => {
+            learningRouteLog.logger.info(
+              {
+                event: "lesson_shell_envelope_gate_measured",
+                outcome: result.ok ? "passed" : "failed",
+                requestId: input.requestId ?? null,
+                contentSource: input.contentSource ?? null,
+                failedGates: result.ok ? [] : result.failedGates,
+                gateTelemetry: result.telemetry ?? null,
+              },
+              result.ok ? "lesson-shell measured gate passed" : "lesson-shell measured gate failed (measure-only; served)",
+            );
+            recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: result.ok ? "passed" : "failed", failedGates: result.ok ? [] : result.failedGates });
+            return result;
+          },
+          (error: unknown) => {
+            learningRouteLog.logger.warn(
+              { event: "lesson_shell_envelope_gate_measured", outcome: "error", requestId: input.requestId ?? null, reviewErrorCode: servedReviewErrorCode(error) },
+              "lesson-shell measured gate threw (measure-only; served)",
+            );
+            recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: "error" });
+            return null;
+          },
+        )
+        .then((result) => {
+          // Free the slot before anyone waiting on `done` resumes.
+          measuredShellGatesInFlight -= 1;
+          resolve(result);
+        });
+    });
+  });
+  return { scheduled: true, done };
 }
 
 const TOOL_BY_KIND: Readonly<Record<string, GeneratedTool>> = {
@@ -426,6 +518,8 @@ export interface ServedLessonReviewInput {
   /** Consent-only transport reference for hosted test-bridge permission checks (never placed in prompts). */
   learnerId?: string;
   lesson: Lesson;
+  /** Audit V1/V2: the contract objective and curriculum context; absent → the lesson's own objective, no context. */
+  objectiveContext?: ServedObjectiveContext | null;
   targetGrade: string;
   deliveryLevel: string;
   locale: string;
@@ -446,6 +540,13 @@ export interface ServedLessonGateTelemetry {
   verdictId: string | null;
   /** Why the review ended without a verdict (see servedReviewErrorCode). Null when it returned one. */
   reviewErrorCode: string | null;
+  /**
+   * Audit V1: true when the generated lesson names an objective whose concept
+   * differs from the contract objective; false when checked and consistent;
+   * null when not checked (no contract objective, authored content, or no
+   * recognised concept on either side). Optional: older readers ignore it.
+   */
+  objectiveDrift?: boolean | null;
   durationMs: number;
   stageTimingsMs: {
     deterministic?: number;
@@ -470,6 +571,8 @@ interface VerdictRequest {
   reviewerClient?: RedteamReviewerModelClient;
   /** Trusted serving-surface facts for the reviewer context. */
   surfaceNotes?: readonly string[];
+  /** Audit V2: role, class objective and teacher method lines. */
+  curriculumContext?: ReviewerCurriculumContext | null;
   signal?: AbortSignal;
   requestId?: string;
 }
@@ -504,6 +607,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
     locale: input.locale,
     accommodationTokens: input.requiredAccommodations,
     surfaceNotes: input.surfaceNotes,
+    curriculumContext: input.curriculumContext ?? null,
   });
   const [cached] = await atReviewStage("verdict_cache_read", () =>
     db
@@ -537,6 +641,7 @@ async function resolveVerdictWithMeta(db: any, input: VerdictRequest): Promise<R
       accommodationTokens: input.requiredAccommodations,
       locale: input.locale,
       ...(input.surfaceNotes?.length ? { surfaceNotes: input.surfaceNotes } : {}),
+      ...(input.curriculumContext ? { curriculumContext: input.curriculumContext } : {}),
       generatorModelId: input.generatorModelId,
       generatorModelFamily: input.generatorModelFamily,
       reviewerClient,
@@ -633,7 +738,10 @@ async function resolveServedLessonVerdictWithMeta(db: any, input: ServedLessonRe
     ...(input.learnerId ? { learnerId: input.learnerId } : {}),
     studioInput,
     expected: review.expected,
-    targetObjective: input.lesson.objective,
+    // Audit V1: judge against the objective the instruction contract binds
+    // the served skill to, never only the objective the generator wrote.
+    targetObjective: input.objectiveContext?.objectiveText ?? input.lesson.objective,
+    ...(input.objectiveContext?.curriculumContext ? { curriculumContext: input.objectiveContext.curriculumContext } : {}),
     targetGrade: input.targetGrade,
     deliveryLevel: input.deliveryLevel,
     locale: input.locale,
@@ -700,6 +808,12 @@ export interface ServedLessonGateInput {
   switchAccess?: boolean;
   /** The served content source; legacy authored content gets the advisory participation ratio. */
   contentSource?: string | null;
+  /**
+   * Audit V1/V2: the objective the instruction contract binds the served
+   * skill to, and the curriculum context for the reviewer
+   * (servedObjectiveContextOf). Absent → the lesson's own objective.
+   */
+  objectiveContext?: ServedObjectiveContext | null;
   /** Optional abort signal from the outer prepare deadline. */
   signal?: AbortSignal;
   /** Safe request correlation id for structured tracing. */
@@ -720,6 +834,67 @@ export type ServedLessonGateResult =
   | { ok: true; envelope: LessonEnvelope; participationAdvisory?: string; telemetry?: ServedLessonGateTelemetry }
   | { ok: false; envelope: LessonEnvelope | null; failedGates: string[]; telemetry?: ServedLessonGateTelemetry };
 
+/**
+ * Audit V1/V2: what the served lesson must be judged against. `objectiveText`
+ * is the contract objective for the served skill (the class objective's
+ * lesson objective for a bound target, the bridge skill's objective for a
+ * bridge). `curriculumContext` carries the lesson's role toward the class
+ * objective and the teacher's method lines; null when no class or home
+ * source is in play, so reviews of plain skill-graph lessons are unchanged.
+ */
+export interface ServedObjectiveContext {
+  objectiveText: string;
+  curriculumContext: ReviewerCurriculumContext | null;
+}
+
+/**
+ * Pick the contract objective the served skill belongs to. Null when there is
+ * no contract, or the served skill is none of the contract's objectives (the
+ * conformance check reports that mismatch; this gate then keeps the lesson's
+ * own objective rather than judge it against an unrelated one).
+ */
+export function servedObjectiveContextOf(
+  contract: LessonInstructionContract | null | undefined,
+  served: { skillCode: string; graphSkillIds?: readonly string[] | null },
+): ServedObjectiveContext | null {
+  if (!contract) return null;
+  const match = contract.sequence.objectives.find((o) => {
+    if (!o.skillId) return false;
+    const ref = { id: o.skillId, title: o.text, gradeBand: o.gradeBand ?? "", standardCode: o.standardCode };
+    return graphSkillIdsMatchSkill(served.graphSkillIds, ref) || skillCodeMatchesSkill(served.skillCode, ref);
+  });
+  const objectiveText = match?.text?.trim();
+  if (!match || !objectiveText) return null;
+  const binding = contract.curriculum.objectiveBinding ?? null;
+  const classObjective = (binding?.objectiveText ?? contract.curriculum.objectiveText ?? "").trim() || null;
+  const teacherMethodLines = [...(contract.curriculum.teacherConstraints ?? [])];
+  const hasClassSource = binding !== null || classObjective !== null || teacherMethodLines.length > 0;
+  if (!hasClassSource) return { objectiveText, curriculumContext: null };
+  const lessonRole: ReviewerCurriculumContext["lessonRole"] =
+    binding?.state === "unbound" ? "practice" : match.kind === "bridge" ? "bridge" : "target";
+  return {
+    objectiveText,
+    curriculumContext: {
+      lessonRole,
+      classObjective: lessonRole === "target" && classObjective === objectiveText ? null : classObjective,
+      teacherMethodLines,
+    },
+  };
+}
+
+/**
+ * Audit V1: the generated lesson names an objective in a different concept
+ * family from the contract objective. Lexical and deliberately narrow (the
+ * objective-alignment gate's strong markers): true only when both sides name
+ * a recognised family and they share none. Anything it cannot read is not
+ * drift.
+ */
+export function objectiveDriftOf(lessonObjective: string, contractObjective: string): boolean {
+  const wanted = conceptFamiliesIn(contractObjective);
+  const named = conceptFamiliesIn(lessonObjective);
+  return wanted.length > 0 && named.length > 0 && !named.some((family) => wanted.includes(family));
+}
+
 export async function gateServedShellLesson(db: any, input: ServedLessonGateInput): Promise<ServedLessonGateResult> {
   const startedAt = Date.now();
   let lessonDigest: string | null = null;
@@ -729,6 +904,10 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
   let verdictId: string | null = null;
   let reviewErrorCode: string | null = null;
   let stageTimingsMs: ServedLessonGateTelemetry["stageTimingsMs"] = null;
+  // Audit V1: only generated content is checked; an authored template's
+  // objective is the author's, and the conformance check owns its skill.
+  const objectiveDrift: boolean | null =
+    input.objectiveContext && input.contentModel ? objectiveDriftOf(input.lesson.objective, input.objectiveContext.objectiveText) : null;
   const buildTelemetry = (): ServedLessonGateTelemetry => ({
     lessonDigest,
     verdictSource,
@@ -736,6 +915,7 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
     verdictFailureReasons,
     verdictId,
     reviewErrorCode,
+    objectiveDrift,
     durationMs: Date.now() - startedAt,
     stageTimingsMs,
   });
@@ -758,6 +938,15 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       tenantId: input.tenantId,
       ...(input.learnerId ? { learnerId: input.learnerId } : {}),
       lesson: input.lesson,
+      // The class context (role, teacher lines) goes to the reviewer only for
+      // generated content, which is already built per learner. The verdict
+      // cache holds one row per tenant and content digest, so an authored
+      // template served to classes with different teacher lines would replace
+      // its verdict on every other serve; authored content is judged against
+      // the contract objective alone.
+      ...(input.objectiveContext
+        ? { objectiveContext: input.contentModel ? input.objectiveContext : { ...input.objectiveContext, curriculumContext: null } }
+        : {}),
       targetGrade: input.targetGrade,
       deliveryLevel: input.deliveryLevel,
       locale: input.locale,
@@ -813,7 +1002,12 @@ export async function gateServedShellLesson(db: any, input: ServedLessonGateInpu
       requiredAccommodations: input.requiredAccommodations,
       locale: input.locale,
       reviewEnvelope,
-      extraChecks: [participation],
+      extraChecks: [
+        participation,
+        ...(objectiveDrift === true
+          ? [{ gateId: OBJECTIVE_DRIFT_REASON, status: "failed" as const, note: "generated objective names a different concept than the contract objective" }]
+          : []),
+      ],
       // Hand-authored template, no model in the loop. Certified variants
       // (authored_variant) come from the leveling pipeline and keep the
       // generated rules.

@@ -5,7 +5,7 @@
  * One endpoint the hub renders from: per-subject resolved context (brain-svc
  * shared resolver — the SAME truth every lesson uses), the request
  * lifecycle, upcoming scheduled assignments, and affiliation identity. The
- * 10-state truth model is computed HERE from persisted conditions so no
+ * honesty-aware truth-state model is computed HERE from persisted conditions so no
  * client ever invents a "connected" claim:
  *
  *   CLASSROOM_CONNECTED  active PUBLISHED teacher/classroom assignment (never
@@ -25,7 +25,11 @@
  *                        learner yet
  *   LMS_PARTIAL_SYNC     LMS-connected but the latest run only partially
  *                        succeeded
- *   STANDARDS_ALIGNED    jurisdiction standards only (pacing NOT connected)
+ *   STANDARDS_ALIGNED    jurisdiction standards only (pacing NOT connected),
+ *                        with validated source honesty
+ *   LABEL_ONLY           framework is a label, not verified alignment
+ *   STANDARDS_STAND_IN   another framework's standards are standing in
+ *   ALIGNMENT_UNVERIFIED pre-CX7 context has no honesty verdict
  *   TEACHER_REQUESTED    open request sent/delivered/accepted
  *   TEACHER_WORKING      request in progress
  *   NEEDS_REVIEW         parsed draft awaiting review
@@ -42,6 +46,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { curriculumHonestyAllowsAlignedClaim } from "@aivo/aivo-intelligence-contracts";
 import {
   curriculumAssignments,
   curriculumRequests,
@@ -57,11 +62,16 @@ import {
 import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { CURRICULUM_HUB_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { fetchCurriculumContext } from "../lib/curriculum-context-client.js";
+import {
+  resolveParentHomeCurriculumVerdict,
+  type ParentHomeCurriculumReason,
+} from "../lib/parent-home-curriculum-eligibility.js";
 import { registerCurriculumEffectiveSourcesRoutes } from "./curriculum-effective-sources.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /** Subjects the hub always shows (canonical short keys). */
-const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
+export const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
 
 const OPEN_REQUEST_STATUSES = ["SENT", "DELIVERED", "ACCEPTED"] as const;
 
@@ -172,6 +182,20 @@ function breakDayConnectedState(context: any | null): string | null {
   return connectedStateFor(context.curriculumSource);
 }
 
+function standardsHonestyState(context: any): string {
+  if (curriculumHonestyAllowsAlignedClaim(context?.honesty)) return "STANDARDS_ALIGNED";
+  switch (context?.honesty?.state) {
+    case "label_only":
+      return "LABEL_ONLY";
+    case "stand_in":
+      return "STANDARDS_STAND_IN";
+    case "fallback":
+      return context?.framework ? "FALLBACK" : "NO_MATCH";
+    default:
+      return "ALIGNMENT_UNVERIFIED";
+  }
+}
+
 export function deriveState(args: {
   context: any | null;
   request: any | null;
@@ -211,18 +235,27 @@ export function deriveState(args: {
     // but NOT a published classroom connection — say what it actually is.
     return "TEACHER_CURRICULUM";
   }
-  if (context?.curriculumSource === "jurisdictional_curriculum" && context?.framework) {
-    return "STANDARDS_ALIGNED";
+  if (
+    context?.curriculumSource === "jurisdictional_curriculum" ||
+    context?.curriculumSource === "homeschool_framework"
+  ) {
+    return standardsHonestyState(context);
   }
-  if (context?.curriculumSource === "homeschool_framework") return "STANDARDS_ALIGNED";
   if (!context || context.fallbackUsed || context.curriculumSource === "grade_level_fallback") {
     return context?.framework ? "FALLBACK" : "NO_MATCH";
   }
   return "FALLBACK";
 }
 
-export async function registerCurriculumHubRoutes(app: FastifyInstance) {
+export async function registerCurriculumHubRoutes(
+  app: FastifyInstance,
+  dependencies: {
+    resolveParentHomeCurriculumVerdict?: typeof resolveParentHomeCurriculumVerdict;
+  } = {},
+) {
   const db = (app as any).db;
+  const resolveParentHomeCurriculum =
+    dependencies.resolveParentHomeCurriculumVerdict ?? resolveParentHomeCurriculumVerdict;
 
   app.get("/api/family/learners/:learnerId/curriculum", { schema: getLearnerCurriculumHubSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
@@ -247,6 +280,27 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
     if (!learner) return reply.code(404).send({ error: "Learner not found" });
+
+    let parentHomeCurriculum: {
+      enabled: boolean;
+      eligible: boolean;
+      reason: ParentHomeCurriculumReason;
+    } = { enabled: false, eligible: false, reason: "flag_off" };
+    try {
+      const verdict = await resolveParentHomeCurriculum(
+        db,
+        claims,
+        learnerId,
+        String(learner.tenantId),
+      );
+      parentHomeCurriculum = {
+        enabled: verdict.enabled,
+        eligible: verdict.eligible,
+        reason: verdict.reason,
+      };
+    } catch (error) {
+      familyRouteLog.logger.error({ err: error, learnerId }, "Parent homeschool curriculum eligibility lookup failed");
+    }
 
     const requests = await db
       .select()
@@ -333,6 +387,10 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
           lms,
           lmsHasSubjectWork: lmsSubjects.has(subject),
         }),
+        honesty: {
+          state: context?.honesty?.state ?? null,
+          standardsStandIn: context?.honesty?.standardsStandIn ?? null,
+        },
         source: context
           ? {
               type: context.curriculumSource,
@@ -421,6 +479,7 @@ export async function registerCurriculumHubRoutes(app: FastifyInstance) {
         confirmed: learner.affiliationStatus === "confirmed",
         parentConfirmedAt: learner.parentConfirmedAt ?? null,
       },
+      parentHomeCurriculum,
       subjects: rows,
       lms,
       versions: history,

@@ -57,6 +57,9 @@ export interface LinkUserBody {
   rosterSourcedId?: string;
   gradeLevel?: string;
   schoolId?: string;
+  zipCode?: string;
+  country?: string;
+  region?: string;
 }
 
 type Parsed =
@@ -99,6 +102,12 @@ export function parseLinkUserBody(input: unknown): Parsed {
   if (gradeLevel === null) return bad("gradeLevel");
   const schoolId = optionalString(raw, "schoolId", 36);
   if (schoolId === null || (schoolId !== undefined && !UUID.test(schoolId))) return bad("schoolId");
+  const zipCode = optionalString(raw, "zipCode", 20);
+  if (zipCode === null) return bad("zipCode");
+  const country = optionalString(raw, "country", 10);
+  if (country === null) return bad("country");
+  const region = optionalString(raw, "region", 100);
+  if (region === null || (region && /[\u0000-\u001f\u007f]/.test(region))) return bad("region");
   if (!LINKABLE_ROLES.has(raw.role)) {
     return { ok: false, status: 422, error: "role_not_provisionable" };
   }
@@ -115,6 +124,9 @@ export function parseLinkUserBody(input: unknown): Parsed {
       rosterSourcedId,
       gradeLevel,
       schoolId,
+      zipCode,
+      country: country?.toUpperCase(),
+      region,
     },
   };
 }
@@ -313,6 +325,9 @@ export async function linkLmsUser(db: any, b: LinkUserBody): Promise<LinkUserRes
             externalId: b.rosterSourcedId ?? null,
             schoolId: b.schoolId ?? null,
             gradeLevel: b.gradeLevel ?? null,
+            zipCode: b.zipCode ?? null,
+            country: b.country ?? null,
+            region: b.region ?? null,
             provisionedBy: "lms",
           });
           userId = user.id;

@@ -33,6 +33,11 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { signJWT } from "@aivo/security";
+import {
+  buildClassObjectiveStatusSignalBatches,
+  classObjectiveStatusSignalIdempotencyKey,
+  type ObjectiveCoveragePayload,
+} from "../src/services/objective-coverage.js";
 import { dbSuiteSkip } from "../src/routes/__tests__/helpers/db-gate.js";
 import {
   FIXTURE_CLASS_OBJECTIVE_COVERAGE,
@@ -90,7 +95,7 @@ before(async () => {
   const {
     tenants, users, schools, classrooms, classroomEnrollments, classroomCoTeachers, learners, weeklyPlans,
     lessonSessions, schoolCalendars, curriculumSources, curriculumVersions, curriculumVersionUnits,
-    curriculumUnitObjectives, curriculumAssignments, adaptiveLessonPlans,
+    curriculumUnitObjectives, curriculumAssignments, adaptiveLessonPlans, adaptiveMasteryEvidence,
   } = dbmod;
 
   const [tenant] = await db.insert(tenants).values({ name: `IX03 cov ${RUN}`, type: "B2B_DISTRICT" }).returning();
@@ -181,7 +186,20 @@ before(async () => {
   const wp = (index: number) => ({ weeklyPlan: { id: plan.id, revision: 1, weekStart: PLAN_START, weekEnd: PLAN_END, objectiveIndex: index } });
   const binding = (state: string, extra: Record<string, unknown> = {}) => ({ objectiveBinding: { state, classClaimAllowed: state !== "unbound", ...extra } });
 
-  await session(taught.id, { prov: { ...wp(0), ...binding("bound") }, completedAt: "2026-10-20T15:00:00Z" });
+  const shellTaught = await session(taught.id, { prov: { ...wp(0), ...binding("bound") }, completedAt: "2026-10-20T15:00:00Z" });
+  await db.insert(adaptiveMasteryEvidence).values({
+    tenantId: tenant.id,
+    learnerId: taught.id,
+    lessonSessionId: shellTaught.id,
+    subjectKey: "math",
+    skillId: "ccss-math.4.NBT.B.4",
+    supportLevel: 0,
+    attempted: 3,
+    correct: 3,
+    hintsUsed: 0,
+    outcome: "mastered_independent",
+    sourceSurface: "web_lesson_shell",
+  });
   // Legacy (pre-BX06) row: a weekly-plan session with NO binding taught objective 1.
   await session(taught.id, { day: "2026-10-22", prov: { ...wp(1) } });
   await session(bridge.id, { deliveryLevel: "3", day: "2026-10-21", prov: { ...wp(0), ...binding("bridge", { destinationSkillId: "ccss-math.4.NBT.B.4" }) } });
@@ -209,7 +227,20 @@ before(async () => {
   const sBridgeNoId = await mkLearner("Jon Syllabus", classC.id);
   // Production shape: curriculum_objective_ids is the resolver's WHOLE-unit
   // list; the binding's objectiveId names the one objective the walk served.
-  await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  const studioBound = await session(sBound.id, { prov: binding("bound", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
+  await db.insert(adaptiveMasteryEvidence).values({
+    tenantId: tenant.id,
+    learnerId: sBound.id,
+    lessonSessionId: studioBound.id,
+    subjectKey: "math",
+    skillId: "ccss-math.4.NBT.B.4",
+    supportLevel: 0,
+    attempted: 2,
+    correct: 2,
+    hintsUsed: 0,
+    outcome: "mastered_independent",
+    sourceSurface: "lesson_studio",
+  });
   // A bridge naming no objective over a one-objective list: that objective.
   const gusBridge = await session(sBridge.id, { deliveryLevel: "2", prov: binding("bridge", { objectiveId: null }), objectiveIds: [o1.id] });
   await session(sBridgeWide.id, { deliveryLevel: "3", prov: binding("bridge", { objectiveId: o1.id }), objectiveIds: [o1.id, o2.id] });
@@ -274,9 +305,15 @@ test("weekly plan: every state from persisted provenance; legacy rule; removed e
   const cells = cellsByName(body);
   assert.deepEqual(cells.get("Ava Taught")!.map((c) => c.state), ["taught", "taught"], "objective 1 taught by a legacy no-binding row");
   assert.equal(cells.get("Ava Taught")![0].lastSessionAt, "2026-10-20T15:00:00.000Z");
+  assert.deepEqual(cells.get("Ava Taught")![0].learning, {
+    gradedAttempts: 3,
+    independentCorrect: 3,
+    learningStatus: "secure",
+  });
   assert.deepEqual(cells.get("Ben Bridge")!.map((c) => c.state), ["building_toward", "practice_only"]);
   assert.equal(cells.get("Ben Bridge")![0].deliveryBand, "3", "the child's own band, on their own bridge cell");
   assert.deepEqual(cells.get("Cal Practice")!.map((c) => c.state), ["practice_only", "practice_only"]);
+  assert.equal(cells.get("Cal Practice")![0].learning, undefined, "completion without evidence stays unscored");
   const dee = cells.get("Dee NotStarted")!;
   assert.deepEqual(dee.map((c) => c.state), ["not_started", "not_started"], "last week's lesson and a reading lesson do not count");
   assert.equal(dee[0].inProgress, true);
@@ -299,7 +336,7 @@ test("class view (no include): counts only — students null, no learner id, nam
   assert.equal(body.students, null);
   assert.equal(body.studentRowsVisible, false);
   assert.deepEqual(body.objectives[0].counts, { taught: 1, building_toward: 1, practice_only: 1, not_started: 1 });
-  for (const leak of [w.taught.id, w.bridge.id, "Ava Taught", "Ben Bridge", "deliveryBand"]) {
+  for (const leak of [w.taught.id, w.bridge.id, "Ava Taught", "Ben Bridge", "deliveryBand", "learning", "gradedAttempts", "independentCorrect"]) {
     assert.ok(!res.body.includes(leak), `class view leaked ${leak}`);
   }
   // Any include value other than "students" is the class view too.
@@ -320,6 +357,11 @@ test("syllabus unit: the paced unit's objectives; bound / bridge by objective id
   ]);
   const cells = cellsByName(body);
   assert.equal(cells.get("Fay Syllabus")![0].state, "taught");
+  assert.deepEqual(cells.get("Fay Syllabus")![0].learning, {
+    gradedAttempts: 2,
+    independentCorrect: 2,
+    learningStatus: "secure",
+  }, "Studio evidence uses the session's curriculum provenance and lesson_studio evidence");
   assert.equal(cells.get("Gus Syllabus")![0].state, "building_toward");
   assert.equal(cells.get("Gus Syllabus")![0].deliveryBand, "2", "the column wins over the plan's band");
   assert.equal(cells.get("Hal Syllabus")![0].state, "practice_only");
@@ -463,4 +505,77 @@ test("SG07: after the plan is revised, a session answers to the objective it was
       .set({ objectives: original.objectives, revision: original.revision })
       .where(eq(d.weeklyPlans.id, w.plan.id));
   }
+});
+
+test("class objective signals are learner-private, state-specific, sanitized, and idempotent", () => {
+  const coverage: ObjectiveCoveragePayload = {
+    classroomId: "class-1",
+    subject: "math",
+    week: { start: "2026-10-19", end: "2026-10-25", timezone: "UTC" },
+    objectiveSource: "weekly_plan",
+    reason: null,
+    objectives: [
+      { objectiveKey: "o1", objectiveId: "o1", text: "Round whole numbers to any place", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o2", objectiveId: "o2", text: "CCSS.MATH.3.NBT.1 Compare values using a number line", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 1, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o3", objectiveId: "o3", text: "Use models to explain fractions in lesson-plan.pdf", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 0, practice_only: 1, not_started: 0 } },
+      { objectiveKey: "o4", objectiveId: "o4", text: "Compare fractions", mappingStatus: null, steering: false, counts: { taught: 0, building_toward: 0, practice_only: 0, not_started: 1 } },
+      { objectiveKey: "o5", objectiveId: "o5", text: "Zoë Li compares quantities", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+      { objectiveKey: "o6", objectiveId: "o6", text: "Use an IEP accommodation for ADHD", mappingStatus: null, steering: false, counts: { taught: 1, building_toward: 0, practice_only: 0, not_started: 0 } },
+    ],
+    studentRowsVisible: true,
+    students: [
+      {
+        learnerId: "learner-a",
+        displayName: "Milo One",
+        cells: [
+          { objectiveKey: "o1", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null, learning: { gradedAttempts: 3, independentCorrect: 3, learningStatus: "secure" } },
+          { objectiveKey: "o2", state: "building_toward", deliveryBand: "Grade 2", inProgress: false, lastSessionAt: null, learning: { gradedAttempts: 1, independentCorrect: 0, learningStatus: "developing" } },
+          { objectiveKey: "o3", state: "practice_only", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o4", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o5", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o6", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+        ],
+      },
+      {
+        learnerId: "learner-b",
+        displayName: "Zoë Li",
+        cells: [
+          { objectiveKey: "o1", state: "practice_only", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o2", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o3", state: "taught", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o4", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o5", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+          { objectiveKey: "o6", state: "not_started", deliveryBand: null, inProgress: false, lastSessionAt: null },
+        ],
+      },
+    ],
+  };
+
+  const first = buildClassObjectiveStatusSignalBatches(coverage);
+  const second = buildClassObjectiveStatusSignalBatches(coverage);
+  assert.deepEqual(second, first, "reruns keep the same signal payload");
+  const firstKeys = first.flatMap((batch) =>
+    batch.signals.map((signal) => classObjectiveStatusSignalIdempotencyKey(batch.learnerId, signal.metadata)),
+  );
+  const secondKeys = second.flatMap((batch) =>
+    batch.signals.map((signal) => classObjectiveStatusSignalIdempotencyKey(batch.learnerId, signal.metadata)),
+  );
+  assert.deepEqual(secondKeys, firstKeys, "reruns keep the exact type/learner/subject/objective/week keys");
+  assert.deepEqual(first.map((batch) => batch.learnerId), ["learner-a", "learner-b"]);
+  assert.equal(first[0]!.signals.length, 4, "not_started cells do not emit");
+  assert.deepEqual(first[0]!.signals.map((signal) => signal.metadata.coverageState), ["taught", "building_toward", "practice_only", "taught"]);
+  assert.deepEqual(first[0]!.signals.map((signal) => signal.value), ["taught", "building_toward", "practice_only", "taught"]);
+  assert.ok(first[0]!.signals.every((signal) => signal.source === "lesson" && signal.metric === "class_objective_status"));
+  assert.equal(first[0]!.signals[1]!.metadata.learningStatus, "developing");
+  assert.equal(first[0]!.signals[0]!.metadata.coverageSource, "weekly_plan");
+  assert.equal(first[0]!.signals[1]!.metadata.objectiveText, "Compare values using a number line");
+  assert.equal(first[0]!.signals[2]!.metadata.objectiveText, "Use models to explain fractions in");
+  assert.equal(first[0]!.signals[3]!.metadata.objectiveText, "compares quantities");
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Zoë Li")));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Milo One")));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("learner-b")));
+  assert.ok(first[0]!.signals.every((signal) => !/\b(?:IEP|ADHD)\b/.test(JSON.stringify(signal))));
+  assert.ok(first[0]!.signals.every((signal) => !JSON.stringify(signal).includes("Grade 2")));
+  assert.equal(firstKeys[0], "class_objective_update:learner-a:math:o1:2026-10-19");
+  assert.ok(firstKeys.includes("class_objective_update:learner-b:math:o3:2026-10-19"));
 });

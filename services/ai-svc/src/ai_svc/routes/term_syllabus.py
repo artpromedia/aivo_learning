@@ -29,6 +29,7 @@ from ..internal_secret import internal_sender_secret
 from ..routing.errors import SelfHostedUnavailable
 from ..services import objective_skill_mapper as mapper
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
+from ..services.teacher_material import MAX_TEACHER_MATERIAL_EXCERPTS, MAX_TEACHER_MATERIAL_TEXT
 from ..services.term_syllabus_parser import parse_term_syllabus
 
 logger = logging.getLogger("ai-svc.term_syllabus")
@@ -60,6 +61,14 @@ class SourceSpan(BaseModel):
     char_end: int
 
 
+class TermMaterialExcerpt(BaseModel):
+    """Verbatim source excerpt. Family-svc resolves the span to its document and page."""
+
+    kind: Literal["passage", "worked_example", "practice_item"]
+    text: str = Field(min_length=1, max_length=MAX_TEACHER_MATERIAL_TEXT)
+    anchor: SourceSpan
+
+
 class OmittedRegion(BaseModel):
     label: str
     reason: str
@@ -87,6 +96,9 @@ class TermUnit(BaseModel):
     objective_standards: list[list[str]] = []
     standards_addressed: list[str] = []
     key_vocabulary: list[str] = []
+    material_excerpts: list[TermMaterialExcerpt] = Field(
+        default_factory=list, max_length=MAX_TEACHER_MATERIAL_EXCERPTS
+    )
     # Source fidelity (SG02/SG03). Index-aligned with learning_objectives;
     # null = the objective could not be placed in the text (never guessed).
     objective_anchors: list[SourceSpan | None] = []

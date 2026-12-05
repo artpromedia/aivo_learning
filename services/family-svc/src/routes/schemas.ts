@@ -1541,9 +1541,7 @@ export const getLearnerQuizzesSchema = {
   },
 } as const;
 
-// ---------- teacher syllabus pipeline (teacher.ts) ----------
-// Upload → durable syllabus_uploads row + deterministic tutor-subject alignment;
-// list → the teacher's own uploads with their real alignment + status.
+// ---------- teacher syllabus list (teacher.ts) ----------
 
 const syllabusAlignmentEntry = {
   type: "object",
@@ -1555,43 +1553,6 @@ const syllabusAlignmentEntry = {
     tutorName: { type: "string" },
     confidence: { type: "number" },
     matchedTerms: { type: "array", items: { type: "string" } },
-  },
-} as const;
-
-export const postTeacherSyllabusSchema = {
-  tags: ["Family"],
-  operationId: "postTeacherSyllabus",
-  summary: "POST /api/family/teacher/syllabus",
-  description:
-    "Stores the syllabus file (S3/Hetzner or local dir), persists a syllabus_uploads row and " +
-    "runs the deterministic tutor-subject alignment pass. status is 'aligned' when at least " +
-    "one subject matched, 'stored' otherwise.",
-  body: {
-    type: "object",
-    additionalProperties: true,
-    properties: {
-      filename: { type: "string" },
-      contentBase64: { type: "string" },
-      contentType: { type: "string" },
-    },
-  },
-  response: {
-    200: {
-      type: "object",
-      required: ["uploaded", "key", "storage", "id", "status", "alignment"],
-      additionalProperties: true,
-      properties: {
-        uploaded: { type: "boolean" },
-        key: { type: "string" },
-        url: { type: "string" },
-        storage: { type: "string" },
-        id: { type: "string" },
-        status: { type: "string", enum: ["aligned", "stored"] },
-        alignment: { type: "array", items: syllabusAlignmentEntry },
-      },
-    },
-    400: errorResponse,
-    401: errorResponse,
   },
 } as const;
 
@@ -1755,7 +1716,65 @@ export const getLearnerCurriculumHubSchema = {
   summary: "GET /api/family/learners/:learnerId/curriculum",
   params: learnerIdParams,
   response: {
-    200: passthroughObject,
+    200: {
+      ...passthroughObject,
+      required: ["parentHomeCurriculum"],
+      properties: {
+        parentHomeCurriculum: {
+          type: "object",
+          required: ["enabled", "eligible", "reason"],
+          additionalProperties: false,
+          properties: {
+            enabled: { type: "boolean" },
+            eligible: { type: "boolean" },
+            reason: {
+              anyOf: [
+                { type: "string", enum: ["flag_off", "not_owner", "school_enrolled"] },
+                { type: "null" },
+              ],
+            },
+          },
+        },
+        subjects: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: true,
+            required: ["honesty"],
+            properties: {
+              state: { type: "string" },
+              honesty: {
+                type: "object",
+                required: ["state", "standardsStandIn"],
+                additionalProperties: false,
+                properties: {
+                  state: {
+                    anyOf: [
+                      { type: "string", enum: ["aligned", "label_only", "stand_in", "fallback"] },
+                      { type: "null" },
+                    ],
+                  },
+                  standardsStandIn: {
+                    anyOf: [
+                      {
+                        type: "object",
+                        required: ["framework", "reason"],
+                        additionalProperties: false,
+                        properties: {
+                          framework: { type: "string" },
+                          reason: { type: "string" },
+                        },
+                      },
+                      { type: "null" },
+                    ],
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
@@ -2079,6 +2098,92 @@ export const archiveCurriculumVersionSchema = {
     404: errorResponse,
     409: errorResponse,
   },
+} as const;
+
+/**
+ * DV3 parent homeschool curriculum workspace:
+ * /api/parent/curriculum/learners/:learnerId/*. The parent gate answers 404
+ * as `{ error: { code: "learner_not_found" } }` (the flag-off shape the web
+ * client reads), which the string-typed `errorResponse` would mangle, so
+ * every status passes its body through unchanged.
+ */
+const parentCurriculumLearnerParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" } },
+} as const;
+
+const parentCurriculumDocumentParams = {
+  type: "object",
+  required: ["learnerId", "documentId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, documentId: { type: "string" } },
+} as const;
+
+const parentCurriculumVersionParams = {
+  type: "object",
+  required: ["learnerId", "versionId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, versionId: { type: "string" } },
+} as const;
+
+/** The refusals every parent route can give (gate, eligibility lookup, body). */
+const parentCurriculumRefusals = {
+  400: passthroughObject,
+  401: passthroughObject,
+  403: passthroughObject,
+  404: passthroughObject,
+  409: passthroughObject,
+  503: passthroughObject,
+} as const;
+
+export const parentUploadCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentUploadCurriculumDocument",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/documents",
+  params: parentCurriculumLearnerParams,
+  response: { 201: passthroughObject, ...parentCurriculumRefusals, 413: passthroughObject, 422: passthroughObject },
+} as const;
+
+export const parentParseCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentParseCurriculumDocument",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/documents/:documentId/parse",
+  params: parentCurriculumDocumentParams,
+  response: { 200: passthroughObject, 202: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject },
+} as const;
+
+export const parentGetCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentGetCurriculumVersion",
+  summary: "GET /api/parent/curriculum/learners/:learnerId/versions/:versionId",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals },
+} as const;
+
+export const parentSaveCurriculumVersionUnitsSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentSaveCurriculumVersionUnits",
+  summary: "PUT /api/parent/curriculum/learners/:learnerId/versions/:versionId/units",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject },
+} as const;
+
+export const parentPublishCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentPublishCurriculumVersion",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/versions/:versionId/publish",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject, 428: passthroughObject },
+} as const;
+
+export const parentArchiveCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentArchiveCurriculumVersion",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/versions/:versionId/archive",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals },
 } as const;
 
 export const listAssignableCurriculumLearnersSchema = {

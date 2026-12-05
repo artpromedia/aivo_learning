@@ -20,11 +20,12 @@ const LOCAL_DIR =
   process.env.SYLLABUS_STORAGE_DIR || path.resolve(process.cwd(), "../../data/syllabi");
 
 export const CURRICULUM_MAX_BYTES = 20 * 1024 * 1024;
+export const CURRICULUM_ACCEPTED_FORMATS_MESSAGE =
+  "Accepted formats: PDF, DOCX, TXT, CSV, PNG, JPG, JPEG, and WEBP. Legacy .doc files are not supported.";
 
 /** Allowed upload types: extension → acceptable MIME prefixes. */
 const ALLOWED_TYPES: Record<string, string[]> = {
   ".pdf": ["application/pdf"],
-  ".doc": ["application/msword"],
   ".docx": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
   ".txt": ["text/plain"],
   ".csv": ["text/csv", "application/csv", "text/plain"],
@@ -38,7 +39,6 @@ const ALLOWED_TYPES: Record<string, string[]> = {
 const MAGIC: Record<string, number[][]> = {
   ".pdf": [[0x25, 0x50, 0x44, 0x46]], // %PDF
   ".docx": [[0x50, 0x4b, 0x03, 0x04]], // zip
-  ".doc": [[0xd0, 0xcf, 0x11, 0xe0]], // OLE2
   ".png": [[0x89, 0x50, 0x4e, 0x47]],
   ".jpg": [[0xff, 0xd8, 0xff]],
   ".jpeg": [[0xff, 0xd8, 0xff]],

@@ -102,11 +102,19 @@ mustContain(
     "checkLessonConformance(",
     "deriveSkillEvidenceState(",
     "masteredSkillIdsFrom(",
-    "snapshotScoresFrom(",
+    // CC4: the completion's snapshot scores moved into the shared
+    // completion-effects module (Shell, Studio and the reconciler); the Shell
+    // must still call it, and the module must still read the evidence state.
+    "deriveRecommendationSignalContext(",
     "instructionContract,",
     "objective: instructionContract",
   ],
   "every lesson is bound to a LessonInstructionContract before selection, checked against it, and sequenced on the canonical per-skill evidence state (no any-session>=70 / best-ever shortcuts)",
+);
+mustContain(
+  "services/learning-svc/src/services/lesson-completion-effects.ts",
+  ["deriveSkillEvidenceState(", "snapshotScoresFrom("],
+  "completion snapshot scores come from the canonical per-skill evidence state (no any-session>=70 / best-ever shortcuts)",
 );
 mustContain(
   "packages/pedagogy/src/adaptive/curriculum-target.ts",

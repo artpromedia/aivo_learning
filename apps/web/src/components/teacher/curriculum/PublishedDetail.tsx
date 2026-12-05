@@ -22,6 +22,7 @@ import { useResult } from "@/lib/api/useResult";
 import { formatDate, formatDateTime } from "@/lib/time";
 import { Badge, Button, Card } from "@/components/primitives";
 import { toEditable } from "./draft-model";
+import { ObjectiveMappingsPanel } from "./ObjectiveMappingsPanel";
 import { ObjectiveSource, ObjectiveStatuses, SourceSummary, TeacherConstraints } from "./SourceReview";
 import {
   assignmentScopeLabel,
@@ -182,6 +183,12 @@ export function PublishedDetail({ detail, onBack, onOpenVersion }: PublishedDeta
       <PacingStatus versionId={version.id} />
 
       {detail.source && <SourceSummary source={detail.source} />}
+
+      <ObjectiveMappingsPanel
+        versionId={version.id}
+        mappingAttention={detail.mappingAttention}
+        unverifiedStandards={detail.unverifiedStandards}
+      />
 
       {units.map((unit) => {
         const statedDates = [unit.startDate, unit.endDate].filter((d): d is string => Boolean(d)).map((d) => formatDate(d));

@@ -237,6 +237,10 @@ data:
   # digest-matched human-reviewed relations, only with personalization
   # consent and no learner/adult decline. Kill: AIVO_KILL_CROSS_DOMAIN_SUPPORT.
   AIVO_FEATURE_CROSS_DOMAIN_SUPPORT: "true"
+  # DV3 parent homeschool curriculum workspace (family-svc). OFF by default;
+  # a tenant opts in through district_settings.feature_overrides.
+  # Kill: AIVO_KILL_CURRICULUM_PARENT_HOMESCHOOL (wins over tenant overrides).
+  AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL: "false"
   # P8 whole-learner HEALTH and SEL content (Harmony HAR-* / Vigor VIG-*):
   # the release gate. OFF everywhere until the content is signed off —
   # learning-svc serves no health/SEL task to any tenant regardless of

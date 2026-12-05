@@ -136,6 +136,20 @@ import {
   isLearnerSafeText,
 } from "./why-lesson.js";
 import {
+  CLASS_OBJECTIVE_COVERAGE_STATES,
+  CURRICULUM_FALLBACK_KINDS,
+  CURRICULUM_HONESTY_STATES,
+  INSTRUCTIONAL_TARGET_BINDINGS,
+  LEARNER_HISTORY_MAX_MISCONCEPTIONS,
+  LEARNER_HISTORY_MISCONCEPTION_CODE_RE,
+  MASTERY_BANDS,
+  OBJECTIVE_LEARNING_STATUSES,
+  TEACHER_MATERIAL_DEGRADED_REASONS,
+  TEACHER_MATERIAL_KINDS,
+  TEACHER_MATERIAL_MAX_EXCERPT_CHARS,
+  TEACHER_MATERIAL_MAX_EXCERPTS,
+} from "./lesson-journey.js";
+import {
   BRAIN_STATE_COMMAND_TYPES,
   CLIENT_MASTERY_FORBIDDEN_KEYS,
   LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
@@ -3409,6 +3423,101 @@ export const FAMILY_VIEW_SCHEMAS_KEEP_THEIR_TYPES: {
   PlacementAreaRows: IsAny<z.output<typeof familyLearningProfileViewV2_1Schema>["placementAreas"]["areas"]>;
 } = { FamilyLearningProfileViewV2: false, FamilyLearningProfileViewV2_1: false, PlacementAreaRows: false };
 
+/* ---------------------- Lesson journey (lesson-journey.ts) ---------------------- */
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const teacherMaterialExcerptSchema = z
+  .object({
+    kind: z.enum(TEACHER_MATERIAL_KINDS),
+    text: z.string().min(1).max(TEACHER_MATERIAL_MAX_EXCERPT_CHARS),
+    anchor: z
+      .object({
+        documentId: id,
+        page: z.number().int().nonnegative().nullable(),
+        section: z.string().max(200).nullable(),
+      })
+      .strict(),
+    unitId: id,
+    objectiveId: id.nullable(),
+    contentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  })
+  .strict();
+
+export const teacherMaterialResponseSchema = z
+  .object({
+    unitId: id,
+    objectiveId: id.nullable(),
+    excerpts: z.array(teacherMaterialExcerptSchema).max(TEACHER_MATERIAL_MAX_EXCERPTS),
+    sourceVersionId: id.nullable(),
+    degradedReason: z.enum(TEACHER_MATERIAL_DEGRADED_REASONS).nullable(),
+  })
+  .strict();
+
+export const instructionalTargetResponseSchema = z
+  .object({
+    learnerId: id,
+    subject: z.string().min(1),
+    source: z.string().min(1).nullable(),
+    steers: z.boolean(),
+    objectiveId: id.nullable(),
+    objectiveText: z.string().min(1).nullable(),
+    unitId: id.nullable(),
+    unitTitle: z.string().min(1).nullable(),
+    skillIds: z.array(id),
+    binding: z.enum(INSTRUCTIONAL_TARGET_BINDINGS),
+    classClaimAllowed: z.boolean(),
+    pacingWeekStart: isoDate.nullable(),
+    degradedReason: z.string().min(1).nullable(),
+  })
+  .strict();
+
+export const learnerHistoryForGenerationSchema = z
+  .object({
+    masteryBand: z.enum(MASTERY_BANDS),
+    masteryTrend: z.enum(MASTERY_TRENDS),
+    recentMisconceptions: z.array(z.string().regex(LEARNER_HISTORY_MISCONCEPTION_CODE_RE)).max(LEARNER_HISTORY_MAX_MISCONCEPTIONS),
+  })
+  .strict();
+
+export const curriculumSourceHonestySchema = z
+  .object({
+    state: z.enum(CURRICULUM_HONESTY_STATES),
+    fallbackUsed: z.boolean(),
+    standardsStandIn: z.object({ framework: z.string().min(1), reason: z.string().min(1) }).strict().nullable(),
+    unverifiedStandards: z.array(z.string().min(1)),
+  })
+  .strict();
+
+export const objectiveCoverageLearningSchema = z
+  .object({
+    gradedAttempts: z.number().int().nonnegative(),
+    independentCorrect: z.number().int().nonnegative(),
+    learningStatus: z.enum(OBJECTIVE_LEARNING_STATUSES),
+  })
+  .strict();
+
+export const classObjectiveStatusSignalMetadataSchema = z
+  .object({
+    subjectKey: z.string().min(1),
+    objectiveId: id,
+    objectiveText: z.string().min(1).max(500),
+    weekOf: isoDate,
+    coverageState: z.enum(CLASS_OBJECTIVE_COVERAGE_STATES),
+    learningStatus: z.enum(OBJECTIVE_LEARNING_STATUSES),
+    coverageSource: z.string().min(1),
+  })
+  .strict();
+
+export const curriculumSourceFallbackSignalMetadataSchema = z
+  .object({
+    subjectKey: z.string().min(1),
+    fallbackKind: z.enum(CURRICULUM_FALLBACK_KINDS),
+    unmappedObjectiveCount: z.number().int().nonnegative().nullable(),
+    schoolEnrolled: z.boolean(),
+  })
+  .strict();
+
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
   BrainIdentity: brainIdentitySchema,
@@ -3477,6 +3586,13 @@ export const CONTRACT_SCHEMAS = {
   SubjectInstructionalContext: subjectInstructionalContextSchema,
   PlacementAreas: placementAreasSchema,
   FamilyLearningProfileViewV2_1: familyLearningProfileViewV2_1Schema,
+  TeacherMaterialResponse: teacherMaterialResponseSchema,
+  InstructionalTargetResponse: instructionalTargetResponseSchema,
+  LearnerHistoryForGeneration: learnerHistoryForGenerationSchema,
+  CurriculumSourceHonesty: curriculumSourceHonestySchema,
+  ObjectiveCoverageLearning: objectiveCoverageLearningSchema,
+  ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataSchema,
+  CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

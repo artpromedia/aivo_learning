@@ -12,10 +12,16 @@ import {
   HOMEWORK_REGULATION_SUPPORTS,
 } from "./regulation-supports.js";
 import {
+  CLASS_OBJECTIVE_STATUS_METRIC,
+  CURRICULUM_SOURCE_FALLBACK_METRIC,
+} from "@aivo/aivo-intelligence-contracts";
+import {
   dedupKeyFor,
   defaultRequiredRecipients,
+  INFORMATIONAL_RECOMMENDATION_TYPES,
   type ProfileRecommendation,
   type ProfileRecommendationType,
+  type RequiredRecipient,
 } from "./types.js";
 
 export interface GenerateCandidatesInput {
@@ -51,7 +57,12 @@ interface Candidate {
   /** Dynamic proposal derived from the matched signals (overrides proposedValue). */
   buildProposedValue?: (matched: LearnerSignal[]) => unknown | null;
   /** Dedup scope derived from the matched signals (e.g. subject key). */
-  dedupScope?: (matched: LearnerSignal[]) => string | null;
+  dedupScope?: (matched: LearnerSignal[], learnerId: string) => string | null;
+  /** Split multi-subject/objective batches into independent informational cards. */
+  groupBy?: (signal: LearnerSignal) => string | null;
+  buildParentSummary?: (matched: LearnerSignal[]) => string;
+  buildTeacherSummary?: (matched: LearnerSignal[]) => string | null;
+  buildRequiredRecipients?: (matched: LearnerSignal[]) => RequiredRecipient[];
   affectsIEP?: boolean;
   affectsInstructionalAccess?: boolean;
   reversible?: boolean;
@@ -68,28 +79,9 @@ const CANDIDATES: Candidate[] = [
     matches: (signals) =>
       signals.filter(
         (s) =>
-          (s.metric === "scratchpad_success_rate" &&
-            typeof s.value === "number" &&
-            s.value >= 0.7) ||
-          (s.metric === "no_scratchpad_success_rate" &&
-            typeof s.value === "number" &&
-            s.value <= 0.4),
-      ),
-    reversible: true,
-  },
-  {
-    type: "preferred_surface_change",
-    title: "Add geometry workspace for geometry tasks",
-    parentSummary:
-      "Geometry items improve when a labeled diagram is shown. We recommend adding geometry_workspace for geometry tasks.",
-    currentValue: "no_geometry_workspace",
-    proposedValue: "geometry_workspace",
-    matches: (signals) =>
-      signals.filter(
-        (s) =>
-          s.metric === "geometry_with_diagram_success_lift" &&
+          s.metric === "scratchpad_success_rate" &&
           typeof s.value === "number" &&
-          s.value >= 0.2,
+          s.value >= 0.7,
       ),
     reversible: true,
   },
@@ -220,6 +212,129 @@ const CANDIDATES: Candidate[] = [
       ((matched[0]?.metadata as { subjectKey?: string } | undefined)?.subjectKey ?? null),
     reversible: true,
   },
+  {
+    type: "class_objective_update",
+    title: "Class objective update",
+    parentSummary: "",
+    currentValue: null,
+    proposedValue: null,
+    matches: (signals) =>
+      signals.filter((signal) => {
+        const metadata = signal.metadata as
+          | { coverageState?: string; objectiveText?: string }
+          | undefined;
+        return (
+          signal.source === "lesson" &&
+          signal.metric === CLASS_OBJECTIVE_STATUS_METRIC &&
+          metadata?.coverageState !== "not_started" &&
+          typeof metadata?.objectiveText === "string"
+        );
+      }),
+    groupBy: (signal) => {
+      const metadata = signal.metadata as
+        | { subjectKey?: string; objectiveId?: string; weekOf?: string }
+        | undefined;
+      return metadata?.subjectKey && metadata.objectiveId && metadata.weekOf
+        ? `${metadata.subjectKey}:${metadata.objectiveId}:${metadata.weekOf}`
+        : null;
+    },
+    buildParentSummary: (matched) => {
+      const metadata = matched[0]?.metadata as { objectiveText?: string } | undefined;
+      const text = metadata?.objectiveText?.trim() || "a class objective";
+      return `Your learner’s class worked on “${text}” this week.`;
+    },
+    buildTeacherSummary: (matched) => {
+      const metadata = matched[0]?.metadata as { objectiveText?: string } | undefined;
+      const text = metadata?.objectiveText?.trim() || "a class objective";
+      return `Class objective update: “${text}” was part of this week’s class work.`;
+    },
+    buildProposedValue: (matched) => {
+      const metadata = matched[0]?.metadata as Record<string, unknown> | undefined;
+      return metadata?.subjectKey &&
+        metadata.objectiveId &&
+        metadata.objectiveText &&
+        metadata.weekOf
+        ? { ...metadata }
+        : null;
+    },
+    dedupScope: (matched, learnerId) => {
+      const metadata = matched[0]?.metadata as
+        | { subjectKey?: string; objectiveId?: string; weekOf?: string }
+        | undefined;
+      return metadata?.subjectKey && metadata.objectiveId && metadata.weekOf
+        ? `${learnerId}:${metadata.subjectKey}:${metadata.objectiveId}:${metadata.weekOf}`
+        : null;
+    },
+    buildRequiredRecipients: () => [{ role: "parent" }, { role: "teacher" }],
+    reversible: true,
+  },
+  {
+    type: "curriculum_setup_needed",
+    title: "Curriculum setup needed",
+    parentSummary: "",
+    currentValue: null,
+    proposedValue: null,
+    matches: (signals) =>
+      signals.filter((signal) => signal.source === "curriculum" && signal.metric === CURRICULUM_SOURCE_FALLBACK_METRIC),
+    groupBy: (signal) => {
+      const metadata = signal.metadata as
+        | { subjectKey?: string; fallbackKind?: string; weekOf?: string }
+        | undefined;
+      const weekOf = metadata?.weekOf ?? signal.occurredAt?.slice(0, 10);
+      return metadata?.subjectKey && metadata.fallbackKind && weekOf
+        ? `${metadata.subjectKey}:${metadata.fallbackKind}:${weekOf}`
+        : null;
+    },
+    buildParentSummary: (matched) => {
+      const metadata = matched[0]?.metadata as
+        | { subjectKey?: string; fallbackKind?: string; unmappedObjectiveCount?: number; schoolEnrolled?: boolean }
+        | undefined;
+      const subject = metadata?.subjectKey || "this subject";
+      if (metadata?.schoolEnrolled && metadata.fallbackKind === "unmapped_objectives") {
+        const count = Math.max(0, Number(metadata.unmappedObjectiveCount) || 0);
+        return `There ${count === 1 ? "is" : "are"} ${count} ${subject} ${count === 1 ? "objective" : "objectives"} without a confirmed mapping. Ask the teacher to map them.`;
+      }
+      if (metadata?.schoolEnrolled) {
+        return `A confirmed curriculum source for ${subject} is still needed. Ask the teacher to map the objectives.`;
+      }
+      return `Set up a home curriculum for ${subject} to connect lessons with learning objectives.`;
+    },
+    buildTeacherSummary: (matched) => {
+      const metadata = matched[0]?.metadata as {
+        subjectKey?: string;
+        fallbackKind?: string;
+        schoolEnrolled?: boolean;
+      } | undefined;
+      return metadata?.schoolEnrolled && metadata.fallbackKind === "unmapped_objectives"
+        ? `Please confirm the objective mappings for ${metadata.subjectKey || "this subject"}.`
+        : null;
+    },
+    buildProposedValue: (matched) => {
+      const metadata = matched[0]?.metadata as Record<string, unknown> | undefined;
+      return metadata?.subjectKey &&
+        metadata.fallbackKind &&
+        typeof metadata.schoolEnrolled === "boolean"
+        ? {
+            ...metadata,
+            action: metadata.schoolEnrolled ? "ask_teacher_to_map_objectives" : "set_up_home_curriculum",
+          }
+        : null;
+    },
+    dedupScope: (matched, learnerId) => {
+      const metadata = matched[0]?.metadata as
+        | { subjectKey?: string; fallbackKind?: string; weekOf?: string }
+        | undefined;
+      const weekOf = metadata?.weekOf ?? matched[0]?.occurredAt?.slice(0, 10);
+      return metadata?.subjectKey && metadata.fallbackKind && weekOf
+        ? `${learnerId}:${metadata.subjectKey}:${metadata.fallbackKind}:${weekOf}`
+        : null;
+    },
+    buildRequiredRecipients: (matched) => {
+      const metadata = matched[0]?.metadata as { schoolEnrolled?: boolean } | undefined;
+      return metadata?.schoolEnrolled ? [{ role: "parent" }, { role: "teacher" }] : [{ role: "parent" }];
+    },
+    reversible: true,
+  },
 
   // ── Observation-derived candidates (Sprint 5, G1/G2) ──────────────────
   // Fire on signals produced by observation-signal-transformer from
@@ -271,49 +386,67 @@ export function generateRecommendations(input: GenerateCandidatesInput): Profile
   const now = new Date().toISOString();
   const recommendations: ProfileRecommendation[] = [];
   for (const candidate of CANDIDATES) {
-    const matched = candidate.matches(input.signals);
-    if (matched.length === 0) continue;
-    if (!hasSufficientEvidence(matched)) continue;
-    const proposedValue = candidate.buildProposedValue
-      ? candidate.buildProposedValue(matched)
-      : candidate.proposedValue;
-    if (candidate.buildProposedValue && proposedValue == null) continue;
-    const evidence = buildEvidenceFromSignals(matched);
-    const scope = candidate.dedupScope ? candidate.dedupScope(matched) : null;
-    recommendations.push({
-      id: randomUUID(),
-      learnerId: input.learnerId,
-      // Authoritative tenant scope is stamped by the route/store from the
-      // learner row.
-      tenantId: "",
-      type: candidate.type,
-      title: candidate.title,
-      parentSummary: candidate.parentSummary,
-      teacherSummary: null,
-      therapistSummary: null,
-      districtCategory: candidate.type,
-      currentValue: candidate.currentValue,
-      proposedValue,
-      confidence: calibratedConfidence(evidence),
-      evidenceSufficiency: classifyEvidenceSufficiency(evidence),
-      severity: "notice",
-      evidence,
-      safety: {
-        requiresParentApproval: true,
-        affectsIEP: candidate.affectsIEP ?? false,
-        affectsInstructionalAccess: candidate.affectsInstructionalAccess ?? false,
-        reversible: candidate.reversible ?? true,
-      },
-      status: "PENDING",
-      dedupKey: dedupKeyFor(candidate.type, scope),
-      // Parent always; teacher for teacher_review_request; caregiver +
-      // therapist as INFORM audiences only for regulation/communication
-      // support types (CARE_TEAM_INFORM_TYPES — conservative on purpose).
-      requiredRecipients: defaultRequiredRecipients(candidate.type),
-      policyVersion: CANDIDATE_POLICY_VERSION,
-      createdAt: now,
-      updatedAt: now,
-    });
+    const allMatched = candidate.matches(input.signals);
+    const groups = new Map<string, LearnerSignal[]>();
+    if (candidate.groupBy) {
+      for (const signal of allMatched) {
+        const key = candidate.groupBy(signal);
+        if (key) groups.set(key, [...(groups.get(key) ?? []), signal]);
+      }
+    } else if (allMatched.length > 0) {
+      groups.set("", allMatched);
+    }
+    for (const matched of groups.values()) {
+      if (
+        !INFORMATIONAL_RECOMMENDATION_TYPES.has(candidate.type) &&
+        !hasSufficientEvidence(matched)
+      ) {
+        continue;
+      }
+      const proposedValue = candidate.buildProposedValue
+        ? candidate.buildProposedValue(matched)
+        : candidate.proposedValue;
+      if (candidate.buildProposedValue && proposedValue == null) continue;
+      const evidence = buildEvidenceFromSignals(matched);
+      const scope = candidate.dedupScope ? candidate.dedupScope(matched, input.learnerId) : null;
+      recommendations.push({
+        id: randomUUID(),
+        learnerId: input.learnerId,
+        // Authoritative tenant scope is stamped by the route/store from the
+        // learner row.
+        tenantId: "",
+        type: candidate.type,
+        title: candidate.title,
+        parentSummary: candidate.buildParentSummary?.(matched) ?? candidate.parentSummary,
+        teacherSummary: candidate.buildTeacherSummary?.(matched) ?? null,
+        therapistSummary: null,
+        districtCategory: candidate.type,
+        currentValue: candidate.currentValue,
+        proposedValue,
+        confidence: calibratedConfidence(evidence),
+        evidenceSufficiency: INFORMATIONAL_RECOMMENDATION_TYPES.has(candidate.type)
+          ? "minimal"
+          : classifyEvidenceSufficiency(evidence),
+        severity: "notice",
+        evidence,
+        safety: {
+          requiresParentApproval: true,
+          affectsIEP: candidate.affectsIEP ?? false,
+          affectsInstructionalAccess: candidate.affectsInstructionalAccess ?? false,
+          reversible: candidate.reversible ?? true,
+        },
+        status: "PENDING",
+        dedupKey: dedupKeyFor(candidate.type, scope),
+        // Parent always; teacher for teacher_review_request; caregiver +
+        // therapist as INFORM audiences only for regulation/communication
+        // support types (CARE_TEAM_INFORM_TYPES — conservative on purpose).
+        requiredRecipients:
+          candidate.buildRequiredRecipients?.(matched) ?? defaultRequiredRecipients(candidate.type),
+        policyVersion: CANDIDATE_POLICY_VERSION,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
   }
   // GL-A7-2: deterministic presentation order — strongest evidence first.
   return rankRecommendations(recommendations);

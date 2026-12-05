@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { generateRecommendations } from "../services/recommendation-generator.js";
+import { dedupeAgainstPending } from "../services/progression-candidates.js";
 import { REGULATION_SUPPORT_VOCABULARY } from "../services/regulation-supports.js";
+import { applyRecommendation } from "../services/recommendation-effect-handlers.js";
+import {
+  IMPLEMENTED_RECOMMENDATION_TYPES,
+  INFORMATIONAL_RECOMMENDATION_TYPES,
+} from "../services/types.js";
 
 describe("generateRecommendations", () => {
   it("emits scratchpad recommendation from two supporting signals", () => {
@@ -15,9 +21,9 @@ describe("generateRecommendations", () => {
         },
         {
           source: "lesson",
-          metric: "no_scratchpad_success_rate",
-          value: 0.3,
-          summary: "Success drops without scratchpad.",
+          metric: "scratchpad_success_rate",
+          value: 0.9,
+          summary: "Scratchpad success rate is high in homework.",
         },
       ],
       currentProfile: {},
@@ -37,6 +43,28 @@ describe("generateRecommendations", () => {
           metric: "scratchpad_success_rate",
           value: 0.75,
           summary: "One signal only.",
+        },
+      ],
+      currentProfile: {},
+    });
+    expect(recommendations).toHaveLength(0);
+  });
+
+  it("ignores signals without producers", () => {
+    const recommendations = generateRecommendations({
+      learnerId: "l1",
+      signals: [
+        {
+          source: "lesson",
+          metric: "no_scratchpad_success_rate",
+          value: 0.3,
+          summary: "Success drops without scratchpad.",
+        },
+        {
+          source: "lesson",
+          metric: "geometry_with_diagram_success_lift",
+          value: 0.4,
+          summary: "Geometry success improves with a diagram.",
         },
       ],
       currentProfile: {},
@@ -162,5 +190,152 @@ describe("generateRecommendations", () => {
     expect(proposal.subjectKey).toBe("math");
     expect(proposal.delta).toBeLessThan(0); // regression proposes a downward nudge
     expect(Math.abs(proposal.delta)).toBeLessThanOrEqual(0.1); // clamped
+  });
+
+  it("creates single-signal informational cards with exact scopes, safe copy, and no apply effect", () => {
+    const classSignals = ["objective-1", "objective-2"].map((objectiveId, index) => ({
+      source: "lesson" as const,
+      metric: "class_objective_status",
+      value: index === 0 ? "taught" : "practice_only",
+      summary: "Class objective status updated.",
+      occurredAt: "2026-10-25T23:59:59.000Z",
+      metadata: {
+        subjectKey: "math",
+        objectiveId,
+        objectiveText: `Compare quantities ${index + 1}`,
+        weekOf: "2026-10-19",
+        coverageState: index === 0 ? "taught" : "practice_only",
+        learningStatus: "secure",
+        coverageSource: "weekly_plan",
+      },
+    }));
+    const classCards = generateRecommendations({
+      learnerId: "learner-1",
+      signals: classSignals,
+      currentProfile: {},
+    }).filter((recommendation) => recommendation.type === "class_objective_update");
+    expect(classCards).toHaveLength(2);
+    expect(classCards[0]!.evidenceSufficiency).toBe("minimal");
+    expect(classCards[0]!.dedupKey).toBe(
+      "class_objective_update:learner-1:math:objective-1:2026-10-19",
+    );
+    expect(classCards[0]!.parentSummary).toContain("Compare quantities 1");
+    expect(classCards[0]!.parentSummary).not.toMatch(/Another Child|Grade\s*\d/i);
+    expect(classCards[0]!.requiredRecipients.map((recipient) => recipient.role).sort()).toEqual(["parent", "teacher"]);
+    expect(classCards[0]!.requiredRecipients.some((recipient) => recipient.role === "learner")).toBe(false);
+    expect(classCards[0]!.learnerSummary).toBeUndefined();
+    expect(dedupeAgainstPending([classCards[0]!], [classCards[0]!])).toHaveLength(0);
+    expect(dedupeAgainstPending([classCards[1]!], [classCards[0]!])).toHaveLength(1);
+
+    const curriculumCards = generateRecommendations({
+      learnerId: "learner-1",
+      signals: [
+        {
+          source: "curriculum",
+          metric: "curriculum_source_fallback",
+          value: "unmapped_objectives",
+          summary: "A confirmed curriculum source is needed.",
+          occurredAt: "2026-10-25T23:59:59.000Z",
+          metadata: {
+            subjectKey: "math",
+            fallbackKind: "unmapped_objectives",
+            unmappedObjectiveCount: 2,
+            schoolEnrolled: true,
+          },
+        },
+        {
+          source: "curriculum",
+          metric: "curriculum_source_fallback",
+          value: "unmapped_objectives",
+          summary: "A confirmed curriculum source is needed.",
+          occurredAt: "2026-10-25T23:59:59.000Z",
+          metadata: {
+            subjectKey: "reading",
+            fallbackKind: "unmapped_objectives",
+            unmappedObjectiveCount: 1,
+            schoolEnrolled: false,
+          },
+        },
+        {
+          source: "curriculum",
+          metric: "curriculum_source_fallback",
+          value: "grade_level_fallback",
+          summary: "A confirmed curriculum source is needed.",
+          occurredAt: "2026-10-25T23:59:59.000Z",
+          metadata: {
+            subjectKey: "math",
+            fallbackKind: "grade_level_fallback",
+            unmappedObjectiveCount: null,
+            schoolEnrolled: true,
+          },
+        },
+        {
+          source: "curriculum",
+          metric: "curriculum_source_fallback",
+          value: "grade_level_fallback",
+          summary: "A confirmed curriculum source is needed.",
+          occurredAt: "2026-10-25T23:59:59.000Z",
+          metadata: {
+            subjectKey: "science",
+            fallbackKind: "grade_level_fallback",
+            unmappedObjectiveCount: null,
+            schoolEnrolled: false,
+          },
+        },
+      ],
+      currentProfile: {},
+    }).filter((recommendation) => recommendation.type === "curriculum_setup_needed");
+    expect(curriculumCards).toHaveLength(4);
+    expect(curriculumCards.every((card) => card.evidenceSufficiency === "minimal")).toBe(true);
+    const schoolCard = curriculumCards.find((recommendation) => recommendation.proposedValue &&
+      (recommendation.proposedValue as { schoolEnrolled?: boolean }).schoolEnrolled &&
+      (recommendation.proposedValue as { fallbackKind?: string }).fallbackKind === "unmapped_objectives");
+    const homeUnmappedCard = curriculumCards.find((recommendation) =>
+      recommendation.proposedValue &&
+      !(recommendation.proposedValue as { schoolEnrolled?: boolean }).schoolEnrolled &&
+      (recommendation.proposedValue as { fallbackKind?: string }).fallbackKind === "unmapped_objectives",
+    );
+    const homeCard = curriculumCards.find((recommendation) => recommendation.proposedValue &&
+      !(recommendation.proposedValue as { schoolEnrolled?: boolean }).schoolEnrolled);
+    expect(schoolCard?.parentSummary).toContain("Ask the teacher to map");
+    expect(schoolCard?.parentSummary).toContain("2 math objectives");
+    expect(schoolCard?.dedupKey).toBe(
+      "curriculum_setup_needed:learner-1:math:unmapped_objectives:2026-10-25",
+    );
+    expect(schoolCard?.teacherSummary).toContain("confirm the objective mappings");
+    expect(schoolCard?.requiredRecipients.map((recipient) => recipient.role).sort()).toEqual(["parent", "teacher"]);
+    expect(homeCard?.parentSummary).toContain("Set up a home curriculum");
+    expect(homeCard?.parentSummary).not.toMatch(/grade\s*\d/i);
+    expect(homeCard?.requiredRecipients.map((recipient) => recipient.role)).toEqual(["parent"]);
+    expect(homeUnmappedCard?.parentSummary).toContain("Set up a home curriculum");
+    expect(homeUnmappedCard?.teacherSummary).toBeNull();
+    expect(homeUnmappedCard?.requiredRecipients.map((recipient) => recipient.role)).toEqual(["parent"]);
+    expect(dedupeAgainstPending([schoolCard!], [schoolCard!])).toHaveLength(0);
+    expect(dedupeAgainstPending([curriculumCards[2]!], [schoolCard!])).toHaveLength(1);
+    expect(curriculumCards.map((recommendation) => recommendation.dedupKey)).toContain(
+      "curriculum_setup_needed:learner-1:math:grade_level_fallback:2026-10-25",
+    );
+
+    expect(INFORMATIONAL_RECOMMENDATION_TYPES.has("class_objective_update")).toBe(true);
+    expect(INFORMATIONAL_RECOMMENDATION_TYPES.has("curriculum_setup_needed")).toBe(true);
+    expect(IMPLEMENTED_RECOMMENDATION_TYPES).not.toContain("class_objective_update");
+    expect(IMPLEMENTED_RECOMMENDATION_TYPES).not.toContain("curriculum_setup_needed");
+    const informationalCards = [...classCards, ...curriculumCards];
+    const cardCopy = informationalCards
+      .flatMap((card) => [card.parentSummary, card.teacherSummary ?? ""])
+      .join(" ");
+    expect(cardCopy).not.toMatch(/Another Child|Grade\s*\d|\bIEP\b|diagnos(?:is|tic)/i);
+    for (const card of informationalCards) {
+      const profile = {};
+      const applied = applyRecommendation({ ...card, status: "APPROVED" }, profile);
+      expect(applied.status).toBe("FAILED");
+      expect(profile).toEqual({});
+    }
+    const unrelatedSingleSignal = generateRecommendations({
+      learnerId: "learner-1",
+      signals: [{ source: "lesson", metric: "scratchpad_success_rate", value: 0.8, summary: "One signal." }],
+      currentProfile: {},
+    });
+    expect(unrelatedSingleSignal).toHaveLength(0);
   });
 });

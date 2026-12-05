@@ -1,0 +1,148 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/TeacherMaterialResponse.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/TeacherMaterialResponse",
+  "definitions": {
+    "TeacherMaterialResponse": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "objectiveId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TeacherMaterialResponse/properties/unitId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "excerpts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "passage",
+                  "worked_example",
+                  "practice_item",
+                  "vocabulary",
+                  "method"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "anchor": {
+                "type": "object",
+                "properties": {
+                  "documentId": {
+                    "$ref": "#/definitions/TeacherMaterialResponse/properties/unitId"
+                  },
+                  "page": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "section": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "documentId",
+                  "page",
+                  "section"
+                ],
+                "additionalProperties": false
+              },
+              "unitId": {
+                "$ref": "#/definitions/TeacherMaterialResponse/properties/unitId"
+              },
+              "objectiveId": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/TeacherMaterialResponse/properties/unitId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "contentHash": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "text",
+              "anchor",
+              "unitId",
+              "objectiveId",
+              "contentHash"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 6
+        },
+        "sourceVersionId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TeacherMaterialResponse/properties/unitId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "degradedReason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "no_published_version",
+                "no_extracted_text",
+                "no_anchors",
+                "scan_pending",
+                "unavailable"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "unitId",
+        "objectiveId",
+        "excerpts",
+        "sourceVersionId",
+        "degradedReason"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

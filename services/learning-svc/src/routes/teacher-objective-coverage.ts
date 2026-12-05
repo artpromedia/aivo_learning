@@ -27,7 +27,10 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, gte, inArray, isNull, lte, or, sql } from "drizzle-orm";
+import { callInternalService } from "@aivo/security";
 import {
+  adaptiveMasteryEvidence,
+  classrooms,
   curriculumAssignments,
   curriculumUnitObjectives,
   curriculumVersionUnits,
@@ -42,6 +45,8 @@ import { classroomRoster } from "../services/classroom/authority.js";
 import { DEFAULT_LEARNER_TIMEZONE, todayInTimezone } from "../services/holiday-target.js";
 import {
   buildObjectiveCoverage,
+  buildClassObjectiveStatusSignalBatches,
+  classObjectiveStatusSignalIdempotencyKey,
   isIsoDate,
   isoWeekContaining,
   syllabusUnitObjectives,
@@ -56,10 +61,19 @@ import {
   type ActiveWeeklyPlan,
 } from "../services/weekly-plan-target.js";
 import { requireClassTeacherAccess } from "./classroom-live.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
-type Classroom = { id: string; tenantId: string; schoolId: string; subject: string | null };
+type Classroom = {
+  id: string;
+  tenantId: string;
+  schoolId: string;
+  name: string;
+  gradeLevel: string | null;
+  subject: string | null;
+  teacherId: string | null;
+};
 
 /** Newest CLASSROOM calendar's zone, else the school's, else America/Chicago (contract B.12). */
 async function classroomTimezone(db: any, classroom: Classroom): Promise<string> {
@@ -67,6 +81,7 @@ async function classroomTimezone(db: any, classroom: Classroom): Promise<string>
     ["CLASSROOM", classroom.id],
     ["SCHOOL", classroom.schoolId],
   ] as const) {
+    if (!scopeId) continue;
     const [row] = await db
       .select({ timezone: schoolCalendars.timezone })
       .from(schoolCalendars)
@@ -172,6 +187,245 @@ async function classSyllabusUnitObjectives(
     .orderBy(asc(curriculumUnitObjectives.orderIndex));
 }
 
+async function resolveObjectiveCoverageForClass(
+  db: any,
+  classroom: Classroom,
+  subjectKey: string,
+  requestedWeek: string,
+  includeStudents: boolean,
+) {
+  const timezone = await classroomTimezone(db, classroom);
+  let objectiveWeek: ClassObjectiveWeek;
+  const plan = await classWeeklyPlan(db, classroom, subjectKey, requestedWeek);
+  if (plan) {
+    objectiveWeek = {
+      source: "weekly_plan",
+      window: { start: plan.weekStart, end: plan.weekEnd },
+      planId: plan.id,
+      objectives: weeklyPlanObjectives(plan, await proposedMappingsSteer(db, classroom.tenantId)),
+    };
+  } else {
+    const window = isoWeekContaining(requestedWeek);
+    const unitObjectives = await classSyllabusUnitObjectives(db, classroom, subjectKey, requestedWeek, window);
+    objectiveWeek = unitObjectives && unitObjectives.length
+      ? {
+          source: "syllabus_unit",
+          window,
+          planId: null,
+          objectives: syllabusUnitObjectives(unitObjectives, await proposedMappingsSteer(db, classroom.tenantId)),
+        }
+      : { source: null, window, planId: null, objectives: [] };
+  }
+
+  const roster = await classroomRoster(db, classroom);
+  let sessions: CoverageSessionRow[] = [];
+  if (objectiveWeek.source && roster.length) {
+    const sessionDay = sql`coalesce(${lessonSessions.effectiveDate}, ((${lessonSessions.startedAt} AT TIME ZONE 'UTC') AT TIME ZONE ${timezone})::date)`;
+    const rows = await db
+      .select({
+        sessionId: lessonSessions.id,
+        learnerId: lessonSessions.learnerId,
+        subject: lessonSessions.subject,
+        status: lessonSessions.status,
+        deliveryLevel: sql<string | null>`coalesce(${lessonSessions.deliveryLevel}, (
+          select alp.instruction_contract -> 'curriculum' ->> 'deliveryLevel'
+          from adaptive_lesson_plans alp
+          where alp.lesson_session_id = lesson_sessions.id and alp.tenant_id = lesson_sessions.tenant_id
+          order by alp.created_at desc
+          limit 1
+        ))`,
+        weeklyPlanId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'id'`,
+        weeklyPlanObjectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
+        weeklyPlanRevision: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'revision'`,
+        weeklyPlanObjectiveId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'planObjectiveId'`,
+        weeklyPlanObjectiveText: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveText'`,
+        weeklyPlanObjectiveHash: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveContentHash'`,
+        bindingState: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'state'`,
+        bindingObjectiveId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'objectiveId'`,
+        curriculumObjectiveIds: lessonSessions.curriculumObjectiveIds,
+        completedAt: lessonSessions.completedAt,
+        startedAt: lessonSessions.startedAt,
+      })
+      .from(lessonSessions)
+      .where(
+        and(
+          eq(lessonSessions.tenantId, classroom.tenantId),
+          inArray(
+            lessonSessions.learnerId,
+            roster.map((r) => r.learnerId),
+          ),
+          inArray(lessonSessions.status, ["COMPLETED", "STARTED", "IN_PROGRESS"]),
+          sql`${sessionDay} BETWEEN ${objectiveWeek.window.start}::date AND ${objectiveWeek.window.end}::date`,
+        ),
+      );
+    const evidenceRows = rows.length
+      ? await db
+          .select({
+            lessonSessionId: adaptiveMasteryEvidence.lessonSessionId,
+            attempted: adaptiveMasteryEvidence.attempted,
+            correct: adaptiveMasteryEvidence.correct,
+            hintsUsed: adaptiveMasteryEvidence.hintsUsed,
+            outcome: adaptiveMasteryEvidence.outcome,
+          })
+          .from(adaptiveMasteryEvidence)
+          .where(
+            and(
+              eq(adaptiveMasteryEvidence.tenantId, classroom.tenantId),
+              inArray(adaptiveMasteryEvidence.learnerId, roster.map((r) => r.learnerId)),
+              inArray(adaptiveMasteryEvidence.lessonSessionId, rows.map((row: any) => row.sessionId)),
+            ),
+          )
+      : [];
+    const learningBySession = new Map<string, { gradedAttempts: number; independentCorrect: number }>();
+    for (const evidence of evidenceRows) {
+      const current = learningBySession.get(evidence.lessonSessionId) ?? { gradedAttempts: 0, independentCorrect: 0 };
+      const attempted = Math.max(0, Math.floor(Number(evidence.attempted) || 0));
+      const correct = Math.min(attempted, Math.max(0, Math.floor(Number(evidence.correct) || 0)));
+      current.gradedAttempts += attempted;
+      if (evidence.outcome === "mastered_independent" && evidence.hintsUsed === 0) {
+        current.independentCorrect += correct;
+      }
+      learningBySession.set(evidence.lessonSessionId, current);
+    }
+    sessions = rows.map(
+      ({
+        sessionId,
+        completedAt,
+        startedAt,
+        weeklyPlanRevision,
+        weeklyPlanObjectiveId,
+        weeklyPlanObjectiveText,
+        weeklyPlanObjectiveHash,
+        ...row
+      }: any) => {
+        const learningEvidence = learningBySession.get(sessionId);
+        return {
+          ...row,
+          weeklyPlanObjectiveIndex:
+            plan && row.weeklyPlanId === plan.id
+              ? (currentObjectiveIndexForEvidence(plan, {
+                  planRevision: weeklyPlanRevision,
+                  planObjectiveId: weeklyPlanObjectiveId,
+                  objectiveIndex: row.weeklyPlanObjectiveIndex,
+                  objectiveText: weeklyPlanObjectiveText,
+                  objectiveContentHash: weeklyPlanObjectiveHash,
+                }) ?? null)
+              : row.weeklyPlanObjectiveIndex,
+          at: completedAt ?? startedAt ?? null,
+          ...(learningEvidence ? { learningEvidence } : {}),
+        };
+      },
+    );
+  }
+
+  return buildObjectiveCoverage({
+    classroomId: classroom.id,
+    subject: subjectKey,
+    timezone,
+    week: objectiveWeek,
+    roster: roster.map((r) => ({ learnerId: r.learnerId, displayName: r.displayName })),
+    sessions,
+    includeStudents,
+  });
+}
+
+export async function produceClassObjectiveStatusSignals(
+  db: any,
+  input: { classroomId: string; weekOf: string; subject?: string },
+): Promise<{ emittedSignals: number; failedLearners: string[] }> {
+  if (!isIsoDate(input.weekOf)) throw new Error("weekOf must be a YYYY-MM-DD date");
+  const [classroom] = (await db
+    .select({
+      id: classrooms.id,
+      tenantId: classrooms.tenantId,
+      schoolId: classrooms.schoolId,
+      name: classrooms.name,
+      gradeLevel: classrooms.gradeLevel,
+      subject: classrooms.subject,
+      teacherId: classrooms.teacherId,
+    })
+    .from(classrooms)
+    .where(eq(classrooms.id, input.classroomId))
+    .limit(1)) as Classroom[];
+  if (!classroom) return { emittedSignals: 0, failedLearners: [] };
+
+  const weekOf = isoWeekContaining(input.weekOf).start;
+  let subjectValues: string[] = [];
+  if (input.subject ?? classroom.subject) {
+    subjectValues = [input.subject ?? classroom.subject!];
+  } else {
+    const [plans, assignments] = await Promise.all([
+      db
+        .select({ subject: weeklyPlans.subject })
+        .from(weeklyPlans)
+        .where(
+          and(
+            eq(weeklyPlans.tenantId, classroom.tenantId),
+            eq(weeklyPlans.scopeType, "CLASSROOM"),
+            eq(weeklyPlans.scopeId, classroom.id),
+            eq(weeklyPlans.state, "READY"),
+            lte(weeklyPlans.weekStart, weekOf),
+            gte(weeklyPlans.weekEnd, weekOf),
+          ),
+        ),
+      db
+        .select({ subject: curriculumAssignments.subject })
+        .from(curriculumAssignments)
+        .where(
+          and(
+            eq(curriculumAssignments.tenantId, classroom.tenantId),
+            eq(curriculumAssignments.scopeType, "CLASSROOM"),
+            eq(curriculumAssignments.scopeId, classroom.id),
+            eq(curriculumAssignments.status, "active"),
+            lte(curriculumAssignments.effectiveFrom, weekOf),
+            or(isNull(curriculumAssignments.effectiveTo), gte(curriculumAssignments.effectiveTo, weekOf)),
+          ),
+        ),
+    ]);
+    subjectValues = [...plans, ...assignments].map((row: { subject: string }) => row.subject);
+  }
+  const subjectKeys = [...new Set(subjectValues.map(canonicalSubjectKey).filter((key): key is string => Boolean(key)))];
+  if (subjectKeys.length === 0) return { emittedSignals: 0, failedLearners: [] };
+
+  const baseUrl = (process.env.RECOMMENDATION_SVC_URL || "http://localhost:3066").replace(/\/+$/, "");
+  let emittedSignals = 0;
+  const failedLearners = new Set<string>();
+
+  for (const subjectKey of subjectKeys) {
+    const coverage = await resolveObjectiveCoverageForClass(db, classroom, subjectKey, weekOf, true);
+    const batches = buildClassObjectiveStatusSignalBatches(coverage);
+    for (const batch of batches) {
+      for (const signal of batch.signals) {
+        const result = await callInternalService({
+          serviceName: "learning-svc",
+          audience: "recommendation-svc",
+          tenantId: classroom.tenantId,
+          idempotencyKey: classObjectiveStatusSignalIdempotencyKey(batch.learnerId, signal.metadata),
+          method: "POST",
+          url: `${baseUrl}/api/recommendations/candidates`,
+          retries: 1,
+          timeoutMs: 4000,
+          body: {
+            learnerId: batch.learnerId,
+            tenantId: classroom.tenantId,
+            signals: [signal],
+          },
+        });
+        if (!result.ok) {
+          failedLearners.add(batch.learnerId);
+          learningRouteLog.logger.warn(
+            { classroomId: classroom.id, learnerId: batch.learnerId, weekOf, status: result.status, error: result.error },
+            "class objective recommendation signal delivery failed",
+          );
+          continue;
+        }
+        emittedSignals += 1;
+      }
+    }
+  }
+  return { emittedSignals, failedLearners: [...failedLearners] };
+}
+
 export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/learning/teacher/classes/:classroomId/objective-coverage",
@@ -235,6 +489,7 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
         const sessionDay = sql`coalesce(${lessonSessions.effectiveDate}, ((${lessonSessions.startedAt} AT TIME ZONE 'UTC') AT TIME ZONE ${timezone})::date)`;
         const rows = await db
           .select({
+            sessionId: lessonSessions.id,
             learnerId: lessonSessions.learnerId,
             subject: lessonSessions.subject,
             status: lessonSessions.status,
@@ -278,9 +533,39 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
               sql`${sessionDay} BETWEEN ${objectiveWeek.window.start}::date AND ${objectiveWeek.window.end}::date`,
             ),
           );
+        const evidenceRows = rows.length
+          ? await db
+              .select({
+                lessonSessionId: adaptiveMasteryEvidence.lessonSessionId,
+                attempted: adaptiveMasteryEvidence.attempted,
+                correct: adaptiveMasteryEvidence.correct,
+                hintsUsed: adaptiveMasteryEvidence.hintsUsed,
+                outcome: adaptiveMasteryEvidence.outcome,
+              })
+              .from(adaptiveMasteryEvidence)
+              .where(
+                and(
+                  eq(adaptiveMasteryEvidence.tenantId, classroom.tenantId),
+                  inArray(adaptiveMasteryEvidence.learnerId, roster.map((r) => r.learnerId)),
+                  inArray(adaptiveMasteryEvidence.lessonSessionId, rows.map((row: any) => row.sessionId)),
+                ),
+              )
+          : [];
+        const learningBySession = new Map<string, { gradedAttempts: number; independentCorrect: number }>();
+        for (const evidence of evidenceRows) {
+          const current = learningBySession.get(evidence.lessonSessionId) ?? { gradedAttempts: 0, independentCorrect: 0 };
+          const attempted = Math.max(0, Math.floor(Number(evidence.attempted) || 0));
+          const correct = Math.min(attempted, Math.max(0, Math.floor(Number(evidence.correct) || 0)));
+          current.gradedAttempts += attempted;
+          if (evidence.outcome === "mastered_independent" && evidence.hintsUsed === 0) {
+            current.independentCorrect += correct;
+          }
+          learningBySession.set(evidence.lessonSessionId, current);
+        }
         // Drizzle maps the zone-less timestamps as UTC instants.
         sessions = rows.map(
           ({
+            sessionId,
             completedAt,
             startedAt,
             weeklyPlanRevision,
@@ -288,23 +573,27 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
             weeklyPlanObjectiveText,
             weeklyPlanObjectiveHash,
             ...row
-          }: any) => ({
-            ...row,
-            // SG07: a session of this plan answers to the objective it was
-            // FOR in the plan's current revision (same rule delivery uses);
-            // one earned for wording that was since replaced answers to none.
-            weeklyPlanObjectiveIndex:
-              plan && row.weeklyPlanId === plan.id
-                ? (currentObjectiveIndexForEvidence(plan, {
-                    planRevision: weeklyPlanRevision,
-                    planObjectiveId: weeklyPlanObjectiveId,
-                    objectiveIndex: row.weeklyPlanObjectiveIndex,
-                    objectiveText: weeklyPlanObjectiveText,
-                    objectiveContentHash: weeklyPlanObjectiveHash,
-                  }) ?? null)
-                : row.weeklyPlanObjectiveIndex,
-            at: completedAt ?? startedAt ?? null,
-          }),
+          }: any) => {
+            const learningEvidence = learningBySession.get(sessionId);
+            return {
+              ...row,
+              // SG07: a session of this plan answers to the objective it was
+              // FOR in the plan's current revision (same rule delivery uses);
+              // one earned for wording that was since replaced answers to none.
+              weeklyPlanObjectiveIndex:
+                plan && row.weeklyPlanId === plan.id
+                  ? (currentObjectiveIndexForEvidence(plan, {
+                      planRevision: weeklyPlanRevision,
+                      planObjectiveId: weeklyPlanObjectiveId,
+                      objectiveIndex: row.weeklyPlanObjectiveIndex,
+                      objectiveText: weeklyPlanObjectiveText,
+                      objectiveContentHash: weeklyPlanObjectiveHash,
+                    }) ?? null)
+                  : row.weeklyPlanObjectiveIndex,
+              at: completedAt ?? startedAt ?? null,
+              ...(learningEvidence ? { learningEvidence } : {}),
+            };
+          },
         );
       }
 

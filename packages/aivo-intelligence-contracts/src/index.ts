@@ -57,3 +57,4 @@ export * from "./learning-experience.js";
 
 export * from "./learner-safety.js";
 export * from "./discovery-player.js";
+export * from "./lesson-journey.js";

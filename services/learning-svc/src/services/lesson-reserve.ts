@@ -44,7 +44,10 @@
  *            and never served: at claim time (the match predicates, plus a
  *            proactive pass over the learner's mismatching rows) and by the
  *            sweep (expiry, version and mode changes, retired artifacts,
- *            profile changes, withdrawn subjects, abandoned claims). A
+ *            profile changes, withdrawn subjects, abandoned claims), and by
+ *            the offline envelope route when a row's recorded class unit is
+ *            not the live one (`curriculum_changed`, CC9; prepare is already
+ *            protected by the grounding key it claims on). A
  *            lesson-shell claim or fill leaves the rows of ANOTHER objective
  *            alone (the next objective's lessons); the filler removes the
  *            rows of an objective that left the plan, and expiry the rest.
@@ -204,8 +207,111 @@ export const RESERVE_INVALIDATION_REASONS = [
   "subject_withdrawn",
   "serving_mode_changed",
   "learner_context_digest_changed",
+  // CC9 (audit S4): the class curriculum moved on (a new version published,
+  // the assignment superseded or ended, or pacing moved the current unit).
+  "curriculum_changed",
 ] as const;
 export type ReserveInvalidationReason = (typeof RESERVE_INVALIDATION_REASONS)[number];
+
+/* --------------------------- Curriculum pin (CC9) ------------------------- */
+
+/**
+ * CC9 (audit S4): the class curriculum a lesson-shell reserve row was filled
+ * for, recorded by prepare from `taughtCurriculumPins` (the version and unit
+ * of the objective it planned) under `quality_gate_result.reserveCurriculumPin`.
+ *
+ * Unit ids belong to one published version, so a row whose unit is not the
+ * live unit was written for a curriculum the class has left: a new version
+ * was published, the assignment was superseded or ended, or pacing moved the
+ * current unit. Both sides null (no class curriculum then or now) match.
+ */
+export interface ReserveCurriculumPin {
+  curriculumVersionId: string | null;
+  unitId: string | null;
+  /**
+   * The school day a lesson filled ahead for the next unit is due (ISO date),
+   * absent on a lesson for today's target. Before that day the row is not
+   * offered offline, never claimed (its grounding key names the next unit)
+   * and never withdrawn as off-plan; from that day it is an ordinary row.
+   */
+  effectiveOn?: string | null;
+}
+
+const RESERVE_PIN_KEY = "reserveCurriculumPin";
+
+function pinString(value: unknown): string | null {
+  return typeof value === "string" && value ? value : null;
+}
+
+/** The pin a row recorded, or null for a row filled before CC9 (or another format). */
+export function reserveCurriculumPinOf(qualityGateResult: unknown): ReserveCurriculumPin | null {
+  if (!qualityGateResult || typeof qualityGateResult !== "object") return null;
+  const raw = (qualityGateResult as Record<string, unknown>)[RESERVE_PIN_KEY];
+  if (!raw || typeof raw !== "object") return null;
+  const pin = raw as Record<string, unknown>;
+  const effectiveOn = pinString(pin.effectiveOn);
+  return {
+    curriculumVersionId: pinString(pin.curriculumVersionId),
+    unitId: pinString(pin.unitId),
+    ...(effectiveOn ? { effectiveOn } : {}),
+  };
+}
+
+/** A row filled ahead for a day that has not come (`today` is an ISO date). */
+export function reserveRowNotYetDue(rowPin: ReserveCurriculumPin | null, today: string): boolean {
+  return Boolean(rowPin?.effectiveOn && rowPin.effectiveOn > today);
+}
+
+/**
+ * SQL: the day a row is due ('' for a row of today's target). Text compare
+ * works on ISO dates, and '' sorts before every date.
+ */
+const ROW_DUE_ON = sql`coalesce(r.quality_gate_result #>> '{reserveCurriculumPin,effectiveOn}', '')`;
+/** SQL: today's ISO date on the database clock (UTC). */
+const TODAY_UTC = sql`to_char((now() AT TIME ZONE 'UTC')::date, 'YYYY-MM-DD')`;
+
+/**
+ * The rows a match may judge as "its own objective": those due on the same
+ * day. A fill ahead (`dueOn`) judges only rows due that day; today's fill or
+ * claim judges rows whose day has come, never a lesson filled ahead.
+ */
+function dueBucket(m: Pick<ReserveMatch, "dueOn">) {
+  return m.dueOn ? sql`AND ${ROW_DUE_ON} = ${m.dueOn}` : sql`AND ${ROW_DUE_ON} <= ${TODAY_UTC}`;
+}
+
+/**
+ * Is a row stale against the live class curriculum? False when either side is
+ * unknown: a row with no recorded pin, or a live curriculum that could not be
+ * read (resolver unreachable or switched off). Those rows keep today's rule.
+ */
+export function reserveCurriculumStale(rowPin: ReserveCurriculumPin | null, live: ReserveCurriculumPin | null): boolean {
+  if (!rowPin || !live) return false;
+  return rowPin.unitId !== live.unitId;
+}
+
+/** Invalidate these ready rows of one learner with a typed reason. Returns how many moved. */
+export async function invalidateReserveRows(
+  db: any,
+  input: { tenantId: string; learnerId: string; ids: readonly string[]; reason: ReserveInvalidationReason },
+): Promise<number> {
+  const ids = input.ids.filter((id) => typeof id === "string" && id);
+  if (ids.length === 0) return 0;
+  const run = async (handle: any): Promise<number> => {
+    const rows = rowsOf(
+      await handle.execute(sql`
+        UPDATE lesson_reserve_items
+           SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${input.reason}
+         WHERE tenant_id = ${input.tenantId}::uuid
+           AND learner_id = ${input.learnerId}::uuid
+           AND state = 'ready'
+           AND id IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
+         RETURNING ${input.reason}::text AS reason`),
+    );
+    countReasons(rows);
+    return rows.length;
+  };
+  return withReserveTenantContext(db, input.tenantId, run);
+}
 
 /* ------------------------------- Deadline --------------------------------- */
 
@@ -398,6 +504,8 @@ export interface ReserveMatch {
   safetyPolicyVersion: string;
   /** The current cell's grounding key (lesson shell) or the runtime scope (studio). */
   groundingKey: string;
+  /** CC9: the day a lesson-shell fill ahead is due (see ReserveCurriculumPin.effectiveOn). */
+  dueOn?: string | null;
 }
 
 export interface ReserveItem {
@@ -506,11 +614,14 @@ function matchPredicate(m: ReserveMatch) {
 function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql>; where: ReturnType<typeof sql> } {
   const hasDigest = m.learnerContextDigest !== undefined;
   if (m.format === "lesson_shell") {
+    // CC9: only rows due the same day are this objective's (a lesson filled
+    // ahead for the next unit can share the skill code of today's objective).
+    const bucket = dueBucket(m);
     return {
       digestWhen: hasDigest
-        ? sql`WHEN r.objective_id = ${m.objectiveId} AND r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
+        ? sql`WHEN r.objective_id = ${m.objectiveId} ${bucket} AND r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
         : sql``,
-      where: sql`OR (r.objective_id = ${m.objectiveId} AND (r.grounding_key <> ${m.groundingKey}${
+      where: sql`OR (r.objective_id = ${m.objectiveId} ${bucket} AND (r.grounding_key <> ${m.groundingKey}${
         hasDigest ? sql` OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}` : sql``
       }))`,
     };
@@ -570,6 +681,11 @@ function countReasons(rows: Array<Record<string, any>>): Record<string, number> 
   return counts;
 }
 
+/** Count and log invalidated rows (`{reason}` each) from a caller's own UPDATE ... RETURNING. */
+export function countReserveInvalidations(rows: Array<Record<string, any>>): Record<string, number> {
+  return countReasons(rows);
+}
+
 /** The row a same-key retry already claimed, when there is one. */
 async function claimedForRequest(tx: any, m: Pick<ReserveMatch, "tenantId" | "learnerId" | "tutorSlug" | "format">, requestKey: string): Promise<ReserveItem | null> {
   const res = await tx.execute(sql`
@@ -584,8 +700,12 @@ async function claimedForRequest(tx: any, m: Pick<ReserveMatch, "tenantId" | "le
 export interface ClaimOptions {
   /** The request's Idempotency-Key: a retry with the same key joins this claim (never a second one). */
   requestKey?: string | null;
-  /** Re-checks the claimed artifact (schema / compile) before it is served; false invalidates it and claims the next. */
-  accept?: (item: ReserveItem) => boolean | Promise<boolean>;
+  /**
+   * Re-checks the claimed artifact (schema / compile) before it is served;
+   * false invalidates it (`rubric_changed`) and claims the next. A reason
+   * instead of false invalidates it with that reason.
+   */
+  accept?: (item: ReserveItem) => boolean | ReserveInvalidationReason | Promise<boolean | ReserveInvalidationReason>;
 }
 
 export interface ClaimResult {
@@ -643,13 +763,15 @@ export async function claimReserveItem(db: any, m: ReserveMatch, opts: ClaimOpti
       const row = rows[0];
       if (!row) return null;
       const item = itemOf(row);
-      if (!opts.accept || (await opts.accept(item))) return { item, joined: false };
+      const verdict = opts.accept ? await opts.accept(item) : true;
+      if (verdict === true) return { item, joined: false };
       // The stored artifact no longer passes the current checks: never served.
+      const reason: ReserveInvalidationReason = typeof verdict === "string" ? verdict : "rubric_changed";
       await tx.execute(sql`
-        UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = 'rubric_changed',
+        UPDATE lesson_reserve_items SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${reason},
                claim_request_key = NULL, claimed_at = NULL
          WHERE id = ${item.id}::uuid`);
-      countReasons([{ reason: "rubric_changed" }]);
+      countReasons([{ reason }]);
     }
     return null;
   });
@@ -834,6 +956,12 @@ export type ReserveFillTrigger =
 export interface ShellFillInput extends ShellReserveContext {
   subject: string;
   trigger: ReserveFillTrigger;
+  /**
+   * CC9: the class curriculum prepare planned this cell for, recorded on
+   * every row filled. Omitted by a caller outside prepare: those rows carry
+   * no pin and keep the pre-CC9 rule.
+   */
+  curriculumPin?: ReserveCurriculumPin | null;
   now?: Date;
   /**
    * How many ready lessons this cell's objective should hold: the plan's
@@ -1055,9 +1183,11 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
       const explicitDigest = resolveShellContextDigest(input);
       const effectiveDigest =
         explicitDigest ?? (await currentLearnerContextDigest(tx, input.tenantId, input.learnerId));
+      const dueOn = input.curriculumPin?.effectiveOn ?? null;
       const m: ReserveMatch = {
         ...shellReserveMatch(input),
         ...(effectiveDigest !== null || input.learnerContextDigest !== undefined ? { learnerContextDigest: effectiveDigest } : {}),
+        ...(dueOn ? { dueOn } : {}),
       };
 
       await _invalidateMismatched(tx, m);
@@ -1071,7 +1201,10 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
       // school days than the current one's and expire later.
       const taken = new Set([...store.map((r) => r.planDay), ...ready.map((r) => r.planDay)]);
       const need = target - ready.length;
-      const days = (await upcomingSchoolDays(tx, input.learnerId, Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + need) * 2), input.now)).filter((d) => !taken.has(d));
+      // A fill ahead (CC9) plans from its due day, so its rows expire counting from then.
+      const days = (await upcomingSchoolDays(tx, input.learnerId, Math.max(RESERVE_TARGET_LESSONS * 3, (taken.size + need) * 2) + (dueOn ? 10 : 0), input.now)).filter(
+        (d) => !taken.has(d) && (!dueOn || d >= dueOn),
+      );
       const planDays = days.slice(0, need);
       if (planDays.length === 0) return { filled: 0, refused: 0, depth: ready.length, totalDepth: store.length, skipped: "no_school_days" };
 
@@ -1122,6 +1255,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
               source: candidate.source,
               servingMode: "authored_only",
               ...(candidate.qualityGateResult ?? {}),
+              ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
             },
             safetyGateResult: candidate.safetyGateResult ?? { passed: true, source: candidate.source },
             groundingReceipt: candidate.groundingReceipt ?? { hardFailure: false, source: candidate.source },
@@ -1180,6 +1314,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
               allPassed: true,
               learnerContextDigest: effectiveDigest,
             },
+            ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
           },
           safetyGateResult: outcome.safetyGateResult,
           groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,
@@ -1243,6 +1378,7 @@ export async function invalidateOffPlanObjectives(
                             WHERE r.state = 'ready' AND r.tenant_id = ${input.tenantId}::uuid AND r.learner_id = ${input.learnerId}::uuid
                               AND r.tutor_slug = ${input.tutorSlug} AND r.format = 'lesson_shell'
                               AND r.objective_id NOT IN (${sql.join(keep.map((id) => sql`${id}`), sql`, `)})
+                              AND ${ROW_DUE_ON} <= ${TODAY_UTC}
                             RETURNING ${reason}::text AS reason`),
     );
     countReasons(rows);
@@ -1317,6 +1453,11 @@ export interface TutorReserveDepth {
  * RESERVE_NEXT_OBJECTIVE_LESSONS). The objective/grounding match is
  * prepare's: the hub cannot plan, so a row for an objective the plan has left
  * is counted until the filler withdraws it or it expires.
+ *
+ * A lesson-shell row whose generated script was retired, or left the
+ * reserve, is not counted: prepare's claim never serves it
+ * (`matchPredicate`), and before the sweep withdrew it the hub called the
+ * tutor ready while prepare answered 503.
  */
 export async function reserveDepthByTutor(db: any, input: { tenantId: string; learnerId: string; profileRevision: string }): Promise<Map<string, TutorReserveDepth>> {
   return withReserveTenantContext(db, input.tenantId, async (tx) => {
@@ -1327,7 +1468,10 @@ export async function reserveDepthByTutor(db: any, input: { tenantId: string; le
        WHERE tenant_id = ${input.tenantId}::uuid AND learner_id = ${input.learnerId}::uuid
          AND state = 'ready' AND expires_at > now() AND profile_revision = ${input.profileRevision}
          AND (format <> 'lesson_shell' OR (prompt_version = ${LESSON_PROMPT_VERSION} AND model_policy_version = ${MODEL_POLICY_VERSION}
-              AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}))
+              AND rubric_version = ${SHELL_RESERVE_RUBRIC_VERSION}
+              AND NOT EXISTS (
+                SELECT 1 FROM generated_lesson_scripts g
+                 WHERE g.id::text = lesson_reserve_items.generation_id AND (g.retired_at IS NOT NULL OR g.status <> 'reserve'))))
          AND safety_policy_version = ${reserveSafetyPolicyVersion()}
        GROUP BY tutor_slug`);
     const out = new Map<string, TutorReserveDepth>();

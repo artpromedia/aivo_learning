@@ -38,7 +38,7 @@ import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { generatedLessonScripts } from "@aivo/db";
 import { isRealizedLesson, lessonSchema, realizeGeneratedLesson, type LessonActivityPlan, type LessonTemplate } from "@aivo/lesson-shell";
 import { canonicalSubjectKey } from "@aivo/scoring";
-import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
+import { sha256Hex, stableStringify, teacherMaterialKeyPart, teacherMaterialWire, type TeacherMaterialExcerpt } from "@aivo/aivo-intelligence-contracts";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
 import { generateLessonContent, type GenerationServing } from "./content-generator.js";
 import {
@@ -138,6 +138,13 @@ export interface LeveledCell {
    * data. Its digest is part of the cache key.
    */
   sourceMaterials?: GenerationSourceMaterial[];
+  /**
+   * CC6: the teacher's uploaded material for the unit and objective this
+   * lesson teaches (services/teacher-material.ts), already capped. Sent to
+   * ai-svc as `curriculum_context.teacher_material`; the excerpts' content
+   * hashes are part of the grounding key. Absent for every other lesson.
+   */
+  teacherMaterial?: TeacherMaterialExcerpt[];
   /**
    * The access plan's reading-demand band for this cell, when known — the
    * readability gate's comparison target. Optional and additive: omitting
@@ -497,6 +504,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
       // CR-E: present only when reviewed material is forwarded, so every
       // other cell keeps its key. A changed line is a different cell.
       ...(cell.sourceMaterials?.length ? { materials: `sha256:${sha256Hex(stableStringify(cell.sourceMaterials))}` } : {}),
+      // CC6: present only when teacher material is forwarded, so every other
+      // cell keeps its key. Changed or reordered material is a different cell.
+      ...(teacherMaterialKeyPart(cell.teacherMaterial) ? { teacherMaterial: teacherMaterialKeyPart(cell.teacherMaterial) } : {}),
     },
     // C9: the generated-activity plan the lesson is realized under. A lesson
     // written for one plan (other templates, another access class's
@@ -543,7 +553,11 @@ export function scriptGroundingKey(cell: LeveledCell): string {
  */
 export function classObjectiveBlock(c: LessonInstructionContract): Record<string, unknown> | null {
   const b = c.curriculum.objectiveBinding;
-  if (!b) return null;
+  return b ? classObjectiveBlockFor(b) : null;
+}
+
+/** The class-objective block of one binding (Lesson Shell, and Lesson Studio for CC6). */
+export function classObjectiveBlockFor(b: NonNullable<LessonInstructionContract["curriculum"]["objectiveBinding"]>): Record<string, unknown> {
   return {
     binding: b.state,
     objectiveId: b.objectiveId,
@@ -570,8 +584,14 @@ export function classObjectiveBlock(c: LessonInstructionContract): Record<string
  * instructions. Empty object when the contract carries neither.
  */
 export function classSourceBlock(c: LessonInstructionContract): Record<string, unknown> {
-  const constraints = c.curriculum.teacherConstraints ?? [];
-  const anchor = c.curriculum.sourceAnchor ?? null;
+  return classSourceBlockFor(c.curriculum.teacherConstraints ?? [], c.curriculum.sourceAnchor ?? null);
+}
+
+/** The class-source block of an objective's constraints and anchor (Lesson Shell, and Lesson Studio for CC6). */
+export function classSourceBlockFor(
+  constraints: readonly string[],
+  anchor: { label: string; page: number | null; locator: string | null } | null,
+): Record<string, unknown> {
   return {
     ...(constraints.length > 0 ? { teacherConstraints: [...constraints] } : {}),
     ...(anchor ? { sourceAnchor: { label: anchor.label, page: anchor.page, locator: anchor.locator } } : {}),
@@ -629,6 +649,8 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
       : {}),
     ...(c.curriculum.objectiveBinding ? { classObjective: classObjectiveBlock(c) } : {}),
     ...classSourceBlock(c),
+    // CC6: the teacher's material, quoted by ai-svc as inert data (CX3).
+    ...(cell.teacherMaterial?.length ? { teacher_material: teacherMaterialWire(cell.teacherMaterial) } : {}),
   };
 }
 

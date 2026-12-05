@@ -17,10 +17,9 @@
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import {
   classrooms,
-  classroomEnrollments,
   curriculumAssignments,
   curriculumDocuments,
   curriculumParseJobs,
@@ -58,7 +57,12 @@ import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
+  ParentHomeCurriculumLookupError,
+  resolveParentHomeCurriculumVerdict,
+} from "../lib/parent-home-curriculum-eligibility.js";
+import {
   CURRICULUM_MAX_BYTES,
+  CURRICULUM_ACCEPTED_FORMATS_MESSAGE,
   scanForMalware,
   sha256Of,
   storeCurriculumDocument,
@@ -83,7 +87,13 @@ import {
   teacherDecisionCarrier,
   type VersionMappingOutcome,
 } from "../lib/objective-mapping.js";
-import { pacingFromProvenance, recordPacing, requestUnitPacing, type PacingRecord } from "../lib/unit-pacing.js";
+import {
+  initialPacingRecord,
+  pacingFromProvenance,
+  recordPacing,
+  requestUnitPacing,
+  type PacingRecord,
+} from "../lib/unit-pacing.js";
 import { validateVersionStandards } from "../lib/standards-validation.js";
 import {
   diffContent,
@@ -103,6 +113,12 @@ import {
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
+  parentArchiveCurriculumVersionSchema,
+  parentGetCurriculumVersionSchema,
+  parentParseCurriculumDocumentSchema,
+  parentPublishCurriculumVersionSchema,
+  parentSaveCurriculumVersionUnitsSchema,
+  parentUploadCurriculumDocumentSchema,
   deleteCurriculumDocumentSchema,
   downloadCurriculumDocumentSchema,
   getCurriculumObjectiveSourceSchema,
@@ -126,6 +142,17 @@ const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
 const PUBLISHABLE_STATUSES = ["NEEDS_REVIEW", "APPROVED"] as const;
+const PARENT_HOMESCHOOL_PRECEDENCE = -1;
+const PARENT_HOMESCHOOL_AUTHORITY_LEVEL = "parent";
+
+export interface CurriculumWorkspaceAuthor {
+  kind: "teacher" | "parent_homeschool";
+  userId: string;
+  tenantId: string | null;
+  role: string;
+  name?: string;
+  email?: string;
+}
 /**
  * D13: version statuses a never-published draft can be in. A document whose
  * versions are all in these statuses, with no publishedAt, may be deleted.
@@ -266,18 +293,18 @@ class DocumentDeleteAuditError extends Error {
   }
 }
 
-async function findOrCreateTeacherSource(
-  db: any,
-  claims: { sub: string; tenantId: string; name?: string; email?: string },
-): Promise<string> {
-  const tenantId = isUuid(claims.tenantId) ? claims.tenantId : null;
+async function findOrCreateCurriculumSource(db: any, author: CurriculumWorkspaceAuthor): Promise<string> {
+  const tenantId = isUuid(author.tenantId) ? author.tenantId : null;
+  const authorityType = author.kind === "teacher" ? "classroom_teacher" : "parent_homeschool";
+  const sourceType = author.kind === "teacher" ? "teacher_upload" : "authored";
+  const authorityName = author.name || author.email || (author.kind === "teacher" ? "Teacher" : "Parent");
   const rows = await db
     .select({ id: curriculumSources.id, tenantId: curriculumSources.tenantId })
     .from(curriculumSources)
     .where(
       and(
-        eq(curriculumSources.authorityType, "classroom_teacher"),
-        eq(curriculumSources.authorityRef, claims.sub),
+        eq(curriculumSources.authorityType, authorityType),
+        eq(curriculumSources.authorityRef, author.userId),
       ),
     );
   const match = rows.find((r: any) => (r.tenantId ?? null) === tenantId);
@@ -286,31 +313,321 @@ async function findOrCreateTeacherSource(
     .insert(curriculumSources)
     .values({
       tenantId,
-      authorityType: "classroom_teacher",
-      authorityName: claims.name || claims.email || "Teacher",
-      authorityRef: claims.sub,
-      sourceType: "teacher_upload",
+      authorityType,
+      authorityName,
+      authorityRef: author.userId,
+      sourceType,
       verificationStatus: "unverified",
-      createdBy: claims.sub,
+      createdBy: author.userId,
     })
     .returning({ id: curriculumSources.id });
   return row.id;
 }
 
-/** The teacher must own the version (its source authority is them). */
-export async function loadOwnVersion(db: any, versionId: string, teacherId: string) {
+/** The source authority must match the authenticated curriculum author. */
+export async function loadOwnVersion(
+  db: any,
+  versionId: string,
+  author: string | CurriculumWorkspaceAuthor,
+) {
   const [version] = await db
     .select()
     .from(curriculumVersions)
     .where(eq(curriculumVersions.id, versionId));
   if (!version) return { version: null, owned: false };
   const [source] = await db
-    .select({ authorityRef: curriculumSources.authorityRef, authorityType: curriculumSources.authorityType })
+    .select({
+      authorityRef: curriculumSources.authorityRef,
+      authorityType: curriculumSources.authorityType,
+      tenantId: curriculumSources.tenantId,
+    })
     .from(curriculumSources)
     .where(eq(curriculumSources.id, version.sourceId));
+  const authorTenantId = typeof author === "string" ? null : isUuid(author.tenantId) ? author.tenantId : null;
   const owned =
-    source?.authorityType === "classroom_teacher" && source?.authorityRef === teacherId;
+    typeof author === "string"
+      ? source?.authorityType === "classroom_teacher" && source?.authorityRef === author
+      : source?.authorityType ===
+        (author.kind === "teacher" ? "classroom_teacher" : "parent_homeschool") &&
+        source?.authorityRef === author.userId &&
+        (version.tenantId ?? null) === authorTenantId &&
+        (source?.tenantId ?? null) === authorTenantId;
   return { version, owned };
+}
+
+type ParentCurriculumContext = {
+  claims: { sub: string; tenantId: string; role: string; name?: string; email?: string };
+  author: CurriculumWorkspaceAuthor;
+  learner: { id: string; tenantId: string; schoolingMode: string | null; schoolId: string | null };
+};
+
+async function authorizeParentCurriculumLearner(
+  request: any,
+  reply: any,
+  db: any,
+  learnerId: string,
+): Promise<ParentCurriculumContext | null> {
+  const claims = await authenticateRequest(request, reply);
+  if (!claims) return null;
+  let verdict: Awaited<ReturnType<typeof resolveParentHomeCurriculumVerdict>>;
+  try {
+    verdict = await resolveParentHomeCurriculumVerdict(db, claims, learnerId, claims.tenantId);
+  } catch (error) {
+    if (!(error instanceof ParentHomeCurriculumLookupError)) throw error;
+    reply.code(503).send({ error: "Learner eligibility could not be verified" });
+    return null;
+  }
+  if (!verdict.enabled) {
+    reply.code(404).send({ error: { code: "learner_not_found" } });
+    return null;
+  }
+  if (claims.role !== "PARENT") {
+    reply.code(403).send({ error: "Parent role required" });
+    return null;
+  }
+  if (verdict.failure === "invalid_learner_id") {
+    reply.code(400).send({ error: "Invalid learner id" });
+    return null;
+  }
+  if (verdict.failure === "access_denied") {
+    reply.code(403).send({ error: "Access denied" });
+    return null;
+  }
+  if (verdict.failure === "learner_not_found") {
+    reply.code(404).send({ error: "Learner not found" });
+    return null;
+  }
+  if (verdict.reason === "school_enrolled") {
+    reply.code(409).send({ error: "school_enrolled" });
+    return null;
+  }
+  if (!verdict.eligible || !verdict.learner) {
+    reply.code(403).send({ error: "Access denied" });
+    return null;
+  }
+
+  return {
+    claims,
+    author: {
+      kind: "parent_homeschool",
+      userId: claims.sub,
+      tenantId: verdict.learner.tenantId,
+      role: claims.role,
+      name: claims.name,
+      email: claims.email,
+    },
+    learner: verdict.learner,
+  };
+}
+
+async function loadOwnDocument(
+  db: any,
+  documentId: string,
+  author: CurriculumWorkspaceAuthor,
+): Promise<{ document: any | null; owned: boolean }> {
+  const [document] = await db
+    .select()
+    .from(curriculumDocuments)
+    .where(eq(curriculumDocuments.id, documentId));
+  if (!document) return { document: null, owned: false };
+  const [source] = await db
+    .select({
+      authorityRef: curriculumSources.authorityRef,
+      authorityType: curriculumSources.authorityType,
+      tenantId: curriculumSources.tenantId,
+    })
+    .from(curriculumSources)
+    .where(eq(curriculumSources.id, document.sourceId));
+  const expectedAuthority = author.kind === "teacher" ? "classroom_teacher" : "parent_homeschool";
+  const tenantId = isUuid(author.tenantId) ? author.tenantId : null;
+  return {
+    document,
+    owned:
+      document.uploadedBy === author.userId &&
+      (document.tenantId ?? null) === tenantId &&
+      source?.authorityType === expectedAuthority &&
+      source?.authorityRef === author.userId &&
+      (source?.tenantId ?? null) === tenantId,
+  };
+}
+
+async function uploadCurriculumDocumentForAuthor(
+  db: any,
+  request: any,
+  reply: any,
+  author: CurriculumWorkspaceAuthor,
+  learnerId: string | null,
+  body: Record<string, any>,
+) {
+  const filename = String(body.filename || "curriculum.txt").slice(0, 255);
+  const contentType = String(body.contentType || "text/plain").slice(0, 128);
+  const b64 = typeof body.contentBase64 === "string" ? body.contentBase64 : "";
+  if (!b64) return reply.code(400).send({ error: "contentBase64 is required" });
+  let buffer: Buffer;
+  try {
+    buffer = Buffer.from(b64, "base64");
+  } catch {
+    return reply.code(400).send({ error: "contentBase64 is not valid base64" });
+  }
+  if (buffer.length > CURRICULUM_MAX_BYTES) {
+    return reply.code(413).send({ error: "File exceeds the 20 MB limit", code: "too_large" });
+  }
+  const validation = validateCurriculumFile(filename, contentType, buffer);
+  if (!validation.ok) {
+    return reply.code(422).send({
+      error:
+        validation.code === "unsupported_type"
+          ? CURRICULUM_ACCEPTED_FORMATS_MESSAGE
+          : `File rejected: ${validation.code}`,
+      code: validation.code,
+    });
+  }
+
+  let linkedRequest: any = null;
+  if (body.curriculumRequestId) {
+    if (author.kind !== "teacher") {
+      return reply.code(400).send({ error: "curriculumRequestId is not supported for parent uploads" });
+    }
+    if (!isUuid(body.curriculumRequestId)) {
+      return reply.code(400).send({ error: "Invalid curriculumRequestId" });
+    }
+    const [reqRow] = await db
+      .select()
+      .from(curriculumRequests)
+      .where(eq(curriculumRequests.id, body.curriculumRequestId));
+    if (!reqRow || reqRow.teacherUserId !== author.userId) {
+      return reply.code(403).send({ error: "Not your curriculum request" });
+    }
+    linkedRequest = reqRow;
+  }
+
+  const tenantId = isUuid(author.tenantId) ? author.tenantId : null;
+  const sha256 = sha256Of(buffer);
+  const scanVerdict = await scanForMalware(buffer);
+  if (scanVerdict === "infected") {
+    return reply
+      .code(422)
+      .send({ error: "The file failed the malware scan and was rejected.", code: "av_infected" });
+  }
+  const sourceId = await findOrCreateCurriculumSource(db, author);
+  const stored = await storeCurriculumDocument(
+    tenantId ?? "consumer",
+    author.userId,
+    filename,
+    buffer,
+    contentType,
+  );
+  const [doc] = await db
+    .insert(curriculumDocuments)
+    .values({
+      sourceId,
+      tenantId,
+      storageKey: stored.key,
+      originalFileName: filename,
+      mimeType: contentType,
+      byteSize: buffer.length,
+      sha256,
+      uploadedBy: author.userId,
+      malwareScanStatus: scanVerdict,
+    })
+    .returning();
+  const { jobId, deduped } = await enqueueParseJob(db, {
+    documentId: doc.id,
+    tenantId: doc.tenantId,
+    sha256,
+    requestedBy: author.userId,
+  });
+  if (jobId && !deduped) {
+    await db
+      .update(curriculumParseJobs)
+      .set({
+        resultMeta: {
+          subject: body.subject ? String(body.subject).slice(0, 64).toLowerCase() : null,
+          title: body.title ? String(body.title).slice(0, 255) : null,
+          gradeLevel: body.gradeLevel ? String(body.gradeLevel).slice(0, 20) : null,
+          academicYear: body.academicYear ? String(body.academicYear).slice(0, 20) : null,
+          term: body.term ? String(body.term).slice(0, 32) : null,
+          termCount: Math.min(4, Math.max(1, Number(body.termCount) || 1)),
+          curriculumRequestId: linkedRequest?.id ?? null,
+          ...(learnerId ? { learnerId } : {}),
+        },
+      })
+      .where(eq(curriculumParseJobs.id, jobId));
+  }
+  if (linkedRequest && ["ACCEPTED", "SENT", "DELIVERED"].includes(linkedRequest.status)) {
+    await db
+      .update(curriculumRequests)
+      .set({ status: "IN_PROGRESS", linkedDocumentId: doc.id, updatedAt: new Date() })
+      .where(eq(curriculumRequests.id, linkedRequest.id));
+  }
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "CURRICULUM_DOCUMENT_UPLOADED",
+    tenantId: doc.tenantId,
+    learnerId: linkedRequest?.learnerId ?? learnerId ?? "",
+    resourceId: doc.id,
+    details: { filename, bytes: buffer.length, sha256, scanVerdict, jobId },
+    actor: { userId: author.userId, role: author.role },
+  });
+  kickParseQueue(db, familyRouteLog.logger);
+  return reply.code(201).send({
+    document: {
+      id: doc.id,
+      fileName: doc.originalFileName,
+      byteSize: doc.byteSize,
+      sha256: doc.sha256,
+      malwareScanStatus: doc.malwareScanStatus,
+      parseStatus: "queued",
+    },
+    parseJobId: jobId,
+  });
+}
+
+async function requeueCurriculumParseForAuthor(
+  db: any,
+  request: any,
+  reply: any,
+  author: CurriculumWorkspaceAuthor,
+  learnerId: string | null,
+  documentId: string,
+) {
+  if (!isUuid(documentId)) return reply.code(400).send({ error: "Invalid document id" });
+  const { document: doc, owned } = await loadOwnDocument(db, documentId, author);
+  if (!doc || !owned) return reply.code(404).send({ error: "Document not found" });
+  if (doc.malwareScanStatus === "infected") {
+    return reply.code(422).send({ error: "Infected documents are never parsed." });
+  }
+  const [job] = await db
+    .select()
+    .from(curriculumParseJobs)
+    .where(eq(curriculumParseJobs.documentId, documentId))
+    .orderBy(desc(curriculumParseJobs.createdAt))
+    .limit(1);
+  if (!job) return reply.code(404).send({ error: "No parse job for this document" });
+  if (job.status === "succeeded") {
+    return reply.code(409).send({ error: "Document already parsed", versionId: job.resultVersionId });
+  }
+  await db
+    .update(curriculumParseJobs)
+    .set({ status: "pending", attempts: 0, nextAttemptAt: new Date(), lastError: null, updatedAt: new Date() })
+    .where(eq(curriculumParseJobs.id, job.id));
+  await db
+    .update(curriculumDocuments)
+    .set({ parseStatus: "queued", updatedAt: new Date() })
+    .where(eq(curriculumDocuments.id, documentId));
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "CURRICULUM_DOCUMENT_PARSE_REQUESTED",
+    tenantId: doc.tenantId,
+    learnerId: learnerId ?? "",
+    resourceId: doc.id,
+    details: { jobId: job.id, previousStatus: job.status },
+    actor: { userId: author.userId, role: author.role },
+  });
+  kickParseQueue(db, familyRouteLog.logger);
+  return { queued: true, jobId: job.id };
 }
 
 /** Identity of a unit-level code across a wholesale save: objective text + code. */
@@ -765,7 +1082,29 @@ async function mappingReview(db: any, version: any) {
     policy: { proposedMappingsSteer: proposedSteer },
     summary,
     reviewList: summary.reviewObjectiveIds,
+    ...mappingAttentionFrom(outUnits),
     units: outUnits,
+  };
+}
+
+function mappingAttentionFrom(units: Array<{ objectives?: Array<Record<string, any>> }>) {
+  const objectiveIds: string[] = [];
+  const unverified = new Set<string>();
+  for (const unit of units) {
+    for (const objective of unit.objectives ?? []) {
+      if (objective.mappingStatus === "proposed" && readSkillRefs(objective.skillRefs).length > 0) {
+        objectiveIds.push(String(objective.id));
+      }
+      for (const standard of objective.standards ?? []) {
+        if (standard.validationStatus !== "valid" && typeof standard.code === "string" && standard.code.trim()) {
+          unverified.add(standard.code.trim());
+        }
+      }
+    }
+  }
+  return {
+    mappingAttention: { needsConfirmation: objectiveIds.length, objectiveIds },
+    unverifiedStandards: [...unverified].sort((a, b) => a.localeCompare(b)),
   };
 }
 
@@ -776,6 +1115,7 @@ const MAPPING_DECIDABLE_STATUSES = [...EDITABLE_STATUSES, "PUBLISHED", "SCHEDULE
 
 export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+  registerParentCurriculumWorkspaceRoutes(app, db);
 
   const requireTeacher = async (request: any, reply: any) => {
     const claims = await authenticateRequest(request, reply);
@@ -871,130 +1211,21 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const claims = await requireTeacher(request, reply);
       if (!claims) return;
-      const body = (request.body ?? {}) as Record<string, any>;
-      const filename = String(body.filename || "curriculum.txt").slice(0, 255);
-      const contentType = String(body.contentType || "text/plain").slice(0, 128);
-      const b64 = typeof body.contentBase64 === "string" ? body.contentBase64 : "";
-      if (!b64) return reply.code(400).send({ error: "contentBase64 is required" });
-      let buffer: Buffer;
-      try {
-        buffer = Buffer.from(b64, "base64");
-      } catch {
-        return reply.code(400).send({ error: "contentBase64 is not valid base64" });
-      }
-      if (buffer.length > CURRICULUM_MAX_BYTES) {
-        return reply.code(413).send({ error: "File exceeds the 20 MB limit", code: "too_large" });
-      }
-      const validation = validateCurriculumFile(filename, contentType, buffer);
-      if (!validation.ok) {
-        return reply.code(422).send({ error: `File rejected: ${validation.code}`, code: validation.code });
-      }
-
-      // Optional link to a curriculum request — must be the teacher's own.
-      let linkedRequest: any = null;
-      if (body.curriculumRequestId) {
-        if (!isUuid(body.curriculumRequestId)) {
-          return reply.code(400).send({ error: "Invalid curriculumRequestId" });
-        }
-        const [reqRow] = await db
-          .select()
-          .from(curriculumRequests)
-          .where(eq(curriculumRequests.id, body.curriculumRequestId));
-        if (!reqRow || reqRow.teacherUserId !== claims.sub) {
-          return reply.code(403).send({ error: "Not your curriculum request" });
-        }
-        linkedRequest = reqRow;
-      }
-
-      const sha256 = sha256Of(buffer);
-      const scanVerdict = await scanForMalware(buffer);
-      if (scanVerdict === "infected") {
-        return reply
-          .code(422)
-          .send({ error: "The file failed the malware scan and was rejected.", code: "av_infected" });
-      }
-
-      const sourceId = await findOrCreateTeacherSource(db, claims);
-      const stored = await storeCurriculumDocument(
-        isUuid(claims.tenantId) ? claims.tenantId : "consumer",
-        claims.sub,
-        filename,
-        buffer,
-        contentType,
-      );
-      const [doc] = await db
-        .insert(curriculumDocuments)
-        .values({
-          sourceId,
-          tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
-          storageKey: stored.key,
-          originalFileName: filename,
-          mimeType: contentType,
-          byteSize: buffer.length,
-          sha256,
-          uploadedBy: claims.sub,
-          malwareScanStatus: scanVerdict,
-        })
-        .returning();
-
-      const { jobId, deduped } = await enqueueParseJob(db, {
-        documentId: doc.id,
-        tenantId: doc.tenantId,
-        sha256,
-        requestedBy: claims.sub,
-      });
-      // Stash the parse hints on the job row so the runner can shape the
-      // draft version without re-asking the teacher.
-      if (jobId && !deduped) {
-        await db
-          .update(curriculumParseJobs)
-          .set({
-            resultMeta: {
-              subject: body.subject ? String(body.subject).slice(0, 64).toLowerCase() : null,
-              title: body.title ? String(body.title).slice(0, 255) : null,
-              gradeLevel: body.gradeLevel ? String(body.gradeLevel).slice(0, 20) : null,
-              academicYear: body.academicYear ? String(body.academicYear).slice(0, 20) : null,
-              term: body.term ? String(body.term).slice(0, 32) : null,
-              termCount: Math.min(4, Math.max(1, Number(body.termCount) || 1)),
-              curriculumRequestId: linkedRequest?.id ?? null,
-            },
-          })
-          .where(eq(curriculumParseJobs.id, jobId));
-      }
-
-      if (linkedRequest && ["ACCEPTED", "SENT", "DELIVERED"].includes(linkedRequest.status)) {
-        await db
-          .update(curriculumRequests)
-          .set({ status: "IN_PROGRESS", linkedDocumentId: doc.id, updatedAt: new Date() })
-          .where(eq(curriculumRequests.id, linkedRequest.id));
-      }
-
-      await emitFamilyAudit({
+      return uploadCurriculumDocumentForAuthor(
         db,
         request,
-        eventType: "CURRICULUM_DOCUMENT_UPLOADED",
-        tenantId: doc.tenantId,
-        learnerId: linkedRequest?.learnerId ?? "",
-        resourceId: doc.id,
-        details: { filename, bytes: buffer.length, sha256, scanVerdict, jobId },
-        actor: { userId: claims.sub, role: claims.role },
-      });
-
-      // Kick the queue promptly; the durable job row is the real contract
-      // (the boot-time sweep drains anything this kick misses).
-      kickParseQueue(db, familyRouteLog.logger);
-
-      return reply.code(201).send({
-        document: {
-          id: doc.id,
-          fileName: doc.originalFileName,
-          byteSize: doc.byteSize,
-          sha256: doc.sha256,
-          malwareScanStatus: doc.malwareScanStatus,
-          parseStatus: "queued",
+        reply,
+        {
+        kind: "teacher",
+        userId: claims.sub,
+        tenantId: claims.tenantId,
+        role: claims.role,
+        name: claims.name,
+        email: claims.email,
         },
-        parseJobId: jobId,
-      });
+        null,
+        (request.body ?? {}) as Record<string, any>,
+      );
     },
   );
 
@@ -1217,47 +1448,15 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
     const { documentId } = request.params as { documentId: string };
-    if (!isUuid(documentId)) return reply.code(400).send({ error: "Invalid document id" });
-    const [doc] = await db
-      .select()
-      .from(curriculumDocuments)
-      .where(eq(curriculumDocuments.id, documentId));
-    if (!doc || doc.uploadedBy !== claims.sub) {
-      return reply.code(404).send({ error: "Document not found" });
-    }
-    if (doc.malwareScanStatus === "infected") {
-      return reply.code(422).send({ error: "Infected documents are never parsed." });
-    }
-    const [job] = await db
-      .select()
-      .from(curriculumParseJobs)
-      .where(eq(curriculumParseJobs.documentId, documentId))
-      .orderBy(desc(curriculumParseJobs.createdAt))
-      .limit(1);
-    if (!job) return reply.code(404).send({ error: "No parse job for this document" });
-    if (job.status === "succeeded") {
-      return reply.code(409).send({ error: "Document already parsed", versionId: job.resultVersionId });
-    }
-    await db
-      .update(curriculumParseJobs)
-      .set({ status: "pending", attempts: 0, nextAttemptAt: new Date(), lastError: null, updatedAt: new Date() })
-      .where(eq(curriculumParseJobs.id, job.id));
-    await db
-      .update(curriculumDocuments)
-      .set({ parseStatus: "queued", updatedAt: new Date() })
-      .where(eq(curriculumDocuments.id, documentId));
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "CURRICULUM_DOCUMENT_PARSE_REQUESTED",
-      tenantId: doc.tenantId,
-      learnerId: "",
-      resourceId: doc.id,
-      details: { jobId: job.id, previousStatus: job.status },
-      actor: { userId: claims.sub, role: claims.role },
-    });
-    kickParseQueue(db, familyRouteLog.logger);
-    return { queued: true, jobId: job.id };
+    const author: CurriculumWorkspaceAuthor = {
+      kind: "teacher",
+      userId: claims.sub,
+      tenantId: claims.tenantId,
+      role: claims.role,
+      name: claims.name,
+      email: claims.email,
+    };
+    return requeueCurriculumParseForAuthor(db, request, reply, author, null, documentId);
   });
 
   /**
@@ -1347,6 +1546,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       llmSkippedReason: (version.provenance as any)?.llmSkippedReason ?? null,
       pacing: pacingFromProvenance(version.provenance),
       mappingSummary,
+      ...mappingAttentionFrom(units),
       revision: settled.revision,
       validatedRevision: settled.validatedRevision,
       source: await versionSourceInfo(version),
@@ -2060,28 +2260,46 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     // publication transaction by publishCurriculumVersion — no re-emit here.
 
     // BX06 contract F: brain-svc paces the units over the scope's calendar
-    // (break weeks skipped). Best effort AFTER the commit — a failure leaves
-    // the dates null, records a degraded state, never un-publishes.
+    // (break weeks skipped). The immediate attempt runs AFTER commit; failures
+    // stay pending for bounded retries and never un-publish the version.
     let pacing: PacingRecord;
+    const pacingAttemptAt = new Date();
     try {
-      pacing = await requestUnitPacing({ versionId, tenantId: version.tenantId ?? null });
+      pacing = initialPacingRecord(
+        await requestUnitPacing({ versionId, tenantId: version.tenantId ?? null }, { now: pacingAttemptAt, attempt: 0 }),
+        pacingAttemptAt,
+      );
     } catch (err) {
-      pacing = {
+      pacing = initialPacingRecord({
         state: "degraded",
-        requestedAt: new Date().toISOString(),
+        requestedAt: pacingAttemptAt.toISOString(),
         datedUnits: 0,
         totalUnits: 0,
         calendarId: null,
         skippedBreakWeeks: null,
         reason: (err as Error)?.message || "pacing_request_failed",
-      };
+      }, pacingAttemptAt);
     }
     try {
       await recordPacing(db, versionId, pacing);
     } catch (err) {
       familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
     }
+    if (pacing.state === "failed") {
+      try {
+        const { sendCurriculumPacingFailureNotice } = await import("../lib/curriculum-notify.js");
+        await sendCurriculumPacingFailureNotice(db, familyRouteLog.logger, {
+          versionId,
+          reason: pacing.reason ?? "pacing_failed",
+          datedUnits: pacing.datedUnits,
+          totalUnits: pacing.totalUnits,
+        });
+      } catch (err) {
+        familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "pacing notice failed");
+      }
+    }
 
+    const reviewSignals = mappingAttentionFrom(await versionDetail(db, versionId));
     return reply.code(200).send({
       published: true,
       versionId,
@@ -2095,6 +2313,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
         mapping.kind === "error"
           ? { state: mapping.state, message: mapping.message }
           : { state: mapping.state, summary: mapping.summary, remapped: mapping.remapped },
+      ...reviewSignals,
       pacing,
     });
   });
@@ -2354,6 +2573,162 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     },
   );
 
+  app.post(
+    "/api/teacher/curriculum/versions/:versionId/mappings/confirm-batch",
+    {
+      schema: {
+        tags: ["Curriculum"],
+        operationId: "confirmCurriculumMappingsBatch",
+        summary: "Confirm the proposed objective mappings in a curriculum version",
+        params: {
+          type: "object",
+          required: ["versionId"],
+          properties: { versionId: { type: "string", format: "uuid" } },
+        },
+        body: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            objectiveIds: {
+              type: "array",
+              minItems: 1,
+              maxItems: 200,
+              items: { type: "string", format: "uuid" },
+            },
+            all: { type: "boolean" },
+          },
+        },
+        response: {
+          200: { type: "object", additionalProperties: true },
+          400: { type: "object", additionalProperties: true },
+          403: { type: "object", additionalProperties: true },
+          404: { type: "object", additionalProperties: true },
+          409: { type: "object", additionalProperties: true },
+        },
+      },
+    },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { versionId } = request.params as { versionId: string };
+      if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+      const { version, owned } = await loadOwnVersion(db, versionId, claims.sub);
+      if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+      if (isUuid(claims.tenantId) && version.tenantId && version.tenantId !== claims.tenantId) {
+        return reply.code(404).send({ error: "Version not found" });
+      }
+      if (!(MAPPING_DECIDABLE_STATUSES as readonly string[]).includes(version.status)) {
+        return reply.code(409).send({ error: `A ${version.status} version's mappings are closed.` });
+      }
+      const bad = await unauthorizedVersionScopes(db, claims, versionId);
+      if (bad.learnerIds.length > 0) {
+        return reply.code(403).send({ error: "Not an accepted teacher for some learners", learnerIds: bad.learnerIds });
+      }
+      if (bad.classroomIds.length > 0) return reply.code(403).send({ error: "Not your classroom" });
+
+      const body = (request.body ?? {}) as { objectiveIds?: string[]; all?: boolean };
+      if (body.all === true ? body.objectiveIds !== undefined : !Array.isArray(body.objectiveIds) || body.objectiveIds.length === 0) {
+        return reply.code(400).send({ error: "Provide objectiveIds[] or all=true" });
+      }
+      if (body.objectiveIds && (new Set(body.objectiveIds).size !== body.objectiveIds.length || body.objectiveIds.some((id) => !isUuid(id)))) {
+        return reply.code(400).send({ error: "Objective ids must be unique UUIDs" });
+      }
+
+      const units = await db
+        .select({ id: curriculumVersionUnits.id })
+        .from(curriculumVersionUnits)
+        .where(eq(curriculumVersionUnits.versionId, versionId));
+      const unitIds = units.map((unit: any) => unit.id as string);
+      const objectives = unitIds.length
+        ? await db
+            .select()
+            .from(curriculumUnitObjectives)
+            .where(inArray(curriculumUnitObjectives.unitId, unitIds))
+        : [];
+      let selected: any[];
+      if (body.all === true) {
+        selected = objectives.filter(
+          (objective: any) => objective.mappingStatus === "proposed" && readSkillRefs(objective.skillRefs).length > 0,
+        );
+      } else {
+        const ids = body.objectiveIds!;
+        const byId = new Map<string, any>(objectives.map((objective: any) => [objective.id, objective]));
+        const missing = ids.filter((id) => !byId.has(id));
+        if (missing.length > 0) {
+          return reply.code(404).send({ error: "Objective not found in this version", objectiveIds: missing });
+        }
+        selected = ids.map((id) => byId.get(id));
+        if (selected.some((objective) => objective.mappingStatus !== "proposed" || readSkillRefs(objective.skillRefs).length === 0)) {
+          return reply.code(409).send({ error: "Every selected objective must have a proposed mapping to confirm." });
+        }
+      }
+
+      const now = new Date();
+      const outcome = await db.transaction(async (tx: any) => {
+        const locked = selected.length
+          ? await tx
+              .select()
+              .from(curriculumUnitObjectives)
+              .where(inArray(curriculumUnitObjectives.id, selected.map((objective) => objective.id)))
+              .for("update")
+          : [];
+        const lockedById = new Map<string, any>(locked.map((objective: any) => [objective.id, objective]));
+        const changed = selected
+          .map((objective) => lockedById.get(objective.id))
+          .filter(
+            (objective): objective is any =>
+              !!objective &&
+              objective.mappingStatus === "proposed" &&
+              readSkillRefs(objective.skillRefs).length > 0,
+          );
+        if (body.all !== true && changed.length !== selected.length) return { conflict: true, changed: [], plansUpdated: 0 };
+        for (const objective of changed) {
+          await tx
+            .update(curriculumUnitObjectives)
+            .set({
+              mappingStatus: "confirmed",
+              mappingSource: objective.mappingSource ?? "teacher",
+              mappedAt: now,
+              mappedBy: claims.sub,
+            })
+            .where(eq(curriculumUnitObjectives.id, objective.id));
+        }
+        const synced = changed.length
+          ? await syncLinkedWeeklyPlanMappings(tx, {
+              versionId,
+              objectiveIds: changed.map((objective) => objective.id),
+              actorId: claims.sub,
+              now,
+            })
+          : { plansUpdated: 0 };
+        return { conflict: false, changed, plansUpdated: synced.plansUpdated };
+      });
+      if (outcome.conflict) {
+        return reply.code(409).send({ error: "A selected proposal changed before it could be confirmed." });
+      }
+      if (outcome.changed.length > 0) {
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "CURRICULUM_OBJECTIVE_MAPPING_DECIDED",
+          tenantId: version.tenantId,
+          learnerId: "",
+          resourceId: versionId,
+          details: {
+            decisions: outcome.changed.map((objective: any) => ({ objectiveId: objective.id, action: "confirm" })),
+            weeklyPlansUpdated: outcome.plansUpdated,
+          },
+          actor: { userId: claims.sub, role: claims.role },
+        });
+      }
+      return {
+        ...(await mappingReview(db, version)),
+        confirmedObjectiveIds: outcome.changed.map((objective: any) => objective.id),
+        weeklyPlansUpdated: outcome.plansUpdated,
+      };
+    },
+  );
+
   /** Archive a published version (ends its assignments; history intact). */
   app.post("/api/teacher/curriculum/versions/:versionId/archive", { schema: archiveCurriculumVersionSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
@@ -2571,5 +2946,327 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       rows,
       failures,
     };
+  });
+}
+
+function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any): void {
+  const parentPath = "/api/parent/curriculum/learners/:learnerId";
+
+  app.post(
+    `${parentPath}/documents`,
+    { bodyLimit: 30 * 1024 * 1024, schema: parentUploadCurriculumDocumentSchema },
+    async (request: any, reply: any) => {
+      const context = await authorizeParentCurriculumLearner(
+        request,
+        reply,
+        db,
+        request.params.learnerId,
+      );
+      if (!context) return;
+      return uploadCurriculumDocumentForAuthor(
+        db,
+        request,
+        reply,
+        context.author,
+        context.learner.id,
+        (request.body ?? {}) as Record<string, any>,
+      );
+    },
+  );
+
+  app.post(`${parentPath}/documents/:documentId/parse`, { schema: parentParseCurriculumDocumentSchema }, async (request: any, reply: any) => {
+    const context = await authorizeParentCurriculumLearner(
+      request,
+      reply,
+      db,
+      request.params.learnerId,
+    );
+    if (!context) return;
+    const { author, learner } = context;
+    const { documentId } = request.params as { documentId: string };
+    return requeueCurriculumParseForAuthor(db, request, reply, author, learner.id, documentId);
+  });
+
+  app.get(`${parentPath}/versions/:versionId`, { schema: parentGetCurriculumVersionSchema }, async (request: any, reply: any) => {
+    const context = await authorizeParentCurriculumLearner(
+      request,
+      reply,
+      db,
+      request.params.learnerId,
+    );
+    if (!context) return;
+    const { author, learner } = context;
+    const { versionId } = request.params as { versionId: string };
+    if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+    const { version: found, owned } = await loadOwnVersion(db, versionId, author);
+    if (!found || !owned) return reply.code(404).send({ error: "Version not found" });
+    const { version, settled } = await readRevision(db, found);
+    const units = projectDetailUnits(settled.tree);
+    const assignments = await db
+      .select()
+      .from(curriculumAssignments)
+      .where(
+        and(
+          eq(curriculumAssignments.curriculumVersionId, versionId),
+          eq(curriculumAssignments.scopeType, "LEARNER"),
+          eq(curriculumAssignments.scopeId, learner.id),
+          eq(curriculumAssignments.tenantId, learner.tenantId),
+        ),
+      );
+    const doc = version.documentId ? await loadSourceDocument(db, version.documentId) : null;
+    const source = doc && String(doc.source_id) === String(version.sourceId) ? sourceInfoFromDocument(doc) : null;
+    return {
+      version,
+      units,
+      assignments,
+      parseMode: version.parseMode ?? null,
+      pacing: pacingFromProvenance(version.provenance),
+      mappingSummary: summarizeMappings(
+        units.flatMap((unit: any) =>
+          unit.objectives.map((objective: any) => ({
+            id: objective.id,
+            mappingStatus: objective.mappingStatus,
+            mappingSource: objective.mappingSource,
+          })),
+        ),
+      ),
+      revision: settled.revision,
+      validatedRevision: settled.validatedRevision,
+      source,
+      readOnly: !isEditable(version.status),
+    };
+  });
+
+  app.put(`${parentPath}/versions/:versionId/units`, { schema: parentSaveCurriculumVersionUnitsSchema }, async (request: any, reply: any) => {
+    const context = await authorizeParentCurriculumLearner(
+      request,
+      reply,
+      db,
+      request.params.learnerId,
+    );
+    if (!context) return;
+    const { author, learner } = context;
+    const { versionId } = request.params as { versionId: string };
+    if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+    const { version, owned } = await loadOwnVersion(db, versionId, author);
+    if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+    if (!isEditable(version.status)) {
+      return reply.code(409).send({ error: `A ${version.status} version is immutable — publish a new version instead.` });
+    }
+    const body = (request.body ?? {}) as { units?: any[]; expectedRevision?: unknown };
+    const expected = parseExpectedRevision(body.expectedRevision);
+    if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+    const normalized = normalizeUnitsBody(body.units);
+    if (!normalized.ok) return reply.code(400).send({ error: normalized.error });
+    const result = await writeDraft(
+      db,
+      versionId,
+      expected.value,
+      { units: normalized.units },
+      async (tx, _locked, storedTree) => {
+        const saved = await saveUnitTree(tx, versionId, normalized.units, storedTree);
+        await tx
+          .update(curriculumVersions)
+          .set({ status: "NEEDS_REVIEW", updatedAt: new Date() })
+          .where(eq(curriculumVersions.id, versionId));
+        return saved;
+      },
+    );
+    if (result.kind === "not_found") return reply.code(404).send({ error: "Version not found" });
+    if (result.kind === "immutable") return reply.code(409).send({ error: "Version is immutable" });
+    if (result.kind === "conflict") return reply.code(409).send(result.body);
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CURRICULUM_VERSION_EDITED",
+      tenantId: learner.tenantId,
+      learnerId: learner.id,
+      resourceId: versionId,
+      details: {
+        unitCount: normalized.units.length,
+        mappingDecisionsCarried: result.value.carried,
+        mappingDecisionsDropped: result.value.droppedObjectiveIds.length,
+        revision: result.revision.number,
+        contentHash: result.revision.hash,
+        revisionBound: expected.value !== null,
+      },
+      actor: { userId: author.userId, role: author.role },
+    });
+    return {
+      ok: true,
+      units: result.units,
+      mappingDecisions: { carried: result.value.carried, droppedObjectiveIds: result.value.droppedObjectiveIds },
+      revision: result.revision,
+      validatedRevision: null,
+    };
+  });
+
+  app.post(`${parentPath}/versions/:versionId/publish`, { schema: parentPublishCurriculumVersionSchema }, async (request: any, reply: any) => {
+    const context = await authorizeParentCurriculumLearner(
+      request,
+      reply,
+      db,
+      request.params.learnerId,
+    );
+    if (!context) return;
+    const { author, learner } = context;
+    const { versionId } = request.params as { versionId: string };
+    if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+    const { version, owned } = await loadOwnVersion(db, versionId, author);
+    if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+    if (version.status === "PUBLISHED") return reply.code(409).send({ error: "Version is already published" });
+    if (!(PUBLISHABLE_STATUSES as readonly string[]).includes(version.status)) {
+      return reply.code(409).send({ error: `A ${version.status} version cannot be published — review it first.` });
+    }
+    const body = (request.body ?? {}) as Record<string, any>;
+    const expected = parseExpectedRevision(body.expectedRevision);
+    if (!expected.ok) return reply.code(400).send({ error: "expectedRevision must be a positive integer" });
+    if (expected.value === null && process.env.CURRICULUM_REQUIRE_REVISION === "1") {
+      return reply.code(428).send({ error: "expectedRevision is required to publish this draft.", code: "revision_required" });
+    }
+    const { settled } = await readRevision(db, version);
+    if (expected.value !== null && settled.revision.number !== expected.value) {
+      return reply.code(409).send({ error: "The draft changed after review.", code: "revision_conflict" });
+    }
+    const units = await versionDetail(db, versionId);
+    if (units.length === 0) return reply.code(422).send({ error: "A version with no units cannot teach" });
+    const standards = units.flatMap((unit: any) =>
+      unit.objectives.flatMap((objective: any) => objective.standards),
+    );
+    const invalid = standards.filter((standard: any) => standard.validationStatus === "invalid");
+    if (invalid.length > 0) {
+      return reply.code(422).send({
+        error: "Invalid standard codes block publication — fix or remove them.",
+        code: "invalid_standards",
+        invalidCodes: invalid.map((standard: any) => standard.code),
+      });
+    }
+    const pending = standards.filter((standard: any) => standard.validationStatus === "pending");
+    if (pending.length > 0 && body.acceptUnverifiedStandards !== true) {
+      return reply.code(422).send({
+        error: "Some standard codes are not yet verified against the catalogue.",
+        code: "unverified_standards",
+        pendingCodes: pending.map((standard: any) => standard.code),
+      });
+    }
+    try {
+      await mapCurriculumVersionObjectives(db, {
+        versionId,
+        tenantId: version.tenantId ?? learner.tenantId,
+        subject: version.subject,
+        grade: version.gradeLevel ?? null,
+      });
+    } catch (err) {
+      familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
+    }
+    const effectiveFrom =
+      typeof body.effectiveFrom === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.effectiveFrom)
+        ? body.effectiveFrom
+        : new Date().toISOString().slice(0, 10);
+    const effectiveTo =
+      typeof body.effectiveTo === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.effectiveTo)
+        ? body.effectiveTo
+        : null;
+    const idemHeader = request.headers["idempotency-key"];
+    const idempotencyKey =
+      typeof idemHeader === "string" && idemHeader.trim()
+        ? `parent-homeschool-publish|${author.userId}|${idemHeader.trim()}`.slice(0, 120)
+        : `parent-homeschool-publish|${versionId}|${learner.id}|${effectiveFrom}`;
+    const outcome = await db.transaction(async (tx: any) => {
+      const result = await publishCurriculumVersion(tx, {
+        versionId,
+        actorId: author.userId,
+        actorRole: author.role,
+        tenantId: learner.tenantId,
+        scopes: [{ scopeType: "LEARNER", scopeId: learner.id, tenantId: learner.tenantId }],
+        effectiveFrom,
+        effectiveTo,
+        gradeLevel: version.gradeLevel,
+        changeSummary: body.changeSummary ?? null,
+        authorityLevel: PARENT_HOMESCHOOL_AUTHORITY_LEVEL,
+        reason: "parent_homeschool_publish",
+        idempotencyKey,
+        publishableStatuses: PUBLISHABLE_STATUSES,
+        acceptUnverifiedStandards: body.acceptUnverifiedStandards === true,
+        expectedRevision: expected.value,
+        requestContext: {
+          ip: (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || request.ip || null,
+          userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+        },
+        sourceService: "family-svc",
+        auditEventType: "PARENT_HOMESCHOOL_CURRICULUM_PUBLISHED",
+      });
+      if (result.ok) {
+        const assignmentIds = [
+          ...result.assignmentIds,
+          ...result.alreadyAssigned.map((assignment: any) => assignment.assignmentId),
+        ];
+        if (assignmentIds.length > 0) {
+          await tx
+            .update(curriculumAssignments)
+            .set({ precedence: PARENT_HOMESCHOOL_PRECEDENCE })
+            .where(
+              and(
+                inArray(curriculumAssignments.id, [...new Set(assignmentIds)]),
+                eq(curriculumAssignments.scopeType, "LEARNER"),
+                eq(curriculumAssignments.scopeId, learner.id),
+                eq(curriculumAssignments.tenantId, learner.tenantId),
+              ),
+            );
+        }
+      }
+      return result;
+    });
+    if (!outcome.ok) {
+      if (outcome.code === "version_not_found") return reply.code(404).send({ error: "Version not found" });
+      if (outcome.code === "revision_conflict") return reply.code(409).send({ error: outcome.message, code: outcome.code });
+      if (outcome.code === "invalid_standards" || outcome.code === "unverified_standards" || outcome.code === "no_units") {
+        return reply.code(422).send({ error: outcome.message, code: outcome.code });
+      }
+      return reply.code(409).send({ error: outcome.message, code: outcome.code });
+    }
+    return outcome;
+  });
+
+  app.post(`${parentPath}/versions/:versionId/archive`, { schema: parentArchiveCurriculumVersionSchema }, async (request: any, reply: any) => {
+    const context = await authorizeParentCurriculumLearner(
+      request,
+      reply,
+      db,
+      request.params.learnerId,
+    );
+    if (!context) return;
+    const { author, learner } = context;
+    const { versionId } = request.params as { versionId: string };
+    if (!isUuid(versionId)) return reply.code(400).send({ error: "Invalid version id" });
+    const { version, owned } = await loadOwnVersion(db, versionId, author);
+    if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
+    if (!["PUBLISHED", "NEEDS_REVIEW", "APPROVED", "DRAFT"].includes(version.status)) {
+      return reply.code(409).send({ error: `Cannot archive a ${version.status} version` });
+    }
+    await endCurriculumAssignments(db, {
+      actorId: author.userId,
+      actorRole: author.role,
+      tenantId: learner.tenantId,
+      versionId,
+      endedReason: "version_archived",
+      archiveVersion: true,
+      sourceService: "family-svc",
+      requestContext: {
+        ip: (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() || request.ip || null,
+        userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
+      },
+    });
+    await emitFamilyAudit({
+      db,
+      request,
+      eventType: "CURRICULUM_VERSION_ARCHIVED",
+      tenantId: learner.tenantId,
+      learnerId: learner.id,
+      resourceId: versionId,
+      details: { previousStatus: version.status },
+      actor: { userId: author.userId, role: author.role },
+    });
+    return { archived: true };
   });
 }

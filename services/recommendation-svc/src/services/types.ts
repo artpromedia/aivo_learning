@@ -10,7 +10,15 @@ export type ProfileRecommendationType =
   | "sensory_setting_change"
   | "language_support_change"
   | "rebaseline_request"
-  | "teacher_review_request";
+  | "teacher_review_request"
+  | "class_objective_update"
+  | "curriculum_setup_needed";
+
+/** Informational curriculum cards have no profile mutation effect. */
+export const INFORMATIONAL_RECOMMENDATION_TYPES: ReadonlySet<ProfileRecommendationType> = new Set([
+  "class_objective_update",
+  "curriculum_setup_needed",
+]);
 
 /** Every effect type the apply layer implements durably. A type outside this
  * list is rejected at creation — never accepted and silently "applied". */
@@ -40,7 +48,8 @@ export type EvidenceSource =
   | "therapist_observation"
   | "regression_check"
   | "monitor"
-  | "tutor_session";
+  | "tutor_session"
+  | "curriculum";
 
 /** Who contributed an observation-derived piece of evidence. */
 export type ContributorRole = "parent" | "teacher" | "therapist" | "caregiver";
@@ -163,7 +172,7 @@ export const CARE_TEAM_INFORM_TYPES: ReadonlySet<ProfileRecommendationType> = ne
 /** Default notification audiences for a candidate of the given type. */
 export function defaultRequiredRecipients(type: ProfileRecommendationType): RequiredRecipient[] {
   const recipients: RequiredRecipient[] = [{ role: "parent" }];
-  if (type === "teacher_review_request") recipients.push({ role: "teacher" });
+  if (type === "teacher_review_request" || type === "class_objective_update") recipients.push({ role: "teacher" });
   if (CARE_TEAM_INFORM_TYPES.has(type)) {
     recipients.push({ role: "caregiver" }, { role: "therapist" });
   }

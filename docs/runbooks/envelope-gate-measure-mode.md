@@ -1,7 +1,7 @@
 ---
 status: current
 owner: learning-svc service owner
-last_verified: 2026-11-28
+last_verified: 2026-12-05
 ---
 
 # Unified envelope gate: measure-only mode in production
@@ -10,8 +10,9 @@ Flags (learning-svc):
 
 | Flag | Serve path | Reader | Production value |
 | --- | --- | --- | --- |
-| `AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE` | lesson-shell lessons | requested from the learning-svc lane (LJ WS1 handoff) | `"false"` |
-| `AIVO_STUDIO_ENVELOPE_GATE_MEASURE` | Learning Studio `/prepare` and `/delivery` | learning-svc, LJ WS6 (`served-lesson-gate.ts`) | `"false"` |
+| `AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE` | lesson-shell `/prepare` | learning-svc (`served-lesson-gate.ts`, `lessonShellEnvelopeGateMeasured`) | `"false"` |
+| `AIVO_STUDIO_ENVELOPE_GATE_MEASURE` | Learning Studio `/prepare`, `/delivery` and studio reserve fills | learning-svc, LJ WS6 (`served-lesson-gate.ts`, `lesson-studio-reserve.ts`) | `"false"` |
+| `AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT` | lesson-shell background measurement | learning-svc | unset (default 2 per process, 1 to 16) |
 
 Finding A-03 in `docs/redteam-learner-journeys-2026-11-28/evidence/A-lesson-level.md`.
 
@@ -41,12 +42,22 @@ turns enforcement on.
 - `infra/helm/aivo-service/values-production-learning-svc.yaml` states both
   flags as `"false"`. `AIVO_UNIFIED_ENVELOPE_GATES` is unset (off) in
   production.
-- learning-svc does **not read `AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE` yet**.
-  The reader is requested in
-  `docs/redteam-learner-journeys-2026-11-28/handoffs/ws1-claude.md`. Until it
-  ships, setting that flag to `"true"` has no effect.
-- `AIVO_STUDIO_ENVELOPE_GATE_MEASURE` is read once the LJ WS6 learning-svc
-  change is merged. Its owner asked that it stay off in production.
+- learning-svc reads `AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE` (lesson journey
+  fix CC3, 2026-12-05). With it on and the unified gates off, prepare decides
+  and sends the serve exactly as with the gate off, then runs the gate in the
+  background on the lesson it served. At most
+  `AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT` runs are in flight per process;
+  past that a serve is not measured and the skip is counted. The run ignores
+  the request's deadline, never retires a script and never changes the
+  session.
+- `AIVO_STUDIO_ENVELOPE_GATE_MEASURE` also covers studio reserve fills: with
+  it on and the unified gates off, a fill runs the gate and stores the row
+  whatever the outcome, with receipts `status: "measured_passed"` or
+  `"measured_failed"` (and `mode: "measure_only"`) instead of `"not_run"`.
+  The row's `safety_gate_result.passed` stays `false`, so a measured row never
+  counts as gated. Its owner asked that the flag stay off in production;
+  decision D3 in `docs/release/2026-12-05-lesson-journey-fix-agent-prompts.md`
+  is pending.
 
 ## Who may switch them on
 
@@ -63,11 +74,11 @@ of measure-mode data with the failure rate reviewed by the same owner.
 
 1. The learning-svc build being deployed reads the flag with the semantics
    above (check its release notes or the handoff).
-2. The WS9 reviewer cost is understood. In measure mode learning-svc should use
-   a cached or certified verdict where one exists and record the review as not
-   run otherwise, so the flag adds no model calls to a production serve. If the
-   build calls the reviewer while measuring, confirm the budget with the AI
-   services owner first.
+2. The WS9 reviewer cost is understood. The current build **does call the
+   reviewer while measuring** when no cached or certified verdict exists for
+   the content (verdicts are cached per tenant and content digest, so a
+   template is reviewed once per tenant and review basis). Confirm the budget
+   with the AI services owner first.
 3. The gate runs off the serve's critical path, or within a bounded timeout,
    so a learner never waits on it.
 
@@ -78,9 +89,13 @@ of measure-mode data with the failure rate reviewed by the same owner.
    pull request.
 2. Deploy through the normal production deploy.
 3. Confirm the measure log events and metrics appear. Studio logs
-   `lesson_studio_*_envelope_gate_measured` on a failure. For lesson-shell the
-   requested names are the log event `lesson_shell_envelope_gate_measured` and
-   the counter `aivo_lesson_envelope_gate_measured_total{path, outcome, gate}`.
+   `lesson_studio_*_envelope_gate_measured` on a failure and reserve fills log
+   `lesson_reserve.fill_gate_measured`. Lesson-shell logs
+   `lesson_shell_envelope_gate_measured` for every measured serve. The counter
+   `aivo_lesson_envelope_gate_measured_total{path, outcome, gate}` counts
+   `path` `lesson_shell` and `studio_reserve`, `outcome` `passed`, `failed`,
+   `error` or `skipped_busy`, and one increment per failed gate (`gate="none"`
+   otherwise).
 4. Confirm the lesson serve error rate has not moved: no `lesson_gate_failed`
    503s in production while only measure mode is on.
 

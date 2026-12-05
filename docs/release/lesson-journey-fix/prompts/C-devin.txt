@@ -1,0 +1,48 @@
+You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the services that take in teacher and parent material, learner location, and the recommendations parents and teachers receive. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-devin -b fix/lesson-journey-e2e-devin origin/ccr-586d77dd-r9ib4p
+Work in ../aivo-devin. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 4, 5, 6, 8 and 9 closely), the prompts file's owner decisions, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+FILE OWNERSHIP
+You may edit: services/family-svc/**, services/identity-svc/**, services/recommendation-svc/**, services/integration-svc/**, docker/** for the family-svc OCR change only, infra/helm/aivo-service/values-*-family-svc.yaml, services/learning-svc/src/services/objective-coverage.ts, services/learning-svc/src/routes/teacher-objective-coverage.ts, and your own rows plus the handoff log in COORDINATION.md. Migrations, events and any other path: request them from the lead in the handoff log.
+
+YOUR TASKS (one commit per task ID; update the board as you go)
+Wave 1
+- DV5 (U8): the deprecated POST /api/family/teacher/syllabus passed its own Sunset date (30 June 2026). Find every caller (web, mobile, scripts, e2e). If Antigravity's AG9 or your own check shows none remain, remove the route and its storage helper; otherwise add a teacher-role check, file-type validation and the malware scan, and tell the lead which callers remain.
+- DV12 (I4): the recommendation rules matching no_scratchpad_success_rate and geometry_with_diagram_success_lift have no producer. Confirm with a repo-wide search, then remove both rules and their tests, or, if a design document names a planned producer, keep them behind an explicit disabled flag and say which.
+Wave 2
+- DV1 (U1): an internal route in family-svc, GET /internal/family/curriculum/units/:unitId/material?objectiveId=, returning TeacherMaterialResponse from curriculum_documents.extracted_text and the parser's anchors. Service-token auth, tenant-scoped, published versions only, sanitized and capped exactly as the contract says. Tests for caps, tenant isolation, an unpublished draft (refused) and a document with no anchors (degradedReason).
+- DV2 (U3, U5, U7): when an objective has no standard code, run the existing mapping service to create proposals and tell the teacher how many objectives need confirming before lessons can teach them. Add a batch confirm endpoint. Remind the teacher about NEEDS_REVIEW drafts (once after 24 hours, then weekly, at most three times). Tell the teacher and the requesting parent when a parse dead-letters. Set the curriculum request to NEEDS_REVIEW when its draft is ready. Tell the teacher which published codes are unverified (CX7's unverifiedStandards). Use curriculum-notify.ts and the comms-svc paths it already uses.
+- DV4 (U6): install tesseract and poppler-utils (pdftoppm) for family-svc only, by a build stage or argument, so other service images do not grow. Reject .doc at upload with a clear message naming the accepted formats. Test OCR on a fixture photo of a syllabus page.
+- DV7 (R4): identity-svc stores region or province beside country; a missing country stays null and is flagged for the parent instead of defaulting to "US"; roster imports write the location fields the roster provides. Expose country, region and instruction language to brain-svc's lookup (CX8 reads them).
+- DV8 (R6): the parent curriculum hub reports STANDARDS_ALIGNED only when curriculumHonestyAllowsAlignedClaim(honesty) is true (the resolver's CurriculumSourceHonesty from CX7), and otherwise returns a state Antigravity can render honestly.
+- DV9 (S2): request unit pacing through a retried job instead of once, best effort; when a unit still has no dates after retries, tell the teacher.
+Wave 3
+- DV3 (U4, after D2): let a parent create a curriculum source with authority parent_homeschool for a learner with no school enrollment, behind a flag defaulting off, reusing the workspace parse, review and publish pipeline. Test that a school-enrolled learner's teacher plan still wins.
+- DV6 (U9, after D7): set CLAMAV_HOST in the family-svc Helm values for staging and production from the existing secret mechanism (no value in git), and in production hold a parse in scan_pending with an alert when the scanner is unavailable.
+- DV10 (I2): add ObjectiveCoverageLearning to each child's coverage cell, computed from adaptive_mastery_evidence for the sessions behind the cell. Keep the privacy rules in objective-coverage.ts: no ids or levels in class aggregates. Studio sessions count once the lead's CC4 writes their provenance.
+- DV11 (I3): a producer that posts class_objective_status and curriculum_source_fallback signals (weekly and on objective change), and generator rules for class_objective_update and curriculum_setup_needed. Parent copy names the class objective in plain words, never another child, never a grade band to the child. Audiences follow recommendation-notifier.ts. Neither type has an apply effect.
+- DV13 (S3 content, P1): integration-svc's focus route returns bounded, sanitized item instructions for aligned classwork, as TeacherMaterialExcerpt kind "method", so the lead can pass them through the same path. The flag stays off.
+
+TESTS AND VERIFICATION (report pass counts)
+  pnpm --filter @aivo/family-svc test
+  pnpm --filter @aivo/identity-svc test
+  pnpm --filter @aivo/recommendation-svc test
+  pnpm --filter @aivo/integration-svc test
+  pnpm --filter @aivo/learning-svc exec tsx --test <coverage tests>
+  pnpm --filter @aivo/learning-svc run typecheck
+  pnpm run env:check:staging && pnpm run env:check:production
+  docker build for the family-svc image, then run tesseract --version inside it
+Use real-Postgres tests where the change touches SQL, following each service's existing integration tests.
+
+HANDOFF
+Push fix/lesson-journey-e2e-devin at the end of each wave. Append a handoff entry: commits, commands with pass counts, contract fields used, migrations or events you need from the lead, and open questions. Mark your board rows done with the commit SHA.
+
+GUARDRAILS
+- Material returned to learning-svc is sanitized, capped and tenant-scoped; drafts never leave family-svc.
+- Never mark a curriculum as aligned when the resolver reports a fallback, label, or stand-in.
+- Recommendations carry no other learner's data, no diagnostic labels and no IEP text.
+- No secrets in git, values files, logs or COORDINATION.md. Do not touch staging or production data.
+- Do not edit files outside your ownership.

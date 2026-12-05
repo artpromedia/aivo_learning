@@ -28,7 +28,14 @@ import { verifyScratchPadReceiptInDb } from "../services/scratch-pad-policy.js";
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
-import { gateServedShellLesson, unifiedEnvelopeGatesEnabled, type ServedLessonGateTelemetry } from "../services/served-lesson-gate.js";
+import {
+  gateServedShellLesson,
+  lessonShellEnvelopeGateMeasured,
+  scheduleMeasuredShellGate,
+  servedObjectiveContextOf,
+  unifiedEnvelopeGatesEnabled,
+  type ServedLessonGateTelemetry,
+} from "../services/served-lesson-gate.js";
 import { buildLessonGateRefusal, classifyServedGateFailure } from "../services/lesson-gate-refusal.js";
 import {
   classifyPrepareOperationRow,
@@ -337,7 +344,6 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
-  buildRampCurrentProfile,
   emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
@@ -481,8 +487,8 @@ import {
   deriveSkillEvidenceState,
   generationCurrentMastery,
   masteredSkillIdsFrom,
-  snapshotScoresFrom,
 } from "../services/skill-evidence-state.js";
+import { deriveRecommendationSignalContext, rewardBandsFor } from "../services/lesson-completion-effects.js";
 import { loadBaselinePrerequisiteEvidence } from "../services/baseline-skill-evidence.js";
 import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
@@ -566,6 +572,7 @@ import {
 import {
   AUTHORITATIVE_CURRICULUM_SOURCES,
   resolveInstructionalTarget,
+  taughtCurriculumPins,
   type ResolvedTargetBundle,
 } from "../services/instructional-target.js";
 import { assembleWhyLessonDescriptor } from "../services/why-lesson.js";
@@ -592,6 +599,7 @@ import { fetchCurriculumVersion } from "../services/curriculum-version-client.js
 import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
+import { fetchTeacherMaterial } from "../services/teacher-material.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -603,6 +611,31 @@ export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): bool
 }
 
 /** The envelope render flags this serve's render profile turns on (the keys both contracts share). */
+const SERVED_CONTENT_SOURCES = new Set(["generated", "authored", "authored_variant", "authored_fallback"]);
+
+/**
+ * The serve provenance a replayed prepare answers with, read from the stored
+ * session: the same `contentSource`, `generationMode` and `serveState` the
+ * first answer carried (ADR 0014). A client that lost the first answer and
+ * reconciled through the status GET or a POST retry otherwise had no source
+ * to label the lesson with, and the staging lesson-servability probe read a
+ * reserve-served generated lesson as `contentSource: unknown`. A reserve
+ * session's `serveState: "reserve"` comes from `reserveWireOf`, spread after.
+ */
+function replayServeProvenance(row: { contentSource?: string | null; generationMode?: string | null; qualityGateResult?: unknown }): {
+  contentSource?: string;
+  generationMode?: string;
+  serveState: LessonServeState;
+} {
+  const contentSource = typeof row.contentSource === "string" && SERVED_CONTENT_SOURCES.has(row.contentSource) ? row.contentSource : null;
+  const stored = (row.qualityGateResult as { serveState?: LessonServeState } | null | undefined)?.serveState;
+  return {
+    ...(contentSource ? { contentSource } : {}),
+    ...(row.generationMode ? { generationMode: row.generationMode } : {}),
+    serveState: stored ?? lessonServeState({ contentSource: contentSource as Parameters<typeof lessonServeState>[0]["contentSource"] }),
+  };
+}
+
 function envelopeRenderProfileOf(profile: Record<string, unknown> | null | undefined): Partial<Record<string, boolean>> {
   const keys = ["readAloudAuto", "largeText", "reducedChoices", "chunking", "extraWaitTime", "highContrast", "reducedMotion", "simplifiedCopy", "visualsFirst"];
   return Object.fromEntries(keys.filter((k) => typeof profile?.[k] === "boolean").map((k) => [k, profile![k] as boolean]));
@@ -884,6 +917,8 @@ function publishShellCoview(learnerId: string, event: "created" | "updated" | "c
 const RESUME_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** The most skill ids a reserve fill may ask prepare to assume mastered (the filler sends one: the current objective). */
 const RESERVE_ASSUME_MASTERED_MAX = 4;
+/** CC9: how far ahead a reserve fill may resolve its target (`reserveOn`). */
+const RESERVE_ON_MAX_DAYS_AHEAD = 45;
 
 /**
  * teaching-runtime/v1 (request 5): why a requested session cannot be resumed.
@@ -2193,22 +2228,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // `reserveAssumeMastered` the skill ids the planner treats as mastered so
     // it picks the NEXT objective in the learner's plan. Any other caller's
     // fields are ignored.
+    // CC9: `reserveOn` (an ISO date after today) resolves the target as it
+    // will stand that day, so the filler can prepare the next unit's lessons
+    // before the class reaches it. The rows record the day and wait for it.
     let reserveShare: "current" | "next" | null = null;
     let reserveAssumeMastered: string[] = [];
+    let reserveOn: string | null = null;
     if (reserveFillRequest) {
       const rawShare = (request.body as { reserveShare?: unknown }).reserveShare;
       const rawAssumed = (request.body as { reserveAssumeMastered?: unknown }).reserveAssumeMastered;
+      const rawOn = (request.body as { reserveOn?: unknown }).reserveOn;
       const shareOk = rawShare === undefined || rawShare === "current" || rawShare === "next";
       const assumedOk =
         rawAssumed === undefined ||
         (Array.isArray(rawAssumed) &&
           rawAssumed.length <= RESERVE_ASSUME_MASTERED_MAX &&
           rawAssumed.every((id) => typeof id === "string" && id.trim().length > 0 && id.length <= 200));
-      if (!shareOk || !assumedOk) {
+      const todayUtc = new Date().toISOString().slice(0, 10);
+      const latestOn = new Date(Date.now() + RESERVE_ON_MAX_DAYS_AHEAD * 86_400_000).toISOString().slice(0, 10);
+      const onOk =
+        rawOn === undefined ||
+        (typeof rawOn === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(rawOn) &&
+          !Number.isNaN(Date.parse(`${rawOn}T00:00:00Z`)) &&
+          rawOn > todayUtc &&
+          rawOn <= latestOn);
+      if (!shareOk || !assumedOk || !onOk) {
         return reply.code(400).send({ error: "invalid_reserve_fill_request", code: "invalid_reserve_fill_request" });
       }
       reserveShare = (rawShare as "current" | "next" | undefined) ?? null;
       reserveAssumeMastered = [...new Set(((rawAssumed as string[] | undefined) ?? []).map((id) => id.trim()))];
+      reserveOn = (rawOn as string | undefined) ?? null;
     }
     const reserveFillTarget =
       reserveShare === "current" ? RESERVE_CURRENT_OBJECTIVE_LESSONS : reserveShare === "next" ? RESERVE_NEXT_OBJECTIVE_LESSONS : undefined;
@@ -2525,6 +2575,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
         ...teachingWireForStored(existingShell),
         stepIndex: existingShell.state.stepIndex ?? 0,
+        ...replayServeProvenance(existing as any),
         // A reserve-served session says so on every replay (adult provenance).
         ...reserveWireOf((existing as any).qualityGateResult),
         replayed: true,
@@ -2961,11 +3012,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * the filler knows which objective it filled.
      */
     const reserveFillAnswer = async (
-      ctx: ShellReserveContext & { subject: string },
+      ctx: ShellReserveContext & { subject: string; curriculumPin?: ShellFillInput["curriculumPin"] },
       opts: { planned: boolean; certified: boolean },
     ) => {
       const objectiveId = ctx.cell.skillCode;
-      const share = reserveShare ? { share: reserveShare } : {};
+      // CC9: the class unit this cell was planned for (and the day a fill
+      // ahead is due), so the filler can look ahead to the next unit.
+      const share = { ...(reserveShare ? { share: reserveShare } : {}), curriculumPin: ctx.curriculumPin ?? null };
       if (reserveAssumeMastered.length > 0 && (!opts.planned || reserveAssumeMastered.includes(objectiveId))) {
         return { status: "reserve_fill", filled: 0, refused: 0, depth: 0, skipped: "no_next_objective", objectiveId: null, ...share };
       }
@@ -3438,6 +3491,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       subject: identity.subject,
       tenantId,
       supplementalRequested: body.supplemental === true,
+      // CC9: a reserve fill ahead resolves the target as it stands that day.
+      ...(reserveOn ? { on: reserveOn } : {}),
       // CC-14: enables the direct weekly-plan overlay (no-LMS mode).
       db,
       ctx: { learnerId, correlationId: (request as any).id },
@@ -3505,6 +3560,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     }
     const externalFocusEntry = holidayLaunch ? null : targetBundle.externalFocusEntry;
     const externalFocusRun = externalFocusEntry !== null && body.supplemental !== true;
+    // CC11 (audit S5): the version, unit and objective this lesson teaches.
+    // Under approved classwork that formed the planner's target, these are
+    // the alignment's, not the resolver's active unit and objective list.
+    const taughtPins = taughtCurriculumPins(targetBundle);
+    // CC9 (audit S4): the class curriculum a reserve row filled here is
+    // written for; the offline envelope route checks it against the live one.
+    const reserveCurriculumPin = {
+      curriculumVersionId: taughtPins.curriculumVersionId,
+      unitId: taughtPins.curriculumUnitId,
+      ...(reserveOn ? { effectiveOn: reserveOn } : {}),
+    };
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
@@ -4156,13 +4222,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             deliveryLevel: adaptivePlan.targets.deliveryLevel,
             gradeTargetSource: adaptivePlan.targets.source,
             curriculumVersionId:
-              (unpinnedObjective ? null : targetBundle.provenance.curriculumVersionId) ??
+              (unpinnedObjective ? null : taughtPins.curriculumVersionId) ??
               curriculumVersionPin?.curriculumVersionId ??
               null,
             curriculumDigest: curriculumVersionPin?.digest ?? null,
-            unitId: unpinnedObjective ? null : targetBundle.provenance.curriculumUnitId,
+            unitId: unpinnedObjective ? null : taughtPins.curriculumUnitId,
             objectiveId:
-              unpinnedObjective ? null : (targetBundle.provenance.curriculumObjectiveIds[0] ?? null),
+              unpinnedObjective ? null : (taughtPins.curriculumObjectiveIds[0] ?? null),
             sourceType: mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : authoritySourceType,
             plannerTargetSource:
               mode === "homework" ? "homework_intake" : conceptTarget ? "learner_concept_request" : targetBundle.plannerTargetSource,
@@ -4704,7 +4770,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // reserve of generated lessons, including a subject with no
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
-            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell };
+            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
             const emptyUsesReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
             if (reserveFillRequest) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
@@ -4974,6 +5040,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const authoredBound =
           selection.context.objectiveBinding === "target" ||
           selection.context.objectiveBinding === "bridge";
+        // CC6: the teacher's material for the unit objective this lesson
+        // teaches (off unless LEARNING_TEACHER_MATERIAL=on; [] on any failure).
+        const teacherMaterial = await fetchTeacherMaterial({ tenantId, contract: instructionContract });
         const generationCell = {
             tutorSlug,
             subject: identity.subject,
@@ -5014,6 +5083,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // CR-E: the concept bundle's reviewed distinctions, corrections
             // and glossary, as quoted source material under its pinned id.
             ...(conceptLessonGenerated ? { sourceMaterials: conceptBundleGroundingMaterials(conceptBundle!) } : {}),
+            ...(teacherMaterial.length > 0 ? { teacherMaterial } : {}),
         } as const;
         // BX03 selection order: (1) bound authored (llm_preferred), (2) the
         // certified script promoted for THIS image, (3) the live/cached
@@ -5023,7 +5093,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           (scriptMode === "llm_preferred" && authoredBound) || gateFallback
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
-        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
+        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell, curriculumPin: reserveCurriculumPin };
         if (reserveFillRequest) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));
@@ -6411,9 +6481,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     let servedEnvelope: LessonEnvelope | null = null;
     let gateTelemetry: ServedLessonGateTelemetry | null = null;
     const gateStartedAt = Date.now();
-    if (unifiedEnvelopeGatesEnabled()) {
+    const shellGateInput = (): Parameters<typeof gateServedShellLesson>[1] => {
       const gradeTarget = adaptivePlan?.targets.gradeTarget ?? learnerRow.gradeLevel ?? "K";
-      const gate = await gateServedShellLesson(db, {
+      return {
         tenantId,
         learnerId,
         lesson: composed.lesson,
@@ -6432,9 +6502,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         certificationId: (provenance.qualityGateResult as { certificationId?: string } | null)?.certificationId ?? null,
         contentModel: provenance.contentModel,
         contentSource: provenance.contentSource,
+        // Audit V1/V2: judge the lesson against the contract objective of the
+        // served skill, with its role and the teacher's method lines. An
+        // open-topic serve pins no curriculum and claims none.
+        objectiveContext: openTopicServe
+          ? null
+          : servedObjectiveContextOf(instructionContract, { skillCode: effectiveSkillCode || composed.lesson.skillCode, graphSkillIds: servedGraphSkillIds }),
         signal: prepareDeadlineCtrl.signal,
         requestId: prepareRequestId,
-      });
+      };
+    };
+    if (!unifiedEnvelopeGatesEnabled() && lessonShellEnvelopeGateMeasured()) {
+      // Audit V3: measure-only. The same gate runs in the background on what
+      // is being served; a failure is logged, never refused, and the serve is
+      // not slowed. The verdict is cached per content digest.
+      scheduleMeasuredShellGate(db, shellGateInput());
+    }
+    if (unifiedEnvelopeGatesEnabled()) {
+      const gate = await gateServedShellLesson(db, shellGateInput());
       gateTelemetry = gate.telemetry ?? null;
       if (gate.ok && gate.participationAdvisory) {
         learningRouteLog.logger.warn(
@@ -6574,8 +6659,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // ---- Curriculum provenance (syllabus-sync WS3, migration 0132/0182):
           // the SAME canonical pins the general sessions route persists — a
           // shell lesson is never silently un-attributed again. Supplemental
-          // launches claim no published provenance; an external-focus run pins
-          // the alignment's canonical ids from the queue row.
+          // launches claim no published provenance; a run whose planner target
+          // came from approved classwork pins the alignment's unit and the one
+          // objective it taught (CC11, taughtCurriculumPins).
           schoolingMode: targetBundle.provenance.schoolingMode,
           deliveryMode: targetBundle.provenance.deliveryMode,
           curriculumSource: targetBundle.provenance.curriculumSource,
@@ -6584,15 +6670,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           pacingWeekId: targetBundle.provenance.pacingWeekId,
           effectiveDate: targetBundle.provenance.effectiveDate,
           curriculumVersionId:
-            body.supplemental === true ? null : targetBundle.provenance.curriculumVersionId,
+            body.supplemental === true ? null : taughtPins.curriculumVersionId,
           curriculumUnitId:
-            body.supplemental === true ? null : targetBundle.provenance.curriculumUnitId,
+            body.supplemental === true ? null : taughtPins.curriculumUnitId,
           // BX06: with teacherAlignment off the class objective is visible but
           // did not steer, so this lesson is never counted toward it.
           curriculumObjectiveIds:
             body.supplemental === true || targetBundle.teacherTarget?.reason === "teacher_alignment_off"
               ? []
-              : targetBundle.provenance.curriculumObjectiveIds,
+              : taughtPins.curriculumObjectiveIds,
           sessionData,
           masteryBefore: { [effectiveSkillCode]: shellState.masteryStart },
           // ---- Lesson source provenance (ADR 0014, migration 0188) ----
@@ -7458,6 +7544,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
       ...teachingWireForStored(existingShell),
       stepIndex: existingShell.state.stepIndex ?? 0,
+      ...replayServeProvenance(existing as any),
       ...reserveWireOf((existing as any).qualityGateResult),
     });
   });
@@ -10011,95 +10098,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           guided: s.guided,
         }),
       );
-      // Snapshot peers from durable session evidence: the best masteryAfter
-      // each PREVIOUSLY-taught skill reached (same source the sequencer
-      // trusts). Three sessions on three skills → the third completion
-      // carries 1 movement + 2 snapshots = the 3 distinct skills the upward
-      // rule requires.
-      // WS5 (R07): snapshots carry each skill's CURRENT evidence (the
-      // canonical per-skill state's latest observation), never its
-      // best-ever score — a credible regression lowers the snapshot.
-      const pastSessions = await db
-        .select({ masteryAfter: lessonSessions.masteryAfter, completedAt: lessonSessions.completedAt })
-        .from(lessonSessions)
-        .where(and(
-          eq(lessonSessions.learnerId, row.learnerId),
-          eq(lessonSessions.tutorSku, row.tutorSku),
-          eq(lessonSessions.status, "COMPLETED"),
-        ))
-        .orderBy(desc(lessonSessions.completedAt))
-        .limit(25);
-      const pastEvidence = deriveSkillEvidenceState(
-        pastSessions as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
-        { now },
-      );
-      // Only REAL graph nodes ride as snapshot signals: a practice_only
-      // homework frame's display key ("Guided homework support") and an
-      // open-topic `open:<slug>` key are durable masteryAfter evidence, but
-      // neither is a skill — lifting them here let a homework label count
-      // toward the upward delivery rule's distinct-skill floor (launch
-      // red-team review, confirmed P2).
-      const snapshotSubject = shellData.tutorSlug
-        ? getTutorShell(shellData.tutorSlug as TutorKey)?.subject ?? null
-        : null;
-      const subjectGraphsList = snapshotSubject ? graphsForSubject(snapshotSubject) : [];
-      const subjectGraphIds = new Set(
-        subjectGraphsList.flatMap((g) => g.skills.map((sk) => sk.id)),
-      );
-      const subjectGraphBandById = new Map<string, string>(
-        subjectGraphsList.flatMap((g) => g.skills.map((sk) => [sk.id, sk.gradeBand] as const)),
-      );
-      for (const sm of signalMovements) {
-        const band = subjectGraphBandById.get(sm.skillId);
-        if (band) sm.skillGradeBand = band;
-      }
-      const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
-        .filter(
-          ([skill, score]) =>
-            subjectGraphIds.has(skill) && !sessionSkills.has(skill) && score / 100 >= 0.65,
-        )
-        .map(([skillId, score]) => ({
-          skillId,
-          score: Math.min(1, score / 100),
-          ...(subjectGraphBandById.has(skillId)
-            ? { skillGradeBand: subjectGraphBandById.get(skillId) }
-            : {}),
-        }));
-
-      const rawAlignmentNow = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
-      // WS1.5: Read the SAME governed placement overlay the planner uses
-      // (alignmentWithGovernedPlacements), never raw learners.curriculum_alignment alone.
-      const rampProfileLookup = await lookupGoverningProfile(db, {
+      // Snapshot peers, the governed ramp profile and the grade/delivery
+      // band annotations (WS5 R07, WS1.4, WS1.5): one derivation shared with
+      // the Studio completion and the reconciler (lesson-completion-effects).
+      const {
+        pastEvidence,
+        snapshots,
+        currentProfile: rampCurrentProfile,
+      } = await deriveRecommendationSignalContext(db, {
         tenantId: row.tenantId,
         learnerId: row.learnerId,
+        tutorSku: row.tutorSku,
+        tutorSlug: shellData.tutorSlug,
+        subjectKey,
+        sessionSkills,
+        signalMovements,
+        learner: learnerRow,
+        now,
       });
-      const rampGovernedPlacements =
-        rampProfileLookup.status === "approved"
-          ? ((rampProfileLookup.revision.academicPlacements ?? null) as Parameters<
-              typeof alignmentWithGovernedPlacements
-            >[1])
-          : null;
-      const [profileNow] = await db
-        .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
-        .from(learnerProfiles)
-        .where(eq(learnerProfiles.learnerId, row.learnerId));
-      const baselineCompletedAt = profileNow?.baselineCompletedAt
-        ? new Date(profileNow.baselineCompletedAt as unknown as string | Date).toISOString()
-        : undefined;
-      const rampCurrentProfile = buildRampCurrentProfile({
-        rawAlignment: rawAlignmentNow,
-        academicPlacements: rampGovernedPlacements,
-        learnerGradeLevel: learnerRow?.gradeLevel ?? null,
-        baselineCompletedAt,
-      });
-      const currentSubjectDeliveryBand =
-        (subjectKey ? rampCurrentProfile.deliveryLevels?.[subjectKey] : undefined) ??
-        rampCurrentProfile.deliveryLevel;
-      if (currentSubjectDeliveryBand) {
-        for (const sm of signalMovements) {
-          sm.deliveryBand = currentSubjectDeliveryBand;
-        }
-      }
 
       // Mastery-evidence inputs (spec §12/§16) — read-only lookups for both
       // governed completion projection (G3) and transactional writes below.
@@ -10331,18 +10347,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // SERVER-GRADED evidence — independent vs supported counts, the graph
       // skills, first-evidence detection against the durable per-skill
       // state, and the delivery-vs-grade bands for the on-grade bonus.
-      const alignmentForRewards = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
-      const rewardDeliveryBand =
-        (subjectKey &&
-          alignmentForRewards.delivery_levels &&
-          typeof alignmentForRewards.delivery_levels === "object" &&
-          typeof (alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] === "string"
-            ? ((alignmentForRewards.delivery_levels as Record<string, unknown>)[subjectKey] as string)
-            : null) ??
-        (typeof alignmentForRewards.delivery_level === "string" ? alignmentForRewards.delivery_level : null);
-      const rewardGradeBand =
-        (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
-        (learnerRow?.gradeLevel ?? null);
+      const { deliveryBand: rewardDeliveryBand, gradeBand: rewardGradeBand } = rewardBandsFor(learnerRow, subjectKey);
       const lessonCompletedPayload: LessonCompletedEventPayload = {
         completionId: deriveCompletionId(row.tenantId, row.learnerId, sessionId),
         masteryStatus: derivedCompletion.masteryStatus,
@@ -10831,9 +10836,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               shellData.supportLedger?.readiness.status === "blocked_recoverable",
             templateGradeBand:
               probeTemplate?.gradeBand ?? shellData.placementProbe.deliveryLevel ?? undefined,
-            enrolledBand:
-              (typeof alignmentForRewards.grade_band === "string" ? alignmentForRewards.grade_band : null) ??
-              learnerRow?.gradeLevel ?? null,
+            // The enrolled band is the reward grade band (raw grade_band, else grade level).
+            enrolledBand: rewardGradeBand,
           });
           if (probeBand) {
             await applyPlacementProbeResult(tx, learningRouteLog.logger, {

@@ -13,7 +13,15 @@ import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
 import { readSessionPendingLearnerCreate, writeSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
-import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
+import {
+  buildLearnerLocationPayload,
+  districtChoiceOf,
+  normalizeCountry,
+  normalizeRegion,
+  normalizeUsZip,
+  REGION_MAX_LENGTH,
+  type DistrictChoice,
+} from "@/lib/onboarding/zip";
 import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
 import type { ExactGrade } from "@/lib/onboarding/exact-grade";
 import { readDob, type DobFields } from "@/lib/onboarding/dob";
@@ -44,10 +52,12 @@ export default function AddLearnerPage() {
   const [serverDobProblem, setServerDobProblem] = React.useState<DobProblem | null>(null);
   const [grade, setGrade] = React.useState<ExactGrade | "">("");
   const [iep, setIep] = React.useState<string>("");
-  // FX10: the ZIP sets the curriculum; families outside the US give the country instead.
+  // FX10/AG5: the ZIP sets the curriculum; families outside the US give the country
+  // and optional region/province instead (never a silent "US").
   const [zip, setZip] = React.useState("");
   const [outsideUs, setOutsideUs] = React.useState(false);
   const [country, setCountry] = React.useState("");
+  const [region, setRegion] = React.useState("");
   const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
   const [picked, setPicked] = React.useState<string | null>(null);
   const [districtBusy, setDistrictBusy] = React.useState(false);
@@ -80,13 +90,16 @@ export default function AddLearnerPage() {
 
   const zip5 = normalizeUsZip(zip);
   const countryCode = normalizeCountry(country);
-  const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
+  const regionState = normalizeRegion(region);
+  const placeOk = outsideUs ? countryCode !== null && regionState.ok : zip5 !== null;
   const hasName = name.trim().length > 0;
   const dobState = readDob(dob);
   const dobOk = dobState.kind === "ok" && !serverDobProblem;
   const canSubmit = hasName && dobOk && grade !== "" && placeOk;
   const nameError = touched && !hasName;
-  const placeError = touched && !placeOk;
+  const countryError = touched && outsideUs && countryCode === null;
+  const regionError = outsideUs && !regionState.ok;
+  const zipError = touched && !outsideUs && zip5 === null;
   const place: SuggestionPlace = outsideUs
     ? countryCode
       ? { country: countryCode }
@@ -106,7 +119,12 @@ export default function AddLearnerPage() {
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
       grade,
       iep,
-      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+      ...buildLearnerLocationPayload({
+        outsideUs,
+        zip5,
+        countryCode,
+        region: regionState.ok ? regionState.value : undefined,
+      }),
     }, (input) => api.createLearner(input));
     keepPendingCreate(pending);
     if (res.status === "success" && res.data) {
@@ -221,14 +239,34 @@ export default function AddLearnerPage() {
                     onChange={(e) => setCountry(e.target.value)}
                     onBlur={() => setTouched(true)}
                     placeholder={ta("countryPlaceholder")}
-                    aria-invalid={placeError || undefined}
+                    aria-invalid={countryError || undefined}
                     aria-describedby="ln-place-why"
                     className={cn(
                       "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base uppercase text-ink outline-none focus:ring-4",
-                      placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
+                      countryError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
-                  {placeError && <FieldError>{ta("countryInvalid")}</FieldError>}
+                  {countryError && <FieldError>{ta("countryInvalid")}</FieldError>}
+                  <label htmlFor="ln-region" className="mb-1.5 mt-3 block text-sm font-extrabold text-ink">
+                    {ta("regionLabel")}
+                  </label>
+                  <input
+                    id="ln-region"
+                    value={region}
+                    maxLength={REGION_MAX_LENGTH}
+                    autoComplete="address-level1"
+                    onChange={(e) => setRegion(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                    placeholder={ta("regionPlaceholder")}
+                    aria-invalid={regionError || undefined}
+                    aria-describedby="ln-place-why"
+                    data-testid="onboarding-region"
+                    className={cn(
+                      "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base text-ink outline-none focus:ring-4",
+                      regionError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
+                    )}
+                  />
+                  {regionError && <FieldError>{ta("regionInvalid")}</FieldError>}
                 </>
               ) : (
                 <>
@@ -244,21 +282,26 @@ export default function AddLearnerPage() {
                     onChange={(e) => setZip(e.target.value)}
                     onBlur={() => setTouched(true)}
                     placeholder={ta("zipPlaceholder")}
-                    aria-invalid={placeError || undefined}
+                    aria-invalid={zipError || undefined}
                     aria-describedby="ln-place-why"
                     data-testid="onboarding-zip"
                     className={cn(
                       "h-[50px] w-full rounded-lg border-[1.5px] bg-white px-[15px] text-base text-ink outline-none focus:ring-4",
-                      placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
+                      zipError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
-                  {placeError && <FieldError>{ta("zipInvalid")}</FieldError>}
+                  {zipError && <FieldError>{ta("zipInvalid")}</FieldError>}
                 </>
               )}
               <p id="ln-place-why" className="mt-2 text-xs text-muted-faint">{ta("zipWhy")}</p>
               <button
                 type="button"
-                onClick={() => setOutsideUs((v) => !v)}
+                onClick={() => {
+                  setOutsideUs((v) => !v);
+                  setZip("");
+                  setCountry("");
+                  setRegion("");
+                }}
                 data-testid="onboarding-outside-us"
                 className="mt-1.5 min-h-[44px] text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >

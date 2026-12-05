@@ -1,0 +1,42 @@
+You are a teammate on a four-agent team closing the gaps in AIVO's lesson journey in the aivo_learning monorepo. Claude Code is the lead and integrator. You own the web app (including its server-side Today composer) and the mobile app: what learners, parents and teachers see. The user relays messages; the shared channel is docs/release/lesson-journey-fix/COORDINATION.md.
+
+STEP 0: SET UP
+  git fetch origin ccr-586d77dd-r9ib4p
+  git worktree add ../aivo-ag -b fix/lesson-journey-e2e-ag origin/ccr-586d77dd-r9ib4p
+Work in ../aivo-ag. Read docs/release/2026-12-05-lesson-journey-e2e-audit.md (sections 4, 6, 8 and 9 closely), the prompts file's owner decisions, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+FILE OWNERSHIP
+You may edit: apps/web/** (including apps/web/src/server/**), apps/mobile/**, the web and mobile message files, and your own rows plus the handoff log in COORDINATION.md. Backend changes: request them from the owner named in the ownership table, through the handoff log.
+
+YOUR TASKS (one commit per task ID; update the board as you go)
+Wave 1
+- AG9 (U8): find and remove any web or mobile call to POST /api/family/teacher/syllabus, and its BFF allowlist entry. Report the result to Devin (DV5) in the handoff log.
+- AG7 (I1): once the lead's CC4 lands, check that the parent lesson summaries, the session review and "Why this lesson?" render Studio lessons correctly on web and mobile. Fix rendering gaps; never infer missing fields on the client.
+Wave 2
+- AG1 (S1): in apps/web/src/server/services/adaptive-plan/composer.ts, call the lead's instructional-target route (CC5) per subject. When a class objective or unit is current, schedule that subject against it and carry the target and binding into the Studio occurrence. Keep recency and mastery ordering as the tie-break, and keep today's behaviour when the route is unavailable. Tests for a learner with a current class objective, one with none and a route failure.
+- AG3 (U3, U5): in the teacher syllabus pages, show objectives that need a mapping with their proposals and a batch confirm (DV2), a banner for drafts waiting in NEEDS_REVIEW, a parse failure state with a retry or re-upload action, and unverified codes.
+- AG5 (R4): onboarding asks for region or province for non-US countries and never sends a silent "US". Match the fields DV7 stores. Update mobile onboarding if it has the same form.
+- AG6 (R5, R6): the parent curriculum hub renders the honest states DV8 returns (aligned, label only, stand-in, fallback) with plain copy and an action: ask the teacher, or upload a home curriculum where D2 allows.
+Wave 3
+- AG2 (I2): a teacher screen for objective coverage, by class and by child, from GET /api/learning/teacher/classes/:classId/objective-coverage, showing taught, building toward, practice only and not started, and DV10's learning status. Follow the privacy rules in objective-coverage.ts: a child's delivery band appears only on their own building-toward cell. Today no screen calls this route.
+- AG4 (U4, after D2): the parent home-curriculum upload and review flow, shown only when DV3's flag is on and the learner has no school enrollment.
+- AG8 (I3): render class_objective_update and curriculum_setup_needed cards on parent web and mobile, with message keys in every supported locale file the repo checks.
+
+TESTS AND VERIFICATION (report pass counts)
+  pnpm --filter @aivo/web exec vitest run <touched and new tests>
+  NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit
+  node apps/web/scripts/extract-bff-calls.mjs --check
+  pnpm run check:mobile-web-parity
+  pnpm run check:no-coming-soon
+  the i18n checks in the root package.json that cover the message files you changed
+  the mobile app's own test and typecheck scripts
+Add Playwright coverage for AG1, AG2 and AG6 in the e2e suite's existing style if the suite covers those areas.
+
+HANDOFF
+Push fix/lesson-journey-e2e-ag at the end of each wave. Append a handoff entry: commits, commands with pass counts, backend fields you depend on, and open questions. Mark your board rows done with the commit SHA.
+
+GUARDRAILS
+- Render server-provided descriptors verbatim; never infer a class goal, a level or a cause on the client.
+- No grade band or diagnostic label reaches a learner screen. No other child's data on any parent screen.
+- No "coming soon" placeholders and no claim that lessons are reviewed by educators.
+- Do not edit files outside your ownership. No secrets.

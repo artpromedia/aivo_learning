@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isTeacherLearnerScopeTenantAllowed } from "../src/routes/curriculum-workspace.js";
-import { validateCurriculumFile } from "../src/lib/curriculum-storage.js";
+import { CURRICULUM_ACCEPTED_FORMATS_MESSAGE, validateCurriculumFile } from "../src/lib/curriculum-storage.js";
 import { extractSyllabusText } from "../src/lib/syllabus-alignment.js";
 import {
   CURRICULUM_HANDOFF_FIXTURE_FILENAME,
@@ -35,6 +35,12 @@ test("curriculumFixtureHandoffDocx passes file validation and extracts authored 
 
   const validation = validateCurriculumFile(CURRICULUM_HANDOFF_FIXTURE_FILENAME, mime, docx);
   assert.deepEqual(validation, { ok: true, ext: ".docx" });
+  assert.deepEqual(validateCurriculumFile("legacy.doc", "application/msword", Buffer.from([0xd0, 0xcf, 0x11, 0xe0])), {
+    ok: false,
+    code: "unsupported_type",
+  });
+  assert.match(CURRICULUM_ACCEPTED_FORMATS_MESSAGE, /DOCX/);
+  assert.match(CURRICULUM_ACCEPTED_FORMATS_MESSAGE, /Legacy \.doc files are not supported/);
 
   const extracted = await extractSyllabusText(docx, mime, CURRICULUM_HANDOFF_FIXTURE_FILENAME);
   assert.equal(extracted.status, "partial");

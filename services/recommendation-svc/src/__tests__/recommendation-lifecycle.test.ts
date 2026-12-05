@@ -24,9 +24,9 @@ const SURFACE_SIGNALS = {
     },
     {
       source: "lesson",
-      metric: "no_scratchpad_success_rate",
-      value: 0.3,
-      summary: "Success drops without scratchpad.",
+      metric: "scratchpad_success_rate",
+      value: 0.9,
+      summary: "Scratchpad success rate is high in homework.",
     },
   ],
   currentProfile: {},

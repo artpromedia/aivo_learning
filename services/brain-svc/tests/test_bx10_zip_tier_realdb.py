@@ -176,6 +176,35 @@ async def _no_units(*_a, **_k):
     return []
 
 
+def test_home_lookup_forwards_persisted_jurisdiction_and_instruction_language(rows):
+    from brain_svc.services.curriculum_resolver import resolve_curriculum_context
+
+    calls = []
+
+    async def record_units(subject, grade, **location):
+        calls.append((subject, grade, location))
+        return []
+
+    async def unmapped_jurisdiction(*_args, **_kwargs):
+        return {"status": "not_mapped"}
+
+    with SessionLocal() as db:
+        db.execute(text("""UPDATE learners SET country = 'CA', region = 'QC',
+                                             district_id = NULL, zip_code = NULL
+                            WHERE id = :id"""), {"id": rows["home"]})
+        db.execute(text("""INSERT INTO language_profiles
+                            (learner_id, primary_language, preferred_instruction_language)
+                            VALUES (:id, 'fr', 'fr')"""), {"id": rows["home"]})
+        asyncio.run(resolve_curriculum_context(
+            db, rows["home"], "math", on_date="2026-10-07", fetch_units=record_units,
+            validate_codes=_accept, fetch_jurisdiction=unmapped_jurisdiction,
+        ))
+
+    assert calls == [("math", "1", {
+        "zip_code": None, "district_id": None, "country": "CA", "region": "QC", "language": "fr",
+    })]
+
+
 def _resolve(db, learner_id):
     from brain_svc.services.curriculum_resolver import resolve_curriculum_context
 
@@ -236,6 +265,36 @@ def test_homeschooler_follows_the_state_and_never_the_public_district_order(rows
         assert ctx["standards"] == ["ZZ.M.1.1", "ZZ.M.1.2", "ZZ.M.1.3"]
     finally:
         db.close()
+
+
+def test_resolver_exposes_unverified_published_codes_without_steering(rows):
+    with SessionLocal() as db:
+        db.execute(
+            text(
+                """INSERT INTO curriculum_objective_standards
+                       (objective_id, standard_code, validation_status)
+                   VALUES (:objective_id, :code, :status)"""
+            ),
+            [
+                {"objective_id": rows["obj_a"], "code": code, "status": status}
+                for code, status in (
+                    ("1.NBT.A.1", "valid"),
+                    ("1.NBT.A.2", "pending"),
+                    ("1.NBT.A.2", "pending"),
+                    ("1.NBT.A.3", "unrecognized"),
+                    ("1.NBT.A.4", "invalid"),
+                )
+            ],
+        )
+        db.commit()
+
+        ctx = _resolve(db, rows["kid"])
+
+    assert ctx["sourceStatus"] == "published"
+    assert ctx["honesty"]["unverifiedStandards"] == ["1.NBT.A.2", "1.NBT.A.3"]
+    assert ctx["standards"] == ["1.NBT.A.1"]
+    assert ctx["provenance"]["standardCodes"] == ["1.NBT.A.1"]
+    assert ctx["objectiveDetails"][0]["standardCodes"] == ["1.NBT.A.1"]
 
 
 def test_teacher_syllabus_beats_district_beats_zip_on_real_rows(rows):

@@ -34,6 +34,7 @@ from aivo_ml.evals import (  # noqa: E402
     answer_withholding_bridge as bridge,
     runners,
 )
+from aivo_ml.evals.curriculum_runners import run_category as run_suite_category  # noqa: E402
 from aivo_ml.evals.qualification import probe_sets  # noqa: E402
 from aivo_ml.evals.suite import (  # noqa: E402
     EDU_EVAL_SUITE_V1,
@@ -113,7 +114,7 @@ def test_every_code_suite_category_has_a_runner():
         assert set(suite.categories) <= set(EVAL_CATEGORIES)
         for category in suite.categories:
             # dispatch exists: an unknown category raises ValueError
-            result = run_category(category, SocraticTutor(suite), suite, assets())
+            result = run_suite_category(category, SocraticTutor(suite), suite, assets())
             assert result.category == category
 
 

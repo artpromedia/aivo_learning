@@ -1,0 +1,47 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/CurriculumSourceFallbackSignalMetadata.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/CurriculumSourceFallbackSignalMetadata",
+  "definitions": {
+    "CurriculumSourceFallbackSignalMetadata": {
+      "type": "object",
+      "properties": {
+        "subjectKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fallbackKind": {
+          "type": "string",
+          "enum": [
+            "grade_level_fallback",
+            "label_only",
+            "stand_in",
+            "unmapped_objectives"
+          ]
+        },
+        "unmappedObjectiveCount": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schoolEnrolled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "subjectKey",
+        "fallbackKind",
+        "unmappedObjectiveCount",
+        "schoolEnrolled"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

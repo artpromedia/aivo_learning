@@ -2641,7 +2641,8 @@
                     "type": "string"
                   },
                   "region": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 100
                   },
                   "preferredLanguage": {
                     "type": "string"
@@ -2759,7 +2760,8 @@
                     "type": "string"
                   },
                   "region": {
-                    "type": "string"
+                    "type": "string",
+                    "maxLength": 100
                   },
                   "zipCode": {
                     "type": "string"

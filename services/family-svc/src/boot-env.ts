@@ -8,9 +8,8 @@ import type { BootEnvContract } from "@aivo/security";
  * APP_URL (requireUrl at module import in guardian-and-pin-help.ts and
  * collaboration.ts) and NATS_URL (assertRealtimeBusReady() crashes
  * production boot when the broker is unset/unreachable). CLAMAV_HOST/PORT
- * (curriculum upload scanning) is governed by scanForMalware's honest-degrade
- * logic in lib/curriculum-storage.ts — unset/unreachable records
- * "unavailable" on the document row, never "clean".
+ * is optional outside production; production parse jobs require a clean
+ * rescan and remain scan_pending with an alert while the scanner is unavailable.
  */
 export const bootEnvContract: BootEnvContract = {
   service: "family-svc",

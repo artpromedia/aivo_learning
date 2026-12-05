@@ -23,6 +23,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { eq, inArray } from "drizzle-orm";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 import { distributeUnitStandards, parseModeOf } from "../src/lib/curriculum-parse.js";
 import {
@@ -351,6 +352,7 @@ function proposing(skillId: string, confidence = 0.82): MapStub {
 test("publish: validated 4.NBT.B.4 → confirmed/standard; code-less objective → proposed/model; pacing recorded", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const w = await world(db);
+  const teacherH = await auth(w.teacher, w.tenant.id, "TEACHER");
   const { version, objectiveIds } = await draftVersion(db, w, [
     { text: "Fluently add and subtract multi-digit whole numbers", codes: [["4.NBT.B.4", "valid"]] },
     { text: "Add fractions that share a denominator" },
@@ -418,7 +420,7 @@ test("publish: validated 4.NBT.B.4 → confirmed/standard; code-less objective �
   assert.equal(review.json().policy.proposedMappingsSteer, false);
 });
 
-test("publish: ai-svc self_hosted_unavailable → unmapped + review list; brain failure is degraded, never blocking", { skip: SKIP }, async () => {
+test("publish: ai-svc self_hosted_unavailable → unmapped + review list; brain failure is retried, never blocking", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const w = await world(db, { proposedSteer: true });
   const { version, objectiveIds } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
@@ -433,7 +435,9 @@ test("publish: ai-svc self_hosted_unavailable → unmapped + review list; brain 
   assert.equal(res.json().published, true);
   assert.equal(res.json().mapping.state, "self_hosted_unavailable");
   assert.equal(res.json().mapping.summary.unmapped, 1);
-  assert.equal(res.json().pacing.state, "degraded");
+  assert.equal(res.json().pacing.state, "pending");
+  assert.equal(res.json().pacing.attempts, 0);
+  assert.ok(Date.parse(res.json().pacing.nextAttemptAt) > Date.now());
 
   const review = await app.inject({
     method: "GET",
@@ -450,7 +454,162 @@ test("publish: ai-svc self_hosted_unavailable → unmapped + review list; brain 
     url: `/api/teacher/curriculum/versions/${version.id}`,
     headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
   });
-  assert.equal(detail.json().pacing.state, "degraded");
+  assert.equal(detail.json().pacing.state, "pending");
+});
+
+test("unit pacing retries on backoff and queues one teacher notice after exhaustion", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const { version } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
+  const calls: string[] = [];
+  const originalCommsUrl = process.env.COMMS_SVC_URL;
+  delete process.env.COMMS_SVC_URL;
+  try {
+    stub({ calls });
+    const published = await app.inject({
+      method: "POST",
+      url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+      headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
+      payload: { learnerIds: [w.learner.id] },
+    });
+    assert.equal(published.statusCode, 200, published.body);
+    let pacing = published.json().pacing;
+    assert.equal(pacing.state, "pending");
+    assert.equal(pacing.attempts, 0);
+    assert.equal(Date.parse(pacing.nextAttemptAt) - Date.parse(pacing.requestedAt), 5 * 60 * 1000);
+
+    const { sweepUnitPacing } = await import("../src/lib/unit-pacing.js");
+    const backoffs = [30 * 60 * 1000, 2 * 60 * 60 * 1000, 12 * 60 * 60 * 1000, 24 * 60 * 60 * 1000];
+    for (let retry = 1; retry <= 5; retry++) {
+      const now = new Date(Date.parse(pacing.nextAttemptAt) + 1000);
+      stub({ calls });
+      const swept = await sweepUnitPacing(db, { warn() {} }, now, [version.id]);
+      assert.equal(swept.retried, 1);
+      const detail = await app.inject({
+        method: "GET",
+        url: `/api/teacher/curriculum/versions/${version.id}`,
+        headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
+      });
+      pacing = detail.json().pacing;
+      if (retry < 5) {
+        assert.equal(pacing.state, "pending");
+        assert.equal(pacing.attempts, retry);
+        assert.equal(Date.parse(pacing.nextAttemptAt) - now.getTime(), backoffs[retry - 1]!);
+      } else {
+        assert.equal(pacing.state, "failed");
+        assert.equal(pacing.attempts, 5);
+        assert.equal(pacing.nextAttemptAt, null);
+      }
+    }
+
+    assert.equal(calls.some((url) => url.includes("comms.test")), false, "Comms is unconfigured");
+    const { emailOutbox } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const notices = await db
+      .select({ status: emailOutbox.status, lastError: emailOutbox.lastError })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.dedupeKey, `curriculum-pacing-failed|${version.id}`));
+    assert.deepEqual(notices, [{ status: "pending", lastError: null }]);
+  } finally {
+    if (originalCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
+    else process.env.COMMS_SVC_URL = originalCommsUrl;
+  }
+});
+
+test("unit pacing records computed dates when brain-svc recovers on retry", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const { version, unit } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
+  const calls: string[] = [];
+  const originalCommsUrl = process.env.COMMS_SVC_URL;
+  delete process.env.COMMS_SVC_URL;
+  try {
+    stub({ calls });
+    const published = await app.inject({
+      method: "POST",
+      url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+      headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
+      payload: { learnerIds: [w.learner.id] },
+    });
+    assert.equal(published.statusCode, 200, published.body);
+    const dueAt = Date.parse(published.json().pacing.nextAttemptAt);
+    stub({
+      calls,
+      pacing: () => ({
+        status: 200,
+        body: { units: [{ unitId: unit.id, pacingStart: "2026-09-01", pacingEnd: "2026-09-21" }] },
+      }),
+    });
+    const { sweepUnitPacing } = await import("../src/lib/unit-pacing.js");
+    const swept = await sweepUnitPacing(db, { warn() {} }, new Date(dueAt + 1000), [version.id]);
+    assert.deepEqual(swept, { retried: 1, completed: 1, failed: 0, skipped: 0 });
+    const detail = await app.inject({
+      method: "GET",
+      url: `/api/teacher/curriculum/versions/${version.id}`,
+      headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
+    });
+    assert.equal(detail.json().pacing.state, "computed");
+    assert.equal(detail.json().pacing.attempts, 1);
+    assert.equal(detail.json().pacing.nextAttemptAt, null);
+    assert.equal(calls.some((url) => url.includes("comms.test")), false);
+
+    const { emailOutbox } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const notices = await db
+      .select({ id: emailOutbox.id })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.dedupeKey, `curriculum-pacing-failed|${version.id}`));
+    assert.equal(notices.length, 0);
+  } finally {
+    if (originalCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
+    else process.env.COMMS_SVC_URL = originalCommsUrl;
+  }
+});
+
+test("pacing that leaves units undated is failed immediately and queues one retryable notice", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const { version } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
+  const calls: string[] = [];
+  const originalCommsUrl = process.env.COMMS_SVC_URL;
+  delete process.env.COMMS_SVC_URL;
+  try {
+    stub({
+      calls,
+      pacing: () => ({
+        status: 200,
+        body: {
+          units: [
+            { unitId: "dated-unit", pacingStart: "2026-09-01", pacingEnd: "2026-09-21" },
+            { unitId: "unit-without-dates", pacingStart: null, pacingEnd: null },
+          ],
+        },
+      }),
+    });
+    const published = await app.inject({
+      method: "POST",
+      url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+      headers: await auth(w.teacher, w.tenant.id, "TEACHER"),
+      payload: { learnerIds: [w.learner.id] },
+    });
+    assert.equal(published.statusCode, 200, published.body);
+    assert.equal(published.json().pacing.state, "failed");
+    assert.equal(published.json().pacing.reason, "missing_unit_dates");
+    assert.equal(published.json().pacing.datedUnits, 1);
+    assert.equal(published.json().pacing.totalUnits, 2);
+    assert.equal(calls.some((url) => url.includes("comms.test")), false);
+
+    const { emailOutbox } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const notices = await db
+      .select({ status: emailOutbox.status, lastError: emailOutbox.lastError })
+      .from(emailOutbox)
+      .where(eq(emailOutbox.dedupeKey, `curriculum-pacing-failed|${version.id}`));
+    assert.deepEqual(notices, [{ status: "pending", lastError: null }]);
+  } finally {
+    if (originalCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
+    else process.env.COMMS_SVC_URL = originalCommsUrl;
+  }
 });
 
 test("PATCH mappings: confirm / replace / no-match round trip + refusals", { skip: SKIP }, async () => {
@@ -528,6 +687,49 @@ test("PATCH mappings: confirm / replace / no-match round trip + refusals", { ski
   assert.equal(revokedPatch.statusCode, 403);
   const [still] = await db.select().from(s.curriculumUnitObjectives).where(eq(s.curriculumUnitObjectives.id, objectiveIds[0]!));
   assert.equal(still.mappingStatus, "confirmed");
+});
+
+test("batch mapping confirmation exposes proposed attention and confirms explicit IDs or all proposals", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await world(db);
+  const teacherH = await auth(w.teacher, w.tenant.id, "TEACHER");
+  const { version, objectiveIds } = await draftVersion(db, w, [
+    { text: "Compare equivalent fractions", codes: [["4.NF.B.3", "pending"]] },
+    { text: "Add fractions with like denominators" },
+    { text: "Explain fraction equivalence", codes: [["4.NF.B.4", "invalid"]] },
+  ]);
+  const s = await import("@aivo/db");
+  await db
+    .update(s.curriculumUnitObjectives)
+    .set({
+      skillRefs: [{ graph: "ccss-math-1-8", skillId: "ccss-math.4.NF.B.3" }],
+      mappingSource: "model",
+      mappingStatus: "proposed",
+      mappingConfidence: 0.82,
+    } as any)
+    .where(inArray(s.curriculumUnitObjectives.id, objectiveIds));
+
+  const detailUrl = `/api/teacher/curriculum/versions/${version.id}`;
+  const before = await app.inject({ method: "GET", url: detailUrl, headers: teacherH });
+  assert.equal(before.statusCode, 200, before.body);
+  assert.deepEqual(before.json().mappingAttention, { needsConfirmation: 3, objectiveIds });
+  assert.deepEqual(before.json().unverifiedStandards, ["4.NF.B.3", "4.NF.B.4"]);
+
+  const batchUrl = `/api/teacher/curriculum/versions/${version.id}/mappings/confirm-batch`;
+  const explicit = await app.inject({
+    method: "POST",
+    url: batchUrl,
+    headers: teacherH,
+    payload: { objectiveIds: objectiveIds.slice(0, 2) },
+  });
+  assert.equal(explicit.statusCode, 200, explicit.body);
+  assert.deepEqual(explicit.json().confirmedObjectiveIds, objectiveIds.slice(0, 2));
+  assert.equal(explicit.json().mappingAttention.needsConfirmation, 1);
+
+  const all = await app.inject({ method: "POST", url: batchUrl, headers: teacherH, payload: { all: true } });
+  assert.equal(all.statusCode, 200, all.body);
+  assert.deepEqual(all.json().confirmedObjectiveIds, [objectiveIds[2]]);
+  assert.equal(all.json().mappingAttention.needsConfirmation, 0);
 });
 
 test("a teacher decision on a draft is not re-mapped by the automatic pass at publish", { skip: SKIP }, async () => {

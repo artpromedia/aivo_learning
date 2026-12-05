@@ -42,7 +42,7 @@ import re
 import time
 from collections.abc import Awaitable, Callable
 from datetime import date, datetime, timedelta
-from typing import Any
+from typing import Any, Literal, TypedDict
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
@@ -57,12 +57,15 @@ from brain_svc.services.calendar_resolution import (
 )
 from brain_svc.services.next_grade import (
     ZIP_STATUS_RESOLVED,
+    catalogue_district_id,
     catalogue_subject,
     ccss_short_code,
     crosswalk_code,
     fetch_next_grade_units,
     fetch_zip_jurisdiction,
     is_state_skill,
+    learner_catalogue_location,
+    normalize_us_zip,
 )
 from brain_svc.services.pacing_engine import (
     BREAK_WEEK_KINDS,
@@ -88,6 +91,21 @@ RES_RESOLVED = "resolved"
 RES_DEGRADED = "degraded"
 RES_UNAVAILABLE = "unavailable"
 RESOLUTION_STATES = (RES_RESOLVED, RES_DEGRADED, RES_UNAVAILABLE)
+
+CurriculumHonestyState = Literal["aligned", "label_only", "stand_in", "fallback"]
+
+
+class StandardsStandIn(TypedDict):
+    framework: str
+    reason: str
+
+
+class CurriculumSourceHonesty(TypedDict):
+    state: CurriculumHonestyState
+    fallbackUsed: bool
+    standardsStandIn: StandardsStandIn | None
+    unverifiedStandards: list[str]
+
 
 # Degradation reasons that a client may retry (infrastructure/freshness);
 # everything else is a data/state fact retrying will not change.
@@ -1059,6 +1077,7 @@ async def _preview_units(
             preview_band,
             zip_code=learner.get("zip_code"),
             district_id=learner.get("district_id"),
+            **learner_catalogue_location(learner),
         )
         if preview_band
         else []
@@ -1201,6 +1220,7 @@ async def _catalogue_content(
         normalize_grade(grade_level),
         zip_code=learner.get("zip_code"),
         district_id=learner.get("district_id"),
+        **learner_catalogue_location(learner),
     )
     if units:
         _remember_keys(content, units)
@@ -1625,6 +1645,7 @@ def _next_term_syllabus(
         "unitSelection": selection,
         "objectives": objectives,
         "objectiveDetails": [by_id[o["id"]] for o in objectives if o.get("id") in by_id],
+        "unverifiedStandards": _unit_unverified_standards(obj_rows),
     }
 
 
@@ -1641,19 +1662,17 @@ def is_leaid(value: Any) -> bool:
     return len(s) == _LEAID_LEN and s.isdigit()
 
 
-def _zip5(value: Any) -> str | None:
-    s = str(value or "").strip()[:5]
-    return s if len(s) == 5 and s.isdigit() else None
-
-
 def zip_lookup_district_id(learner: Any) -> str | None:
     """The district id the ZIP tier sends: the learner's LEAID when it is one
     (preferred — the canonical id since BX10 phase 1); a non-LEAID id only
     when there is no ZIP to resolve instead."""
-    did = learner.get("district_id")
+    country = learner_catalogue_location(learner).get("country")
+    did = catalogue_district_id(learner.get("district_id"), country)
+    if country and country.upper() != "US":
+        return did
     if is_leaid(did):
         return str(did).strip()
-    if did and not _zip5(learner.get("zip_code")):
+    if did and not normalize_us_zip(learner.get("zip_code")):
         return str(did)
     return None
 
@@ -1718,6 +1737,7 @@ def build_zip_jurisdiction_block(
     enrolled_grade: str | None,
     district_public: dict | None = None,
     content_supplied: bool = True,
+    international: bool = False,
 ) -> dict:
     """Pure: the top-level ``zipJurisdiction`` block (contract B.2) from a
     :func:`fetch_zip_jurisdiction` result. ``adultNotice`` is curriculum-svc's
@@ -1732,27 +1752,30 @@ def build_zip_jurisdiction_block(
     raw_district = zj.get("district")
     district: dict = raw_district if isinstance(raw_district, dict) else {}
     raw_prov = zj.get("standardsProvenance")
-    prov: dict = raw_prov if isinstance(raw_prov, dict) else {}
+    prov: dict = raw_prov if not international and isinstance(raw_prov, dict) else {}
     skills = [s for s in (zj.get("skills") or []) if isinstance(s, dict)]
     provenance = prov.get("provenance")
     state_code = prov.get("stateCode") or district.get("state")
     framework = (
-        _state_framework_id(skills, prov) if provenance == "state_standards" else prov.get("framework")
+        _state_framework_id(skills, prov)
+        if provenance == "state_standards"
+        else (prov.get("framework") or zj.get("authorityFramework"))
     )
     resolved = status == ZIP_STATUS_RESOLVED
     if not content_supplied:
         content_source = None
     elif district_public:
         content_source = "district_public_curriculum"
-    elif resolved and zj.get("units"):
+    elif resolved and zj.get("units") and not international:
         content_source = "state_standards" if provenance == "state_standards" else "ccss_catalogue"
     else:
+        # The legacy contentSource vocabulary only identifies US sources.
         content_source = None
     return {
         "tier": TIER_ZIP_JURISDICTION,
         "status": status,
-        "zip": _zip5(zip_code),
-        "leaid": district.get("leaid") if resolved else None,
+        "zip": normalize_us_zip(zip_code) if not international else None,
+        "leaid": district.get("leaid") if resolved and not international else None,
         "districtName": district.get("name") if resolved else None,
         "state": state_code if resolved else None,
         "framework": framework if resolved else None,
@@ -1919,6 +1942,14 @@ def _uniq_codes(codes: Any) -> list[str]:
     return out
 
 
+def _unit_unverified_standards(objective_rows: list[dict]) -> list[str]:
+    return _uniq_codes(
+        code
+        for row in objective_rows
+        for code in (row.get("unverified_standard_codes") or [])
+    )
+
+
 def _zip_catalogue_content(zj: dict, content: dict) -> dict:
     """Grade-level units from the ZIP tier's lookup (enrolled grade), exactly
     like :func:`_catalogue_content`; empty → the clearly-marked grade
@@ -1960,6 +1991,8 @@ async def resolve_curriculum_context(
     jurisdiction, gradeLevel, upcomingGradeLevel, academicYear, termNumber,
     calendarState, activeUnit, priorUnits, nextUnits, standards, objectives,
     prerequisites, personalizationInputs, provenance, degradationReason).
+    The additive honesty model distinguishes governing standards, labels,
+    stand-ins, and fallback, and carries unverified codes for adult review.
 
     ``db`` is a SQLAlchemy session (or any object exposing ``execute(text,
     params).mappings()``); the live catalogue fetchers are injectable so this
@@ -1983,7 +2016,10 @@ async def resolve_curriculum_context(
                               subject_source_policies, summer_bridge_preference,
                               jurisdiction, district_id, district_name, school_id,
                               zip_code, country, region,
-                              affiliation_status, parent_confirmed_at
+                              affiliation_status, parent_confirmed_at,
+                              (SELECT lp.preferred_instruction_language
+                               FROM language_profiles lp WHERE lp.learner_id = learners.id
+                               ORDER BY lp.created_at DESC, lp.id DESC LIMIT 1) AS instruction_language
                        FROM learners WHERE id = :lid"""
                 ),
                 {"lid": learner_id},
@@ -2153,22 +2189,33 @@ async def resolve_curriculum_context(
     strong_pick = bool(tier_candidates[TIER_TEACHER_PLAN]) or (
         school_bound and bool(tier_candidates[TIER_SCHOOL] or tier_candidates[TIER_DISTRICT])
     )
+    lookup_location = learner_catalogue_location(learner)
+    lookup_country = lookup_location.get("country")
+    international = bool(lookup_country and lookup_country.upper() != "US")
+    postal_code = str(learner.get("zip_code") or "").strip() or None
+    us_zip = normalize_us_zip(postal_code) if not international else None
+    lookup_district = zip_lookup_district_id(learner)
     zj: dict | None = None
     if not strong_pick:
         zj = await fetch_jurisdiction(
             subject,
             enrolled_grade,
-            zip_code=_zip5(learner.get("zip_code")),
-            district_id=zip_lookup_district_id(learner),
+            zip_code=postal_code if international else us_zip,
+            district_id=lookup_district,
+            **lookup_location,
         )
         if not isinstance(zj, dict):
             zj = {"status": "unavailable"}
-        if zj.get("status") == ZIP_STATUS_RESOLVED:
+        # Country and region refine the lookup. A new region-only district
+        # match does not take over a school learner's curriculum selection.
+        if zj.get("status") == ZIP_STATUS_RESOLVED and (
+            not school_bound or us_zip or lookup_district
+        ):
             raw_zd = zj.get("district")
             zd: dict = raw_zd if isinstance(raw_zd, dict) else {}
             tier_candidates[TIER_ZIP_JURISDICTION] = (
-                zd.get("leaid")
-                or _zip5(learner.get("zip_code"))
+                (zd.get("leaid") if not international else None)
+                or us_zip
                 or zd.get("id")
                 or "zip_jurisdiction"
             )
@@ -2194,7 +2241,7 @@ async def resolve_curriculum_context(
     public_mode_ok = schooling_mode in (MODE_IN_SCHOOL, MODE_NOT_IN_SCHOOL) or (
         schooling_mode == MODE_HYBRID and subject_source == "school"
     )
-    if source_tier == TIER_ZIP_JURISDICTION and zj and public_mode_ok:
+    if source_tier == TIER_ZIP_JURISDICTION and zj and public_mode_ok and not international:
         leaid = (
             str(learner.get("district_id")).strip()
             if is_leaid(learner.get("district_id"))
@@ -2289,6 +2336,7 @@ async def resolve_curriculum_context(
     active_unit_id: str | None = None
     unit_selection: str | None = None
     objective_details: list[dict] = []
+    unverified_standards: list[str] = []
     # The version's own objective codes: publish-validated (validation_status
     # = valid, family-svc's POST …/validate-standards against curriculum-svc
     # with the version's jurisdiction) and stored in the teacher's notation.
@@ -2314,6 +2362,7 @@ async def resolve_curriculum_context(
                     unit_objective_rows = _unit_objectives(db, active_unit_id)
                 except ResolverStoreError as store_err:
                     return _unavailable(store_err.op)
+                unverified_standards = _unit_unverified_standards(unit_objective_rows)
                 objective_details = build_objective_details(
                     unit_objective_rows,
                     proposed_mappings_steer=(
@@ -2331,6 +2380,16 @@ async def resolve_curriculum_context(
                 if obj_standards:
                     content["standards"] = obj_standards
                     publish_validated = set(obj_standards)
+                elif unverified_standards:
+                    # A pacing week can still contain the codes from before
+                    # publication. The version's unverified codes are for
+                    # adult review and cannot re-enter through that fallback.
+                    blocked = {ccss_short_code(code).casefold() for code in unverified_standards}
+                    content["standards"] = [
+                        code
+                        for code in content["standards"]
+                        if ccss_short_code(code).casefold() not in blocked
+                    ]
 
     # ----- BX08: the break target (holiday_prep / summer_bridge) -------------
     break_target: dict | None = None
@@ -2385,10 +2444,11 @@ async def resolve_curriculum_context(
                     catalogue_validation_keys(units),
                     subject=catalogue_subject(subject),
                     grade_band=preview["previewBand"],
-                    country=learner.get("country"),
-                    region=learner.get("region"),
-                    postal_code=learner.get("zip_code"),
+                    country=lookup_country,
+                    region=lookup_location.get("region"),
+                    postal_code=postal_code,
                     district_id=learner.get("district_id"),
+                    language=lookup_location.get("language"),
                     validate_codes=validate_codes,
                 )
                 if val_reason:
@@ -2420,6 +2480,7 @@ async def resolve_curriculum_context(
             active_unit_id = syllabus["unitId"]
             unit_selection = syllabus["unitSelection"]
             objective_details = list(syllabus["objectiveDetails"])
+            unverified_standards = syllabus["unverifiedStandards"]
             version_id = syllabus["versionId"]
         else:
             active_unit_id = None
@@ -2454,10 +2515,11 @@ async def resolve_curriculum_context(
             validation_keys,
             subject=catalogue_subject(subject),
             grade_band=enrolled_grade,
-            country=learner.get("country"),
-            region=learner.get("region"),
-            postal_code=learner.get("zip_code"),
-            district_id=learner.get("district_id"),
+            country=lookup_country,
+            region=lookup_location.get("region"),
+            postal_code=postal_code,
+            district_id=lookup_district if source_tier == TIER_ZIP_JURISDICTION else learner.get("district_id"),
+            language=lookup_location.get("language"),
             validate_codes=validate_codes,
         )
         keep = publish_validated | set(checked)
@@ -2482,6 +2544,9 @@ async def resolve_curriculum_context(
         syllabus["assignment"] if (break_mode and syllabus) else current_assignment
     )
     picked_is_active = active_assignment is not None
+    label_only = source_tier == TIER_JURISDICTION_LABEL and not picked_is_active
+    if label_only:
+        degradation_reason = degradation_reason or "no_authoritative_curriculum_source"
 
     zip_block: dict | None = (
         build_zip_jurisdiction_block(
@@ -2491,6 +2556,7 @@ async def resolve_curriculum_context(
             enrolled_grade=enrolled_grade,
             district_public=district_public,
             content_supplied=zip_content_supplied,
+            international=international,
         )
         if zj is not None
         else None
@@ -2499,6 +2565,40 @@ async def resolve_curriculum_context(
         # Consulted but did not supply the content (split / unmapped ZIP, or
         # a lower tier won): it informs, it does not claim the content.
         zip_block["contentSource"] = None
+    standards_stand_in: StandardsStandIn | None = None
+    if zip_block is not None and zip_block["contentSource"] == "ccss_catalogue":
+        catalogue_provenance = zip_block["provenance"]
+        if isinstance(catalogue_provenance, str) and catalogue_provenance.startswith(
+            "ccss_proxy_for_"
+        ):
+            proxy_framework = zip_block["framework"]
+            notice = zip_block["adultNotice"]
+            standards_stand_in = {
+                "framework": (
+                    proxy_framework
+                    if isinstance(proxy_framework, str) and proxy_framework
+                    else "us-ccss"
+                ),
+                "reason": (
+                    notice
+                    if isinstance(notice, str) and notice
+                    else "The catalogue supplies Common Core as a stand-in."
+                ),
+            }
+    if label_only:
+        honesty_state: CurriculumHonestyState = "label_only"
+    elif curriculum_source == SRC_GRADE_FALLBACK:
+        honesty_state = "fallback"
+    elif standards_stand_in:
+        honesty_state = "stand_in"
+    else:
+        honesty_state = "aligned"
+    honesty: CurriculumSourceHonesty = {
+        "state": honesty_state,
+        "fallbackUsed": curriculum_source == SRC_GRADE_FALLBACK or label_only,
+        "standardsStandIn": standards_stand_in,
+        "unverifiedStandards": unverified_standards,
+    }
     provenance = build_provenance(
         schooling_mode=schooling_mode,
         delivery_mode=delivery_mode,
@@ -2601,6 +2701,7 @@ async def resolve_curriculum_context(
         "priorUnits": content["prior_units"],
         "nextUnits": content["next_units"],
         "standards": standards,
+        "honesty": honesty,
         "objectives": content["objectives"],
         "objectiveDetails": objective_details,
         "prerequisites": [],
@@ -2609,7 +2710,7 @@ async def resolve_curriculum_context(
         "breakTarget": break_target,
         "zipJurisdiction": zip_block,
         "personalizationInputs": {},
-        "fallbackUsed": curriculum_source == SRC_GRADE_FALLBACK,
+        "fallbackUsed": honesty["fallbackUsed"],
         "provenance": provenance,
         "degradationReason": degradation_reason,
     }
@@ -2639,6 +2740,12 @@ def _degraded_context(subject: str, on: str, *, reason: str, grade_level: str | 
         personalization_snapshot_version=None,
         degradation_reason=reason,
     )
+    honesty: CurriculumSourceHonesty = {
+        "state": "fallback",
+        "fallbackUsed": True,
+        "standardsStandIn": None,
+        "unverifiedStandards": [],
+    }
     return {
         "learnerId": None,
         "tenantId": None,
@@ -2652,8 +2759,9 @@ def _degraded_context(subject: str, on: str, *, reason: str, grade_level: str | 
         "gradeLevel": grade_level,
         "calendarState": CAL_NONE,
         "standards": [],
+        "honesty": honesty,
         "objectives": [],
-        "fallbackUsed": True,
+        "fallbackUsed": honesty["fallbackUsed"],
         "provenance": prov,
         "degradationReason": reason,
     }
@@ -2921,9 +3029,7 @@ def _version_units(db: Any, version_id: str) -> list[dict]:
 
 
 def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
-    """Objectives for a unit with their VALIDATED standard codes aggregated
-    (invalid/pending codes are excluded — unvalidated codes never reach a
-    lesson as claimed standards)."""
+    """Return a unit's validated standards and separate adult-review codes."""
     try:
         rows = (
             db.execute(
@@ -2941,14 +3047,18 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
                               -- without the columns answers NULL = none.
                               to_jsonb(o) -> 'teacher_constraints' AS teacher_constraints,
                               to_jsonb(o) -> 'source_anchor' AS source_anchor,
-                              COALESCE(
-                                (SELECT json_agg(s.standard_code)
-                                   FROM curriculum_objective_standards s
-                                  WHERE s.objective_id = o.id
-                                    AND s.validation_status = 'valid'),
-                                '[]'::json
-                              ) AS standard_codes
+                              COALESCE(codes.valid, '[]'::json) AS standard_codes,
+                              COALESCE(codes.unverified, '[]'::json) AS unverified_standard_codes
                        FROM curriculum_unit_objectives o
+                       LEFT JOIN LATERAL (
+                           SELECT json_agg(s.standard_code)
+                                      FILTER (WHERE s.validation_status = 'valid') AS valid,
+                                  json_agg(DISTINCT s.standard_code ORDER BY s.standard_code)
+                                      FILTER (WHERE s.validation_status IN ('pending', 'unrecognized'))
+                                      AS unverified
+                           FROM curriculum_objective_standards s
+                           WHERE s.objective_id = o.id
+                       ) codes ON TRUE
                        WHERE o.unit_id = :uid
                        ORDER BY o.order_index ASC"""
                 ),
@@ -2963,6 +3073,7 @@ def _unit_objectives(db: Any, unit_id: str) -> list[dict]:
     for r in rows:
         d = dict(r)
         d["standard_codes"] = _safe_json(d.get("standard_codes"), [])
+        d["unverified_standard_codes"] = _safe_json(d.get("unverified_standard_codes"), [])
         out.append(d)
     return out
 
@@ -3202,6 +3313,7 @@ async def _validate_standards(
     region: str | None,
     postal_code: str | None,
     district_id: str | None,
+    language: str | None = None,
     validate_codes: Callable[..., Awaitable[Any]] | None = None,
 ) -> tuple[list[str], str | None]:
     """Validate proposed standard codes against curriculum-svc. Returns the
@@ -3226,6 +3338,7 @@ async def _validate_standards(
             region=region,
             postal_code=postal_code,
             district_id=district_id,
+            language=language,
         )
     except Exception as exc:
         logger.warning("standard validation error: %s", exc)

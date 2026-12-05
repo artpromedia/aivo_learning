@@ -447,7 +447,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             } },
             zipCode: { type: "string" },
             country: { type: "string" },
-            region: { type: "string" },
+            region: { type: "string", maxLength: 100 },
             preferredLanguage: { type: "string" },
             // §24/§12 — org provisioning (district/school/NGO admin actor only).
             // The guardian is invited into the parent assessment + learner
@@ -516,11 +516,18 @@ export async function registerUserRoutes(app: FastifyInstance) {
         // legacy zipCode / country fields are absent; the legacy fields keep
         // driving it exactly as before otherwise.
         const explicit = body.location != null ? loc.location : null;
+        if (
+          body.region !== undefined &&
+          (typeof body.region !== "string" || body.region.length > 100 || /[\u0000-\u001f\u007f]/.test(body.region))
+        ) {
+          return reply.status(400).send({ error: "invalid_region" });
+        }
+        const region = typeof body.region === "string" ? body.region.trim() || undefined : undefined;
         const zipCode: string | undefined =
           (typeof body.zipCode === "string" && body.zipCode) || explicit?.zip || undefined;
         const country: string | undefined =
-          (typeof body.country === "string" && body.country) ||
-          (explicit?.country ? explicit.country.toUpperCase() : explicit?.zip ? "US" : undefined);
+          (typeof body.country === "string" && body.country.trim().toUpperCase()) ||
+          (explicit?.country ? explicit.country.toUpperCase() : undefined);
 
         let parentUserId: string | undefined;
         let tenantId: string | undefined;
@@ -728,7 +735,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         const curriculum = await lookupCurriculumAsync({
           zipCode,
           country,
-          region: body.region,
+          region,
         });
 
         // F-43: when the jurisdiction can't be resolved to a real framework the
@@ -757,8 +764,8 @@ export async function registerUserRoutes(app: FastifyInstance) {
               reportedIepStatus: body.reportedIepStatus ?? null,
               supportPreferences: body.supportPreferences ?? {},
               zipCode,
-              country: country || "US",
-              region: body.region,
+              country: country ?? null,
+              region: region ?? null,
               schoolId: schoolMeta?.id ?? undefined,
               districtId: curriculum.districtId,
               districtName: curriculum.districtName,
@@ -1260,7 +1267,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
             reason: { type: "string", minLength: 1, maxLength: 1000 },
             districtId: { type: "string" },
             country: { type: "string" },
-            region: { type: "string" },
+            region: { type: "string", maxLength: 100 },
             zipCode: { type: "string" },
           },
         },
@@ -1292,6 +1299,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
       }
       const reason = typeof body.reason === "string" ? body.reason.trim() : "";
       if (!reason) return reply.status(400).send({ error: "reason is required" });
+      if (
+        body.region !== undefined &&
+        (typeof body.region !== "string" || body.region.length > 100 || /[\u0000-\u001f\u007f]/.test(body.region))
+      ) {
+        return reply.status(400).send({ error: "invalid_region" });
+      }
 
       const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
@@ -1300,7 +1313,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       }
 
       const country = (body.country || learner.country || "").toString().toUpperCase() || undefined;
-      const region = body.region || undefined;
+      const region = typeof body.region === "string" ? body.region.trim() || undefined : undefined;
       const zipCode = body.zipCode || undefined;
       const districtId = body.districtId || undefined;
       if (!districtId && !zipCode && !country) {

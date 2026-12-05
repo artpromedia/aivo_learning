@@ -3,6 +3,7 @@ import { View, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { ParentPressable as Pressable, ParentResultBoundary } from "@mobile/components/mobile-parent";
 import type { SessionSummary } from "@aivo/lesson-shell/client";
+import { readContentProvenance, resolveSourceLabelId } from "@/lib/lesson/source-label";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
 import { C, FONT, TARGET } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
@@ -67,6 +68,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
   const summaryT = useTranslations("parent.lessonSummary");
   const d03T = useTranslations("redteamD03.parent");
   const engagementT = useTranslations("redteamD03Engagement");
+  const sourceT = useTranslations("lesson.source");
 
   const learnerId = intent?.params.learnerId ?? intent?.learnerContext ?? "";
   const sessionId = intent?.params.sessionId ?? "";
@@ -115,7 +117,7 @@ function ParentSessionReview({ tablet }: { tablet?: boolean }) {
           // The link named a learner: prove the session is THAT learner's
           // before rendering a word of it.
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
-          return <View style={{ gap: 12 }}><SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} /><SessionEvidenceExplainerNative learnerId={learnerId || summary.learnerId || ""} sessionId={sessionId} /></View>;
+          return <View style={{ gap: 12 }}><SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} sourceT={sourceT} /><SessionEvidenceExplainerNative learnerId={learnerId || summary.learnerId || ""} sessionId={sessionId} /></View>;
         }}
       </ParentResultBoundary>
     </View>
@@ -128,15 +130,22 @@ function SummaryBody({
   summaryT,
   d03T,
   engagementT,
+  sourceT,
 }: {
   summary: SessionSummary;
   t: (key: string, vals?: Record<string, string | number>) => string;
   summaryT: (key: string, vals?: Record<string, string | number>) => string;
   d03T: (key: string, vals?: Record<string, string | number>) => string;
   engagementT: (key: string, vals?: Record<string, string | number>) => string;
+  sourceT: (key: string, vals?: Record<string, string | number>) => string;
 }) {
-  const estimateFrom = Math.round(summary.masteryFrom);
-  const estimateTo = Math.round(summary.masteryTo);
+  const hasEstimate = typeof summary.masteryFrom === "number" && typeof summary.masteryTo === "number";
+  const estimateFrom = hasEstimate ? Math.round(summary.masteryFrom) : 0;
+  const estimateTo = hasEstimate ? Math.round(summary.masteryTo) : 0;
+  const flagsUsed = summary.flagsUsed ?? [];
+  const supportsActive = summary.supportsActive ?? [];
+  const provenance = readContentProvenance(summary as unknown as Record<string, unknown>);
+  const sourceLabelId = resolveSourceLabelId(provenance);
   const parsedDate = Date.parse(summary.date);
   const dateText = Number.isFinite(parsedDate)
     ? new Date(parsedDate).toLocaleDateString()
@@ -214,19 +223,26 @@ function SummaryBody({
           : engagementT("nextReviewNotProvided")}
       </Text>
 
-      <View style={s.estimateHead}>
-        <Text style={s.estimateLabel}>{summaryT("inSessionEstimate")}</Text>
-        <Text style={s.estimateValue}>{`${estimateFrom}% → ${estimateTo}%`}</Text>
-      </View>
-      <View
-        style={s.estimateTrack}
-        accessibilityRole="progressbar"
-        accessibilityLabel={summaryT("inSessionEstimate")}
-        accessibilityValue={{ min: 0, max: 100, now: estimateTo }}
-      >
-        <View style={[s.estimateFill, { width: `${Math.max(0, Math.min(100, estimateTo))}%` }]} />
-      </View>
-      <Text style={s.estimateDisclaimer}>{summaryT("estimateDisclaimer")}</Text>
+      {hasEstimate ? (
+        <>
+          <View style={s.estimateHead}>
+            <Text style={s.estimateLabel}>{summaryT("inSessionEstimate")}</Text>
+            <Text style={s.estimateValue}>{`${estimateFrom}% → ${estimateTo}%`}</Text>
+          </View>
+          <View
+            style={s.estimateTrack}
+            accessibilityRole="progressbar"
+            accessibilityLabel={summaryT("inSessionEstimate")}
+            accessibilityValue={{ min: 0, max: 100, now: estimateTo }}
+          >
+            <View style={[s.estimateFill, { width: `${Math.max(0, Math.min(100, estimateTo))}%` }]} />
+          </View>
+          <Text style={s.estimateDisclaimer}>{summaryT("estimateDisclaimer")}</Text>
+        </>
+      ) : null}
+      {summary.scored === false ? (
+        <Text testID="session-review-unscored" style={s.quiet}>{d03T("unscored")}</Text>
+      ) : null}
       {summary.independent ? (
         <Text style={s.estimateSplit}>
           {summaryT("independentSplit", {
@@ -236,10 +252,10 @@ function SummaryBody({
         </Text>
       ) : null}
 
-      {summary.flagsUsed.length > 0 ? (
+      {flagsUsed.length > 0 ? (
         <>
           <Text style={s.sectionHead}>{t("noticed")}</Text>
-          {summary.flagsUsed.map((flag) => (
+          {flagsUsed.map((flag) => (
             <Text key={flag} style={s.bodyLine}>•  {flag}</Text>
           ))}
         </>
@@ -251,10 +267,23 @@ function SummaryBody({
         </Text>
       ) : null}
 
-      <View style={s.nextCard}>
-        <Text style={s.nextHead}>{t("nextStep")}</Text>
-        <Text style={s.nextBody}>{summary.nextUp}</Text>
-      </View>
+      {sourceLabelId ? (
+        <View testID="session-review-source-label" style={s.explainer}>
+          <Text style={s.explainerLine}>{sourceT(sourceLabelId)}</Text>
+          <Text style={s.explainerNote}>
+            {sourceLabelId === "authoredFallback" && provenance?.fallbackReason
+              ? `${sourceT(`detail.${sourceLabelId}`)} ${sourceT("fallbackReason", { reason: provenance.fallbackReason })}`
+              : sourceT(`detail.${sourceLabelId}`)}
+          </Text>
+        </View>
+      ) : null}
+
+      {summary.nextUp ? (
+        <View style={s.nextCard}>
+          <Text style={s.nextHead}>{t("nextStep")}</Text>
+          <Text style={s.nextBody}>{summary.nextUp}</Text>
+        </View>
+      ) : null}
 
       {summary.homeworkTie ? (
         <View style={s.tieCard}>
@@ -263,8 +292,8 @@ function SummaryBody({
         </View>
       ) : null}
 
-      {summary.supportsActive.length > 0 ? (
-        <Text style={s.quiet}>{`${t("supportsActive")}: ${summary.supportsActive.join(" · ")}`}</Text>
+      {supportsActive.length > 0 ? (
+        <Text style={s.quiet}>{`${t("supportsActive")}: ${supportsActive.join(" · ")}`}</Text>
       ) : null}
 
       {/* Pre-lesson explainer context (ADR 0017): one quiet row, never a

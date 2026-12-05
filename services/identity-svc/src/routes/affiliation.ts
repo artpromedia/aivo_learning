@@ -39,6 +39,7 @@ import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
 import { identityRouteLog } from "../lib/route-log.js";
 
 const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
+const US_ZIP_RE = /^\d{5}(-\d{4})?$/;
 
 // Education-context CTX delta — closed vocabularies mirroring
 // @aivo/aivo-intelligence-contracts education-context.ts (the
@@ -752,7 +753,11 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
           // BX10 — ZIP for every mode. A US learner's postal code must be a
           // real 5-digit ZIP; other countries keep their postal code as typed
           // (no NCES lookup applies to them).
-          const learnerIsUs = String(learner.country ?? "US").toUpperCase() === "US";
+          const storedCountry =
+            typeof learner.country === "string" ? learner.country.trim().toUpperCase() : "";
+          const learnerIsUs = storedCountry
+            ? storedCountry === "US"
+            : typeof postalRaw === "string" && US_ZIP_RE.test(postalRaw);
           let zipEvidence: Record<string, unknown> | null = null;
           if (postalRaw !== undefined) {
             if (postalRaw && learnerIsUs && !postalZip) return { kind: "invalid_postal_code" };

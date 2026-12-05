@@ -204,6 +204,11 @@ export interface TeacherCurriculumVersion extends Record<string, unknown> {
   versionNumber: number;
 }
 
+export interface MappingAttention {
+  needsConfirmation: number;
+  objectiveIds: string[];
+}
+
 export interface TeacherCurriculumDetail {
   version: TeacherCurriculumVersion;
   units: TeacherCurriculumUnit[];
@@ -215,6 +220,25 @@ export interface TeacherCurriculumDetail {
   readOnly: boolean;
   /** null = not reported. */
   lineage: VersionLineage | null;
+  /** DV2 / AG3: null = not reported by this backend. */
+  mappingAttention: MappingAttention | null;
+  /** DV2 / AG3: standard codes not verified against the standards catalogue. */
+  unverifiedStandards: string[];
+}
+
+export function parseMappingAttention(v: unknown): MappingAttention | null {
+  if (!isObj(v)) return null;
+  const needsConfirmation = num(v.needsConfirmation);
+  if (needsConfirmation === null) return null;
+  const objectiveIds = Array.isArray(v.objectiveIds)
+    ? v.objectiveIds.map(String).filter((id) => id.length > 0)
+    : [];
+  return { needsConfirmation, objectiveIds };
+}
+
+function parseStringArray(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  return v.map(String).map((s) => s.trim()).filter((s) => s.length > 0);
 }
 
 const optString = (o: Wire, key: string): string | null | undefined =>
@@ -306,6 +330,8 @@ export function parseVersionDetail(w: unknown): TeacherCurriculumDetail | null {
     source: parseSourceInfo(w.source),
     readOnly: w.readOnly === true,
     lineage: parseLineage(w.lineage),
+    mappingAttention: parseMappingAttention(w.mappingAttention),
+    unverifiedStandards: parseStringArray(w.unverifiedStandards),
   };
 }
 
@@ -575,4 +601,141 @@ export const getCurriculumApplicationStatus = (versionId: string) =>
       };
     },
     () => down<ApplicationStatus | null>("The pacing status is unavailable right now."),
+  );
+
+/* --------------------------- AG3 / DV2 mappings -------------------------- */
+
+export interface ObjectiveMappingSkillRef {
+  graph: string | null;
+  skillId: string;
+  title: string | null;
+  gradeBand: string | null;
+  standardCode: string | null;
+}
+
+export interface ObjectiveMappingRow {
+  id: string;
+  orderIndex: number;
+  text: string;
+  standards: Array<{ code: string; validationStatus: string }>;
+  skillRefs: ObjectiveMappingSkillRef[];
+  mappingSource: string | null;
+  mappingStatus: string;
+  mappingConfidence: number | null;
+  steering: boolean;
+  needsReview: boolean;
+}
+
+export interface CurriculumMappingReview {
+  versionId: string;
+  status: string;
+  subject: string;
+  gradeLevel: string | null;
+  policy: { proposedMappingsSteer: boolean };
+  summary: {
+    total: number;
+    confirmed: number;
+    proposed: number;
+    unmapped: number;
+    noMatch: number;
+    needsReview: number;
+    reviewObjectiveIds: string[];
+  };
+  mappingAttention: MappingAttention;
+  unverifiedStandards: string[];
+  units: Array<{
+    id: string;
+    termNumber: number;
+    orderIndex: number;
+    title: string;
+    objectives: ObjectiveMappingRow[];
+  }>;
+}
+
+export interface BatchConfirmMappingsReceipt extends CurriculumMappingReview {
+  confirmedObjectiveIds: string[];
+  weeklyPlansUpdated: number;
+}
+
+export function parseCurriculumMappingReview(w: unknown): CurriculumMappingReview | null {
+  if (!isObj(w) || !str(w.versionId)) return null;
+  const units = (Array.isArray(w.units) ? w.units : []).filter(isObj).map((u, ui) => ({
+    id: String(u.id ?? ""),
+    termNumber: num(u.termNumber) ?? 1,
+    orderIndex: num(u.orderIndex) ?? ui,
+    title: String(u.title ?? ""),
+    objectives: (Array.isArray(u.objectives) ? u.objectives : []).filter(isObj).map((o, oi) => ({
+      id: String(o.id ?? ""),
+      orderIndex: num(o.orderIndex) ?? oi,
+      text: String(o.text ?? ""),
+      standards: (Array.isArray(o.standards) ? o.standards : []).filter(isObj).map((s) => ({
+        code: String(s.code ?? ""),
+        validationStatus: String(s.validationStatus ?? ""),
+      })),
+      skillRefs: (Array.isArray(o.skillRefs) ? o.skillRefs : [])
+        .filter(isObj)
+        .map((r) => ({
+          graph: str(r.graph),
+          skillId: String(r.skillId ?? ""),
+          title: str(r.title),
+          gradeBand: str(r.gradeBand),
+          standardCode: str(r.standardCode),
+        }))
+        .filter((r) => r.skillId.length > 0),
+      mappingSource: str(o.mappingSource),
+      mappingStatus: String(o.mappingStatus ?? ""),
+      mappingConfidence: num(o.mappingConfidence),
+      steering: o.steering === true,
+      needsReview: o.needsReview === true,
+    })),
+  }));
+  const rawSummary = isObj(w.summary) ? w.summary : {};
+  const attention = parseMappingAttention(w.mappingAttention) ?? { needsConfirmation: 0, objectiveIds: [] };
+  return {
+    versionId: String(w.versionId),
+    status: String(w.status ?? ""),
+    subject: String(w.subject ?? ""),
+    gradeLevel: str(w.gradeLevel),
+    policy: { proposedMappingsSteer: isObj(w.policy) && w.policy.proposedMappingsSteer === true },
+    summary: {
+      total: num(rawSummary.total) ?? 0,
+      confirmed: num(rawSummary.confirmed) ?? 0,
+      proposed: num(rawSummary.proposed) ?? 0,
+      unmapped: num(rawSummary.unmapped) ?? 0,
+      noMatch: num(rawSummary.noMatch) ?? 0,
+      needsReview: num(rawSummary.needsReview) ?? 0,
+      reviewObjectiveIds: parseStringArray(rawSummary.reviewObjectiveIds),
+    },
+    mappingAttention: attention,
+    unverifiedStandards: parseStringArray(w.unverifiedStandards),
+    units,
+  };
+}
+
+export const getCurriculumMappings = (versionId: string) =>
+  viaService<unknown, CurriculumMappingReview | null>(
+    FAMILY,
+    `${versionPath(versionId)}/mappings`,
+    parseCurriculumMappingReview,
+    () => down<CurriculumMappingReview | null>("Objective mappings are unavailable right now."),
+  );
+
+export const confirmCurriculumMappingsBatch = (
+  versionId: string,
+  body: { all: true } | { objectiveIds: string[] },
+) =>
+  viaServiceWrite<unknown, BatchConfirmMappingsReceipt | null>(
+    FAMILY,
+    `${versionPath(versionId)}/mappings/confirm-batch`,
+    { method: "POST", body },
+    (w) => {
+      const base = parseCurriculumMappingReview(w);
+      if (!base || !isObj(w)) return null;
+      return {
+        ...base,
+        confirmedObjectiveIds: parseStringArray(w.confirmedObjectiveIds),
+        weeklyPlansUpdated: num(w.weeklyPlansUpdated) ?? 0,
+      };
+    },
+    () => down<BatchConfirmMappingsReceipt | null>("Mappings couldn't be confirmed right now."),
   );

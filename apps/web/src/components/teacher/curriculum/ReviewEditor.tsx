@@ -65,6 +65,7 @@ import {
 } from "./draft-model";
 import { PublishSheet, type PublishOutcome } from "./PublishSheet";
 import { LeaveDialog, LocalDraftOffer, RevisionConflictPanel } from "./RevisionPanels";
+import { ObjectiveMappingsPanel } from "./ObjectiveMappingsPanel";
 import { ObjectiveSource, ObjectiveStatuses, SourceSummary, TeacherConstraints } from "./SourceReview";
 import { ChipListEditor, isEditableVersionStatus, subjectLabel, textareaClass, versionStatusChip } from "./shared";
 
@@ -710,6 +711,12 @@ export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: R
       )}
 
       {detail.source && <SourceSummary source={detail.source} />}
+
+      <ObjectiveMappingsPanel
+        versionId={versionId}
+        mappingAttention={detail.mappingAttention}
+        unverifiedStandards={detail.unverifiedStandards}
+      />
 
       <Card padding="sm" className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">

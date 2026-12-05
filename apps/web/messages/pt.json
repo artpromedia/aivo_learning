@@ -1656,6 +1656,9 @@
       "countryLabel": "País",
       "countryPlaceholder": "Código de duas letras, ex.: BR",
       "countryInvalid": "Digite o código de duas letras do seu país",
+      "regionLabel": "Região ou província (opcional)",
+      "regionPlaceholder": "ex.: Ontário, Inglaterra, Lagos",
+      "regionInvalid": "Informe uma região ou província válida (até 100 caracteres)",
       "districtTitle": "Em qual distrito escolar {name} está?",
       "districtBody": "Seu CEP abrange mais de um distrito escolar. Escolha o da escola de {name}.",
       "confirmTitle": "Este é o distrito escolar de {name}?",
@@ -8677,7 +8680,60 @@
         "district_changed": "Distrito alterado",
         "unknown": "Registo da escola atualizado"
       },
-      "unknownCode": "Código: {code}"
+      "unknownCode": "Código: {code}",
+      "homeUpload": {
+        "title": "Currículo em casa",
+        "subtitle": "Envie ou cole um plano de estudos para {name}. Você revisará as unidades extraídas antes que as aulas o sigam.",
+        "schoolEnrolledNotice": "{name} está matriculado em uma escola, portanto as aulas seguem o currículo da escola ou do professor.",
+        "inputModeLabel": "Como adicionar seu currículo em casa",
+        "modeFile": "Enviar arquivo",
+        "modePaste": "Colar texto do plano",
+        "subjectLabel": "Disciplina",
+        "titleLabel": "Título do plano",
+        "titlePlaceholder": "ex.: Matemática 4.º ano em casa",
+        "fileLabel": "Arquivo do currículo",
+        "fileHint": "PDF, Word (.docx), texto, CSV ou imagem até 25 MB.",
+        "pasteLabel": "Cole unidades e objetivos",
+        "pastePlaceholder": "Unidade 1: Frações\n- Comparar frações com denominadores diferentes",
+        "reviewBeforeLessonsNote": "Os rascunhos não orientam as aulas de {name} até você revisar e publicar.",
+        "uploadCta": "Enviar e analisar",
+        "uploading": "Enviando…",
+        "uploadedToast": "Currículo enviado e colocado na fila de análise.",
+        "uploadFailedTitle": "O envio falhou",
+        "uploadFailed": "Não foi possível enviar seu currículo agora.",
+        "scanPendingBody": "Seu arquivo aguarda verificação de segurança antes da análise.",
+        "parseQueuedBody": "Seu arquivo está sendo analisado em unidades e objetivos. Atualize ao concluir para revisar e publicar.",
+        "retryParse": "Tentar analisar novamente",
+        "parseQueuedToast": "A análise foi colocada na fila novamente.",
+        "retryParseFailed": "Não foi possível tentar novamente agora.",
+        "refreshDrafts": "Verificar rascunho",
+        "versionsHeading": "Suas versões do currículo em casa",
+        "statusDraft": "Rascunho — revisar antes das aulas",
+        "statusPublished": "Publicado",
+        "reviewDraftCta": "Revisar e publicar",
+        "viewPublishedCta": "Ver unidades",
+        "archiveCta": "Arquivar",
+        "reviewTitle": "Revisar currículo em casa",
+        "reviewErrorTitle": "Não foi possível atualizar o currículo",
+        "loadVersionFailed": "Não foi possível carregar este rascunho.",
+        "untitledUnit": "Unidade sem título",
+        "unitTitleLabel": "Unidade {n}",
+        "removeUnit": "Remover unidade",
+        "objectivesLabel": "Objetivos de aprendizagem",
+        "objectiveItemLabel": "Objetivo {n}",
+        "removeObjective": "Remover objetivo",
+        "addObjective": "Adicionar objetivo",
+        "addUnit": "Adicionar unidade",
+        "savedToast": "Rascunho salvo.",
+        "saveFailed": "Não foi possível salvar suas alterações.",
+        "publishCta": "Publicar para {name}",
+        "publishedToast": "Currículo em casa publicado para {name}.",
+        "publishFailed": "Não foi possível publicar este currículo.",
+        "archiveConfirmTitle": "Arquivar este currículo em casa?",
+        "archiveConfirmBody": "As aulas de {name} deixarão de seguir esta versão. O histórico anterior permanece intacto.",
+        "archivedToast": "Currículo em casa arquivado.",
+        "archiveFailed": "Não foi possível arquivar este currículo."
+      }
     },
     "readiness": {
       "title": "Prontidão da avaliação inicial",
@@ -10724,7 +10780,8 @@
         "parsed": "Analisado",
         "infected": "Reprovado na verificação de malware",
         "download": "Baixar",
-        "empty": "Nenhum documento de origem ainda."
+        "empty": "Nenhum documento de origem ainda.",
+        "reupload": "Enviar novamente"
       },
       "conflict": {
         "title": "Qual versão você quer?",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "Nenhum currículo ainda — envie ou escreva um para começar."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# rascunho de currículo aguarda revisão} other {# rascunhos de currículo aguardam revisão}}",
+        "needsReviewBody": "Os rascunhos não orientam as aulas dos estudantes até serem revisados e publicados.",
+        "needsReviewCta": "Revisar agora",
+        "parseFailedTitle": "{count, plural, one {# arquivo enviado não pôde ser analisado} other {# arquivos enviados não puderam ser analisados}}",
+        "parseFailedBody": "Tente analisar novamente ou envie uma cópia mais nítida para extrair os objetivos da turma."
+      },
+      "mappings": {
+        "title": "Mapeamento de habilidades dos objetivos",
+        "needsAttention": "{count, plural, one {# objetivo precisa de confirmação de mapeamento antes de orientar as aulas.} other {# objetivos precisam de confirmação de mapeamento antes de orientar as aulas.}}",
+        "unmappedHint": "Nenhuma correspondência automática foi encontrada. As aulas deste objetivo permanecem apenas como prática até o mapeamento.",
+        "proposedLabel": "Habilidade proposta",
+        "statusProposed": "Precisa de confirmação",
+        "statusUnmapped": "Precisa de mapeamento",
+        "statusConfirmed": "Confirmado",
+        "statusNoMatch": "Somente prática",
+        "confidence": "{percent}% de correspondência",
+        "confirmAll": "Confirmar todas as propostas ({count})",
+        "confirmSelected": "Confirmar selecionados ({count})",
+        "confirming": "Confirmando…",
+        "confirmedToast": "{count, plural, one {# mapeamento de objetivo confirmado.} other {# mapeamentos de objetivos confirmados.}}",
+        "confirmFailed": "Não foi possível confirmar os mapeamentos selecionados.",
+        "loadFailed": "Não foi possível carregar os mapeamentos de objetivos agora.",
+        "unverifiedTitle": "Códigos de padrões não verificados",
+        "unverifiedBody": "Estes códigos não foram encontrados no catálogo verificado. Eles não orientam aulas até serem corrigidos ou mapeados:"
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "Esta fila mostra apenas revisões pendentes. Revisões já decididas não estão disponíveis aqui.",
       "confirmed": "Confirmada",
       "rejected": "Rejeitada"
+    },
+    "objectiveCoverage": {
+      "navLink": "Cobertura de objetivos",
+      "title": "Cobertura de objetivos",
+      "subtitle": "Veja como os objetivos da turma nesta semana foram ensinados e o que os estudantes demonstraram de forma independente.",
+      "backToCurriculum": "Voltar ao currículo",
+      "noClassesTitle": "Nenhuma turma ainda",
+      "noClassesBody": "Quando você tiver uma turma ativa, poderá acompanhar aqui a cobertura semanal de objetivos.",
+      "noObjectiveTitle": "Nenhum objetivo de turma programado para esta semana",
+      "noObjectiveBody": "Publique uma unidade com datas ou adicione um plano semanal para acompanhar a cobertura.",
+      "manageCurriculumCta": "Abrir espaço de currículo",
+      "noStudentsBody": "Nenhum estudante ativo está matriculado nesta turma.",
+      "weekWindow": "Semana de {start} – {end}",
+      "privacyClassNote": "A visão da turma mostra apenas contagens — sem nomes individuais nem níveis de entrega.",
+      "privacyStudentNote": "O nível de entrega aparece apenas na própria célula «Construindo para» do estudante.",
+      "classSummaryTitle": "Resumo de cobertura da turma",
+      "studentMatrixTitle": "Cobertura por estudante",
+      "steeringActive": "Orientando aulas",
+      "steeringPracticeOnly": "Somente prática (sem mapeamento)",
+      "inProgress": "Em andamento",
+      "deliveryBandLabel": "Nível de entrega: {band}",
+      "controls": {
+        "classroom": "Turma",
+        "subject": "Disciplina",
+        "week": "Semana de",
+        "viewMode": "Modo de visualização",
+        "byClass": "Por turma",
+        "byStudent": "Por estudante"
+      },
+      "source": {
+        "weeklyPlan": "Plano semanal",
+        "syllabusUnit": "Unidade publicada do currículo"
+      },
+      "states": {
+        "taught": "Ensinado",
+        "building_toward": "Construindo para",
+        "practice_only": "Somente prática",
+        "not_started": "Não iniciado"
+      },
+      "learning": {
+        "secure": "Consolidado",
+        "developing": "Em desenvolvimento",
+        "insufficient_evidence": "Precisa de mais evidências",
+        "evidenceCount": "{independent} de {attempts} independentes"
+      },
+      "columns": {
+        "student": "Estudante"
+      }
     }
   },
   "marketing": {

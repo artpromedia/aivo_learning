@@ -28,9 +28,7 @@ import {
   IEP_GOALS_READ,
   REPORTS_READ,
 } from "../lib/learner-read-access.js";
-import { storeSyllabus } from "../lib/syllabus-storage.js";
-import { extractSyllabusText, alignSyllabus, type SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
-import { emitFamilyAudit } from "../lib/audit.js";
+import type { SyllabusAlignmentEntry } from "../lib/syllabus-alignment.js";
 import { gradeBandLabel } from "../lib/grade-display.js";
 import {
   averageMastery,
@@ -47,7 +45,7 @@ import {
   type RosterFacts,
   type RosterLearnerFacts,
 } from "../lib/teacher-roster.js";
-import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, getTeacherTodaySchema, postTeacherSyllabusSchema } from "./schemas.js";
+import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, getTeacherTodaySchema } from "./schemas.js";
 import {
   TODAY_MAX_LIMIT,
   TodayUnavailableError,
@@ -881,79 +879,6 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     };
   }
 
-
-  // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.
-  // Each upload persists a syllabus_uploads row and runs the deterministic tutor-subject
-  // alignment pass (lib/syllabus-alignment.ts) so the response — and the GET list below —
-  // reports what actually happened: "aligned" (>=1 subject matched) or "stored" (no match).
-  // bodyLimit: the UI advertises files up to 20 MB; base64 JSON inflates ~4/3, so allow 30 MB.
-  app.post("/api/family/teacher/syllabus", { schema: postTeacherSyllabusSchema, bodyLimit: 30 * 1024 * 1024 }, async (request, reply) => {
-    // Legacy-write deprecation (syllabus-sync WS7): syllabus_uploads is a
-    // display-only store superseded by the canonical curriculum pipeline
-    // (0181 backfilled it). Behavior is unchanged through the sunset window;
-    // responses carry RFC 8594 Deprecation/Sunset headers.
-    reply.header("Deprecation", "true");
-    reply.header("Sunset", "Tue, 30 Jun 2026 00:00:00 GMT");
-    reply.header("Link", '<docs/curriculum-sync-holiday-learning/target-architecture.md>; rel="deprecation"');
-    const claims = await authenticateRequest(request, reply);
-    if (!claims) return;
-    const body = (request.body ?? {}) as { filename?: string; contentBase64?: string; contentType?: string };
-    if (!body.contentBase64) return reply.code(400).send({ error: "contentBase64 required" });
-    const buf = Buffer.from(body.contentBase64, "base64");
-    const filename = body.filename ?? "syllabus.pdf";
-    const contentType = body.contentType ?? "application/pdf";
-    const stored = await storeSyllabus(claims.sub, filename, buf, contentType);
-
-    // Deterministic subject alignment (keyword scan over extracted text + filename).
-    // extractSyllabusText is async: DOCX unzip is in-process, but scanned
-    // PDFs/images may shell out to feature-detected OCR CLIs (bounded timeouts).
-    const { text } = await extractSyllabusText(buf, contentType, filename);
-    const alignment = alignSyllabus(text);
-    const status = alignment.length > 0 ? "aligned" : "stored";
-
-    const [row] = await db
-      .insert(syllabusUploads)
-      .values({
-        tenantId: isUuid(claims.tenantId) ? claims.tenantId : null,
-        teacherUserId: claims.sub,
-        filename,
-        contentType,
-        storageKey: stored.key,
-        bytes: buf.length,
-        alignment,
-        status,
-      })
-      .returning();
-
-    await emitFamilyAudit({
-      db,
-      request,
-      eventType: "TEACHER_SYLLABUS_UPLOADED",
-      tenantId: claims.tenantId || null,
-      // Syllabus uploads are teacher-scoped (not tied to one learner); the
-      // empty learner sentinel matches the helper's required field shape.
-      learnerId: "",
-      resourceId: stored.key,
-      details: {
-        filename,
-        contentType,
-        storage: stored.storage,
-        bytes: buf.length,
-        status,
-        alignedSubjects: alignment.map((a) => a.subject),
-      },
-    });
-
-    return {
-      uploaded: true,
-      key: stored.key,
-      url: stored.url,
-      storage: stored.storage,
-      id: row.id,
-      status,
-      alignment,
-    };
-  });
 
   // Syllabus list (listSyllabusUploads) — the teacher's OWN uploads with their real
   // alignment + status, newest first. `alignedSubjects` is the deduped union of matched

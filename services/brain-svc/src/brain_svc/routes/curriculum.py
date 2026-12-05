@@ -27,6 +27,7 @@ from brain_svc.services.curriculum_engine import (
     generate_scope_sequence,
     generate_topic_sequence_for_path,
 )
+from brain_svc.services.next_grade import learner_catalogue_location
 
 logger = logging.getLogger("brain-svc.curriculum")
 
@@ -80,7 +81,10 @@ async def pull_curriculum_standards(
     learner = (
         db.execute(
             text("""SELECT curriculum_framework, curriculum_alignment, grade_level,
-                       functioning_level, zip_code, country
+                       functioning_level, zip_code, country, region, district_id,
+                       (SELECT lp.preferred_instruction_language
+                        FROM language_profiles lp WHERE lp.learner_id = learners.id
+                        ORDER BY lp.created_at DESC, lp.id DESC LIMIT 1) AS instruction_language
                 FROM learners WHERE id = :lid"""),
             {"lid": learner_id},
         )
@@ -97,7 +101,7 @@ async def pull_curriculum_standards(
     )
     standards_code = curriculum_alignment.get("standards", "CCSS")
     state = curriculum_alignment.get("state")
-    district_id = curriculum_alignment.get("districtId")
+    district_id = curriculum_alignment.get("districtId") or learner.get("district_id")
     grade_level = request.grade_level or learner.get("grade_level") or "3"
 
     brain = (
@@ -127,6 +131,8 @@ async def pull_curriculum_standards(
                 functioning_level=functioning_level,
                 state=state,
                 district_id=district_id,
+                postal_code=learner.get("zip_code"),
+                **learner_catalogue_location(learner),
             )
     except Exception as e:
         logger.error("Standards extraction failed: %s", type(e).__name__)

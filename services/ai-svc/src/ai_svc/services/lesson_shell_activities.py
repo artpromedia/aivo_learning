@@ -728,10 +728,19 @@ def build_lesson_shell_contract(plan: dict[str, Any]) -> str:
         f'- every scored step ({", ".join(scored)}) MUST carry "simplePrompt" (a shorter, simpler wording '
         'of the same task), at least one hint, and "masteryDelta" between 6 and 15. The shell withdraws '
         "support through these rungs; a script without them is rejected (scaffold-rungs), never served.",
+        "- the scored steps and the fresh check must, between them, practice or check EVERY action "
+        "the skill objective names (classify, identify, compare, …). An action that appears only in "
+        "an explanation or inside a label was not taught; never spend two scored steps on the same "
+        "action while another named action goes unassessed.",
         keyed_choice_rule
         + 'A step with MORE than 2 choices and a correct one MUST also carry "reduced": the indexes of '
         'exactly 2 choices to keep, always including the correct one (example: "reduced": [0, 1]).',
+        "- a choice or tile label is only the answer term itself: never pack the definition, rule or "
+        'comparison the task asks the learner to apply into a label ("Acute angle (smaller than a '
+        'square corner)" hands over the answer).',
         "- a hint never gives the answer; hints ≤ 3.",
+        "- a worked example in the teach step is carried through to its finished answer; never stop "
+        'at "what should we do next?".',
         f"- the fresh independent check ({plan['checkSlotId']}) asks something NEW: not the prompt, the "
         'items or the passage of any earlier step. Only that step has "isCheck": true.',
         '- exactly one practice step is tagged "difficultyTier": "challenge" (the one the plan marks).',

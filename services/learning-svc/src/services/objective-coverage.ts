@@ -26,6 +26,13 @@
  * and the class aggregate carries counts with no ids or levels.
  */
 import { canonicalSubjectKey } from "@aivo/scoring";
+import {
+  CLASS_OBJECTIVE_STATUS_METRIC,
+  CLASS_OBJECTIVE_UPDATE,
+  objectiveLearningOf,
+  type ClassObjectiveStatusSignalMetadata,
+  type ObjectiveCoverageLearning,
+} from "@aivo/aivo-intelligence-contracts";
 import { mappingSteers, type MappingStatus } from "./objective-skill-mapping.js";
 import type { ActiveWeeklyPlan } from "./weekly-plan-target.js";
 
@@ -127,6 +134,7 @@ export interface CoverageSessionRow {
   bindingState: string | null;
   bindingObjectiveId: string | null;
   curriculumObjectiveIds: unknown;
+  learningEvidence?: { gradedAttempts: number; independentCorrect: number };
   /** When the lesson finished (completed) or started (open); ISO or Date. */
   at: Date | string | null;
 }
@@ -138,6 +146,7 @@ export interface CoverageCell {
   deliveryBand: string | null;
   inProgress: boolean;
   lastSessionAt: string | null;
+  learning?: ObjectiveCoverageLearning;
 }
 
 function iso(at: Date | string | null): string | null {
@@ -156,6 +165,18 @@ function newest(rows: CoverageSessionRow[]): CoverageSessionRow | null {
 
 function objectiveIdsOf(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string") : [];
+}
+
+function withLearning(cell: CoverageCell, sessions: CoverageSessionRow[]): CoverageCell {
+  const evidence = sessions.flatMap((session) => session.learningEvidence ? [session.learningEvidence] : []);
+  if (evidence.length === 0) return cell;
+  return {
+    ...cell,
+    learning: objectiveLearningOf(
+      evidence.reduce((total, row) => total + row.gradedAttempts, 0),
+      evidence.reduce((total, row) => total + row.independentCorrect, 0),
+    ),
+  };
 }
 
 /**
@@ -207,21 +228,27 @@ export function coverageCell(
   const legacyBound = week.source === "weekly_plan";
   const taught = matching.filter((s) => s.bindingState === "bound" || (legacyBound && s.bindingState === null));
   if (taught.length) {
-    return { objectiveKey: objective.objectiveKey, state: "taught", deliveryBand: null, inProgress, lastSessionAt: iso(newest(taught)!.at) };
+    return withLearning(
+      { objectiveKey: objective.objectiveKey, state: "taught", deliveryBand: null, inProgress, lastSessionAt: iso(newest(taught)!.at) },
+      taught,
+    );
   }
   const bridge = matching.filter((s) => s.bindingState === "bridge");
   if (bridge.length) {
     const latest = newest(bridge)!;
-    return {
+    return withLearning({
       objectiveKey: objective.objectiveKey,
       state: "building_toward",
       deliveryBand: latest.deliveryLevel ?? null,
       inProgress,
       lastSessionAt: iso(latest.at),
-    };
+    }, bridge);
   }
   if (completed.length) {
-    return { objectiveKey: objective.objectiveKey, state: "practice_only", deliveryBand: null, inProgress, lastSessionAt: iso(newest(completed)!.at) };
+    return withLearning(
+      { objectiveKey: objective.objectiveKey, state: "practice_only", deliveryBand: null, inProgress, lastSessionAt: iso(newest(completed)!.at) },
+      completed,
+    );
   }
   return { objectiveKey: objective.objectiveKey, state: "not_started", deliveryBand: null, inProgress, lastSessionAt: null };
 }
@@ -314,4 +341,117 @@ export function buildObjectiveCoverage(input: {
     studentRowsVisible: input.includeStudents,
     students: input.includeStudents ? rows : null,
   };
+}
+
+export interface ClassObjectiveStatusSignal {
+  source: "lesson";
+  metric: typeof CLASS_OBJECTIVE_STATUS_METRIC;
+  value: ObjectiveCoverageState;
+  summary: string;
+  occurredAt: string;
+  metadata: ClassObjectiveStatusSignalMetadata;
+}
+
+export interface ClassObjectiveStatusSignalBatch {
+  learnerId: string;
+  signals: ClassObjectiveStatusSignal[];
+}
+
+export function classObjectiveStatusSignalIdempotencyKey(
+  learnerId: string,
+  metadata: ClassObjectiveStatusSignalMetadata,
+): string {
+  return `${CLASS_OBJECTIVE_UPDATE}:${learnerId}:${metadata.subjectKey}:${metadata.objectiveId}:${metadata.weekOf}`;
+}
+
+function plainObjectiveText(value: string, privateNames: string[]): string | null {
+  let text = value
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(
+      /\b(?:[\w.-]+\/)*[\w.-]+\.(?:pdf|docx?|pptx?|xlsx?|csv|png|jpe?g|txt|md|json|rtf|html?|xml|ya?ml|zip|gif|webp|mp[34])\b/gi,
+      " ",
+    )
+    .replace(/\b(?:CCSS|NGSS|TEKS|OBJ(?:ECTIVE)?)(?:[._:-][A-Z0-9-]+)+\b/gi, " ")
+    .replace(/\b[A-Z]{2,}(?:[._:-][A-Z0-9]+){2,}\b/gi, " ")
+    .replace(/\b\d+(?:[._:-][A-Z0-9]+){2,}\b/g, " ")
+    .replace(/\bOBJ(?:ECTIVE)?\s*(?:ID|#)?\s*[:#-]?\s*\d+[A-Z]?\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (
+    !text ||
+    /\b(?:IEP|individualized education program|special needs|special education|diagnos(?:is|tic)|disorder|syndrome|disability|autism|autistic|ADHD|dyslexia|dysgraphia|dyscalculia|ASD|OCD|PTSD|Tourette(?:'s)?)\b/i.test(
+      text,
+    ) ||
+    /\bADD\b/.test(text)
+  ) {
+    return null;
+  }
+
+  for (const name of [...privateNames].sort((a, b) => b.length - a.length)) {
+    const candidate = name.trim();
+    if (candidate.length < 3) continue;
+    const escaped = candidate
+      .split(/\s+/)
+      .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("\\s+");
+    text = text.replace(
+      new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "giu"),
+      " ",
+    );
+  }
+  text = text.replace(/\s+/g, " ").trim();
+  if (!text || /^[A-Z0-9._:-]+$/.test(text)) return null;
+  return text.slice(0, 180).trim() || null;
+}
+
+/**
+ * Create the learner-scoped recommendation batches from the exact DV10
+ * cells. Display names and delivery bands never enter the signal.
+ */
+export function buildClassObjectiveStatusSignalBatches(
+  coverage: ObjectiveCoveragePayload,
+): ClassObjectiveStatusSignalBatch[] {
+  if (!coverage.objectiveSource || !coverage.students?.length || !coverage.objectives.length) return [];
+
+  const weekOf = isoWeekContaining(coverage.week.start).start;
+  const occurredAt = new Date(`${isoWeekContaining(weekOf).end}T23:59:59.000Z`).toISOString();
+  const privateNames = coverage.students.map((student) => student.displayName);
+  const batches: ClassObjectiveStatusSignalBatch[] = [];
+
+  for (const student of coverage.students) {
+    const signals: ClassObjectiveStatusSignal[] = [];
+    for (const [index, objective] of coverage.objectives.entries()) {
+      const cell = student.cells[index];
+      if (!cell || cell.state === "not_started") continue;
+      const objectiveText = plainObjectiveText(objective.text, privateNames);
+      if (!objectiveText) continue;
+
+      const metadata: ClassObjectiveStatusSignalMetadata = {
+        subjectKey: coverage.subject,
+        objectiveId: objective.objectiveId ?? objective.objectiveKey,
+        objectiveText,
+        weekOf,
+        coverageState: cell.state,
+        learningStatus: cell.learning?.learningStatus ?? "insufficient_evidence",
+        coverageSource: coverage.objectiveSource,
+      };
+      signals.push({
+        source: "lesson",
+        metric: CLASS_OBJECTIVE_STATUS_METRIC,
+        value: cell.state,
+        summary: `The class worked on “${objectiveText}” this week.`,
+        occurredAt,
+        metadata,
+      });
+    }
+    if (signals.length > 0) {
+      batches.push({
+        learnerId: student.learnerId,
+        signals,
+      });
+    }
+  }
+
+  return batches;
 }

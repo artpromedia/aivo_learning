@@ -16,6 +16,42 @@ export function normalizeCountry(raw: string): string | null {
   return /^[A-Z]{2}$/.test(c) && c !== "US" ? c : null;
 }
 
+/** Max length accepted by identity-svc for `region` (DV7 / AG5). */
+export const REGION_MAX_LENGTH = 100;
+
+export type RegionParse = { ok: true; value: string | undefined } | { ok: false };
+
+/**
+ * Province, state or region for non-US countries (DV7 / AG5).
+ * Optional when empty; rejects > 100 chars or ASCII control characters to
+ * match identity-svc's `invalid_region` validation.
+ */
+export function normalizeRegion(raw: string): RegionParse {
+  if (raw.length > REGION_MAX_LENGTH || /[\u0000-\u001f\u007f]/.test(raw)) {
+    return { ok: false };
+  }
+  const trimmed = raw.trim();
+  return { ok: true, value: trimmed ? trimmed : undefined };
+}
+
+/**
+ * Location fields sent when creating a learner. Never injects a silent "US":
+ * `country: "US"` is only sent when the parent entered a valid 5-digit US ZIP.
+ */
+export function buildLearnerLocationPayload(input: {
+  outsideUs: boolean;
+  zip5: string | null;
+  countryCode: string | null;
+  region?: string;
+}): { zipCode?: string; country?: string; region?: string } {
+  if (input.outsideUs) {
+    if (!input.countryCode) return {};
+    return input.region ? { country: input.countryCode, region: input.region } : { country: input.countryCode };
+  }
+  if (!input.zip5) return {};
+  return { zipCode: input.zip5, country: "US" };
+}
+
 export type DistrictChoice =
   | { kind: "none" }
   | { kind: "confirm"; candidate: AffiliationCandidate }

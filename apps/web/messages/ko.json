@@ -1656,6 +1656,9 @@
       "countryLabel": "국가",
       "countryPlaceholder": "두 글자 코드(예: KR)",
       "countryInvalid": "국가의 두 글자 코드를 입력하세요",
+      "regionLabel": "지역 또는 주/도 (선택)",
+      "regionPlaceholder": "예: Ontario, England, Lagos",
+      "regionInvalid": "유효한 지역 또는 주/도를 입력하세요(최대 100자)",
       "districtTitle": "{name}의 학군은 어디인가요?",
       "districtBody": "입력한 우편번호에 여러 학군이 있어요. {name}의 학교가 있는 학군을 골라 주세요.",
       "confirmTitle": "{name}의 학군이 맞나요?",
@@ -8677,7 +8680,60 @@
         "district_changed": "교육구가 변경되었습니다",
         "unknown": "학교 기록이 업데이트되었습니다"
       },
-      "unknownCode": "코드: {code}"
+      "unknownCode": "코드: {code}",
+      "homeUpload": {
+        "title": "가정 교육과정",
+        "subtitle": "{name}의 학습 계획이나 강의계획서를 업로드하거나 붙여넣으세요. 추출된 단원을 검토한 후 수업에 반영됩니다.",
+        "schoolEnrolledNotice": "{name}은(는) 학교에 재학 중이므로 가정 업로드 대신 학교 또는 교사 교육과정을 따릅니다.",
+        "inputModeLabel": "가정 교육과정 추가 방식",
+        "modeFile": "파일 업로드",
+        "modePaste": "텍스트 붙여넣기",
+        "subjectLabel": "과목",
+        "titleLabel": "계획 제목",
+        "titlePlaceholder": "예: 4학년 가정 수학 계획",
+        "fileLabel": "교육과정 파일",
+        "fileHint": "PDF, Word (.docx), 텍스트, CSV 또는 이미지(최대 25MB).",
+        "pasteLabel": "단원과 학습 목표 붙여넣기",
+        "pastePlaceholder": "단원 1: 분수\n- 분모가 다른 분수 비교하기",
+        "reviewBeforeLessonsNote": "초안을 검토하고 게시하기 전에는 {name}의 수업에 반영되지 않습니다.",
+        "uploadCta": "업로드 및 분석",
+        "uploading": "업로드 중…",
+        "uploadedToast": "가정 교육과정이 업로드되어 분석 대기열에 추가되었습니다.",
+        "uploadFailedTitle": "업로드 실패",
+        "uploadFailed": "지금은 가정 교육과정을 업로드할 수 없습니다.",
+        "scanPendingBody": "분석을 시작하기 전에 안전 검사를 기다리고 있습니다.",
+        "parseQueuedBody": "파일을 단원과 목표로 분석하고 있습니다. 완료 후 새로고침해 검토하고 게시하세요.",
+        "retryParse": "분석 다시 시도",
+        "parseQueuedToast": "분석을 다시 대기열에 추가했습니다.",
+        "retryParseFailed": "지금은 분석을 다시 시도할 수 없습니다.",
+        "refreshDrafts": "초안 확인",
+        "versionsHeading": "가정 교육과정 버전",
+        "statusDraft": "초안 — 수업 전 검토 필요",
+        "statusPublished": "게시됨",
+        "reviewDraftCta": "검토 및 게시",
+        "viewPublishedCta": "단원 보기",
+        "archiveCta": "보관",
+        "reviewTitle": "가정 교육과정 검토",
+        "reviewErrorTitle": "가정 교육과정을 업데이트할 수 없습니다",
+        "loadVersionFailed": "이 초안을 불러올 수 없습니다.",
+        "untitledUnit": "제목 없는 단원",
+        "unitTitleLabel": "단원 {n}",
+        "removeUnit": "단원 삭제",
+        "objectivesLabel": "학습 목표",
+        "objectiveItemLabel": "목표 {n}",
+        "removeObjective": "목표 삭제",
+        "addObjective": "목표 추가",
+        "addUnit": "단원 추가",
+        "savedToast": "초안을 저장했습니다.",
+        "saveFailed": "변경 사항을 저장할 수 없습니다.",
+        "publishCta": "{name}에게 게시",
+        "publishedToast": "{name}의 가정 교육과정을 게시했습니다.",
+        "publishFailed": "이 가정 교육과정을 게시할 수 없습니다.",
+        "archiveConfirmTitle": "이 가정 교육과정을 보관할까요?",
+        "archiveConfirmBody": "{name}의 수업은 더 이상 이 버전을 따르지 않습니다. 기존 학습 기록은 유지됩니다.",
+        "archivedToast": "가정 교육과정을 보관했습니다.",
+        "archiveFailed": "이 가정 교육과정을 보관할 수 없습니다."
+      }
     },
     "readiness": {
       "title": "기초 평가 준비 상태",
@@ -10724,7 +10780,8 @@
         "parsed": "분석 완료",
         "infected": "악성코드 검사 실패",
         "download": "다운로드",
-        "empty": "아직 원본 문서가 없습니다."
+        "empty": "아직 원본 문서가 없습니다.",
+        "reupload": "다시 업로드"
       },
       "conflict": {
         "title": "어느 버전을 사용할까요?",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "아직 커리큘럼이 없습니다 — 업로드하거나 직접 작성해 시작해 보세요."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {검토 대기 중인 교육과정 초안 #건} other {검토 대기 중인 교육과정 초안 #건}}",
+        "needsReviewBody": "초안을 검토하고 게시하기 전에는 학생 수업에 반영되지 않습니다.",
+        "needsReviewCta": "지금 검토",
+        "parseFailedTitle": "{count, plural, one {업로드한 파일 #건을 분석하지 못했습니다} other {업로드한 파일 #건을 분석하지 못했습니다}}",
+        "parseFailedBody": "분석을 다시 시도하거나 더 선명한 파일을 다시 업로드해 수업 목표를 추출하세요."
+      },
+      "mappings": {
+        "title": "목표 기술 매핑",
+        "needsAttention": "{count, plural, one {수업에 반영되기 전에 목표 #건의 기술 매핑을 확인해야 합니다.} other {수업에 반영되기 전에 목표 #건의 기술 매핑을 확인해야 합니다.}}",
+        "unmappedHint": "자동으로 일치하는 기술을 찾지 못했습니다. 매핑되기 전까지 이 목표의 수업은 연습용으로만 제공됩니다.",
+        "proposedLabel": "제안된 기술 매핑",
+        "statusProposed": "확인 필요",
+        "statusUnmapped": "매핑 필요",
+        "statusConfirmed": "확인됨",
+        "statusNoMatch": "연습 전용",
+        "confidence": "{percent}% 일치",
+        "confirmAll": "제안 전체 확인 ({count})",
+        "confirmSelected": "선택 항목 확인 ({count})",
+        "confirming": "확인 중…",
+        "confirmedToast": "{count, plural, one {목표 매핑 #건을 확인했습니다.} other {목표 매핑 #건을 확인했습니다.}}",
+        "confirmFailed": "선택한 매핑을 확인하지 못했습니다.",
+        "loadFailed": "지금은 목표 매핑을 불러올 수 없습니다.",
+        "unverifiedTitle": "미확인 표준 코드",
+        "unverifiedBody": "다음 표준 코드는 검증된 카탈로그에서 찾을 수 없습니다. 수정하거나 기술에 매핑하기 전까지 수업에 반영되지 않습니다:"
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "이 대기열에는 보류 중인 검토만 표시됩니다. 결정이 완료된 검토는 여기서 볼 수 없습니다.",
       "confirmed": "확인됨",
       "rejected": "거부됨"
+    },
+    "objectiveCoverage": {
+      "navLink": "목표 달성 현황",
+      "title": "목표 달성 현황",
+      "subtitle": "이번 주 학급 목표가 어떻게 지도되었는지와 학생이 스스로 보여준 학습 결과를 확인합니다.",
+      "backToCurriculum": "교육과정으로 돌아가기",
+      "noClassesTitle": "아직 학급이 없습니다",
+      "noClassesBody": "활성 학급이 등록되면 여기에서 주간 목표 달성 현황을 볼 수 있습니다.",
+      "noObjectiveTitle": "이번 주에 예정된 학급 목표가 없습니다",
+      "noObjectiveBody": "일정이 포함된 단원을 게시하거나 주간 계획을 추가해 현황을 추적하세요.",
+      "manageCurriculumCta": "교육과정 작업공간 열기",
+      "noStudentsBody": "이 학급에 등록된 활성 학생이 없습니다.",
+      "weekWindow": "기간: {start} – {end}",
+      "privacyClassNote": "학급 보기는 인원수만 표시하며 개별 학생 이름이나 지도 수준을 표시하지 않습니다.",
+      "privacyStudentNote": "지도 수준은 해당 학생의 '목표 도달 준비 중' 셀에만 표시됩니다.",
+      "classSummaryTitle": "학급 요약",
+      "studentMatrixTitle": "학생별 현황",
+      "steeringActive": "수업에 반영됨",
+      "steeringPracticeOnly": "연습 전용 (미매핑)",
+      "inProgress": "진행 중",
+      "deliveryBandLabel": "지도 수준: {band}",
+      "controls": {
+        "classroom": "학급",
+        "subject": "과목",
+        "week": "해당 주",
+        "viewMode": "보기 모드",
+        "byClass": "학급별",
+        "byStudent": "학생별"
+      },
+      "source": {
+        "weeklyPlan": "주간 계획",
+        "syllabusUnit": "게시된 교육과정 단원"
+      },
+      "states": {
+        "taught": "지도 완료",
+        "building_toward": "목표 도달 준비 중",
+        "practice_only": "연습 전용",
+        "not_started": "시작 전"
+      },
+      "learning": {
+        "secure": "안정적",
+        "developing": "발전 중",
+        "insufficient_evidence": "추가 근거 필요",
+        "evidenceCount": "독립 정답 {independent}/{attempts}"
+      },
+      "columns": {
+        "student": "학생"
+      }
     }
   },
   "marketing": {

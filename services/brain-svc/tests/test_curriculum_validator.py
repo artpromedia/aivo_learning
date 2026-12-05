@@ -11,11 +11,14 @@ Run with:  PYTHONPATH=services/brain-svc/src pytest services/brain-svc/tests/tes
 from __future__ import annotations
 
 import json
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
 
+from brain_svc.routes import curriculum as curriculum_routes
 from brain_svc.services import curriculum_engine, curriculum_validator, next_grade
+from tests._governed_fakes import make_learner_scope
 
 # ── Pure validation ───────────────────────────────────────────────────
 
@@ -97,6 +100,16 @@ class TestFetchValidCodes:
         # Without subject/gradeBand there is nothing to scope by.
         assert await curriculum_validator.fetch_valid_codes() is None
 
+    @pytest.mark.asyncio
+    async def test_unconfirmed_six_digit_postal_code_is_not_a_us_zip(self, monkeypatch):
+        def unexpected_lookup(_):
+            pytest.fail("unconfirmed postal code must not reach the catalogue as ZIP evidence")
+
+        _patch_async_client(monkeypatch, httpx.MockTransport(unexpected_lookup))
+        assert await curriculum_validator.fetch_valid_codes(
+            subject="math", grade_band="3", postal_code="100001",
+        ) is None
+
 
 PROD_BASE = "http://curriculum-svc:3000"  # infra/k8s/web/base/svc-urls-configmap.yaml
 
@@ -139,6 +152,86 @@ class _LearnerOnlyDB:
         if "FROM learners WHERE id" in str(stmt):
             return _Rows([self.learner])
         return _Rows([])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("alignment_district", [None, "district-pinned-in-alignment"])
+async def test_pull_standards_uses_stored_location_and_instruction_language(
+    monkeypatch, alignment_district
+):
+    learner_id = "learner-location-test"
+    valid_code = "ng-nerdc.math.p3.number.addition"
+    alignment = {"standards": "NERDC"}
+    if alignment_district:
+        alignment["districtId"] = alignment_district
+    row = {
+        "curriculum_framework": "NERDC",
+        "curriculum_alignment": alignment,
+        "grade_level": "Primary-3",
+        "country": "NG",
+        "region": "Lagos",
+        "district_id": "ng-lagos-state",
+        "zip_code": "100001",
+        "instruction_language": "en-NG",
+    }
+    db = MagicMock()
+    prompts: list[str] = []
+
+    def execute(stmt, params):
+        sql = str(stmt)
+        if "FROM learners WHERE id" in sql:
+            assert params == {"lid": learner_id}
+            for column in ("country", "region", "district_id", "zip_code"):
+                assert column in sql
+            assert "preferred_instruction_language" in sql
+            assert "AS instruction_language" in sql
+            return _Rows([row])
+        return _Rows([])
+
+    async def completion(**kwargs):
+        prompts.append(kwargs["user_prompt"])
+        return {
+            "content": json.dumps({"standards": [{"code": valid_code}, {"code": "invented.1"}]})
+        }
+
+    db.execute.side_effect = execute
+    monkeypatch.setattr(curriculum_routes, "verify_learner_access", lambda *_: None)
+    monkeypatch.setattr(
+        curriculum_routes,
+        "_curriculum_scope",
+        lambda *_: make_learner_scope(purpose="curriculum_scaffold"),
+    )
+    monkeypatch.setattr(curriculum_engine, "generate_completion", completion)
+    seen: list[httpx.Request] = []
+    _patch_async_client(monkeypatch, _curriculum_svc(seen, [valid_code]))
+
+    pulled = await curriculum_routes.pull_curriculum_standards(
+        learner_id, curriculum_routes.CurriculumPullRequest(subject="Math"), db=db, auth=MagicMock()
+    )
+
+    assert len(seen) == 1
+    assert dict(seen[0].url.params) == {
+        "subject": "math",
+        "gradeBand": "Primary-3",
+        "country": "NG",
+        "region": "Lagos",
+        "postalCode": "100001",
+        "districtId": alignment_district or "ng-lagos-state",
+        "language": "en-NG",
+    }
+    assert pulled["standards"]["standards"] == [{"code": valid_code}]
+    db.commit.assert_called_once_with()
+    assert len(prompts) == 1
+    for location in (
+        "Country: NG",
+        "Lagos",
+        "en-NG",
+        "100001",
+        "ng-lagos-state",
+        alignment_district,
+    ):
+        if location:
+            assert location not in prompts[0]
 
 
 GRADE4_SKILLS = [
@@ -203,6 +296,51 @@ class TestLookupPath:
             "subject": "math",
             "gradeBand": "4",
             "districtId": "4823640",
+        }
+
+    @pytest.mark.asyncio
+    async def test_validator_wrapper_forwards_requested_instruction_language(self, monkeypatch):
+        code = "gb-wales.math.y4.number.addition"
+        seen: list[httpx.Request] = []
+        _patch_async_client(monkeypatch, _curriculum_svc(seen, [code]))
+
+        result = await curriculum_validator.validate_against_catalogue(
+            [{"id": code}],
+            subject="math",
+            grade_band="4",
+            country="GB",
+            region="Wales",
+            postal_code="CF10 1EP",
+            district_id="gb-wales",
+            language="cy-GB",
+        )
+
+        assert result.accepted == [{"id": code}]
+        assert len(seen) == 1
+        assert dict(seen[0].url.params) == {
+            "subject": "math",
+            "gradeBand": "4",
+            "country": "GB",
+            "region": "Wales",
+            "postalCode": "CF10 1EP",
+            "districtId": "gb-wales",
+            "language": "cy-GB",
+        }
+
+    @pytest.mark.asyncio
+    async def test_validator_prefers_confirmed_country_to_stale_us_district(self, monkeypatch):
+        seen: list[httpx.Request] = []
+        _patch_async_client(monkeypatch, _curriculum_svc(seen, []))
+
+        await curriculum_validator.fetch_valid_codes(
+            subject="math", grade_band="3", country="NG", region="Lagos",
+            postal_code="100001", district_id="4823640", language="en",
+        )
+
+        assert len(seen) == 1
+        assert dict(seen[0].url.params) == {
+            "subject": "math", "gradeBand": "3", "country": "NG", "region": "Lagos",
+            "postalCode": "100001", "language": "en",
         }
 
     @pytest.mark.asyncio

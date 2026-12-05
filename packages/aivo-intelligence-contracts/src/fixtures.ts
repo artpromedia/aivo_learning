@@ -1533,6 +1533,77 @@ import {
 
 export * from "./four-area-fixtures.js";
 
+/* ---------------------- Lesson journey (lesson-journey.ts) ---------------------- */
+
+export const teacherMaterialResponseFixture = {
+  unitId: "unit-fractions-number-line",
+  objectiveId: "obj-place-fractions",
+  excerpts: [
+    {
+      kind: "worked_example",
+      text: "Mark 0 and 1. Split the space into 4 equal parts. Count 3 jumps from 0: that point is 3/4.",
+      anchor: { documentId: "doc-syllabus-term2", page: 4, section: "Worked example 2" },
+      unitId: "unit-fractions-number-line",
+      objectiveId: "obj-place-fractions",
+      contentHash: "5b0f7f8c1d2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+    },
+  ],
+  sourceVersionId: "ver-term2-2026",
+  degradedReason: null,
+} as const;
+
+export const instructionalTargetResponseFixture = {
+  learnerId: "learner-amara",
+  subject: "math",
+  source: "teacher_uploaded_plan",
+  steers: true,
+  objectiveId: "obj-place-fractions",
+  objectiveText: "Place fractions on a number line",
+  unitId: "unit-fractions-number-line",
+  unitTitle: "Fractions on a number line",
+  skillIds: ["math.fractions.number_line"],
+  binding: "bound",
+  classClaimAllowed: true,
+  pacingWeekStart: "2026-12-07",
+  degradedReason: null,
+} as const;
+
+export const learnerHistoryForGenerationFixture = {
+  masteryBand: "low",
+  masteryTrend: "declining",
+  recentMisconceptions: ["misc.math.frac.add-denominators"],
+} as const;
+
+export const curriculumSourceHonestyFixture = {
+  state: "stand_in",
+  fallbackUsed: true,
+  standardsStandIn: { framework: "ccss", reason: "state_pack_not_ingested" },
+  unverifiedStandards: [],
+} as const;
+
+export const objectiveCoverageLearningFixture = {
+  gradedAttempts: 6,
+  independentCorrect: 5,
+  learningStatus: "secure",
+} as const;
+
+export const classObjectiveStatusSignalMetadataFixture = {
+  subjectKey: "math",
+  objectiveId: "obj-place-fractions",
+  objectiveText: "Place fractions on a number line",
+  weekOf: "2026-12-07",
+  coverageState: "taught",
+  learningStatus: "developing",
+  coverageSource: "syllabus_unit",
+} as const;
+
+export const curriculumSourceFallbackSignalMetadataFixture = {
+  subjectKey: "math",
+  fallbackKind: "grade_level_fallback",
+  unmappedObjectiveCount: null,
+  schoolEnrolled: false,
+} as const;
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -1601,4 +1672,11 @@ export const CONTRACT_FIXTURES = {
   SubjectInstructionalContext: subjectInstructionalContextFixture,
   PlacementAreas: placementAreasFixture,
   FamilyLearningProfileViewV2_1: familyLearningProfileViewV2_1Fixture,
+  TeacherMaterialResponse: teacherMaterialResponseFixture,
+  InstructionalTargetResponse: instructionalTargetResponseFixture,
+  LearnerHistoryForGeneration: learnerHistoryForGenerationFixture,
+  CurriculumSourceHonesty: curriculumSourceHonestyFixture,
+  ObjectiveCoverageLearning: objectiveCoverageLearningFixture,
+  ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataFixture,
+  CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataFixture,
 } as const;

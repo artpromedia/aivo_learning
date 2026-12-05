@@ -284,6 +284,17 @@ def test_virginia_zip_without_sol_ingested_is_an_honest_ccss_proxy():
     assert zj["stateOrder"] is None and zj["stateStandardsIngested"] is False
     assert zj["contentSource"] == "ccss_catalogue"
     assert "stand-in" in zj["adultNotice"]  # adult-only notice, passed through
+    assert ctx["honesty"] == {
+        "state": "stand_in",
+        "fallbackUsed": False,
+        "standardsStandIn": {
+            "framework": "us-ccss",
+            "reason": VA_PROVENANCE["adultNotice"],
+        },
+        "unverifiedStandards": [],
+    }
+    assert ctx["sourceStatus"] == "standards_catalogue"
+    assert ctx["fallbackUsed"] is False
 
 
 def test_split_zip_returns_candidates_and_guesses_nothing():
@@ -314,7 +325,7 @@ def test_split_zip_ending_in_grade_fallback_says_why():
 def test_learner_leaid_is_preferred_over_the_zip():
     j = _zz_jurisdiction()
     _resolve(FakeDB(_learner(district_id="9900001")), j)
-    assert j.calls[0][2] == {"zip_code": "99001", "district_id": "9900001"}
+    assert j.calls[0][2] == {"zip_code": "99001", "district_id": "9900001", "country": "US"}
     j2 = _zz_jurisdiction()
     _resolve(FakeDB(_learner(district_id="tx-houston-isd")), j2)
     assert j2.calls[0][2]["district_id"] is None  # a slug never outranks the ZIP

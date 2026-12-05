@@ -25,7 +25,7 @@ import { resolveSessionAccess } from "@aivo/entitlement-runtime";
 import { compileLesson, LessonGenerationError, type StoredGeneratedLesson } from "./generated-studio-v1/index.js";
 import type { StudioHostKey } from "./lesson-studio-plan.js";
 import { isReserveRowEligibleForUnavailableIep } from "./generation-learner-context.js";
-import { gateServedStudioLesson, unifiedEnvelopeGatesEnabled } from "./served-lesson-gate.js";
+import { gateServedStudioLesson, studioEnvelopeGateMeasured, unifiedEnvelopeGatesEnabled } from "./served-lesson-gate.js";
 import {
   LESSON_STUDIO_SYSTEM_PROMPT_SHA256,
   createLessonStudioReserveGenerator,
@@ -59,8 +59,9 @@ import {
   type ReserveItem,
   type ReserveMatch,
 } from "./lesson-reserve.js";
+import { studioClassGroundingEnabled, studioClassGroundingFor, studioReserveGroundingMatches } from "./studio-class-grounding.js";
 import { learningRouteLog } from "../lib/route-log.js";
-import { recordReserveFill } from "../lib/metrics.js";
+import { recordEnvelopeGateMeasured, recordReserveFill } from "../lib/metrics.js";
 
 // Keep explicit reference so static checks and consumers confirm @aivo/db withTenantContext is bound.
 export { withTenantContext };
@@ -284,7 +285,9 @@ export async function fillStudioReserve(
           iep: { state: resolvedPlan.iepInForce ? "in_force" : "none", fingerprint: resolvedPlan.server.learnerContextFingerprint },
           resolvedPlan,
         },
-        safetyGateResult: { passed: gate.receipts.allPassed === true, status: gate.receipts.status, mode: decision.state },
+        // A measure-only pass is recorded in status, never as passed: only the
+        // enforced gate makes a row count as gated.
+        safetyGateResult: { passed: gate.receipts.allPassed === true && gate.receipts.status === "passed", status: gate.receipts.status, mode: decision.state },
         groundingReceipt: null,
         activityPlan: null,
         script: stored,
@@ -320,14 +323,22 @@ async function reserveGateReceipts(
   if (input.decision.state === "authored_only" || !Array.isArray(steps) || steps.length === 0) {
     return { store: true, receipts: { status: "not_reviewed", reason: "authored_reserve_record", allPassed: false } };
   }
-  if (!unifiedEnvelopeGatesEnabled()) {
+  // Audit V3: with the unified gates off and the studio gate measured, the
+  // fill runs the same gate measure-only. The row is stored either way (as it
+  // is with the gate off), but it carries the real outcome instead of
+  // "not_run", and the WS9 verdict is cached for the later serve.
+  const measured = !unifiedEnvelopeGatesEnabled() && studioEnvelopeGateMeasured();
+  if (!unifiedEnvelopeGatesEnabled() && !measured) {
     return { store: true, receipts: { status: "not_run", reason: "unified_envelope_gates_off", allPassed: false } };
   }
   let compiled;
   try {
     compiled = compileLesson(input.stored.lesson, input.resolved.plan, input.stored.generationId);
   } catch {
-    return { store: false, receipts: { status: "failed", allPassed: false }, failedGates: ["compile"] };
+    if (measured) recordEnvelopeGateMeasured({ path: "studio_reserve", outcome: "failed", failedGates: ["compile"] });
+    return measured
+      ? { store: true, receipts: { status: "measured_failed", mode: "measure_only", allPassed: false, failedGates: ["compile"] }, failedGates: ["compile"] }
+      : { store: false, receipts: { status: "failed", allPassed: false }, failedGates: ["compile"] };
   }
   const rubric = input.assignment.rubric as StudioRubric;
   const gate = await gateServedStudioLesson(tx, {
@@ -357,8 +368,26 @@ async function reserveGateReceipts(
     requiredAccommodations: input.resolved.requiredAccommodations,
     contentModel: input.stored.modelVersion ?? null,
   });
-  if (!gate.ok) return { store: false, receipts: { status: "failed", allPassed: false }, failedGates: gate.failedGates };
-  return { store: true, receipts: { status: "passed", ...(gate.envelope?.gateReceipts ?? {}), allPassed: true } };
+  if (!gate.ok) {
+    if (measured) {
+      learningRouteLog.logger.info(
+        { event: "lesson_reserve.fill_gate_measured", outcome: "failed", format: "LESSON_STUDIO_V1", failedGates: gate.failedGates },
+        "studio reserve lesson failed the envelope gate (measure-only; stored)",
+      );
+      recordEnvelopeGateMeasured({ path: "studio_reserve", outcome: "failed", failedGates: gate.failedGates });
+      return {
+        store: true,
+        receipts: { ...(gate.envelope?.gateReceipts ?? {}), status: "measured_failed", mode: "measure_only", allPassed: false, failedGates: gate.failedGates },
+        failedGates: gate.failedGates,
+      };
+    }
+    return { store: false, receipts: { status: "failed", allPassed: false }, failedGates: gate.failedGates };
+  }
+  if (measured) recordEnvelopeGateMeasured({ path: "studio_reserve", outcome: "passed" });
+  return {
+    store: true,
+    receipts: { ...(gate.envelope?.gateReceipts ?? {}), status: measured ? "measured_passed" : "passed", ...(measured ? { mode: "measure_only" } : {}), allPassed: true },
+  };
 }
 
 /** The studio reserve row an unavailable-IEP prepare may serve, and the plan it was built under. */
@@ -429,9 +458,21 @@ export async function serveStudioReserve(
 ): Promise<ServedStudioReserve | null> {
   const tenantId = input.assignment.tenantId;
   const match = studioReserveMatch(input.assignment, input.resolved, { learnerContextDigest: input.learnerContextDigest });
+  // CC6: a lesson made under other class grounding (unit, binding, teacher
+  // constraints, anchor, material) is not served for this one.
+  const grounding = studioClassGroundingEnabled()
+    ? await withReserveTenantContext(db, tenantId, (tx) =>
+        studioClassGroundingFor(tx, { tenantId, learnerId: input.assignment.learnerId, objective: input.assignment.objective as StudioObjective }),
+      )
+    : null;
   const claimed = await claimReserveItem(db, match, {
     requestKey: input.requestKey ?? null,
-    accept: (item) => (item.script as StoredGeneratedLesson | null)?.scope === match.groundingKey && (!input.accept || input.accept(item)),
+    accept: (item) => {
+      if ((item.script as StoredGeneratedLesson | null)?.scope !== match.groundingKey) return false;
+      const stored = (item.qualityGateResult as { provenance?: { classGrounding?: unknown } } | null)?.provenance?.classGrounding;
+      if (!studioReserveGroundingMatches(stored, grounding)) return "curriculum_changed";
+      return !input.accept || input.accept(item);
+    },
   });
   if (!claimed) return null;
   const item = claimed.item;

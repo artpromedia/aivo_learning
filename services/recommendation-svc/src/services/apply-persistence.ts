@@ -871,6 +871,9 @@ export async function persistAppliedRecommendation(
           details.taskId = task?.id ?? null;
           break;
         }
+        case "class_objective_update":
+        case "curriculum_setup_needed":
+          return { ok: false, reason: "informational_recommendation_has_no_apply_effect" };
         default: {
           // Compile-time exhaustiveness: adding a type without an arm here
           // is a type error, and at runtime an unknown type FAILS.

@@ -25,8 +25,9 @@
  *             content). The lesson is UNVERIFIED for semantic alignment —
  *             never reported as aligned.
  *
- * The lexicon is small and math-only on purpose: a family is added only when
- * its markers are unambiguous. Everything outside it is honestly unverified.
+ * The English lexicons cover selected math, ELA and science concepts. Each
+ * family uses specific markers. Separate lexicons keep the check focused on
+ * the reading skill when a reading lesson uses a science passage.
  */
 import type { Lesson } from "@aivo/lesson-shell";
 import type { ValidatorVerdict } from "./grounding-gates.js";
@@ -50,7 +51,7 @@ interface ConceptFamily {
   weak: readonly RegExp[];
 }
 
-const FAMILIES: readonly ConceptFamily[] = [
+const MATH_FAMILIES: readonly ConceptFamily[] = [
   {
     key: "fractions",
     strong: [
@@ -89,15 +90,82 @@ const FAMILIES: readonly ConceptFamily[] = [
   },
 ];
 
-function familiesMatching(text: string, strength: "strong" | "any"): string[] {
-  return FAMILIES.filter((f) =>
+// Sage objective teaching packs supply these markers: reading self-correction
+// (1.RF.4c), text evidence (4.RL.1), main ideas (5.RI.2) and opinion writing (4.W.1).
+const ELA_FAMILIES: readonly ConceptFamily[] = [
+  {
+    key: "ela_word_reading",
+    strong: [/\b(?:phonics|phonemes?|letter[- ]sounds?)\b/i, /\bdecod(?:e|ing) (?:unfamiliar )?words?\b/i],
+    weak: [/\bsentence context\b/i, /\bself[- ]correct(?:ion|ing)?\b/i],
+  },
+  {
+    key: "ela_text_evidence",
+    strong: [
+      /\b(?:textual evidence|text evidence|(?:evidence|clues?) (?:from|in) the (?:story|text|passage))\b/i,
+      /\b(?:story|text|passage)\b[^.?!]{0,45}\binferences?\b/i,
+      /\binferences?\b[^.?!]{0,45}\b(?:story|text|passage)\b/i,
+    ],
+    weak: [],
+  },
+  {
+    key: "ela_main_idea",
+    strong: [/\b(?:main|central) ideas?\b/i],
+    weak: [/\bsupporting details?\b/i],
+  },
+  {
+    key: "ela_opinion_writing",
+    strong: [/\bopinion (?:writing|pieces?|claims?|statements?)\b/i, /\bsupport (?:an?|your) opinion\b/i],
+    weak: [],
+  },
+];
+
+// Spark's plant/animal cells and ecosystems matter/energy concept bundles.
+// Ambiguous terms such as "cell", "consumer" and "producer" do not indicate drift.
+const SCIENCE_FAMILIES: readonly ConceptFamily[] = [
+  {
+    key: "science_cell_structure",
+    strong: [
+      /\b(?:plant|animal) cells?\b/i,
+      /\bcell (?:membranes?|walls?)\b/i,
+      /\b(?:organelles?|mitochondri(?:a|on)|chloroplasts?)\b/i,
+    ],
+    weak: [/\bnucle(?:us|i)\b/i],
+  },
+  {
+    key: "science_ecosystems",
+    strong: [/\b(?:ecosystems?|food webs?|decomposers?)\b/i, /\bmatter (?:cycles?|cycling)\b/i],
+    weak: [/\b(?:energy flow|producers?|consumers?)\b/i],
+  },
+];
+
+const ENGLISH_LEXICONS = [MATH_FAMILIES, ELA_FAMILIES, SCIENCE_FAMILIES];
+
+function lexiconForSubject(subject: string): readonly ConceptFamily[] | undefined {
+  switch (subject.trim().toLowerCase()) {
+    case "math":
+    case "mathematics":
+      return MATH_FAMILIES;
+    case "ela":
+    case "english language arts":
+    case "reading":
+    case "reading & language":
+    case "reading & writing":
+    case "writing":
+      return ELA_FAMILIES;
+    case "science":
+      return SCIENCE_FAMILIES;
+  }
+}
+
+function familiesMatching(families: readonly ConceptFamily[], text: string, strength: "strong" | "any"): string[] {
+  return families.filter((f) =>
     (strength === "strong" ? f.strong : [...f.strong, ...f.weak]).some((p) => p.test(text)),
   ).map((f) => f.key);
 }
 
 /** Concept families NAMED in `text` (strong vocabulary only). */
 export function conceptFamiliesIn(text: string): string[] {
-  return familiesMatching(text, "strong");
+  return ENGLISH_LEXICONS.flatMap((families) => familiesMatching(families, text, "strong"));
 }
 
 function stepText(step: Record<string, unknown>): string {
@@ -131,6 +199,8 @@ export interface ObjectiveAlignmentInput {
    * text — they are exactly what this gate refuses to take as evidence.
    */
   referenceTexts: readonly (string | null | undefined)[];
+  /** The request's subject, when available. An unsupported subject has no lexicon. */
+  subject?: string | null;
   /** Language of the lesson text; the lexicon is English-only. */
   locale?: string | null;
   version: string;
@@ -149,9 +219,17 @@ export function runObjectiveAlignmentGate(input: ObjectiveAlignmentInput): Valid
   }
   const reference = input.referenceTexts.filter((t): t is string => typeof t === "string" && t.trim().length > 0);
   if (reference.length === 0) return unverified("the request carried no objective or skill text to compare against");
+  const subjectLexicon = input.subject == null ? null : lexiconForSubject(input.subject);
+  if (subjectLexicon === undefined) return unverified("the requested subject has no concept lexicon");
   // The request must NAME a concept; notation alone is not a requested concept.
-  const requested = familiesMatching(reference.join(" . "), "strong");
-  if (requested.length === 0) return unverified("the requested objective names no concept family this check recognises");
+  const referenceText = reference.join(" . ");
+  const candidates = (subjectLexicon ? [subjectLexicon] : ENGLISH_LEXICONS)
+    .map((families) => ({ families, requested: familiesMatching(families, referenceText, "strong") }))
+    .filter(({ requested }) => requested.length > 0);
+  const candidate = candidates[0];
+  if (!candidate) return unverified("the requested objective names no concept family this check recognises");
+  if (candidates.length > 1) return unverified("the request names concept families from more than one subject");
+  const { families, requested } = candidate;
 
   const steps = (input.lesson.steps as unknown as Array<Record<string, unknown>>) ?? [];
   const scored = steps.filter(isScored);
@@ -161,9 +239,9 @@ export function runObjectiveAlignmentGate(input: ObjectiveAlignmentInput): Valid
   const scoredCounts = new Map<string, number>();
   for (const step of steps) {
     const text = stepText(step);
-    for (const k of familiesMatching(text, "any")) all.add(k);
+    for (const k of familiesMatching(families, text, "any")) all.add(k);
     if (!isScored(step)) continue;
-    for (const k of familiesMatching(text, "strong")) scoredCounts.set(k, (scoredCounts.get(k) ?? 0) + 1);
+    for (const k of familiesMatching(families, text, "strong")) scoredCounts.set(k, (scoredCounts.get(k) ?? 0) + 1);
   }
   const shared = requested.filter((k) => all.has(k));
   if (shared.length > 0) {

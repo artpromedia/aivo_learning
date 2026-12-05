@@ -1656,6 +1656,9 @@
       "countryLabel": "Pays",
       "countryPlaceholder": "Code à deux lettres, ex. FR",
       "countryInvalid": "Saisissez le code à deux lettres de votre pays",
+      "regionLabel": "Région ou province (facultatif)",
+      "regionPlaceholder": "p. ex. Ontario, Angleterre, Lagos",
+      "regionInvalid": "Saisissez une région ou province valide (100 caractères maximum)",
       "districtTitle": "Dans quel district scolaire est {name} ?",
       "districtBody": "Votre code ZIP couvre plusieurs districts scolaires. Choisissez celui de l'école de {name}.",
       "confirmTitle": "Est-ce le district scolaire de {name} ?",
@@ -8677,7 +8680,60 @@
         "district_changed": "District modifié",
         "unknown": "Dossier de l’établissement mis à jour"
       },
-      "unknownCode": "Code : {code}"
+      "unknownCode": "Code : {code}",
+      "homeUpload": {
+        "title": "Programme à domicile",
+        "subtitle": "Importez ou collez un programme pour {name}. Vous vérifierez les unités extraites avant que les leçons ne le suivent.",
+        "schoolEnrolledNotice": "{name} est inscrit dans un établissement scolaire : les leçons suivent donc le programme scolaire ou de l'enseignant.",
+        "inputModeLabel": "Comment ajouter votre programme à domicile",
+        "modeFile": "Importer un fichier",
+        "modePaste": "Coller le texte du programme",
+        "subjectLabel": "Matière",
+        "titleLabel": "Titre du plan",
+        "titlePlaceholder": "p. ex. Maths CM1 à la maison",
+        "fileLabel": "Fichier du programme",
+        "fileHint": "PDF, Word (.docx), texte, CSV ou image jusqu'à 25 Mo.",
+        "pasteLabel": "Collez les unités et objectifs",
+        "pastePlaceholder": "Unité 1 : Fractions\n- Comparer des fractions de dénominateurs différents",
+        "reviewBeforeLessonsNote": "Les brouillons n'orientent pas les leçons de {name} tant que vous ne les avez pas vérifiés et publiés.",
+        "uploadCta": "Importer et analyser",
+        "uploading": "Import en cours…",
+        "uploadedToast": "Programme à domicile importé et mis en file d'analyse.",
+        "uploadFailedTitle": "L'import a échoué",
+        "uploadFailed": "Impossible d'importer votre programme à domicile pour le moment.",
+        "scanPendingBody": "Votre fichier attend une vérification de sécurité avant d'être analysé.",
+        "parseQueuedBody": "Votre fichier est en cours d'analyse en unités et objectifs. Actualisez une fois terminé pour vérifier et publier.",
+        "retryParse": "Réessayer l'analyse",
+        "parseQueuedToast": "L'analyse a été remise en file d'attente.",
+        "retryParseFailed": "Impossible de relancer l'analyse maintenant.",
+        "refreshDrafts": "Vérifier le brouillon",
+        "versionsHeading": "Vos versions du programme à domicile",
+        "statusDraft": "Brouillon — à vérifier",
+        "statusPublished": "Publié",
+        "reviewDraftCta": "Vérifier et publier",
+        "viewPublishedCta": "Voir les unités",
+        "archiveCta": "Archiver",
+        "reviewTitle": "Vérifier le programme à domicile",
+        "reviewErrorTitle": "Impossible de mettre à jour le programme",
+        "loadVersionFailed": "Impossible de charger ce brouillon.",
+        "untitledUnit": "Unité sans titre",
+        "unitTitleLabel": "Unité {n}",
+        "removeUnit": "Supprimer l'unité",
+        "objectivesLabel": "Objectifs d'apprentissage",
+        "objectiveItemLabel": "Objectif {n}",
+        "removeObjective": "Supprimer l'objectif",
+        "addObjective": "Ajouter un objectif",
+        "addUnit": "Ajouter une unité",
+        "savedToast": "Brouillon enregistré.",
+        "saveFailed": "Impossible d'enregistrer vos modifications.",
+        "publishCta": "Publier pour {name}",
+        "publishedToast": "Programme à domicile publié pour {name}.",
+        "publishFailed": "Impossible de publier ce programme à domicile.",
+        "archiveConfirmTitle": "Archiver ce programme à domicile ?",
+        "archiveConfirmBody": "Les leçons de {name} ne suivront plus cette version. L'historique d'apprentissage reste intact.",
+        "archivedToast": "Programme à domicile archivé.",
+        "archiveFailed": "Impossible d'archiver ce programme à domicile."
+      }
     },
     "readiness": {
       "title": "Préparation du bilan initial",
@@ -10724,7 +10780,8 @@
         "parsed": "Analysé",
         "infected": "Rejeté par l’analyse anti-malware",
         "download": "Télécharger",
-        "empty": "Aucun document source pour le moment."
+        "empty": "Aucun document source pour le moment.",
+        "reupload": "Téléverser à nouveau"
       },
       "conflict": {
         "title": "Quelle version voulez-vous ?",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "Aucun programme pour le moment — importez-en un ou rédigez-le pour commencer."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# brouillon de programme attend une vérification} other {# brouillons de programme attendent une vérification}}",
+        "needsReviewBody": "Les brouillons n'orientent pas les leçons tant que vous ne les avez pas vérifiés et publiés.",
+        "needsReviewCta": "Vérifier maintenant",
+        "parseFailedTitle": "{count, plural, one {# fichier importé n'a pas pu être analysé} other {# fichiers importés n'ont pas pu être analysés}}",
+        "parseFailedBody": "Réessayez l'analyse ou importez une copie plus lisible afin d'extraire les objectifs de la classe."
+      },
+      "mappings": {
+        "title": "Correspondances de compétences des objectifs",
+        "needsAttention": "{count, plural, one {# objectif attend une correspondance confirmée avant d'orienter les leçons.} other {# objectifs attendent une correspondance confirmée avant d'orienter les leçons.}}",
+        "unmappedHint": "Aucune compétence correspondante n'a été trouvée automatiquement. Les leçons restent en pratique libre tant que cet objectif n'est pas associé.",
+        "proposedLabel": "Compétence proposée",
+        "statusProposed": "À confirmer",
+        "statusUnmapped": "À associer",
+        "statusConfirmed": "Confirmé",
+        "statusNoMatch": "Pratique uniquement",
+        "confidence": "{percent} % de correspondance",
+        "confirmAll": "Confirmer toutes les propositions ({count})",
+        "confirmSelected": "Confirmer la sélection ({count})",
+        "confirming": "Confirmation…",
+        "confirmedToast": "{count, plural, one {# correspondance d'objectif confirmée.} other {# correspondances d'objectifs confirmées.}}",
+        "confirmFailed": "Impossible de confirmer les correspondances sélectionnées.",
+        "loadFailed": "Impossible de charger les correspondances d'objectifs pour le moment.",
+        "unverifiedTitle": "Codes de référentiel non vérifiés",
+        "unverifiedBody": "Ces codes n'ont pas été trouvés dans le catalogue vérifié. Ils n'orientent pas les leçons tant qu'ils ne sont pas corrigés ou associés à une compétence :"
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "Cette file affiche uniquement les révisions en attente. Les révisions déjà décidées ne sont pas disponibles ici.",
       "confirmed": "Confirmée",
       "rejected": "Rejetée"
+    },
+    "objectiveCoverage": {
+      "navLink": "Couverture des objectifs",
+      "title": "Couverture des objectifs",
+      "subtitle": "Consultez comment les objectifs de la semaine ont été enseignés et ce que les élèves ont démontré en autonomie.",
+      "backToCurriculum": "Retour au programme",
+      "noClassesTitle": "Aucune classe pour l'instant",
+      "noClassesBody": "Dès qu'une classe est active, vous pourrez suivre ici la couverture hebdomadaire des objectifs.",
+      "noObjectiveTitle": "Aucun objectif de classe prévu cette semaine",
+      "noObjectiveBody": "Publiez une unité datée ou ajoutez un plan hebdomadaire pour suivre la couverture.",
+      "manageCurriculumCta": "Ouvrir l'espace programme",
+      "noStudentsBody": "Aucun élève actif n'est inscrit dans cette classe.",
+      "weekWindow": "Semaine du {start} – {end}",
+      "privacyClassNote": "La vue classe affiche uniquement des totaux — aucun nom d'élève ni niveau de présentation.",
+      "privacyStudentNote": "Le niveau de présentation n'apparaît que dans la cellule « En progression vers » de l'élève.",
+      "classSummaryTitle": "Résumé de couverture de la classe",
+      "studentMatrixTitle": "Couverture par élève",
+      "steeringActive": "Guide les leçons",
+      "steeringPracticeOnly": "Pratique uniquement (non associé)",
+      "inProgress": "En cours",
+      "deliveryBandLabel": "Niveau de présentation : {band}",
+      "controls": {
+        "classroom": "Classe",
+        "subject": "Matière",
+        "week": "Semaine du",
+        "viewMode": "Mode d'affichage",
+        "byClass": "Par classe",
+        "byStudent": "Par élève"
+      },
+      "source": {
+        "weeklyPlan": "Plan hebdomadaire",
+        "syllabusUnit": "Unité publiée du programme"
+      },
+      "states": {
+        "taught": "Enseigné",
+        "building_toward": "En progression vers",
+        "practice_only": "Pratique uniquement",
+        "not_started": "Non commencé"
+      },
+      "learning": {
+        "secure": "Acquis",
+        "developing": "En cours d'acquisition",
+        "insufficient_evidence": "Preuves insuffisantes",
+        "evidenceCount": "{independent} sur {attempts} en autonomie"
+      },
+      "columns": {
+        "student": "Élève"
+      }
     }
   },
   "marketing": {

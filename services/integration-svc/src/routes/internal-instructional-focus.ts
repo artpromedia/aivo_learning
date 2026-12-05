@@ -30,6 +30,12 @@ import type { FastifyInstance } from "fastify";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import {
+  capTeacherMaterial,
+  sanitizeTeacherMaterialText,
+  teacherMaterialContentHash,
+  type TeacherMaterialExcerpt,
+} from "@aivo/aivo-intelligence-contracts";
+import {
   externalClassworkItems,
   externalContentAlignments,
   learnerInstructionalQueue,
@@ -47,6 +53,36 @@ async function requireServiceToken(req: any, reply: any) {
   if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
+}
+
+function plainClassworkText(value: string): string {
+  return sanitizeTeacherMaterialText(
+    value
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, " ")
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/\[([^\]]+)\]\((?:https?:\/\/|www\.)[^)]+\)/gi, "$1")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\b(?:https?:\/\/|www\.)[^\s<)]+/gi, " "),
+  );
+}
+
+function classworkMethodMaterial(item: any, alignment: any): TeacherMaterialExcerpt[] | undefined {
+  if (!item || alignment?.machineState !== "ALIGNED" || typeof item.description !== "string") return undefined;
+  const text = plainClassworkText(item.description);
+  if (!text) return undefined;
+  const section = plainClassworkText(String(item.title ?? "")).replace(/\s+/g, " ").slice(0, 80) || null;
+  const excerpts = capTeacherMaterial([
+    {
+      kind: "method",
+      text,
+      anchor: { documentId: String(item.id), page: null, section },
+      unitId: String(item.id),
+      objectiveId: null,
+      contentHash: teacherMaterialContentHash(text),
+    },
+  ]);
+  return excerpts.length > 0 ? excerpts : undefined;
 }
 
 export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, db: any): void {
@@ -78,6 +114,7 @@ export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, d
       } catch {
         tenantId = null;
       }
+      if (!tenantId) return { learnerId, focusEnabled: false, entries: [] };
 
       const syncFlags = await resolveTenantSyncFlags(db, tenantId);
       if (!syncFlags.classroomSync || !syncFlags.classroomSyncFocus) {
@@ -94,14 +131,21 @@ export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, d
         .from(learnerInstructionalQueue)
         .leftJoin(
           externalClassworkItems,
-          eq(learnerInstructionalQueue.classworkItemId, externalClassworkItems.id),
+          and(
+            eq(learnerInstructionalQueue.classworkItemId, externalClassworkItems.id),
+            eq(externalClassworkItems.tenantId, tenantId),
+          ),
         )
         .leftJoin(
           externalContentAlignments,
-          eq(learnerInstructionalQueue.alignmentId, externalContentAlignments.id),
+          and(
+            eq(learnerInstructionalQueue.alignmentId, externalContentAlignments.id),
+            eq(externalContentAlignments.tenantId, tenantId),
+          ),
         )
         .where(
           and(
+            eq(learnerInstructionalQueue.tenantId, tenantId),
             eq(learnerInstructionalQueue.learnerId, learnerId),
             inArray(learnerInstructionalQueue.sourceType, [
               "EXTERNAL_ASSIGNMENT",
@@ -128,20 +172,29 @@ export function registerInternalInstructionalFocusRoutes(app: FastifyInstance, d
       return {
         learnerId,
         focusEnabled,
-        entries: rows.map(({ entry, item }: any) => ({
-          id: entry.id,
-          sourceType: entry.sourceType,
-          priority: entry.priority,
-          priorityReason: entry.priorityReason,
-          state: entry.state,
-          dueAt: entry.dueAt,
-          availableAt: entry.availableAt,
-          selectedAt: entry.selectedAt,
-          item: item
-            ? { id: item.id, title: item.title, itemKind: item.itemKind, alternateUrl: item.alternateUrl }
-            : null,
-          provenance: entry.provenance,
-        })),
+        entries: rows.map(({ entry, item, alignment }: any) => {
+          const teacherMaterial = classworkMethodMaterial(item, alignment);
+          return {
+            id: entry.id,
+            sourceType: entry.sourceType,
+            priority: entry.priority,
+            priorityReason: entry.priorityReason,
+            state: entry.state,
+            dueAt: entry.dueAt,
+            availableAt: entry.availableAt,
+            selectedAt: entry.selectedAt,
+            item: item
+              ? {
+                  id: item.id,
+                  title: item.title,
+                  itemKind: item.itemKind,
+                  alternateUrl: item.alternateUrl,
+                  ...(teacherMaterial ? { teacherMaterial } : {}),
+                }
+              : null,
+            provenance: entry.provenance,
+          };
+        }),
       };
     },
   );
