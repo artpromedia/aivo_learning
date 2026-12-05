@@ -10859,6 +10859,70 @@
                           ]
                         }
                       }
+                    },
+                    "subjects": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "required": [
+                          "honesty"
+                        ],
+                        "properties": {
+                          "state": {
+                            "type": "string"
+                          },
+                          "honesty": {
+                            "type": "object",
+                            "required": [
+                              "state",
+                              "standardsStandIn"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "state": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "aligned",
+                                      "label_only",
+                                      "stand_in",
+                                      "fallback"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "standardsStandIn": {
+                                "anyOf": [
+                                  {
+                                    "type": "object",
+                                    "required": [
+                                      "framework",
+                                      "reason"
+                                    ],
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "framework": {
+                                        "type": "string"
+                                      },
+                                      "reason": {
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
                     }
                   }
                 }

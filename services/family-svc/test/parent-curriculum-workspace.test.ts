@@ -226,6 +226,10 @@ test("DV3 hub: parent-home verdict is disabled when the feature flag is off", { 
     eligible: false,
     reason: "flag_off",
   });
+  assert.deepEqual(response.json().subjects[0].honesty, {
+    state: null,
+    standardsStandIn: null,
+  });
   process.env.CURRICULUM_PARENT_HOMESCHOOL_ENABLED = oldFlag ?? "true";
 });
 

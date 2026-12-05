@@ -175,8 +175,8 @@ test("a break day without a live assignment never claims a connection", () => {
     derive({ context: skillGraphBreak("district_curriculum", null), request: { status: "SENT" } }),
     "TEACHER_REQUESTED",
   );
-  // A standards-only source stays standards-only through the break.
-  assert.equal(derive({ context: skillGraphBreak("jurisdictional_curriculum") }), "STANDARDS_ALIGNED");
+  // Pre-CX7 contexts without an honesty verdict never claim alignment.
+  assert.equal(derive({ context: skillGraphBreak("jurisdictional_curriculum") }), "ALIGNMENT_UNVERIFIED");
   // The same unpinned context on a school day (no breakTarget) is not a
   // published connection either.
   assert.equal(
@@ -190,12 +190,59 @@ test("scheduled / expired-only assignment windows derive SCHEDULED / STALE_OR_EX
   assert.equal(derive({ expiredOnly: true }), "STALE_OR_EXPIRED");
 });
 
-test("standards-only sources derive STANDARDS_ALIGNED", () => {
+test("standards-only sources use honest states for jurisdictional and homeschool contexts", () => {
+  const alignedHonesty = {
+    state: "aligned",
+    fallbackUsed: false,
+    standardsStandIn: null,
+    unverifiedStandards: ["unverified-code"],
+  };
+  for (const curriculumSource of ["jurisdictional_curriculum", "homeschool_framework"]) {
+    const context = { curriculumSource, framework: "CCSS" };
+    assert.equal(derive({ context: { ...context, honesty: alignedHonesty } }), "STANDARDS_ALIGNED");
+    assert.equal(
+      derive({ context: { ...context, honesty: { ...alignedHonesty, state: "label_only", fallbackUsed: true } } }),
+      "LABEL_ONLY",
+    );
+    assert.equal(
+      derive({
+        context: {
+          ...context,
+          honesty: {
+            ...alignedHonesty,
+            state: "stand_in",
+            fallbackUsed: true,
+            standardsStandIn: { framework: "CCSS", reason: "jurisdiction unavailable" },
+          },
+        },
+      }),
+      "STANDARDS_STAND_IN",
+    );
+    assert.equal(
+      derive({ context: { ...context, honesty: { ...alignedHonesty, state: "fallback", fallbackUsed: true } } }),
+      "FALLBACK",
+    );
+    assert.equal(
+      derive({
+        context: {
+          curriculumSource,
+          honesty: { ...alignedHonesty, state: "fallback", fallbackUsed: true },
+        },
+      }),
+      "NO_MATCH",
+    );
+    assert.equal(derive({ context }), "ALIGNMENT_UNVERIFIED");
+  }
   assert.equal(
-    derive({ context: { curriculumSource: "jurisdictional_curriculum", framework: "CCSS" } }),
-    "STANDARDS_ALIGNED",
+    derive({
+      context: {
+        curriculumSource: "jurisdictional_curriculum",
+        framework: "CCSS",
+        honesty: { ...alignedHonesty, fallbackUsed: true },
+      },
+    }),
+    "ALIGNMENT_UNVERIFIED",
   );
-  assert.equal(derive({ context: { curriculumSource: "homeschool_framework" } }), "STANDARDS_ALIGNED");
 });
 
 test("no context derives NO_MATCH; grade-level fallback with a framework derives FALLBACK", () => {
