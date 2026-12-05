@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "无法保存该辅助尝试。",
         "title": "学习支持",
-        "sub": "阅读障碍、言语、专注力和社会情感学习支持会与学习后端同步。",
+        "sub": "练习阅读、说话、专注和表达感受。",
         "dyslexia": "阅读",
         "slp": "言语",
         "ef": "专注",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "言语练习已保存。",
         "focusStepUpdated": "专注步骤已更新。",
         "emotionCheckInSaved": "“{emotion}”签到已保存。",
-        "masteryToGate": "距离{gate}关卡还有 {pct}%",
         "blend": "拼读 {sound}",
         "gotIt": "学会了",
         "practiceAgain": "再练一次",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "已记录 {trials} 次练习",
         "recordTrial": "记录练习",
         "ok": "完成",
-        "howAreYouFeeling": "你现在感觉怎么样？"
+        "howAreYouFeeling": "你现在感觉怎么样？",
+        "speechUnavailable": "说话练习暂时还不能保存尝试。继续大声练习吧！"
       },
       "teacherHome": {
         "sourceDistrict": "学区",

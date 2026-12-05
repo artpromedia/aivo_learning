@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "Impossible d'enregistrer cette tentative de soutien.",
         "title": "Aides à l'apprentissage",
-        "sub": "Les aides pour la dyslexie, la parole, la concentration et l'apprentissage socio-émotionnel se synchronisent avec le backend d'apprentissage.",
+        "sub": "Entraîne-toi à lire, parler, te concentrer et dire ce que tu ressens.",
         "dyslexia": "Lecture",
         "slp": "Parole",
         "ef": "Concentration",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "Essai de parole enregistré.",
         "focusStepUpdated": "Étape de concentration mise à jour.",
         "emotionCheckInSaved": "Bilan « {emotion} » enregistré.",
-        "masteryToGate": "{pct}% jusqu'au palier {gate}",
         "blend": "Assemble {sound}",
         "gotIt": "Compris",
         "practiceAgain": "S'entraîner encore",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials} essais enregistrés",
         "recordTrial": "Enregistrer l'essai",
         "ok": "OK",
-        "howAreYouFeeling": "Comment te sens-tu ?"
+        "howAreYouFeeling": "Comment te sens-tu ?",
+        "speechUnavailable": "L’entraînement à la parole ne peut pas encore enregistrer tes essais. Continue à t’entraîner à voix haute !"
       },
       "teacherHome": {
         "sourceDistrict": "Secteur",

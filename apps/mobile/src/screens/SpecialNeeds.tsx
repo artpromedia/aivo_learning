@@ -35,11 +35,12 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
     if (result.status === "success" && result.data) setData(result.data);
   }, [result.status, result.data]);
 
-  const record = async (payload: Parameters<typeof api.recordSpecialNeeds>[1], message: string) => {
+  const record = async (payload: Parameters<typeof api.recordSpecialNeeds>[1], message: string | ((next: Partial<SpecialNeedsData>) => string)) => {
     const res = await api.recordSpecialNeeds(learnerId, payload);
     if (res.status === "success" && res.data) {
-      setData((prev) => (prev ? { ...prev, ...res.data } : prev));
-      setBanner(message);
+      const next = res.data as Partial<SpecialNeedsData>;
+      setData((prev) => (prev ? { ...prev, ...next } : prev));
+      setBanner(typeof message === "function" ? message(next) : message);
     } else {
       setBanner(errorText(res.error, t("saveError")));
     }
@@ -62,7 +63,7 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
         {(d) => (
           <View style={tablet ? s.twoCol : undefined}>
             {mode === "dyslexia" ? <Dyslexia data={d!.dyslexia} onRecord={(correct) => void record({ mode: "dyslexia", correct }, correct ? t("readingAttemptSaved") : t("practiceAttemptSaved"))} /> : null}
-            {mode === "slp" ? <Slp learnerId={learnerId} data={d!.slp} onRecord={() => void record({ mode: "slp" }, t("speechTrialSaved"))} /> : null}
+            {mode === "slp" ? <Slp learnerId={learnerId} data={d!.slp} onRecord={() => void record({ mode: "slp" }, (next) => (next.slp?.scoringAvailable ? t("speechTrialSaved") : t("speechUnavailable")))} /> : null}
             {mode === "ef" ? <Ef data={d!.ef} onRecord={(step) => void record({ mode: "ef", step }, t("focusStepUpdated"))} /> : null}
             {mode === "sel" ? <Sel data={d!.sel} onRecord={(emotion) => void record({ mode: "sel", emotion }, t("emotionCheckInSaved", { emotion }))} /> : null}
           </View>
@@ -76,10 +77,6 @@ function Dyslexia({ data, onRecord }: { data: SpecialNeedsData["dyslexia"]; onRe
   const t = useTranslations("mobile.pages.specialNeeds");
   return (
     <Card>
-      <View style={s.rowBetween}>
-        <Tag label={data.skillLabel} tone="info" />
-        <Text style={s.meta}>{t("masteryToGate", { pct: data.masteryPct, gate: data.gate })}</Text>
-      </View>
       <Text style={s.cardTitle}>{t("blend", { sound: data.sound })}</Text>
       <View style={s.soundRow}>
         {data.letters.map((letter, index) => <View key={`${letter}-${index}`} style={s.soundBox}><Text style={s.soundText}>{letter}</Text></View>)}
@@ -118,7 +115,11 @@ function Slp({ learnerId, data, onRecord }: { learnerId: string; data: SpecialNe
           </Text>
         </View>
       ) : null}
-      <Pressable onPress={onRecord} style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>{t("recordTrial")}</Text></Pressable>
+      {data.scoringAvailable ? (
+        <Pressable onPress={onRecord} accessibilityRole="button" style={[s.action, s.primary, { marginTop: 14 }]}><Text style={s.primaryText}>{t("recordTrial")}</Text></Pressable>
+      ) : (
+        <Text style={s.meta} testID="slp-unavailable">{t("speechUnavailable")}</Text>
+      )}
     </Card>
   );
 }
@@ -171,7 +172,6 @@ const s = StyleSheet.create({
   tabText: { color: C.muted, fontWeight: "800", fontSize: 13 },
   tabTextOn: { color: C.white },
   twoCol: { maxWidth: 760 },
-  rowBetween: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 8 },
   cardTitle: { fontFamily: FONT.headingMd, fontSize: 21, color: C.ink, marginTop: 12 },
   meta: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 3 },
   soundRow: { flexDirection: "row", gap: 10, marginTop: 16 },

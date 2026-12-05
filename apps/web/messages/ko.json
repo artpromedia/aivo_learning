@@ -23698,7 +23698,7 @@
       "specialNeeds": {
         "saveError": "해당 지원 시도를 저장할 수 없습니다.",
         "title": "학습 지원",
-        "sub": "난독증, 언어, 집중, SEL 지원이 학습 백엔드와 동기화됩니다.",
+        "sub": "읽기, 말하기, 집중, 감정을 연습해요.",
         "dyslexia": "읽기",
         "slp": "언어",
         "ef": "집중",
@@ -23708,7 +23708,6 @@
         "speechTrialSaved": "언어 시도가 저장되었습니다.",
         "focusStepUpdated": "집중 단계가 업데이트되었습니다.",
         "emotionCheckInSaved": "{emotion} 체크인이 저장되었습니다.",
-        "masteryToGate": "{gate} 관문까지 {pct}%",
         "blend": "{sound} 소리 합치기",
         "gotIt": "알겠어요",
         "practiceAgain": "다시 연습하기",
@@ -23716,7 +23715,8 @@
         "trialsRecorded": "{trials}회 시도 기록됨",
         "recordTrial": "시도 기록하기",
         "ok": "완료",
-        "howAreYouFeeling": "지금 기분이 어때요?"
+        "howAreYouFeeling": "지금 기분이 어때요?",
+        "speechUnavailable": "말하기 연습은 아직 시도를 저장할 수 없어요. 소리 내어 계속 연습해요!"
       },
       "teacherHome": {
         "sourceDistrict": "교육구",
