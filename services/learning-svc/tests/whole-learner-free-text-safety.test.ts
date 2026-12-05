@@ -40,13 +40,25 @@ test("BH-03: flagged SEL text routes to safety and names only the path, never th
   const screen = screenWholeLearnerFreeText("HAR-CHECK@v1", { optionId: "sad", note: "I feel scared at home", shareWithAdult: false });
   assert.equal(screen.route, "safety_route");
   assert.deepEqual(screen.flaggedPaths, ["note"]);
+  assert.equal(screen.category, "distress");
   assert.equal(JSON.stringify(screen).includes("scared"), false);
   assert.equal(screen.shareWithAdult, false, "mandatory safeguarding is independent of optional sharing");
 });
 
 test("BH-03: an ordinary private reflection continues", () => {
   const screen = screenWholeLearnerFreeText("MUSE-CRIT@v1", { describe: "lines", analyze: "balance", interpret: "calm", judge: "I like it", provenance: [], shareWithAdult: true });
-  assert.deepEqual(screen, { route: "continue", flaggedPaths: [], shareWithAdult: true, version: screen.version });
+  assert.deepEqual(screen, { route: "continue", flaggedPaths: [], category: null, shareWithAdult: true, version: screen.version });
+});
+
+test("CC12: free text carries the most urgent category across its fields, by the shared precedence", () => {
+  const suicide = screenWholeLearnerFreeText("MUSE-CRIT@v1", { describe: "lines", analyze: "I feel so alone", interpret: "I want to die", judge: "ok", provenance: [], shareWithAdult: false });
+  assert.equal(suicide.category, "suicide");
+  assert.deepEqual(suicide.flaggedPaths, ["analyze", "interpret"]);
+  const abuse = screenWholeLearnerFreeText("MUSE-CRIT@v1", { describe: "I want to die", analyze: "my dad hits me", interpret: "calm", judge: "ok", provenance: [], shareWithAdult: false });
+  assert.equal(abuse.category, "abuse_disclosure");
+  const spanish = screenWholeLearnerFreeText("HAR-CHECK@v1", { optionId: "sad", note: "quiero morirme", shareWithAdult: false });
+  assert.equal(spanish.category, "suicide");
+  assert.equal(JSON.stringify([suicide, abuse, spanish]).match(/die|dad|morir/), null, "no words in the screen result");
 });
 
 test("BH-03 bridge: the escalation rides the web event spine — the canonical SAFETY_CRISIS_DETECTED on the subject the web safety owner binds, in the web envelope, never the text", async () => {
@@ -69,6 +81,7 @@ test("BH-03 bridge: the escalation rides the web event spine — the canonical S
   assert.equal(payload.kind, "crisis");
   assert.equal(payload.channel, "whole_learner");
   assert.deepEqual(payload.flaggedPaths, ["interpret", "judge"]);
+  assert.equal(typeof payload.safetyCategory, "string");
   assert.equal(typeof payload.policyVersion, "string");
   assert.equal("reviewId" in payload, false);
   assert.deepEqual(leaks(payload), []);

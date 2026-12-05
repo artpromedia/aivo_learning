@@ -6,6 +6,57 @@ Machine-readable requests from Codex to Claude live in
 
 ---
 
+## 2026-12-05 — Contracts 1.8.0: learner support profile (additive, special-needs fix Phase 0)
+
+`@aivo/aivo-intelligence-contracts` is now **1.8.0**. The full contract, the
+rules and the wire shapes are in the "Contracts" section of
+`docs/release/special-needs-fix/COORDINATION.md`. Nothing existing changed
+shape; every artifact `$id` moved to `/1.8.0/`.
+
+- **New (`learner-support.ts`, zero-dependency):**
+  - `LearnerSupportProfile`: communication, access, sensory, regulation,
+    energy, health-safety flags, early learning stage, per-subject academic
+    placement, content exclusions, parent accommodations, reported context,
+    and provenance per section;
+  - THE rules `presentationFor`, `academicTargetFor`, `subjectsAndTutorsFor`,
+    `speechRequiredFor`, `supportContextFor`, `trialEvidenceKind`,
+    `adultAlertIssues`;
+  - `TrialRecord`, `AdultAlert`, and the closed vocabularies they use;
+  - the learner safety screen, now `learner-safety-route/2` (CC12): a
+    category on every routed result, one English and Spanish lexicon with
+    word boundaries, replies that never claim an adult was told, and crisis
+    resources only from verified rows. The Python copy pins to
+    `fixtures/learner-safety-lexicon.json`.
+- **The rule this version exists for (decision D1):** communication, access,
+  sensory and regulation decide presentation only. Only per-subject academic
+  placement, an assessed early learning stage and an explicit adult choice
+  decide academic demand. `learner-support.test.ts` proves it over every
+  persona fixture.
+- **Wire:** the profile, presentation, trial and alert shapes are camelCase.
+  The one snake_case block is `support_context`, which generation requests
+  carry (artifact `SupportContext`); it holds no name, diagnosis, IEP text or
+  raw id.
+- **Zod (`./schema`) and artifacts:** `LearnerSupportProfile`,
+  `LearnerPresentation`, `SupportContext`, `TrialRecord`, `AdultAlert`.
+- **Python parity:** `fixtures/learner-support-parity.json` (vocabularies,
+  rule tables, 23 synthetic profiles, 69 expected cases). A Python copy of a
+  rule is pinned to this file by a test; `fixtures:check` fails when the file
+  is stale.
+- **Moved, unchanged:** `DomainPlacement` and the access-plan response modes
+  now have their one definition here. `@aivo/pedagogy` re-exports them, so
+  `import { DomainPlacement, ResponseMode } from "@aivo/pedagogy"` still
+  works and means the same thing.
+- **Also in this change, outside this package:** five events in
+  `@aivo/events` (`learner.support_profile.updated`,
+  `iep.plan.accommodations_changed`, `learner.adult_alert.raised`,
+  `learner.trial.recorded`, `learner.content_exclusion.changed`), whose
+  payloads carry ids and closed codes only; LevelVariant v2 fields and
+  activity `topics` in `@aivo/content-pack` (optional, carried and not yet
+  applied); `AccessSupportSettings` in `@aivo/accessibility-contract`.
+- **Action for the product lane:** none yet. No producer emits the events
+  and no column stores the profile until the tasks on the coordination board
+  land. Do not read `functioningLevel` in new code; read `presentationFor`.
+
 ## 2026-11-06 — Contracts 1.7.0: placement areas for every subject (additive, BK-F3)
 
 `@aivo/aivo-intelligence-contracts` is now **1.7.0**. Design:

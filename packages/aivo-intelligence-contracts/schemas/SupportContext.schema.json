@@ -1,0 +1,240 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.8.0/SupportContext.schema.json",
+  "contractVersion": "1.8.0",
+  "$ref": "#/definitions/SupportContext",
+  "definitions": {
+    "SupportContext": {
+      "type": "object",
+      "properties": {
+        "communication_modes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "speech",
+              "speech_limited",
+              "aac_symbols",
+              "aac_text",
+              "sign",
+              "tactile",
+              "typing",
+              "gesture",
+              "pre_intentional"
+            ]
+          }
+        },
+        "access_inputs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "touch",
+              "mouse",
+              "keyboard",
+              "switch_1",
+              "switch_2",
+              "eye_gaze",
+              "head_pointer",
+              "partner_assisted"
+            ]
+          }
+        },
+        "reading_load": {
+          "type": "string",
+          "enum": [
+            "none",
+            "symbols",
+            "short",
+            "grade"
+          ]
+        },
+        "choice_load": {
+          "type": "number",
+          "enum": [
+            2,
+            3,
+            4,
+            6
+          ]
+        },
+        "low_stimulation": {
+          "type": "boolean"
+        },
+        "photosensitive": {
+          "type": "boolean"
+        },
+        "cvi_presentation": {
+          "type": "boolean"
+        },
+        "sensory_sensitivities": {
+          "type": "object",
+          "properties": {
+            "visual": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hyper",
+                "hypo",
+                "mixed",
+                "unknown"
+              ]
+            },
+            "auditory": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hyper",
+                "hypo",
+                "mixed",
+                "unknown"
+              ]
+            },
+            "tactile": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hyper",
+                "hypo",
+                "mixed",
+                "unknown"
+              ]
+            },
+            "vestibular": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hyper",
+                "hypo",
+                "mixed",
+                "unknown"
+              ]
+            },
+            "proprioceptive": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hyper",
+                "hypo",
+                "mixed",
+                "unknown"
+              ]
+            }
+          },
+          "required": [
+            "visual",
+            "auditory",
+            "tactile",
+            "vestibular",
+            "proprioceptive"
+          ],
+          "additionalProperties": false
+        },
+        "regulation_triggers": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "loud_sound",
+              "bright_light",
+              "crowded_screen",
+              "time_pressure",
+              "unexpected_change",
+              "errors",
+              "waiting",
+              "transitions",
+              "direct_demands"
+            ]
+          }
+        },
+        "demand_style": {
+          "type": "string",
+          "enum": [
+            "direct",
+            "declarative"
+          ]
+        },
+        "speech_optional": {
+          "type": "boolean"
+        },
+        "fluency_support": {
+          "type": "boolean"
+        },
+        "vocal_tics": {
+          "type": "boolean"
+        },
+        "content_exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "food_and_eating",
+              "body_and_weight",
+              "death_and_grief",
+              "suicide_and_self_harm",
+              "abuse_and_personal_safety",
+              "family_structure",
+              "romance",
+              "violence"
+            ]
+          }
+        },
+        "age_band": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "3_7",
+                "8_10",
+                "11_13",
+                "14_17",
+                "18_21"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "early_learning_stage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "pre_intentional",
+                "intentional",
+                "unconventional",
+                "conventional",
+                "concrete_symbols",
+                "abstract_symbols",
+                "language"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "communication_modes",
+        "access_inputs",
+        "reading_load",
+        "choice_load",
+        "low_stimulation",
+        "photosensitive",
+        "cvi_presentation",
+        "sensory_sensitivities",
+        "regulation_triggers",
+        "demand_style",
+        "speech_optional",
+        "fluency_support",
+        "vocal_tics",
+        "content_exclusions",
+        "age_band",
+        "early_learning_stage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

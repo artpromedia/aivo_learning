@@ -278,7 +278,9 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                           <GuardianPinReset parentId={currentUser.userId} requested={id} defaultOpen={false} />
                         </View>
                       ) : null}
-                      {role === "parent" && id ? <RecentFeelingsCard learnerId={id} /> : null}
+                      {/* RT-04: parents and the learner's therapist see recent Feelings check-ins. The Special Needs route
+                          admits a therapist only for a learner on their caseload (an IEP service line they provide). */}
+                      {(role === "parent" || role === "therapist") && id ? <RecentFeelingsCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
                         : null}

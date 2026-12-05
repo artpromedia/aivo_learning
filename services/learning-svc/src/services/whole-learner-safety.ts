@@ -47,6 +47,7 @@
  *
  * Health and SEL content stays OFF; this enables nothing.
  */
+import type { LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
 import { EVENTS, subjectFor, type SafetyCrisisDetectedPayload } from "@aivo/events";
 import { WHOLE_LEARNER_SCHEMAS, type WholeLearnerSchema } from "@aivo/lesson-shell";
 import {
@@ -127,6 +128,8 @@ export type WholeLearnerSafetyEventPayload = SafetyCrisisDetectedPayload & {
   inputMode: string;
   schema: WholeLearnerSchema;
   flaggedPaths: string[];
+  /** The screen's category (D14); the web safety owner routes by it. Never the words. */
+  safetyCategory: LearnerSafetyCategory | null;
   policyVersion: string;
 };
 
@@ -152,6 +155,7 @@ export function wholeLearnerSafetyEventPayload(input: {
     inputMode: input.inputMode,
     schema: input.screened.schema,
     flaggedPaths: [...input.screened.screen.flaggedPaths],
+    safetyCategory: input.screened.screen.category,
     policyVersion: input.screened.screen.version,
   } satisfies WholeLearnerSafetyEventPayload;
 }

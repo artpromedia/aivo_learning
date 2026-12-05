@@ -375,6 +375,16 @@ export const COMPOSED_FLOW_BOUNDS = {
       "the measured learner PIN sign-in, plus a link-open-sized allowance for opening the intake by link, " +
       "typing one problem and the detection round trip",
   },
+  "learner-quiz-take-submit": {
+    of: ["login-learner", "deeplink-learner-quiz-cold", "deeplink-learner-quiz-warm"],
+    why:
+      "the measured learner PIN sign-in and warm quiz open, plus a cold-link-sized allowance for the " +
+      "kill, relaunch to the stored session and second open; the taps and one submit add seconds",
+  },
+  "learner-special-needs-feelings": {
+    of: ["login-learner", "offline-resume"],
+    why: "the measured learner PIN sign-in plus a learner-shell walk bounds the menu, Supports tabs and one check-in",
+  },
   "persona-s8-reserve": {
     of: ["login-learner", "offline-resume", "offline-resume", "offline-resume"],
     why: "learner sign-in plus three opens after airplane mode and a cold app resume",

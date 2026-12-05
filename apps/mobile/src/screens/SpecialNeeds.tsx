@@ -64,7 +64,7 @@ export function SpecialNeeds({ tablet }: { tablet?: boolean }) {
   };
 
   return (
-    <View>
+    <View testID="special-needs-root">
       <BackToHome />
       <Text style={[s.title, tablet && { fontSize: 28 }]}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>

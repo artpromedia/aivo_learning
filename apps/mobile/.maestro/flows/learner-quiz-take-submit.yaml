@@ -1,0 +1,131 @@
+# Learner takes and submits the linked quiz (RT-13, Devin item A11).
+#
+# WRITTEN, NOT RUN: no device or simulator was available when this was
+# written. The lead runs it by file on the candidate build.
+#
+# The learner opens MAESTRO_QUIZ_ID by link and answers question 1. Leaving
+# with an answer on screen asks first (quiz-leave-confirm); "keep going"
+# stays. After an app kill and relaunch (the stored learner session, no new
+# sign-in) the answer is still selected, because answers persist per learner
+# and quiz. Submitting with question 2 unanswered shows the review
+# (quiz-review), and "Submit anyway" grades the attempt (quiz-take-result).
+#
+# Selection is asserted with `checked: true`; React Native maps a radio's
+# accessibilityState.checked to the Android checked state. On iOS, confirm
+# Maestro reads it on the first run.
+#
+# Prerequisites (staging seed): MAESTRO_QUIZ_ID is quiz.assigned_unsubmitted,
+# the family-svc quiz fixture (POST /api/__test__/quiz-fixture) for the
+# MAESTRO_LEARNER_NAME learner (learner.alpha): question 1 is multiple choice
+# with options 3, 4, 5; question 2 is true/false. The quiz is not yet
+# submitted.
+#
+# Writes: one graded submission of quiz.assigned_unsubmitted, which consumes
+# the fixture. Run it AFTER the deeplink-learner-quiz-* flows, which need the
+# quiz unsubmitted; the fixture controller's reset clears submissions.
+# Tagged `unscheduled` (scripts/e2e-plan.mjs UNSCHEDULED_TAGS): in no planned
+# lane yet, so the lead runs it by file.
+# The learner PIN reaches the flow only through
+# scripts/ci/run-maestro-with-secure-pin.mjs (MAESTRO_LEARNER_PIN_D1..D4).
+appId: com.aivo.mobile
+name: learner-quiz-take-submit
+tags:
+  - learner
+  - quiz
+  - universal-link
+  - unscheduled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- openLink:
+    link: "https://app.aivolearning.com/quiz/${MAESTRO_QUIZ_ID}"
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: "quiz-take-root"
+    timeout: 40000
+- assertNotVisible:
+    id: "quiz-list-root"
+- assertNotVisible:
+    id: "quiz-take-notfound"
+# Question 1, option 2 is "4".
+- scrollUntilVisible:
+    element:
+      id: "quiz-option-1-2"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "quiz-option-1-2"
+- assertVisible:
+    id: "quiz-option-1-2"
+    checked: true
+# Leaving with an answer asks first; keep going stays on the take view.
+- scrollUntilVisible:
+    element:
+      id: "quiz-take-back"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "quiz-take-back"
+- extendedWaitUntil:
+    visible:
+      id: "quiz-leave-confirm"
+    timeout: 10000
+- tapOn:
+    id: "quiz-leave-stay"
+- assertNotVisible:
+    id: "quiz-leave-confirm"
+- assertVisible:
+    id: "quiz-take-root"
+# The answer survives an app kill and relaunch.
+- stopApp
+- launchApp
+# The stored learner session restores to the learner shell; a sign-in here
+# would clear app state and hide what this step checks.
+- extendedWaitUntil:
+    visible:
+      id: "shell-body-learner"
+    timeout: 45000
+- openLink:
+    link: "https://app.aivolearning.com/quiz/${MAESTRO_QUIZ_ID}"
+    autoVerify: true
+- extendedWaitUntil:
+    visible:
+      id: "quiz-take-root"
+    timeout: 40000
+- assertNotVisible:
+    id: "quiz-list-root"
+- scrollUntilVisible:
+    element:
+      id: "quiz-option-1-2"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "quiz-option-1-2"
+    checked: true
+# Submitting with question 2 unanswered reviews first, then "Submit anyway" grades.
+- scrollUntilVisible:
+    element:
+      id: "quiz-take-submit"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "quiz-take-submit"
+- extendedWaitUntil:
+    visible:
+      id: "quiz-review"
+    timeout: 10000
+- tapOn:
+    id: "quiz-review-submit"
+- extendedWaitUntil:
+    visible:
+      id: "quiz-take-result"
+    timeout: 30000
+- assertNotVisible:
+    id: "quiz-review"

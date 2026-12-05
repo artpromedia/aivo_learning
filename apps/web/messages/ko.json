@@ -21813,13 +21813,6 @@
       "discardConfirm": "취소",
       "discardCancel": "계속 편집"
     },
-    "avatarName": {
-      "caregiver": "이 할머니",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "Alvarez 선생님",
-      "therapist": "David Reyes"
-    },
     "badge": {
       "caregiver": "열람 권한",
       "learner": "안전한 공간",
@@ -21832,44 +21825,33 @@
       "acceptError": "지금 이 초대를 수락할 수 없습니다. 다시 시도해 주세요.",
       "bannerSub": "탭하여 검토하고 응답하세요",
       "decline": "거절",
-      "doneBody": "이제 Liam을 지원하고 있습니다. Sarah에게 알림이 전송되었습니다.",
       "doneTitle": "팀에 합류했습니다! 🎉",
       "goDashboard": "내 대시보드로 이동",
       "invitedAs": "{role}(으)로 초대됨",
       "review": "검토",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다",
-          "blurb": "Liam의 진행 상황을 살펴보고 응원을 보내세요. 결제와 개인정보는 Sarah가 관리합니다.",
           "perms": [
-            "Liam의 진행 상황 (열람 전용)",
             "응원 보내기",
             "가족 메시지"
           ],
-          "roleLabel": "돌봄 제공자",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "돌봄 제공자"
         },
         "teacher": {
-          "bannerTitle": "Sarah가 회원님을 Liam의 팀에 초대했습니다",
-          "blurb": "수업 내용을 Liam의 Aivo 학습과 연계하고 IEP 목표를 함께 관리하세요.",
           "perms": [
             "진행 상황 및 숙달도",
             "IEP 목표 및 검토",
             "가족 메시지"
           ],
-          "roleLabel": "교사",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "교사"
         },
         "therapist": {
-          "bannerTitle": "Sarah가 회원님을 Liam의 팀에 초대했습니다",
-          "blurb": "Liam의 말하기 목표를 지원하세요 — 회원님의 치료 목표가 그의 IEP에 반영됩니다.",
           "perms": [
             "치료 목표",
             "세션 기록 및 일정 관리",
             "가족 메시지"
           ],
-          "roleLabel": "치료사",
-          "title": "Sarah가 Liam을 지원하도록 회원님을 초대했습니다"
+          "roleLabel": "치료사"
         }
       },
       "willSee": "회원님이 볼 수 있는 항목"
@@ -21930,7 +21912,6 @@
       "home": {
         "calm": "차분히",
         "coachBubble": "만나서 정말 반가워. 함께 계속 배워 보자.",
-        "greeting": "안녕 Jordan! 💜",
         "myStages": "내 단계",
         "progressNote": "계속해 봐 — 아주 잘하고 있어!",
         "progressTitle": "잘 나아가고 있어요",
@@ -21997,7 +21978,6 @@
               "title": "이번 주"
             }
           ],
-          "sub": "Liam의 일정",
           "title": "캘린더"
         },
         "home": {
@@ -22042,14 +22022,12 @@
                   "sub": "오늘",
                   "title": "5일 연속 학습"
                 }
-              ],
-              "title": "Liam의 최근 활동"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam이 좋아하는 활동",
                   "title": "응원 보내기"
                 },
                 {
@@ -22060,9 +22038,7 @@
               ],
               "title": "도와줄 수 있는 방법"
             }
-          ],
-          "sub": "보호자 · Liam",
-          "title": "안녕하세요, 이 할머니"
+          ]
         },
         "messages": {
           "sections": [
@@ -22070,12 +22046,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "도와주셔서 감사합니다!",
-                  "title": "Sarah (부모)"
+                  "sub": "도와주셔서 감사합니다!"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam이 아주 잘하고 있어요",
                   "title": "Aivo 튜터 팀"
                 }
               ],
@@ -22151,7 +22125,6 @@
               "title": "추천"
             }
           ],
-          "sub": "Liam을 돕기 위한 팁",
           "title": "자료"
         },
         "settings": {
@@ -22160,7 +22133,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "이 할머니",
                   "title": "프로필"
                 },
                 {
@@ -22277,7 +22249,6 @@
           "title": "캘린더"
         },
         "home": {
-          "action": "Liam의 학습 열기",
           "kpis": [
             {
               "label": "연속 학습일",
@@ -22339,9 +22310,7 @@
               "link": "일정",
               "title": "다음 순서"
             }
-          ],
-          "sub": "부모 · Liam",
-          "title": "안녕하세요, Sarah"
+          ]
         },
         "learners": {
           "action": "학습자 추가",
@@ -22363,8 +22332,7 @@
                   "sub": "교사, SLP, 보호자",
                   "title": "3인 케어 팀"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22394,20 +22362,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam이 정말 잘했어요",
                   "tag": "1",
                   "title": "Johnson 선생님"
                 },
                 {
                   "av": "DR",
-                  "sub": "언어 치료 소식 및 팁",
-                  "title": "David Reyes, 언어치료사"
+                  "sub": "언어 치료 소식 및 팁"
                 }
               ],
               "title": "대화"
             }
           ],
-          "sub": "Liam의 케어 팀",
           "title": "메시지"
         },
         "progress": {
@@ -22460,7 +22425,6 @@
               "title": "과목별 숙달도"
             }
           ],
-          "sub": "Liam의 성장",
           "title": "진행 상황"
         },
         "reports": {
@@ -22553,7 +22517,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "프로필"
                 },
                 {
@@ -22652,14 +22615,12 @@
                 {
                   "av": "LH",
                   "sub": "3일 후 IEP 검토",
-                  "tag": "검토",
-                  "title": "Liam Hill"
+                  "tag": "검토"
                 },
                 {
                   "av": "MC",
                   "sub": "읽기 8% 하락",
-                  "tag": "주의",
-                  "title": "Maya Chen"
+                  "tag": "주의"
                 },
                 {
                   "av": "NP",
@@ -22687,7 +22648,6 @@
               "title": "오늘"
             }
           ],
-          "sub": "Alvarez 선생님 · 2학년",
           "title": "좋은 아침입니다"
         },
         "iep": {
@@ -22698,14 +22658,12 @@
                 {
                   "av": "LH",
                   "sub": "목표 6개 · 평균 71%",
-                  "tag": "순조로움",
-                  "title": "Liam Hill"
+                  "tag": "순조로움"
                 },
                 {
                   "av": "MC",
                   "sub": "목표 5개 · 검토 예정",
-                  "tag": "검토",
-                  "title": "Maya Chen"
+                  "tag": "검토"
                 },
                 {
                   "av": "JK",
@@ -22738,7 +22696,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Liam에 대한 협의",
                   "title": "D. Reyes, 언어치료사"
                 }
               ],
@@ -22783,7 +22740,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 선생님",
                   "title": "프로필"
                 },
                 {
@@ -22827,14 +22783,12 @@
                 {
                   "av": "LH",
                   "sub": "숙달도 71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "숙달도 64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22891,8 +22845,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "월 9:00",
-                  "title": "Liam · 조음"
+                  "sub": "월 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22941,14 +22894,12 @@
                 {
                   "av": "LH",
                   "sub": "조음",
-                  "tag": "교육청",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "교육청"
                 },
                 {
                   "av": "MC",
                   "sub": "언어",
-                  "tag": "부모",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "부모"
                 },
                 {
                   "av": "NP",
@@ -22963,8 +22914,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "오늘 마감",
-                  "title": "Liam에 대한 노트"
+                  "sub": "오늘 마감"
                 },
                 {
                   "icon": "🎯",
@@ -22985,7 +22935,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "순조로움",
                   "title": "조음 /r/ /s/"
                 },
@@ -23018,9 +22967,7 @@
                   "title": "Hill 가족"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Liam에 대한 협의",
-                  "title": "Alvarez 선생님"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23042,14 +22989,12 @@
                 {
                   "icon": "📝",
                   "sub": "5월 12일 · 서명됨",
-                  "tag": "서명됨",
-                  "title": "Liam Hill · 조음"
+                  "tag": "서명됨"
                 },
                 {
                   "icon": "📝",
                   "sub": "5월 11일 · 초안",
-                  "tag": "초안",
-                  "title": "Maya Chen · 언어"
+                  "tag": "초안"
                 }
               ],
               "title": "최근"
@@ -23064,13 +23009,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "오늘 · 오전 9:00",
-                  "title": "Liam Hill"
+                  "sub": "오늘 · 오전 9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "오늘 · 오전 10:30",
-                  "title": "Maya Chen"
+                  "sub": "오늘 · 오전 10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23090,7 +23033,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes, 언어치료사",
                   "title": "프로필"
                 },
                 {
@@ -23130,14 +23072,12 @@
                 {
                   "av": "LH",
                   "sub": "조음 · 주간",
-                  "tag": "교육구",
-                  "title": "리암 힐"
+                  "tag": "교육구"
                 },
                 {
                   "av": "MC",
                   "sub": "언어 · 격주",
-                  "tag": "학부모",
-                  "title": "마야 첸"
+                  "tag": "학부모"
                 },
                 {
                   "av": "NP",

@@ -21813,13 +21813,6 @@
       "discardConfirm": "破棄",
       "discardCancel": "編集を続ける"
     },
-    "avatarName": {
-      "caregiver": "リー おばあちゃん",
-      "learner": "Jordan",
-      "parent": "Sarah Hill",
-      "teacher": "アルバレス先生",
-      "therapist": "David Reyes"
-    },
     "badge": {
       "caregiver": "閲覧アクセス",
       "learner": "安心スペース",
@@ -21832,44 +21825,33 @@
       "acceptError": "現在この招待を承認できませんでした。もう一度お試しください。",
       "bannerSub": "タップして確認・返信",
       "decline": "辞退する",
-      "doneBody": "あなたは Liam をサポートする一員になりました。Sarah に通知されました。",
       "doneTitle": "チームに加わりました！🎉",
       "goDashboard": "自分のダッシュボードへ",
       "invitedAs": "{role} として招待されました",
       "review": "確認する",
       "roles": {
         "caregiver": {
-          "bannerTitle": "Sarah があなたを Liam のサポートに招待しました",
-          "blurb": "Liam の進捗を見守り、励ましを送りましょう。請求とプライバシーは Sarah が管理します。",
           "perms": [
-            "Liam の進捗（閲覧のみ）",
             "励ましを送る",
             "家族メッセージ"
           ],
-          "roleLabel": "ケアギバー",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "ケアギバー"
         },
         "teacher": {
-          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
-          "blurb": "授業内容を Liam の Aivo 学習に合わせ、IEP の目標を一緒に追跡しましょう。",
           "perms": [
             "進捗と習熟度",
             "IEP の目標とレビュー",
             "家族メッセージ"
           ],
-          "roleLabel": "教師",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "教師"
         },
         "therapist": {
-          "bannerTitle": "Sarah があなたを Liam のチームに招待しました",
-          "blurb": "Liam の発話の目標をサポートしましょう。あなたのセラピー目標は彼の IEP に反映されます。",
           "perms": [
             "セラピーの目標",
             "セッションメモとスケジュール",
             "家族メッセージ"
           ],
-          "roleLabel": "セラピスト",
-          "title": "Sarah があなたを Liam のサポートに招待しました"
+          "roleLabel": "セラピスト"
         }
       },
       "willSee": "閲覧できる内容"
@@ -21930,7 +21912,6 @@
       "home": {
         "calm": "おだやか",
         "coachBubble": "会えてとてもうれしいよ。一緒に学び続けようね。",
-        "greeting": "こんにちは、Jordan！💜",
         "myStages": "わたしのステージ",
         "progressNote": "その調子だよ — とてもよくできているね！",
         "progressTitle": "順調に進んでいるよ",
@@ -21997,7 +21978,6 @@
               "title": "今週"
             }
           ],
-          "sub": "Liam のスケジュール",
           "title": "カレンダー"
         },
         "home": {
@@ -22042,14 +22022,12 @@
                   "sub": "今日",
                   "title": "5日連続の学習"
                 }
-              ],
-              "title": "Liam の最近の様子"
+              ]
             },
             {
               "items": [
                 {
                   "icon": "💌",
-                  "sub": "Liam のお気に入り",
                   "title": "応援を送る"
                 },
                 {
@@ -22060,9 +22038,7 @@
               ],
               "title": "サポートの方法"
             }
-          ],
-          "sub": "養育者 · Liam",
-          "title": "こんにちは、Lee おばあちゃん"
+          ]
         },
         "messages": {
           "sections": [
@@ -22070,12 +22046,10 @@
               "items": [
                 {
                   "av": "SH",
-                  "sub": "サポートありがとうございます！",
-                  "title": "Sarah（保護者）"
+                  "sub": "サポートありがとうございます！"
                 },
                 {
                   "av": "AT",
-                  "sub": "Liam は順調です",
                   "title": "Aivo チューターチーム"
                 }
               ],
@@ -22151,7 +22125,6 @@
               "title": "おすすめ"
             }
           ],
-          "sub": "Liam をサポートするヒント",
           "title": "リソース"
         },
         "settings": {
@@ -22160,7 +22133,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Lee おばあちゃん",
                   "title": "プロフィール"
                 },
                 {
@@ -22277,7 +22249,6 @@
           "title": "カレンダー"
         },
         "home": {
-          "action": "Liam の学習を開く",
           "kpis": [
             {
               "label": "連続日数",
@@ -22339,9 +22310,7 @@
               "link": "スケジュール",
               "title": "次の予定"
             }
-          ],
-          "sub": "保護者 · Liam",
-          "title": "こんにちは、Sarah"
+          ]
         },
         "learners": {
           "action": "学習者を追加",
@@ -22363,8 +22332,7 @@
                   "sub": "教師、SLP、養育者",
                   "title": "3名のケアチーム"
                 }
-              ],
-              "title": "Liam Hill"
+              ]
             },
             {
               "items": [
@@ -22394,20 +22362,17 @@
                 },
                 {
                   "av": "MJ",
-                  "sub": "Liam は素晴らしかったです",
                   "tag": "1",
                   "title": "Johnson 先生"
                 },
                 {
                   "av": "DR",
-                  "sub": "言語療法の最新情報とヒント",
-                  "title": "David Reyes、SLP"
+                  "sub": "言語療法の最新情報とヒント"
                 }
               ],
               "title": "会話"
             }
           ],
-          "sub": "Liam のケアチーム",
           "title": "メッセージ"
         },
         "progress": {
@@ -22460,7 +22425,6 @@
               "title": "科目別の習熟度"
             }
           ],
-          "sub": "Liam の成長",
           "title": "進捗"
         },
         "reports": {
@@ -22553,7 +22517,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Sarah Hamilton",
                   "title": "プロフィール"
                 },
                 {
@@ -22652,14 +22615,12 @@
                 {
                   "av": "LH",
                   "sub": "3日後に IEP レビュー",
-                  "tag": "レビュー",
-                  "title": "Liam Hill"
+                  "tag": "レビュー"
                 },
                 {
                   "av": "MC",
                   "sub": "読書が8%低下",
-                  "tag": "要注意",
-                  "title": "Maya Chen"
+                  "tag": "要注意"
                 },
                 {
                   "av": "NP",
@@ -22687,7 +22648,6 @@
               "title": "今日"
             }
           ],
-          "sub": "Alvarez 先生 · 2年生",
           "title": "おはようございます"
         },
         "iep": {
@@ -22698,14 +22658,12 @@
                 {
                   "av": "LH",
                   "sub": "目標6件 · 平均71%",
-                  "tag": "順調",
-                  "title": "Liam Hill"
+                  "tag": "順調"
                 },
                 {
                   "av": "MC",
                   "sub": "目標5件 · レビュー期限",
-                  "tag": "レビュー",
-                  "title": "Maya Chen"
+                  "tag": "レビュー"
                 },
                 {
                   "av": "JK",
@@ -22738,7 +22696,6 @@
                 },
                 {
                   "av": "DR",
-                  "sub": "Liam について連携中",
                   "title": "D. Reyes、SLP"
                 }
               ],
@@ -22783,7 +22740,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "Alvarez 先生",
                   "title": "プロフィール"
                 },
                 {
@@ -22827,14 +22783,12 @@
                 {
                   "av": "LH",
                   "sub": "習熟度71% · IEP",
-                  "tag": "IEP",
-                  "title": "Liam Hill"
+                  "tag": "IEP"
                 },
                 {
                   "av": "MC",
                   "sub": "習熟度64% · IEP",
-                  "tag": "IEP",
-                  "title": "Maya Chen"
+                  "tag": "IEP"
                 },
                 {
                   "av": "NP",
@@ -22891,8 +22845,7 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "月曜 9:00",
-                  "title": "Liam · 構音"
+                  "sub": "月曜 9:00"
                 },
                 {
                   "icon": "💬",
@@ -22941,14 +22894,12 @@
                 {
                   "av": "LH",
                   "sub": "構音",
-                  "tag": "学区",
-                  "title": "Liam Hill · 9:00"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "言語",
-                  "tag": "保護者",
-                  "title": "Maya Chen · 10:30"
+                  "tag": "保護者"
                 },
                 {
                   "av": "NP",
@@ -22963,8 +22914,7 @@
               "items": [
                 {
                   "icon": "📝",
-                  "sub": "今日が締切",
-                  "title": "Liam のノート"
+                  "sub": "今日が締切"
                 },
                 {
                   "icon": "🎯",
@@ -22985,7 +22935,6 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "Liam · 72%",
                   "tag": "順調",
                   "title": "構音 /r/ /s/"
                 },
@@ -23018,9 +22967,7 @@
                   "title": "Hill 家"
                 },
                 {
-                  "av": "MA",
-                  "sub": "Liam について連携中",
-                  "title": "Alvarez 先生"
+                  "av": "MA"
                 },
                 {
                   "av": "CC",
@@ -23042,14 +22989,12 @@
                 {
                   "icon": "📝",
                   "sub": "5月12日 · 署名済み",
-                  "tag": "署名済み",
-                  "title": "Liam Hill · 構音"
+                  "tag": "署名済み"
                 },
                 {
                   "icon": "📝",
                   "sub": "5月11日 · 下書き",
-                  "tag": "下書き",
-                  "title": "Maya Chen · 言語"
+                  "tag": "下書き"
                 }
               ],
               "title": "最近"
@@ -23064,13 +23009,11 @@
               "items": [
                 {
                   "icon": "🗣️",
-                  "sub": "今日 · 午前9:00",
-                  "title": "Liam Hill"
+                  "sub": "今日 · 午前9:00"
                 },
                 {
                   "icon": "💬",
-                  "sub": "今日 · 午前10:30",
-                  "title": "Maya Chen"
+                  "sub": "今日 · 午前10:30"
                 },
                 {
                   "icon": "🔁",
@@ -23090,7 +23033,6 @@
               "items": [
                 {
                   "icon": "👤",
-                  "sub": "David Reyes、SLP",
                   "title": "プロフィール"
                 },
                 {
@@ -23130,14 +23072,12 @@
                 {
                   "av": "LH",
                   "sub": "構音 · 毎週",
-                  "tag": "学区",
-                  "title": "Liam Hill"
+                  "tag": "学区"
                 },
                 {
                   "av": "MC",
                   "sub": "言語 · 隔週",
-                  "tag": "保護者",
-                  "title": "Maya Chen"
+                  "tag": "保護者"
                 },
                 {
                   "av": "NP",
