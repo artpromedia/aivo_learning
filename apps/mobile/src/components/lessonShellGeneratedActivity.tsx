@@ -327,7 +327,7 @@ function StudioEditorNative(props: GeneratedWorkspaceProps) {
     <Text>{task.prompt}</Text>
     {props.hostVerdict?.verdict.feedback ? <Text accessibilityLiveRegion="polite">{props.hostVerdict.verdict.feedback}</Text> : null}
     {step.activity?.responseBinding.scoring === "unscored" && task.hints?.length ? <View>{task.hints.map((hint, index) => <Text key={index}>{hint}</Text>)}</View> : null}
-    {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}>{t("getHint")}</ScanTarget> : null}
+    {step.activity?.responseBinding.scoring !== "unscored" && (step.hintCount ?? 0) > 0 ? <ScanTarget onActivate={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }} label={t("getHint")}><Text>{t("getHint")}</Text></ScanTarget> : null}
     {chargedHint ? <Text accessibilityLiveRegion="polite">{chargedHint}</Text> : null}
       <StudioActionScanContext.Provider value={scanStudioAction}>
         {grouped

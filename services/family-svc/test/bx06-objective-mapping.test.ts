@@ -1096,7 +1096,7 @@ test("term parser: parse_mode stored and returned; per-objective standards attac
   for (let i = 0; i < 30; i++) {
     const [d] = await db.select().from(s.curriculumDocuments).where(eq(s.curriculumDocuments.id, docId));
     if (d.parseStatus === "parsed") break;
-    await runOneParseJob(db);
+    await runOneParseJob(db, new Date(), { tenantIds: [w.tenant.id] });
     await new Promise((r) => setTimeout(r, 100));
   }
   const [version] = await db.select().from(s.curriculumVersions).where(eq(s.curriculumVersions.documentId, docId));
