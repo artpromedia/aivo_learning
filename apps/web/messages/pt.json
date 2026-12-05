@@ -2776,7 +2776,8 @@
         "lowStimOff": "Modo tranquilo desligado",
         "returnLesson": "Voltar para minha aula",
         "returnHome": "Voltar para o início",
-        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam."
+        "offline": "Você está offline. Todas as ferramentas daqui ainda funcionam.",
+        "backToLesson": "Voltar para minha lição"
       },
       "tools": {
         "breathe": {
@@ -3065,7 +3066,13 @@
         "falseLabel": "Falso",
         "savedNote": "Salvo enquanto você responde.",
         "notSavedNote": "Ainda não foi salvo. Suas respostas estão só nesta tela."
-      }
+      },
+      "leaveTitle": "Sair deste quiz? Suas respostas ficam salvas neste aparelho.",
+      "keepGoing": "Continuar",
+      "leaveQuiz": "Sair do quiz",
+      "reviewUnanswered": "Você ainda não respondeu à pergunta {list}.",
+      "answerThem": "Voltar e responder",
+      "submitAnyway": "Enviar mesmo assim"
     },
     "lesson": {
       "servingPaused": {
@@ -33829,7 +33836,12 @@
         },
         "notCounted": "{count, plural, one {# avaliação ainda não conta} other {# avaliações ainda não contam}}",
         "note": "Cada objetivo mostra só o seu próprio trabalho avaliado. Terminar o projeto não significa que todos os objetivos foram alcançados."
-      }
+      },
+      "draftChoiceTitle": "Você tem mudanças que ainda não foram salvas.",
+      "keepDraft": "Manter minhas mudanças novas",
+      "useSaved": "Usar meu trabalho salvo",
+      "nothingToSave": "Ainda não há nada novo para salvar.",
+      "emptyNotSaved": "Escreva algo primeiro. Seu trabalho salvo continua aqui."
     },
     "voice": {
       "goalSaveFailed": "Ainda não foi possível salvar sua meta.",

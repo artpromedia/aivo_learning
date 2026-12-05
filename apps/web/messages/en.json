@@ -6816,7 +6816,8 @@
         "lowStimOff": "Low-stimulation off",
         "returnLesson": "Back to my lesson",
         "returnHome": "Back to home",
-        "offline": "You're offline. Every tool here still works."
+        "offline": "You're offline. Every tool here still works.",
+        "backToLesson": "Back to my lesson"
       },
       "tools": {
         "breathe": {
@@ -7145,7 +7146,13 @@
         "falseLabel": "False",
         "savedNote": "Saved as you go.",
         "notSavedNote": "Not saved yet. Your answers are on this screen only."
-      }
+      },
+      "leaveTitle": "Leave this quiz? Your answers stay saved on this device.",
+      "keepGoing": "Keep going",
+      "leaveQuiz": "Leave quiz",
+      "reviewUnanswered": "You have not answered question {list} yet.",
+      "answerThem": "Go back and answer",
+      "submitAnyway": "Submit anyway"
     },
     "lesson": {
       "servingPaused": {
@@ -33881,7 +33888,12 @@
         },
         "notCounted": "{count, plural, one {# review isn't counted yet} other {# reviews aren't counted yet}}",
         "note": "Each goal shows only its own reviewed work. Finishing the project doesn't mean every goal is met."
-      }
+      },
+      "draftChoiceTitle": "You have changes that are not saved yet.",
+      "keepDraft": "Keep my new changes",
+      "useSaved": "Use my saved work",
+      "nothingToSave": "Nothing new to save yet.",
+      "emptyNotSaved": "Write something first. Your saved work is still here."
     },
     "voice": {
       "goalSaveFailed": "We couldn’t save your goal yet.",

@@ -2776,7 +2776,8 @@
         "lowStimOff": "低刺激已关",
         "returnLesson": "回到我的课",
         "returnHome": "回到主页",
-        "offline": "你现在离线。这里的每个工具都还能用。"
+        "offline": "你现在离线。这里的每个工具都还能用。",
+        "backToLesson": "回到我的课"
       },
       "tools": {
         "breathe": {
@@ -3065,7 +3066,13 @@
         "falseLabel": "错",
         "savedNote": "边做边保存。",
         "notSavedNote": "还没保存。你的答案只在这个屏幕上。"
-      }
+      },
+      "leaveTitle": "要离开这个测验吗？你的答案会保存在这台设备上。",
+      "keepGoing": "继续",
+      "leaveQuiz": "离开测验",
+      "reviewUnanswered": "你还没有回答第 {list} 题。",
+      "answerThem": "回去作答",
+      "submitAnyway": "仍然提交"
     },
     "lesson": {
       "servingPaused": {
@@ -33829,7 +33836,12 @@
         },
         "notCounted": "{count, plural, other {# 条评审暂未计入}}",
         "note": "每个目标只显示针对它评审过的作品。完成项目并不代表所有目标都已达成。"
-      }
+      },
+      "draftChoiceTitle": "你有还没保存的修改。",
+      "keepDraft": "保留我的新修改",
+      "useSaved": "使用我保存的作品",
+      "nothingToSave": "还没有新的内容可以保存。",
+      "emptyNotSaved": "先写点什么吧。你保存的作品还在这里。"
     },
     "voice": {
       "goalSaveFailed": "暂时无法保存你的目标。",

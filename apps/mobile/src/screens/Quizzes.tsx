@@ -2,6 +2,8 @@ import * as React from "react";
 import { View, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { Text, TextInput } from "../components/ApprovedType";
 import { LinearGradient } from "expo-linear-gradient";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { newIdempotencyKey } from "@mobile/lib/learning-experience/transport";
 import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { LearnerQuizListItem, QuizForTaking, QuizSubmissionResult } from "@mobile/shared";
@@ -154,7 +156,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
   const t = useTranslations("learner.quizzes");
   const tr = useTranslations("mobile.recovery");
   const { theme, a11y } = useLearnerProfile();
-  const { currentUser } = useApp();
+  const { currentUser, registerNavGuard } = useApp();
   // Web parity (/quiz/[id] take surface): the take shape arrives with the
   // answer key stripped server-side — the client never sees correct answers.
   const quiz = useData<QuizForTaking | undefined>(() => api.getQuizForTaking(id), [id], undefined as never);
@@ -163,6 +165,34 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const cardStyle = { backgroundColor: theme.card, borderColor: theme.cardBorder };
+  // RT-13: answers survive leaving (per learner + quiz), leaving asks first, submit reviews
+  // unanswered questions and carries one Idempotency-Key so a retry never makes a second attempt.
+  const storeKey = currentUser?.userId ? `aivo:quiz-answers:${currentUser.userId}:${id}` : null;
+  const idemKey = React.useRef(newIdempotencyKey());
+  const [pendingLeave, setPendingLeave] = React.useState<null | (() => void)>(null);
+  const [review, setReview] = React.useState<number[] | null>(null);
+  const hasAnswers = Object.values(answers).some((v) => typeof v === "string" && v.trim() !== "");
+  const guardActive = hasAnswers && !result;
+  React.useEffect(() => {
+    if (!storeKey) return;
+    let active = true;
+    void AsyncStorage.getItem(storeKey).then((raw) => {
+      if (!active || !raw) return;
+      try {
+        const saved = JSON.parse(raw) as unknown;
+        if (saved && typeof saved === "object") setAnswers((a) => ({ ...(saved as Record<string, string>), ...a }));
+      } catch { /* a corrupt entry is ignored */ }
+    });
+    return () => { active = false; };
+  }, [storeKey]);
+  React.useEffect(() => {
+    if (storeKey && !result && hasAnswers) void AsyncStorage.setItem(storeKey, JSON.stringify(answers));
+  }, [storeKey, answers, result, hasAnswers]);
+  React.useEffect(() => {
+    if (!guardActive || !registerNavGuard) return;
+    return registerNavGuard("quiz-take", () => "quiz-in-progress", (proceed) => setPendingLeave(() => proceed));
+  }, [guardActive, registerNavGuard]);
+  const setAnswer = (questionId: string, value: string) => setAnswers((a) => ({ ...a, [questionId]: value }));
 
   // AIVO Focus (Phase 14): quiz taking is a protectable session type. The
   // quiz id is the session reference; protection engages only when the
@@ -185,16 +215,23 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     [focus, onDone],
   );
 
-  const submit = async (questions: QuizForTaking["questions"]) => {
+  const submit = async (questions: QuizForTaking["questions"], force = false) => {
     if (submitting || result) return;
+    const missing = questions.flatMap((q, i) => ((answers[q.id] ?? "").trim() ? [] : [i + 1]));
+    if (!force && missing.length > 0) { setReview(missing); return; }
+    setReview(null);
     setSubmitting(true);
     setError(null);
     // Answers only — NEVER a learnerId; the server grades from the LEARNER token.
     const r = await api.submitQuiz(id, {
       answers: questions.map((q) => ({ questionId: q.id, response: answers[q.id] ?? null })),
-    });
+    }, { idempotencyKey: idemKey.current });
     setSubmitting(false);
-    if (r.status === "success" && r.data) setResult(r.data);
+    if (r.status === "success" && r.data) {
+      setResult(r.data);
+      idemKey.current = newIdempotencyKey();
+      if (storeKey) void AsyncStorage.removeItem(storeKey);
+    }
     else setError(t("submitError"));
   };
 
@@ -205,9 +242,20 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     // its record attribute — "direct-to-take, for the linked quiz" is an id
     // assertion, never a copy regex (handoff §04.1).
     <View testID="quiz-take-root" accessibilityValue={{ text: id }}>
-      <Pressable onPress={() => leave(!!result)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: 44 }]}>
+      <Pressable onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
         <Text style={[s.backText, { color: theme.accent }]}>←  {t("back")}</Text>
       </Pressable>
+      {pendingLeave ? (
+        <View testID="quiz-leave-confirm" style={[s.qCard, cardStyle, { marginBottom: 12, gap: 10 }]} accessibilityLiveRegion="polite">
+          <Text style={[s.qPrompt, { color: theme.text }]}>{t("leaveTitle")}</Text>
+          <Pressable testID="quiz-leave-stay" onPress={() => setPendingLeave(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
+            <Text style={[s.backText, { color: theme.accent }]}>{t("keepGoing")}</Text>
+          </Pressable>
+          <Pressable testID="quiz-leave-go" onPress={() => { const go = pendingLeave; setPendingLeave(null); go(); }} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
+            <Text style={[s.backText, { color: theme.accent }]}>{t("leaveQuiz")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       <DataState<QuizForTaking | undefined> r={quiz} isEmpty={() => false}>
         {(data) =>
@@ -269,7 +317,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                       <TextInput
                         value={picked ?? ""}
                         editable={!result}
-                        onChangeText={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
+                        onChangeText={(v) => setAnswer(q.id, v)}
                         placeholder={t("answerPlaceholder")}
                         placeholderTextColor={theme.textMuted}
                         accessibilityLabel={q.prompt}
@@ -282,7 +330,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                           return (
                             <Pressable
                               key={opt}
-                              onPress={() => { if (!result) setAnswers((a) => ({ ...a, [q.id]: opt })); }}
+                              onPress={() => { if (!result) setAnswer(q.id, opt); }}
                               disabled={!!result}
                               accessibilityRole="radio"
                               accessibilityState={{ checked: selected, disabled: !!result }}
@@ -318,6 +366,18 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
             </View>
 
             {error ? <Text style={s.error} accessibilityLiveRegion="polite">{error}</Text> : null}
+
+            {review && !result ? (
+              <View testID="quiz-review" style={[s.qCard, cardStyle, { marginTop: 14, gap: 10 }]} accessibilityLiveRegion="polite">
+                <Text style={[s.qPrompt, { color: theme.text }]}>{t("reviewUnanswered", { list: review.join(", ") })}</Text>
+                <Pressable testID="quiz-review-back" onPress={() => setReview(null)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
+                  <Text style={[s.backText, { color: theme.accent }]}>{t("answerThem")}</Text>
+                </Pressable>
+                <Pressable testID="quiz-review-submit" onPress={() => void submit(data!.questions, true)} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: Math.max(44, a11y.hitTarget) }]}>
+                  <Text style={[s.backText, { color: theme.accent }]}>{t("submitAnyway")}</Text>
+                </Pressable>
+              </View>
+            ) : null}
 
             {!result && data!.questions.length > 0 ? (
               submitting ? (

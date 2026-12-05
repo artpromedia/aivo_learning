@@ -2776,7 +2776,8 @@
         "lowStimOff": "低刺激モード オフ",
         "returnLesson": "レッスンにもどる",
         "returnHome": "ホームにもどる",
-        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。"
+        "offline": "オフラインだよ。ここのツールはぜんぶ使えるよ。",
+        "backToLesson": "レッスンに もどる"
       },
       "tools": {
         "breathe": {
@@ -3065,7 +3066,13 @@
         "falseLabel": "× ちがう",
         "savedNote": "進むたびに保存しているよ。",
         "notSavedNote": "まだ保存できていないよ。答えはこの画面だけにあるよ。"
-      }
+      },
+      "leaveTitle": "このクイズを やめますか？こたえは この そうちに ほぞんされます。",
+      "keepGoing": "つづける",
+      "leaveQuiz": "クイズを やめる",
+      "reviewUnanswered": "もんだい {list} に まだ こたえて いません。",
+      "answerThem": "もどって こたえる",
+      "submitAnyway": "このまま だす"
     },
     "lesson": {
       "servingPaused": {
@@ -33829,7 +33836,12 @@
         },
         "notCounted": "{count, plural, other {# 件の確認はまだ数えられていません}}",
         "note": "各目標は、その目標について確認された作品だけを示します。プロジェクトを終えても、すべての目標を達成したことにはなりません。"
-      }
+      },
+      "draftChoiceTitle": "まだ ほぞんして いない へんこうが あります。",
+      "keepDraft": "あたらしい へんこうを のこす",
+      "useSaved": "ほぞんした さくひんを つかう",
+      "nothingToSave": "まだ ほぞんする あたらしい ものは ありません。",
+      "emptyNotSaved": "まず なにか かいてね。ほぞんした さくひんは ここに あります。"
     },
     "voice": {
       "goalSaveFailed": "目標をまだ保存できませんでした。",

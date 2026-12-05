@@ -2776,7 +2776,8 @@
         "lowStimOff": "Reizarm aus",
         "returnLesson": "Zurück zu meiner Lektion",
         "returnHome": "Zurück zur Startseite",
-        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem."
+        "offline": "Du bist offline. Jedes Werkzeug hier funktioniert trotzdem.",
+        "backToLesson": "Zurück zu meiner Lektion"
       },
       "tools": {
         "breathe": {
@@ -3065,7 +3066,13 @@
         "falseLabel": "Falsch",
         "savedNote": "Wird laufend gespeichert.",
         "notSavedNote": "Noch nicht gespeichert. Deine Antworten sind nur auf diesem Bildschirm."
-      }
+      },
+      "leaveTitle": "Dieses Quiz verlassen? Deine Antworten bleiben auf diesem Gerät gespeichert.",
+      "keepGoing": "Weitermachen",
+      "leaveQuiz": "Quiz verlassen",
+      "reviewUnanswered": "Du hast Frage {list} noch nicht beantwortet.",
+      "answerThem": "Zurück und antworten",
+      "submitAnyway": "Trotzdem abgeben"
     },
     "lesson": {
       "servingPaused": {
@@ -33829,7 +33836,12 @@
         },
         "notCounted": "{count, plural, one {# Bewertung zählt noch nicht} other {# Bewertungen zählen noch nicht}}",
         "note": "Jedes Ziel zeigt nur seine eigene bewertete Arbeit. Ein fertiges Projekt heißt nicht, dass alle Ziele erreicht sind."
-      }
+      },
+      "draftChoiceTitle": "Du hast Änderungen, die noch nicht gespeichert sind.",
+      "keepDraft": "Meine neuen Änderungen behalten",
+      "useSaved": "Meine gespeicherte Arbeit verwenden",
+      "nothingToSave": "Noch nichts Neues zum Speichern.",
+      "emptyNotSaved": "Schreib zuerst etwas. Deine gespeicherte Arbeit ist noch da."
     },
     "voice": {
       "goalSaveFailed": "Dein Ziel konnte noch nicht gespeichert werden.",

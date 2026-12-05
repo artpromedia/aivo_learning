@@ -2830,7 +2830,8 @@
         "lowStimOff": "Modo tranquilo desactivado",
         "returnLesson": "Volver a mi lección",
         "returnHome": "Volver al inicio",
-        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando."
+        "offline": "Estás sin conexión. Todas las herramientas de aquí siguen funcionando.",
+        "backToLesson": "Volver a mi lección"
       },
       "tools": {
         "breathe": {
@@ -3119,7 +3120,13 @@
         "falseLabel": "Falso",
         "savedNote": "Se guarda mientras avanzas.",
         "notSavedNote": "Todavía no se guarda. Tus respuestas están solo en esta pantalla."
-      }
+      },
+      "leaveTitle": "¿Salir de este cuestionario? Tus respuestas quedan guardadas en este dispositivo.",
+      "keepGoing": "Seguir",
+      "leaveQuiz": "Salir del cuestionario",
+      "reviewUnanswered": "Aún no respondiste la pregunta {list}.",
+      "answerThem": "Volver y responder",
+      "submitAnyway": "Enviar de todos modos"
     },
     "lesson": {
       "servingPaused": {
@@ -33883,7 +33890,12 @@
         },
         "notCounted": "{count, plural, one {# revisión aún no cuenta} other {# revisiones aún no cuentan}}",
         "note": "Cada objetivo muestra solo su propio trabajo revisado. Terminar el proyecto no significa que se lograron todos los objetivos."
-      }
+      },
+      "draftChoiceTitle": "Tienes cambios que aún no se han guardado.",
+      "keepDraft": "Quedarme con mis cambios nuevos",
+      "useSaved": "Usar mi trabajo guardado",
+      "nothingToSave": "Todavía no hay nada nuevo que guardar.",
+      "emptyNotSaved": "Escribe algo primero. Tu trabajo guardado sigue aquí."
     },
     "voice": {
       "goalSaveFailed": "Aún no pudimos guardar tu objetivo.",

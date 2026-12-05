@@ -1,4 +1,5 @@
 import * as React from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react-native";
 
 /**
@@ -13,6 +14,19 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react-nativ
  */
 
 let mockIntent: unknown = null;
+const mockRegisterGuard = jest.fn((..._args: unknown[]) => () => {});
+const mockStore = new Map<string, string>();
+let mockKeyN = 0;
+jest.mock("@mobile/lib/learning-experience/transport", () => ({ newIdempotencyKey: () => `idem-${++mockKeyN}` }));
+jest.mock("@react-native-async-storage/async-storage", () => ({
+  __esModule: true,
+  default: {
+    getItem: async (k: string) => mockStore.get(k) ?? null,
+    setItem: async (k: string, v: string) => { mockStore.set(k, v); },
+    removeItem: async (k: string) => { mockStore.delete(k); },
+    clear: async () => { mockStore.clear(); },
+  },
+}));
 
 jest.mock("@mobile/AppContext", () => {
   const R = jest.requireActual("react") as typeof import("react");
@@ -22,6 +36,7 @@ jest.mock("@mobile/AppContext", () => {
   const { CommandLedger } = jest.requireActual("@mobile/routeCommand") as
     typeof import("@mobile/routeCommand");
   const ledger = new CommandLedger();
+  const registerNavGuard = (...args: unknown[]) => mockRegisterGuard(...args);
   // NOTE: untyped on purpose — the hoisted factory may not reference imported
   // type names (babel-plugin-jest-hoist), and this file is excluded from tsc.
   const addressed = (screenId: string) =>
@@ -31,6 +46,7 @@ jest.mock("@mobile/AppContext", () => {
     useApp: () => ({
       scenario: "populated",
       currentUser: { userId: "l-alpha", role: "learner" },
+      registerNavGuard,
     }),
     useRouteIntent: addressed,
     useRouteCommand: (screenId: string) => {
@@ -88,9 +104,11 @@ const intentFor = (id: string) => ({
 
 const { _testLedger } = jest.requireMock("@mobile/AppContext") as { _testLedger: { reset(): void } };
 
-afterEach(() => {
+afterEach(async () => {
   mockIntent = null;
   _testLedger.reset();
+  mockRegisterGuard.mockClear();
+  await AsyncStorage.clear();
 });
 
 test("an intent with a quiz id opens the take view DIRECTLY — never the list", async () => {
@@ -146,4 +164,48 @@ test("a delivery is a command ONCE: after leaving in-screen, only a fresh delive
   view.rerender(<Quizzes />);
   await waitFor(() => expect(screen.getByTestId("quiz-take-root")).toBeTruthy(), WAIT);
   expect(screen.getByTestId("quiz-take-root").props.accessibilityValue).toEqual({ text: "qz-9" });
+});
+
+const SKY = "Why is the sky blue?";
+
+test("RT-13: Back with answers asks first, and the app guard is registered while answers exist", async () => {
+  mockIntent = intentFor("qz-9");
+  render(<Quizzes />);
+  fireEvent.changeText(await screen.findByLabelText(SKY, {}, WAIT), "Light scatters");
+  await waitFor(() => expect(mockRegisterGuard).toHaveBeenCalledWith("quiz-take", expect.any(Function), expect.any(Function)), WAIT);
+  fireEvent.press(screen.getByText(/←/));
+  expect(screen.getByTestId("quiz-leave-confirm")).toBeTruthy();
+  expect(screen.queryByTestId("quiz-list-root")).toBeNull();
+  fireEvent.press(screen.getByTestId("quiz-leave-go"));
+  await waitFor(() => expect(screen.getByTestId("quiz-list-root")).toBeTruthy(), WAIT);
+});
+
+test("RT-13: reopening the quiz restores the learner's answers", async () => {
+  mockIntent = intentFor("qz-9");
+  const first = render(<Quizzes />);
+  fireEvent.changeText(await screen.findByLabelText(SKY, {}, WAIT), "Light scatters");
+  await waitFor(async () => expect(await AsyncStorage.getItem("aivo:quiz-answers:l-alpha:qz-9")).toContain("Light scatters"), WAIT);
+  first.unmount();
+  _testLedger.reset();
+  render(<Quizzes />);
+  await waitFor(() => expect(screen.getByLabelText(SKY).props.value).toBe("Light scatters"), WAIT);
+});
+
+test("RT-13: submit reviews unanswered questions first, then sends an Idempotency-Key", async () => {
+  const lib = jest.requireMock("@/lib/api") as { submitQuiz: jest.Mock };
+  lib.submitQuiz.mockResolvedValue({ status: "success", data: { pctCorrect: 100, score: 1, maxScore: 1, results: [] } });
+  mockIntent = intentFor("qz-9");
+  render(<Quizzes />);
+  fireEvent.press(await screen.findByTestId("quiz-take-submit", {}, WAIT));
+  expect(screen.getByTestId("quiz-review")).toBeTruthy();
+  expect(lib.submitQuiz).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByTestId("quiz-review-back"));
+  fireEvent.changeText(screen.getByLabelText(SKY), "Light scatters");
+  fireEvent.press(screen.getByTestId("quiz-take-submit"));
+  await waitFor(() => expect(lib.submitQuiz).toHaveBeenCalledWith(
+    "qz-9",
+    { answers: [{ questionId: "q1", response: "Light scatters" }] },
+    { idempotencyKey: expect.stringMatching(/^idem-\d+$/) },
+  ), WAIT);
+  await waitFor(async () => expect(await AsyncStorage.getItem("aivo:quiz-answers:l-alpha:qz-9")).toBeNull(), WAIT);
 });

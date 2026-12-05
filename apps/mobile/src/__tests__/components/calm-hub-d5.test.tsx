@@ -20,11 +20,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
  */
 
 const mockSetScreen = jest.fn();
+const mockGoBack = jest.fn(() => true);
 let mockIntent: { query: Record<string, string | undefined> } | null = null;
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     setScreen: mockSetScreen,
+    goBack: mockGoBack,
     scenario: "populated",
     currentUser: { userId: "l-1", role: "learner" },
     role: "learner",
@@ -276,4 +278,20 @@ test("breathe close keeps the existing engagement wiring (api.logBreak, best-eff
   fireEvent.press(screen.getByTestId("calm-tool-done"));
   await act(async () => {});
   expect(api.logBreak).toHaveBeenCalledWith("l-1", "breathing", expect.any(Number));
+});
+
+test("RT-54: opened from a lesson, Calm offers Back to my lesson as well as Return home", async () => {
+  mockIntent = { query: { from: "lesson" } };
+  render(<Calm />);
+  await waitFor(() => expect(screen.getByTestId("calm-back-to-lesson")).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("calm-return-cta")).toBeTruthy();
+  fireEvent.press(screen.getByTestId("calm-back-to-lesson"));
+  expect(mockGoBack).toHaveBeenCalledTimes(1);
+  expect(mockSetScreen).not.toHaveBeenCalledWith("home");
+});
+
+test("RT-54: opened from anywhere else, there is no lesson button", async () => {
+  render(<Calm />);
+  await waitFor(() => expect(screen.getByTestId("calm-return-cta")).toBeTruthy(), WAIT);
+  expect(screen.queryByTestId("calm-back-to-lesson")).toBeNull();
 });

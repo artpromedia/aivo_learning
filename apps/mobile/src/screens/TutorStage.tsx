@@ -600,8 +600,14 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         clientEventId: newClientEventId(),
       }).catch(() => {});
     }
-    setScreen("calm");
-  }, [offline, session.sessionId, setScreen]);
+    // RT-54: emergency help is never gated, so the lesson guard is released first; Calm
+    // learns it came from a lesson and offers the way back to it.
+    leaveGuardRelease.current?.();
+    leaveGuardRelease.current = null;
+    navigate("calm", {
+      intent: navIntent({ canonicalPath: "/learner/calm", role: "learner", screen: "calm", query: { from: "lesson" }, parentDestination: "home" }),
+    });
+  }, [offline, session.sessionId, navigate]);
 
   // AAC quick words (W2 §4.8, Non-Verbal, via the shared contract): every
   // tap speaks and logs stage_help_request `{ aac: … }` (prototype parity),
@@ -1042,16 +1048,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     const code = completionDiagnosticToken(sync?.code);
     const ref = completionDiagnosticToken(sync?.correlationId);
     const stage = completionDiagnosticToken(sync?.stage);
-    // The stage names the effect; the SQLSTATE names what the database
-    // refused (23505 duplicate, 42501 privilege, 25P02 poisoned tx …). The
-    // server already sends it and completionSync parses it; without this id
-    // the post-deploy run 36071122609 stopped one hop short of the cause.
-    const sqlstate = completionDiagnosticToken(sync?.sqlstate);
-    // The SQLSTATE says WHAT the database refused; the column says WHICH
-    // write — 23502 (NOT NULL) carries no constraint name at all, so without
-    // it the device evidence names an effect and stops. (The relation stays
-    // server-side: the wire body names no table.)
-    const column = completionDiagnosticToken(sync?.column);
+    // RT-55: SQLSTATE and column stay in the server log; they are not stamped into testIDs.
     const leaveForNow = () => {
       session.setAsideCompletion();
       setScreen("home");
@@ -1063,8 +1060,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
           <View testID={code ? `lesson-complete-error-code-${code}` : undefined} collapsable={false}>
             <View testID={ref ? `lesson-complete-error-ref-${ref}` : undefined} collapsable={false}>
               <View testID={stage ? `lesson-complete-error-stage-${stage}` : undefined} collapsable={false}>
-                <View testID={sqlstate ? `lesson-complete-error-sqlstate-${sqlstate}` : undefined} collapsable={false}>
-                  <View testID={column ? `lesson-complete-error-column-${column}` : undefined} collapsable={false}>
                     <Text style={s.gateBody} accessibilityLiveRegion="polite">
                       {phase === "queued"
                         ? t("completeQueuedBody")
@@ -1074,8 +1069,6 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                             ? t("completeDeferredBody")
                             : t("completeRetryingBody")}
                     </Text>
-                  </View>
-                </View>
               </View>
             </View>
           </View>

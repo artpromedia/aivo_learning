@@ -2776,7 +2776,8 @@
         "lowStimOff": "Mode apaisé désactivé",
         "returnLesson": "Retour à ma leçon",
         "returnHome": "Retour à l'accueil",
-        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même."
+        "offline": "Tu es hors ligne. Tous les outils ici fonctionnent quand même.",
+        "backToLesson": "Retour à ma leçon"
       },
       "tools": {
         "breathe": {
@@ -3065,7 +3066,13 @@
         "falseLabel": "Faux",
         "savedNote": "Enregistré au fur et à mesure.",
         "notSavedNote": "Pas encore enregistré. Tes réponses sont seulement sur cet écran."
-      }
+      },
+      "leaveTitle": "Quitter ce quiz ? Tes réponses restent enregistrées sur cet appareil.",
+      "keepGoing": "Continuer",
+      "leaveQuiz": "Quitter le quiz",
+      "reviewUnanswered": "Tu n'as pas encore répondu à la question {list}.",
+      "answerThem": "Revenir et répondre",
+      "submitAnyway": "Envoyer quand même"
     },
     "lesson": {
       "servingPaused": {
@@ -33829,7 +33836,12 @@
         },
         "notCounted": "{count, plural, one {# évaluation n’est pas encore comptée} other {# évaluations ne sont pas encore comptées}}",
         "note": "Chaque objectif ne montre que son propre travail évalué. Finir le projet ne veut pas dire que tous les objectifs sont atteints."
-      }
+      },
+      "draftChoiceTitle": "Tu as des modifications qui ne sont pas encore enregistrées.",
+      "keepDraft": "Garder mes nouvelles modifications",
+      "useSaved": "Utiliser mon travail enregistré",
+      "nothingToSave": "Rien de nouveau à enregistrer pour l'instant.",
+      "emptyNotSaved": "Écris quelque chose d'abord. Ton travail enregistré est toujours là."
     },
     "voice": {
       "goalSaveFailed": "Nous n’avons pas encore pu enregistrer ton objectif.",
