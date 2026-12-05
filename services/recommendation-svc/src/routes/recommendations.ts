@@ -41,6 +41,7 @@ import {
 import { loadApprovalPolicy } from "../services/approval-policy.js";
 import {
   NOT_NOW_SUPPRESSION_DAYS,
+  INFORMATIONAL_RECOMMENDATION_TYPES,
   isLegalTransition,
   type ProfileRecommendation,
   type RecommendationStatus,
@@ -1029,6 +1030,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
+        return reply.code(409).send({ error: "recommendation_informational_only" });
+      }
       const sanitizedContext = request.body?.context
         ? sanitizeApproverContext(request.body.context)
         : undefined;
@@ -1080,6 +1084,9 @@ export function registerRecommendationRoutes(
       }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
+        return reply.code(409).send({ error: "recommendation_informational_only" });
+      }
       const sanitizedContext = request.body?.context
         ? sanitizeApproverContext(request.body.context)
         : undefined;

@@ -79,6 +79,7 @@ export const AUTHORIZED_SIGNAL_SOURCES: Readonly<Record<string, readonly Evidenc
     "parent_observation",
     "caregiver_observation",
     "therapist_observation",
+    "curriculum",
   ],
   // The in-process Main Brain monitor submits through the same validated
   // pipeline under its own identity.
