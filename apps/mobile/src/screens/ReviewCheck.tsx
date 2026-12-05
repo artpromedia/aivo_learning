@@ -114,7 +114,7 @@ export function ReviewCheck() {
         title={t("unavailableTitle")}
         body={t("unavailableBody")}
         actions={[
-          { label: tf("retry"), onPress: retryLoad, primary: true },
+          { label: tf("retry"), onPress: retryLoad, kind: "primary" },
           { label: t("backToday"), onPress: backToday },
         ]}
       />

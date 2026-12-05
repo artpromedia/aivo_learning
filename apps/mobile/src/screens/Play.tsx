@@ -90,7 +90,7 @@ export function Play(_props: { tablet?: boolean }) {
         {TABS.map((tb) => {
           const selected = tab === tb.id;
           return (
-            <ScanTarget key={tb.id} id={`play-tab-${tb.id}`} label={t(tb.id)} onSelect={() => setTab(tb.id)}>
+            <ScanTarget key={tb.id} label={t(tb.id)} onActivate={() => setTab(tb.id)}>
               <Pressable
                 onPress={() => setTab(tb.id)}
                 accessibilityRole="tab"
@@ -114,7 +114,7 @@ export function Play(_props: { tablet?: boolean }) {
           {(list) => (
             <View style={{ gap: 12 }}>
               {list.map((w) => (
-                <ScanTarget key={w.key} id={`play-world-${w.key}`} label={w.name} onSelect={() => playWorld(w)}>
+                <ScanTarget key={w.key} label={w.name} onActivate={() => playWorld(w)}>
                   <Pressable onPress={() => playWorld(w)} accessibilityRole="button" style={[s.world, card]}>
                     <LinearGradient colors={WORLD_GRAD[w.tutorKey] ?? ([C.primaryTint, C.primary] as const)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.worldBanner}>
                       <Icon name="stages" size={34} color={C.white} strokeWidth={1.75} />

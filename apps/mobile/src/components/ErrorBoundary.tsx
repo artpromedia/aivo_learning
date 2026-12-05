@@ -238,7 +238,7 @@ function LearnerErrorFallback({ onGoHome }: { onGoHome: () => void }) {
         <Text style={s.title}>{t("learnerTitle")}</Text>
         <Text style={s.body}>{t("learnerBody")}</Text>
 
-        <ScanTarget id="learner-error-read-aloud" label={t("learnerReadAloud")} onSelect={readAloud}>
+        <ScanTarget label={t("learnerReadAloud")} onActivate={readAloud}>
           <Pressable
             onPress={readAloud}
             accessibilityRole="button"
@@ -250,7 +250,7 @@ function LearnerErrorFallback({ onGoHome }: { onGoHome: () => void }) {
           </Pressable>
         </ScanTarget>
 
-        <ScanTarget id="learner-error-home" label={t("learnerBackToToday")} onSelect={onGoHome}>
+        <ScanTarget label={t("learnerBackToToday")} onActivate={onGoHome}>
           <Pressable
             onPress={onGoHome}
             accessibilityRole="button"
@@ -262,9 +262,8 @@ function LearnerErrorFallback({ onGoHome }: { onGoHome: () => void }) {
         </ScanTarget>
 
         <ScanTarget
-          id="learner-error-grownup"
           label={t("learnerAskGrownUp")}
-          onSelect={() => setShowGrownUpHint((v) => !v)}
+          onActivate={() => setShowGrownUpHint((v) => !v)}
         >
           <Pressable
             onPress={() => setShowGrownUpHint((v) => !v)}

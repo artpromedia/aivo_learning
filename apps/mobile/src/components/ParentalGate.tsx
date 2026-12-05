@@ -114,7 +114,7 @@ export function ParentalGate({ visible, onPass, onCancel, challenge: fixedChalle
               </Text>
             ) : null}
             <View style={s.actions}>
-              <ScanTarget id="parental-gate-cancel" label={t("cancel")} onSelect={onCancel}>
+              <ScanTarget label={t("cancel")} onActivate={onCancel}>
                 <Pressable
                   onPress={onCancel}
                   accessibilityRole="button"
@@ -124,7 +124,7 @@ export function ParentalGate({ visible, onPass, onCancel, challenge: fixedChalle
                   <Text style={s.cancelText}>{t("cancel")}</Text>
                 </Pressable>
               </ScanTarget>
-              <ScanTarget id="parental-gate-submit" label={t("continue")} onSelect={submit}>
+              <ScanTarget label={t("continue")} onActivate={submit}>
                 <Pressable
                   onPress={submit}
                   accessibilityRole="button"

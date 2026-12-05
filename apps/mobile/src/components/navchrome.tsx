@@ -13,15 +13,25 @@ import { shellIdentity } from "@mobile/identity";
 import { Avatar } from "@mobile/components/ui";
 import { useNavBadge } from "@mobile/navigation/navBadges";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
+import { navIntent } from "@mobile/routeParity";
 
 /** Resolve navigate options for a nav-registry item (B15 / RT-38). */
 function navOptionsFor(role: Role, item: NavItem) {
   if (item.id !== "web-handoff") return undefined;
   const isNavRole = role === "learner" || role === "parent" || role === "teacher" || role === "therapist" || role === "caregiver";
-  const dest = nativeDestinations(isNavRole ? role : "learner").find(
+  const resolvedRole = isNavRole ? role : "learner";
+  const dest = nativeDestinations(resolvedRole).find(
     (d) => d.mobileScreen === "web-handoff" && d.nativeLabelKey === item.labelKey,
   );
-  return dest ? { intent: { canonicalPath: dest.route } } : undefined;
+  return dest
+    ? {
+        intent: navIntent({
+          canonicalPath: dest.route,
+          role: resolvedRole,
+          screen: "web-handoff",
+        }),
+      }
+    : undefined;
 }
 
 /**

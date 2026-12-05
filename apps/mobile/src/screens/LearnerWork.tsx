@@ -27,8 +27,9 @@ export function LearnerWork() {
   const isStaff = role === "teacher" || role === "therapist";
   const { list: learnerList, active: guardianLearner, setActiveLearnerId } = useGuardianLearners();
   const intentLearnerId = intent?.screen === "learner-work" ? intent.params?.learnerId : undefined;
+  const detailLearnerId = typeof detail === "string" ? detail : detail?.kind === "learner" ? detail.id : undefined;
   const targetLearnerId = isStaff
-    ? (intentLearnerId ?? detail ?? undefined)
+    ? (intentLearnerId ?? detailLearnerId)
     : guardianLearner?.id;
   const result = useData<ScratchPadHistory | undefined>(
     () => (targetLearnerId ? api.getScratchPadHistory(targetLearnerId) : present<ScratchPadHistory | undefined>(undefined)),

@@ -119,7 +119,7 @@ export function SessionChip({ state, label }: { state: LessonSessionChipState; l
     >
       {/* `label` (web-shell parity): the state's own copy unless the screen
           hands a more honest one for the same treatment ("Saved · syncing"). */}
-      <Text style={[w.sessionChipText, { color: colors.fg }]}>{displayText}</Text>
+      <Text style={[w.sessionChipText, { color: colors.fg }]}>{label ?? t(`session.${state}`)}</Text>
     </View>
   );
 }
