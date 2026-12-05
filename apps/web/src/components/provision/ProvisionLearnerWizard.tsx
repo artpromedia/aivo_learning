@@ -57,7 +57,7 @@ const EMPTY: Form = {
   teacherEmail: "",
   schoolId: "",
   zipCode: "",
-  country: "US",
+  country: "",
   region: "",
   hasIep: "",
   functioningLevelHint: "",

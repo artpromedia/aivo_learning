@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 401,
+        "routes": 402,
         "apis": 308,
         "controls": 777
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 500,
+      "routes": 501,
       "apis": 338,
       "screens": 119,
       "controls": 1859
@@ -7271,6 +7271,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/teacher/objective-coverage",
+          "file": "apps/web/src/app/teacher/objective-coverage/page.tsx",
+          "persona": "teacher",
+          "controls": []
         },
         {
           "route": "/teacher/quizzes",

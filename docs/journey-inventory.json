@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 401,
+    "routes": 402,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
@@ -14,7 +14,7 @@
       "public": 98,
       "school_admin": 18,
       "staff": 37,
-      "teacher": 32,
+      "teacher": 33,
       "therapist": 13
     },
     "controls": 777,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
-        "routes": 401,
+        "routes": 402,
         "apis": 308,
         "controls": 777
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 500,
+      "routes": 501,
       "apis": 338,
       "screens": 119,
       "controls": 1859
@@ -7289,6 +7289,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/objective-coverage",
+      "file": "apps/web/src/app/teacher/objective-coverage/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/quizzes",

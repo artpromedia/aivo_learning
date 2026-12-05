@@ -2100,6 +2100,92 @@ export const archiveCurriculumVersionSchema = {
   },
 } as const;
 
+/**
+ * DV3 parent homeschool curriculum workspace:
+ * /api/parent/curriculum/learners/:learnerId/*. The parent gate answers 404
+ * as `{ error: { code: "learner_not_found" } }` (the flag-off shape the web
+ * client reads), which the string-typed `errorResponse` would mangle, so
+ * every status passes its body through unchanged.
+ */
+const parentCurriculumLearnerParams = {
+  type: "object",
+  required: ["learnerId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" } },
+} as const;
+
+const parentCurriculumDocumentParams = {
+  type: "object",
+  required: ["learnerId", "documentId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, documentId: { type: "string" } },
+} as const;
+
+const parentCurriculumVersionParams = {
+  type: "object",
+  required: ["learnerId", "versionId"],
+  additionalProperties: true,
+  properties: { learnerId: { type: "string" }, versionId: { type: "string" } },
+} as const;
+
+/** The refusals every parent route can give (gate, eligibility lookup, body). */
+const parentCurriculumRefusals = {
+  400: passthroughObject,
+  401: passthroughObject,
+  403: passthroughObject,
+  404: passthroughObject,
+  409: passthroughObject,
+  503: passthroughObject,
+} as const;
+
+export const parentUploadCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentUploadCurriculumDocument",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/documents",
+  params: parentCurriculumLearnerParams,
+  response: { 201: passthroughObject, ...parentCurriculumRefusals, 413: passthroughObject, 422: passthroughObject },
+} as const;
+
+export const parentParseCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentParseCurriculumDocument",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/documents/:documentId/parse",
+  params: parentCurriculumDocumentParams,
+  response: { 200: passthroughObject, 202: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject },
+} as const;
+
+export const parentGetCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentGetCurriculumVersion",
+  summary: "GET /api/parent/curriculum/learners/:learnerId/versions/:versionId",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals },
+} as const;
+
+export const parentSaveCurriculumVersionUnitsSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentSaveCurriculumVersionUnits",
+  summary: "PUT /api/parent/curriculum/learners/:learnerId/versions/:versionId/units",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject },
+} as const;
+
+export const parentPublishCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentPublishCurriculumVersion",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/versions/:versionId/publish",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals, 422: passthroughObject, 428: passthroughObject },
+} as const;
+
+export const parentArchiveCurriculumVersionSchema = {
+  tags: ["Curriculum"],
+  operationId: "parentArchiveCurriculumVersion",
+  summary: "POST /api/parent/curriculum/learners/:learnerId/versions/:versionId/archive",
+  params: parentCurriculumVersionParams,
+  response: { 200: passthroughObject, ...parentCurriculumRefusals },
+} as const;
+
 export const listAssignableCurriculumLearnersSchema = {
   tags: ["Curriculum"],
   operationId: "listAssignableCurriculumLearners",

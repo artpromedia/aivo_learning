@@ -164,6 +164,11 @@ test("the live lane sends traffic_data_class synthetic on every generate call", 
   }) as unknown as typeof fetch;
   try {
     const generate = makeLiveGenerator({ AI_SVC_URL: "http://ai.test", INTERNAL_AI_TOKEN: "t" });
+    const curriculumContext = {
+      classObjective: { binding: "bridge" },
+      teacherConstraints: ["Use fraction bars."],
+      teacher_material: [{ kind: "worked_example", text: "Use two equal strips.", anchor_label: "p. 2" }],
+    };
     await generate({
       subject: "Mathematics",
       topic: "Comparing fractions",
@@ -172,7 +177,9 @@ test("the live lane sends traffic_data_class synthetic on every generate call", 
       functioningLevel: "STANDARD",
       brainContext: {},
       contentType: "LESSON_SHELL",
+      curriculumContext,
     });
+    assert.deepEqual(bodies[0]?.curriculum_context, curriculumContext);
   } finally {
     globalThis.fetch = originalFetch;
   }

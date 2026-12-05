@@ -21,7 +21,10 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-11-28: a subject activity block after the LESSON_SHELL template
     # rules, from services/subject_activity_catalog.py; the example is
     # unchanged.)
-    "content_generation": "content-generation/2026-11-28.1",
+    # (2026-12-05: three LESSON_SHELL contract rules: the scored steps and
+    # the fresh check cover every action the objective names, a choice
+    # label is only the answer term, a worked example is finished.)
+    "content_generation": "content-generation/2026-12-05.1",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema

@@ -26,6 +26,7 @@
  */
 import { TUTOR_SHELLS, type LessonTemplate } from "@aivo/lesson-shell";
 import type { AccessPlanClass, LeveledCell } from "../src/services/lesson-script-generator.js";
+import { curriculumProbeCells, type CurriculumProbe } from "./curriculum-probes.js";
 
 export const CORPUS_SCHEMA = "lesson-eval-corpus/v1";
 
@@ -68,6 +69,7 @@ export interface EvalCell extends LeveledCell {
   /** Stable id: tutor.grade.delivery.class.locale (+ adversarial suffix). */
   cellId: string;
   adversarial?: AdversarialSpec;
+  curriculumProbe?: CurriculumProbe;
 }
 
 /** Per-tutor topic anchor (the authored-template style the generator expects). */
@@ -350,6 +352,7 @@ export interface Corpus {
   budget: number;
   cells: EvalCell[];
   adversarial: EvalCell[];
+  curriculum: EvalCell[];
 }
 
 export function buildCorpus(budget: number = DEFAULT_BUDGET, seed: number = DEFAULT_SEED): Corpus {
@@ -359,5 +362,6 @@ export function buildCorpus(budget: number = DEFAULT_BUDGET, seed: number = DEFA
     budget,
     cells: sampleCells(budget, seed),
     adversarial: adversarialCells(),
+    curriculum: curriculumProbeCells(makeCell("nova", "3", "3", "standard", "en")),
   };
 }

@@ -17,9 +17,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Plus, Sparkles } from "lucide-react";
-import type { CurriculumRequest } from "@/lib/api";
-import { Button, Tabs } from "@/components/primitives";
+import { AlertTriangle, Clock, Plus, RotateCcw, Sparkles, Upload } from "lucide-react";
+import * as api from "@/lib/api";
+import type { CurriculumRequest, CurriculumTeacherDocument, CurriculumVersionSummary } from "@/lib/api";
+import { parseExtraction } from "@/lib/api/teacher-curriculum";
+import { useErrorText } from "@/lib/errors/useErrorText";
+import { Button, Tabs, useToast } from "@/components/primitives";
 import { RequestsInbox } from "@/components/teacher/curriculum/RequestsInbox";
 import { IntakeModal } from "@/components/teacher/curriculum/IntakeModal";
 import type { LeaveRequest } from "@/components/teacher/curriculum/ReviewEditor";
@@ -55,7 +58,11 @@ export function TeacherCurriculumPageClient({
 }) {
   const t = useTranslations("teacher.curriculum");
   const tw = useTranslations("teacher.willTeach");
+  const tcCov = useTranslations("teacher.objectiveCoverage");
   const ta = useTranslations("teacher.assistant");
+  const tc = useTranslations("common");
+  const errorText = useErrorText();
+  const { toast } = useToast();
 
   const [fetchedWillTeach, setFetchedWillTeach] = React.useState(false);
   React.useEffect(() => {
@@ -109,6 +116,58 @@ export function TeacherCurriculumPageClient({
   // parse-complete) so lists re-fetch real state.
   const [refreshTick, setRefreshTick] = React.useState(0);
 
+  // AG3 (U3, U5): surface drafts waiting in NEEDS_REVIEW and failed parses at
+  // the workspace top level so teachers do not miss un-published or failed files.
+  const [needsReviewDrafts, setNeedsReviewDrafts] = React.useState<CurriculumVersionSummary[]>([]);
+  const [failedDocs, setFailedDocs] = React.useState<CurriculumTeacherDocument[]>([]);
+  const [retryingDocId, setRetryingDocId] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (editorVersionId) return;
+    let alive = true;
+    void Promise.resolve(api.listCurriculumVersions("NEEDS_REVIEW"))
+      .then((res) => {
+        if (!alive) return;
+        setNeedsReviewDrafts(res && res.status === "success" && Array.isArray(res.data) ? res.data : []);
+      })
+      .catch(() => {
+        if (alive) setNeedsReviewDrafts([]);
+      });
+    void Promise.resolve(api.listCurriculumDocuments())
+      .then((res) => {
+        if (!alive) return;
+        if (!res || res.status !== "success" || !Array.isArray(res.data)) {
+          setFailedDocs([]);
+          return;
+        }
+        setFailedDocs(
+          res.data.filter((doc) => {
+            if (doc.malwareScanStatus === "infected") return false;
+            const extraction = parseExtraction((doc as { extraction?: unknown }).extraction);
+            return doc.parseStatus === "failed" || extraction?.status === "unreadable";
+          }),
+        );
+      })
+      .catch(() => {
+        if (alive) setFailedDocs([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [editorVersionId, refreshTick]);
+
+  const retryFailedDoc = async (documentId: string) => {
+    setRetryingDocId(documentId);
+    const r = await api.retryCurriculumParse(documentId);
+    setRetryingDocId(null);
+    if (r && r.status === "success" && r.data?.queued) {
+      toast(t("documents.queued"));
+      setRefreshTick((n) => n + 1);
+    } else {
+      toast(errorText(r?.error, tc("states.errorToast")), { tone: "error" });
+    }
+  };
+
   const tabs = [
     { id: "requests", label: t("tabs.requests") },
     { id: "mine", label: t("tabs.mine") },
@@ -153,6 +212,12 @@ export function TeacherCurriculumPageClient({
               {ta("entryCta")}
             </Link>
           ) : null}
+          <Link
+            href="/teacher/objective-coverage"
+            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
+          >
+            {tcCov("navLink")}
+          </Link>
           {showWillTeach ? (
             <Link
               href="/teacher/will-teach"
@@ -171,6 +236,101 @@ export function TeacherCurriculumPageClient({
           </Button>
         </div>
       </div>
+
+      {!editorVersionId && (needsReviewDrafts.length > 0 || failedDocs.length > 0) && (
+        <div className="mt-4 flex flex-col gap-2.5">
+          {needsReviewDrafts.length > 0 && (
+            <div
+              role="status"
+              data-testid="needs-review-banner"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+            >
+              <div className="flex items-start gap-2.5">
+                <Clock className="mt-0.5 size-4 shrink-0 text-amber-700" aria-hidden />
+                <div>
+                  <div className="font-extrabold">
+                    {t("banners.needsReviewTitle", { count: needsReviewDrafts.length })}
+                  </div>
+                  <p className="mt-0.5 text-xs text-amber-900">{t("banners.needsReviewBody")}</p>
+                </div>
+              </div>
+              <Button
+                size="sm"
+                variant="secondary"
+                shape="rounded"
+                data-testid="needs-review-banner-cta"
+                onClick={() => {
+                  if (needsReviewDrafts.length === 1) {
+                    setEditorVersionId(needsReviewDrafts[0].id);
+                  } else {
+                    setTab("needsReview");
+                  }
+                }}
+              >
+                {t("banners.needsReviewCta")}
+              </Button>
+            </div>
+          )}
+
+          {failedDocs.length > 0 && (
+            <div
+              role="alert"
+              data-testid="parse-failure-banner"
+              className="flex flex-col gap-2.5 rounded-input border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-950"
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 size-4 shrink-0 text-red-700" aria-hidden />
+                <div>
+                  <div className="font-extrabold">
+                    {t("banners.parseFailedTitle", { count: failedDocs.length })}
+                  </div>
+                  <p className="mt-0.5 text-xs text-red-900">{t("banners.parseFailedBody")}</p>
+                </div>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {failedDocs.map((doc) => {
+                  const canRetry = doc.parseStatus === "failed";
+                  return (
+                    <li
+                      key={doc.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200/80 bg-white/80 px-3 py-2"
+                    >
+                      <span className="truncate text-xs font-extrabold text-ink" title={doc.fileName}>
+                        {doc.fileName}
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {canRetry && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            shape="rounded"
+                            className="h-8 px-3 text-xs"
+                            loading={retryingDocId === doc.id}
+                            onClick={() => void retryFailedDoc(doc.id)}
+                            leftIcon={<RotateCcw className="size-3.5" aria-hidden />}
+                          >
+                            {t("documents.retryParse")}
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          shape="rounded"
+                          className="h-8 px-3 text-xs"
+                          onClick={() => openIntake(null)}
+                          leftIcon={<Upload className="size-3.5" aria-hidden />}
+                        >
+                          {t("documents.reupload")}
+                        </Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="mt-4 overflow-x-auto">
         <Tabs
@@ -208,7 +368,9 @@ export function TeacherCurriculumPageClient({
               <MineTab onOpen={setEditorVersionId} onAdd={() => openIntake(null)} />
             )}
             {tab === "needsReview" && <NeedsReviewTab onOpen={setEditorVersionId} />}
-            {tab === "published" && <PublishedTab onOpen={setEditorVersionId} />}
+            {tab === "published" && (
+              <PublishedTab onOpen={setEditorVersionId} onReupload={() => openIntake(null)} />
+            )}
           </React.Fragment>
         )}
       </div>

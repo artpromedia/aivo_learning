@@ -59,6 +59,7 @@ import {
   type ReserveItem,
   type ReserveMatch,
 } from "./lesson-reserve.js";
+import { studioClassGroundingEnabled, studioClassGroundingFor, studioReserveGroundingMatches } from "./studio-class-grounding.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { recordEnvelopeGateMeasured, recordReserveFill } from "../lib/metrics.js";
 
@@ -457,9 +458,21 @@ export async function serveStudioReserve(
 ): Promise<ServedStudioReserve | null> {
   const tenantId = input.assignment.tenantId;
   const match = studioReserveMatch(input.assignment, input.resolved, { learnerContextDigest: input.learnerContextDigest });
+  // CC6: a lesson made under other class grounding (unit, binding, teacher
+  // constraints, anchor, material) is not served for this one.
+  const grounding = studioClassGroundingEnabled()
+    ? await withReserveTenantContext(db, tenantId, (tx) =>
+        studioClassGroundingFor(tx, { tenantId, learnerId: input.assignment.learnerId, objective: input.assignment.objective as StudioObjective }),
+      )
+    : null;
   const claimed = await claimReserveItem(db, match, {
     requestKey: input.requestKey ?? null,
-    accept: (item) => (item.script as StoredGeneratedLesson | null)?.scope === match.groundingKey && (!input.accept || input.accept(item)),
+    accept: (item) => {
+      if ((item.script as StoredGeneratedLesson | null)?.scope !== match.groundingKey) return false;
+      const stored = (item.qualityGateResult as { provenance?: { classGrounding?: unknown } } | null)?.provenance?.classGrounding;
+      if (!studioReserveGroundingMatches(stored, grounding)) return "curriculum_changed";
+      return !input.accept || input.accept(item);
+    },
   });
   if (!claimed) return null;
   const item = claimed.item;

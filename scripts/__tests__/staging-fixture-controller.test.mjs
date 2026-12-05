@@ -8369,6 +8369,38 @@ test("parsePrepareRefusal keeps codes only: free text, oversized lists and malfo
   assert.equal(describePrepareRefusal(parsePrepareRefusal({ retryable: true })), "", "a body from before the contract adds nothing to the line");
 });
 
+test("a lesson_generation_unavailable refusal carries the server's reason into the line and the hint", () => {
+  // The 2026-12-05 seed preflight saw only "HTTP 503 lesson_generation_unavailable" with four
+  // stored lessons ready; the body's reason (why fresh generation failed) was dropped.
+  const body = {
+    error: "lesson_generation_unavailable",
+    code: "lesson_generation_unavailable",
+    retryable: true,
+    state: "preparing",
+    reason: "fresh_deadline_exceeded",
+    serveState: { contentSource: null },
+  };
+  const parsed = parsePrepareRefusal(body);
+  assert.equal(parsed.code, "lesson_generation_unavailable");
+  assert.equal(parsed.reason, "fresh_deadline_exceeded");
+  assert.equal(parsed.state, "preparing");
+  assert.equal(describePrepareRefusal(parsed), "retryable: true; reason: fresh_deadline_exceeded (preparing)");
+  const hint = prepareRefusalHint([], parsed);
+  assert.match(hint, /did not answer within LESSON_FRESH_DEADLINE_MS/);
+  assert.match(hint, /no ready stored lesson matched this request/);
+  assert.match(prepareRefusalHint([], parsePrepareRefusal({ ...body, reason: "ai_unreachable" })), /could not reach ai-svc/);
+  assert.match(prepareRefusalHint([], parsePrepareRefusal({ ...body, reason: "grounding_gate_failed" })), /failed a deterministic check/);
+  assert.match(prepareRefusalHint([], parsePrepareRefusal({ ...body, reason: "no_generated_lesson" })), /content selection ended without a generated lesson/);
+  // A reason that is not code-shaped is dropped, and an unknown code is shown without a guessed hint.
+  assert.equal(parsePrepareRefusal({ ...body, reason: "Ada could not be reached" }).reason, null);
+  const unknown = parsePrepareRefusal({ ...body, reason: "something_new" });
+  assert.match(describePrepareRefusal(unknown), /reason: something_new/);
+  assert.equal(prepareRefusalHint([], unknown), null);
+  // The same reason on another refusal code gets no generation hint.
+  const paused = parsePrepareRefusal({ code: "lesson_generation_paused", retryable: true, state: "paused", reason: "ai_unreachable" });
+  assert.equal(prepareRefusalHint([], paused), null);
+});
+
 test("prepareRefusalHint tells an operator which of the four causes this is", () => {
   const gates = ["redteam-review"];
   const hintOf = (over, g = gates) => prepareRefusalHint(g, parsePrepareRefusal(gateRefusal(over)));

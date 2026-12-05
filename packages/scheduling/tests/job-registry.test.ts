@@ -128,6 +128,8 @@ const EXEMPT: Record<string, string> = {
     "Started only with AIVO_FEATURE_CLASSROOM_SYNC on, which every deployment sets false; registered, it would page never_run on every watchdog tick.",
   "integration.classroom-sync-dedup-retention":
     "Started only with AIVO_FEATURE_CLASSROOM_SYNC on, which every deployment sets false; registered, it would page never_run on every watchdog tick.",
+  "class-objective-signal-sweep":
+    "Started only with LEARNING_CLASS_OBJECTIVE_SIGNALS=on, which no deployment sets until the owner enables the DV11 cards; registered, it would page never_run on every watchdog tick.",
   "family-relationship-outbox-drain":
     "Started only when ASSESSMENT_SVC_URL is set, and no family-svc boot check or deployment file sets or requires it; registered, a deployment without it would page never_run. Its failed deliveries already alert (infra/prometheus/baseline-readiness-alerts.yaml).",
 };

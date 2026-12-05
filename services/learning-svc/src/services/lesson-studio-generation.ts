@@ -39,6 +39,7 @@ import { lessonSessions, lessonStudioAssignments, lessonStudioGenerations, lesso
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
 import type { StudioCompletionRecord } from "./lesson-completion-effects.js";
 import { studioCurriculumColumns } from "./lesson-studio-provenance.js";
+import { groundStudioResolution, studioClassGroundingContext, studioClassGroundingProvenance, studioGroundingPassages, type StudioClassGrounding } from "./studio-class-grounding.js";
 import { timingSafeEqualString } from "@aivo/security";
 import {
   LESSON_ERROR_CONTRACT,
@@ -411,6 +412,8 @@ export interface StudioGenerationContext {
   reviews: Array<{ receipt: string; decision: "accepted" | "rejected"; coverage: StudioSiblingCoverage["coverage"] }>;
   /** Set by publishOnce: the lesson session that holds the learner's work. */
   lessonSessionId: string | null;
+  /** CC6: the class source this generation was grounded in (null: grounding off, a reopen, or no curriculum objective). */
+  classGrounding?: StudioClassGrounding | null;
   /** The generation row is new (this flight won), as opposed to an earlier winner. */
   published: boolean;
   /**
@@ -476,6 +479,8 @@ function curriculumContextFor(ctx: StudioGenerationContext): Record<string, unkn
       hintPolicy: facts.access.hintPolicy,
     },
     instructionLanguage: instructionLanguageOf(ctx.resolved.context.language),
+    // CC6: the Lesson Shell's unit, class-objective and class-source blocks.
+    ...studioClassGroundingContext(ctx.classGrounding ?? null),
   };
 }
 
@@ -569,6 +574,7 @@ const reviewPort: GenerationPorts["review"] = async (plan: TrustedLessonPlan, le
     goalStatements: ctx.resolved.goalStatements,
     siblings: await siblingCoverages(ctx.db, ctx),
     practiceStepIndexes: planRecord.practiceStepIndexes ?? [],
+    ...(ctx.classGrounding ? { classSourcePassages: studioGroundingPassages(ctx.classGrounding) } : {}),
   };
   const policy = reviewStudioLesson(input);
   // LS4: a generated lesson whose working steps are under 40% production is refused.
@@ -666,6 +672,7 @@ function studioProvenanceOf(ctx: StudioGenerationContext, candidate: StoredGener
     planAssets: resolved.plan.assets ?? {},
     profileRevision: resolved.plan.request.profileRevision,
     learnerContextFingerprint: resolved.server.learnerContextFingerprint,
+    ...(ctx.classGrounding ? { classGrounding: studioClassGroundingProvenance(ctx.classGrounding) } : {}),
   };
 }
 
@@ -856,18 +863,21 @@ export function createLessonStudioGenerationService() {
   });
 
   async function run(input: { db: any; assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision?: LessonServingDecision; signal?: AbortSignal }): Promise<StudioGenerationResult> {
+    // CC6: the class source joins the model context (a reopen fetches nothing).
+    const grounded = await groundStudioResolution(input.db, input.assignment, input.resolved);
     const ctx: StudioGenerationContext = {
       db: input.db,
       assignment: input.assignment,
-      resolved: input.resolved,
+      resolved: grounded.resolved,
       decision: input.decision ?? lessonServingDecision(),
       calls: [],
       accepted: null,
       reviews: [],
       lessonSessionId: input.assignment.lessonSessionId ?? null,
       published: false,
+      classGrounding: grounded.grounding,
     };
-    const compiled = await studioContext.run(ctx, () => generate(input.resolved.plan, input.resolved.context as ModelLessonContext, input.signal));
+    const compiled = await studioContext.run(ctx, () => generate(grounded.resolved.plan, grounded.resolved.context as ModelLessonContext, input.signal));
     const [row] = await input.db
       .select({ record: lessonStudioGenerations.record, provenance: lessonStudioGenerations.provenance })
       .from(lessonStudioGenerations)
@@ -904,10 +914,12 @@ export function createLessonStudioReserveGenerator() {
     newGenerationId: newGenerationIdPort,
   });
   return async function run(input: { db: any; assignment: StudioAssignmentRow; resolved: ResolvedStudioPlan; decision?: LessonServingDecision; signal?: AbortSignal }): Promise<{ stored: StoredGeneratedLesson; provenance: Record<string, unknown>; calls: StudioAiCall[] } | null> {
+    // CC6: grounded as a fresh serve would be; the filler only picks occurrences with no generation.
+    const grounded = await groundStudioResolution(input.db, input.assignment, input.resolved, { reopenCheck: false });
     const ctx: StudioGenerationContext = {
       db: input.db,
       assignment: input.assignment,
-      resolved: input.resolved,
+      resolved: grounded.resolved,
       decision: input.decision ?? lessonServingDecision(),
       calls: [],
       accepted: null,
@@ -915,8 +927,9 @@ export function createLessonStudioReserveGenerator() {
       lessonSessionId: null,
       published: false,
       reserve: { capture: null },
+      classGrounding: grounded.grounding,
     };
-    await studioContext.run(ctx, () => generate(input.resolved.plan, input.resolved.context as ModelLessonContext, input.signal));
+    await studioContext.run(ctx, () => generate(grounded.resolved.plan, grounded.resolved.context as ModelLessonContext, input.signal));
     const captured = ctx.reserve?.capture ?? null;
     return captured ? { ...captured, calls: ctx.calls } : null;
   };

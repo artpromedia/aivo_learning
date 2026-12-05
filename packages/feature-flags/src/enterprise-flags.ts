@@ -174,6 +174,13 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // demotes. Turn off per tenant with "false", or everywhere with
   // AIVO_KILL_CROSS_DOMAIN_SUPPORT; OFF serves lessons exactly as before.
   crossDomainSupport: "AIVO_FEATURE_CROSS_DOMAIN_SUPPORT",
+  // DV3 parent homeschool curriculum workspace (family-svc /api/parent/
+  // curriculum/*): a parent of a learner with no school enrollment uploads,
+  // edits and publishes a home curriculum. Default OFF; a tenant turns it on
+  // with district_settings.feature_overrides.parentHomeschoolCurriculum, and
+  // AIVO_KILL_CURRICULUM_PARENT_HOMESCHOOL stops it everywhere, overrides
+  // included.
+  parentHomeschoolCurriculum: "AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL",
   // P8 whole-learner HEALTH and SEL content (Harmony HAR-* and Vigor VIG-*
   // families) — the release gate. Default OFF everywhere: learning-svc
   // serves no health/SEL task to any tenant, whatever the district's
@@ -449,6 +456,7 @@ export function resolveEnterpriseFlags(
     scoredLessons: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.scoredLessons, false),
     studioPracticeLessons: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons, true),
     crossDomainSupport: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport, true),
+    parentHomeschoolCurriculum: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.parentHomeschoolCurriculum, false),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
     iepCanonicalCutover: readBooleanFromSource(
       source,
@@ -1167,6 +1175,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     surface: "ux",
     riskBand: "medium",
     defaultValue: true,
+  },
+  parentHomeschoolCurriculum: {
+    key: "parentHomeschoolCurriculum",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.parentHomeschoolCurriculum,
+    label: "Parent homeschool curriculum workspace",
+    description:
+      "family-svc /api/parent/curriculum/learners/:learnerId/*. ON: a PARENT of a learner with no active school enrollment can upload a curriculum document, edit its unit tree, and publish or archive it as the learner's home curriculum (a LEARNER-scope assignment). A school-enrolled learner answers 409 school_enrolled and keeps the school's curriculum. OFF (default): every route answers 404 and the parent hub shows no home-curriculum entry. A tenant enables it with district_settings.feature_overrides.parentHomeschoolCurriculum; AIVO_KILL_CURRICULUM_PARENT_HOMESCHOOL turns it off everywhere, tenant overrides included.",
+    surface: "ux",
+    riskBand: "medium",
+    defaultValue: false,
   },
   wholeLearnerHealthSel: {
     key: "wholeLearnerHealthSel",

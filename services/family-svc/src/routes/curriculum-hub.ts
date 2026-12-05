@@ -68,6 +68,7 @@ import {
 } from "../lib/parent-home-curriculum-eligibility.js";
 import { registerCurriculumEffectiveSourcesRoutes } from "./curriculum-effective-sources.js";
 import { getLearnerCurriculumHubSchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /** Subjects the hub always shows (canonical short keys). */
 export const HUB_SUBJECTS = ["math", "reading", "science", "social_studies"] as const;
@@ -298,7 +299,7 @@ export async function registerCurriculumHubRoutes(
         reason: verdict.reason,
       };
     } catch (error) {
-      request.log.error({ err: error, learnerId }, "Parent homeschool curriculum eligibility lookup failed");
+      familyRouteLog.logger.error({ err: error, learnerId }, "Parent homeschool curriculum eligibility lookup failed");
     }
 
     const requests = await db

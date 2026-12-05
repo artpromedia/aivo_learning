@@ -61,6 +61,21 @@ test("(a) class-plan sentence needs BOTH a plan source and a learner-safe unit",
     pickWhyLessonSentence({ curriculumSource: "ai_generated", curriculumProvenance: { unit: "Fractions" } }),
     { kind: "fallback" },
   );
+  // AG7 (I1): Studio provenance never infers a class claim client-side without a server WhyLessonDescriptor.
+  assert.deepEqual(
+    pickWhyLessonSentence(
+      {
+        curriculumSource: "lesson_studio_assignment",
+        curriculumProvenance: {
+          curriculumSource: "lesson_studio_assignment",
+          unitTitle: "Fractions on a number line",
+          objectiveBinding: { state: "bound", classClaimAllowed: true },
+        },
+      },
+      "target",
+    ),
+    { kind: "fallback" },
+  );
 });
 
 test("(a) standards sentence needs the jurisdictional source AND a grade", () => {

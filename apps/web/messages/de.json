@@ -1656,6 +1656,9 @@
       "countryLabel": "Land",
       "countryPlaceholder": "Zweistelliger Code, z. B. DE",
       "countryInvalid": "Geben Sie den zweistelligen Code Ihres Landes ein",
+      "regionLabel": "Region oder Provinz (optional)",
+      "regionPlaceholder": "z. B. Ontario, England, Lagos",
+      "regionInvalid": "Geben Sie eine gültige Region oder Provinz ein (max. 100 Zeichen)",
       "districtTitle": "In welchem Schulbezirk ist {name}?",
       "districtBody": "Ihre Postleitzahl umfasst mehrere Schulbezirke. Wählen Sie den Bezirk der Schule von {name}.",
       "confirmTitle": "Ist das der Schulbezirk von {name}?",
@@ -8677,7 +8680,60 @@
         "district_changed": "Bezirk gewechselt",
         "unknown": "Schuleintrag aktualisiert"
       },
-      "unknownCode": "Code: {code}"
+      "unknownCode": "Code: {code}",
+      "homeUpload": {
+        "title": "Lehrplan für zu Hause",
+        "subtitle": "Laden Sie einen Lehrplan für {name} hoch oder fügen Sie ihn ein. Sie prüfen die erkannten Einheiten, bevor Lektionen ihm folgen.",
+        "schoolEnrolledNotice": "{name} ist an einer Schule eingeschrieben; Lektionen folgen daher dem Schul- oder Lehrkraftplan.",
+        "inputModeLabel": "Lehrplan hinzufügen",
+        "modeFile": "Datei hochladen",
+        "modePaste": "Lehrplantext einfügen",
+        "subjectLabel": "Fach",
+        "titleLabel": "Titel des Plans",
+        "titlePlaceholder": "z. B. Mathe Klasse 4 zu Hause",
+        "fileLabel": "Lehrplandatei",
+        "fileHint": "PDF, Word (.docx), Text, CSV oder Bild bis 25 MB.",
+        "pasteLabel": "Einheiten und Lernziele einfügen",
+        "pastePlaceholder": "Einheit 1: Brüche\n- Brüche mit unterschiedlichen Nennern vergleichen",
+        "reviewBeforeLessonsNote": "Entwürfe steuern die Lektionen von {name} erst nach Prüfung und Veröffentlichung.",
+        "uploadCta": "Hochladen & auswerten",
+        "uploading": "Wird hochgeladen…",
+        "uploadedToast": "Lehrplan hochgeladen und zur Auswertung eingereiht.",
+        "uploadFailedTitle": "Upload fehlgeschlagen",
+        "uploadFailed": "Der Lehrplan konnte gerade nicht hochgeladen werden.",
+        "scanPendingBody": "Ihre Datei wartet auf eine Sicherheitsprüfung, bevor die Auswertung beginnt.",
+        "parseQueuedBody": "Ihre Datei wird in Einheiten und Lernziele ausgewertet. Aktualisieren Sie danach zum Prüfen und Veröffentlichen.",
+        "retryParse": "Auswertung erneut versuchen",
+        "parseQueuedToast": "Auswertung wurde erneut gestartet.",
+        "retryParseFailed": "Auswertung konnte gerade nicht neu gestartet werden.",
+        "refreshDrafts": "Entwurf prüfen",
+        "versionsHeading": "Ihre Lehrplanversionen für zu Hause",
+        "statusDraft": "Entwurf — vor Unterricht prüfen",
+        "statusPublished": "Veröffentlicht",
+        "reviewDraftCta": "Prüfen & veröffentlichen",
+        "viewPublishedCta": "Einheiten ansehen",
+        "archiveCta": "Archivieren",
+        "reviewTitle": "Lehrplan prüfen",
+        "reviewErrorTitle": "Lehrplan konnte nicht aktualisiert werden",
+        "loadVersionFailed": "Dieser Entwurf konnte nicht geladen werden.",
+        "untitledUnit": "Einheit ohne Titel",
+        "unitTitleLabel": "Einheit {n}",
+        "removeUnit": "Einheit entfernen",
+        "objectivesLabel": "Lernziele",
+        "objectiveItemLabel": "Lernziel {n}",
+        "removeObjective": "Lernziel entfernen",
+        "addObjective": "Lernziel hinzufügen",
+        "addUnit": "Einheit hinzufügen",
+        "savedToast": "Entwurf gespeichert.",
+        "saveFailed": "Änderungen konnten nicht gespeichert werden.",
+        "publishCta": "Für {name} veröffentlichen",
+        "publishedToast": "Lehrplan für {name} veröffentlicht.",
+        "publishFailed": "Dieser Lehrplan konnte nicht veröffentlicht werden.",
+        "archiveConfirmTitle": "Diesen Lehrplan archivieren?",
+        "archiveConfirmBody": "Die Lektionen für {name} folgen dieser Version dann nicht mehr. Der bisherige Lernverlauf bleibt erhalten.",
+        "archivedToast": "Lehrplan archiviert.",
+        "archiveFailed": "Dieser Lehrplan konnte nicht archiviert werden."
+      }
     },
     "readiness": {
       "title": "Baseline-Bereitschaft",
@@ -10724,7 +10780,8 @@
         "parsed": "Ausgewertet",
         "infected": "Malware-Scan nicht bestanden",
         "download": "Herunterladen",
-        "empty": "Noch keine Quelldokumente."
+        "empty": "Noch keine Quelldokumente.",
+        "reupload": "Neu hochladen"
       },
       "conflict": {
         "title": "Welche Fassung möchten Sie?",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "Noch keine Lehrpläne — laden Sie einen hoch oder schreiben Sie einen, um loszulegen."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# Lehrplanentwurf wartet auf Prüfung} other {# Lehrplanentwürfe warten auf Prüfung}}",
+        "needsReviewBody": "Entwürfe steuern keine Schülerlektionen, bevor sie geprüft und veröffentlicht wurden.",
+        "needsReviewCta": "Jetzt prüfen",
+        "parseFailedTitle": "{count, plural, one {# hochgeladene Datei konnte nicht ausgewertet werden} other {# hochgeladene Dateien konnten nicht ausgewertet werden}}",
+        "parseFailedBody": "Starten Sie die Auswertung erneut oder laden Sie eine deutlichere Kopie hoch."
+      },
+      "mappings": {
+        "title": "Kompetenzzuordnungen der Lernziele",
+        "needsAttention": "{count, plural, one {# Lernziel benötigt eine bestätigte Zuordnung, bevor es Lektionen steuern kann.} other {# Lernziele benötigen bestätigte Zuordnungen, bevor sie Lektionen steuern können.}}",
+        "unmappedHint": "Es wurde keine automatische Kompetenzzuordnung gefunden. Lektionen für dieses Ziel bleiben reine Übungen, bis es zugeordnet ist.",
+        "proposedLabel": "Vorgeschlagene Kompetenz",
+        "statusProposed": "Bestätigung nötig",
+        "statusUnmapped": "Zuordnung nötig",
+        "statusConfirmed": "Bestätigt",
+        "statusNoMatch": "Nur Übung",
+        "confidence": "{percent} % Übereinstimmung",
+        "confirmAll": "Alle Vorschläge bestätigen ({count})",
+        "confirmSelected": "Auswahl bestätigen ({count})",
+        "confirming": "Wird bestätigt…",
+        "confirmedToast": "{count, plural, one {# Lernzielzuordnung bestätigt.} other {# Lernzielzuordnungen bestätigt.}}",
+        "confirmFailed": "Die ausgewählten Zuordnungen konnten nicht bestätigt werden.",
+        "loadFailed": "Lernzielzuordnungen konnten gerade nicht geladen werden.",
+        "unverifiedTitle": "Nicht bestätigte Standardcodes",
+        "unverifiedBody": "Diese Standardcodes wurden im geprüften Katalog nicht gefunden. Sie steuern keine Lektionen, bis sie korrigiert oder einer Kompetenz zugeordnet sind:"
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "Diese Warteschlange zeigt nur ausstehende Prüfungen. Entschiedene Prüfungen sind hier nicht verfügbar.",
       "confirmed": "Bestätigt",
       "rejected": "Abgelehnt"
+    },
+    "objectiveCoverage": {
+      "navLink": "Lernzielabdeckung",
+      "title": "Lernzielabdeckung",
+      "subtitle": "Sehen Sie, wie die Klassenziele dieser Woche unterrichtet wurden und was Schülerinnen und Schüler selbstständig gezeigt haben.",
+      "backToCurriculum": "Zurück zum Lehrplan",
+      "noClassesTitle": "Noch keine Klassen",
+      "noClassesBody": "Sobald Sie eine aktive Klasse haben, können Sie hier die wöchentliche Lernzielabdeckung einsehen.",
+      "noObjectiveTitle": "Kein Klassenziel für diese Woche geplant",
+      "noObjectiveBody": "Veröffentlichen Sie eine Unterrichtseinheit mit Zeitraum oder erstellen Sie einen Wochenplan.",
+      "manageCurriculumCta": "Lehrplanbereich öffnen",
+      "noStudentsBody": "In dieser Klasse sind keine aktiven Schülerinnen und Schüler eingeschrieben.",
+      "weekWindow": "Woche {start} – {end}",
+      "privacyClassNote": "Die Klassenansicht zeigt nur Anzahlen — keine einzelnen Namen oder Förderstufen.",
+      "privacyStudentNote": "Die Förderstufe erscheint nur in der eigenen Zelle „Auf dem Weg dorthin“.",
+      "classSummaryTitle": "Klassenübersicht",
+      "studentMatrixTitle": "Abdeckung nach Lernenden",
+      "steeringActive": "Steuert Lektionen",
+      "steeringPracticeOnly": "Nur Übung (nicht zugeordnet)",
+      "inProgress": "In Arbeit",
+      "deliveryBandLabel": "Stufe: {band}",
+      "controls": {
+        "classroom": "Klasse",
+        "subject": "Fach",
+        "week": "Woche ab",
+        "viewMode": "Ansichtsmodus",
+        "byClass": "Nach Klasse",
+        "byStudent": "Nach Lernenden"
+      },
+      "source": {
+        "weeklyPlan": "Wochenplan",
+        "syllabusUnit": "Veröffentlichte Lehrplaneinheit"
+      },
+      "states": {
+        "taught": "Unterrichtet",
+        "building_toward": "Auf dem Weg dorthin",
+        "practice_only": "Nur Übung",
+        "not_started": "Nicht begonnen"
+      },
+      "learning": {
+        "secure": "Sicher",
+        "developing": "In Entwicklung",
+        "insufficient_evidence": "Mehr Nachweise nötig",
+        "evidenceCount": "{independent} von {attempts} selbstständig"
+      },
+      "columns": {
+        "student": "Lernende Person"
+      }
     }
   },
   "marketing": {

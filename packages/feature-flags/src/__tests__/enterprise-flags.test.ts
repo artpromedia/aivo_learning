@@ -133,6 +133,8 @@ describe("resolveEnterpriseFlags", () => {
       // Cross-domain learning support: ON by default (reviewed relations,
       // consent and per-learner declines still gate every bridge).
       crossDomainSupport: true,
+      // DV3 parent homeschool curriculum: OFF until a tenant opts in.
+      parentHomeschoolCurriculum: false,
       // P8 health/SEL release gate: OFF until the content is signed off.
       wholeLearnerHealthSel: false,
     });

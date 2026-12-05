@@ -292,6 +292,36 @@ def test_lookup_ng_returns_real_nerdc_not_us_content():
     assert "mn-stpaul" not in r.text and "wa-tacoma" not in r.text and "ccss" not in r.text
 
 
+@pytest.mark.parametrize("grade_band", [None, "3", "4"])
+def test_lookup_ng_does_not_disguise_global_math_as_nerdc(grade_band):
+    params = {"country": "NG", "region": "Lagos", "subject": "math"}
+    if grade_band is not None:
+        params["gradeBand"] = grade_band
+    r = client.get("/api/curriculum/lookup", params=params, headers=DEV)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["district"]["id"] == "ng-lagos-state"
+    assert body["resolution"]["authority"]["legacyFrameworkCode"] == "NG-NERDC"
+    if grade_band == "4":
+        assert body["skills"] == []
+        assert body["contentPacks"] == []
+    else:
+        assert {p["frameworkCode"] for p in body["contentPacks"]} == {"NG-NERDC"}
+        assert body["skills"]
+        assert all(s["id"].startswith("ng-nerdc.") for s in body["skills"])
+
+
+def test_lookup_ng_rejects_pinned_us_seed_skill_even_when_it_exists():
+    cat = get_catalogue()
+    seed_skills = next(p.skill_ids for p in cat.list_packs(subject="math") if p.id == "aivo-seed-math")
+    r = client.get(
+        "/api/curriculum/lookup",
+        params={"country": "NG", "region": "Lagos", "skillId": seed_skills[0]},
+        headers=DEV,
+    )
+    assert r.status_code == 403, r.text
+
+
 def test_lookup_known_but_unseeded_country_is_explicitly_unresolved():
     # CC-12: AU is registered (ACARA + 8 states/territories) but nothing is
     # seeded and a bare country code cannot pick one. The content route

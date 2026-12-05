@@ -24,6 +24,11 @@ import {
 import { registerLessonReserveRoutes } from "./routes/lesson-reserve.js";
 import { nightlyReserveFillOnce } from "./services/lesson-reserve-runner.js";
 import { sweepReserveOnce } from "./services/lesson-reserve.js";
+import {
+  CLASS_OBJECTIVE_SIGNAL_SWEEP_JOB,
+  classObjectiveSignalsEnabled,
+  sweepClassObjectiveSignalsOnce,
+} from "./services/class-objective-signal-sweep.js";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { verifyLessonScorecardBoot } from "./certification/verify-lesson-scorecard.js";
@@ -49,6 +54,8 @@ import { registerLessonRepresentationRoutes } from "./routes/lesson-representati
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
+import { registerInstructionalTargetInternalRoutes } from "./routes/instructional-target-internal.js";
+import { registerCurriculumEventInternalRoutes } from "./routes/curriculum-event-internal.js";
 import { registerTeacherObjectiveCoverageRoutes } from "./routes/teacher-objective-coverage.js";
 import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
@@ -144,6 +151,10 @@ export async function buildApp() {
   registerLessonShellExplanationRoutes(app, db);
   registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
+  // CC5 (S1): the planner's target for one learner and subject, for the web Today composer.
+  registerInstructionalTargetInternalRoutes(app, db);
+  // CC9 (S4): curriculum events withdraw reserve lessons the class has left.
+  registerCurriculumEventInternalRoutes(app, db);
   // IX03 (B.12): taught vs labelled — this week's class objective per class / student.
   registerTeacherObjectiveCoverageRoutes(app, db);
   registerHolidayItemRoutes(app, db);
@@ -319,6 +330,26 @@ export async function buildApp() {
       },
     });
     app.addHook("onClose", async () => reserveSweepHandle.stop());
+
+    // DV11 (audit I3): daily class objective status signals to
+    // recommendation-svc for parent and teacher cards. Off unless
+    // LEARNING_CLASS_OBJECTIVE_SIGNALS=on; see class-objective-signal-sweep.ts.
+    if (classObjectiveSignalsEnabled()) {
+      const classObjectiveSignalHandle = startSafeCron({
+        jobName: CLASS_OBJECTIVE_SIGNAL_SWEEP_JOB,
+        periodMs: 24 * 60 * 60 * 1000,
+        tickIntervalMs: 15 * 60 * 1000,
+        lock: createDrizzleAdvisoryLock(dbAny),
+        ledger: createDrizzleLedger(dbAny),
+        log: learningRouteLog.logger as never,
+        run: async () => {
+          const stats = await sweepClassObjectiveSignalsOnce(db, { log: learningRouteLog.logger });
+          const failed = stats.failedClassrooms + stats.failedLearners;
+          return { status: failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.emittedSignals, failed };
+        },
+      });
+      app.addHook("onClose", async () => classObjectiveSignalHandle.stop());
+    }
 
     // E2: physical deletion of project media queued by erasure, learner
     // deletes and rejected uploads (opaque keys only). Only a confirmed delete

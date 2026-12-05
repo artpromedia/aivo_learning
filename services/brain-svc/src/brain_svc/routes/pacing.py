@@ -102,7 +102,7 @@ from brain_svc.services.lms_calendar_import import (
     normalize_lms_calendar,
     public_source_ref,
 )
-from brain_svc.services.next_grade import fetch_next_grade_units
+from brain_svc.services.next_grade import fetch_next_grade_units, learner_catalogue_location
 from brain_svc.services.pacing_engine import (
     BREAK_WEEK_KINDS,
     SCOPE_SOURCE_AI,
@@ -2446,7 +2446,10 @@ async def get_current_pacing_week(
         learner_row = (
             db.execute(
                 text(
-                    """SELECT zip_code, grade_level, curriculum_alignment
+                    """SELECT zip_code, grade_level, curriculum_alignment, country, region,
+                              (SELECT lp.preferred_instruction_language
+                               FROM language_profiles lp WHERE lp.learner_id = learners.id
+                               ORDER BY lp.created_at DESC, lp.id DESC LIMIT 1) AS instruction_language
                        FROM learners WHERE id = :lid"""
                 ),
                 {"lid": learner_id},
@@ -2479,6 +2482,7 @@ async def get_current_pacing_week(
                     subject,
                     target_band,
                     zip_code=learner_row.get("zip_code") if learner_row else None,
+                    **learner_catalogue_location(learner_row or {}),
                 )
                 summer_bridge = build_summer_bridge(ordered, current["week_index"], units)
                 if summer_bridge is not None:

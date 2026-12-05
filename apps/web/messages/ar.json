@@ -1656,6 +1656,9 @@
       "countryLabel": "البلد",
       "countryPlaceholder": "رمز من حرفين، مثل SA",
       "countryInvalid": "أدخل رمز بلدك المكوّن من حرفين",
+      "regionLabel": "المنطقة أو المقاطعة (اختياري)",
+      "regionPlaceholder": "مثل: Ontario أو England أو Lagos",
+      "regionInvalid": "أدخل منطقة أو مقاطعة صالحة (حتى 100 حرف)",
       "districtTitle": "في أي منطقة تعليمية يدرس {name}؟",
       "districtBody": "يغطي رمزك البريدي أكثر من منطقة تعليمية. اختر منطقة مدرسة {name}.",
       "confirmTitle": "هل هذه هي المنطقة التعليمية لـ {name}؟",
@@ -8677,7 +8680,60 @@
         "district_changed": "تغيّرت المنطقة التعليمية",
         "unknown": "تم تحديث سجل المدرسة"
       },
-      "unknownCode": "الرمز: {code}"
+      "unknownCode": "الرمز: {code}",
+      "homeUpload": {
+        "title": "المنهج المنزلي",
+        "subtitle": "ارفع أو الصق خطة دراسية لـ {name}. ستراجع الوحدات المستخرجة قبل أن تتبعها الدروس.",
+        "schoolEnrolledNotice": "{name} مسجل في مدرسة، لذا تتبع الدروس منهج المدرسة أو المعلم بدلاً من الرفع المنزلي.",
+        "inputModeLabel": "طريقة إضافة المنهج المنزلي",
+        "modeFile": "رفع ملف",
+        "modePaste": "لصق نص المنهج",
+        "subjectLabel": "المادة",
+        "titleLabel": "عنوان الخطة",
+        "titlePlaceholder": "مثل: رياضيات الصف الرابع في المنزل",
+        "fileLabel": "ملف المنهج",
+        "fileHint": "PDF أو Word (.docx) أو نص أو CSV أو صورة حتى 25 ميجابايت.",
+        "pasteLabel": "الصق الوحدات وأهداف التعلم",
+        "pastePlaceholder": "الوحدة 1: الكسور\n- مقارنة الكسور ذات المقامات المختلفة",
+        "reviewBeforeLessonsNote": "لا توجّه المسودات دروس {name} حتى تقوم بمراجعتها ونشرها.",
+        "uploadCta": "رفع وتحليل",
+        "uploading": "جارٍ الرفع…",
+        "uploadedToast": "تم رفع المنهج المنزلي وإضافته لقائمة التحليل.",
+        "uploadFailedTitle": "لم يكتمل الرفع",
+        "uploadFailed": "تعذر رفع المنهج المنزلي الآن.",
+        "scanPendingBody": "ملفك بانتظار فحص الأمان قبل بدء التحليل.",
+        "parseQueuedBody": "يجري تحليل الملف إلى وحدات وأهداف. قم بالتحديث بعد الانتهاء للمراجعة والنشر.",
+        "retryParse": "إعادة محاولة التحليل",
+        "parseQueuedToast": "تمت إعادة جدولة التحليل.",
+        "retryParseFailed": "تعذرت إعادة محاولة التحليل الآن.",
+        "refreshDrafts": "التحقق من المسودة",
+        "versionsHeading": "إصدارات المنهج المنزلي",
+        "statusDraft": "مسودة — راجع قبل الدروس",
+        "statusPublished": "منشور",
+        "reviewDraftCta": "مراجعة ونشر",
+        "viewPublishedCta": "عرض الوحدات",
+        "archiveCta": "أرشفة",
+        "reviewTitle": "مراجعة المنهج المنزلي",
+        "reviewErrorTitle": "تعذر تحديث المنهج المنزلي",
+        "loadVersionFailed": "تعذر تحميل هذه المسودة.",
+        "untitledUnit": "وحدة بلا عنوان",
+        "unitTitleLabel": "الوحدة {n}",
+        "removeUnit": "إزالة الوحدة",
+        "objectivesLabel": "أهداف التعلم",
+        "objectiveItemLabel": "الهدف {n}",
+        "removeObjective": "إزالة الهدف",
+        "addObjective": "إضافة هدف",
+        "addUnit": "إضافة وحدة",
+        "savedToast": "تم حفظ مسودة المنهج المنزلي.",
+        "saveFailed": "تعذر حفظ تعديلاتك.",
+        "publishCta": "نشر لـ {name}",
+        "publishedToast": "تم نشر المنهج المنزلي لـ {name}.",
+        "publishFailed": "تعذر نشر هذا المنهج المنزلي.",
+        "archiveConfirmTitle": "أرشفة هذا المنهج المنزلي؟",
+        "archiveConfirmBody": "ستتوقف دروس {name} عن اتباع هذا الإصدار. سيبقى سجل التعلم السابق كما هو.",
+        "archivedToast": "تمت أرشفة المنهج المنزلي.",
+        "archiveFailed": "تعذرت أرشفة هذا المنهج المنزلي."
+      }
     },
     "readiness": {
       "title": "جاهزية خط الأساس",
@@ -10724,7 +10780,8 @@
         "parsed": "تم التحليل",
         "infected": "لم يجتز فحص البرمجيات الخبيثة",
         "download": "تنزيل",
-        "empty": "لا توجد مستندات مصدرية بعد."
+        "empty": "لا توجد مستندات مصدرية بعد.",
+        "reupload": "إعادة الرفع"
       },
       "conflict": {
         "title": "أي نسخة تريد؟",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "لا توجد مناهج بعد — ارفع منهجاً أو اكتب واحداً للبدء."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {مسودة منهج واحدة بانتظار المراجعة} other {# مسودات مناهج بانتظار المراجعة}}",
+        "needsReviewBody": "لا توجّه المسودات دروس الطلاب حتى تقوم بمراجعتها ونشرها.",
+        "needsReviewCta": "مراجعة الآن",
+        "parseFailedTitle": "{count, plural, one {تعذر تحليل ملف واحد تم رفعه} other {تعذر تحليل # ملفات تم رفعها}}",
+        "parseFailedBody": "أعد محاولة التحليل أو ارفع نسخة أوضح لاستخراج أهداف الصف."
+      },
+      "mappings": {
+        "title": "ربط الأهداف بالمهارات",
+        "needsAttention": "{count, plural, one {هدف واحد يحتاج إلى تأكيد ربط المهارة قبل توجيه الدروس.} other {# أهداف تحتاج إلى تأكيد ربط المهارات قبل توجيه الدروس.}}",
+        "unmappedHint": "لم يتم العثور على مهارة مطابقة تلقائياً. تبقى دروس هذا الهدف للتدريب فقط حتى يتم ربطه.",
+        "proposedLabel": "المهارة المقترحة",
+        "statusProposed": "بانتظار التأكيد",
+        "statusUnmapped": "يحتاج إلى ربط",
+        "statusConfirmed": "مؤكد",
+        "statusNoMatch": "للتدريب فقط",
+        "confidence": "تطابق {percent}%",
+        "confirmAll": "تأكيد جميع المقترحات ({count})",
+        "confirmSelected": "تأكيد المحدد ({count})",
+        "confirming": "جارٍ التأكيد…",
+        "confirmedToast": "{count, plural, one {تم تأكيد ربط هدف واحد.} other {تم تأكيد ربط # أهداف.}}",
+        "confirmFailed": "تعذر تأكيد الروابط المحددة.",
+        "loadFailed": "تعذر تحميل روابط الأهداف الآن.",
+        "unverifiedTitle": "رموز معايير غير مُتحقق منها",
+        "unverifiedBody": "لم يتم العثور على رموز المعايير هذه في الدليل المعتمد. لن توجّه الدروس حتى يتم تصحيحها أو ربطها بمهارة:"
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "تعرض هذه القائمة المراجعات المعلّقة فقط. لا تتوفر المراجعات التي حُسمت هنا.",
       "confirmed": "مؤكد",
       "rejected": "مرفوض"
+    },
+    "objectiveCoverage": {
+      "navLink": "تغطية الأهداف",
+      "title": "تغطية الأهداف",
+      "subtitle": "اطلع على كيفية تدريس أهداف الصف هذا الأسبوع وما أظهره الطلاب بشكل مستقل.",
+      "backToCurriculum": "العودة إلى المنهج",
+      "noClassesTitle": "لا توجد فصول بعد",
+      "noClassesBody": "بمجرد وجود فصل نشط، يمكنك متابعة تغطية الأهداف الأسبوعية هنا.",
+      "noObjectiveTitle": "لا يوجد هدف صفي مجدول لهذا الأسبوع",
+      "noObjectiveBody": "انشر وحدة منهج بتواريخ أو أضف خطة أسبوعية لمتابعة تغطية الأهداف.",
+      "manageCurriculumCta": "فتح مساحة المنهج",
+      "noStudentsBody": "لا يوجد طلاب نشطون مسجلون في هذا الفصل.",
+      "weekWindow": "أسبوع {start} – {end}",
+      "privacyClassNote": "يعرض عرض الصف الأعداد فقط — دون أسماء طلاب أو مستويات تقديم.",
+      "privacyStudentNote": "يظهر مستوى التقديم فقط في خلية «قيد التدرج نحو الهدف» الخاصة بالطالب نفسه.",
+      "classSummaryTitle": "ملخص تغطية الصف",
+      "studentMatrixTitle": "تغطية الطلاب",
+      "steeringActive": "يوجّه الدروس",
+      "steeringPracticeOnly": "للتدريب فقط (غير مربوط)",
+      "inProgress": "قيد التنفيذ",
+      "deliveryBandLabel": "مستوى التقديم: {band}",
+      "controls": {
+        "classroom": "الفصل",
+        "subject": "المادة",
+        "week": "أسبوع",
+        "viewMode": "وضع العرض",
+        "byClass": "حسب الصف",
+        "byStudent": "حسب الطالب"
+      },
+      "source": {
+        "weeklyPlan": "الخطة الأسبوعية",
+        "syllabusUnit": "وحدة منهج منشورة"
+      },
+      "states": {
+        "taught": "تم تدريسه",
+        "building_toward": "قيد التدرج نحو الهدف",
+        "practice_only": "للتدريب فقط",
+        "not_started": "لم يبدأ"
+      },
+      "learning": {
+        "secure": "متقن",
+        "developing": "قيد التطور",
+        "insufficient_evidence": "يحتاج إلى مزيد من الأدلة",
+        "evidenceCount": "{independent} من {attempts} بشكل مستقل"
+      },
+      "columns": {
+        "student": "الطالب"
+      }
     }
   },
   "marketing": {

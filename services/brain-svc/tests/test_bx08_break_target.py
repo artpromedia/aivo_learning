@@ -458,13 +458,20 @@ def test_winter_break_preview_takes_the_next_unit_of_this_years_syllabus():
     db = _syllabus_db(
         version_units={"ver-now": units},
         unit_objectives={"u-now-2": [
-            {**_obj("f1", "Add fractions", refs=["ccss-math.5.NF.A.1"]), "unit_id": "u-now-2"}]},
+            {
+                **_obj("f1", "Add fractions", refs=["ccss-math.5.NF.A.1"]),
+                "unit_id": "u-now-2",
+                "unverified_standard_codes": ["5.NF.A.2"],
+            },
+        ]},
     )
     ctx, _cat = _resolve(db, "2026-12-22")
     bt = ctx["breakTarget"]
     assert bt["mode"] == "holiday_prep"
     assert bt["nextTermSource"] == "teacher_syllabus"
     assert bt["unitId"] == "u-now-2" and bt["skillRefs"] == ["ccss-math.5.NF.A.1"]
+    assert ctx["honesty"]["unverifiedStandards"] == ["5.NF.A.2"]
+    assert bt["standards"] == []
     # Teacher syllabus steers; the child's band is still recorded.
     assert bt["previewBand"] == "6" and bt["deliveryLevel"] == "5"
 

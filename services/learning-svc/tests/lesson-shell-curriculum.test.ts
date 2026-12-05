@@ -328,6 +328,81 @@ test("approved external focus is persisted with provider provenance", { skip: SK
   }
 });
 
+test("CC11: approved classwork aligned to the unit's second objective pins that objective, not the unit's list", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const VERSION = "22222222-2222-4222-8222-222222222222";
+  const UNIT = "33333333-3333-4333-8333-333333333333";
+  const FIRST = "44444444-4444-4444-8444-444444444444";
+  const ALIGNED = "77777777-7777-4777-8777-777777777777";
+  const ctx = resolvedContext(fam.learnerId, fam.tenantId) as Record<string, any>;
+  ctx.objectiveDetails = [
+    ...ctx.objectiveDetails,
+    {
+      id: ALIGNED,
+      text: "Make tables of equivalent ratios and compare them.",
+      requirement: "required",
+      standardCodes: ["6.RP.A.2"],
+      skillRefs: ["ccss-math.6.RP.A.3"],
+      mappingStatus: "confirmed",
+    },
+  ];
+  ctx.provenance = { ...ctx.provenance, objectiveIds: [FIRST, ALIGNED] };
+  installFetchStub((url) => {
+    if (url.includes("/curriculum-context")) return jsonResponse(ctx);
+    if (url.includes("/instructional-focus")) {
+      return jsonResponse({
+        focusEnabled: true,
+        entries: [
+          {
+            id: "queue-cc11",
+            sourceType: "EXTERNAL_ASSIGNMENT",
+            priority: 100,
+            priorityReason: "DUE_SOON",
+            state: "ACTIVE",
+            dueAt: "2026-12-10T00:00:00Z",
+            item: { id: "item-cc11", title: "Ratio tables practice", itemKind: "ASSIGNMENT", alternateUrl: null },
+            provenance: {
+              supplemental: false,
+              provider: "google_classroom",
+              reviewStatus: "APPROVED",
+              alignmentId: "align-cc11",
+              curriculumVersionId: VERSION,
+              unitId: UNIT,
+              objectiveIds: [ALIGNED],
+            },
+          },
+        ],
+      });
+    }
+    return jsonResponse({}, { status: 404 });
+  });
+  try {
+    const { status, body } = await prepare(fam);
+    assert.equal(status, 200);
+    assert.equal(body.status, "ready");
+    const { lessonSessions, adaptiveLessonPlans } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, body.sessionId));
+    const prov = row.curriculumProvenance as Record<string, any>;
+    assert.equal(prov.externalFocus?.plannerConsumedExternalFocus, true, "the alignment formed the planner's target");
+    // The lesson taught the aligned objective: the row names it alone, not
+    // the resolver's whole-unit list [FIRST, ALIGNED].
+    assert.equal(row.curriculumVersionId, VERSION);
+    assert.equal(row.curriculumUnitId, UNIT);
+    assert.deepEqual(row.curriculumObjectiveIds, [ALIGNED]);
+    if (prov.objectiveBinding) assert.equal(prov.objectiveBinding.objectiveId, ALIGNED);
+    // The instruction contract's id and text name the same objective.
+    const [plan] = await db.select().from(adaptiveLessonPlans).where(eq(adaptiveLessonPlans.lessonSessionId, body.sessionId));
+    const contract = plan?.instructionContract as Record<string, any> | null;
+    assert.ok(contract, "instruction contract persisted");
+    assert.equal(contract.curriculum.objectiveId, ALIGNED);
+    assert.equal(contract.curriculum.unitId, UNIT);
+    assert.equal(contract.curriculum.plannerTargetSource, "external_alignment");
+  } finally {
+    restoreFetch();
+  }
+});
+
 test("holiday-plan item launches through the canonical shell and completes on session completion", { skip: SKIP }, async () => {
   // The class code off the graph (no binding) and on it (the walk matches a
   // class code, so the holiday canonical's binding reads `bound` — against

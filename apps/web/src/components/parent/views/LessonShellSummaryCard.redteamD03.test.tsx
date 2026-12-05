@@ -113,4 +113,53 @@ describe("LessonShellSummaryCard redteam D03 activity facts", () => {
     expect(facts?.textContent).toContain("Scaffolds: none recorded");
     expect(facts?.textContent).toMatch(/Next review: 11\/3\/2026|Next review: 3\/11\/2026/);
   });
+
+  it("AG7 (I1): renders a scored Studio summary cleanly with content provenance and no empty Next step", () => {
+    render({
+      ...baseSummary,
+      lesson: "Fractions on a number line",
+      skillCode: "u.math.ccss.4-nf-a-1",
+      breaks: 0,
+      nextUp: "",
+      confidence: {},
+      flagsUsed: [],
+      supportsActive: [],
+      scored: true,
+      independent: { solo: 3, supported: 1 },
+      attempted: 4,
+      lessonSurface: "lesson_studio",
+      contentSource: "generated",
+      generationMode: "llm_test_bridge",
+    } as SessionSummary & { attempted?: number });
+
+    expect(host!.textContent).toContain("Maya finished “Fractions on a number line” with Nova");
+    expect(host!.textContent).toContain("Attempted steps: 4");
+    expect(host!.textContent).toContain("Independent practice: 3 of 4 responses.");
+    expect(host!.textContent).toContain("AI generated & safety checked");
+    expect(host!.textContent).not.toContain("Next step");
+    expect(host!.textContent).not.toContain("What Nova noticed");
+    expect(host!.textContent).not.toContain("Supports active");
+    expect(host!.textContent).not.toMatch(/openai|anthropic|claude|gpt|gemini/i);
+  });
+
+  it("AG7 (I1): renders an unscored Studio summary honestly without inventing independent credit", () => {
+    render({
+      ...baseSummary,
+      lesson: "Fraction exploration",
+      breaks: 0,
+      nextUp: "",
+      confidence: {},
+      flagsUsed: [],
+      supportsActive: [],
+      scored: false,
+      attempted: 2,
+      lessonSurface: "lesson_studio",
+    } as SessionSummary & { attempted?: number });
+
+    const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
+    expect(facts?.textContent).toContain("No scored work was recorded.");
+    expect(facts?.textContent).toContain("Attempted steps: 2");
+    expect(host!.textContent).not.toContain("Next step");
+    expect(host!.textContent).not.toContain("AI generated");
+  });
 });

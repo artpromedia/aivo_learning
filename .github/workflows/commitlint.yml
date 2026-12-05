@@ -182,6 +182,27 @@ jobs:
             # was noticed, so rewording it would force-push under all of
             # them. New commits use "/".
             "fix(web,mobile): stop offering \"Try again\" for a lesson the gate will keep refusing"
+            # Lesson-journey fix (PR #550): pushed on the lead and teammate
+            # branches before the integration PR ran this gate. Three teammate
+            # branches merge from the integration branch, so rewording them
+            # would force-push under all of them. New commits use conventional
+            # subjects.
+            "CC5 (S1): instructional-target route for the Today composer"
+            "AG5 (R4, 0474): show Not recorded for null learner.country instead of US fallback on district learner detail"
+            "AG3 (U3, U5): use exported CurriculumTeacherDocument type in TeacherCurriculumPageClient"
+            "0473: restate pre-D8 Studio scores as independent work (D8 follow-up)"
+            "AG4 (U4): add parent home-curriculum upload and review flow gated on DV3 flag and non-school-enrolled learners"
+            "AG2 (I2): add teacher objective coverage screen with DV10 learning evidence and privacy enforcement"
+            "AG3 (U3, U5): add objective mapping review, DV2 batch confirm, unverified codes, NEEDS_REVIEW and parse-failure banners"
+            "AG5 (R4): capture region/province for non-US onboarding and remove silent US defaults"
+            "D8: Studio session score credits independent work only"
+            "AG7 (I1): render Studio summaries and provenance cleanly on web and mobile"
+            "CC4: Studio engagement on completion; Shell back-fill uses the shared derivation"
+            "CC4 (L1, I1, S5): Studio completions leave the Shell's learning effects"
+            "AG9 (U8): remove deprecated POST /api/family/teacher/syllabus client and BFF allowlist"
+            "CC3 (V3): make the Lesson Shell measure flag real; measured reserve verdicts"
+            "CC1 (V1): judge served lessons against the contract objective; refuse drift"
+            "CC2 (V2): give the WS9 reviewer the lesson's role and the teacher's methods"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

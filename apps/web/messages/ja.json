@@ -1656,6 +1656,9 @@
       "countryLabel": "国",
       "countryPlaceholder": "2文字のコード（例：JP）",
       "countryInvalid": "国の2文字コードを入力してください",
+      "regionLabel": "地域または州・省（任意）",
+      "regionPlaceholder": "例: Ontario, England, Lagos",
+      "regionInvalid": "有効な地域または州・省を入力してください（100文字以内）",
       "districtTitle": "{name}さんはどの学区ですか？",
       "districtBody": "この郵便番号には複数の学区があります。{name}さんの学校がある学区を選んでください。",
       "confirmTitle": "これは{name}さんの学区ですか？",
@@ -8677,7 +8680,60 @@
         "district_changed": "学区が変わりました",
         "unknown": "学校の記録が更新されました"
       },
-      "unknownCode": "コード: {code}"
+      "unknownCode": "コード: {code}",
+      "homeUpload": {
+        "title": "家庭学習カリキュラム",
+        "subtitle": "{name} の学習計画やシラバスをアップロードまたは貼り付けてください。抽出された単元を確認してからレッスンに反映されます。",
+        "schoolEnrolledNotice": "{name} は学校に在籍しているため、レッスンは家庭アップロードではなく学校または教師のカリキュラムに従います。",
+        "inputModeLabel": "カリキュラムの追加方法",
+        "modeFile": "ファイルをアップロード",
+        "modePaste": "テキストを貼り付け",
+        "subjectLabel": "教科",
+        "titleLabel": "計画タイトル",
+        "titlePlaceholder": "例: 小4 家庭算数プラン",
+        "fileLabel": "カリキュラムファイル",
+        "fileHint": "PDF、Word (.docx)、テキスト、CSV、または画像（最大 25 MB）。",
+        "pasteLabel": "単元と学習目標を貼り付け",
+        "pastePlaceholder": "単元1: 分数\n- 分母が異なる分数を比べる",
+        "reviewBeforeLessonsNote": "確認して公開するまで、下書きは {name} のレッスンに反映されません。",
+        "uploadCta": "アップロードして解析",
+        "uploading": "アップロード中…",
+        "uploadedToast": "家庭学習カリキュラムをアップロードし、解析キューに追加しました。",
+        "uploadFailedTitle": "アップロードに失敗しました",
+        "uploadFailed": "現在カリキュラムをアップロードできませんでした。",
+        "scanPendingBody": "解析開始前に安全性スキャンを待っています。",
+        "parseQueuedBody": "単元と目標を解析中です。完了後に更新して確認・公開してください。",
+        "retryParse": "解析を再試行",
+        "parseQueuedToast": "解析を再度キューに追加しました。",
+        "retryParseFailed": "現在、解析を再試行できませんでした。",
+        "refreshDrafts": "下書きを確認",
+        "versionsHeading": "家庭学習カリキュラムのバージョン",
+        "statusDraft": "下書き — 公開前に確認",
+        "statusPublished": "公開済み",
+        "reviewDraftCta": "確認して公開",
+        "viewPublishedCta": "単元を見る",
+        "archiveCta": "アーカイブ",
+        "reviewTitle": "家庭学習カリキュラムを確認",
+        "reviewErrorTitle": "カリキュラムを更新できませんでした",
+        "loadVersionFailed": "この下書きを読み込めませんでした。",
+        "untitledUnit": "無題の単元",
+        "unitTitleLabel": "単元 {n}",
+        "removeUnit": "単元を削除",
+        "objectivesLabel": "学習目標",
+        "objectiveItemLabel": "目標 {n}",
+        "removeObjective": "目標を削除",
+        "addObjective": "目標を追加",
+        "addUnit": "単元を追加",
+        "savedToast": "下書きを保存しました。",
+        "saveFailed": "変更を保存できませんでした。",
+        "publishCta": "{name} に公開",
+        "publishedToast": "{name} の家庭学習カリキュラムを公開しました。",
+        "publishFailed": "このカリキュラムを公開できませんでした。",
+        "archiveConfirmTitle": "この家庭学習カリキュラムをアーカイブしますか？",
+        "archiveConfirmBody": "{name} のレッスンはこのバージョンに従わなくなります。過去の学習履歴はそのまま残ります。",
+        "archivedToast": "家庭学習カリキュラムをアーカイブしました。",
+        "archiveFailed": "このカリキュラムをアーカイブできませんでした。"
+      }
     },
     "readiness": {
       "title": "ベースライン準備状況",
@@ -10724,7 +10780,8 @@
         "parsed": "解析済み",
         "infected": "マルウェア検査に不合格",
         "download": "ダウンロード",
-        "empty": "まだ元の文書はありません。"
+        "empty": "まだ元の文書はありません。",
+        "reupload": "再アップロード"
       },
       "conflict": {
         "title": "どちらのバージョンを使いますか？",
@@ -10877,6 +10934,32 @@
       },
       "mine": {
         "empty": "まだカリキュラムがありません——アップロードするか、作成して始めましょう。"
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# 件のカリキュラム下書きが確認待ちです} other {# 件のカリキュラム下書きが確認待ちです}}",
+        "needsReviewBody": "確認して公開するまで、下書きは児童のレッスンに反映されません。",
+        "needsReviewCta": "今すぐ確認",
+        "parseFailedTitle": "{count, plural, one {# 件のアップロードファイルを解析できませんでした} other {# 件のアップロードファイルを解析できませんでした}}",
+        "parseFailedBody": "解析を再試行するか、より鮮明なファイルを再アップロードしてください。"
+      },
+      "mappings": {
+        "title": "目標スキルマッピング",
+        "needsAttention": "{count, plural, one {レッスンに反映する前に # 件の目標マッピングを確認する必要があります。} other {レッスンに反映する前に # 件の目標マッピングを確認する必要があります。}}",
+        "unmappedHint": "一致するスキルが自動で見つかりませんでした。マッピングされるまでこの目標のレッスンは練習扱いとなります。",
+        "proposedLabel": "提案されたスキル候補",
+        "statusProposed": "確認待ち",
+        "statusUnmapped": "未マッピング",
+        "statusConfirmed": "確認済み",
+        "statusNoMatch": "練習のみ",
+        "confidence": "一致度 {percent}%",
+        "confirmAll": "提案をすべて確認（{count}）",
+        "confirmSelected": "選択項目を確認（{count}）",
+        "confirming": "確認中…",
+        "confirmedToast": "{count, plural, one {# 件の目標マッピングを確認しました。} other {# 件の目標マッピングを確認しました。}}",
+        "confirmFailed": "選択したマッピングを確認できませんでした。",
+        "loadFailed": "現在、目標マッピングを読み込めませんでした。",
+        "unverifiedTitle": "未検証の標準コード",
+        "unverifiedBody": "以下の標準コードは検証済みカタログに見つかりませんでした。修正またはスキルへのマッピングが完了するまでレッスンには反映されません："
       }
     },
     "classroomSync": {
@@ -11360,6 +11443,54 @@
       "pendingOnlyNotice": "このキューには保留中のレビューのみ表示されます。判定済みのレビューはここでは利用できません。",
       "confirmed": "確認済み",
       "rejected": "却下"
+    },
+    "objectiveCoverage": {
+      "navLink": "目標の達成状況",
+      "title": "目標の達成状況",
+      "subtitle": "今週のクラス目標がどのように指導され、児童が自力でどこまで習得したかを確認します。",
+      "backToCurriculum": "カリキュラムに戻る",
+      "noClassesTitle": "クラスがまだありません",
+      "noClassesBody": "有効なクラスが登録されると、週ごとの目標達成状況をここで確認できます。",
+      "noObjectiveTitle": "今週のクラス目標が設定されていません",
+      "noObjectiveBody": "日程付きの単元を公開するか週間計画を追加すると、達成状況を追跡できます。",
+      "manageCurriculumCta": "カリキュラムを開く",
+      "noStudentsBody": "このクラスに在籍中の児童はいません。",
+      "weekWindow": "対象週：{start} – {end}",
+      "privacyClassNote": "クラス表示では人数のみを表示し、児童名や指導レベルは表示しません。",
+      "privacyStudentNote": "指導レベルは、その児童の「目標に向けて学習中」セルにのみ表示されます。",
+      "classSummaryTitle": "クラス全体の集計",
+      "studentMatrixTitle": "児童ごとの状況",
+      "steeringActive": "レッスンに反映中",
+      "steeringPracticeOnly": "練習のみ（未マッピング）",
+      "inProgress": "進行中",
+      "deliveryBandLabel": "指導レベル：{band}",
+      "controls": {
+        "classroom": "クラス",
+        "subject": "教科",
+        "week": "対象週",
+        "viewMode": "表示モード",
+        "byClass": "クラス別",
+        "byStudent": "児童別"
+      },
+      "source": {
+        "weeklyPlan": "週間計画",
+        "syllabusUnit": "公開済み単元"
+      },
+      "states": {
+        "taught": "指導済み",
+        "building_toward": "目標に向けて学習中",
+        "practice_only": "練習のみ",
+        "not_started": "未着手"
+      },
+      "learning": {
+        "secure": "定着",
+        "developing": "習得途中",
+        "insufficient_evidence": "データ不足",
+        "evidenceCount": "自力正解 {independent} / {attempts}"
+      },
+      "columns": {
+        "student": "児童"
+      }
     }
   },
   "marketing": {

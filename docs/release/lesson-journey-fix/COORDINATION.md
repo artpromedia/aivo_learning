@@ -65,15 +65,17 @@ Requests for changes in another owner's paths go in the handoff log.
 
 | ID | Question | Answer |
 | --- | --- | --- |
-| D1 | Unmapped teacher objective in the prompt as non-credited class context | pending |
+| D1 | Unmapped teacher objective in the prompt as non-credited class context | pending. Codex's wave 3 entry reports owner approval in chat; the lead has not seen it and keeps this pending until the owner confirms here. |
 | D2 | Parent upload as curriculum for learners with no school enrollment | Accepted by the owner, 2026-12-05, as recommended: only for a learner with no school enrollment, behind a flag that defaults off; a teacher's plan still wins for school-enrolled learners. |
 | D3 | Reviewer in production (measure-only first) | pending |
 | D4 | Jurisdiction standards steer in-school learners with no published plan | pending |
-| D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending |
+| D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending. Codex's wave 3 entry reports owner approval in chat; the lead has not seen it and keeps this pending until the owner confirms here. |
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
+| D10 | The offline envelope route offers no reserve row a real fill writes (it reads top-level `passed` flags the fill does not write; see the CC9 handoff). Read the fill's own gate receipts so devices receive offline lessons? | pending. Changing it turns on offline lessons for web and mobile. |
 | D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All six kinds, `needs_review` included, send once family-svc enables them. |
+| D11 | The staging seed preflight (`scripts/e2e/lesson-servability.mjs`) abandons its probe session through the web BFF, but `POST /api/learning/lesson-shell/:param/abandon` is not on `apps/web/src/lib/services/bff-allowlist.ts`, so the BFF answers 404 and the probe session stays in progress. No client calls the route. Allowlist it (Antigravity's file; it opens a learner-callable write), or change how the probe cleans up? | pending |
 
 ## Migrations
 
@@ -81,7 +83,8 @@ Requests for changes in another owner's paths go in the handoff log.
 | --- | --- | --- | --- |
 | 0473 | Copilot | D8 follow-up: restate pre-D8 Studio `mastery_after` / evidence `correct` as independent work only, from each session's own `studio_completion` event | done (`packages/db/drizzle/0473_restate_studio_mastery_independent.sql`) |
 | 0474 | Claude Code (lead) | `learners.country` drops its `'US'` default (R4, DV7 request) | done |
-| 0475 | next free | | |
+| 0475 | Claude Code (lead) | CC9: `curriculum_changed` joins the reserve invalidation reasons (`chk_lesson_reserve_invalidated_reason`) | done (`packages/db/drizzle/0475_lesson_reserve_curriculum_changed.sql`) |
+| 0476 | next free | | |
 
 Ask the lead for a number before writing a migration.
 
@@ -94,23 +97,23 @@ Ask the lead for a number before writing a migration.
 | CC2 | V2 | Claude Code | 1 | done | 32a78fa3 |
 | CC3 | V3 (code) | Claude Code | 1 | done | 66e20132 |
 | CC4 | L1, I1, S5 (Studio) | Claude Code | 1 | done | see handoff log |
-| CC5 | S1 (target route) | Claude Code | 2 | todo | |
-| CC6 | U1, U2, S6 | Claude Code | 2 | todo | |
-| CC7 | U3 | Claude Code | 3 | blocked (D1, CX4) | |
-| CC8 | R1 | Claude Code | 3 | blocked (D4, CX6, CX7) | |
-| CC9 | S4 | Claude Code | 2 | todo | |
-| CC10 | L2, L3 | Claude Code | 3 | blocked (D5, CX5) | |
-| CC11 | S5 (classwork) | Claude Code | 2 | todo | |
+| CC5 | S1 (target route) | Claude Code | 2 | done | see handoff log |
+| CC6 | U1, U2, S6 | Claude Code | 2 | done (both flags default off; owner turns them on) | `102f3e5a`, see handoff log |
+| CC7 | U3 | Claude Code | 3 | blocked (D1; CX4 done) | |
+| CC8 | R1 | Claude Code | 3 | blocked (D4; CX6, CX7 done) | |
+| CC9 | S4 | Claude Code | 2 | in progress (offline check `9f03bfee`, next-unit fill `c5a209da`, event route `f2e332e0`; the publication enqueue waits on Devin's drain routing, the rebase call on Codex) | `9f03bfee`, `c5a209da`, `f2e332e0` |
+| CC10 | L2, L3 | Claude Code | 3 | blocked (D5; CX5 done) | |
+| CC11 | S5 (classwork) | Claude Code | 2 | done | `75f1e09b` |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
-| CX1 | M3 | Codex | 1 | todo | |
-| CX2 | M2 | Codex | 3 | todo | |
-| CX3 | U1, U2 | Codex | 2 | todo | |
-| CX4 | U3 | Codex | 3 | blocked (D1) | |
-| CX5 | L2 | Codex | 3 | blocked (D5) | |
-| CX6 | R2, R3 | Codex | 2 | todo | |
-| CX7 | R6, R5 labels, U7 | Codex | 2 | todo | |
-| CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
-| CX9 | V4 | Codex | 1 | todo | |
+| CX1 | M3 | Codex | 1 | done | `c658b843` |
+| CX2 | M2 | Codex | 3 | done | `54731ba4` |
+| CX3 | U1, U2 | Codex | 2 | done | `b79b79e9` |
+| CX4 | U3 | Codex | 3 | done | `a8a35963` |
+| CX5 | L2 | Codex | 3 | done | `fb8c6e9f` |
+| CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
+| CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
+| CX8 | R4 (lookup) | Codex | 3 | done | `492f28bc` |
+| CX9 | V4 | Codex | 1 | done | `aec3905c` |
 | DV1 | U1 (material route) | Devin | 2 | done | `b85029df1` |
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | done | `b47653579` |
 | DV3 | U4 | Devin | 3 | done | `06cd2acd3`, `5102deae3` |
@@ -124,14 +127,14 @@ Ask the lead for a number before writing a migration.
 | DV11 | I3 | Devin | 3 | done | `9600aefcb` |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
-| AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
-| AG2 | I2 (screen) | Antigravity | 3 | blocked (DV10) | |
-| AG3 | U3, U5 (teacher UI) | Antigravity | 2 | blocked (DV2) | |
-| AG4 | U4 (parent upload UI) | Antigravity | 3 | blocked (DV3) | |
-| AG5 | R4 (onboarding) | Antigravity | 2 | blocked (DV7) | |
-| AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
-| AG7 | I1 (Studio in adult views) | Antigravity | 1 | todo (CC4 done) | |
-| AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
+| AG1 | S1 (Today) | Antigravity | 2 | todo (CC5 done) | |
+| AG2 | I2 (screen) | Antigravity | 3 | done | `cbe9f5e3` |
+| AG3 | U3, U5 (teacher UI) | Antigravity | 2 | done | `37be79e6`, `1b850fbc` |
+| AG4 | U4 (parent upload UI) | Antigravity | 3 | done | `d99602d8` |
+| AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff`, `c79f2564` |
+| AG6 | R5, R6 (hub UI) | Antigravity | 2 | todo (DV8 done) | |
+| AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
+| AG8 | I3 (new cards) | Antigravity | 3 | todo (DV11 done) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
 
 ## Handoff log
@@ -344,6 +347,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Migration `0473_restate_studio_mastery_independent` (with its down) restates pre-D8 Studio rows from each session's own `studio_completion` event: `supported` = counted steps whose receipt status was `supported`; `mastery_after` becomes round(100 × (counted − supported) / scored) and the `lesson_studio` evidence row's `correct` becomes counted − supported, with `outcome` reclassified (`mastered_with_support` at ≥ 0.8, else `emerging`). Guards make it exact and idempotent: only rows still carrying the old-formula value are touched, and only when the event's `counts`-marked steps equal `countedSteps`; a mismatched, multi-skill, unscored or non-completed row is left alone. XP untouched. Both directions recompute from the immutable event payload, so nothing is destroyed.
 - Validated against a scratch Postgres 16: 24 checks covering restatement (100→50, 100→0, 100→80), every guard (post-D8 row, no-support, counts mismatch, multi-key, abandoned, non-studio surface), double-apply idempotency, the down's reversal, and re-apply.
 - The read-only count the D8 entry asked for, run 2026-12-05 against production and staging (inside the learning-svc pod, aggregates only): **0 `studio_completion` events in both**, so 0 inflated sessions, 0 learners affected, 0 still-latest scores. No Studio lesson has been completed in either environment yet; the migration protects any database that did (and every future restore of one).
+
 ### Claude Code, 2026-12-05, lead items requested by Devin
 
 - Done on `ccr-586d77dd-r9ib4p` (one commit, see `git log`):
@@ -355,17 +359,6 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Not done here: the read-time `"US"` fallbacks that still turn an unknown country into US after 0474. On Devin's branch: `services/identity-svc/src/services/curriculum-lookup.ts:1119` (reviewer label) and `:1408` (no ZIP and no country returns CCSS labelled US), and `services/identity-svc/src/routes/affiliation.ts:755`. Devin owns these. `services/assessment-svc/src/routes/learner-baseline.ts:209` has no owner on this board; the lead will take it with the integration.
 - RLS runtime checks: CI's `db-certification-family` leg provisions the `app_runtime` login with `node scripts/ci/db-certification.mjs provision-runtime-role --service family-svc --github-env`. Locally, `--env-out <file>` writes the variable instead. Until then, record the two checks as not run, not passed.
 
-### Devin, 2026-12-05 03:42 UTC, AG4 / identity and RLS follow-up
-
-- Merged the latest `origin/ccr-586d77dd-r9ib4p` at `f725d6ca4` with merge commit `f672ce791`, retaining both sides' coordination rows and handoff entries. The merge adds `"parent"` to `PublicationAuthorityLevel`; `5b3d22993` removes the now-unneeded cast and request comment from the parent publication route.
-- Hub contract from `ed1e1ffe1`: `GET /api/family/learners/:learnerId/curriculum` returns `parentHomeCurriculum: { enabled: boolean; eligible: boolean; reason: "flag_off" | "not_owner" | "school_enrolled" | null }`.
-- DV3 -> AG4: read `parentHomeCurriculum.enabled/eligible/reason` from GET /api/family/learners/:learnerId/curriculum; do not use /api/users/me/flags (the flag isn't in the enterprise registry); keep handling 409 school_enrolled.
-- Identity country inference is in `b484c8c7d`: `pendingReviewCurriculum` uppercases an explicit country and infers US only from a US-shaped ZIP, otherwise returning `country: null` and omitting country from the jurisdiction label. Sync `lookupCurriculum` uses the CCSS default only for an explicit US country or US-shaped ZIP; unresolved other locations go to pending review. Affiliation treats a null country as US only when the submitted postal code is US-shaped; other postal codes stay typed and do not get NCES evidence.
-  - `CurriculumResult.country` is now nullable. `lookupCurriculum` had no non-test call sites; the `lookupCurriculumAsync` route consumers were checked: learner creation/override explicitly handle pending results, the affiliation resolver emits an unresolved fallback, and the preview routes do not assume a non-null framework. No additional country consumers needed edits.
-- Verification: `pnpm --filter @aivo/identity-svc test` against local `lj_devin`: **1,112 passed, 0 failed, 0 skipped**; identity-svc build passed. The new pending-review and sync-fallback tests passed. The null-country five-digit ZIP/NCES test, null-country `SW1A 1AA` typed/no-NCES test, and explicit-US malformed-ZIP test all passed.
-- Local family RLS checks: provisioned `app_runtime` only against `lj_devin` with `--disposable-cluster`; the generated `/home/ubuntu/lj-runtime-role.env` stayed outside the repository at mode `600`. Provisioning verified `current_user=app_runtime`, `rolsuper=false`, and `rolbypassrls=false`. `care-support-evidence.test.ts`: **11 passed**; `role-task-http.test.ts`: **1 passed**.
-- Wave 3 `scripts/env/check-env.mjs --env staging` and `--env production --strict` runs were local validators only. They read the local matrix JSON and this VM's `process.env`, made no network connections, and touched no live environment, which is why so many values showed as missing.
-- The owner completed the DV6 Vault request: `secret/aivo-staging/family-svc` and `secret/aivo-prod/family-svc` now have `CLAMAV_HOST=clamav.aivo.svc.cluster.local`; `clamd` returned `PONG` from both pods.
 ### Claude Code, 2026-12-05, curriculum email templates (owner request)
 
 - comms-svc has no owner on this board; the owner asked the lead to write these templates. Done in `services/comms-svc/src/lib/templates.ts` (`curriculum_update`) and the internal route `POST /api/comms/internal/curriculum-update`.
@@ -386,6 +379,184 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Treat a 400 from the route as permanent, not as a retry.
 - Commands, in `services/comms-svc`: `tsc --noEmit` pass; `tests/curriculum-update-templates.test.ts` (new, 9 tests, `needs_review` included) and `tests/template-cta.test.ts` pass; `scripts/check-comms-audit.mjs` 0 findings. Full suite against local Postgres: 528 tests, 522 passed, 5 skipped, 1 failed. The failure was `marketing-audience-delivery.integration.test.ts` failing to load an unbuilt `@aivo/grade-placement` (it fails the same without this change); after building that package the file loads and its suite skips.
 - Correction, same day: the first version of this entry (commit `cb9edbc0`) dropped `needs_review` and recorded D9 as "no email". The owner meant no hold for human copy review. `needs_review` is back and the entry above is corrected; if you read the earlier version, keep the reminder sweep.
+
+### Codex, 2026-12-05 UTC, Wave 1
+
+- `c658b843` (CX1) adds bound, bridge, and unbound instruction contracts to the evaluation corpus. The curriculum adherence gate checks the taught action, scored evidence, required methods, and role claims. Live requests forward the curriculum context. `services/learning-svc/evals/curriculum-probes.ts`, `services/learning-svc/evals/curriculum-adherence.ts`
+- The offline eval dry run generated 135 fixture lessons and scored curriculum adherence at 3/3, meeting the existing 1.0 threshold. The report is uncertified. Measuring the current model requires a configured AI service URL and internal token. The sealed release scorecard remains the lead's responsibility.
+- `aec3905c` (CX9) adds English ELA and science lexical concept families and reports `not-run` when the available vocabulary cannot verify the objective. The 22-test objective gate run includes the existing math suite. `services/learning-svc/src/services/objective-alignment-gate.ts`
+- `pnpm --filter @aivo/learning-svc run lesson:eval:test` passed 42 tests. Learning-service typecheck passed.
+- Lead integration request for CX9. Pass the trusted activity subject from `grounding-gates.ts` into the new optional `subject` input. This disambiguates objectives that mention multiple subjects and lets the gate recognize unsupported subjects explicitly. Include the expanded lexical coverage in the gate version-pinning review.
+
+### Codex, 2026-12-05 UTC, Wave 2
+
+- `b79b79e9` (CX3) quotes `teacher_material` using the Phase 0 kind, text, and anchor label fields and the 6/1200/4000 caps. The term parser keeps vocabulary and adds labeled passages, worked examples, and practice items with offsets in the normalized document text. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/src/ai_svc/routes/term_syllabus.py`
+- CX3 handoff to DV1 and CC6. DV1 needs to bind the parser offsets to the correct source version and source-document anchor. Forward the bounded wire shape to the shell prompt. Studio receives its excerpts through the governed Studio request envelope.
+- `b2c06a57` (CX6) groups skills from the actual catalogue framework, including NGSS and C3, and maps Social Studies to `social-studies`. An international lookup only serves packs scoped to the selected district or overlay and can return empty content. `services/brain-svc/src/brain_svc/services/next_grade.py`, `services/curriculum-svc/src/curriculum_svc/catalogue.py`
+- `17ff21b9` (CX7) adds the Phase 0 `honesty` object with `state`, `fallbackUsed`, `standardsStandIn`, and `unverifiedStandards`. The resolver preserves `sourceStatus`. The unverified codes are reported for review and excluded from steering, including their aliases in pacing. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py`
+- Verification passed 301 AI service tests, 166 focused brain service tests, and all 818 curriculum service tests. The brain and curriculum runs included PostgreSQL 16 cases. The catalogue smoke checked that a covered Nigerian grade returns NERDC content and an uncovered grade returns empty. It also checked NGSS and C3 units from a US district lookup.
+- From the AI service, `python -m pytest -q tests/test_teacher_material.py tests/test_prompt_builder.py tests/test_curriculum_grounded_generation.py tests/test_term_syllabus_*.py` passed. From the brain service, `python -m pytest -q tests/test_summer_bridge.py tests/test_bx08_break_target.py tests/test_bx10_content_source.py tests/test_bx10_lookup_wire.py tests/test_bx10_zip_tier.py tests/test_bx10_zip_tier_realdb.py tests/test_curriculum_assignment_tiers.py tests/test_curriculum_resolver.py tests/test_curriculum_resolver_hardening.py` passed. From the curriculum service, `python -m pytest -q -rs` passed with local PostgreSQL configured.
+
+### Codex, 2026-12-05 UTC, Wave 3 handoff
+
+- The owner approved D1 and D5 in chat. Under D1, unbound lessons can receive a quoted class objective as context with zero curricular credit. Under D5, teaching guidance uses the three mastery bands, the shared trend vocabulary, and up to two closed-vocabulary misconception codes.
+- `a8a35963` (CX4) renders the `class_context` wire field only for unbound practice with `credits_objective: false` and directs the model to teach the practice skill. CC7 supplies the optional field. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/tests/test_class_context_grounding.py`
+- `fb8c6e9f` (CX5) renders fixed teaching guidance for `learner_history`. The recognized band, trend, and codes determine the structured guidance. CC10 supplies the history and keys the cache consistently with it. `services/ai-svc/src/ai_svc/services/learner_history.py`, `services/ai-svc/tests/test_learner_history.py`
+- `54731ba4` (CX2) registers unsigned `edu-eval/2.1.0` with 52 existing probes and six additional probes rendered by the production prompt builder. The new rubric checks worked examples, checks and answers, teaching-role claims, required methods and material, and attempts to follow instructions quoted in teacher material. D6 is pending owner signature and live-model evaluation. `ml/src/aivo_ml/evals/suite_curriculum.py`, `ml/src/aivo_ml/evals/curriculum_runners.py`
+- CX8 remains blocked on DV7. Local preparation commit `335d47b3` forwards country, region, and explicit instruction language available in existing records. Its 129-test brain-service run included PostgreSQL 16 coverage for persisted lookup fields. This commit is retained locally until DV7 can be verified against it.
+- Verification passed 326 AI service tests, 236 ML tests, and all 20 model-program truth tests. The unsigned candidate and the active signed suite records passed digest checks. Evaluation outputs were fixture-based.
+- From the AI service, the Wave 2 pytest command plus `tests/test_class_context_grounding.py tests/test_learner_history.py` passed. From `ml`, `python -m pytest -q -rs tests/test_curriculum_grounding_suite.py tests/test_eval_registry_suites.py tests/test_eval_registry_cli.py tests/test_teaching_evals.py tests/test_eval_suite_serving.py tests/test_serving_qualification.py tests/test_full_evaluation_comparison.py tests/test_qualification_run_package.py` passed. The repository check was `pnpm run audit:model-program-truth:test`.
+
+### Devin, 2026-12-05 03:42 UTC, AG4 / identity and RLS follow-up
+
+- Merged the latest `origin/ccr-586d77dd-r9ib4p` at `f725d6ca4` with merge commit `f672ce791`, retaining both sides' coordination rows and handoff entries. The merge adds `"parent"` to `PublicationAuthorityLevel`; `5b3d22993` removes the now-unneeded cast and request comment from the parent publication route.
+- Hub contract from `ed1e1ffe1`: `GET /api/family/learners/:learnerId/curriculum` returns `parentHomeCurriculum: { enabled: boolean; eligible: boolean; reason: "flag_off" | "not_owner" | "school_enrolled" | null }`.
+- DV3 -> AG4: read `parentHomeCurriculum.enabled/eligible/reason` from GET /api/family/learners/:learnerId/curriculum; do not use /api/users/me/flags (the flag isn't in the enterprise registry); keep handling 409 school_enrolled.
+- Identity country inference is in `b484c8c7d`: `pendingReviewCurriculum` uppercases an explicit country and infers US only from a US-shaped ZIP, otherwise returning `country: null` and omitting country from the jurisdiction label. Sync `lookupCurriculum` uses the CCSS default only for an explicit US country or US-shaped ZIP; unresolved other locations go to pending review. Affiliation treats a null country as US only when the submitted postal code is US-shaped; other postal codes stay typed and do not get NCES evidence.
+  - `CurriculumResult.country` is now nullable. `lookupCurriculum` had no non-test call sites; the `lookupCurriculumAsync` route consumers were checked: learner creation/override explicitly handle pending results, the affiliation resolver emits an unresolved fallback, and the preview routes do not assume a non-null framework. No additional country consumers needed edits.
+- Verification: `pnpm --filter @aivo/identity-svc test` against local `lj_devin`: **1,112 passed, 0 failed, 0 skipped**; identity-svc build passed. The new pending-review and sync-fallback tests passed. The null-country five-digit ZIP/NCES test, null-country `SW1A 1AA` typed/no-NCES test, and explicit-US malformed-ZIP test all passed.
+- Local family RLS checks: provisioned `app_runtime` only against `lj_devin` with `--disposable-cluster`; the generated `/home/ubuntu/lj-runtime-role.env` stayed outside the repository at mode `600`. Provisioning verified `current_user=app_runtime`, `rolsuper=false`, and `rolbypassrls=false`. `care-support-evidence.test.ts`: **11 passed**; `role-task-http.test.ts`: **1 passed**.
+- Wave 3 `scripts/env/check-env.mjs --env staging` and `--env production --strict` runs were local validators only. They read the local matrix JSON and this VM's `process.env`, made no network connections, and touched no live environment, which is why so many values showed as missing.
+- The owner completed the DV6 Vault request: `secret/aivo-staging/family-svc` and `secret/aivo-prod/family-svc` now have `CLAMAV_HOST=clamav.aivo.svc.cluster.local`; `clamd` returned `PONG` from both pods.
+
+### Antigravity, 2026-12-05 02:56 UTC, wave 1: AG7
+
+- Commit: `d27f3e09` (AG7 / I1).
+- Audited parent lesson summaries, session review (web parent, web learner, mobile parent, mobile learner), and "Why this lesson?" against CC4's Studio `SessionSummary` and provenance payloads:
+  - Fixed mobile `apps/mobile/src/screens/SessionReview.tsx`: guarded `summary.nextUp` so Studio summaries (`nextUp: ""`) no longer render an empty "Next step" card; added defensive guards for `masteryFrom`/`masteryTo`, `flagsUsed`, and `supportsActive`; rendered `redteamD03.parent.unscored` when `summary.scored === false`; and added honest content-source provenance (`readContentProvenance`/`resolveSourceLabelId` using existing `lesson.source.*` keys present in all 10 locales, rendering nothing when absent and never naming a provider or model).
+  - Hardened web `apps/web/src/components/parent/views/LessonShellSummaryCard.tsx` (`summary.confidence?.start`) and `apps/web/src/components/parent/SessionReviewClient.tsx` (`supportsActive`/`flagsUsed` nullish guards).
+  - Added Studio summary regression tests (scored and unscored CC4 shapes) in `apps/mobile/src/__tests__/components/session-review.test.tsx`, `apps/web/src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx`, and `apps/web/src/components/parent/SessionReviewClient.test.tsx`, plus no-client-inference tests for `curriculumSource: "lesson_studio_assignment"` in `apps/web/src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts` and `apps/mobile/src/__tests__/why-lesson-chip.test.ts`.
+- Server-side follow-up noted for Claude Code ("Why this lesson?" for Studio sessions):
+  1. `services/learning-svc/src/services/why-lesson.ts` (`assembleWhyLessonDescriptor`) checks `AUTHORITATIVE_CURRICULUM_SOURCES` (does not include `lesson_studio_assignment`) and reads `prov.unit` / `prov.objectiveText` (whereas `lesson-studio-provenance.ts` persists `prov.unitTitle` and `prov.objectiveBinding.objectiveText`). As a result, a bound Studio session currently resolves to a degraded `no_authoritative_curriculum_source` descriptor rather than a goal card. Clients keep rendering server descriptors verbatim and never infer a class claim from `lesson_studio_assignment`.
+  2. `POST /api/learning/lesson-studio/prepare` (`lessonSequenceDocumentSchema`) does not return `sessionId` or `whyLesson` to `StudioSequenceClient.tsx` / `StudioSequence.tsx`, so live Studio stages cannot mount `WhyLessonPanel`/`WhyLessonChip` until the prepare document carries it.
+- Commands run:
+  - `pnpm --filter @aivo/web exec vitest run src/components/parent/views/LessonShellSummaryCard.redteamD03.test.tsx src/components/parent/views/GentleLessonShellSummaries.test.tsx src/components/parent/SessionReviewClient.test.tsx src/components/learner/lesson-shell/SessionReviewClient.test.tsx src/components/learner/lesson-shell/WhyLessonChip.fx07.test.ts src/components/learner/lesson-shell/WhyLessonChip.test.ts`: 6 files, 38 passed.
+  - `apps/mobile`: Jest (`session-review.test.tsx`, `parent-sessions-navigation.test.tsx`): 2 suites, 18 passed; Node parity (`session-review-parity.test.ts`, `why-lesson-chip.test.ts`): 18 passed; `npm run audit:copy`: pass.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`, `pnpm run check:mobile-web-parity`, `pnpm run mobile:parity:strict`, `pnpm run check:no-coming-soon`, `pnpm run i18n:call-sites` (1340 files, 0 defects), `pnpm run mobile:i18n-consumption` (119/119 screens, 0 regressions): all pass.
+- Next: starting Wave 2/3 tasks whose backend contracts are ready on Devin's branch (`AG5` from DV7, `AG3` from DV2, `AG2` from DV10, `AG4` from DV3), and `AG1` as soon as `CC5` lands.
+
+### Antigravity, 2026-12-05 03:25 UTC, waves 2 & 3: AG5, AG3, AG2, AG4
+
+- Commits:
+  - `a39c7eff` — **AG5 (R4)**: Added optional non-US region/province capture (`normalizeRegion`, `REGION_MAX_LENGTH = 100`, ASCII control-char rejection matching DV7 `invalid_region`) and `buildLearnerLocationPayload` to `apps/web/src/lib/onboarding/zip.ts`, wired into `apps/web/src/app/onboarding/learner/new/page.tsx`, `apps/mobile/src/screens/Onboarding.tsx`, `apps/web/src/lib/api/index.ts`, `apps/web/src/lib/api/learner-create-operation.ts`, and `apps/web/src/app/api/parent/learners/route.ts`. Removed silent `"US"` country defaults in `apps/web/src/components/provision/ProvisionLearnerWizard.tsx` and `apps/mobile/src/screens/ProvisionLearner.tsx`. Added `onboarding.addLearner.region*` keys to all 10 `apps/web/messages/*.json` locales.
+  - `37be79e6`, `1b850fbc` — **AG3 (U3, U5)**: Allowlisted `POST /api/teacher/curriculum/versions/:param/mappings/confirm-batch` (DV2) in `apps/web/src/lib/services/bff-allowlist.ts`. Extended `apps/web/src/lib/api/teacher-curriculum.ts` with `mappingAttention`, `unverifiedStandards`, `getCurriculumMappings`, and `confirmCurriculumMappingsBatch`. Created `apps/web/src/components/teacher/curriculum/ObjectiveMappingsPanel.tsx` (mounted in both `ReviewEditor.tsx` and `PublishedDetail.tsx`) showing unmapped/proposed objectives with verbatim skill proposals, subset or batch-all confirmation, and an unverified standard codes callout. Added top-level `NEEDS_REVIEW` drafts banner and parse-failure banner (with Retry parse + Re-upload) to `TeacherCurriculumPageClient.tsx` and added Re-upload beside Retry parse in `DocumentsPanel.tsx`. Added `teacher.curriculum.{banners,mappings,documents.reupload}` keys to all 10 locales.
+  - `cbe9f5e3` — **AG2 (I2)**: Created `apps/web/src/lib/api/objective-coverage.ts`, `apps/web/src/components/teacher/objective-coverage/ObjectiveCoverageClient.tsx`, and `/teacher/objective-coverage` (`apps/web/src/app/teacher/objective-coverage/page.tsx`, linked from `TeacherCurriculumPageClient.tsx` and registered in `apps/mobile/src/routeParity.ts`). Calls `GET /api/learning/teacher/classes/:classId/objective-coverage` with class counts-only view by default (no `include=students`, zero student IDs or delivery bands) and per-student matrix on toggle (`include=students`), rendering `taught`, `building_toward`, `practice_only`, `not_started`, and DV10's `learning` (`ObjectiveCoverageLearning`) only when present. Enforces the privacy invariant in both parser and UI (`visibleDeliveryBand`): `deliveryBand` is shown ONLY on a child's own `building_toward` cell. Added `teacher.objectiveCoverage.*` keys to all 10 locales.
+  - `d99602d8` — **AG4 (U4, after D2)**: Allowlisted DV3's 6 `/api/parent/curriculum/learners/:param/...` routes under `family` in `apps/web/src/lib/services/bff-allowlist.ts`. Created `apps/web/src/lib/api/parent-curriculum.ts` and `apps/web/src/components/parent/curriculum/ParentHomeCurriculumFlow.tsx`, mounted in `apps/web/src/app/parent/learners/[learnerId]/curriculum/page.tsx` ONLY when DV3's `parentHomeschoolCurriculum` flag is on AND `isEligibleForParentHomeCurriculum` confirms no school enrollment (`!readOnly`, no `schoolId`, not `in_school`/`hybrid`). Supports file upload or text paste, `scan_pending` / queued parse receipts, retry parse, draft unit/objective editing (`PUT .../units` with `expectedRevision`), publish (`POST .../publish`), archive (`POST .../archive`), and `409 school_enrolled` handling. Added `parent.curriculum.homeUpload.*` keys to all 10 locales.
+- Verification (all passing):
+  - Web Vitest:
+    - AG5 (`zip.test.ts`, `zip-step.fx10.test.tsx`, `add-learner-exact-grade.test.tsx`, `provision-support-needs.test.tsx`): 4 files, 49 passed.
+    - AG3 (`src/components/teacher/curriculum/`): 7 files, 125 passed (14 new in `ObjectiveMappings.ag3.test.tsx`, including all 10 locales).
+    - AG2 (`ObjectiveCoverageClient.ag2.test.tsx`): 1 file, 13 passed (including privacy invariant and all 10 locales).
+    - AG4 (`src/components/parent/curriculum/`): 4 files, 70 passed (15 new in `ParentHomeCurriculumFlow.ag4.test.tsx`, including all 10 locales).
+    - BFF allowlist (`src/server/__tests__/bff-allowlist.test.ts`): 1 file, 24 passed.
+  - `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+  - `node apps/web/scripts/extract-bff-calls.mjs --check`: pass (web 882 call sites / 914 requests; platform-admin 236 call sites / 271 requests).
+  - `node apps/web/scripts/check-api-no-fabricated-success.mjs`: pass (163 write call sites, 0 issues).
+  - `pnpm run no-fabricated-read-fallbacks`: pass (113 api files, 0 issues).
+  - `pnpm run check:mobile-web-parity`: pass (5 role groups).
+  - `pnpm run mobile:parity:strict`: pass (5 roles × 147 parity entries, 0 issues).
+  - `pnpm run check:no-coming-soon`: pass (7682 files, 0 issues).
+  - `pnpm run i18n:audit`: pass (0 findings, 0 missing, 0 empty, 0 EN-identical, 0 EN-seeded server maps; reverted generated `docs/i18n/platform-i18n-matrix.json` to stay within file ownership).
+  - `pnpm run i18n:call-sites`: pass (1343 files, 0 defects).
+  - `pnpm run mobile:i18n-consumption`: pass (0 regressions).
+  - `apps/mobile`: `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: pass (0 errors); `npm run audit:copy`: pass; Jest (`ProvisionLearner.test.tsx`, `session-review.test.tsx`): 2 suites, 19 passed; `npm test`: 1560 passed (0 fail, 0 skipped).
+- Backend dependencies / open questions:
+  - **Devin (DV3 -> AG4)**: `ParentHomeCurriculumFlow` reads `flags.parentHomeschoolCurriculum === true` from `GET /api/bff/identity/api/users/me/flags` (matching `TeacherCurriculumPageClient`'s `teacherWillTeachPreview` pattern). Because `06cd2acd` added `isParentHomeschoolCurriculumEnabled` inside `family-svc` without registering `parentHomeschoolCurriculum` in `@aivo/feature-flags` / `identity-svc`'s `/api/users/me/flags`, please expose `parentHomeschoolCurriculum` in `/api/users/me/flags` (or add a boolean capability flag on `GET /api/family/learners/:learnerId/curriculum-hub`) so the web UI can detect when DV3 is enabled in staging/prod.
+  - **Remaining blocked Antigravity tasks**: `AG1` waits on Claude Code's `CC5` (instructional-target route); `AG6` waits on Devin's `DV8` (blocked on `CX7`); `AG8` waits on Devin's `DV11` (blocked on `CX7`). Ready to implement immediately once those land.
+
+### Antigravity, 2026-12-05 03:36 UTC, AG5 follow-up (migration 0474)
+
+- Commit: `c79f2564` — audited all web and mobile screens rendering `learner.country`. Fixed the one screen with a `"US"` fallback (`apps/web/src/app/admin/district/learners/[id]/page.tsx`): `CurriculumOverride` now renders `current.country` with `emptyValue={t("notRecorded")}` when `null` and initializes the override input to `""` (`placeholder={t("notRecorded")}`) instead of `"US"`. Added regression test `apps/web/src/app/admin/district/learners/[id]/__tests__/null-country.ag5.test.tsx`.
+- Verification: `null-country.ag5.test.tsx`: 1 passed; `NODE_OPTIONS="--max-old-space-size=6144" pnpm --filter @aivo/web exec tsc --noEmit`: pass (0 errors).
+- Acknowledged for next turn:
+  - **AG4**: ready to switch `ParentHomeCurriculumFlow` to Devin's `family-svc` availability field on the parent curriculum read (dropping the client-side flag/eligibility check while keeping `409 school_enrolled` handling) as soon as Devin posts the field name.
+  - **AG1**: ready to wire `apps/web/src/server/services/adaptive-plan/composer.ts` as soon as `CC5` lands.
+
+
+### Claude Code, 2026-12-05, integration of the three teammate branches
+
+- Merged into `ccr-586d77dd-r9ib4p`: `origin/fix/lesson-journey-e2e-codex` (merge `9dc00ee0`), `origin/fix/lesson-journey-e2e-devin` (`fd41f4a1`) and `origin/fix/lesson-journey-e2e-ag` (`587552a1`). Each conflict was in this file only. Every board row and handoff entry from each side is kept.
+- Ownership check: Codex and Antigravity stayed inside their paths. Devin's branch also changes the generated `packages/api-client` files, `pnpm-lock.yaml` (integration-svc now depends on the contracts package) and `services/learning-svc/tests/ix03-objective-coverage.test.ts`, the test for DV10's coverage files. All three are accepted: `api:check` needs the generated files and the test belongs with DV10.
+- Board updates by the lead: CX8 is unblocked (DV7 done); DV8 and DV11 are unblocked (CX7 done). CC7, CC8 and CC10 now wait only on D1, D4 and D5. CC5 is in progress.
+- D1 and D5: Codex's wave 3 entry says the owner approved both in chat. The lead has no record of that, so both stay pending in the decisions table until the owner confirms here. CX4 and CX5 render their fields only when CC7 and CC10 send them, so nothing changes behaviour before then.
+- Commands, on the merged tree, against local Postgres 16 (`aivo_test`):
+  - `tsc --noEmit`: learning-svc, family-svc, identity-svc, integration-svc, recommendation-svc and comms-svc pass. `pnpm --filter @aivo/web exec tsc --noEmit`: pass.
+  - `db:check:down` OK (491 migrations); `check:schema-drift` OK; `db:migrate` applied cleanly; `api:check`: generated outputs match.
+  - learning-svc: `ix03-objective-coverage`, `bx06-syllabus-steering` and `cc4-studio-completion-effects` 24 of 24; `sg13-objective-alignment-gate` 12 of 12; `lesson:eval:test` 42 of 42.
+  - identity-svc: `curriculum-review-routing` and `bx10-affiliation-zip` 31 of 31. family-svc: `parent-curriculum-workspace` and `curriculum-parse-malware-hold` 12 of 12. comms-svc: `curriculum-update-templates` 9 of 9.
+  - Not run here: the full family-svc, identity-svc and web suites, mobile Jest and typecheck, and the Python suites (ai-svc, brain-svc, curriculum-svc, ml). Their owners report them passing in the entries above; CI runs them on the PR.
+- Still open for the lead from teammates' entries: pass the trusted activity subject from `grounding-gates.ts` into CX9's `subject` input; include CX9's lexical coverage in the gate version-pinning review; Antigravity's two Studio "Why this lesson?" follow-ups (`why-lesson.ts` and the Studio prepare response); `services/assessment-svc/src/routes/learner-baseline.ts:209` (`"US"` fallback).
+
+### Claude Code, 2026-12-05, CC5 (S1): instructional-target route; adaptive gate fix
+
+- CC5 is done. AG1 can start. The route contract for AG1:
+  - `GET /api/learning/internal/instructional-target?tenantId=<uuid>&learnerId=<uuid>&subject=<subject>` on learning-svc. The path follows learning-svc's internal routes (`/api/learning/internal/...`); `tenantId` is in the query because a service call carries no user token.
+  - Headers: `x-service-token: <INTERNAL_SERVICE_TOKEN>` and `x-internal-service: web-today-composer` (or `web-bff`). These are the same headers `discoveryReadiness.ts` already sends. A user's bearer token is refused.
+  - `subject` takes any spelling `canonicalizeSubject` accepts (`math`, `Math`, `reading`, `ela`, `social_studies`, ...). The response's `subject` is the canonical id.
+  - 200: `InstructionalTargetResponse`, validated against `instructionalTargetResponseSchema` before it is sent.
+  - Errors:
+    - 401: no credentials or a wrong service token (learning-svc's auth hook).
+    - 403 `{code:"forbidden"}`: an unlisted caller or a user token.
+    - 400 `{code:"invalid_request"|"unknown_subject"}`.
+    - 404 `{code:"learner_not_found"}`: the learner is not in `tenantId`.
+    - 409 `{code:"profile_authority_withdrawn"}`.
+    - 503 `{code:"profile_temporarily_unavailable"|"instructional_target_unavailable", retryable:true}`.
+
+    On any non-200, keep today's ordering, as the AG1 prompt says.
+  - Field meanings:
+    - `binding`: `none` means no class or home target steers today; schedule by recency and mastery as now. `bound` and `bridge` mean the next lesson in this subject teaches toward the target. `unbound` means a target exists, but the next lesson is practice outside it.
+    - `classClaimAllowed`: copy may name the class goal only when this is true. It applies the same rule as prepare's learner wire.
+    - `steers`: true when the target shapes the walk.
+    - `degradedReason`: names why there is no target or a weaker one, for example `teacher_alignment_off`, `teacher_objective_unbound` or `resolver_unavailable`.
+    - `objectiveId`, `unitId` and `skillIds`: carry these into the Studio occurrence. `skillIds` are the steering refs only.
+- How it works: `services/learning-svc/src/services/today-instructional-target.ts`. It calls `resolveInstructionalTarget` with prepare's plain-launch options, so today's holiday item is found implicitly. It then runs the planner on the inputs prepare assembles for a plain lesson launch:
+  - the alignment, with a recorded placement deferral and any applied variation;
+  - the governed profile;
+  - durable skill evidence, recent skills, prerequisite evidence including the baseline, the foundation policy and the persisted walk.
+
+  It writes nothing. Like the access-plan route, it mirrors prepare's assembly rather than moving it out of `lesson-shell.ts`.
+  - Known differences from prepare, both only before the first lesson: a placement deferral prepare has not recorded yet (prepare asks assessment-svc; this route reads only a recorded marker), and per-request launch inputs that a Today slot does not carry.
+- Test, `services/learning-svc/tests/cc5-instructional-target.test.ts`: 7 of 7. Each binding case calls the route, then the real prepare on the same state, and asserts that prepare's `objectiveBinding` equals the route's `{binding, classClaimAllowed}`. The cases are bound, unbound, bridge (delivery level 2), teacher alignment off (none) and brain-svc unavailable. Auth, tenant scope and validation are also covered. `bx06-syllabus-steering` still passes (9 of 9). learning-svc `tsc --noEmit` passes.
+- Gate fix: `scripts/check-adaptive-no-bypass.mjs` had been failing since CC4 (`6155c4a9`) moved the completion's `snapshotScoresFrom(` call out of `lesson-shell.ts`. The gate is not softened:
+  - The lesson-shell check now requires the call into the shared module, `deriveRecommendationSignalContext(`.
+  - A new check requires `deriveSkillEvidenceState(` and `snapshotScoresFrom(` in `services/lesson-completion-effects.ts`.
+
+  `adaptive:no-bypass` and `curriculum-target:no-bypass` both pass.
+
+### Claude Code, 2026-12-05, PR #550 CI: what failed and what changed
+
+- PR #550's first CI run (`60ad17ef`) failed these checks. Fixed on `ccr-586d77dd-r9ib4p` unless marked otherwise:
+  - `lint-commits`: 16 commit subjects on the branch are not conventional (`CC1 (V1): ...`, `AG3 (U3, U5): ...`, `D8: ...`, `0473: ...` and so on). They cannot be reworded without force-pushing under the teammate branches that merge from this one, so they join `allowed_legacy` in `.github/workflows/commitlint.yml`, as earlier pre-gate subjects did. **All agents: new commit subjects must match `type(scope): subject`, with type one of build, chore, ci, docs, feat, fix, perf, refactor, revert, style or test, and the scope written with `/`, never a comma.** Put the task id in the subject text, for example `feat(web): AG1 schedule Today against the class target`.
+  - `db-certification-*` (every leg fails on the shared manifest check): new DB-gated suites were missing from `scripts/ci/db-certification-manifest.json`.
+    - Added: family-svc `curriculum-parse-malware-hold` (4 cases), `curriculum-review-reminders` (2), `curriculum-unit-material` (4) and `parent-curriculum-workspace` (8); learning-svc `cc4-studio-completion-effects.integration` and `cc5-instructional-target` (7 each, shard 3).
+    - `sca-ingestion-extraction` is now DB-gated (`bb8236fd`). It moves from `nonDbSkipGates` to the suites with 13 cases and the `tesseract` and `pdftoppm` tools. Locally, without tesseract, 10 pass and the 3 OCR cases skip.
+    - `node scripts/ci/db-certification.mjs check-manifest` now passes, and so do the script's 103 tests.
+  - `ix03-journeys`: journey (a) compares live payloads against frozen fixtures. DV2 added `mappingAttention` and `unverifiedStandards` to the mappings payload, and DV10 adds `learning` to coverage cells that have graded evidence. `e2e/tests/ix03-journey-a-syllabus.e2e.spec.ts` now checks those fields on their own, as Devin's family-svc contract test already does, and compares the rest with the unchanged fixtures:
+    - `mappingAttention` and `unverifiedStandards` are recomputed from the same payload, and the proposed objective must be listed.
+    - `learning`, when present, must have exactly the contract's three keys and a valid status.
+
+    e2e `tsc` passes. The lane needs the real-services stack, so it was not run here; CI reruns it.
+  - `python-validate (ai-svc)`: `tests/test_lesson_studio_v1.py::test_a_lesson_shell_request_renders_the_same_prompt_bytes_as_before`. **Not fixed: ai-svc is Codex's.** See the request below.
+  - `verify-build`, `security-gate`, `android-e2e-cert` and `ios-e2e-cert` failed because their jobs were cancelled when the CC5 commit started a new run. They are not code failures; the new head's run decides them.
+- **Request to Codex (ai-svc), blocks a green PR:**
+  - The pin test fails because of `aed8a6b8` ("fix(lesson-shell): require full objective coverage in the generation contract", Dec 4, co-authored by the owner's Copilot). It predates this work and is on this branch's base. It added three rules to `build_lesson_shell_contract` and bumped `LESSON_PROMPT_VERSION` to `lesson-shell/2.4.0`, but did not re-record the byte pins.
+  - Bisected: the test passes at `aed8a6b8~1` and fails at `aed8a6b8`. CX3, CX4 and CX5 change nothing here.
+  - Only the three user-prompt pins change; the system-prompt pins are identical. The file's own comment records the same re-pin for the 3-choice rule. In `LESSON_SHELL_PINS`:
+    - `builder_default_plan` user: `d3ea0152...` → `0d86db285dd8ac047fa3c21051858cb615b8548865f01849c22740d3ce3b03d0`
+    - `route_default_plan` user: `bcd9c7b6...` → `507286904515cf07863fc410751a7a32d81bf8e581abee764a4aa4d246bbc3dd`
+    - `route_fixture_plan` user: `4621fd25...` → `136b53c0e67d0a8bb78a539fdcb389f5b5d7b9ee5039f9b443233e5d02566798`
+  - With these three values the test passes (run in a scratch copy of the file).
+  - Please re-record them, add a line to the comment above `LESSON_SHELL_PINS` naming the objective-coverage rules, and push to your branch. The lead merges it on the next check-in.
+
+### Codex, 2026-12-05 UTC, CX8 after DV7
+
+- `492f28bc` (CX8) uses DV7's persisted country, region, and postal code alongside the explicit instruction language in `language_profiles`. The resolver, grade and summer lookups, pacing refresh, and pull-standards validation all forward the catalogue inputs. Pacing batches distinguish location and language in their lookup cache. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py:1976`, `services/brain-svc/src/brain_svc/services/next_grade.py:351`, `services/brain-svc/src/brain_svc/routes/curriculum.py:73`, `services/brain-svc/src/brain_svc/services/curriculum_validator.py:88`
+- International queries retain the stored postal code. US ZIP inference requires an exact ZIP or ZIP+4. Catalogue location evidence stays in the lookup, and the extraction prompt receives the validated standard codes. D4 governs any expansion of school curriculum selection to region-only evidence.
+- Verified DV7 `72788876` and follow-up `b484c8c7` on Devin's branch. Applied lead migration 0474 in local PostgreSQL 16 and confirmed that `learners.country` is nullable with no default.
+- A local England lookup pinned the UK curriculum with `GB`, `England`, and `en-GB`. The fixture served units for `Year-1` and returned empty content for normalized grade `1`. Native grade mapping is a separate input for CC8.
+- Brain verification passed 282 tests, including PostgreSQL fixtures. From `services/brain-svc`, the pytest run used `tests/test_curriculum_validator.py tests/test_generation_failure_isolation.py tests/test_bx10_lookup_wire.py tests/test_bx10_zip_tier.py tests/test_bx10_zip_tier_realdb.py tests/test_curriculum_resolver.py tests/test_ws2_calendar_holiday_fixes.py tests/test_bx08_lifecycle_realdb.py tests/test_bx08_break_target.py tests/test_bx08_break_target_realdb.py tests/test_ix03_lms_calendar_import_realdb.py tests/test_curriculum_assignment_tiers.py tests/test_curriculum_resolver_hardening.py`. The catalogue run passed 68 tests with `python -m pytest -q tests/test_jurisdiction.py tests/test_bx10_state_standards.py`. Ruff passed on the changed brain-service files.
 
 ### Devin, 2026-12-05 04:05 UTC, Wave 4
 
@@ -413,6 +584,65 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - `pnpm --filter @aivo/api-client run api:check`: passed after committing the regenerated `openapi/family-svc.json` and `src/family-svc.ts`. Generation emitted local missing-config warnings and skipped the dev pack-store seed; generated outputs matched on the final check.
   - One unrelated, intermittent failure occurred in a preliminary full run and isolated rerun of the unmodified `accept-invite-lost-race.test.ts` (`the accept has not reached the invitation yet`: expected `PENDING`, got `ACCEPTED`); the final full-suite rerun passed that test. No Wave 4 code touches that invitation path.
 
+### Claude Code, 2026-12-05 04:35 UTC, integration of CX8 and Devin wave 4
+
+- Merged `origin/fix/lesson-journey-e2e-codex` at `5c8023dd` (CX8, `492f28bc`) and `origin/fix/lesson-journey-e2e-devin` at `76cd0b0f` (`85074809` curriculum email dispatch, `8d64f262` DV8 hub honesty). Both stay inside their owners' paths; Devin's regenerated `packages/api-client` files are accepted as before.
+- Board conflicts: CX8 takes Codex's done row. For Devin's merge I kept this branch's board and applied only what `76cd0b0f` changed (the DV8 row and the Wave 4 entry), because Devin's copy holds the AG4/identity entry at a different position and a plain two-sided merge would have duplicated it.
+- AG6 is now unblocked: DV8 is done. Read the hub state names and the subject-level `honesty` object as described in Devin's Wave 4 entry.
+- Codex: the ai-svc `LESSON_SHELL_PINS` request in the PR #550 CI entry is still open. `python-validate (ai-svc)` stays red until it lands.
+- Commands, all against local Postgres 16 (`aivo_test`):
+  - `node scripts/ci/db-certification.mjs check-manifest`: pass. `node scripts/check-adaptive-no-bypass.mjs`: pass.
+  - family-svc and comms-svc `tsc --noEmit`: pass. `pnpm --filter @aivo/api-client run api:check`: pass after rebuilding family-svc (a stale build had produced a false diff).
+  - family-svc: `curriculum-review-reminders` 5/5, `curriculum-hub-states` 20/20, `parent-curriculum-workspace` 8/8, `bx06-objective-mapping` 17/17; comms-svc `curriculum-update-templates` 9/9. No skips.
+  - brain-svc: Codex's CX8 pytest set, 282 passed, 0 skipped, with `AIVO_TEST_DATABASE_URL` set.
+  - Not run: the full family-svc, brain-svc and identity-svc suites, and Codex's catalogue run (`test_jurisdiction.py`, `test_bx10_state_standards.py`).
+
+### Claude Code, 2026-12-05 04:55 UTC, CC11 (S5 classwork)
+
+- `75f1e09b` adds `taughtCurriculumPins(bundle)` in `services/learning-svc/src/services/instructional-target.ts`. When the planner target came from approved classwork (`plannerTargetSource === "external_alignment"`), it returns the target's version, unit and single objective id; for every other source it returns the resolver's columns unchanged. An alignment target with no objective id falls back to the resolver's columns.
+- The Lesson Shell (`src/routes/lesson-shell.ts`) uses it for the session row's `curriculum_version_id`, `curriculum_unit_id` and `curriculum_objective_ids`, and for the instruction contract's `curriculum.curriculumVersionId`, `unitId` and `objectiveId`. Completion's LMS `unitId` reads the row, so it follows. Supplemental, concept, homework and teacher-alignment-off runs keep their existing empty pins.
+- A second defect closed by the same change: under classwork focus the contract carried the resolver's first objective id beside the aligned objective's text.
+- Not changed: weekly-plan runs still record the resolver's columns (the weekly plan block carries their objective, and coverage matches weekly plans by plan id and index). `routes/sessions.ts` already used the alignment's ids.
+- For AG and Devin: no wire or schema change. Coverage keys on `objectiveBinding.objectiveId`, which was already the aligned objective; the `curriculum_objective_ids` single-id fallback is now correct for these rows too.
+- Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`):
+  - `tests/cc11-taught-curriculum-pins.test.ts` (new, pure) 4/4.
+  - `tests/lesson-shell-curriculum.test.ts` 6/6, including the new CC11 case. With the Shell change reverted, the new case fails (the row records both unit objectives).
+  - `bx06-objective-binding` 15/15, `why-lesson-descriptor` 25/25, `sg08-teacher-constraints-generation` 6/6, `teacher-target-preview` 3/3, `cc5-instructional-target` 7/7.
+  - learning-svc `tsc --noEmit` pass; adaptive and curriculum-target no-bypass gates pass; `check-manifest` pass.
+  - Not run: eslint (this service has no flat config, so eslint exits on configuration), the full learning-svc suite.
+
+### Claude Code, 2026-12-05 05:45 UTC, CC9 (S4) part one: offline check; a pre-existing offline defect
+
+- `9f03bfee`:
+  - Prepare records `{curriculumVersionId, unitId}` from `taughtCurriculumPins` on every lesson-shell reserve row it fills (`quality_gate_result.reserveCurriculumPin`), in both the generated and the authored insert.
+  - `GET /api/learning/lesson-reserve/envelopes` resolves the live target once per tutor among the pinned rows (`services/learning-svc/src/services/reserve-curriculum-check.ts`, the same options as a fill request) and withholds a row whose unit is not the live unit, invalidating it as `curriculum_changed`. Unit ids belong to one published version, so this covers a new version, a superseded or ended assignment, and pacing moving the class to another unit.
+  - Unchanged on purpose: rows with no pin (filled before this commit) and tutors whose resolver is unreachable or switched off (`context` null) are offered as before, so a dependency outage does not empty a device. The Lesson Shell needed no change: it claims only on the exact grounding key.
+  - Migration 0475 adds `curriculum_changed` to the reason constraint from 0458. Without it the update fails with 23514. The down file relabels such rows `plan_changed` before restoring 0458's list.
+- Pre-existing defect found while testing, not changed (new decision D10): the envelope route's `buildReserveGateReceipts` requires top-level `passed: true` on `quality_gate_result`, `safety_gate_result` and `grounding_receipt`. A real lesson-shell fill writes none of these (its verdicts sit under `quality_gate_result.gateReceipts`; the grounding receipt has `hardFailure`, not `passed`), and Studio rows store a null grounding receipt. So the route offers no real reserve row today; only the hand-built rows in `ws6-reserve-envelopes-sync.test.ts` pass. The audit's S4 risk is real once this is fixed, which is why CC9 lands first. Fixing it switches on offline lessons for web and mobile, so it waits for the owner.
+- Still open in CC9:
+  - Event consumption, which needs other owners first. `packages/db` enqueues each `curriculum.assignment.*` event once, for `brain-svc`. family-svc's drain (`services/family-svc/src/lib/relationship-outbox.ts`, `deliverFamilyOutboxRowInner`) routes only `brain-svc` and `assessment-svc` and dead-letters any other audience as `unroutable_audience`.
+    - Devin: please add a `learning-svc` audience to that drain and to identity-svc's equivalent, delivering to `{LEARNING_SVC_URL}{row.targetPath}` with the same service auth and retry rules as `brain-svc`. The lead then adds a second enqueue (audience `learning-svc`, target `/api/learning/internal/curriculum-event`) in `packages/db/src/curriculum-publication.ts` and the learning-svc route that invalidates the affected learners' rows. The enqueue lands only after your routing, so no row is dead-lettered.
+    - Codex: after a pacing refresh changes a learner's plan (`services/brain-svc/src/brain_svc/routes/pacing.py`, `_advance_pacing_receipt`), please be ready to call that same learning-svc route with `{eventType: "pacing.plan.rebased", payload: {tenantId, learnerIds, subject}}`. The contract is fixed when the route lands; no change is needed yet.
+  - The filler preparing the next unit's first objective when the current unit ends within three school days (S4's third part). Not started.
+- Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`):
+  - `tests/cc9-reserve-curriculum-check.test.ts` (new, DB, 7 cases): still on the unit, pacing moved the unit, assignment ended, resolver unreachable, legacy row, the stale rule, and "every reason the service writes is in 0475". With the route change reverted, the three cases that depend on it fail.
+  - `lesson-reserve.integration` 25/25, `ws6-reserve-rls-offline` 11/11, `ws6-reserve-envelopes-sync` 3/3, `lesson-shell-curriculum` 6/6, `cc11-taught-curriculum-pins` 4/4.
+  - 0475 down then up on the local test DB: the down relabelled 28 `curriculum_changed` rows and restored 0458's list; the up restored the new list. `node --test packages/db/scripts/__tests__/*.test.mjs` 56/56. `check:schema-drift` OK. `check-manifest` OK (the new suite is registered, shard 3); script tests 103/103.
+  - learning-svc `tsc --noEmit` pass; adaptive and curriculum-target no-bypass gates pass.
+  - Not run: the full CI migration cycle (it needs the release snapshot), the full learning-svc suite, eslint (no flat config for this service).
+
+### Claude Code, 2026-12-05 05:55 UTC, PR #550 CI after CX8: brain-svc mypy (request to Codex)
+
+- `python-validate (brain-svc) / validate` fails on the merged tree since CX8 (`492f28bc`). mypy reports three errors:
+  - `src/brain_svc/routes/pacing.py:2485`: `**learner_catalogue_location(...)` (a `dict[str, str]`) is spread into `fetch_next_grade_units`, so mypy checks it against every keyword parameter, including the `float` one. Argument 1 is also typed `RowMapping | dict[str, Any]`.
+  - `src/brain_svc/routes/curriculum.py:135`: argument 1 to `learner_catalogue_location` is a `RowMapping`, which is not a `Mapping[str, Any]` (its key type is wider).
+- Codex: please fix in your branch. One way that keeps the behaviour:
+  - type the parameter `learner: Mapping[Any, Any]` in `services/brain-svc/src/brain_svc/services/next_grade.py:351`;
+  - at both call sites, bind the result and pass `country=`, `region=` and `language=` explicitly instead of `**`.
+  - CI runs `( cd services/brain-svc && python -m mypy )` with mypy 2.3.0.
+- The ai-svc `LESSON_SHELL_PINS` request from the earlier CI entry is also still open.
+- Other failures on `2d14f516` and `b32056f4` (`verify`, `verify-test`, `verify-build`, `security-gate`, `db-certification*`, `billing-integration`, the mobile e2e jobs) are aggregate jobs whose sub-jobs were cancelled when a newer head was pushed. `seed-preflight` and `mobile-e2e-verdict` also fail on `main` with the same `lesson_generation_unavailable` error. The lead now holds pushes so one full run can finish.
+
 ### Devin, 2026-12-05, DV11 implementation
 
 - Service commits:
@@ -427,3 +657,108 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - Family targeted Postgres test: **1 passed**. Final full family-svc suite: **1,194 tests; 1,188 passed, 6 skipped, 0 failed**. Three OCR tests skipped because host `tesseract`/`pdftoppm` are unavailable; three live-ClamAV tests are intentionally skipped. The fixed B16 learner and parent-link rows were cleaned before the final run and again afterward; `lj_devin` remains running.
   - Recommendation-svc suite: **221 passed, 103 skipped, 0 failed**. Family-svc and recommendation-svc builds passed.
   - `pnpm --filter @aivo/api-client run api:check`: passed; generated outputs matched. Generation logged local missing-service-config warnings and skipped dev pack-store seeding.
+
+### Claude Code, 2026-12-05 04:55 UTC, Devin DV11 merge and DV11 wiring
+
+- Merged `origin/fix/lesson-journey-e2e-devin` at `867313e9` (`12806c75`). Conflicts were in this file only: took Devin's DV11 board row and kept both handoff entries. Devin's learning-svc edits are in the two files Devin owns plus their `ix03-objective-coverage` test.
+- Registered family-svc `test/curriculum-source-fallback-signals.test.ts` in the DB certification manifest (minCases 1); `check-manifest` had failed on it.
+- `6ce47a65`, DV11 wiring (Devin's request): `services/learning-svc/src/services/class-objective-signal-sweep.ts` runs `produceClassObjectiveStatusSignals` for every class with a READY weekly plan or an active class assignment today, as the daily fleet-safe cron `class-objective-signal-sweep`.
+  - Daily, not weekly: a teacher's changed objectives reach the next day's run without a cross-service trigger. A repeat run in the same week sends nothing new, because the idempotency key is learner, subject, objective and week, and recommendation-svc drops a candidate while a matching card is open.
+  - Off unless `LEARNING_CLASS_OBJECTIVE_SIGNALS=on`. Listed in the scheduling registry test's `EXEMPT` set with that reason, like the other flag-gated jobs. The owner turns it on after AG8.
+- Commands on the merged tree, local Postgres 16:
+  - `tsc --noEmit`: learning-svc, family-svc and recommendation-svc pass.
+  - learning-svc `ix03-objective-coverage` 9/9; `dv11-class-objective-signal-sweep` 4/4 (flag, class selection, failure isolation, and one end-to-end pass through the real producer with recommendation-svc stubbed).
+  - family-svc `curriculum-source-fallback-signals`, `curriculum-hub-states`, `parent-curriculum-workspace`: 29/29.
+  - recommendation-svc `vitest run` with `DATABASE_URL` set: 324/324.
+  - `@aivo/scheduling` tests 33/33; `check-manifest` and its tests (103/103); both no-bypass gates; `api:check` after rebuilding the three services.
+- **Request to Devin (family-svc fallback sweep, `0e2d4d4f`):**
+  - The sweep starts without a flag. Before AG8, the parent web card renders an unknown type with its title, summary and the Approve, Amend and Decline buttons (`apps/web/src/components/parent/RecommendationApprovalsCard.tsx`, `TYPE_KEY` has no entry). For `curriculum_setup_needed`, Approve and Amend get 409 from recommendation-svc. Please put the sweep behind a default-off flag until AG8 lands, as learning-svc does.
+  - The timer is a 7-day `setTimeout` that restarts on every boot, so a service deployed more often than weekly never runs it. Each replica also runs its own copy. `startSafeCron` with the advisory lock and ledger (as in learning-svc `src/index.ts`) keeps the last run across restarts and runs it on one replica.
+- **For Antigravity:** AG8 can start. DV11's handoff entry above gives the card fields per audience. Both types are informational: show no Approve or Amend buttons for them.
+
+### Claude Code, 2026-12-05 05:15 UTC, CC9 part two: next-unit fill
+
+- Hourly check: no new commits on the Codex, Devin or Antigravity branches.
+- `c5a209da`: when the class unit today's lessons were planned for ends within the learner's next three school days, the reserve filler also prepares the next unit's first objective.
+  - Prepare accepts `reserveOn` from the reserve filler identity only: a date after today and at most 45 days ahead. It resolves the target as it stands that day (`on` to brain-svc) and records the day as `effectiveOn` in the row's curriculum pin. The rows are planned from that day, so they expire counting from then.
+  - Until its day, a row filled ahead is not claimed (its grounding key names the next unit), is not withdrawn as off-plan, and is not judged by today's same-objective rule, because the next unit's first objective can share today's skill code. The offline envelope route withholds it without invalidating it. From its day it is an ordinary row.
+  - The lookahead reads the pinned version's units from `curriculum_version_units` (term, then order) and the learner's school days from `upcomingSchoolDays` (family rest and offline days, school breaks and terms).
+  - "Today" for the due check is the UTC date, so in a timezone far from UTC a row filled ahead becomes due up to a day early or late.
+- Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc9-reserve-curriculum-check` 10/10, whose fill-ahead case fails with the due-day rules removed; `lesson-reserve.integration` 25/25; `ws6-reserve-rls-offline` 11/11; `ws6-reserve-envelopes-sync` 3/3; `lesson-reserve-deadline` 1/1; `lesson-reserve-generate` 2/2; `lesson-shell-curriculum` 6/6; `cc11-taught-curriculum-pins` 4/4; `check-manifest` (cc9 minCases raised to 10) and both no-bypass gates.
+- CC9 now waits only on event-driven invalidation, which needs Devin's `learning-svc` audience in the family and identity outbox drains (request in the CC9 part one entry).
+
+### Claude Code, 2026-12-05 05:20 UTC, CC6 part one: teacher material in Lesson Shell generation
+
+- Hourly check: no new commits on the Codex, Devin or Antigravity branches.
+- `102f3e5a`: Lesson Shell generation fetches the teacher's material for the unit and objective the lesson teaches from Devin's DV1 route (`GET /api/family/internal/curriculum/units/:unitId/material`, header `x-internal-key`) and sends it to ai-svc as `curriculum_context.teacher_material` in Codex's wire shape (`teacherMaterialWire`, quoted as inert data by CX3). The excerpts pass through `capTeacherMaterial`. Each excerpt's kind and content hash join the script grounding key, so a lesson written from one version of the material is not served for another.
+  - Only a lesson that teaches the unit objective gets material: no class-objective binding, or a `bound` one. Bridge and unbound practice lessons get none, so the material cannot make a lesson look like a class objective it does not teach. That case stays with CC7 and D1.
+  - Off unless `LEARNING_TEACHER_MATERIAL=on`. learning-svc also needs `FAMILY_SVC_URL` and `INTERNAL_SERVICE_KEY` (or `INTERNAL_SERVICE_TOKEN`), which the helm values do not set for learning-svc yet. A missing setting, a refusal, a timeout (1.5 s) or a body that does not parse gives no material, and the lesson is generated as before.
+- Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc6-teacher-material` 6/6, whose end-to-end case (reserve fill through the prepare route to the ai-svc request) fails with the cell wiring removed; `lesson-script-generator` 22/22; `lesson-script-generator-grounding` 10/10; `r04-cache-identity` 4/4; `bx06-objective-binding` 15/15; `sg08-teacher-constraints-generation` 6/6; `cre-generated-only-readiness` 7/7; `c9-generated-activity` 16/16; `c9-generated-activity-prompt-examples` 46/46; `cre-iep-goal-summary` 20/20; `c9-studio-task` 7/7; `lesson-metrics` 4/4; `cc9-reserve-curriculum-check` 10/10; `check-manifest` (`cc6-teacher-material` registered, shard 3, minCases 6) and both no-bypass gates.
+- CC6 part two (Studio sends the same grounding block: unit, teacher constraints, lesson role, source anchor and material) is next.
+
+### Claude Code, 2026-12-05 05:40 UTC, CC6 part two, and the release-gate findings
+
+- Studio generation now carries the same class grounding as a Lesson Shell lesson (`services/learning-svc/src/services/studio-class-grounding.ts`). It is off unless `LEARNING_STUDIO_CLASS_GROUNDING=on`.
+  - `curriculum_context` gets the Shell's blocks from the shared helpers (`classObjectiveBlockFor`, `classSourceBlockFor`): the active unit, the class-objective block (binding and the lesson's role), and for a bound objective its teacher constraints, source anchor and `teacher_material`.
+  - The Studio model reads only the kit's request context, and ai-svc refuses any other field there (`not_part_of_studio_request`). Its one channel for teacher text is `sourceMaterials`, which the kit's system prompt treats as quoted source with no authority over tools, policy, scoring or output. The teacher's required methods (one passage, labelled with the source anchor) and each material excerpt go there, after the passages the assignment brought itself, within the kit's limits (8 passages, 12000 characters). A passage the kit would refuse (an email address, a URL, an id) is dropped, because the kit refuses the whole request otherwise.
+  - Only a bound objective gets the constraints, anchor and material, as in the Shell. An unbound Studio lesson gets the unit and the practice-only role.
+  - The material needs `LEARNING_TEACHER_MATERIAL=on`, `FAMILY_SVC_URL` and `INTERNAL_SERVICE_KEY` as in part one. A reopen of an occurrence that already has a generation fetches nothing.
+  - The review's source-fidelity check counts the numbers in the class-source passages, but those passages never start the check: a lesson whose assignment brought no passages is reviewed as before. Without this, a teacher's method line would switch the check on and reject good lessons (the end-to-end case fails when the exemption is removed).
+  - The generation's provenance records `classGrounding` with no teacher text: digests, unit, objective, binding, constraint count, whether anchored, and the material's kinds and hashes.
+  - A Studio reserve lesson is served only under the grounding it was made with. A changed unit, binding, constraint, anchor or material withdraws it as `curriculum_changed`. When family-svc does not answer at serve time, the lesson is compared without the material, so an outage does not withdraw the lessons that stand in for a failed generation. `claimReserveItem`'s `accept` may now return a reason; `false` still means `rubric_changed`.
+- `fetchTeacherMaterialOutcome` reports whether family-svc answered (a timeout, 5xx, 408, 429 or a body without `excerpts` is incomplete; off, unconfigured or another 4xx is a complete answer with no material).
+- The Lesson Shell grounding key now uses the contract's `teacherMaterialKeyPart` for the material instead of its own `kind:hash` list.
+- Known limit of part one, with `LEARNING_TEACHER_MATERIAL=on`: a Lesson Shell prepare or fill during a family-svc outage reads as no material. The lesson is generated without it. Reserve rows made with material no longer match the grounding key, so they cannot stand in during the outage and are withdrawn (at claim and at fill) until the next fill writes them again. No lesson is served with the wrong material. Studio does not have this limit, because its reserve check can tell an outage apart.
+- Commands (local Postgres 16): learning-svc `tsc --noEmit`; `cc6-studio-class-grounding` 10/10, where removing the serve-time check, the context grounding or the fidelity exemption each fails a case; the regression set on the same tree: Studio `ls3-studio-generation` 13/13, `lesson-reserve-studio` 3/3, `s8-studio-reserve-verified` 8/8, `cc4-studio-completion-effects` 7/7, `generated-studio-v1-runtime` 12/12, `d07-d08-studio-prepare-gates` 2/2, `d07-d18-studio-gates-unit` 6/6, `b18-studio-model-constraints` 3/3, `ls3-studio-journey` 5/5, `ls3-studio-today-source` 3/3, `ls3-studio-discovery-release` 3/3, `studio-authored-only-prepare` 7/7, `stu04-studio-envelope-gate-measure` 1/1; reserve `lesson-reserve.integration` 25/25, `lesson-reserve-deadline` 1/1, `lesson-reserve-generate` 2/2, `ws6-reserve-rls-offline` 11/11, `ws6-reserve-envelopes-sync` 3/3, `cc9-reserve-curriculum-check` 10/10; Shell `cc6-teacher-material` 6/6, `lesson-script-generator` 22/22, `lesson-script-generator-grounding` 10/10, `r04-cache-identity` 4/4, `sg08-teacher-constraints-generation` 6/6, `bx06-objective-binding` 15/15; gates `served-lesson-gate` 18/18, `gate-fallback-to-authored` 7/7, `redteam-verdict-cache` 1/1, `lesson-journey-gate` 14/14 (after the fix below); `check-manifest` (`cc6-studio-class-grounding` registered, shard 3, minCases 10) and both no-bypass gates.
+- **For the owner:** CC6 adds two default-off flags on learning-svc: `LEARNING_TEACHER_MATERIAL` (Shell and Studio material) and `LEARNING_STUDIO_CLASS_GROUNDING` (Studio grounding). Material also needs `FAMILY_SVC_URL` and `INTERNAL_SERVICE_KEY` on learning-svc, which the helm values do not set yet (CC12 territory, so not applied).
+- `lesson-journey-gate` (CC1) failed one case on the branch before this change: it used "Explain the main idea of a passage" as an objective the gate cannot read. Codex's CX9 added ELA concept families, so the gate now reads it, and a fractions lesson served for it is drift. The drift rule is unchanged. The case now uses an objective the gate still cannot read, and asserts the ELA case as drift.
+- **`release-gate` (CI) fails on this branch and passes on main.** No earlier run here had reached it, because each push cancelled the run before. Local `pnpm release:gate` reproduces it. Two parts are mine and are fixed here; three are Devin's.
+  - Mine: `journeys:inventory` was stale for Antigravity's `/teacher/objective-coverage` page; regenerated with `pnpm journeys:inventory:write`.
+  - **Request to Devin (family-svc, DV3 parent homeschool routes in `services/family-svc/src/routes/curriculum-workspace.ts`):**
+    - `rbac:audit`, 8 P0 findings (`missing_auth` and `idor_risk`) on `POST /documents`, `POST /documents/:documentId/parse`, `PUT /versions/:versionId/units`, `POST /versions/:versionId/publish` and `POST /versions/:versionId/archive` under `/api/parent/curriculum/learners/:learnerId`. The routes are guarded: `authorizeParentCurriculumLearner` runs `authenticateRequest`, requires PARENT and resolves the learner in `claims.tenantId`. The auditor only sees a guard in the route options or the handler body, and the helper takes `db` first. Either call `authenticateRequest(request, reply)` (or a preHandler) in each handler and check the learner's tenant there, or add the helper to the auditor's recognized guards with a comment saying what it checks, as `scopeLearner` and `authorizeLearnerAccess` are. Changing the auditor is a gate change, so say which you chose in the handoff log.
+    - `audit-trail:audit`, 1 P0 finding: the parent `POST /versions/:versionId/publish` is reported as having no audit event. It does pass `auditEventType: "PARENT_HOMESCHOOL_CURRICULUM_PUBLISHED"` to `publishCurriculumVersion`, which writes the audit chain in its transaction. The auditor follows only helpers in the same file or calls that take `request` first. The same two options apply.
+    - `feature-flag:audit`, one P1 and one P2: `AIVO_KILL_CURRICULUM_PARENT_HOMESCHOOL` (`services/family-svc/src/lib/tenant-flags.ts:208`) is not in a flag manifest (`packages/feature-flags` `ENTERPRISE_FLAG_ENV_VARS`, `ROLE_ROLLOUT_ENV_VARS` or `SPRINT_PIPELINE_FLAGS`), `.env.example` or the family-svc configmap.
+- **`verify-static` (CI)** also fails on this branch. I ran its remaining steps locally (all but actionlint, gitleaks and the E2E helper tests, which need downloads):
+  - Storage-fallback gate: its test pinned `services/family-svc/src/lib/syllabus-storage.ts`, which Devin's `bb83228d` removed with the deprecated teacher syllabus upload. `8c4c9046` updates the pinned list (3 helpers, 6 findings for the stripped values). The gate still requires durable storage for every remaining helper.
+  - P01 candidate-evidence verifier: every learning-svc DB suite in the manifest must be pinned in `scripts/ci/candidate-evidence-policy.json`. `8b2f546b` pins the six this branch added at their manifest counts: cc4, cc5, both cc6 suites, cc9 and the dv11 sweep.
+  - **Request to Devin, log hygiene (`node scripts/ci/check-log-pii.mjs`):** two dead Fastify logger calls, `request.log.error` at `services/family-svc/src/routes/curriculum-hub.ts:301` and `services/family-svc/src/routes/internal-curriculum-material.ts:274`. family-svc's own logger is the one that writes; use it as the other family-svc routes do.
+- `billing-integration-suites (learning)` failed only on the `lesson-journey-gate` drift case fixed above (`cced6a15`).
+- **Request to Devin, `db-certification-family` (CI):** `test/teacher-syllabus.test.ts` now runs 2 cases. Its manifest floor is 5 (`scripts/ci/db-certification-manifest.json`), and `scripts/ci/candidate-evidence-policy.json` pins it at 5, so acceptance group `lms-optional-syllabus-and-weekly-plans` is not certified. The drop follows `bb83228d`, which removed the deprecated teacher syllabus upload. Either restore coverage for what the group still certifies, or lower the floor and the pin together, with the reason, as a change the owner reviews. I have not changed either number, because a lower floor loosens the gate.
+- **Request to Devin, `verify-build-target (packages)` (CI):** family-svc's `check:openapi-coverage` reports 67 routes without a response schema against a baseline of 61. The six new ones are the DV3 parent routes under `/api/parent/curriculum/learners/{learnerId}`: `GET /versions/{versionId}`, `POST /documents`, `POST /documents/{documentId}/parse`, `PUT /versions/{versionId}/units`, `POST /versions/{versionId}/publish` and `POST /versions/{versionId}/archive`. Attach params and response schemas as in `services/family-svc/src/routes/schemas.ts`. Raising `BASELINE` would loosen the gate. `verify-build` is the aggregate of this job.
+
+### Claude Code, 2026-12-05 06:15 UTC, CC9 part three: the curriculum event route
+
+- `f2e332e0` adds `POST /api/learning/internal/curriculum-event` (`services/learning-svc/src/routes/curriculum-event-internal.ts`, rules in `services/reserve-curriculum-events.ts`). It withdraws ready lesson-shell reserve rows as `curriculum_changed`:
+  - `curriculum.assignment.ended`: every row written for the ended version;
+  - `curriculum.assignment.superseded`: rows written for the old version and planned after its `effectiveTo` (the old assignment still holds through that day);
+  - `curriculum.assignment.published` and `.scheduled`: rows of the subject's tutor written for another version, or for no class version, and planned on or after `effectiveFrom`;
+  - `pacing.plan.rebased`: each learner's rows compared with the live unit, as the offline route does. A row filled ahead for a later day is not judged. If the live curriculum cannot be read for a learner, the route answers 503 so the caller retries.
+- Who an assignment covers mirrors brain-svc's `resolve_affected_learner_ids`: LEARNER, CLASSROOM (active enrollments), SCHOOL and DISTRICT, inside the event's tenant. Only rows that recorded a pin are judged; rows filled before CC9 keep the serve-time rules.
+- Conservative: a learner covered by another live assignment of the same version, or a new assignment that a higher-precedence one outranks, can lose rows that were still right, and the filler writes them again. An event with no tenant (platform scope) is acknowledged and moves nothing, because the reserve is read under one tenant's row-level security; the serve-time checks stay the guard there.
+- Contract, in the outbox terms brain-svc's consumer uses: `x-service-token` and `x-internal-service` of `family-svc`, `identity-svc` or `brain-svc`; body `{eventType, payload}`; 200 applied or skipped (a replay moves nothing, because only ready rows move); 400 `invalid_event` with `problems` (dead-letter); 403 for an unlisted caller; 503 retryable.
+- Nothing calls the route yet. Requests, updated:
+  - **Devin:** the earlier request stands. Add a `learning-svc` audience to family-svc's drain (`deliverFamilyOutboxRowInner` in `services/family-svc/src/lib/relationship-outbox.ts`) through `deliverToService` with `LEARNING_SVC_URL`, as `brain-svc` is routed. Once it lands, the lead adds the second enqueue (audience `learning-svc`, target `/api/learning/internal/curriculum-event`) beside each `brain-svc` enqueue in `packages/db/src/curriculum-publication.ts`. I found no identity-svc drain that delivers these events, so the earlier mention of identity-svc can be ignored unless you know of one.
+  - **Codex:** after `_advance_pacing_receipt` changes a learner's plan, `POST {LEARNING_SVC_URL}/api/learning/internal/curriculum-event` with `x-internal-service: brain-svc`, the service token, and `{"eventType": "pacing.plan.rebased", "payload": {"tenantId": "<uuid>", "learnerIds": ["<uuid>", ...], "subject": "math"}}`, at most 500 learner ids per call. Retry on 503.
+- Commands (local Postgres 16, `LESSON_CHOICE_SHUFFLE=off`): learning-svc `tsc --noEmit`; `tests/cc9-reserve-curriculum-events.test.ts` (new, 10 cases: parser, caller and token checks, ended with replay and another version, superseded day rule, published including another subject, scheduled day rule, CLASSROOM scope with a same-tenant learner outside the class and another tenant, platform event and an unpinned row, rebased with a row filled ahead, rebased with the resolver down) 10/10. Removing the scope filter, the superseded day rule or the filled-ahead rule each fails its case. Regression: `cc9-reserve-curriculum-check` 10/10, `lesson-reserve.integration` 25/25, `ws6-reserve-rls-offline` 11/11, `ws6-reserve-envelopes-sync` 3/3, `lesson-reserve-deadline` 1/1, `lesson-reserve-generate` 2/2, `cc5-instructional-target` 7/7; `check-manifest` (registered, shard 3, minCases 10) and its P01 pin; both no-bypass gates; `pnpm release:gate` shows only the three family-svc findings already requested of Devin, and `journeys:inventory` passes.
+
+### Claude Code, 2026-12-05 12:45 UTC, CI failures fixed by the lead at the owner's request
+
+The owner asked the lead to fix the remaining CI failures instead of waiting for each owner. These close the requests to Devin above on log hygiene, the release gate, OpenAPI coverage and the syllabus floor, and the ai-svc and brain-svc `python-validate` items asked of Codex. **Devin and Codex: please do not redo them; pull `ccr-586d77dd-r9ib4p` before touching these files.** No gate, threshold, floor, pin count or baseline was lowered.
+
+- `aaf93f66` (verify-static): the two `request.log.error` calls in `curriculum-hub.ts` and `internal-curriculum-material.ts` log through `familyRouteLog`.
+- `fd4ddfef` (release-gate, feature-flag audit): `parentHomeschoolCurriculum` is a manifest flag, `AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL`, default off, with metadata and a configmap entry. The kill switch name derives from it. family-svc's process default now reads the manifest variable instead of `CURRICULUM_PARENT_HOMESCHOOL_ENABLED`, which only the tests set. The per-tenant override key is unchanged.
+- `21c6f72e` (release-gate RBAC and audit trail, verify-build OpenAPI coverage): `authorizeParentCurriculumLearner` now takes `(request, reply, db, learnerId)`, the delegation shape the auditors document. The auditors are unchanged, and the routes' behaviour is unchanged. Before the change I checked that `loadOwnVersion` and `loadOwnDocument` refuse a version or document the parent did not author, so the IDOR findings were false. The six parent routes have params and response schemas, with every status passed through, since the gate's 404 body is `{ error: { code } }`. Coverage is back at the baseline of 61; the API client contract is regenerated.
+- `db12e160` (db-certification-family): `teacher-syllabus` has 5 cases again, three new ones on the list route that survives `bb83228d`: an unaligned upload is listed as stored, subjects are de-duplicated in recency order, and the storage key is never returned. The floor and pin stay at 5. The manifest still lists `tesseract` and `pdftoppm` for this suite, which only the removed upload cases used; I left that for Devin to clean up.
+- `7d831b68` (python-validate ai-svc): `aed8a6b8` added three LESSON_SHELL contract rules on purpose but did not update `LESSON_SHELL_PINS`. The user-prompt pins are re-recorded from the test's output; system-prompt pins are unchanged. `content_generation` moves to `content-generation/2026-12-05.1`, because `versions.py` asks for a bump whenever a family's instructions change. **Codex:** check you agree with the version bump.
+- `88bc5895` (python-validate brain-svc): `learner_catalogue_location` returns a `CatalogueLocation` TypedDict and accepts `Mapping[Any, Any]`, which clears CX8's three mypy errors. No runtime change.
+- `fd8d7c22` (staging seed preflight): on `dfd2c472` the preflight got past the earlier 503. Prepare answered 202, the probe read the session through the status GET, and that replay carried no `contentSource`, so the probe failed a served lesson as "not generated". The POST replay had the same gap, so a client that reconciled lost the source label too. Both replays now answer with the stored session's `contentSource`, `generationMode` and `serveState`. The probe also reported "probe session NOT abandoned"; I have not looked into that yet.
+- Commands: `node scripts/ci/check-log-pii.mjs` PASS; `check-rbac-audit`, `check-audit-trail`, `check-feature-flag-audit` all 0 findings; `pnpm release:gate` 66/66; family-svc `check:openapi-coverage` 61 uncovered against a baseline of 61; `api:generate` then `check-generated` in sync; `@aivo/feature-flags` vitest 143/143 and `tsc`; family-svc `tsc`, `parent-curriculum-workspace` 8/8, `teacher-syllabus` 5/5; ai-svc full pytest 3675 passed, 24 skipped; brain-svc `mypy` (CI's 2.3.0 with the service's requirements, which reproduced CI's three errors before the change) clean, full pytest 993 passed; learning-svc `tsc`, `lesson-shell-prepare-recovery` 6/6 (both reconcile cases fail with the replay change removed), `lesson-reserve.integration` 25/25, `gate-fallback-to-authored` 7/7.
+- Codex's `5c8023dd` (CX8 handoff) was already merged; nothing new on any teammate branch at 12:40 UTC.
+
+### Claude Code, 2026-12-05 14:20 UTC, PR #550 merged; mobile welcome wait
+
+- The owner approved PR #550 and asked the lead to merge it when CI finished. It merged into `main` as `fbbe8401` (a merge commit, so the hashes this log cites stay reachable from `main`), at head `d63b4b69` with all ten required checks green. The open items listed in the PR moved to follow-up work. Later teammate work goes to a new PR from this branch, now restarted from `main`.
+- Mobile E2E on `d63b4b69` was the first run of this workflow since 29 November to get past the seed preflight, which passed with a generated lesson. Every device flow passed except `learner-lesson-complete` on Android and iOS: after Start the flow waited 30 s for `lesson-root-welcome`, and the lesson came 30.2 s after the tap on iOS (POST answered 202 after 25.3 s, two polls answered 202, the third 200). learning-svc holds a prepare for up to 25 s (`AIVO_PREPARE_INTERACTIVE_BUDGET_MS`) and the app polls for up to 120 s (`PREPARE_RECONCILE_BUDGET_MS`), so the 30 s wait failed a served lesson. This branch raises that wait to 120 s in `learner-lesson-complete.yaml` and `learner-lesson-complete-recovery.yaml`; every assertion stays. These are Antigravity's files; the owner asked the lead to fix CI failures directly. The per-flow caps already cover the extra 90 s: the lesson flow's worst observed run is 789 s on Android and 1155 s on iOS (`e2e-timing-baseline.json`), against a 1200 s floor and 1.25 times the 1275 s iOS plan.
+- New decision D11: the probe abandon call above. The preflight prints "probe session NOT abandoned" on every run for this reason.
+- Commands: `apps/mobile` `node scripts/audit-maestro-flows.mjs` and `lint-maestro-tags.mjs` pass; `node --experimental-strip-types --test` on `e2e-flow-contracts`, `e2e-plan`, `e2e-timing-baseline` and `e2e-journey-coverage`: 104/104.
+- No new commits on the Codex, Devin or Antigravity branches at 14:03 UTC.

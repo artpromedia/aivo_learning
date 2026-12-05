@@ -36,4 +36,18 @@ describe("FX07 binding-aware class chip", () => {
     expect(goalObjectiveRole({ kind: "objective", role: "unbound" })).toBeNull();
     expect(goalObjectiveRole(null)).toBeNull();
   });
+
+  it("AG7 (I1): a Studio provenance payload never infers a class claim client-side", () => {
+    const studioSession = {
+      curriculumSource: "lesson_studio_assignment",
+      curriculumProvenance: {
+        curriculumSource: "lesson_studio_assignment",
+        unitTitle: "Fractions on a number line",
+        objectiveBinding: { state: "bound", classClaimAllowed: true },
+      },
+    };
+    expect(classAlignmentOf("lesson_studio_assignment", "target")).toBeNull();
+    expect(pickWhyLessonSentence(studioSession, "target")).toEqual({ kind: "fallback" });
+    expect(pickWhyLessonSentence(studioSession, "unbound")).toEqual({ kind: "fallback" });
+  });
 });

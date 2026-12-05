@@ -113,6 +113,12 @@ import {
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
+  parentArchiveCurriculumVersionSchema,
+  parentGetCurriculumVersionSchema,
+  parentParseCurriculumDocumentSchema,
+  parentPublishCurriculumVersionSchema,
+  parentSaveCurriculumVersionUnitsSchema,
+  parentUploadCurriculumDocumentSchema,
   deleteCurriculumDocumentSchema,
   downloadCurriculumDocumentSchema,
   getCurriculumObjectiveSourceSchema,
@@ -356,9 +362,9 @@ type ParentCurriculumContext = {
 };
 
 async function authorizeParentCurriculumLearner(
-  db: any,
   request: any,
   reply: any,
+  db: any,
   learnerId: string,
 ): Promise<ParentCurriculumContext | null> {
   const claims = await authenticateRequest(request, reply);
@@ -2948,12 +2954,12 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
 
   app.post(
     `${parentPath}/documents`,
-    { bodyLimit: 30 * 1024 * 1024 },
+    { bodyLimit: 30 * 1024 * 1024, schema: parentUploadCurriculumDocumentSchema },
     async (request: any, reply: any) => {
       const context = await authorizeParentCurriculumLearner(
-        db,
         request,
         reply,
+        db,
         request.params.learnerId,
       );
       if (!context) return;
@@ -2968,11 +2974,11 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
     },
   );
 
-  app.post(`${parentPath}/documents/:documentId/parse`, async (request: any, reply: any) => {
+  app.post(`${parentPath}/documents/:documentId/parse`, { schema: parentParseCurriculumDocumentSchema }, async (request: any, reply: any) => {
     const context = await authorizeParentCurriculumLearner(
-      db,
       request,
       reply,
+      db,
       request.params.learnerId,
     );
     if (!context) return;
@@ -2981,11 +2987,11 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
     return requeueCurriculumParseForAuthor(db, request, reply, author, learner.id, documentId);
   });
 
-  app.get(`${parentPath}/versions/:versionId`, async (request: any, reply: any) => {
+  app.get(`${parentPath}/versions/:versionId`, { schema: parentGetCurriculumVersionSchema }, async (request: any, reply: any) => {
     const context = await authorizeParentCurriculumLearner(
-      db,
       request,
       reply,
+      db,
       request.params.learnerId,
     );
     if (!context) return;
@@ -3031,11 +3037,11 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
     };
   });
 
-  app.put(`${parentPath}/versions/:versionId/units`, async (request: any, reply: any) => {
+  app.put(`${parentPath}/versions/:versionId/units`, { schema: parentSaveCurriculumVersionUnitsSchema }, async (request: any, reply: any) => {
     const context = await authorizeParentCurriculumLearner(
-      db,
       request,
       reply,
+      db,
       request.params.learnerId,
     );
     if (!context) return;
@@ -3095,11 +3101,11 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
     };
   });
 
-  app.post(`${parentPath}/versions/:versionId/publish`, async (request: any, reply: any) => {
+  app.post(`${parentPath}/versions/:versionId/publish`, { schema: parentPublishCurriculumVersionSchema }, async (request: any, reply: any) => {
     const context = await authorizeParentCurriculumLearner(
-      db,
       request,
       reply,
+      db,
       request.params.learnerId,
     );
     if (!context) return;
@@ -3222,11 +3228,11 @@ function registerParentCurriculumWorkspaceRoutes(app: FastifyInstance, db: any):
     return outcome;
   });
 
-  app.post(`${parentPath}/versions/:versionId/archive`, async (request: any, reply: any) => {
+  app.post(`${parentPath}/versions/:versionId/archive`, { schema: parentArchiveCurriculumVersionSchema }, async (request: any, reply: any) => {
     const context = await authorizeParentCurriculumLearner(
-      db,
       request,
       reply,
+      db,
       request.params.learnerId,
     );
     if (!context) return;

@@ -177,9 +177,8 @@ class ContentPack:
     # schemaVersion 2: the framework this pack's standards belong to.
     framework_code: str = ""
     # GL-A4-2: "district" packs are visible only to their listed districts;
-    # "aivo_global" packs are platform-approved baseline coverage visible to
-    # EVERY district until the district curates its own packs. District
-    # curation always coexists with (never blocked by) the global baseline.
+    # "aivo_global" packs are platform-approved baseline coverage. A named
+    # non-US jurisdiction serves its scoped packs, excluding the baseline.
     scope: str = "district"
     # GL-A4-5: authoring lifecycle. Only `approved` packs are served; legacy
     # snapshot packs default to approved so existing serving is unchanged.
@@ -583,17 +582,17 @@ class Catalogue:
         """Served packs by default (GL-A4-5): only `approved` lifecycle state
         reaches learners. `include_unserved=True` returns every pack
         regardless of lifecycle — for authoring/admin views only."""
+        include_global = self._serves_global_baseline(district_id)
         out: list[ContentPack] = []
         for p in self._packs.values():
             # GL-A4-5: draft / in_review / retired packs are authored but not
             # served. A retired pack is a tombstone, not a live pack.
             if not include_unserved and p.lifecycle_status != "approved":
                 continue
-            if (
-                district_id is not None
-                and p.scope != "aivo_global"
-                and district_id not in p.district_ids
-            ):
+            if p.scope == "aivo_global":
+                if not include_global:
+                    continue
+            elif district_id is not None and district_id not in p.district_ids:
                 continue
             if subject is not None and p.subject != subject:
                 continue
@@ -603,6 +602,11 @@ class Catalogue:
         if district_id is not None:
             out = self._supersede_ccss_proxies(district_id, out, include_unserved)
         return sorted(out, key=lambda p: p.id)
+
+    def _serves_global_baseline(self, district_id: str | None) -> bool:
+        """Platform seed content has no evidence of non-US jurisdiction alignment."""
+        district = self.get_district(district_id) if district_id is not None else None
+        return district is None or district.country.upper() == "US"
 
     def _supersede_ccss_proxies(
         self, district_id: str, packs: list[ContentPack], include_unserved: bool
@@ -637,7 +641,7 @@ class Catalogue:
 
     # GL-A4-6: overlay precedence, narrowest first. A learner overlay wins
     # over their class, which wins over the school, which wins over the
-    # district's own packs — and the aivo_global baseline is the floor.
+    # district's own packs. The aivo_global baseline is the US floor.
     OVERLAY_PRECEDENCE = ("learner", "class", "school")
 
     def resolve_packs_for_scope(
@@ -655,11 +659,13 @@ class Catalogue:
         are returned — an accelerated class does not also receive the
         district's default sequence for the same subject. With no overlay
         match the result is exactly the district resolution (so existing
-        callers are unaffected), which already includes the aivo_global
-        baseline.
+        callers are unaffected), which includes the aivo_global baseline for
+        US districts.
         """
         scope_ids = {"learner": learner_id, "class": class_id, "school": school_id}
         served = self.list_packs(subject=subject, grade_band=grade_band)
+        if not self._serves_global_baseline(district_id):
+            served = [p for p in served if p.scope != "aivo_global"]
         for scope_type in self.OVERLAY_PRECEDENCE:
             scope_id = scope_ids.get(scope_type)
             if not scope_id:

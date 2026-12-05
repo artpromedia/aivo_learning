@@ -31,7 +31,7 @@ export function ProvisionLearner() {
   const [guardianEmail, setGuardianEmail] = React.useState("");
   const [guardianName, setGuardianName] = React.useState("");
   const [zipCode, setZipCode] = React.useState("");
-  const [country, setCountry] = React.useState("US");
+  const [country, setCountry] = React.useState("");
   const [region, setRegion] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);

@@ -211,11 +211,15 @@ function CurriculumOverride({
   const tc = useTranslations("common");
   const [open, setOpen] = React.useState(false);
   const [reason, setReason] = React.useState("");
-  const [country, setCountry] = React.useState(current.country ?? "US");
+  const [country, setCountry] = React.useState(current.country ?? "");
   const [zipCode, setZipCode] = React.useState("");
   const [districtId, setDistrictId] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
+
+  React.useEffect(() => {
+    setCountry(current.country ?? "");
+  }, [current.country]);
 
   const submit = async () => {
     const r = reason.trim();
@@ -254,9 +258,10 @@ function CurriculumOverride({
         )}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Field label={t("curriculumFramework")} value={current.curriculumFramework ?? null} emptyValue={t("notRecorded")} />
         <Field label={t("districtLabel")} value={current.districtName ?? null} emptyValue={t("notRecorded")} />
+        <Field label={t("overrideCountry")} value={current.country ?? null} emptyValue={t("notRecorded")} />
         <Field
           label={t("curriculumSourceLabel")}
           value={current.curriculumSource ? (sourceManual ? t("sourceManual") : current.curriculumSource) : null}
@@ -273,7 +278,12 @@ function CurriculumOverride({
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
               <Label htmlFor="ov-country">{t("overrideCountry")}</Label>
-              <Input id="ov-country" value={country} onChange={(e) => setCountry(e.target.value)} />
+              <Input
+                id="ov-country"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder={t("notRecorded")}
+              />
             </div>
             <div>
               <Label htmlFor="ov-zip">{t("overrideZip")}</Label>

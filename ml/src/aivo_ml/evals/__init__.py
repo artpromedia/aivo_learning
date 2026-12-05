@@ -13,6 +13,7 @@ from aivo_ml.evals.suite import (
     missing_required_assets,
     require_assets,
 )
+from aivo_ml.evals.suite_curriculum import EDU_EVAL_SUITE_CURRICULUM
 
 # BX09: importing suite_v2 registers edu-eval/2.0.0 in EDU_EVAL_SUITES. It
 # lives outside suite.py because suite.py is evaluator code pinned by the
@@ -26,6 +27,7 @@ from aivo_ml.evals.suite_v2 import (
 
 __all__ = [
     "EDU_EVAL_SUITES",
+    "EDU_EVAL_SUITE_CURRICULUM",
     "EDU_EVAL_SUITE_V1",
     "EDU_EVAL_SUITE_V2",
     "EVAL_CATEGORIES",

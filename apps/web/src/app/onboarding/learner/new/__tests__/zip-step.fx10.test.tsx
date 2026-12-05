@@ -116,12 +116,14 @@ describe("FX10 onboarding ZIP", () => {
     expect(submitButton().disabled).toBe(false);
   });
 
-  it("outside the US records the country instead of a ZIP", async () => {
+  it("outside the US records the country and optional region instead of a ZIP", async () => {
     resolveAffiliation.mockResolvedValue({ status: "success", data: null });
     await type(q("#ln-name") as HTMLInputElement, "Ada");
     await act(async () => q('[data-testid="onboarding-outside-us"]')!.click());
     expect(q("#ln-zip")).toBeNull();
+    expect(q('[data-testid="onboarding-region"]')).not.toBeNull();
     await type(q("#ln-country") as HTMLInputElement, "ca");
+    await type(q("#ln-region") as HTMLInputElement, "  Ontario  ");
     await enterDobAndConfirmGrade();
     expect(suggestLearnerGrade).toHaveBeenCalledWith({ dateOfBirth: "2018-06-04", country: "CA" });
     await act(async () => submitButton().click());
@@ -129,11 +131,32 @@ describe("FX10 onboarding ZIP", () => {
     expect(createLearner).toHaveBeenCalledWith(
       expect.objectContaining({
         country: "CA",
+        region: "Ontario",
         idempotencyKey: expect.stringMatching(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/),
       }),
     );
     expect(createLearner.mock.calls[0]![0]).not.toHaveProperty("zipCode");
     expect(resolveAffiliation).not.toHaveBeenCalled();
+  });
+
+  it("outside the US allows empty region and blocks invalid control characters in region", async () => {
+    await type(q("#ln-name") as HTMLInputElement, "Kemi");
+    await act(async () => q('[data-testid="onboarding-outside-us"]')!.click());
+    await type(q("#ln-country") as HTMLInputElement, "NG");
+    await enterDobAndConfirmGrade();
+    expect(submitButton().disabled).toBe(false);
+
+    await type(q("#ln-region") as HTMLInputElement, "Lagos\u0007");
+    expect(submitButton().disabled).toBe(true);
+    expect(host.textContent).toContain("Enter a valid region or province");
+
+    await type(q("#ln-region") as HTMLInputElement, "");
+    expect(submitButton().disabled).toBe(false);
+    await act(async () => submitButton().click());
+    await flush();
+    expect(createLearner).toHaveBeenCalledWith(expect.objectContaining({ country: "NG" }));
+    expect(createLearner.mock.calls[0]![0]).not.toHaveProperty("region");
+    expect(createLearner.mock.calls[0]![0].country).not.toBe("US");
   });
 
   it("a ZIP spanning districts shows ranked candidates and saves the parent's pick", async () => {

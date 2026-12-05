@@ -480,6 +480,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learners/:param/team/parents/invite" },
     { method: "POST", pattern: "/api/learners/:param/team/teachers/invite" },
     { method: "POST", pattern: "/api/learners/:param/team/therapists/invite" },
+    // AG4 / DV3 (D2): parent homeschool curriculum upload, review, publish and archive.
+    { method: "POST", pattern: "/api/parent/curriculum/learners/:param/documents" },
+    { method: "POST", pattern: "/api/parent/curriculum/learners/:param/documents/:param/parse" },
+    { method: "GET", pattern: "/api/parent/curriculum/learners/:param/versions/:param" },
+    { method: "PUT", pattern: "/api/parent/curriculum/learners/:param/versions/:param/units" },
+    { method: "POST", pattern: "/api/parent/curriculum/learners/:param/versions/:param/publish" },
+    { method: "POST", pattern: "/api/parent/curriculum/learners/:param/versions/:param/archive" },
     { method: "GET", pattern: "/api/teacher/curriculum-requests" },
     { method: "GET", pattern: "/api/teacher/curriculum/assignable-learners" },
     { method: "POST", pattern: "/api/teacher/curriculum/assistant/sessions" },
@@ -508,6 +515,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param/mappings" },
     // FX-backend §14 (FX06 items 1 + 4): suggestions now, the skill picker, read-again.
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/mappings/run" },
+    // AG3 / DV2: batch confirm proposed objective mappings in a curriculum version.
+    { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/mappings/confirm-batch" },
     // FX-backend §15 (FX06 item 2): the pacing calendar.
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/pacing" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/pacing/acknowledge" },

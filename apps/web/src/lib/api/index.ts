@@ -542,9 +542,10 @@ export const createLearner = (input: {
   lastName?: string;
   grade?: string;
   iep?: string;
-  /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
+  /** FX10/AG5: US five-digit ZIP, or (outside the US) the ISO country and optional region/province. */
   zipCode?: string;
   country?: string;
+  region?: string;
   /**
    * `YYYY-MM-DD`. With no grade, the server chooses the grade from it
    * (docs/onboarding/dob-grade-wire-contract.md); grade or date is required.
