@@ -344,49 +344,180 @@ function renderCollaborationInvite(data: TemplateData) {
 }
 
 /**
- * GEN-ED Curriculum Alignment (ADR 0013) — parent notification when a
- * curriculum request changes state (published / declined / needs another
- * look). Minimal PII by design: learner first name, subject, and the change
- * kind only — never curriculum content, files, or teacher email addresses.
+ * GEN-ED Curriculum Alignment (ADR 0013): curriculum notices, one template id
+ * (`curriculum_update`) with one copy block per kind.
+ *
+ * Parent kinds (a parent's curriculum request changed state): published,
+ * declined, expired. Lesson-journey kinds (U5, DV2/DV9):
+ *   - parse_failed: to the person who uploaded the file (`audience:
+ *     "uploader"`, teacher or parent) or to the parent whose request is
+ *     linked to it (`audience: "requester"`);
+ *   - pacing_failed: to the teacher whose published units got no week dates
+ *     (`datedUnits` of `totalUnits` when known).
+ * A draft waiting for review sends no email (owner decision D9): the teacher's
+ * curriculum workspace shows it.
+ *
+ * Minimal PII by design: the learner's first name (requester and parent kinds
+ * only), the subject name and the kind; never curriculum content, file names,
+ * or anyone's email address. An unknown kind gets a neutral notice, never
+ * another kind's copy: the internal route rejects unknown kinds, so only an
+ * outbox row written by an older sender reaches it.
  */
-function renderCurriculumUpdate(data: TemplateData) {
-  const learnerName = (data.learnerName as string) || "Your learner";
-  const subjectName = (data.subject as string) || "a subject";
-  const kind = String(data.kind || "published");
-  const actionUrl = ctaUrl("curriculum_update", data.actionUrl);
-  const lName = esc(learnerName);
-  const sName = esc(subjectName);
-  const copy: Record<string, { subject: string; heading: string; body: string; emoji: string }> = {
-    published: {
-      subject: `${learnerName}'s ${subjectName} plan is ready`,
-      heading: `${sName} now follows the teacher's plan`,
-      body: `The curriculum you requested has been reviewed and published. ${lName}'s ${sName} lessons now follow what their class is working on.`,
-      emoji: "📚",
-    },
-    declined: {
-      subject: `Update on ${learnerName}'s ${subjectName} curriculum request`,
-      heading: `The ${sName} request was declined`,
-      body: `The teacher declined this curriculum request. ${lName} keeps learning with the current source, and you can send a new request any time.`,
-      emoji: "📫",
-    },
-    expired: {
-      subject: `Your ${subjectName} curriculum request expired`,
-      heading: `The ${sName} request expired`,
-      body: `The request wasn't answered in time. You can resend it from ${lName}'s Curriculum tab.`,
-      emoji: "⏳",
-    },
+export const CURRICULUM_UPDATE_KINDS = [
+  "published",
+  "declined",
+  "expired",
+  "parse_failed",
+  "pacing_failed",
+] as const;
+export type CurriculumUpdateKind = (typeof CURRICULUM_UPDATE_KINDS)[number];
+export const CURRICULUM_UPDATE_AUDIENCES = ["uploader", "requester"] as const;
+
+function plainField(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function countField(value: unknown): number | null {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : null;
+}
+
+/** Why a curriculum-update request cannot be sent, or null when it can. */
+export function curriculumUpdateRequestError(body: Record<string, unknown>): string | null {
+  if (!plainField(body.to)) return "to required";
+  const kind = body.kind === undefined || body.kind === null || body.kind === "" ? "published" : body.kind;
+  if (!(CURRICULUM_UPDATE_KINDS as readonly unknown[]).includes(kind)) return "unsupported_kind";
+  if (kind === "parse_failed") {
+    if (!(CURRICULUM_UPDATE_AUDIENCES as readonly unknown[]).includes(body.audience)) return "audience required for parse_failed";
+    // An uploaded file carries no subject; the uploader copy reads without one.
+    if (body.audience === "uploader") return null;
+  }
+  if (!plainField(body.subject)) return "subject required";
+  return null;
+}
+
+/** The template model of a curriculum-update request: only the fields the copy reads. */
+export function curriculumUpdateModel(body: Record<string, unknown>): TemplateData {
+  return {
+    kind: plainField(body.kind) || "published",
+    subject: plainField(body.subject),
+    learnerName: plainField(body.learnerName),
+    audience: plainField(body.audience),
+    datedUnits: countField(body.datedUnits),
+    totalUnits: countField(body.totalUnits),
+    actionUrl: plainField(body.actionUrl),
   };
-  const c = copy[kind] ?? copy.published!;
+}
+
+interface CurriculumUpdateCopy {
+  subject: string;
+  heading: string;
+  /** Plain-text paragraphs; escaped for the HTML part. */
+  body: string[];
+  emoji: string;
+  ctaLabel: string;
+}
+
+function curriculumUpdateCopy(data: TemplateData): CurriculumUpdateCopy {
+  const kind = plainField(data.kind) || "published";
+  const learner = plainField(data.learnerName) || "Your learner";
+  const subjectName = plainField(data.subject);
+  const sName = subjectName || "a subject";
+  switch (kind) {
+    case "published":
+      return {
+        subject: `${learner}'s ${sName} plan is ready`,
+        heading: `${sName} now follows the teacher's plan`,
+        body: [`The curriculum you requested has been reviewed and published. ${learner}'s ${sName} lessons now follow what their class is working on.`],
+        emoji: "📚",
+        ctaLabel: "See the details",
+      };
+    case "declined":
+      return {
+        subject: `Update on ${learner}'s ${sName} curriculum request`,
+        heading: `The ${sName} request was declined`,
+        body: [`The teacher declined this curriculum request. ${learner} keeps learning with the current source, and you can send a new request any time.`],
+        emoji: "📫",
+        ctaLabel: "See the details",
+      };
+    case "expired":
+      return {
+        subject: `Your ${sName} curriculum request expired`,
+        heading: `The ${sName} request expired`,
+        body: [`The request wasn't answered in time. You can resend it from ${learner}'s Curriculum tab.`],
+        emoji: "⏳",
+        ctaLabel: "See the details",
+      };
+    case "parse_failed":
+      if (plainField(data.audience) === "requester") {
+        return {
+          subject: `A delay with ${learner}'s ${sName} curriculum request`,
+          heading: `The ${sName} curriculum file couldn't be read`,
+          body: [
+            `The file linked to your ${sName} curriculum request couldn't be read, so it isn't ready to publish yet.`,
+            `${learner} keeps learning with the current source in the meantime. You don't need to do anything. We'll email you again when the request is published, declined or expires.`,
+          ],
+          emoji: "📄",
+          ctaLabel: "See the details",
+        };
+      }
+      return {
+        subject: subjectName ? `We couldn't read your ${subjectName} curriculum file` : "We couldn't read your curriculum file",
+        heading: "We couldn't read your curriculum file",
+        body: [
+          "We tried to pull units and objectives from the file you uploaded and couldn't. Nothing from this file is used in lessons.",
+          "You can retry from your curriculum page, or upload a clearer copy.",
+        ],
+        emoji: "📄",
+        ctaLabel: "Go to the file",
+      };
+    case "pacing_failed": {
+      const dated = countField(data.datedUnits);
+      const total = countField(data.totalUnits);
+      const known = dated !== null && total !== null && total > 0 && dated < total;
+      const none = known && dated === 0;
+      const first = !known
+        ? `Your ${sName} curriculum is published, but we couldn't set week dates for its units.`
+        : none
+          ? `Your ${sName} curriculum is published, but we couldn't set week dates for any of its ${total} units.`
+          : `Your ${sName} curriculum is published, but we could set week dates for only ${dated} of its ${total} units.`;
+      return {
+        subject: `${sName} curriculum: some units have no dates`,
+        heading: none ? `Your ${sName} units have no dates` : `Some ${sName} units have no dates`,
+        body: [
+          `${first} We tried several times.`,
+          "Without dates, lessons can't tell which unit your class is on in a given week. Open the curriculum to check its units. A weekly plan also tells lessons what your class is working on.",
+        ],
+        emoji: "🗓️",
+        ctaLabel: "Open the curriculum",
+      };
+    }
+    default:
+      return {
+        subject: subjectName ? `Update on your ${subjectName} curriculum` : "Update on your curriculum",
+        heading: subjectName ? `Update on your ${subjectName} curriculum` : "Update on your curriculum",
+        body: ["There's an update on your curriculum. Open AIVO to see the details."],
+        emoji: "📫",
+        ctaLabel: "See the details",
+      };
+  }
+}
+
+function renderCurriculumUpdate(data: TemplateData) {
+  const c = curriculumUpdateCopy(data);
+  const actionUrl = ctaUrl("curriculum_update", data.actionUrl);
   const html = simpleArchetype({
     subject: c.subject,
     emoji: c.emoji,
-    heading: c.heading,
-    bodyHtml: `<p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:0;">${c.body}</p>`,
-    cta: actionUrl ? { href: escUrl(actionUrl), label: "See the details" } : undefined,
+    heading: esc(c.heading),
+    bodyHtml: c.body
+      .map((para, i) => `<p style="font-family:'Nunito',Arial,sans-serif;font-size:15px;color:#64748B;line-height:1.6;margin:${i === 0 ? "0" : "12px 0 0"};">${esc(para)}</p>`)
+      .join(""),
+    cta: actionUrl ? { href: escUrl(actionUrl), label: c.ctaLabel } : undefined,
     footerLines: [BRAND_NAME],
     footerLinks: [{ label: "Help center", href: HELP_URL }],
   });
-  return { subject: c.subject, html, text: `${c.heading}. ${c.body}` };
+  const text = [`${c.heading}.`, ...c.body, ...(actionUrl ? [`${c.ctaLabel}: ${actionUrl}`] : [])].join("\n\n");
+  return { subject: c.subject, html, text };
 }
 
 // Archetype 04 (Password reset).

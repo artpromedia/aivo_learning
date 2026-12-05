@@ -14,7 +14,7 @@ import {
 } from "../lib/email-dispatch.js";
 import { isSendgridConfigured } from "../providers/sendgrid.js";
 import { enqueueEmail, getOutboxCounts, isVerifyEmailDedupeKey, isSensitiveEmailTemplate } from "../lib/email-outbox.js";
-import { renderTemplate, isKnownTemplate, AVAILABLE_TEMPLATES } from "../lib/templates.js";
+import { renderTemplate, isKnownTemplate, AVAILABLE_TEMPLATES, curriculumUpdateModel, curriculumUpdateRequestError } from "../lib/templates.js";
 import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
@@ -1696,22 +1696,22 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, learnerName, subject, kind, actionUrl } = (request.body as any) || {};
-      if (!to || !subject) {
-        return reply.code(400).send({ error: "to and subject required" });
+      const body = ((request.body as Record<string, unknown> | null) ?? {});
+      // Unknown kinds are refused, never rendered with another kind's copy.
+      const invalid = curriculumUpdateRequestError(body);
+      if (invalid) {
+        return reply.code(400).send({ error: invalid });
       }
+      const to = String(body.to).trim();
+      const model = curriculumUpdateModel(body);
+      const kind = model.kind as string;
       if (!isConfigured()) {
         const blocked = emailProviderUnconfigured(reply);
         if (blocked) return blocked;
         logger.warn({ toHash: hashAddress(to), kind }, "Curriculum update requested but email not configured (dev mode)");
         return { status: "dev_mode" };
       }
-      const rendered = renderTemplate("curriculum_update", {
-        learnerName: learnerName || "Your learner",
-        subject,
-        kind: kind || "published",
-        actionUrl: actionUrl || "#",
-      });
+      const rendered = renderTemplate("curriculum_update", model);
       try {
         const result = await sendEmail({
           to,
