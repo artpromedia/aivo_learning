@@ -24,7 +24,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-12-05: three LESSON_SHELL contract rules: the scored steps and
     # the fresh check cover every action the objective names, a choice
     # label is only the answer term, a worked example is finished.)
-    "content_generation": "content-generation/2026-12-05.1",
+    "content_generation": "content-generation/2026-12-05.2",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema
@@ -38,9 +38,9 @@ PROMPT_VERSIONS: dict[str, str] = {
     # files and those digests (tests/test_lesson_studio_protocol.py pins all
     # four together).
     "lesson_studio_v1": "lesson-studio/aivo.lesson.v1/2026-11-24.1",
-    "tutor_chat": "tutor-chat/2026-07-05.1",
+    "tutor_chat": "tutor-chat/2026-12-05.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
-    "tutor_personas": "tutor-personas/2026-07-04.1",
+    "tutor_personas": "tutor-personas/2026-12-05.1",
     # agent/prompts.py — strict agent-turn reply protocol + decision policy
     # (unsafe-request handling, tool-error discipline, functioning-level
     # free-text ban, delivery-level readability target).
@@ -54,7 +54,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # services/baseline_generator.py — baseline assessment generation
     # (2026-10-26: BX10 — the curriculum-anchor block follows each subject's
     # standards provenance; a Common Core stand-in is never "district-approved").
-    "baseline": "baseline/2026-10-26.1",
+    "baseline": "baseline/2026-12-05.1",
     # services/prompt_builder.py — blueprint-constrained baseline item
     # PRESENTATION rewrite (ADR 0014 Decision 5). Uses the semver format
     # "baseline-present/<major.minor.patch>" because assessment-svc pins it

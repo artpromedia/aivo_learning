@@ -2,10 +2,10 @@ import json
 import re
 
 from ..prompts.tutor_personas import (
-    FUNCTIONING_LEVEL_ADAPTATIONS,
     HOMEWORK_GENERAL_PERSONA,
     HOMEWORK_GENERAL_SKU,
     TUTOR_PERSONAS,
+    tutor_adaptation,
 )
 from .injection_guard import detect_prompt_injection
 from .learner_history import learner_history_guidance
@@ -23,6 +23,7 @@ from .lesson_target import (
     normalize_grade_token as _normalize_grade_token,
     render_lesson_target_block,
 )
+from .scaffold_enforcer import support_context_choice_load
 from .subject_activity_catalog import build_subject_activity_block
 from .teacher_material import (
     MAX_TEACHER_MATERIAL_EXCERPTS,
@@ -190,8 +191,19 @@ _BREAK_POLICY_PHRASES: dict[str, str] = {
     "minimal": "offer breaks only when the learner asks",
 }
 
+_READING_LOAD_GUIDANCE = {
+    "none": "present the learner activity without requiring reading.",
+    "symbols": "present the learner activity using symbols and brief captions.",
+    "short": "keep learner-facing reading short while preserving the academic target.",
+    "grade": "use grade-appropriate stems and instructions at the assigned academic target.",
+}
 
-def _build_access_plan_block(access_plan) -> str:
+
+def _access_choice_count(access_plan: dict, support_context: dict) -> int | None:
+    return support_context_choice_load(support_context) or access_plan.get("choiceCount")
+
+
+def _build_access_plan_block(access_plan, support_context=None) -> str:
     """Render the upstream-resolved AccessPlan (@aivo/pedagogy, resolved by
     learning-svc and passed through as brain_context.access_plan) as a
     tutor-facing presentation contract.
@@ -201,17 +213,23 @@ def _build_access_plan_block(access_plan) -> str:
     Rendering is deterministic: fixed field order, each line emitted only when
     the field is present in the plan.
     """
-    if not isinstance(access_plan, dict) or not access_plan:
-        return ""
+    access_plan = access_plan if isinstance(access_plan, dict) else {}
+    support_context = support_context if isinstance(support_context, dict) else {}
 
-    lines = ["\n## Access Plan (required presentation contract)"]
+    lines = []
 
-    if "languageComplexity" in access_plan:
+    reading_load = support_context.get("reading_load")
+    reading_guidance = (
+        _READING_LOAD_GUIDANCE.get(reading_load) if isinstance(reading_load, str) else None
+    )
+    if reading_guidance:
+        lines.append(f"- Reading load: {reading_guidance}")
+    if not reading_guidance and "languageComplexity" in access_plan:
         lines.append(
             f"- Language complexity: write ALL learner-facing language at the "
             f"'{access_plan['languageComplexity']}' band."
         )
-    if "readingDemand" in access_plan:
+    if not reading_guidance and "readingDemand" in access_plan:
         lines.append(
             f"- Reading demand: instructions and problems must not exceed the "
             f"'{access_plan['readingDemand']}' reading band."
@@ -232,18 +250,22 @@ def _build_access_plan_block(access_plan) -> str:
                 "- Read-aloud: NOT available — the learner reads all text "
                 "themselves; stay strictly within the reading demand band."
             )
-    if "responseMode" in access_plan:
-        mode = str(access_plan["responseMode"])
+    mode = access_plan.get("responseMode")
+    access_inputs = support_context.get("access_inputs")
+    if mode == "partner_assisted" and isinstance(access_inputs, list) and mode not in access_inputs:
+        mode = None
+    if mode:
         lines.append(f"- Response mode: {mode}.")
         if mode in _ASSISTED_RESPONSE_MODES:
             lines.append(
                 f"- Accept and respect responses via {mode}; NEVER treat the "
                 f"response mode as a signal of comprehension."
             )
-    if "choiceCount" in access_plan:
+    choice_count = _access_choice_count(access_plan, support_context)
+    if choice_count is not None:
         lines.append(
             f"- Max choice count: never present more than "
-            f"{access_plan['choiceCount']} choices at once."
+            f"{choice_count} choices at once."
         )
     if "stepSize" in access_plan:
         lines.append(
@@ -274,6 +296,9 @@ def _build_access_plan_block(access_plan) -> str:
     if "scaffoldLevel" in access_plan:
         lines.append(f"- Scaffold level: '{access_plan['scaffoldLevel']}'.")
 
+    if not lines:
+        return ""
+    lines.insert(0, "\n## Access Plan (required presentation contract)")
     lines.append(
         "These are requirements, not suggestions. The curriculum objective "
         "stays at the grade target; ONLY the presentation follows this plan."
@@ -397,8 +422,8 @@ def build_tutor_system_prompt(
     persona = TUTOR_PERSONAS.get(tutor_sku) or (
         HOMEWORK_GENERAL_PERSONA if tutor_sku == HOMEWORK_GENERAL_SKU else {}
     )
-    adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
-        functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
+    adaptation = tutor_adaptation(
+        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
     )
 
     # An explicit (valid) locale (UI override) wins; otherwise honour the
@@ -417,7 +442,7 @@ def build_tutor_system_prompt(
 
     layer2_parts = [
         "\n## Learner Context",
-        f"- Functioning Level: {functioning_level}",
+        f"- Functioning Level: {functioning_level} (legacy label only)",
         f"- Interaction Mode: {adaptation['interaction_mode']}",
         f"- Session Length: {adaptation['session_length']}",
         f"- Teaching Method: {adaptation['method']}",
@@ -469,7 +494,7 @@ def build_tutor_system_prompt(
             f"- Subjects: {', '.join(str(subject) for subject in subjects)}",
             f"- Supported K-12 grade bands: {', '.join(str(band) for band in grade_bands)}",
             f"- Grounding skill graphs: {', '.join(str(ref) for ref in skill_graph_refs)}",
-            "- Adapt explanations, examples, questions, and next steps to the learner's grade and functioning level.",
+            "- Adapt explanations, examples, questions, and next steps to the learner's assigned academic target and access plan.",
             "- Keep the learner actively reasoning: diagnose understanding, choose a next step, provide a scaffold, and check understanding.",
         ]
         if scaffold_bands:
@@ -578,7 +603,9 @@ def build_tutor_system_prompt(
     # (learning-svc → brain_context.access_plan). Rendered late in the prompt
     # so the requirements are among the most recent instructions the model
     # sees. ai-svc never re-derives the plan; it only renders it.
-    access_plan_block = _build_access_plan_block(brain_context.get("access_plan"))
+    access_plan_block = _build_access_plan_block(
+        brain_context.get("access_plan"), brain_context.get("support_context")
+    )
     if access_plan_block:
         layer2_parts.append(access_plan_block)
 
@@ -1254,8 +1281,8 @@ def build_content_generation_prompt(
         check_standard_code=bool(target_objective or bridge_skills),
     )
 
-    adaptation = FUNCTIONING_LEVEL_ADAPTATIONS.get(
-        functioning_level, FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
+    adaptation = tutor_adaptation(
+        functioning_level, brain_context.get("access_plan"), brain_context.get("support_context")
     )
     normalized_locale = _normalize_locale(locale)
     language_name = LANGUAGE_NAMES.get(normalized_locale, LANGUAGE_NAMES[DEFAULT_LOCALE])
@@ -1264,7 +1291,7 @@ def build_content_generation_prompt(
 - Age-appropriate and engaging
 - Aligned to {grade_target} grade objectives
 - Delivered at {delivery_level} comprehension level
-- Adapted for {functioning_level} functioning level ({adaptation["method"]})
+- Delivered using this teaching approach: {adaptation["method"]}
 - Using {adaptation["response_format"]} format
 - Written entirely in {language_name}
 
@@ -1294,7 +1321,8 @@ Never reference real children or specific personal situations."""
     # (brain_context.access_plan, resolved by learning-svc). Rendered, never
     # re-derived, here.
     access_plan = brain_context.get("access_plan")
-    access_plan_block = _build_access_plan_block(access_plan)
+    support_context = brain_context.get("support_context")
+    access_plan_block = _build_access_plan_block(access_plan, support_context)
     if access_plan_block:
         system_prompt += f"\n{access_plan_block}"
 
@@ -1398,11 +1426,13 @@ Generate 5 practice problems as JSON:
         # ACCESS PLAN hard rules for the shell contract. These tighten the
         # generic 2-4 choice rule above to the learner's resolved plan; the
         # quality gate enforces the same limit on the generated output.
-        if isinstance(access_plan, dict) and access_plan:
+        access_plan = access_plan if isinstance(access_plan, dict) else {}
+        support_context = support_context if isinstance(support_context, dict) else {}
+        choice_count = _access_choice_count(access_plan, support_context)
+        if access_plan or choice_count is not None:
             shell_rules = [
                 "\nAccess-plan hard rules (mandatory — from the learner's resolved access plan):"
             ]
-            choice_count = access_plan.get("choiceCount")
             if (
                 isinstance(choice_count, int)
                 and not isinstance(choice_count, bool)

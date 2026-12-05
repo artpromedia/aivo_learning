@@ -187,7 +187,6 @@ def run_quality_gate(
 
     compliance_result = _gate_compliance(
         content,
-        functioning_level,
         sensory_profile,
         accommodations,
         access_plan=access_plan,
@@ -562,21 +561,12 @@ def _check_choice_count(content: str, max_choices: int) -> tuple[list[str], bool
 
 def _gate_compliance(
     content: str,
-    functioning_level: str,
     sensory_profile: dict | None,
     accommodations: list[str] | None,
     access_plan: dict | None = None,
 ) -> dict:
     issues = []
     unenforceable: list[dict] = []
-
-    if functioning_level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
-        if len(content) > 2000:
-            issues.append("Content too long for low-functioning level")
-        sentences = re.split(r"[.!?]+", content)
-        long_sentences = [s for s in sentences if len(s.split()) > 10]
-        if len(long_sentences) > 3:
-            issues.append("Too many long sentences for this functioning level")
 
     if sensory_profile:
         visual = sensory_profile.get("visual", "typical")
