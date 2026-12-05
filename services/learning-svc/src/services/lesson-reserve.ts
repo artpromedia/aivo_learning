@@ -44,7 +44,10 @@
  *            and never served: at claim time (the match predicates, plus a
  *            proactive pass over the learner's mismatching rows) and by the
  *            sweep (expiry, version and mode changes, retired artifacts,
- *            profile changes, withdrawn subjects, abandoned claims). A
+ *            profile changes, withdrawn subjects, abandoned claims), and by
+ *            the offline envelope route when a row's recorded class unit is
+ *            not the live one (`curriculum_changed`, CC9; prepare is already
+ *            protected by the grounding key it claims on). A
  *            lesson-shell claim or fill leaves the rows of ANOTHER objective
  *            alone (the next objective's lessons); the filler removes the
  *            rows of an objective that left the plan, and expiry the rest.
@@ -204,8 +207,77 @@ export const RESERVE_INVALIDATION_REASONS = [
   "subject_withdrawn",
   "serving_mode_changed",
   "learner_context_digest_changed",
+  // CC9 (audit S4): the class curriculum moved on (a new version published,
+  // the assignment superseded or ended, or pacing moved the current unit).
+  "curriculum_changed",
 ] as const;
 export type ReserveInvalidationReason = (typeof RESERVE_INVALIDATION_REASONS)[number];
+
+/* --------------------------- Curriculum pin (CC9) ------------------------- */
+
+/**
+ * CC9 (audit S4): the class curriculum a lesson-shell reserve row was filled
+ * for, recorded by prepare from `taughtCurriculumPins` (the version and unit
+ * of the objective it planned) under `quality_gate_result.reserveCurriculumPin`.
+ *
+ * Unit ids belong to one published version, so a row whose unit is not the
+ * live unit was written for a curriculum the class has left: a new version
+ * was published, the assignment was superseded or ended, or pacing moved the
+ * current unit. Both sides null (no class curriculum then or now) match.
+ */
+export interface ReserveCurriculumPin {
+  curriculumVersionId: string | null;
+  unitId: string | null;
+}
+
+const RESERVE_PIN_KEY = "reserveCurriculumPin";
+
+function pinString(value: unknown): string | null {
+  return typeof value === "string" && value ? value : null;
+}
+
+/** The pin a row recorded, or null for a row filled before CC9 (or another format). */
+export function reserveCurriculumPinOf(qualityGateResult: unknown): ReserveCurriculumPin | null {
+  if (!qualityGateResult || typeof qualityGateResult !== "object") return null;
+  const raw = (qualityGateResult as Record<string, unknown>)[RESERVE_PIN_KEY];
+  if (!raw || typeof raw !== "object") return null;
+  const pin = raw as Record<string, unknown>;
+  return { curriculumVersionId: pinString(pin.curriculumVersionId), unitId: pinString(pin.unitId) };
+}
+
+/**
+ * Is a row stale against the live class curriculum? False when either side is
+ * unknown: a row with no recorded pin, or a live curriculum that could not be
+ * read (resolver unreachable or switched off). Those rows keep today's rule.
+ */
+export function reserveCurriculumStale(rowPin: ReserveCurriculumPin | null, live: ReserveCurriculumPin | null): boolean {
+  if (!rowPin || !live) return false;
+  return rowPin.unitId !== live.unitId;
+}
+
+/** Invalidate these ready rows of one learner with a typed reason. Returns how many moved. */
+export async function invalidateReserveRows(
+  db: any,
+  input: { tenantId: string; learnerId: string; ids: readonly string[]; reason: ReserveInvalidationReason },
+): Promise<number> {
+  const ids = input.ids.filter((id) => typeof id === "string" && id);
+  if (ids.length === 0) return 0;
+  const run = async (handle: any): Promise<number> => {
+    const rows = rowsOf(
+      await handle.execute(sql`
+        UPDATE lesson_reserve_items
+           SET state = 'invalidated', invalidated_at = now(), invalidated_reason = ${input.reason}
+         WHERE tenant_id = ${input.tenantId}::uuid
+           AND learner_id = ${input.learnerId}::uuid
+           AND state = 'ready'
+           AND id IN (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
+         RETURNING ${input.reason}::text AS reason`),
+    );
+    countReasons(rows);
+    return rows.length;
+  };
+  return withReserveTenantContext(db, input.tenantId, run);
+}
 
 /* ------------------------------- Deadline --------------------------------- */
 
@@ -834,6 +906,12 @@ export type ReserveFillTrigger =
 export interface ShellFillInput extends ShellReserveContext {
   subject: string;
   trigger: ReserveFillTrigger;
+  /**
+   * CC9: the class curriculum prepare planned this cell for, recorded on
+   * every row filled. Omitted by a caller outside prepare: those rows carry
+   * no pin and keep the pre-CC9 rule.
+   */
+  curriculumPin?: ReserveCurriculumPin | null;
   now?: Date;
   /**
    * How many ready lessons this cell's objective should hold: the plan's
@@ -1122,6 +1200,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
               source: candidate.source,
               servingMode: "authored_only",
               ...(candidate.qualityGateResult ?? {}),
+              ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
             },
             safetyGateResult: candidate.safetyGateResult ?? { passed: true, source: candidate.source },
             groundingReceipt: candidate.groundingReceipt ?? { hardFailure: false, source: candidate.source },
@@ -1180,6 +1259,7 @@ export async function fillShellReserve(db: any, input: ShellFillInput, deps: She
               allPassed: true,
               learnerContextDigest: effectiveDigest,
             },
+            ...(input.curriculumPin ? { [RESERVE_PIN_KEY]: input.curriculumPin } : {}),
           },
           safetyGateResult: outcome.safetyGateResult,
           groundingReceipt: outcome.groundingReceipt as unknown as Record<string, unknown>,

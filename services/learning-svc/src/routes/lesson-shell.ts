@@ -2968,7 +2968,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
      * the filler knows which objective it filled.
      */
     const reserveFillAnswer = async (
-      ctx: ShellReserveContext & { subject: string },
+      ctx: ShellReserveContext & { subject: string; curriculumPin?: ShellFillInput["curriculumPin"] },
       opts: { planned: boolean; certified: boolean },
     ) => {
       const objectiveId = ctx.cell.skillCode;
@@ -3516,6 +3516,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // Under approved classwork that formed the planner's target, these are
     // the alignment's, not the resolver's active unit and objective list.
     const taughtPins = taughtCurriculumPins(targetBundle);
+    // CC9 (audit S4): the class curriculum a reserve row filled here is
+    // written for; the offline envelope route checks it against the live one.
+    const reserveCurriculumPin = { curriculumVersionId: taughtPins.curriculumVersionId, unitId: taughtPins.curriculumUnitId };
     // Persisted provenance blob: resolver provenance + the exact external
     // focus identity when one steers this session (mirrors sessions.ts).
     const focusProv = (externalFocusEntry?.provenance ?? {}) as Record<string, unknown>;
@@ -4715,7 +4718,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // reserve of generated lessons, including a subject with no
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
-            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell };
+            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
             const emptyUsesReserve = scriptMode === "llm_required" || scriptMode === "llm_test_bridge";
             if (reserveFillRequest) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
@@ -5034,7 +5037,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           (scriptMode === "llm_preferred" && authoredBound) || gateFallback
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
-        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell };
+        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell, curriculumPin: reserveCurriculumPin };
         if (reserveFillRequest) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));

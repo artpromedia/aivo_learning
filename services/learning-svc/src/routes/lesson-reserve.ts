@@ -19,14 +19,19 @@ import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
 import { appendAudit, auditEvents, lessonReserveItems } from "@aivo/db";
 import { requireLearnerAccessTyped } from "../lib/tenant.js";
 import {
+  invalidateReserveRows,
   measureReserveDepth,
   RESERVE_MIN_DAYS,
   RESERVE_MIN_LESSONS,
   RESERVE_TARGET_DAYS,
   RESERVE_TARGET_LESSONS,
+  reserveCurriculumPinOf,
+  reserveCurriculumStale,
   withReserveTenantContext,
 } from "../services/lesson-reserve.js";
 import { entitledReserveTutors, requestReserveFill } from "../services/lesson-reserve-runner.js";
+import { liveReserveCurriculumPin } from "../services/reserve-curriculum-check.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -259,9 +264,48 @@ export function registerLessonReserveRoutes(app: FastifyInstance, db: any): void
         .orderBy(asc(lessonReserveItems.planDay), asc(lessonReserveItems.createdAt));
     });
 
+    // CC9 (audit S4): a lesson-shell row written for a curriculum the class
+    // has left (new version, superseded or ended assignment, pacing moved the
+    // unit) is withdrawn here instead of going to the device. Rows with no
+    // recorded pin, and tutors whose live curriculum cannot be read, keep the
+    // earlier rule (see reserve-curriculum-check.ts).
+    const candidates = rows as Array<typeof lessonReserveItems.$inferSelect>;
+    const pinnedTutors = [
+      ...new Set(
+        candidates
+          .filter((row) => row.format === "lesson_shell" && reserveCurriculumPinOf(row.qualityGateResult) !== null)
+          .map((row) => row.tutorSlug),
+      ),
+    ];
+    const livePins = new Map(
+      await Promise.all(
+        pinnedTutors.map(async (slug) => [
+          slug,
+          await liveReserveCurriculumPin(db, { tenantId: caller.tenantId, learnerId, tutorSlug: slug, correlationId: String(request.id) }),
+        ] as const),
+      ),
+    );
+    const staleIds = new Set(
+      candidates
+        .filter((row) => row.format === "lesson_shell" && reserveCurriculumStale(reserveCurriculumPinOf(row.qualityGateResult), livePins.get(row.tutorSlug) ?? null))
+        .map((row) => row.id),
+    );
+    if (staleIds.size > 0) {
+      try {
+        await invalidateReserveRows(db, { tenantId: caller.tenantId, learnerId, ids: [...staleIds], reason: "curriculum_changed" });
+      } catch (err) {
+        learningRouteLog.logger.warn({ event: "lesson_reserve.curriculum_invalidate_failed", err }, "stale reserve rows could not be withdrawn; they are still not served");
+      }
+      learningRouteLog.logger.info(
+        { event: "lesson_reserve.curriculum_changed", withheld: staleIds.size },
+        "reserve lessons written for a curriculum the class has left were withheld from offline sync",
+      );
+    }
+
     const perTutorCount = new Map<string, number>();
     const envelopes = [];
-    for (const row of rows as Array<typeof lessonReserveItems.$inferSelect>) {
+    for (const row of candidates) {
+      if (staleIds.has(row.id)) continue;
       const count = perTutorCount.get(row.tutorSlug) ?? 0;
       if (count >= perTutorCap) continue;
       const projected = projectReserveRowToEnvelope(row);

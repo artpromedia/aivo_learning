@@ -1422,6 +1422,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/cc9-reserve-curriculum-check.test.ts",
+          "shard": 3,
+          "minCases": 7
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
           "shard": 3,
           "minCases": 2
