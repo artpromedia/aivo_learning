@@ -89,10 +89,13 @@ onFlowComplete:
     centerElement: true
 - tapOn:
     id: "tutor-preview-start"
+# The app's own prepare budget (120 s: a 25 s server hold, then 2 s polls);
+# see learner-lesson-complete.yaml for the run that failed a served lesson
+# at 30 s.
 - extendedWaitUntil:
     visible:
       id: "lesson-root-welcome"
-    timeout: 30000
+    timeout: 120000
 # A session an earlier run abandoned greets this one as a resume offer —
 # decline it by its contract id so THIS run finishes a fresh lesson, then
 # reveal Start (helpers/reveal-lesson-start.yaml: scheduled run 43552889692
