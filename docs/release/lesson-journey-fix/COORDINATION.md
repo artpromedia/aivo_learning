@@ -73,7 +73,7 @@ Requests for changes in another owner's paths go in the handoff log.
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
 | D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are restated by migration 0473 (owner follow-up, 2026-12-05). |
-| D9 | Email teachers while a parsed curriculum draft waits for review (`needs_review`) | Decided by the owner, 2026-12-05: no email. A draft waiting for review shows in the teacher's curriculum workspace (AG3 banner). |
+| D9 | Hold the curriculum email templates for human copy review before they send | Decided by the owner, 2026-12-05: no hold. All five kinds, `needs_review` included, send once family-svc enables them. |
 
 ## Migrations
 
@@ -264,8 +264,9 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 ### Claude Code, 2026-12-05, curriculum email templates (owner request)
 
 - comms-svc has no owner on this board; the owner asked the lead to write these templates. Done in `services/comms-svc/src/lib/templates.ts` (`curriculum_update`) and the internal route `POST /api/comms/internal/curriculum-update`.
-- Kinds the route accepts: `published`, `declined`, `expired`, `parse_failed`, `pacing_failed`. Anything else is a 400 `unsupported_kind`; it used to render the `published` copy. `needs_review` has no email (D9). An old outbox row with an unknown kind renders a neutral "Update on your curriculum" notice.
+- Kinds the route accepts: `published`, `declined`, `expired`, `needs_review`, `parse_failed`, `pacing_failed`. Anything else is a 400 `unsupported_kind`; it used to render the `published` copy. An old outbox row with an unknown kind renders a neutral "Update on your curriculum" notice. No hold for human copy review (D9).
 - Copy:
+  - `needs_review` (teacher): "Your {subject} curriculum draft is ready for review"; from `reminderNumber` 2, "Reminder: your {subject} curriculum draft still needs review". Lessons don't follow a draft; students keep their current lessons until the teacher publishes.
   - `parse_failed`, uploader: "We couldn't read your curriculum file". Nothing from the file is used in lessons; retry from the curriculum page or upload a clearer copy.
   - `parse_failed`, requester (parent): "A delay with {learner}'s {subject} curriculum request". The learner keeps the current source; the parent is told they will hear again when the request is published, declined or expires.
   - `pacing_failed`: "{subject} curriculum: some units have no dates", with the dated count when known. Without dates lessons can't tell which unit the class is on; a weekly plan also tells lessons what the class is working on.
@@ -273,9 +274,11 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - `subject`: the subject name only (`"Math"`), never a sentence. Omit it for `parse_failed` to the uploader: documents carry no subject.
   - `learnerName`: the learner's first name, only on parent-facing notices (`published`, `declined`, `expired`, `parse_failed` to the requester). Do not put the teacher's name there; teacher copy has no greeting.
   - `audience`: required for `parse_failed`, `"uploader"` or `"requester"`. A parent who uploaded a home curriculum (DV3) is an uploader; link them to `/parent/learners/:learnerId/curriculum`, not the teacher documents page.
+  - `needs_review`: `reminderNumber` as an integer (1 for the first reminder). Keep the reminder sweep.
   - `pacing_failed`: `datedUnits` and `totalUnits` as integers.
-  - Add `parse_failed` and `pacing_failed` to `COMMS_TEMPLATE_KINDS`. Remove the `needs_review` reminder email (`sweepCurriculumReviewReminders` and its job) per D9.
+  - Add `needs_review`, `parse_failed` and `pacing_failed` to `COMMS_TEMPLATE_KINDS`.
   - Leave the rows already held as `template_required:*` unsent. They carry the old model and describe states that may have changed since.
   - Treat a 400 from the route as permanent, not as a retry.
-- Commands, in `services/comms-svc`: `tsc --noEmit` pass; `tests/curriculum-update-templates.test.ts` (new, 9 tests) and `tests/template-cta.test.ts` pass; `scripts/check-comms-audit.mjs` 0 findings. Full suite against local Postgres: 528 tests, 522 passed, 5 skipped, 1 failed. The failure was `marketing-audience-delivery.integration.test.ts` failing to load an unbuilt `@aivo/grade-placement` (it fails the same without this change); after building that package the file loads and its suite skips.
+- Commands, in `services/comms-svc`: `tsc --noEmit` pass; `tests/curriculum-update-templates.test.ts` (new, 9 tests, `needs_review` included) and `tests/template-cta.test.ts` pass; `scripts/check-comms-audit.mjs` 0 findings. Full suite against local Postgres: 528 tests, 522 passed, 5 skipped, 1 failed. The failure was `marketing-audience-delivery.integration.test.ts` failing to load an unbuilt `@aivo/grade-placement` (it fails the same without this change); after building that package the file loads and its suite skips.
+- Correction, same day: the first version of this entry (commit `cb9edbc0`) dropped `needs_review` and recorded D9 as "no email". The owner meant no hold for human copy review. `needs_review` is back and the entry above is corrected; if you read the earlier version, keep the reminder sweep.
 

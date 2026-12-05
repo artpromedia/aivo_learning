@@ -1,8 +1,8 @@
 /**
  * Curriculum notices (`curriculum_update`): copy per kind, request validation,
- * and escaping. parse_failed and pacing_failed were held in family-svc until
- * this copy existed. needs_review has no email (D9). An unknown kind must
- * never borrow another kind's copy.
+ * and escaping. The three lesson-journey kinds (needs_review, parse_failed,
+ * pacing_failed) were held in family-svc until this copy existed; an unknown
+ * kind must never borrow another kind's copy.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -27,11 +27,16 @@ test("parent kinds keep their wording", () => {
   assert.equal(render({ learnerName: "Ana", subject: "Math" }).subject, "Ana's Math plan is ready");
 });
 
-test("needs_review has no email (D9): refused by the route, neutral if an old outbox row renders it", () => {
-  assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "needs_review", subject: "Science" }), "unsupported_kind");
-  const r = renderTemplate("curriculum_update", { kind: "needs_review", subject: "Science", actionUrl: URL });
-  assert.equal(r.subject, "Update on your Science curriculum");
-  assert.doesNotMatch(r.subject + r.text, /draft|review/i);
+test("needs_review: first reminder, then 'still needs review'", () => {
+  const first = render({ kind: "needs_review", subject: "Science", reminderNumber: 1, actionUrl: URL });
+  assert.equal(first.subject, "Your Science curriculum draft is ready for review");
+  assert.match(first.html, /Review the draft/);
+  assert.match(first.text, /Lessons don't follow a draft\. Your students keep their current Science lessons until you publish\./);
+  assert.ok(first.text.includes(`Review the draft: ${URL}`));
+
+  const third = render({ kind: "needs_review", subject: "Science", reminderNumber: 3, actionUrl: URL });
+  assert.equal(third.subject, "Reminder: your Science curriculum draft still needs review");
+  assert.match(third.html, /Your Science draft still needs review/);
 });
 
 test("parse_failed: uploader copy works without a subject; requester copy names the learner", () => {
@@ -91,7 +96,8 @@ test("request validation", () => {
   assert.equal(curriculumUpdateRequestError({ to: "x@example.test", subject: "Math", kind: "parse_failed" }), "audience required for parse_failed");
   assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "parse_failed", audience: "uploader" }), null);
   assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "parse_failed", audience: "requester" }), "subject required");
-  assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "pacing_failed" }), "subject required");
+  assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "needs_review" }), "subject required");
+  assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "needs_review", subject: "Science" }), null);
   assert.equal(curriculumUpdateRequestError({ to: "x@example.test", kind: "pacing_failed", subject: "Math" }), null);
 });
 
@@ -110,6 +116,7 @@ test("the model keeps only the fields the copy reads", () => {
     subject: "Math",
     learnerName: "",
     audience: "",
+    reminderNumber: null,
     datedUnits: null,
     totalUnits: 6,
     actionUrl: "",

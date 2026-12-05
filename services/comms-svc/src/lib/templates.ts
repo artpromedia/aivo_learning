@@ -349,13 +349,15 @@ function renderCollaborationInvite(data: TemplateData) {
  *
  * Parent kinds (a parent's curriculum request changed state): published,
  * declined, expired. Lesson-journey kinds (U5, DV2/DV9):
+ *   - needs_review: to the teacher whose parsed draft waits for review
+ *     (`reminderNumber` 1 is the first reminder, later ones say "still");
  *   - parse_failed: to the person who uploaded the file (`audience:
  *     "uploader"`, teacher or parent) or to the parent whose request is
  *     linked to it (`audience: "requester"`);
  *   - pacing_failed: to the teacher whose published units got no week dates
  *     (`datedUnits` of `totalUnits` when known).
- * A draft waiting for review sends no email (owner decision D9): the teacher's
- * curriculum workspace shows it.
+ * The copy sends as written, with no hold for human copy review (owner
+ * decision D9).
  *
  * Minimal PII by design: the learner's first name (requester and parent kinds
  * only), the subject name and the kind; never curriculum content, file names,
@@ -367,6 +369,7 @@ export const CURRICULUM_UPDATE_KINDS = [
   "published",
   "declined",
   "expired",
+  "needs_review",
   "parse_failed",
   "pacing_failed",
 ] as const;
@@ -402,6 +405,7 @@ export function curriculumUpdateModel(body: Record<string, unknown>): TemplateDa
     subject: plainField(body.subject),
     learnerName: plainField(body.learnerName),
     audience: plainField(body.audience),
+    reminderNumber: countField(body.reminderNumber),
     datedUnits: countField(body.datedUnits),
     totalUnits: countField(body.totalUnits),
     actionUrl: plainField(body.actionUrl),
@@ -447,6 +451,21 @@ function curriculumUpdateCopy(data: TemplateData): CurriculumUpdateCopy {
         emoji: "⏳",
         ctaLabel: "See the details",
       };
+    case "needs_review": {
+      const again = (countField(data.reminderNumber) ?? 1) > 1;
+      return {
+        subject: again
+          ? `Reminder: your ${sName} curriculum draft still needs review`
+          : `Your ${sName} curriculum draft is ready for review`,
+        heading: again ? `Your ${sName} draft still needs review` : `Your ${sName} draft is ready for review`,
+        body: [
+          `We read your ${sName} curriculum and drafted its units and objectives. Check that we read them correctly, fix anything that's off, then publish.`,
+          `Lessons don't follow a draft. Your students keep their current ${sName} lessons until you publish.`,
+        ],
+        emoji: "📝",
+        ctaLabel: "Review the draft",
+      };
+    }
     case "parse_failed":
       if (plainField(data.audience) === "requester") {
         return {
