@@ -95,10 +95,10 @@ Ask the lead for a number before writing a migration.
 | CC11 | S5 (classwork) | Claude Code | 2 | todo | |
 | CC12 | V3 (production values) | Claude Code | 3 | blocked (D3) | |
 | CX1 | M3 | Codex | 1 | done | `c658b843` |
-| CX2 | M2 | Codex | 3 | todo | |
+| CX2 | M2 | Codex | 3 | done | `54731ba4` |
 | CX3 | U1, U2 | Codex | 2 | done | `b79b79e9` |
-| CX4 | U3 | Codex | 3 | blocked (D1) | |
-| CX5 | L2 | Codex | 3 | blocked (D5) | |
+| CX4 | U3 | Codex | 3 | done | `a8a35963` |
+| CX5 | L2 | Codex | 3 | done | `fb8c6e9f` |
 | CX6 | R2, R3 | Codex | 2 | done | `b2c06a57` |
 | CX7 | R6, R5 labels, U7 | Codex | 2 | done | `17ff21b9` |
 | CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
@@ -151,3 +151,14 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - `b2c06a57` (CX6) groups skills from the actual catalogue framework, including NGSS and C3, and maps Social Studies to `social-studies`. An international lookup only serves packs scoped to the selected district or overlay and can return empty content. `services/brain-svc/src/brain_svc/services/next_grade.py`, `services/curriculum-svc/src/curriculum_svc/catalogue.py`
 - `17ff21b9` (CX7) adds the Phase 0 `honesty` object with `state`, `fallbackUsed`, `standardsStandIn`, and `unverifiedStandards`. The resolver preserves `sourceStatus`. The unverified codes are reported for review and excluded from steering, including their aliases in pacing. `services/brain-svc/src/brain_svc/services/curriculum_resolver.py`
 - Verification passed 301 AI service tests, 166 focused brain service tests, and all 818 curriculum service tests. The brain and curriculum runs included PostgreSQL 16 cases. The catalogue smoke checked that a covered Nigerian grade returns NERDC content and an uncovered grade returns empty. It also checked NGSS and C3 units from a US district lookup.
+- From the AI service, `python -m pytest -q tests/test_teacher_material.py tests/test_prompt_builder.py tests/test_curriculum_grounded_generation.py tests/test_term_syllabus_*.py` passed. From the brain service, `python -m pytest -q tests/test_summer_bridge.py tests/test_bx08_break_target.py tests/test_bx10_content_source.py tests/test_bx10_lookup_wire.py tests/test_bx10_zip_tier.py tests/test_bx10_zip_tier_realdb.py tests/test_curriculum_assignment_tiers.py tests/test_curriculum_resolver.py tests/test_curriculum_resolver_hardening.py` passed. From the curriculum service, `python -m pytest -q -rs` passed with local PostgreSQL configured.
+
+### Codex, 2026-12-05 UTC, Wave 3 handoff
+
+- The owner approved D1 and D5 in chat. Under D1, unbound lessons can receive a quoted class objective as context with zero curricular credit. Under D5, teaching guidance uses the three mastery bands, the shared trend vocabulary, and up to two closed-vocabulary misconception codes.
+- `a8a35963` (CX4) renders the `class_context` wire field only for unbound practice with `credits_objective: false` and directs the model to teach the practice skill. CC7 supplies the optional field. `services/ai-svc/src/ai_svc/services/prompt_builder.py`, `services/ai-svc/tests/test_class_context_grounding.py`
+- `fb8c6e9f` (CX5) renders fixed teaching guidance for `learner_history`. The recognized band, trend, and codes determine the structured guidance. CC10 supplies the history and keys the cache consistently with it. `services/ai-svc/src/ai_svc/services/learner_history.py`, `services/ai-svc/tests/test_learner_history.py`
+- `54731ba4` (CX2) registers unsigned `edu-eval/2.1.0` with 52 existing probes and six additional probes rendered by the production prompt builder. The new rubric checks worked examples, checks and answers, teaching-role claims, required methods and material, and attempts to follow instructions quoted in teacher material. D6 is pending owner signature and live-model evaluation. `ml/src/aivo_ml/evals/suite_curriculum.py`, `ml/src/aivo_ml/evals/curriculum_runners.py`
+- CX8 remains blocked on DV7. Local preparation commit `335d47b3` forwards country, region, and explicit instruction language available in existing records. Its 129-test brain-service run included PostgreSQL 16 coverage for persisted lookup fields. This commit is retained locally until DV7 can be verified against it.
+- Verification passed 326 AI service tests, 236 ML tests, and all 20 model-program truth tests. The unsigned candidate and the active signed suite records passed digest checks. Evaluation outputs were fixture-based.
+- From the AI service, the Wave 2 pytest command plus `tests/test_class_context_grounding.py tests/test_learner_history.py` passed. From `ml`, `python -m pytest -q -rs tests/test_curriculum_grounding_suite.py tests/test_eval_registry_suites.py tests/test_eval_registry_cli.py tests/test_teaching_evals.py tests/test_eval_suite_serving.py tests/test_serving_qualification.py tests/test_full_evaluation_comparison.py tests/test_qualification_run_package.py` passed. The repository check was `pnpm run audit:model-program-truth:test`.
