@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "休息一下，放松片刻",
-        "recap": [
-          "解出了关于钱的应用题",
-          "使用了数轴",
-          "需要时主动请求提示"
-        ],
         "recapTitle": "这是你完成的内容",
         "seeRewards": "查看我的奖励",
         "sub": "你今天展现了专注和坚持。",
-        "title": "作业完成\n做得很棒，Jordan！",
         "growth": "成长",
         "starsEarned": "获得 +{stars} 颗星 ⭐",
         "levelSuffix": "  ·  等级 {level}",
         "newBadge": "🏅 新徽章：{names}",
-        "newBadges": "🏅 新徽章：{names}"
+        "newBadges": "🏅 新徽章：{names}",
+        "titleLesson": "课程完成",
+        "titleLessonNamed": "课程完成\n做得很棒，{name}！",
+        "titleHomework": "作业完成",
+        "titleHomeworkNamed": "作业完成\n做得很棒，{name}！",
+        "backToToday": "返回今天",
+        "recapGoal": "练习内容：{goal}",
+        "recapIndependent": "{total} 题中独立完成 {solo} 题",
+        "recapMinutes": "{count, plural, other {学习了 # 分钟}}",
+        "recapHints": "{count, plural, other {用了 # 次提示}}",
+        "recapNoHints": "没用提示就完成了",
+        "recapBreaks": "{count, plural, other {休息了 # 次}}"
       },
       "home": {
         "calm": "平静",

@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "ひと息つこう",
-        "recap": [
-          "お金の文章題を解いた",
-          "数直線を使った",
-          "必要なときにヒントを求めた"
-        ],
         "recapTitle": "今日取り組んだこと",
         "seeRewards": "ごほうびを見る",
         "sub": "今日は集中して、最後までやり抜いたね。",
-        "title": "宿題が完了\nよくがんばったね、Jordan！",
         "growth": "せいちょう",
         "starsEarned": "スター +{stars} こ ⭐",
         "levelSuffix": "  ·  レベル {level}",
         "newBadge": "🏅 あたらしいバッジ：{names}",
-        "newBadges": "🏅 あたらしいバッジ：{names}"
+        "newBadges": "🏅 あたらしいバッジ：{names}",
+        "titleLesson": "レッスン完了",
+        "titleLessonNamed": "レッスン完了\nよくがんばったね、{name}！",
+        "titleHomework": "宿題が完了",
+        "titleHomeworkNamed": "宿題が完了\nよくがんばったね、{name}！",
+        "backToToday": "今日にもどる",
+        "recapGoal": "取り組んだこと：{goal}",
+        "recapIndependent": "{total}問中{solo}問を自分でできた",
+        "recapMinutes": "{count, plural, other {#分間 学習した}}",
+        "recapHints": "{count, plural, other {ヒントを#回使った}}",
+        "recapNoHints": "ヒントなしでできた",
+        "recapBreaks": "{count, plural, other {休けいを#回とった}}"
       },
       "home": {
         "calm": "おだやか",

@@ -23055,21 +23055,26 @@
         }
       },
       "complete": {
-        "title": "Homework complete\nGreat work, Jordan!",
         "sub": "You showed focus and persistence today.",
         "recapTitle": "Here's what you worked through",
-        "recap": [
-          "Solved the money word problem",
-          "Used a number line",
-          "Asked for a hint when needed"
-        ],
         "seeRewards": "See my rewards",
         "calmBreak": "Take a calm break",
         "growth": "growth",
         "starsEarned": "+{stars} stars earned ⭐",
         "levelSuffix": "  ·  Level {level}",
         "newBadge": "🏅 New badge: {names}",
-        "newBadges": "🏅 New badges: {names}"
+        "newBadges": "🏅 New badges: {names}",
+        "titleLesson": "Lesson complete",
+        "titleLessonNamed": "Lesson complete\nGreat work, {name}!",
+        "titleHomework": "Homework complete",
+        "titleHomeworkNamed": "Homework complete\nGreat work, {name}!",
+        "backToToday": "Back to Today",
+        "recapGoal": "Worked on: {goal}",
+        "recapIndependent": "Got {solo} of {total} on your own",
+        "recapMinutes": "{count, plural, one {# minute of learning} other {# minutes of learning}}",
+        "recapHints": "{count, plural, one {Used # hint} other {Used # hints}}",
+        "recapNoHints": "Did it with no hints",
+        "recapBreaks": "{count, plural, one {Took # break} other {Took # breaks}}"
       },
       "calm": {
         "title": "Take a calm moment",

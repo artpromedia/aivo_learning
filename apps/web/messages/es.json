@@ -21930,20 +21930,25 @@
       },
       "complete": {
         "calmBreak": "Tómate un descanso tranquilo",
-        "recap": [
-          "Resolviste el problema de matemáticas sobre dinero",
-          "Usaste una recta numérica",
-          "Pediste una pista cuando la necesitabas"
-        ],
         "recapTitle": "Esto es lo que lograste",
         "seeRewards": "Ver mis recompensas",
         "sub": "Hoy mostraste concentración y constancia.",
-        "title": "Tarea completada\n¡Buen trabajo, Jordan!",
         "growth": "progreso",
         "starsEarned": "+{stars} estrellas ganadas ⭐",
         "levelSuffix": "  ·  Nivel {level}",
         "newBadge": "🏅 Nueva insignia: {names}",
-        "newBadges": "🏅 Nuevas insignias: {names}"
+        "newBadges": "🏅 Nuevas insignias: {names}",
+        "titleLesson": "Lección completada",
+        "titleLessonNamed": "Lección completada\n¡Buen trabajo, {name}!",
+        "titleHomework": "Tarea completada",
+        "titleHomeworkNamed": "Tarea completada\n¡Buen trabajo, {name}!",
+        "backToToday": "Volver a Hoy",
+        "recapGoal": "Practicaste: {goal}",
+        "recapIndependent": "Hiciste {solo} de {total} por tu cuenta",
+        "recapMinutes": "{count, plural, one {# minuto de aprendizaje} other {# minutos de aprendizaje}}",
+        "recapHints": "{count, plural, one {Usaste # pista} other {Usaste # pistas}}",
+        "recapNoHints": "Lo hiciste sin pistas",
+        "recapBreaks": "{count, plural, one {Tomaste # descanso} other {Tomaste # descansos}}"
       },
       "home": {
         "calm": "Calma",

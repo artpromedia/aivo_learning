@@ -21876,20 +21876,25 @@
       },
       "complete": {
         "calmBreak": "خذ استراحة هادئة",
-        "recap": [
-          "حللت مسألة كلامية عن النقود",
-          "استخدمت خط الأعداد",
-          "طلبت تلميحاً عند الحاجة"
-        ],
         "recapTitle": "إليك ما أنجزته",
         "seeRewards": "عرض مكافآتي",
         "sub": "أظهرت تركيزاً ومثابرة اليوم.",
-        "title": "اكتمل الواجب\nعمل رائع يا Jordan!",
         "growth": "نموّ",
         "starsEarned": "حصلت على {stars} نجوم ⭐",
         "levelSuffix": "  ·  المستوى {level}",
         "newBadge": "🏅 شارة جديدة: {names}",
-        "newBadges": "🏅 شارات جديدة: {names}"
+        "newBadges": "🏅 شارات جديدة: {names}",
+        "titleLesson": "اكتمل الدرس",
+        "titleLessonNamed": "اكتمل الدرس\nعمل رائع يا {name}!",
+        "titleHomework": "اكتمل الواجب",
+        "titleHomeworkNamed": "اكتمل الواجب\nعمل رائع يا {name}!",
+        "backToToday": "العودة إلى اليوم",
+        "recapGoal": "تدرّبت على: {goal}",
+        "recapIndependent": "أجبت {solo} من {total} بنفسك",
+        "recapMinutes": "{count, plural, one {دقيقة واحدة من التعلّم} other {# دقائق من التعلّم}}",
+        "recapHints": "{count, plural, one {استخدمت تلميحًا واحدًا} other {استخدمت # تلميحات}}",
+        "recapNoHints": "أنجزته دون أي تلميح",
+        "recapBreaks": "{count, plural, one {أخذت استراحة واحدة} other {أخذت # استراحات}}"
       },
       "home": {
         "calm": "هدوء",
