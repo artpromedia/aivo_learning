@@ -3,7 +3,23 @@ You are the LEAD engineer on a four-agent team making AIVO actually serve childr
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git checkout ccr-ecadec0d-o88v9d
-The integration branch is ccr-ecadec0d-o88v9d. It contains the audit (docs/release/2026-12-05-special-needs-redteam-audit.md, revision 2) and this prompts file. Read the audit in full, including the category matrix (section 12), the new findings (section 13) and the database audit (section 14). Then read the "Coverage by layer", "Finding traceability", "Owner decisions", "Database migration manifest", "Task map" and "Acceptance personas" sections of docs/release/2026-12-05-special-needs-fix-agent-prompts.md, then docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md (sections 4 and 6). Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks. Do not use a branch name starting with claude/ (it triggers the mobile build).
+The integration branch is ccr-ecadec0d-o88v9d. It contains main and claude/charming-pasteur-fm2wzq (the mobile-launch integration branch), merged. Confirm both before anything else:
+  git fetch origin main claude/charming-pasteur-fm2wzq
+  git merge-base --is-ancestor origin/main HEAD && git merge-base --is-ancestor origin/claude/charming-pasteur-fm2wzq HEAD && echo bases-ok
+If either check fails, run the base sync below first. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md, then the audit (docs/release/2026-12-05-special-needs-redteam-audit.md, revision 3) in full, including the category matrix (section 12), the new findings (section 13) and the database audit (section 14). Then read the "Coverage by layer", "Finding traceability", "Owner decisions", "Database migration manifest", "Task map" and "Acceptance personas" sections of docs/release/2026-12-05-special-needs-fix-agent-prompts.md, then docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md (sections 4 and 6). Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks. Do not use a branch name starting with claude/ (it triggers the mobile build). You merge from claude/charming-pasteur-fm2wzq and never push to it; it belongs to the mobile-launch effort (docs/agent-handoff/mobile-launch-redteam-2026-12-05/).
+
+BASE SYNC (start of every wave, and whenever the mobile-launch lead reports a merge)
+  git fetch origin main claude/charming-pasteur-fm2wzq
+  git merge --no-ff origin/main
+  git merge --no-ff origin/claude/charming-pasteur-fm2wzq
+  git push -u origin ccr-ecadec0d-o88v9d
+Then append a "Base sync" entry to COORDINATION.md with both base SHAs and the new integration SHA, re-check that the next free migration numbers in packages/db/drizzle and in the web database are still the ones the manifest assumes, and update the "Mobile-launch boundary" section: which apps/mobile files are still frozen (files in the open lane of docs/agent-handoff/mobile-launch-redteam-2026-12-05/handoff-antigravity.md while antigravity/mobile-launch-rt-store-design is unmerged, and files with open items in that folder's lead-status.md) and which are released. Re-verify any audit citation in a file the sync changed. Resolve merge conflicts yourself; never rewrite pushed history.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Codex owns Python services, content, generation, media safety and evaluation. Devin owns the TypeScript services: assessment, IEP, family, tutor, comms and safety routing, homework, speech evaluation, recommendations, identity, reports, data governance. Antigravity owns web and mobile, the web server and the web database.
+- They wait on you for: Phase 0 contracts (all of them); the shared safety screen CC12 (Devin's DV14 chat change, Antigravity's AG13, Codex's lexicon parity in CX9); support-delivery tokens CC2 (AG2, AG6); LevelVariant v2 and the floor CC6 (CX4, CX7); support_context CC7 (CX3); the early-learning path CC10 (AG9); every packages/db migration in the manifest; your review of WEB-DB-02; base syncs and released mobile files.
+- You wait on: DV4 (CC5, CC13 wave 2); DV6's evidence payload (CC8); CX6 and DV8 (CC10); CX11's topic tags (CC14); Devin's explicit-column commit in iep-svc before you write DB-06, DB-09 or DB-11; each owner's export and erasure work before CC16 moves their tables out of review_required; AG12's journeys (CC11).
+- Write each migration promptly once it is requested, and post the commit in the handoff log so the requester can continue.
 
 PHASE 0: CONTRACTS (finish and push before the teammates start)
 1. Create packages/aivo-intelligence-contracts/src/learner-support.ts and export it from the package index. Everything is additive; no existing wire shape changes. Define at least:
@@ -32,13 +48,15 @@ PHASE 0: CONTRACTS (finish and push before the teammates start)
    - Events (in packages/events): learner.support_profile.updated, iep.plan.accommodations_changed, learner.adult_alert.raised, learner.trial.recorded, learner.content_exclusion.changed.
    Also, in packages/content-pack/src/types.ts, extend LevelVariant additively: type?, choices?, assetRefs? (symbol, photo or object-cue references), stimulus?, scoring?: "accuracy" | "observational" | "prompt_level", and authoredBy: "human" | "generated_reviewed" | "template" (optional on old data; absent means "template" for NON_VERBAL and PRE_SYMBOLIC). Add an optional topics?: ContentTopic[] on activities for CX11. In packages/accessibility-contract add any field the clients need for this round (at least lowStimulation, photosensitive, dwellMs, signLanguage, screenReader, confirmBeforeSubmit, readAloudRate, cviPresentation), keeping the zero-dependency rule.
    Add contract tests, and run schemas:generate for the contracts package if the new types are in the generated set.
-2. Create docs/release/special-needs-fix/COORDINATION.md with:
+2. Complete docs/release/special-needs-fix/COORDINATION.md. It is already seeded with the ownership table, the accepted decisions, the task board, the migrations table, the base sync record, the mobile-launch boundary, the sign-off table and the handoff log. Fill in the Contracts section and keep every section current:
    - "Contracts": the types above, verbatim, plus the snake_case wire shapes for Python
    - "Ownership": the table under FILE OWNERSHIP below
-   - "Decisions": D1-D17 with the owner's answer, or "pending"
+   - "Decisions": D1-D17, all accepted 2026-12-05 (already filled; record it if the owner reopens one)
    - "Task board": one row per task in the task map, with owner, wave, status (todo/doing/blocked/done) and commit SHA
    - "Migrations": one row per DB and WEB-DB ID from the manifest, with requested-by, assigned number, status and commit SHA. Take the next free number when you write each one (0475 was the last at audit time).
    - "Bad-data counts": the audit's DB4 detection queries and the counts you measured on staging fixtures
+   - "Base sync": one entry per sync, with the main, claude/charming-pasteur-fm2wzq and integration SHAs
+   - "Mobile-launch boundary": the apps/mobile files still frozen by the mobile-launch effort and the ones released, with the date
    - "Level-claim register": the before counts from CC6's measure run, updated each wave
    - "Specialist sign-off": one row per content set, vocabulary, lexicon or resource table awaiting D5 or D14, with reviewer name or "unassigned"
    - "Handoff log": append-only, newest last. Each entry: "### <Agent>, <date> <HH:MM> UTC, <wave/task>", then commits, commands run with pass counts, contract fields relied on, requests for other lanes, open questions
@@ -90,7 +108,7 @@ Real Postgres, following services/learning-svc/tests/lesson-shell-prepare-recove
 None of these may be skipped for lack of a database in CI. If a suite skips, it has failed.
 
 PHASE 2: INTEGRATE
-When a teammate's handoff entry says a wave is ready: fetch its branch (fix/special-needs-codex, fix/special-needs-devin or fix/special-needs-ag), review the diff against the ownership table, the contracts and the guardrails, run its tests, and merge with --no-ff into ccr-ecadec0d-o88v9d, in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
+Run the base sync at the start of each wave. When a teammate's handoff entry says a wave is ready: fetch its branch (fix/special-needs-codex, fix/special-needs-devin or fix/special-needs-ag), review the diff against the ownership table, the contracts and the guardrails, run its tests, and merge with --no-ff into ccr-ecadec0d-o88v9d, in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
 
 VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
   pnpm --filter @aivo/aivo-intelligence-contracts test && pnpm --filter @aivo/aivo-intelligence-contracts run schemas:check
@@ -110,7 +128,7 @@ VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
 After each merge also run the teammate's own verification list.
 
 PHASE 3: PRs
-Open one PR to main per wave from ccr-ecadec0d-o88v9d. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs, findings and migration IDs it closes, the decisions it relies on, the persona steps it proves, the level-claim register delta, the bad-data counts before and after, and every content set, lexicon or resource table still waiting for sign-off. Do not merge a wave that depends on a pending decision.
+Open one PR to main per wave from ccr-ecadec0d-o88v9d. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs, findings and migration IDs it closes, the decisions it relies on, the persona steps it proves, the level-claim register delta, the bad-data counts before and after, and every content set, lexicon or resource table still waiting for sign-off. While claude/charming-pasteur-fm2wzq is not yet in main, open the PR as a draft, say that it carries that branch's commits and depends on that work, and mark it ready only after that work is in main. All decisions are accepted; if the owner reopens one, do not merge a wave that depends on it.
 
 GUARDRAILS (non-negotiable)
 - A child's statement of suicidal intent, self-harm or abuse is always screened and routed by D14. An abuse disclosure is never sent to the parent or guardian by default. No notification body contains the child's words. No unverified crisis number is ever shown.
@@ -123,7 +141,8 @@ GUARDRAILS (non-negotiable)
 - Learning brains change only through parent-governed proposals; IEP- and 504-mandated accommodations follow D8.
 - Content, vocabularies, lexicons and resource tables for these learners stay behind flags or unpublished until a named person signs (D5, D14). Never write or imply that a specialist reviewed something they did not.
 - Migrations follow the manifest's rules. Repairs never rewrite signed or historical records and always keep a backup.
-- Do not flip production flags, lower gates or thresholds, add allowlists, or mark skipped tests as passed. Do not touch staging or production data or edit rows by hand. No secrets in code, logs or COORDINATION.md. Do not edit teammates' files.
+- Do not flip production flags, lower gates or thresholds, add allowlists, or mark skipped tests as passed. Do not touch staging or production data or edit rows by hand. Do not merge a pull request into main; the owner does. No secrets in code, logs or COORDINATION.md. Do not edit teammates' files.
+- Never push to claude/charming-pasteur-fm2wzq or main directly, and never edit a mobile file the mobile-launch effort still has open.
 
 FINAL REPORT TO THE USER
 For each task ID: what changed (file:line), the test that proves it and its pass counts; each migration ID with its number and commit; the persona steps that now pass; the level-claim register and bad-data counts before and after; content, vocabularies, lexicons and resource tables awaiting sign-off; each PR link; anything skipped or blocked and why; decisions still pending.

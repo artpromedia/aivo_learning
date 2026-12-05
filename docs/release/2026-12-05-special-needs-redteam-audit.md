@@ -1,10 +1,11 @@
 # Special-needs coverage red team: who the platform actually serves
 
 - Date: 2026-12-05
-- Code audited: `main` at `fbbe8401` (merge of PR #550)
+- Code audited: `main` at `fbbe8401` (merge of PR #550); revision 3 re-checked against `claude/charming-pasteur-fm2wzq` at `04ad0c7b`
 - Method: five read-only audits ran in parallel (learner model, condition supports in the learner runtime, content coverage, adult and IEP workflow, and the existing red-team and release docs), and I read the central code paths myself. Findings marked **[checked]** were re-read by the lead at the cited lines. The rest carry the evidence the audits recorded; every agent re-verifies the findings its tasks touch before changing code. Content counts come from loading all 342 registered seed packs at runtime (36,390 activities).
 - Companion: `docs/release/2026-12-05-special-needs-fix-agent-prompts.md` (four-agent fix plan)
 - Revision 2 (same day): adds a category-by-category coverage check (section 12), the findings it produced (section 13) and a database audit (section 14). Three of the new findings are P0 and are added to the verdict.
+- Revision 3 (same day): the fix plan now builds on `claude/charming-pasteur-fm2wzq` at `04ad0c7b`, the mobile-launch integration branch, which contains `main` at `fbbe8401` plus 71 commits. I re-checked every citation that points into a file that branch changed. CS2 is mostly fixed there (RT-04), and three line numbers moved (AT3, AT4, CS7). No other cited line changed.
 
 ## 1. What the product has to do
 
@@ -30,7 +31,7 @@ The platform has real strengths: a governed evidence ledger that keeps adult rep
 1. **How a child touches the screen decides what the child is taught.** Choosing eye gaze makes a child NON_VERBAL, whose learning brain has no math or reading domains and only three tutors. Switch access removes science, history and coding. Sign language puts a Deaf child on "simplified language". ADR 0009 deprecated this exact conflation and said nothing new may read the level; the brain builder and at least six other runtime paths still do (LM1, LM2).
 2. **Pre-symbolic learners receive no instruction and can never progress.** The baseline serves no items and places them at their enrolled grade as "not measured". The web lesson is one emoji tile per tutor. No early-learning curriculum, alternate-standards frame or observational progress model exists outside pre-K (PS1, PS2).
 3. **About 92% of the lower-level content is the grade-level prompt with a sentence added.** A pre-symbolic grade-10 learner is asked to compute monthly interest at 24% APR "with age-respectful ... on the desk", choosing among the standard full-sentence answers. The variant format cannot change the choices, and the publish floor accepts the copy (CT1, CT2, CT3).
-4. **Some scoring is not honest.** The NON_VERBAL fallback turns drag-and-drop and matching into Yes/No with "Yes" always correct. The Special Needs page adds 4% reading mastery for every self-reported "Got it" and publishes a mastery event (CT4, CS2).
+4. **Some scoring is not honest.** The NON_VERBAL fallback turns drag-and-drop and matching into Yes/No with "Yes" always correct (CT4). The Special Needs page used to add 4% reading mastery for every self-reported "Got it"; the base branch stopped that, but the mastery it already added is still stored (CS2).
 5. **AAC has no symbols.** No symbol set ships or is configured; the board is 16 English words, other languages silently receive English and keep it, and the Studio's AAC input is a text box (AT1, AT2).
 6. **Accommodations do not reliably reach lessons.** IEP accommodations are read once as free text when the brain is built, amendments never propagate, the canonical IEP is off by default, and Section 504 plans do not exist (TM3, TM4).
 7. **IEP progress monitoring is broken in practice.** The web form saves decision-rule names the calculator rejects, and lesson results never reach IEP goals (TM1, TM2).
@@ -149,9 +150,9 @@ No symbol images ship in the repo, no symbol set is licensed or referenced, and 
 
 **AT2. AAC and switch input do nothing in the baseline, and the Studio's AAC is a text box.** (P0) Recorded as C-A6 in `docs/redteam-learner-journeys-2026-11-28/README.md:139` and still true: switch input is sent as `keyboard` (`AdaptiveBaselineRunner.tsx:609-611`). The Studio labels a textarea "Words or AAC" (`packages/studio-slices/src/core/servedPresentation.ts:48`). Partner-assisted scanning, OBF import and export, and the Tobii, PRC-Saltillo and AssistiveWare adapters in `packages/aac-bridge` are imported by no app. Acceptance step S13, "AAC and switch learner", is not done (`docs/qa/acceptance-ledger.md:54`).
 
-**AT3. Eye gaze and head pointer are accepted but not implemented.** (P1) Choosing "look" only enlarges tiles (`StepActivity.tsx:316`); there is no dwell selection, and the eye-gaze pipeline and `HeadPointerController` are unused. The seed data claims "Tobii + built-in dwell" (`apps/web/src/server/db/seed.ts:421`). Switch scanning works in lessons (`packages/studio-slices/src/web/StudioAccessRegion.tsx:24-84`, mobile `TutorStage.tsx:409`) but does not reach Today, navigation or Calm.
+**AT3. Eye gaze and head pointer are accepted but not implemented.** (P1) Choosing "look" only enlarges tiles (`StepActivity.tsx:316`); there is no dwell selection, and the eye-gaze pipeline and `HeadPointerController` are unused. The seed data claims "Tobii + built-in dwell" (`apps/web/src/server/db/seed.ts:421`). Switch scanning works in lessons (`packages/studio-slices/src/web/StudioAccessRegion.tsx:24-84`, mobile `TutorStage.tsx:410`) but does not reach Today, navigation or Calm.
 
-**AT4. Speech practice cannot hear the child.** (P1) **[checked]** `AUDIO_CAPTURE_AVAILABLE = false` (`apps/web/src/server/services/special-needs/service.ts:92`); `AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE` and `AIVO_FEATURE_LEARNER_VOICE` are `"false"` (`infra/k8s/web/base/feature-flags-configmap.yaml:71, 192`). Nothing is specific to apraxia (no motor-planning or cueing hierarchy).
+**AT4. Speech practice cannot hear the child.** (P1) **[checked]** `AUDIO_CAPTURE_AVAILABLE = false` (`apps/web/src/server/services/special-needs/service.ts:99`); `AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE` and `AIVO_FEATURE_LEARNER_VOICE` are `"false"` (`infra/k8s/web/base/feature-flags-configmap.yaml:71, 192`). Nothing is specific to apraxia (no motor-planning or cueing hierarchy).
 
 **AT5. Deaf and hard-of-hearing learners.** (P1) Media and explainers carry mandatory WebVTT tracks and `captionsAlwaysOn` locks them (`ContentPackMediaActivity.tsx:197`, `LessonShellClient.tsx:1179`). Live captions for spoken tutor text exist only in the stage frame behind `learnerStageV1`, which defaults off (`packages/feature-flags/src/enterprise-flags.ts:236`). `PlaybackNonAudioTwin` (`packages/learner-ui`) has no consumer. There is no sign-language content, no visual alert for audio cues, and sign language is treated as a need for simplified language (LM1). Kindergarten phoneme tasks depend on an adult voicing sounds (`KLessonStep.tsx:128`).
 
@@ -168,8 +169,8 @@ No symbol images ship in the repo, no symbol set is licensed or referenced, and 
 - Mobile ignores the preference (`apps/mobile/src/learnerProfile.tsx:127-133`); its local toggle changes spacing only.
 Word-synchronised read-aloud highlighting exists (`webMediaPort.ts:85`, `StageAudioControls.tsx:53-59`) but only behind `learnerStageV1`, which is off by default.
 
-**CS2. The Special Needs page invents mastery and content.** (P0) **[checked]**
-Every self-reported correct blend adds 4% to the learner's reading mastery in `brainStates` and publishes `MASTERY_UPDATED` (`apps/web/src/server/services/special-needs/service.ts:57-65`). The "Dyslexia" tab is one hard-coded /sh/ "ship" lesson (`:50-54`), and every learner's executive-function plan is seeded as "Book report, due Friday" with four fixed steps (`:172-185`). This violates the platform's own rule that self-report never changes measured performance.
+**CS2. The Special Needs page invented mastery and content.** (P0 on `main`; new writes fixed on the base branch) **[checked]**
+On `main`, every self-reported correct blend added 4% to the learner's reading mastery in `brainStates` and published `MASTERY_UPDATED` (`apps/web/src/server/services/special-needs/service.ts:57-65` at `fbbe8401`), the "Dyslexia" tab was one hard-coded /sh/ "ship" lesson, and every learner's executive-function plan was seeded as "Book report, due Friday" with four fixed steps. That broke the platform's own rule that self-report never changes measured performance. On `claude/charming-pasteur-fm2wzq` (RT-04), a learner's "Got it" is written to the audit log as practice only, reading items come from a short ordered sequence (`apps/web/src/server/services/special-needs/reading-sequence.ts`), reads no longer create a plan, and old seeded plans read as no plan without being deleted (`service.ts:185-195`). What remains: mastery added before the fix is still in `brainStates`, with matching `event_log` rows whose source is `special-needs`, and nothing flags those learners for a re-check.
 
 **CS3. There is no sensory-safe lesson mode.** (P1) **[checked]** `lowStimulation` is declared (`packages/lesson-shell/src/types.ts:826`) and set by neither backend (`apps/web/src/server/services/lesson-shell/store.ts:801-814`; `services/learning-svc/src/services/support-delivery.ts:102-121`). The sensory adapter (`packages/stage-runtime/src/derive-sensory-adaptations.ts`) has no consumer. Calm's "Dim everything" dims only the Calm screen (`LowStim.tsx:9-20`). Generation checks only "more than three exclamation marks for visually hypersensitive learners" (`quality_gate.py:584-586`); nothing checks flashing, strobe or sudden sound.
 
@@ -179,7 +180,7 @@ Every self-reported correct blend adds 4% to the learner's reading mastery in `b
 
 **CS6. Dyscalculia support is visual only.** (P2) Number lines, tape diagrams, place value and area models render (`MathSceneView.tsx:62-265`). Concrete-representational-abstract is a contract enum only (`packages/aivo-intelligence-contracts/src/tutor-plan.ts:131`); `ManipulativeDropZone` has no consumer.
 
-**CS7. Dead settings.** (P2) `extraHints` has no consumer; `hapticsEnabled` is hard-coded false (`LessonShellClient.tsx:1717`; mobile `TutorStage.tsx:743`).
+**CS7. Dead settings.** (P2) `extraHints` has no consumer; `hapticsEnabled` is hard-coded false (`LessonShellClient.tsx:1717`; mobile `TutorStage.tsx:764`).
 
 ## 8. Regulation, behavior and safety
 
@@ -431,7 +432,7 @@ A Speech Buddy safety flag pages the guardian's address and copies AIVO's on-cal
 | TM1 decision rules the calculator rejects | `sped_measurement_plans WHERE decision_rule_kind NOT IN ('consecutive_vs_aimline','trend_vs_aimline','mastery_criterion','gas_scale')` | Drafts mapped to canonical names with a backup table; signed versions get an alias in the calculator, never a rewrite |
 | AT1 English labels stored under other locales | `aac_vocabulary` core rows with a non-`en` locale whose (symbol key, label) pair matches the English core list | Re-sync from the correct locale after the code fix; back up first |
 | CS2 invented mastery | Web `event_log WHERE type = 'brain.mastery.updated' AND source = 'special-needs'` | Flag affected learners for a re-check; do not silently subtract |
-| CS2 canned plans | Web `ef_plans WHERE title = 'Book report' AND due_label = 'due Friday'` with the four canned steps | Delete only untouched canned rows |
+| CS2 canned plans | Web `ef_plans WHERE title = 'Book report' AND due_label = 'due Friday'` with the four canned steps | None this round: the base branch hides these rows on read and chose not to delete them (RT-04) |
 | LM1 levels from access method | `learner_functioning_levels WHERE determined_by = 'parent_assessment_access_compat'` with eye gaze or switch access | Superseded by the support profile; keep for audit |
 | LM5 level stored as cognition | `learner_adaptive_profiles WHERE cognitive_profile ? 'functioningLevel'` | Move to the communication profile; keep provenance |
 

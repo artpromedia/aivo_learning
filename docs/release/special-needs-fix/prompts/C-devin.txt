@@ -3,7 +3,18 @@ You are a teammate on a four-agent team making AIVO actually serve children with
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git worktree add ../aivo-devin -b fix/special-needs-devin origin/ccr-ecadec0d-o88v9d
-Work in ../aivo-devin. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 6, 8, 9, 12, 13 and 14 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+Your branch starts from the integration branch, which contains main and claude/charming-pasteur-fm2wzq. Work in ../aivo-devin. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md first (every decision is accepted). Then read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 6, 8, 9, 12, 13 and 14 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+WAVE START (every wave, after the lead posts a "Base sync" entry in COORDINATION.md)
+  git fetch origin ccr-ecadec0d-o88v9d && git merge --no-ff origin/ccr-ecadec0d-o88v9d
+Never rebase or force-push a pushed branch. Never push to main or to claude/charming-pasteur-fm2wzq.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Claude Code (lead) owns contracts, learning-svc, shared packages and every packages/db migration. Codex owns the Python services (ai-svc and Speech Buddy's generation side, brain-svc, mastery-svc), content and evaluation. Antigravity owns web and mobile.
+- You wait on: CC0; CC12's category for the chat change (DV14); the lead's migrations, requested by ID (DB-01 to DB-15); CX9's writer fix before you drop the communication_needs fallback.
+- Others wait on you: Antigravity needs DV13 (AG13, AG15), DV1 (AG4), DV2, DV6 and DV7 (AG8), DV3 and DV14 (AG5, AG18), DV4 (AG14), DV5 (AG7), DV9 and DV11 (AG10), DV16 and DV18 (AG17), DV17 (AG16). The lead needs DV4 (CC5), DV6's evidence payload (CC8), DV8 (CC10) and your explicit-column commit in iep-svc before DB-06, DB-09 and DB-11. Codex needs DV4 and DV7 (CX5).
+- Agree the answer keys for Antigravity's new intake questions (AG14) in COORDINATION.md before either of you codes them. Post each route and response shape in the handoff log the day it lands, and name the agent it is for.
+- The mobile-launch effort's Devin lane changed several mobile screens and web Special Needs code on the base branch (docs/agent-handoff/mobile-launch-redteam-2026-12-05/handoff-devin.md and report-devin.md). You own no mobile files in this effort; read those notes before changing a service those screens call.
 
 FILE OWNERSHIP
 You may edit: services/assessment-svc/**, services/family-svc/**, services/iep-svc/**, services/tutor-svc/**, services/recommendation-svc/**, services/identity-svc/**, services/comms-svc/**, services/reports-svc/**, services/homework-svc/**, services/speech-eval-svc/**, services/data-governance-svc/**, services/integration-svc/**, packages/iep-contracts/**, packages/prelearner/**, packages/aac-bridge/**, packages/executive-function/**, packages/adaptive-baseline/**, packages/role-tasks/**, and your own rows plus the handoff log in COORDINATION.md. Every packages/db migration, event and flag: request it from the lead in the handoff log by manifest ID. The service-local SQL chains under services/data-governance-svc/src/db/migrations and services/reports-svc/src/db/migrations are yours if a task needs them.

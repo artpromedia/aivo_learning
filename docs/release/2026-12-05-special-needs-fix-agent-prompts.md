@@ -1,6 +1,7 @@
 # Agent prompts: special-needs coverage (Claude Code lead; Codex, Devin and Antigravity teammates)
 
 - Revision 2, 2026-12-05. Revision 2 adds the findings from the category-by-category check and the database audit (audit sections 12 to 14), a coverage table by layer (frontend, backend, database), a finding-by-finding traceability table, a database migration manifest, decisions D14 to D17, revised D7 and D9, tasks CC12-CC16, CX9-CX12, DV13-DV18 and AG13-AG18, and four more acceptance personas. An agent that started on revision 1 keeps its finished work and picks up the new rows on the board.
+- Revision 3, 2026-12-05. The owner accepted every recommended decision. The plan now builds on `claude/charming-pasteur-fm2wzq` (the mobile-launch integration branch, which contains `main`), merged into the integration branch `ccr-ecadec0d-o88v9d`. That branch already fixes most of CS2, so AG1 shrinks and WEB-DB-01 is withdrawn. Each prompt now has a team and handoff section and the rules for working beside the mobile-launch effort. The agent pack (start with `docs/release/special-needs-fix/README.md`) holds these prompts with `TEAM-PLAN.md`, `DECISIONS.md` and the seeded `COORDINATION.md`.
 
 These prompts close the findings in `docs/release/2026-12-05-special-needs-redteam-audit.md`. Finding IDs come from that file: LM1-LM7, PS1-PS4, CT1-CT8, AT1-AT9, CS1-CS7, RS1-RS3, TM1-TM9, GE1-GE2, HC1-HC2, SF1-SF6, HM1-HM4, SL1-SL6, PX1-PX4, GS1, EL1, EC1-EC2 and DB1-DB5. Task IDs are prefixed by owner: CC (Claude Code), CX (Codex), DV (Devin), AG (Antigravity). Database migrations are DB-01 onward (the shared services database in `packages/db`) and WEB-DB-01 onward (the web app's own database). The same prompts are saved as plain text in `docs/release/special-needs-fix/prompts/` for pasting.
 
@@ -8,12 +9,21 @@ The work is ordered the way a red team would order it: first stop the platform f
 
 How to use this file:
 
-1. Answer the owner decisions below, or accept the recommended answers. Tasks that depend on an unanswered decision stay blocked; everything else can start.
+1. The owner accepted every decision below on 2026-12-05 (`docs/release/special-needs-fix/DECISIONS.md`). No task waits on a decision; tasks wait only on each other, as the task map and `TEAM-PLAN.md` show.
 2. Paste **Prompt A** into Claude Code. It runs Phase 0 (contracts, coordination board) and tells you when the teammates can start.
 3. Paste **Prompts B, C and D** into Codex, Devin and Antigravity once Claude Code reports that Phase 0 is pushed. They run at the same time.
 4. The agents do not talk to each other. Their shared channel is `docs/release/special-needs-fix/COORDINATION.md` on the integration branch `ccr-ecadec0d-o88v9d`. When an agent hands off or asks a question there, relay a one-line "check COORDINATION.md" to the agent that needs it.
 5. Claude Code merges each teammate branch, runs the acceptance personas and opens one PR per wave.
 6. People, not agents, sign off clinical content and safety routing (D5, D14). Agents prepare, tag and flag it; nothing in that category reaches learners until a named person signs.
+
+## Branches
+
+- **Integration branch:** `ccr-ecadec0d-o88v9d`. It contains `main` (at `fbbe8401`) and `claude/charming-pasteur-fm2wzq` (at `04ad0c7b`), merged, not rebased. Every agent branches from it.
+- **Teammate branches:** `fix/special-needs-codex`, `fix/special-needs-devin`, `fix/special-needs-ag`, each created from `origin/ccr-ecadec0d-o88v9d`.
+- **Keeping the bases current:** at the start of each wave Claude Code fetches `origin/main` and `origin/claude/charming-pasteur-fm2wzq`, merges both into the integration branch with `--no-ff`, pushes, and records the SHAs under "Base sync" in COORDINATION.md. Teammates then merge `origin/ccr-ecadec0d-o88v9d` into their own branch. Nobody rebases or force-pushes a pushed branch.
+- **The mobile-launch effort:** `claude/charming-pasteur-fm2wzq` belongs to a separate mobile-launch fix effort that is still running (`docs/agent-handoff/mobile-launch-redteam-2026-12-05/`). This team merges from that branch and never pushes to it. Its Antigravity lane (`antigravity/mobile-launch-rt-store-design`) is not merged yet, and its lead has open items on some mobile files (`lead-status.md` in that folder). A file in that open lane, or with an open item there, is frozen for this team until Claude Code records in COORDINATION.md that the mobile-launch work on it has reached the integration branch. Its decisions are written "mobile-launch D3" and so on; D1 to D17 in this pack always mean the special-needs decisions.
+- **New branch names** never start with `claude/` (that prefix triggers the mobile build).
+- **Pull requests** go to `main`, one per wave, opened by Claude Code. While `claude/charming-pasteur-fm2wzq` is not yet in `main`, the PR also shows that branch's commits: open it as a draft, say that it depends on that work, and mark it ready only after that work is in `main`.
 
 ## Coverage by layer
 
@@ -24,7 +34,7 @@ How to use this file:
 | Backend: Python services, content, generation and evaluation | Codex | ai-svc, brain-svc, curriculum-svc, mastery-svc, `ml`, content-pack seeds, `scripts/curriculum`, skill graphs, item bank, `packages/lesson-media`, `packages/lesson-media-render` | CX1-CX12 |
 | Backend: shared contracts, lesson planning and learning-svc | Claude Code | `packages/aivo-intelligence-contracts`, `pedagogy`, `lesson-shell`, `level-transforms`, `tutor-runtime`, `tutor-surface-protocol`, `accessibility-contract`, `events`, `feature-flags`, `services/learning-svc` | CC0-CC16 |
 | Database: services schema | Claude Code writes every migration; the owning agent requests it | `packages/db` (Drizzle schema and `packages/db/drizzle` SQL) | DB-01 to DB-18 |
-| Database: web app schema | Antigravity writes; Claude Code reviews before merge | `apps/web/src/server/db` (own journal and down files) | WEB-DB-01, WEB-DB-02 |
+| Database: web app schema | Antigravity writes; Claude Code reviews before merge | `apps/web/src/server/db` (own journal and down files) | WEB-DB-02 (WEB-DB-01 withdrawn) |
 | Database: service-local SQL chains | The service owner (Devin for data-governance-svc and reports-svc) | `services/*/src/db/migrations` | only if a task needs it |
 
 ## Finding traceability
@@ -62,7 +72,7 @@ Every finding has an owner in at least one layer. A dash means that layer needs 
 | AT8 deaf-blindness | AG16 | DV17 | DB-03 |
 | AT9 cortical visual impairment | AG16 | DV4 | DB-03 |
 | CS1 dyslexia font | AG2 | CC2 | - |
-| CS2 invented mastery and content | AG1 | - | WEB-DB-01, WEB-DB-02 |
+| CS2 invented mastery and content (new writes fixed on the base branch) | AG1 | - | WEB-DB-02 |
 | CS3 no sensory-safe mode | AG6 | CC2, CX3 | - |
 | CS4 ADHD supports | AG7 | DV5 | - |
 | CS5 autism structure supports | AG7 | CX3 | - |
@@ -111,23 +121,25 @@ Every finding has an owner in at least one layer. A dash means that layer needs 
 | DB1 tables without row-level security | - | CC16 | DB-17 |
 | DB2 no export or erasure owner | - | CC16 and each owning agent | DB-18 |
 | DB3 columns written and never read | AG7 | DV4, DV11 | DB-12, DB-18 |
-| DB4 bad data already stored | - | CC16 (detection), DV2, DV3 | DB-01, DB-02, WEB-DB-01, WEB-DB-02 |
+| DB4 bad data already stored | - | CC16 (detection), DV2, DV3 | DB-01, DB-02, WEB-DB-02 |
 | DB5 signed IEP hashes | - | DV6 | before DB-06, DB-09, DB-11 |
 
-## Owner decisions
+## Owner decisions (all accepted 2026-12-05)
 
-| ID | Question | Recommended answer | Blocks |
+The owner accepted every recommended answer. Two notes reconcile them with decisions the mobile-launch effort already made on the base branch; they are repeated in `DECISIONS.md`.
+
+| ID | Question | Accepted answer | Blocks |
 | --- | --- | --- | --- |
 | D1 | Replace the five-level functioning ladder at every runtime decision point with the multi-axis learner support profile ADR 0009 already chose? | Yes. Communication, access, sensory and regulation decide presentation only. Only per-subject academic placement and explicit adult choices decide academic demand. No access method, communication mode or diagnosis may remove a subject or tutor, cap choices, or slow mastery. The legacy column stays, read-only, as a presentation hint. | CC5, CX1, DV4, DV5, DV12 |
 | D2 | Which AAC symbol set ships by default? | An openly licensed set whose licence allows commercial use, with attribution (Mulberry Symbols is published under CC BY-SA). Do not use sets published under non-commercial licences (ARASAAC, Sclera) without written permission. Evaluate a commercial licence (PCS or SymbolStix) as a paid option later. Counsel confirms the licence before release, and `docs/phase3/A11Y.md` stops naming PCS until a licence exists. | DV3, AG5, CC9 |
 | D3 | What frame do pre-symbolic and early learners learn toward? | An AIVO-authored early learning and communication skill graph: a seven-stage early-communication scale modelled on published frameworks (stage names provisional, in AIVO's own wording), plus cause and effect, contingency awareness, joint attention, choice-making (objects, then photos, then symbols; two, then three, then four choices) and functional routines. Reference alternate academic standards by code only after a licensing check. Reviewed under D5. | CC10, CX6, DV8, AG9 |
 | D4 | Stop serving templated variants (the grade-level prompt plus a suffix) to NON_VERBAL and PRE_SYMBOLIC learners now, before rewritten content exists? | Yes. The runtime serves only human-authored or reviewed variants at those two levels, otherwise an accessible alternative activity for the same skill, otherwise an honest "not adapted yet" state shown to the adult. Accept the large drop in claimed coverage; the register shows it. SUPPORTED and LOW_VERBAL templates may stay because they add cues to the same task. | CC1, CC6 |
-| D5 | Who signs special-needs content and clinical vocabularies? | Named people: a speech-language pathologist (AAC, early communication, speech, articulation, language probes, non-English core vocabularies with a bilingual SLP), a special educator or BCBA (early learning, task analysis, prompt hierarchy, behavior), a reading specialist trained in structured literacy, a consultant for vision and hearing access, and a school mental-health clinician for the crisis lexicon and fixtures (D14). Content ships behind flags that default off until signed. | Flags for CX4, CX6, CX7, DV3 locales, CC12 fixtures |
+| D5 | Who signs special-needs content and clinical vocabularies? | Named people: a speech-language pathologist (AAC, early communication, speech, articulation, language probes, non-English core vocabularies with a bilingual SLP), a special educator or BCBA (early learning, task analysis, prompt hierarchy, behavior), a reading specialist trained in structured literacy, a consultant for vision and hearing access, and a school mental-health clinician for the crisis lexicon and fixtures (D14). Content ships behind flags that default off until signed. Scope note: this covers content created in this round. It does not reopen mobile-launch D9, which removed the specialist review step for the Special Needs page's existing reading sequence (`apps/web/src/server/services/special-needs/reading-sequence.ts`); new articulation and reading sets (CX7, AG18) do fall under D5. | Flags for CX4, CX6, CX7, DV3 locales, CC12 fixtures |
 | D6 | How far does behavior support go? | Record ABC events, frequency, duration, interval and prompt level, and hold a structured behavior plan, for the IEP team. AI may summarize recorded data. AI never infers the function of a behavior, never suggests restraint, seclusion or aversives, and never presents a crisis plan as its own advice. Incident records are entered by authorized staff only. | DV9, AG10 |
 | D7 (revised) | Who receives "Get my adult" and other adult alerts? | During a school session: the supervising teacher on the roster, the IEP case manager, and the parent. At home: the parent and any co-learning adult. A school-enrolled learner is never told "no adult"; the school's designated contact is the fallback. "Too loud", "break" and "quiet" are lower urgency than "Get my adult". "Unresponsive" and "I feel sick" in a school session also reach the school nurse where one is named. Suicide, self-harm and abuse disclosures follow D14, not this row. | DV1, DV13, AG4, AG15 |
 | D8 | May an activated IEP's or 504 plan's accommodations reach lessons without a second brain approval? | Yes. The parent already consented to the plan. Its accommodations apply automatically and the parent is notified. Preferences a parent adds on top stay parent-governed. | DV7 |
 | D9 (revised) | Section 504, MTSS and learners with no school? | Add `plan_type` to canonical plans: `iep`, `section_504`, `mtss_tier2`, `mtss_tier3`, sharing one accommodation pipeline. MTSS tiers get progress monitoring and decision rules; 504 plans carry accommodations without IEP goal machinery. A learner with no school cannot hold a canonical plan, because a plan is scoped to a district and a school (`packages/db/src/schema/sped-iep-core.ts:62-67`), so the parent records accommodations in the support profile with source `parent`, and they flow through the same token mapping (TM9). Revision 1's `family_support` plan type is dropped for that reason. | DV7, DV10, AG8, AG17 |
-| D10 | The legacy Special Needs page (`apps/web/src/server/services/special-needs`)? | Wave 1: stop its mastery writes and remove canned content. Wave 2: route each tab to the real lesson path, or remove the page if nothing remains. | AG1, AG18 |
+| D10 | The legacy Special Needs page (`apps/web/src/server/services/special-needs`)? | Wave 1: stop its mastery writes and remove canned content. Wave 2: route each tab to the real lesson path, or remove the page if nothing remains. Base-branch note: mobile-launch D3 already decided to keep the page and fix it, and RT-04 did most of wave 1 (no mastery from self-report, no canned plan, a reading sequence). So the page stays; this round adds the re-check for mastery written before RT-04 (WEB-DB-02) and, in wave 2, routes each tab to the real lesson path. | AG1, AG18 |
 | D11 | Public claims? | Mark `accessibility-at-support` expired now. Align README and `docs/phase3/A11Y.md` with the launch matrix. Remove WIDA from progress labels until alignment rows exist. Claims return only with executed persona evidence from this round. | CC3, CC15, AG3 |
 | D12 | Brains already built from the old per-level templates? | For each affected learner, create a brain amendment proposal restoring every subject domain and entitled tutor; the parent approves it. No silent rewrite. Agents count affected learners on staging fixtures only. | CX1 |
 | D13 | AAC core vocabulary languages this round? | English and Spanish in wave 1, Spanish reviewed by a bilingual SLP. Other supported locales in wave 3 after review. Until a locale is reviewed, the learner sees an English board labelled as English and the parent is told; never English stored under another language. | DV3 |
@@ -144,7 +156,7 @@ Claude Code writes every `packages/db` migration; the agent named in "Requested 
 
 Rules for every migration in this round:
 
-- Take the next free number when you write it, and record it under "Migrations" in COORDINATION.md. The file names below assume `0476` is still next (`0475_lesson_reserve_curriculum_changed.sql` was the last at audit time).
+- Take the next free number when you write it, and record it under "Migrations" in COORDINATION.md. The file names below assume `0476` is still next (`0475_lesson_reserve_curriculum_changed.sql` was the last in `packages/db` and `0075` the last in the web database at audit time; `claude/charming-pasteur-fm2wzq` added none). Re-check after every base sync.
 - Separate statements with `--> statement-breakpoint`; write the down file in `packages/db/drizzle/down`; mark a destructive down `-- IRREVERSIBLE` and list it in `packages/db/drizzle/down/destructive-exports.json`; pass `db:check:down` and `db:verify:reversibility`.
 - No new Postgres enum types. Use `varchar` with a CHECK, so adding a value later is a one-line migration.
 - Every new learner-keyed table has `tenant_id NOT NULL`, the standard tenant policy (`tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid`, as in `0222_sped_rls.sql`), FORCE ROW LEVEL SECURITY where the owning service uses `withTenantContext` (as in 0469), the `aivo_privacy_erasure_fence` trigger, an entry in `LEARNER_LIFECYCLE_INVENTORY` (`packages/db/src/learner-lifecycle-inventory.ts`) with an implemented owner rather than `review_required`, and a data class in `DATA_CATALOG` (`services/data-governance-svc/src/services/catalog-store.ts`).
@@ -172,8 +184,8 @@ Rules for every migration in this round:
 | DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | New `brain_seed_templates` version rows in which every level keeps every subject domain and every entitled tutor. Old rows stay (the table is versioned since 0124). | brain-svc loads templates from this table before its in-code fallback (`master_brain.py`, `load_master_template`). |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | `tenant_id` on `sensory_profiles`, `iep_profiles`, `learner_functioning_levels`, `language_profiles` (batched backfill from learners, then NOT NULL through a validated CHECK). Enable RLS with the standard policy on every table in audit DB1. | First list which database role each service connects as. ENABLE binds non-owner roles only; FORCE also binds the owner, and a service that reads without setting `app.tenant_id` would then see no rows. |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | Drizzle schema for the seven `prelearner_*` tables (created in 0431), inventory entries with an implemented owner (assessment-svc), and the delete behaviour the erasure design needs. Drop `web_learner_sensory_profiles` only if staging and production show no rows. | A drop is IRREVERSIBLE: mark the down and list it in destructive-exports.json. |
-| WEB-DB-01 | `apps/web/src/server/db/migrations/0076_ef_plans_canned_purge` | CS2 | AG1 | Back up, then delete `ef_plans` rows whose title is "Book report", `due_label` is "due Friday", steps match the four canned steps and no step is done. | Antigravity writes it with the web journal; Claude Code reviews. |
-| WEB-DB-02 | `apps/web/src/server/db/migrations/0077_special_needs_mastery_recheck` | CS2 | AG1 | A `special_needs_mastery_rechecks` table listing learners with `event_log` rows of type `brain.mastery.updated` and source `special-needs`, with the summed delta. The parent and teacher see that reading needs a re-check; the next measured reading evidence clears it. | Nothing is silently subtracted from `brain_states`. |
+| WEB-DB-01 | withdrawn | CS2 | - | Withdrawn in revision 3. The base branch already hides the old canned `ef_plans` rows on read and chose not to delete them (RT-04, `apps/web/src/server/services/special-needs/service.ts:185-195`). | No migration. |
+| WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | A `special_needs_mastery_rechecks` table listing learners with `event_log` rows of type `brain.mastery.updated` and source `special-needs`, with the summed delta. The parent and teacher see that reading needs a re-check; the next measured reading evidence clears it. | Nothing is silently subtracted from `brain_states`. |
 
 ## Task map
 
@@ -226,7 +238,7 @@ Rules for every migration in this round:
 | DV16 | EL1, EC1 | Devin | 2 | |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 |
-| AG1 | CS2, WEB-DB-01, WEB-DB-02 | Antigravity | 1 | D10, D17 |
+| AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 |
@@ -273,7 +285,23 @@ You are the LEAD engineer on a four-agent team making AIVO actually serve childr
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git checkout ccr-ecadec0d-o88v9d
-The integration branch is ccr-ecadec0d-o88v9d. It contains the audit (docs/release/2026-12-05-special-needs-redteam-audit.md, revision 2) and this prompts file. Read the audit in full, including the category matrix (section 12), the new findings (section 13) and the database audit (section 14). Then read the "Coverage by layer", "Finding traceability", "Owner decisions", "Database migration manifest", "Task map" and "Acceptance personas" sections of docs/release/2026-12-05-special-needs-fix-agent-prompts.md, then docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md (sections 4 and 6). Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks. Do not use a branch name starting with claude/ (it triggers the mobile build).
+The integration branch is ccr-ecadec0d-o88v9d. It contains main and claude/charming-pasteur-fm2wzq (the mobile-launch integration branch), merged. Confirm both before anything else:
+  git fetch origin main claude/charming-pasteur-fm2wzq
+  git merge-base --is-ancestor origin/main HEAD && git merge-base --is-ancestor origin/claude/charming-pasteur-fm2wzq HEAD && echo bases-ok
+If either check fails, run the base sync below first. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md, then the audit (docs/release/2026-12-05-special-needs-redteam-audit.md, revision 3) in full, including the category matrix (section 12), the new findings (section 13) and the database audit (section 14). Then read the "Coverage by layer", "Finding traceability", "Owner decisions", "Database migration manifest", "Task map" and "Acceptance personas" sections of docs/release/2026-12-05-special-needs-fix-agent-prompts.md, then docs/adr/0009-assessment-evidence-ledger-and-profile-synthesis.md (sections 4 and 6). Read any CLAUDE.md or AGENTS.md. Re-verify every finding your tasks touch against the current code; line numbers may have drifted. If a finding no longer holds, record it in COORDINATION.md and skip its tasks. Do not use a branch name starting with claude/ (it triggers the mobile build). You merge from claude/charming-pasteur-fm2wzq and never push to it; it belongs to the mobile-launch effort (docs/agent-handoff/mobile-launch-redteam-2026-12-05/).
+
+BASE SYNC (start of every wave, and whenever the mobile-launch lead reports a merge)
+  git fetch origin main claude/charming-pasteur-fm2wzq
+  git merge --no-ff origin/main
+  git merge --no-ff origin/claude/charming-pasteur-fm2wzq
+  git push -u origin ccr-ecadec0d-o88v9d
+Then append a "Base sync" entry to COORDINATION.md with both base SHAs and the new integration SHA, re-check that the next free migration numbers in packages/db/drizzle and in the web database are still the ones the manifest assumes, and update the "Mobile-launch boundary" section: which apps/mobile files are still frozen (files in the open lane of docs/agent-handoff/mobile-launch-redteam-2026-12-05/handoff-antigravity.md while antigravity/mobile-launch-rt-store-design is unmerged, and files with open items in that folder's lead-status.md) and which are released. Re-verify any audit citation in a file the sync changed. Resolve merge conflicts yourself; never rewrite pushed history.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Codex owns Python services, content, generation, media safety and evaluation. Devin owns the TypeScript services: assessment, IEP, family, tutor, comms and safety routing, homework, speech evaluation, recommendations, identity, reports, data governance. Antigravity owns web and mobile, the web server and the web database.
+- They wait on you for: Phase 0 contracts (all of them); the shared safety screen CC12 (Devin's DV14 chat change, Antigravity's AG13, Codex's lexicon parity in CX9); support-delivery tokens CC2 (AG2, AG6); LevelVariant v2 and the floor CC6 (CX4, CX7); support_context CC7 (CX3); the early-learning path CC10 (AG9); every packages/db migration in the manifest; your review of WEB-DB-02; base syncs and released mobile files.
+- You wait on: DV4 (CC5, CC13 wave 2); DV6's evidence payload (CC8); CX6 and DV8 (CC10); CX11's topic tags (CC14); Devin's explicit-column commit in iep-svc before you write DB-06, DB-09 or DB-11; each owner's export and erasure work before CC16 moves their tables out of review_required; AG12's journeys (CC11).
+- Write each migration promptly once it is requested, and post the commit in the handoff log so the requester can continue.
 
 PHASE 0: CONTRACTS (finish and push before the teammates start)
 1. Create packages/aivo-intelligence-contracts/src/learner-support.ts and export it from the package index. Everything is additive; no existing wire shape changes. Define at least:
@@ -302,13 +330,15 @@ PHASE 0: CONTRACTS (finish and push before the teammates start)
    - Events (in packages/events): learner.support_profile.updated, iep.plan.accommodations_changed, learner.adult_alert.raised, learner.trial.recorded, learner.content_exclusion.changed.
    Also, in packages/content-pack/src/types.ts, extend LevelVariant additively: type?, choices?, assetRefs? (symbol, photo or object-cue references), stimulus?, scoring?: "accuracy" | "observational" | "prompt_level", and authoredBy: "human" | "generated_reviewed" | "template" (optional on old data; absent means "template" for NON_VERBAL and PRE_SYMBOLIC). Add an optional topics?: ContentTopic[] on activities for CX11. In packages/accessibility-contract add any field the clients need for this round (at least lowStimulation, photosensitive, dwellMs, signLanguage, screenReader, confirmBeforeSubmit, readAloudRate, cviPresentation), keeping the zero-dependency rule.
    Add contract tests, and run schemas:generate for the contracts package if the new types are in the generated set.
-2. Create docs/release/special-needs-fix/COORDINATION.md with:
+2. Complete docs/release/special-needs-fix/COORDINATION.md. It is already seeded with the ownership table, the accepted decisions, the task board, the migrations table, the base sync record, the mobile-launch boundary, the sign-off table and the handoff log. Fill in the Contracts section and keep every section current:
    - "Contracts": the types above, verbatim, plus the snake_case wire shapes for Python
    - "Ownership": the table under FILE OWNERSHIP below
-   - "Decisions": D1-D17 with the owner's answer, or "pending"
+   - "Decisions": D1-D17, all accepted 2026-12-05 (already filled; record it if the owner reopens one)
    - "Task board": one row per task in the task map, with owner, wave, status (todo/doing/blocked/done) and commit SHA
    - "Migrations": one row per DB and WEB-DB ID from the manifest, with requested-by, assigned number, status and commit SHA. Take the next free number when you write each one (0475 was the last at audit time).
    - "Bad-data counts": the audit's DB4 detection queries and the counts you measured on staging fixtures
+   - "Base sync": one entry per sync, with the main, claude/charming-pasteur-fm2wzq and integration SHAs
+   - "Mobile-launch boundary": the apps/mobile files still frozen by the mobile-launch effort and the ones released, with the date
    - "Level-claim register": the before counts from CC6's measure run, updated each wave
    - "Specialist sign-off": one row per content set, vocabulary, lexicon or resource table awaiting D5 or D14, with reviewer name or "unassigned"
    - "Handoff log": append-only, newest last. Each entry: "### <Agent>, <date> <HH:MM> UTC, <wave/task>", then commits, commands run with pass counts, contract fields relied on, requests for other lanes, open questions
@@ -360,7 +390,7 @@ Real Postgres, following services/learning-svc/tests/lesson-shell-prepare-recove
 None of these may be skipped for lack of a database in CI. If a suite skips, it has failed.
 
 PHASE 2: INTEGRATE
-When a teammate's handoff entry says a wave is ready: fetch its branch (fix/special-needs-codex, fix/special-needs-devin or fix/special-needs-ag), review the diff against the ownership table, the contracts and the guardrails, run its tests, and merge with --no-ff into ccr-ecadec0d-o88v9d, in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
+Run the base sync at the start of each wave. When a teammate's handoff entry says a wave is ready: fetch its branch (fix/special-needs-codex, fix/special-needs-devin or fix/special-needs-ag), review the diff against the ownership table, the contracts and the guardrails, run its tests, and merge with --no-ff into ccr-ecadec0d-o88v9d, in the order Codex, Devin, Antigravity. Write review findings in the handoff log rather than editing their files; fix a trivial conflict yourself and note it.
 
 VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
   pnpm --filter @aivo/aivo-intelligence-contracts test && pnpm --filter @aivo/aivo-intelligence-contracts run schemas:check
@@ -380,7 +410,7 @@ VERIFICATION (run all and report pass counts; a skipped DB suite is not a pass)
 After each merge also run the teammate's own verification list.
 
 PHASE 3: PRs
-Open one PR to main per wave from ccr-ecadec0d-o88v9d. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs, findings and migration IDs it closes, the decisions it relies on, the persona steps it proves, the level-claim register delta, the bad-data counts before and after, and every content set, lexicon or resource table still waiting for sign-off. Do not merge a wave that depends on a pending decision.
+Open one PR to main per wave from ccr-ecadec0d-o88v9d. Mirror the repo's PR template if there is one. Each PR links the audit, lists the task IDs, findings and migration IDs it closes, the decisions it relies on, the persona steps it proves, the level-claim register delta, the bad-data counts before and after, and every content set, lexicon or resource table still waiting for sign-off. While claude/charming-pasteur-fm2wzq is not yet in main, open the PR as a draft, say that it carries that branch's commits and depends on that work, and mark it ready only after that work is in main. All decisions are accepted; if the owner reopens one, do not merge a wave that depends on it.
 
 GUARDRAILS (non-negotiable)
 - A child's statement of suicidal intent, self-harm or abuse is always screened and routed by D14. An abuse disclosure is never sent to the parent or guardian by default. No notification body contains the child's words. No unverified crisis number is ever shown.
@@ -393,7 +423,8 @@ GUARDRAILS (non-negotiable)
 - Learning brains change only through parent-governed proposals; IEP- and 504-mandated accommodations follow D8.
 - Content, vocabularies, lexicons and resource tables for these learners stay behind flags or unpublished until a named person signs (D5, D14). Never write or imply that a specialist reviewed something they did not.
 - Migrations follow the manifest's rules. Repairs never rewrite signed or historical records and always keep a backup.
-- Do not flip production flags, lower gates or thresholds, add allowlists, or mark skipped tests as passed. Do not touch staging or production data or edit rows by hand. No secrets in code, logs or COORDINATION.md. Do not edit teammates' files.
+- Do not flip production flags, lower gates or thresholds, add allowlists, or mark skipped tests as passed. Do not touch staging or production data or edit rows by hand. Do not merge a pull request into main; the owner does. No secrets in code, logs or COORDINATION.md. Do not edit teammates' files.
+- Never push to claude/charming-pasteur-fm2wzq or main directly, and never edit a mobile file the mobile-launch effort still has open.
 
 FINAL REPORT TO THE USER
 For each task ID: what changed (file:line), the test that proves it and its pass counts; each migration ID with its number and commit; the persona steps that now pass; the level-claim register and bad-data counts before and after; content, vocabularies, lexicons and resource tables awaiting sign-off; each PR link; anything skipped or blocked and why; decisions still pending.
@@ -409,7 +440,17 @@ You are a teammate on a four-agent team making AIVO actually serve children with
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git worktree add ../aivo-codex -b fix/special-needs-codex origin/ccr-ecadec0d-o88v9d
-Work in ../aivo-codex. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 4, 5, 10, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+Your branch starts from the integration branch, which contains main and claude/charming-pasteur-fm2wzq. Work in ../aivo-codex. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md first (every decision is accepted). Then read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 4, 5, 10, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+WAVE START (every wave, after the lead posts a "Base sync" entry in COORDINATION.md)
+  git fetch origin ccr-ecadec0d-o88v9d && git merge --no-ff origin/ccr-ecadec0d-o88v9d
+Never rebase or force-push a pushed branch. Never push to main or to claude/charming-pasteur-fm2wzq.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Claude Code (lead) owns contracts, learning-svc, shared packages and every packages/db migration. Devin owns the TypeScript services, including safety routing and Speech Buddy's tutor-svc routes. Antigravity owns web and mobile.
+- You wait on: CC0 for all wave 1 work; CC12's shared lexicon fixture file (CX9 parity); the lead's DB-16 (CX1); CC7 (CX3); CC6 (CX4, CX7); DV4 and DV7 (CX5); CX3 (CX8); CX5 (CX12).
+- Others wait on you: CC10 needs CX6; CC14 needs CX11's topic tags; AG16 needs CX10's "flash check passed" field; AG18 needs CX7's articulation sets; DV14 drops its communication_needs fallback once CX9 fixes the writer; DV4's TypeScript legacy-level table must match CX1's Python copy (agree a shared fixture in COORDINATION.md).
+- Post each field, file or route another agent needs in the handoff log the day it lands, and name the agent it is for.
 
 FILE OWNERSHIP
 You may edit: services/ai-svc/**, services/brain-svc/**, services/curriculum-svc/**, services/mastery-svc/**, ml/**, services/learning-svc/evals/**, scripts/curriculum/**, packages/content-pack/src/seeds/**, packages/content-pack/data/**, packages/skill-graphs/**, packages/item-bank/**, packages/lesson-media/**, packages/lesson-media-render/**, and your own rows plus the handoff log in COORDINATION.md. packages/content-pack/src/types.ts and validate-floor.ts belong to the lead. Anything else, including every migration (request it by manifest ID), goes in the handoff log as a request to the lead.
@@ -466,7 +507,18 @@ You are a teammate on a four-agent team making AIVO actually serve children with
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git worktree add ../aivo-devin -b fix/special-needs-devin origin/ccr-ecadec0d-o88v9d
-Work in ../aivo-devin. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 6, 8, 9, 12, 13 and 14 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+Your branch starts from the integration branch, which contains main and claude/charming-pasteur-fm2wzq. Work in ../aivo-devin. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md first (every decision is accepted). Then read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 6, 8, 9, 12, 13 and 14 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+WAVE START (every wave, after the lead posts a "Base sync" entry in COORDINATION.md)
+  git fetch origin ccr-ecadec0d-o88v9d && git merge --no-ff origin/ccr-ecadec0d-o88v9d
+Never rebase or force-push a pushed branch. Never push to main or to claude/charming-pasteur-fm2wzq.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Claude Code (lead) owns contracts, learning-svc, shared packages and every packages/db migration. Codex owns the Python services (ai-svc and Speech Buddy's generation side, brain-svc, mastery-svc), content and evaluation. Antigravity owns web and mobile.
+- You wait on: CC0; CC12's category for the chat change (DV14); the lead's migrations, requested by ID (DB-01 to DB-15); CX9's writer fix before you drop the communication_needs fallback.
+- Others wait on you: Antigravity needs DV13 (AG13, AG15), DV1 (AG4), DV2, DV6 and DV7 (AG8), DV3 and DV14 (AG5, AG18), DV4 (AG14), DV5 (AG7), DV9 and DV11 (AG10), DV16 and DV18 (AG17), DV17 (AG16). The lead needs DV4 (CC5), DV6's evidence payload (CC8), DV8 (CC10) and your explicit-column commit in iep-svc before DB-06, DB-09 and DB-11. Codex needs DV4 and DV7 (CX5).
+- Agree the answer keys for Antigravity's new intake questions (AG14) in COORDINATION.md before either of you codes them. Post each route and response shape in the handoff log the day it lands, and name the agent it is for.
+- The mobile-launch effort's Devin lane changed several mobile screens and web Special Needs code on the base branch (docs/agent-handoff/mobile-launch-redteam-2026-12-05/handoff-devin.md and report-devin.md). You own no mobile files in this effort; read those notes before changing a service those screens call.
 
 FILE OWNERSHIP
 You may edit: services/assessment-svc/**, services/family-svc/**, services/iep-svc/**, services/tutor-svc/**, services/recommendation-svc/**, services/identity-svc/**, services/comms-svc/**, services/reports-svc/**, services/homework-svc/**, services/speech-eval-svc/**, services/data-governance-svc/**, services/integration-svc/**, packages/iep-contracts/**, packages/prelearner/**, packages/aac-bridge/**, packages/executive-function/**, packages/adaptive-baseline/**, packages/role-tasks/**, and your own rows plus the handoff log in COORDINATION.md. Every packages/db migration, event and flag: request it from the lead in the handoff log by manifest ID. The service-local SQL chains under services/data-governance-svc/src/db/migrations and services/reports-svc/src/db/migrations are yours if a task needs them.
@@ -534,15 +586,26 @@ You are a teammate on a four-agent team making AIVO actually serve children with
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git worktree add ../aivo-ag -b fix/special-needs-ag origin/ccr-ecadec0d-o88v9d
-Work in ../aivo-ag. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 4, 6, 7, 8, 9, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+Your branch starts from the integration branch, which contains main and claude/charming-pasteur-fm2wzq. Work in ../aivo-ag. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md first (every decision is accepted). Then read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 4, 6, 7, 8, 9, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+WAVE START (every wave, after the lead posts a "Base sync" entry in COORDINATION.md)
+  git fetch origin ccr-ecadec0d-o88v9d && git merge --no-ff origin/ccr-ecadec0d-o88v9d
+Never rebase or force-push a pushed branch. Never push to main or to claude/charming-pasteur-fm2wzq.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Claude Code (lead) owns contracts, learning-svc, shared packages and every packages/db migration, and reviews your web migrations. Devin owns the TypeScript services whose routes your screens call. Codex owns content, generation and media safety.
+- You wait on: CC2 (AG2, AG6); CC12 and DV13 (AG13); DV1 (AG4); DV2, DV6 and DV7 (AG8); DV3 and DV14 (AG5); DV4 (AG14); DV5 (AG7); DV13 (AG15); DV16 and DV18 (AG17); DV9 and DV11 (AG10); CC10 (AG9); DV17 and CX10 (AG16); DV14 and CX7 (AG18); the lead's review of WEB-DB-02; the lead's release of frozen mobile files.
+- Others wait on you: the lead's CC11 needs AG12's journeys; Devin's DV4 maps the answers your intake changes (AG14) collect, so agree the answer keys with Devin in COORDINATION.md first.
+- While a route you need is not merged, build against the contract and the shape posted in the handoff log, behind the existing flag, and say so in your handoff.
 
 FILE OWNERSHIP
-You may edit: apps/web/** (including apps/web/src/server/** and the web database migrations in apps/web/src/server/db/**), apps/mobile/**, packages/stage-ui/**, packages/stage-runtime/**, packages/learner-ui/**, packages/studio-slices/**, packages/nav-registry/**, the web and mobile message files, e2e/tests/special-needs/**, apps/mobile/.maestro/**, and your own rows plus the handoff log in COORDINATION.md. The lead reviews every web database migration before merge. Backend changes outside apps/web: request them from the owner named in the ownership table, through the handoff log.
+You may edit: apps/web/** (including apps/web/src/server/** and the web database migrations in apps/web/src/server/db/**), apps/mobile/** (subject to the mobile-launch boundary below), packages/stage-ui/**, packages/stage-runtime/**, packages/learner-ui/**, packages/studio-slices/**, packages/nav-registry/**, the web and mobile message files, e2e/tests/special-needs/**, apps/mobile/.maestro/**, and your own rows plus the handoff log in COORDINATION.md. The lead reviews every web database migration before merge. Backend changes outside apps/web: request them from the owner named in the ownership table, through the handoff log.
+Mobile-launch boundary: a separate mobile-launch effort is still changing the mobile app (docs/agent-handoff/mobile-launch-redteam-2026-12-05/). Before editing any file under apps/mobile, check that folder's handoff-antigravity.md ("Your file lane") and lead-status.md (open lead items), and the "Mobile-launch boundary" section of COORDINATION.md. While antigravity/mobile-launch-rt-store-design is unmerged, every file in that lane is frozen for you (it includes SwitchScan.tsx, lessonShell.tsx, LessonChat.tsx, LearnerBits.tsx, speak.ts and the therapist screens), and so is any file with an open lead item there (at the time of writing Calm.tsx and Quizzes.tsx for RT-32). Do the web part of a task first, mark the frozen mobile part blocked on the board, and finish it when the lead records the file as released.
 
 YOUR TASKS (one commit per task ID; update the board as you go)
 Wave 1: stop the harm
 - AG13 (SF1, SF2, SF3, after CC12 and DV13; do this first): apps/web/src/server/services/brain/turn.ts:143 calls screenLearnerMessage on learner input (not CHAT_SAFETY_PATTERN directly) and uses its category; the BFF proxy (apps/web/src/app/api/bff/[svc]/[...path]/route.ts:254) does the same. apps/web/src/server/brain/guardrails.ts screens learner input as well as model output, always, not only when the tenant enables crisis_detection. crisisMessage() reads the lead's verified resource table by the learner's country and language and falls back to "tell an adult near you right now"; never hard-code a number. apps/web/src/server/services/safety/notify.ts and authority.ts route by D14 through Devin's routes, and never put the child's words in a notification body. The reply to the child does not claim an adult was reached unless deliveredTo says so. Tests for each, using the lead's fixtures.
-- AG1 (CS2, after D10 and D17): in apps/web/src/server/services/special-needs/service.ts remove the +4% reading mastery write and the MASTERY_UPDATED publish on a self-reported "Got it", the hard-coded /sh/ "ship" lesson and the seeded "Book report, due Friday" plan. Write WEB-DB-01 (back up and delete only untouched canned ef_plans rows) and WEB-DB-02 (the mastery re-check table filled from event_log rows of type brain.mastery.updated with source special-needs; the parent and teacher see that reading needs a re-check; no silent subtraction) in apps/web/src/server/db/migrations with reviewed down files, and ask the lead to review them before merge. In wave 2, route each tab to the real lesson path or remove the page (D10).
+- AG1 (CS2 remaining, after D10 and D17): the base branch already stopped the Special Needs page's mastery writes and canned plans and keeps the page (RT-04 and mobile-launch D3; apps/web/src/server/services/special-needs/service.ts). Write WEB-DB-02 in apps/web/src/server/db/migrations with a reviewed down file: a re-check table filled from event_log rows of type brain.mastery.updated with source special-needs, so the parent and teacher see that reading needs a re-check and the next measured reading evidence clears it; nothing is subtracted from brain_states. Ask the lead to review it before merge. Do not delete the old canned ef_plans rows; RT-04 hides them on purpose. In wave 2, route each tab to the real lesson path (D10). apps/mobile/src/screens/SpecialNeeds.tsx came from the mobile-launch Devin lane; check the boundary before editing it.
 - AG2 (CS1, after CC2): make the dyslexia font real. Ship the face the code names (Atkinson Hyperlegible, SIL Open Font Licence; include the licence file) in apps/web/src/app/fonts and resolve the dyslexia sentinel to it. Apply var(--learner-font-family), letter spacing and line height in every learner content surface: lesson shell steps, stage, Studio, homework and Calm. Make the web store (apps/web/src/server/services/lesson-shell/store.ts) read dyslexiaFriendlyFont and match learning-svc's tokens. On mobile, read the shared contract preference instead of the local toggle and load the face. Visual tests on web and mobile.
 - AG3 (HC1, after D11): remove the "Tobii + built-in dwell" claim from apps/web/src/server/db/seed.ts and the unbacked NVDA and VoiceOver "pass" statuses from apps/web/src/server/services/trust/accessibility.ts; show what is true, with dates, or nothing. Run pnpm run check:no-coming-soon.
 - AG4 (RS1, after DV1): "Get my adult" shows the learner who was told (from deliveredTo) in plain words. The Calm board's "quiet", "a break" and "I feel bad" buttons send their AdultAlert reasons. Add "too hard" and "too loud" to the lesson's support tray, sending through the same route. Update apps/web/src/server/services/safety/authority.ts to use Devin's routing. Mobile parity.

@@ -3,7 +3,17 @@ You are a teammate on a four-agent team making AIVO actually serve children with
 STEP 0: SET UP
   git fetch origin ccr-ecadec0d-o88v9d
   git worktree add ../aivo-codex -b fix/special-needs-codex origin/ccr-ecadec0d-o88v9d
-Work in ../aivo-codex. Read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 4, 5, 10, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+Your branch starts from the integration branch, which contains main and claude/charming-pasteur-fm2wzq. Work in ../aivo-codex. Read docs/release/special-needs-fix/README.md, TEAM-PLAN.md and DECISIONS.md first (every decision is accepted). Then read docs/release/2026-12-05-special-needs-redteam-audit.md (sections 2, 3, 4, 5, 10, 12 and 13 closely), the prompts file's coverage tables, owner decisions, database migration manifest, task map and acceptance personas, and the "Contracts" and "Ownership" sections of COORDINATION.md. Re-verify each finding your tasks touch; record any that no longer hold.
+
+WAVE START (every wave, after the lead posts a "Base sync" entry in COORDINATION.md)
+  git fetch origin ccr-ecadec0d-o88v9d && git merge --no-ff origin/ccr-ecadec0d-o88v9d
+Never rebase or force-push a pushed branch. Never push to main or to claude/charming-pasteur-fm2wzq.
+
+YOUR TEAM AND HANDOFFS (TEAM-PLAN.md has the full map)
+- Claude Code (lead) owns contracts, learning-svc, shared packages and every packages/db migration. Devin owns the TypeScript services, including safety routing and Speech Buddy's tutor-svc routes. Antigravity owns web and mobile.
+- You wait on: CC0 for all wave 1 work; CC12's shared lexicon fixture file (CX9 parity); the lead's DB-16 (CX1); CC7 (CX3); CC6 (CX4, CX7); DV4 and DV7 (CX5); CX3 (CX8); CX5 (CX12).
+- Others wait on you: CC10 needs CX6; CC14 needs CX11's topic tags; AG16 needs CX10's "flash check passed" field; AG18 needs CX7's articulation sets; DV14 drops its communication_needs fallback once CX9 fixes the writer; DV4's TypeScript legacy-level table must match CX1's Python copy (agree a shared fixture in COORDINATION.md).
+- Post each field, file or route another agent needs in the handoff log the day it lands, and name the agent it is for.
 
 FILE OWNERSHIP
 You may edit: services/ai-svc/**, services/brain-svc/**, services/curriculum-svc/**, services/mastery-svc/**, ml/**, services/learning-svc/evals/**, scripts/curriculum/**, packages/content-pack/src/seeds/**, packages/content-pack/data/**, packages/skill-graphs/**, packages/item-bank/**, packages/lesson-media/**, packages/lesson-media-render/**, and your own rows plus the handoff log in COORDINATION.md. packages/content-pack/src/types.ts and validate-floor.ts belong to the lead. Anything else, including every migration (request it by manifest ID), goes in the handoff log as a request to the lead.
