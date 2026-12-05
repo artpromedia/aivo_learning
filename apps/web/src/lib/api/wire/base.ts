@@ -35,6 +35,20 @@ export function setAuthHeaderProvider(provider: () => AuthHeaders): void {
 }
 
 /**
+ * RT-27: optional 401 recovery. Mobile installs a single-flight token refresh
+ * here; when set, a 401 awaits it once and the request is retried once with
+ * fresh headers. Web leaves it unset, so its behaviour is unchanged.
+ */
+export type UnauthorizedHandler = () => Promise<boolean>;
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
+  unauthorizedHandler = handler;
+}
+export function currentUnauthorizedHandler(): UnauthorizedHandler | null {
+  return unauthorizedHandler;
+}
+
+/**
  * Producing surface for evidence provenance (ADR 0011 Phase 12). Expo
  * inlines EXPO_PUBLIC_API_URL at build time, so its presence is a reliable
  * build-time marker for the React Native app; web builds never set it.

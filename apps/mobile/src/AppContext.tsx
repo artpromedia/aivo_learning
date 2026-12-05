@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
 import { useLaunch } from "./launch/launchContext";
-import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, whenClerkReady, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, whenClerkReady, consumePersistenceCleared, ensureFreshToken, accessTokenExpiresAt, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { todayHintCache } from "@mobile/lib/todayCache";
 import { purgeNativeStageJournals } from "@mobile/lib/stageJournalStorage";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
@@ -714,35 +714,58 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // instead of letting a dead session silently fail every write with 401s.
   // "stale" (offline / transient refresh failure) keeps the session readable
   // but flags `authorityUnverified` so sensitive writes require reconnection.
+  const applyFreshness = React.useCallback((status: Awaited<ReturnType<typeof ensureFreshToken>>) => {
+    if (status === "stale") {
+      setAuthorityUnverified(true);
+      return;
+    }
+    if (status === "fresh" || status === "refreshed") {
+      setAuthorityUnverified(false);
+      return;
+    }
+    if (status === "signed-out") {
+      setAuthorityUnverified(false);
+      // Session-expiry routing is interceptable (Phase 13): while a Focus
+      // session is protected, dropping a learner to Login mid-activity is
+      // blocked; the next foreground re-checks and completes the drop
+      // once the protected session has ended. Tokens are already cleared
+      // by the auth layer either way — nothing here extends a session.
+      if (!interceptNav({ kind: "session_expiry", targetScreen: null })) return;
+      authority.current.endSession();
+      setCurrentUser(null); setAuthRole(null);
+    }
+  }, [interceptNav]);
   React.useEffect(() => {
     const sub = RNAppState.addEventListener("change", (state) => {
       if (state !== "active") return;
-      void ensureFreshToken().then((status) => {
-        if (status === "stale") {
-          setAuthorityUnverified(true);
-          return;
-        }
-        if (status === "fresh" || status === "refreshed") {
-          setAuthorityUnverified(false);
-          return;
-        }
-        if (status === "signed-out") {
-          setAuthorityUnverified(false);
-          // Session-expiry routing is interceptable (Phase 13): while a Focus
-          // session is protected, dropping a learner to Login mid-activity is
-          // blocked; the next foreground re-checks and completes the drop
-          // once the protected session has ended. Tokens are already cleared
-          // by the auth layer either way — nothing here extends a session.
-          if (!interceptNav({ kind: "session_expiry", targetScreen: null })) return;
-          authority.current.endSession();
-          setCurrentUser(null); setAuthRole(null);
-        }
-      }).catch(() => {
+      void ensureFreshToken().then(applyFreshness).catch(() => {
         setAuthorityUnverified(true);
       });
     });
     return () => sub.remove();
-  }, [interceptNav]);
+  }, [applyFreshness]);
+  // RT-27: a token that expires while the app stays in the foreground is
+  // refreshed ~60s before `exp`. Only a successful refresh re-arms the timer,
+  // so a failed refresh ends in the paths above and never loops.
+  const signedInUserId = currentUser?.userId ?? null;
+  React.useEffect(() => {
+    if (!signedInUserId) return;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let live = true;
+    const arm = () => {
+      const exp = accessTokenExpiresAt();
+      if (!live || exp === null) return;
+      timer = setTimeout(() => {
+        if (!live || RNAppState.currentState !== "active") return;
+        void ensureFreshToken().then((status) => {
+          applyFreshness(status);
+          if (status === "fresh" || status === "refreshed") arm();
+        }).catch(() => setAuthorityUnverified(true));
+      }, Math.max(5_000, exp - Date.now() - 60_000));
+    };
+    arm();
+    return () => { live = false; if (timer) clearTimeout(timer); };
+  }, [signedInUserId, applyFreshness]);
 
   // P04: replay the durable outbox — a finished lesson's write-ahead
   // completion intent included — as soon as a signed-in session exists, not
