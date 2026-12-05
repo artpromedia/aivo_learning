@@ -1302,7 +1302,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | todo | |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
-| CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | see the CC12 handoff entry |
+| CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
 | CC13 | SL2, SL4, PX2 | Claude Code | 1-2 | CC0, D17 | todo | |
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | todo | |
