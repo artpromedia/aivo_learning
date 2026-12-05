@@ -19,7 +19,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, Clock, Plus, RotateCcw, Sparkles, Upload } from "lucide-react";
 import * as api from "@/lib/api";
-import type { CurriculumDocumentSummary, CurriculumRequest, CurriculumVersionSummary } from "@/lib/api";
+import type { CurriculumRequest, CurriculumTeacherDocument, CurriculumVersionSummary } from "@/lib/api";
 import { parseExtraction } from "@/lib/api/teacher-curriculum";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Button, Tabs, useToast } from "@/components/primitives";
@@ -119,7 +119,7 @@ export function TeacherCurriculumPageClient({
   // AG3 (U3, U5): surface drafts waiting in NEEDS_REVIEW and failed parses at
   // the workspace top level so teachers do not miss un-published or failed files.
   const [needsReviewDrafts, setNeedsReviewDrafts] = React.useState<CurriculumVersionSummary[]>([]);
-  const [failedDocs, setFailedDocs] = React.useState<CurriculumDocumentSummary[]>([]);
+  const [failedDocs, setFailedDocs] = React.useState<CurriculumTeacherDocument[]>([]);
   const [retryingDocId, setRetryingDocId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
