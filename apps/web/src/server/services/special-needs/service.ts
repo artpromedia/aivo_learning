@@ -15,8 +15,6 @@ import * as s from "../../db/schema";
 import { type Actor, isReadScopedRole } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
-import { publish } from "../../events/bus";
-import { EVENTS } from "../../events/types";
 import { PHONEMES, CUEING_LEVELS, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
 import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep } from "@/lib/contracts/types";
 
@@ -54,17 +52,13 @@ async function dyslexiaSession(db: Db, actor: Actor, learnerId: string): Promise
   };
 }
 
+/**
+ * RT-04: a "Got it" tap on a static word is practice, not evidence of
+ * mastery. It is recorded as a practice audit row only; brain_states mastery
+ * and MASTERY_UPDATED stay with the scorer.
+ */
 async function recordDyslexia(db: Db, actor: Actor, learnerId: string, correct: boolean): Promise<DyslexiaSession> {
-  const [state] = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, actor.tenantId), eq(s.brainStates.learnerId, learnerId)));
-  if (state && correct) {
-    const m = { ...(state.masteryLevels as Record<string, number>) };
-    const before = typeof m.reading === "number" ? m.reading : 0;
-    const after = Math.min(1, Math.round((before + 0.04) * 100) / 100); // +4% per correct blend, capped
-    m.reading = after;
-    await db.update(s.brainStates).set({ masteryLevels: m, updatedAt: new Date() }).where(eq(s.brainStates.id, state.id));
-    await publish(db, { type: EVENTS.MASTERY_UPDATED, tenantId: actor.tenantId, subjectId: learnerId, source: "special-needs", payload: { learnerId, subject: "reading", skill: "og-blend-sh", before, after } });
-  }
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "dyslexia_attempt", resource: "learn/dyslexia", subjectId: learnerId, details: { correct } });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "dyslexia_attempt", resource: "learn/dyslexia", subjectId: learnerId, details: { correct, evidence: "practice" } });
   return dyslexiaSession(db, actor, learnerId);
 }
 

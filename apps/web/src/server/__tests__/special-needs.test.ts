@@ -27,16 +27,17 @@ describe("special-needs sessions", () => {
   });
 });
 
-describe("dyslexia (mastery gate)", () => {
-  it("a correct blend raises reading mastery; the 80% gate opens after enough", async () => {
-    const r1 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
-    expect(r1!.dyslexia!.masteryPct).toBe(75);
-    expect(r1!.dyslexia!.gateReached).toBe(false);
-    await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 79
-    const r3 = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true }); // 83
-    expect(r3!.dyslexia!.masteryPct).toBe(83);
-    expect(r3!.dyslexia!.gateReached).toBe(true);
-    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "dyslexia_attempt")))).length).toBeGreaterThan(0);
+describe("dyslexia (practice only, RT-04)", () => {
+  it("a correct blend is recorded as practice and never writes brain_states mastery or MASTERY_UPDATED", async () => {
+    const before = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, T), eq(s.brainStates.learnerId, "liam")));
+    for (let i = 0; i < 10; i += 1) await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
+    const after = await db.select().from(s.brainStates).where(and(eq(s.brainStates.tenantId, T), eq(s.brainStates.learnerId, "liam")));
+    expect(after.map((r) => r.masteryLevels)).toEqual(before.map((r) => r.masteryLevels));
+    const r = await recordSpecialNeeds(db, teacher, "liam", { mode: "dyslexia", correct: true });
+    expect(r!.dyslexia!.masteryPct).toBe(71);
+    const events = await db.select().from(s.eventLog).where(eq(s.eventLog.type, "brain.mastery.updated"));
+    expect(events.filter((e) => e.source === "special-needs")).toHaveLength(0);
+    expect((await db.select().from(s.auditEvents).where(and(eq(s.auditEvents.tenantId, T), eq(s.auditEvents.action, "dyslexia_attempt")))).length).toBe(11);
   });
 
   it("an incorrect attempt does not raise mastery", async () => {
