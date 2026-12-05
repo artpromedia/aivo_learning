@@ -183,7 +183,7 @@ test("CC4 required: a Studio success posts a mastery_signal batch the upward del
   );
 });
 
-test("CC4: a Studio completion writes the fold, observations, lesson-completed event and a schema-valid adult summary, once", { skip: SKIP }, async () => {
+test("CC4: a Studio completion writes the fold, observations, lesson-completed event, engagement milestone and a schema-valid adult summary, once", { skip: SKIP }, async () => {
   const fam = await learner(t.h, { grade: "4" });
   const o = await open(fam, graphAssignment(fam, { tag: "effects" }));
   const row = await completeJourney(o);
@@ -223,9 +223,14 @@ test("CC4: a Studio completion writes the fold, observations, lesson-completed e
   assert.equal(summary.tutorSlug, "nova");
   assert.equal(summary.skillCode, SKILL);
 
+  // Engagement, as the Shell completion records it: one milestone for the session.
+  const milestones = (await rows(t, "learner_milestones", { learner_id: fam.learnerId })).filter((m) => m.metadata?.sessionId === row.id);
+  assert.equal(milestones.length, 1);
+
   // A replayed advance changes nothing.
   await advance(o, 1);
   assert.equal((await rows(t, "lesson_session_summaries", { lesson_session_id: row.id })).length, 1);
+  assert.equal((await rows(t, "learner_milestones", { learner_id: fam.learnerId })).filter((m) => m.metadata?.sessionId === row.id).length, 1);
   assert.equal((await rows(t, "adaptive_event_outbox", { idempotency_key: `mastery-signals:${row.id}` })).length, 1);
 });
 

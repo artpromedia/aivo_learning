@@ -33,11 +33,10 @@
  * /internal/completion-backlog visibility endpoint.
  */
 import { taskObservationFields } from "./task-support/runtime.js";
-import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import {
   adaptiveEventOutbox,
   brainStates,
-  learnerProfiles,
   learners,
   lessonSessions,
   lessonSessionSummaries,
@@ -629,38 +628,26 @@ async function backfillSession(
       };
     });
     const sessionSkills = new Set(perSkill.keys());
-    const pastSessions = (await db
-      .select({ masteryAfter: lessonSessions.masteryAfter })
-      .from(lessonSessions)
-      .where(
-        and(
-          eq(lessonSessions.learnerId, row.learnerId),
-          eq(lessonSessions.tutorSku, row.tutorSku),
-          eq(lessonSessions.status, "COMPLETED"),
-          ne(lessonSessions.id, row.id),
-        ),
-      )
-      .orderBy(desc(lessonSessions.completedAt))
-      .limit(25)) as Array<{ masteryAfter: unknown }>;
-    const bestBySkill = new Map<string, number>();
-    for (const p of pastSessions) {
-      for (const [skill, score] of Object.entries((p.masteryAfter ?? {}) as Record<string, number>)) {
-        if (typeof score === "number") bestBySkill.set(skill, Math.max(bestBySkill.get(skill) ?? 0, score));
-      }
-    }
-    const snapshots = [...bestBySkill.entries()]
-      .filter(([skill, score]) => !sessionSkills.has(skill) && score / 100 >= 0.65)
-      .map(([skillId, score]) => ({ skillId, score: Math.min(1, score / 100) }));
-
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
       .where(eq(learners.id, row.learnerId));
-    const [profileRow] = await db
-      .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
-      .from(learnerProfiles)
-      .where(eq(learnerProfiles.learnerId, row.learnerId));
-    const alignment = (learnerRow?.curriculumAlignment ?? {}) as Record<string, unknown>;
+    // CC4: the derivation the completion route runs (current per-skill
+    // evidence, graph-only snapshots, governed ramp profile, grade and
+    // delivery bands). This back-fill used best-ever snapshots of any key and
+    // the raw alignment, which the route stopped doing (WS5 R07, WS1.5).
+    const { snapshots, currentProfile } = await deriveRecommendationSignalContext(db, {
+      tenantId: row.tenantId,
+      learnerId: row.learnerId,
+      tutorSku: row.tutorSku,
+      tutorSlug: shell.tutorSlug,
+      subjectKey,
+      sessionSkills,
+      signalMovements,
+      learner: learnerRow,
+      now: completedAt,
+      excludeSessionId: row.id,
+    });
     await emitMasterySignals({
       db,
       tenantId: row.tenantId,
@@ -669,21 +656,7 @@ async function backfillSession(
       movements:
         signalMovements.length > 0 ? signalMovements : movements.map((m) => ({ ...m, subjectKey })),
       snapshots,
-      currentProfile: {
-        gradeBand:
-          typeof alignment.grade_band === "string"
-            ? alignment.grade_band
-            : (learnerRow?.gradeLevel ?? undefined),
-        deliveryLevel:
-          typeof alignment.delivery_level === "string" ? alignment.delivery_level : undefined,
-        deliveryLevels:
-          alignment.delivery_levels && typeof alignment.delivery_levels === "object"
-            ? (alignment.delivery_levels as Record<string, string>)
-            : undefined,
-        ...(profileRow?.baselineCompletedAt
-          ? { baselineCompletedAt: new Date(profileRow.baselineCompletedAt as unknown as string | Date).toISOString() }
-          : {}),
-      },
+      currentProfile,
     });
     applied.signals += 1;
   }

@@ -33,6 +33,7 @@ import { completeUsageForLessonSession } from "@aivo/entitlement-runtime";
 import { LESSON_JOURNEY_CONTRACT, journeyStepStateFor, studioCheckStatusFor, type LessonJourneyDocument } from "@aivo/lesson-studio";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { persistMasteryEvidence } from "../services/adaptive-lesson-planner.js";
+import { recordLessonEngagement } from "../services/completion-rollup.js";
 import {
   applyStudioCompletionEffects,
   deriveRecommendationSignalContext,
@@ -222,6 +223,9 @@ export async function advanceStudioJourney(db: any, ctx: StudioStepContext): Pro
         context: signalContext,
         subjectKey,
       });
+      // Streak, milestone and badges, committed with the claim as the Shell
+      // completion does (the parent home week strip reads the milestone).
+      await recordLessonEngagement(tx, learningRouteLog.logger, { learnerId: ctx.assignment.learnerId, subject: row.subject, sessionId: ctx.lessonSessionId, now });
       await tx.insert(lessonShellEvents).values({
         lessonSessionId: ctx.lessonSessionId,
         tenantId: ctx.assignment.tenantId,
