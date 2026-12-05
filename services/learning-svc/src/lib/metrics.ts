@@ -228,3 +228,30 @@ export function recordReserveInvalidated(reason: string, count = 1): void {
 export function recordReserveFill(args: { outcome: "stored" | "gate_refused"; trigger: string; format: string }): void {
   lessonReserveFilledTotal.increment(1, args);
 }
+
+/**
+ * Audit V3: outcomes of the envelope gate run measure-only (unified gates off,
+ * a measure flag on). Never a refusal. A failure counts once per failed gate;
+ * every other outcome counts once with gate="none". Gate ids are the runner's
+ * closed set; anything else is counted as "other".
+ */
+const lessonEnvelopeGateMeasuredTotal = createCounter("aivo_lesson_envelope_gate_measured_total", ["path", "outcome", "gate"]);
+const MEASURED_GATE_ID_RE = /^[a-z0-9][a-z0-9_.:-]{0,63}$/;
+
+export type EnvelopeGateMeasuredPath = "lesson_shell" | "studio_reserve";
+export type EnvelopeGateMeasuredOutcome = "passed" | "failed" | "error" | "skipped_busy";
+
+export function recordEnvelopeGateMeasured(args: {
+  path: EnvelopeGateMeasuredPath;
+  outcome: EnvelopeGateMeasuredOutcome;
+  failedGates?: readonly string[];
+}): void {
+  const gates = args.outcome === "failed" ? [...new Set(args.failedGates ?? [])].slice(0, 8) : [];
+  if (gates.length === 0) {
+    lessonEnvelopeGateMeasuredTotal.increment(1, { path: args.path, outcome: args.outcome, gate: "none" });
+    return;
+  }
+  for (const gate of gates) {
+    lessonEnvelopeGateMeasuredTotal.increment(1, { path: args.path, outcome: args.outcome, gate: MEASURED_GATE_ID_RE.test(gate) ? gate : "other" });
+  }
+}

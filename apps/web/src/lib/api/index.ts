@@ -3417,25 +3417,11 @@ export interface SyllabusUpload {
   status: "aligned" | "stored";
   alignment: SyllabusAlignmentEntry[];
 }
-export interface SyllabusUploadResult {
-  uploaded: boolean;
-  status?: "aligned" | "stored";
-  alignment?: SyllabusAlignmentEntry[];
-}
 export interface SyllabusUploadList {
   uploads: SyllabusUpload[];
   /** Deduped union of matched subjects across the teacher's uploads (recency order). */
   alignedSubjects: string[];
 }
-export const uploadSyllabus = (name: string, contentBase64 = "JVBERi0xLjQK", contentType = "application/pdf") =>
-  viaServiceWrite<SyllabusUploadResult, SyllabusUploadResult>(
-    "family",
-    "/api/family/teacher/syllabus",
-    { method: "POST", body: { filename: name, contentBase64, contentType } },
-    (w) => w,
-    // "Uploaded" must mean a syllabus_uploads row exists — never fabricate it.
-    () => unavailable<SyllabusUploadResult>("FAMILY_SERVICE_UNAVAILABLE", "Syllabus upload is unavailable right now.", "AIVO-FAMILY-503"),
-  );
 export const listSyllabusUploads = () =>
   viaService<SyllabusUploadList, SyllabusUploadList>(
     "family",
