@@ -72,6 +72,7 @@ Requests for changes in another owner's paths go in the handoff log.
 | D5 | Cache keyed on mastery band, trend and up to two misconception codes | pending |
 | D6 | Owner signs the new eval suite version | pending |
 | D7 | Hold parses in `scan_pending` when the scanner is unavailable in production | Accepted by the owner, 2026-12-05, as recommended: in production, hold the parse in `scan_pending` and alert; `CLAMAV_HOST` comes from the existing secret mechanism, no value in git. |
+| D8 | Studio session score: credit supported steps or independent work only (raised in the CC4 handoff) | Accepted by the owner, 2026-12-05, as recommended: `mastery_after` and the evidence row's `correct` count independent work only; supported steps count as attempts and stay visible as supported. XP unchanged. Past rows are not rewritten. Done in `b2859f5d`. |
 
 ## Migrations
 
@@ -211,7 +212,7 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Not added for Studio:
   - Transfer trials: Studio plans no cross-domain bridge.
   - Scaffold commands and Today-occurrence settlement: these Shell rules have no Studio input.
-- Open question for the owner: Studio's `mastery_after` still counts supported steps as credit (counted over scored), as before CC4. The new fold, signal and observations count them as attempts, not correct.
+- Open question for the owner, since decided (D8): Studio's `mastery_after` counted supported steps as credit, while the new fold, signal and observations count them as attempts.
 - For Antigravity (AG7), checked in code:
   - `GET` sessions and calendar in family-svc (`reports-recs.ts:421`, `:559`) list every `lesson_sessions` row of the learner, Studio included, as `kind: "ai_lesson"`. Studio sessions already reach `SessionReview` navigation.
   - `getLessonShellSummary` (`GET /api/learning/lesson-shell/:sessionId/summary`) and `listLessonShellSummaries` (`GET /api/learning/lesson-shell/summaries/:learnerId`) read only `lesson_session_summaries`, so Studio summaries now come back in the same `SessionSummary` shape.
@@ -234,3 +235,9 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - B11 first failed with `ERR_MODULE_NOT_FOUND` for unbuilt workspace packages (`@aivo/aac-bridge`, `@aivo/special-interest-engine`). `turbo run build` on the service dependencies fixed it; this is an environment issue, not a code issue.
   - Not run: the full `pnpm test` script.
 - Next: wave 2, starting with CC5 (instructional-target route for AG1).
+
+### Claude Code, 2026-12-05, D8
+
+- The owner accepted D8. Commit `b2859f5d`: a Studio session's `mastery_after` and its `adaptive_mastery_evidence.correct` now count independent work only (counted minus supported, over scored). A supported step stays visible in `supports`, in the observation (`supported: true`) and in the summary's `independent.supported`. XP unchanged. Past rows are not rewritten; the latest-score rule replaces an inflated score at the next lesson on that skill. How many existing Studio rows are affected needs a read-only count in production, which the lead does not run.
+- For Devin (DV10): Studio evidence rows written from now on have `correct` without supported steps, the same meaning as Shell rows.
+- Commands, in `services/learning-svc`, against a local migrated Postgres 16: `tsc --noEmit` pass. CC4 suite 7 of 7 (1 new). ls3 journey 5, ls3 work 11, s5 adult review 4, c17 work evidence 17, ls3 discovery-release 3, ls3 today-source 3, b16 5, reconciler 2, s8 8: all pass.
