@@ -23545,7 +23545,7 @@
         "provisioning": "Bereitstellung…",
         "provisionLearner": "Lernenden bereitstellen",
         "students": "Schüler",
-        "unsavedDraft": "Das Formular für die neue lernende Person wurde nicht abgesendet."
+        "unsavedDraft": "Das Formular für den neuen Lernenden wurde nicht abgesendet."
       },
       "learnerSurfaces": {
         "correct": " Richtig.",
@@ -23871,7 +23871,7 @@
           "subject": "Fach",
           "practice": "Übung",
           "quest": "Abenteuer",
-          "default": "Challenge"
+          "default": "Herausforderung"
         },
         "challengeStatuses": {
           "active": "Aktiv",

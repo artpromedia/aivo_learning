@@ -24500,7 +24500,7 @@
         "deleteConflict": "此测验在你打开后已在服务器上发生变化——已为你刷新。删除前请再次确认。",
         "checkingImpact": "正在检查…",
         "unpublishConfirm": "确认取消发布",
-        "unpublishWarning": "取消发布后，学生将无法看到此测验，直到您重新发布。",
+        "unpublishWarning": "取消发布后，学习者将无法看到此测验，直到您重新发布。",
         "deleteQuestionConfirm": "确认删除"
       },
       "therapistCalendar": {
@@ -34195,7 +34195,7 @@
         "no_check_in_evidence": "检查未发现值得担忧之处。",
         "unknown": "基于本次课堂的证据。"
       },
-      "confirmEndSession": "确定为所有学生结束本次实时课堂吗？",
+      "confirmEndSession": "确定为所有学习者结束本次实时课堂吗？",
       "confirmEndSessionBtn": "确认结束课堂",
       "cancel": "取消"
     },

@@ -23545,7 +23545,7 @@
         "provisioning": "Provisionnement…",
         "provisionLearner": "Provisionner l'apprenant",
         "students": "Élèves",
-        "unsavedDraft": "Le formulaire du nouvel élève n'a pas été soumis."
+        "unsavedDraft": "Le formulaire du nouvel apprenant n'a pas été soumis."
       },
       "learnerSurfaces": {
         "correct": " Exact.",
@@ -23997,9 +23997,9 @@
           "skip": "Je n'en ai pas / passer pour l'instant"
         },
         "continueToPlan": "Continuer vers le choix du forfait",
-        "pinConfirm": "Saisissez à nouveau le même code pour le confirmer pour {who}.",
-        "pinMismatch": "Les deux codes ne correspondent pas. Saisissez un nouveau code, puis confirmez-le.",
-        "pinSaved": "Le code de {who} est prêt.",
+        "pinConfirm": "Saisissez à nouveau le même PIN pour le confirmer pour {who}.",
+        "pinMismatch": "Les deux PIN ne correspondent pas. Saisissez un nouveau PIN, puis confirmez-le.",
+        "pinSaved": "Le PIN de {who} est prêt.",
         "handOff": "Donner l’appareil à {who}",
         "backHome": "Retour à l’accueil"
       },
@@ -25128,7 +25128,7 @@
       },
       "pinPad": {
         "delete": "Supprimer",
-        "refused": "Ce code n’a pas marché. Réessaie."
+        "refused": "Ce PIN n’a pas marché. Réessaie."
       },
       "switchScan": {
         "scanning": "Balayage · {index}/{total}",
