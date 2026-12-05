@@ -103,15 +103,15 @@ Ask the lead for a number before writing a migration.
 | CX7 | R6, R5 labels, U7 | Codex | 2 | todo | |
 | CX8 | R4 (lookup) | Codex | 3 | blocked (DV7) | |
 | CX9 | V4 | Codex | 1 | todo | |
-| DV1 | U1 (material route) | Devin | 2 | todo | |
-| DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
+| DV1 | U1 (material route) | Devin | 2 | done | `b85029df1` |
+| DV2 | U3, U5, U7 (teacher side) | Devin | 2 | done | `b47653579` |
 | DV3 | U4 | Devin | 3 | blocked (D2) | |
-| DV4 | U6 | Devin | 2 | todo | |
+| DV4 | U6 | Devin | 2 | done | `bb8236fd1` |
 | DV5 | U8 | Devin | 1 | done | `bb83228d7` |
 | DV6 | U9 | Devin | 3 | blocked (D7) | |
-| DV7 | R4 (identity) | Devin | 2 | todo | |
+| DV7 | R4 (identity) | Devin | 2 | done | `727888767` |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
-| DV9 | S2 | Devin | 2 | todo | |
+| DV9 | S2 | Devin | 2 | done | `632d91541` |
 | DV10 | I2 (coverage data) | Devin | 3 | blocked (CC4) | |
 | DV11 | I3 | Devin | 3 | blocked (DV10, CX7) | |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
@@ -144,3 +144,31 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Verification: `pnpm --filter @aivo/recommendation-svc test` passed (34 files, 220 tests passed, 103 skipped across 13 files). `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/lj_devin ./node_modules/.bin/tsx --test test/teacher-syllabus.test.ts` from `services/family-svc` passed (2/2). `pnpm --filter @aivo/api-client run api:check` passed after DV5 was committed. `git diff --check` passed.
 - `pnpm --filter @aivo/family-svc test` reported 1164 tests: 1156 passed, 4 skipped, 4 failed. The failures were the B16 fixed learner ID already present on the reused `lj_devin` database and RLS runtime-role checks requiring `AIVO_RLS_RUNTIME_DATABASE_URL` in `care-support-evidence.test.ts` and `role-task-http.test.ts`. The base versions of those test files contain the same required-variable assertions; no separate base execution was run. Neither service defines a `typecheck` script.
 - Open item: provide the explicitly provisioned non-bypassing app_runtime database URL to run the two RLS runtime-role checks. No Devin-side design questions remain.
+
+### Devin, 2026-12-05 02:17 UTC, Wave 2
+
+- Commits: `b85029df1` (DV1), `b47653579` (DV2), `bb8236fd1` (DV4), `727888767` (DV7), `632d91541` (DV9).
+- DV1 adds a teacher-authenticated internal published/scheduled unit-material route with tenant scoping, objective-first excerpts and shared material caps.
+- DV2 adds proposed-mapping attention and unverified-standard projections, batch mapping confirmation, parse-failure/reminder outbox support, and the hourly reminder sweep. DV8 was skipped because it remains blocked on CX7.
+- DV4 rejects legacy `.doc` while retaining `.docx`, re-homes scanned-PDF and PNG OCR coverage on the curriculum extraction path, and adds optional OCR APKs to the family runner image. Local OCR cases skip because host CLIs are absent; the Docker runner build passed and reported Tesseract 5.5.5 and Poppler `pdftoppm` 25.12.0. Request the lead to add `EXTRA_APK_PACKAGES="tesseract-ocr tesseract-ocr-data-eng poppler-utils"` to lead-owned `ci/components.json:203-211`. The stale `syllabus-alignment.ts` caller comment now describes curriculum uploads.
+- DV7 validates and persists ZIP, country, and region across identity onboarding, school, LMS, and roster paths. Missing country remains null and requests confirmation. `learners.country` is nullable `varchar(10)` but still has DB default `'US'`; request that the lead remove the default (no migration was written).
+- DV9 adds bounded unit-pacing retries (5m, 30m, 2h, 12h, 24h; five attempts), a claim lease/CAS sweep, and complete/partial/failure normalization. Since Comms only supports `published`, `declined`, and `expired`, `needs_review`, `parse_failed`, and `pacing_failed` notices are held as `superseded` rows instead of dispatching unsupported kinds. Request Comms templates for those three kinds before enabling delivery.
+- Brain-svc reads curriculum learner location directly from the DB: the pull-standards route reads `zip_code` and `country`, derives district ID from `curriculum_alignment`, and the resolver selects country, region, ZIP, and district. The curriculum path does not yet read `language_profiles.preferred_instruction_language`; request CX8 to add/use region and instruction language on this path. No brain-svc files were changed. Request Antigravity to add region/province capture to parent onboarding (AG5); no web/mobile paths were changed.
+- Verification: `pnpm --filter @aivo/family-svc build` passed. `pnpm --filter @aivo/family-svc test` ran 1178 tests: 1168 passed, 6 skipped, 4 failed. The failures were the B16 fixed-ID fixture colliding with a row left by the previous run, plus the explicit `AIVO_RLS_RUNTIME_DATABASE_URL` requirement in `care-support-evidence.test.ts` and `role-task-http.test.ts` (the nested care-support failure is also counted at its parent). The B16 row and parent row were removed from `lj_devin` after this run. The two RLS test files are unchanged from the integration base. Identity-svc tests/build had previously passed (1108 tests, 0 failed); no identity changes followed that verification. Neither service has a `typecheck` script. Docker OCR runner build and in-container binary versions passed as above. `lj_devin` remains running.
+- Schema request: `public.learners.country varchar(10) DEFAULT 'US'` (nullable today); drop the default so omitted/unknown country is not silently made US. No migration was written. CX8 should use the existing `learners.country`, `learners.region`, `learners.zip_code`, and `language_profiles.preferred_instruction_language` columns.
+- Wave 1 generated `packages/api-client` family OpenAPI artifacts outside Devin's paths because `api:check` requires them; request the owning lead to retain/update those generated artifacts as needed. Also request the lead to fix the lead-owned `packages/db` comments in the schema and migration 0144.
+- Wave 3 decisions from the owner: D2 accepted (parent upload is curriculum only without school enrollment, behind a default-off flag; teacher plan wins when enrolled); D7 accepted (production scanner unavailability holds parsing in `scan_pending` and alerts; `CLAMAV_HOST` uses the existing secret mechanism, never git); CC4 remains in progress. Migration 0473 is next free; ask the lead which migration number to use before writing one.
+- Open item: provide the explicitly provisioned non-bypassing `app_runtime` database URL to run the two RLS runtime-role checks. No migration or Wave 3 decision work was started.
+
+#### Wave 1 addendum
+
+- DV5 caller search: `git grep -n -E "family/teacher/syllabus|uploadSyllabus\(|api\.uploadSyllabus" -- e2e scripts tools services packages .github infra apps/web/src apps/mobile/src` (excluding `openapi/` and `messages/`).
+  - Hits: the web `api.uploadSyllabus` definition (apps/web/src/lib/api/index.ts:3430), plus its honest-write-fallbacks test.
+  - The BFF allowlist POST entry (bff-allowlist.ts:466).
+  - e2e/tests/ui/role-home-captures.ui.spec.ts:198/282, which mocks the path with a GET list body `{uploads:[],alignedSubjects:[]}` and checks that the path was seen.
+  - The generated api-client, which now has GET only, and comments in packages/db schema/migration 0144.
+  - Nothing in scripts/, tools/, .github/, infra/, mobile, or any service calls the POST. Mobile `/teacher/syllabus` hits are web page deep links, not the API. So the route stays removed.
+- DV12 design-doc check: `git grep -n -i -E "no_scratchpad_success_rate|geometry_with_diagram_success_lift|geometry_workspace|no-scratchpad" -- docs`.
+  - docs/adaptive-learning/b0/b0-report.md:87-88 records both metrics as "Never" emitted, with no emitter.
+  - docs/adaptive-learning/b0/b0-thresholds-signoff.md:45 lists the cut-offs for approve/change/retire only.
+  - No document names a planned producer, so the rules stay removed with no disabled flag.
