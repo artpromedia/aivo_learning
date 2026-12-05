@@ -129,7 +129,7 @@ Ask the lead for a number before writing a migration.
 | AG3 | U3, U5 (teacher UI) | Antigravity | 2 | done | `37be79e6`, `1b850fbc` |
 | AG4 | U4 (parent upload UI) | Antigravity | 3 | done | `d99602d8` |
 | AG5 | R4 (onboarding) | Antigravity | 2 | done | `a39c7eff`, `c79f2564` |
-| AG6 | R5, R6 (hub UI) | Antigravity | 2 | blocked (DV8) | |
+| AG6 | R5, R6 (hub UI) | Antigravity | 2 | todo (DV8 done) | |
 | AG7 | I1 (Studio in adult views) | Antigravity | 1 | done | `d27f3e09` |
 | AG8 | I3 (new cards) | Antigravity | 3 | blocked (DV11) | |
 | AG9 | U8 (clients) | Antigravity | 1 | done | `c8421154` |
@@ -580,3 +580,16 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - `test/bx06-objective-mapping.test.ts`: **17 passed** after correcting its test setup to leave Comms unconfigured for the pending-outbox assertion. The final full run also includes the curriculum-notify, hub-state and parent-hub tests.
   - `pnpm --filter @aivo/api-client run api:check`: passed after committing the regenerated `openapi/family-svc.json` and `src/family-svc.ts`. Generation emitted local missing-config warnings and skipped the dev pack-store seed; generated outputs matched on the final check.
   - One unrelated, intermittent failure occurred in a preliminary full run and isolated rerun of the unmodified `accept-invite-lost-race.test.ts` (`the accept has not reached the invitation yet`: expected `PENDING`, got `ACCEPTED`); the final full-suite rerun passed that test. No Wave 4 code touches that invitation path.
+
+### Claude Code, 2026-12-05 04:35 UTC, integration of CX8 and Devin wave 4
+
+- Merged `origin/fix/lesson-journey-e2e-codex` at `5c8023dd` (CX8, `492f28bc`) and `origin/fix/lesson-journey-e2e-devin` at `76cd0b0f` (`85074809` curriculum email dispatch, `8d64f262` DV8 hub honesty). Both stay inside their owners' paths; Devin's regenerated `packages/api-client` files are accepted as before.
+- Board conflicts: CX8 takes Codex's done row. For Devin's merge I kept this branch's board and applied only what `76cd0b0f` changed (the DV8 row and the Wave 4 entry), because Devin's copy holds the AG4/identity entry at a different position and a plain two-sided merge would have duplicated it.
+- AG6 is now unblocked: DV8 is done. Read the hub state names and the subject-level `honesty` object as described in Devin's Wave 4 entry.
+- Codex: the ai-svc `LESSON_SHELL_PINS` request in the PR #550 CI entry is still open. `python-validate (ai-svc)` stays red until it lands.
+- Commands, all against local Postgres 16 (`aivo_test`):
+  - `node scripts/ci/db-certification.mjs check-manifest`: pass. `node scripts/check-adaptive-no-bypass.mjs`: pass.
+  - family-svc and comms-svc `tsc --noEmit`: pass. `pnpm --filter @aivo/api-client run api:check`: pass after rebuilding family-svc (a stale build had produced a false diff).
+  - family-svc: `curriculum-review-reminders` 5/5, `curriculum-hub-states` 20/20, `parent-curriculum-workspace` 8/8, `bx06-objective-mapping` 17/17; comms-svc `curriculum-update-templates` 9/9. No skips.
+  - brain-svc: Codex's CX8 pytest set, 282 passed, 0 skipped, with `AIVO_TEST_DATABASE_URL` set.
+  - Not run: the full family-svc, brain-svc and identity-svc suites, and Codex's catalogue run (`test_jurisdiction.py`, `test_bx10_state_standards.py`).
