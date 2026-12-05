@@ -9,7 +9,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { Download, FileText, RotateCcw } from "lucide-react";
+import { Download, FileText, RotateCcw, Upload } from "lucide-react";
 import * as api from "@/lib/api";
 import { parseExtraction } from "@/lib/api/teacher-curriculum";
 import { useResult } from "@/lib/api/useResult";
@@ -19,7 +19,7 @@ import { formatDate } from "@/lib/time";
 import { ExtractionFacts } from "./SourceReview";
 import { documentStatusChip, extractionStatusChip, humanSize } from "./shared";
 
-export function DocumentsPanel() {
+export function DocumentsPanel({ onReupload }: { onReupload?: () => void } = {}) {
   const t = useTranslations("teacher.curriculum");
   const errorText = useErrorText();
   const tc = useTranslations("common");
@@ -65,6 +65,7 @@ export function DocumentsPanel() {
                 ? extractionStatusChip("unreadable", t)
                 : documentStatusChip(doc, t);
             const failed = !infected && doc.parseStatus === "failed";
+            const unreadable = !infected && extraction?.status === "unreadable";
             return (
               <li
                 key={doc.id}
@@ -104,6 +105,18 @@ export function DocumentsPanel() {
                       leftIcon={<RotateCcw className="size-3.5" aria-hidden />}
                     >
                       {t("documents.retryParse")}
+                    </Button>
+                  )}
+                  {(failed || unreadable) && onReupload && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      shape="rounded"
+                      className="h-8 px-3 text-xs"
+                      onClick={onReupload}
+                      leftIcon={<Upload className="size-3.5" aria-hidden />}
+                    >
+                      {t("documents.reupload")}
                     </Button>
                   )}
                   {!infected && (

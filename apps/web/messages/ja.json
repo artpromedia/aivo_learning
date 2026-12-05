@@ -10727,7 +10727,8 @@
         "parsed": "解析済み",
         "infected": "マルウェア検査に不合格",
         "download": "ダウンロード",
-        "empty": "まだ元の文書はありません。"
+        "empty": "まだ元の文書はありません。",
+        "reupload": "再アップロード"
       },
       "conflict": {
         "title": "どちらのバージョンを使いますか？",
@@ -10880,6 +10881,32 @@
       },
       "mine": {
         "empty": "まだカリキュラムがありません——アップロードするか、作成して始めましょう。"
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# 件のカリキュラム下書きが確認待ちです} other {# 件のカリキュラム下書きが確認待ちです}}",
+        "needsReviewBody": "確認して公開するまで、下書きは児童のレッスンに反映されません。",
+        "needsReviewCta": "今すぐ確認",
+        "parseFailedTitle": "{count, plural, one {# 件のアップロードファイルを解析できませんでした} other {# 件のアップロードファイルを解析できませんでした}}",
+        "parseFailedBody": "解析を再試行するか、より鮮明なファイルを再アップロードしてください。"
+      },
+      "mappings": {
+        "title": "目標スキルマッピング",
+        "needsAttention": "{count, plural, one {レッスンに反映する前に # 件の目標マッピングを確認する必要があります。} other {レッスンに反映する前に # 件の目標マッピングを確認する必要があります。}}",
+        "unmappedHint": "一致するスキルが自動で見つかりませんでした。マッピングされるまでこの目標のレッスンは練習扱いとなります。",
+        "proposedLabel": "提案されたスキル候補",
+        "statusProposed": "確認待ち",
+        "statusUnmapped": "未マッピング",
+        "statusConfirmed": "確認済み",
+        "statusNoMatch": "練習のみ",
+        "confidence": "一致度 {percent}%",
+        "confirmAll": "提案をすべて確認（{count}）",
+        "confirmSelected": "選択項目を確認（{count}）",
+        "confirming": "確認中…",
+        "confirmedToast": "{count, plural, one {# 件の目標マッピングを確認しました。} other {# 件の目標マッピングを確認しました。}}",
+        "confirmFailed": "選択したマッピングを確認できませんでした。",
+        "loadFailed": "現在、目標マッピングを読み込めませんでした。",
+        "unverifiedTitle": "未検証の標準コード",
+        "unverifiedBody": "以下の標準コードは検証済みカタログに見つかりませんでした。修正またはスキルへのマッピングが完了するまでレッスンには反映されません："
       }
     },
     "classroomSync": {

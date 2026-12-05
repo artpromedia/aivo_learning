@@ -10727,7 +10727,8 @@
         "parsed": "已解析",
         "infected": "未通过恶意软件扫描",
         "download": "下载",
-        "empty": "还没有源文档。"
+        "empty": "还没有源文档。",
+        "reupload": "重新上传"
       },
       "conflict": {
         "title": "你想要哪个版本？",
@@ -10880,6 +10881,32 @@
       },
       "mine": {
         "empty": "还没有课程——上传或编写一个即可开始。"
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# 份课程草稿等待审核} other {# 份课程草稿等待审核}}",
+        "needsReviewBody": "在您审核并发布前，草稿不会指导学生的课程。",
+        "needsReviewCta": "立即审核",
+        "parseFailedTitle": "{count, plural, one {# 个上传文件解析失败} other {# 个上传文件解析失败}}",
+        "parseFailedBody": "请重试解析或重新上传更清晰的文件，以便提取课堂目标。"
+      },
+      "mappings": {
+        "title": "目标技能映射",
+        "needsAttention": "{count, plural, one {# 个目标需要先确认技能映射才能指导课程。} other {# 个目标需要先确认技能映射才能指导课程。}}",
+        "unmappedHint": "未自动找到匹配的技能。在完成映射前，该目标相关课程仅作为练习。",
+        "proposedLabel": "建议匹配的技能",
+        "statusProposed": "待确认",
+        "statusUnmapped": "待映射",
+        "statusConfirmed": "已确认",
+        "statusNoMatch": "仅练习",
+        "confidence": "匹配度 {percent}%",
+        "confirmAll": "全部确认建议（{count}）",
+        "confirmSelected": "确认所选（{count}）",
+        "confirming": "正在确认…",
+        "confirmedToast": "{count, plural, one {已确认 # 项目标映射。} other {已确认 # 项目标映射。}}",
+        "confirmFailed": "无法确认所选映射。",
+        "loadFailed": "当前无法加载目标映射。",
+        "unverifiedTitle": "未验证的标准代码",
+        "unverifiedBody": "以下标准代码未在已验证目录中找到。在更正或映射到技能之前，它们不会指导课程："
       }
     },
     "classroomSync": {

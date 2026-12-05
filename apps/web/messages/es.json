@@ -10781,7 +10781,8 @@
         "parsed": "Analizado",
         "infected": "No pasó el análisis de malware",
         "download": "Descargar",
-        "empty": "Aún no hay documentos de origen."
+        "empty": "Aún no hay documentos de origen.",
+        "reupload": "Volver a subir"
       },
       "conflict": {
         "title": "¿Qué versión quieres?",
@@ -10934,6 +10935,32 @@
       },
       "mine": {
         "empty": "Aún no hay planes de estudios — carga o escribe uno para comenzar."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# borrador del plan está pendiente de revisión} other {# borradores del plan están pendientes de revisión}}",
+        "needsReviewBody": "Los borradores no guían las lecciones de los estudiantes hasta que los revisas y publicas.",
+        "needsReviewCta": "Revisar ahora",
+        "parseFailedTitle": "{count, plural, one {# archivo subido no se pudo analizar} other {# archivos subidos no se pudieron analizar}}",
+        "parseFailedBody": "Vuelve a intentar el análisis o sube una copia más clara para extraer los objetivos de clase."
+      },
+      "mappings": {
+        "title": "Asignación de habilidades a objetivos",
+        "needsAttention": "{count, plural, one {# objetivo necesita confirmar su asignación de habilidad antes de guiar las lecciones.} other {# objetivos necesitan confirmar su asignación de habilidades antes de guiar las lecciones.}}",
+        "unmappedHint": "No se encontró una coincidencia automática de habilidad. Las lecciones de este objetivo serán solo de práctica hasta asignarlo.",
+        "proposedLabel": "Coincidencia de habilidad propuesta",
+        "statusProposed": "Requiere confirmación",
+        "statusUnmapped": "Requiere asignación",
+        "statusConfirmed": "Confirmado",
+        "statusNoMatch": "Solo práctica",
+        "confidence": "{percent}% de coincidencia",
+        "confirmAll": "Confirmar todas las propuestas ({count})",
+        "confirmSelected": "Confirmar seleccionadas ({count})",
+        "confirming": "Confirmando…",
+        "confirmedToast": "{count, plural, one {Se confirmó # asignación de objetivo.} other {Se confirmaron # asignaciones de objetivos.}}",
+        "confirmFailed": "No se pudieron confirmar las asignaciones seleccionadas.",
+        "loadFailed": "No se pudieron cargar las asignaciones de objetivos en este momento.",
+        "unverifiedTitle": "Códigos de estándares sin verificar",
+        "unverifiedBody": "Estos códigos de estándares no se encontraron en el catálogo verificado. No guían las lecciones hasta que se corrijan o asignen a una habilidad:"
       }
     },
     "classroomSync": {

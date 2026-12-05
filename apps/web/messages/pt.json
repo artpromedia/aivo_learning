@@ -10727,7 +10727,8 @@
         "parsed": "Analisado",
         "infected": "Reprovado na verificação de malware",
         "download": "Baixar",
-        "empty": "Nenhum documento de origem ainda."
+        "empty": "Nenhum documento de origem ainda.",
+        "reupload": "Enviar novamente"
       },
       "conflict": {
         "title": "Qual versão você quer?",
@@ -10880,6 +10881,32 @@
       },
       "mine": {
         "empty": "Nenhum currículo ainda — envie ou escreva um para começar."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# rascunho de currículo aguarda revisão} other {# rascunhos de currículo aguardam revisão}}",
+        "needsReviewBody": "Os rascunhos não orientam as aulas dos estudantes até serem revisados e publicados.",
+        "needsReviewCta": "Revisar agora",
+        "parseFailedTitle": "{count, plural, one {# arquivo enviado não pôde ser analisado} other {# arquivos enviados não puderam ser analisados}}",
+        "parseFailedBody": "Tente analisar novamente ou envie uma cópia mais nítida para extrair os objetivos da turma."
+      },
+      "mappings": {
+        "title": "Mapeamento de habilidades dos objetivos",
+        "needsAttention": "{count, plural, one {# objetivo precisa de confirmação de mapeamento antes de orientar as aulas.} other {# objetivos precisam de confirmação de mapeamento antes de orientar as aulas.}}",
+        "unmappedHint": "Nenhuma correspondência automática foi encontrada. As aulas deste objetivo permanecem apenas como prática até o mapeamento.",
+        "proposedLabel": "Habilidade proposta",
+        "statusProposed": "Precisa de confirmação",
+        "statusUnmapped": "Precisa de mapeamento",
+        "statusConfirmed": "Confirmado",
+        "statusNoMatch": "Somente prática",
+        "confidence": "{percent}% de correspondência",
+        "confirmAll": "Confirmar todas as propostas ({count})",
+        "confirmSelected": "Confirmar selecionados ({count})",
+        "confirming": "Confirmando…",
+        "confirmedToast": "{count, plural, one {# mapeamento de objetivo confirmado.} other {# mapeamentos de objetivos confirmados.}}",
+        "confirmFailed": "Não foi possível confirmar os mapeamentos selecionados.",
+        "loadFailed": "Não foi possível carregar os mapeamentos de objetivos agora.",
+        "unverifiedTitle": "Códigos de padrões não verificados",
+        "unverifiedBody": "Estes códigos não foram encontrados no catálogo verificado. Eles não orientam aulas até serem corrigidos ou mapeados:"
       }
     },
     "classroomSync": {

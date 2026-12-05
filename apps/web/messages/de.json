@@ -10727,7 +10727,8 @@
         "parsed": "Ausgewertet",
         "infected": "Malware-Scan nicht bestanden",
         "download": "Herunterladen",
-        "empty": "Noch keine Quelldokumente."
+        "empty": "Noch keine Quelldokumente.",
+        "reupload": "Neu hochladen"
       },
       "conflict": {
         "title": "Welche Fassung möchten Sie?",
@@ -10880,6 +10881,32 @@
       },
       "mine": {
         "empty": "Noch keine Lehrpläne — laden Sie einen hoch oder schreiben Sie einen, um loszulegen."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# Lehrplanentwurf wartet auf Prüfung} other {# Lehrplanentwürfe warten auf Prüfung}}",
+        "needsReviewBody": "Entwürfe steuern keine Schülerlektionen, bevor sie geprüft und veröffentlicht wurden.",
+        "needsReviewCta": "Jetzt prüfen",
+        "parseFailedTitle": "{count, plural, one {# hochgeladene Datei konnte nicht ausgewertet werden} other {# hochgeladene Dateien konnten nicht ausgewertet werden}}",
+        "parseFailedBody": "Starten Sie die Auswertung erneut oder laden Sie eine deutlichere Kopie hoch."
+      },
+      "mappings": {
+        "title": "Kompetenzzuordnungen der Lernziele",
+        "needsAttention": "{count, plural, one {# Lernziel benötigt eine bestätigte Zuordnung, bevor es Lektionen steuern kann.} other {# Lernziele benötigen bestätigte Zuordnungen, bevor sie Lektionen steuern können.}}",
+        "unmappedHint": "Es wurde keine automatische Kompetenzzuordnung gefunden. Lektionen für dieses Ziel bleiben reine Übungen, bis es zugeordnet ist.",
+        "proposedLabel": "Vorgeschlagene Kompetenz",
+        "statusProposed": "Bestätigung nötig",
+        "statusUnmapped": "Zuordnung nötig",
+        "statusConfirmed": "Bestätigt",
+        "statusNoMatch": "Nur Übung",
+        "confidence": "{percent} % Übereinstimmung",
+        "confirmAll": "Alle Vorschläge bestätigen ({count})",
+        "confirmSelected": "Auswahl bestätigen ({count})",
+        "confirming": "Wird bestätigt…",
+        "confirmedToast": "{count, plural, one {# Lernzielzuordnung bestätigt.} other {# Lernzielzuordnungen bestätigt.}}",
+        "confirmFailed": "Die ausgewählten Zuordnungen konnten nicht bestätigt werden.",
+        "loadFailed": "Lernzielzuordnungen konnten gerade nicht geladen werden.",
+        "unverifiedTitle": "Nicht bestätigte Standardcodes",
+        "unverifiedBody": "Diese Standardcodes wurden im geprüften Katalog nicht gefunden. Sie steuern keine Lektionen, bis sie korrigiert oder einer Kompetenz zugeordnet sind:"
       }
     },
     "classroomSync": {

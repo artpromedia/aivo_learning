@@ -10727,7 +10727,8 @@
         "parsed": "Analysé",
         "infected": "Rejeté par l’analyse anti-malware",
         "download": "Télécharger",
-        "empty": "Aucun document source pour le moment."
+        "empty": "Aucun document source pour le moment.",
+        "reupload": "Téléverser à nouveau"
       },
       "conflict": {
         "title": "Quelle version voulez-vous ?",
@@ -10880,6 +10881,32 @@
       },
       "mine": {
         "empty": "Aucun programme pour le moment — importez-en un ou rédigez-le pour commencer."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# brouillon de programme attend une vérification} other {# brouillons de programme attendent une vérification}}",
+        "needsReviewBody": "Les brouillons n'orientent pas les leçons tant que vous ne les avez pas vérifiés et publiés.",
+        "needsReviewCta": "Vérifier maintenant",
+        "parseFailedTitle": "{count, plural, one {# fichier importé n'a pas pu être analysé} other {# fichiers importés n'ont pas pu être analysés}}",
+        "parseFailedBody": "Réessayez l'analyse ou importez une copie plus lisible afin d'extraire les objectifs de la classe."
+      },
+      "mappings": {
+        "title": "Correspondances de compétences des objectifs",
+        "needsAttention": "{count, plural, one {# objectif attend une correspondance confirmée avant d'orienter les leçons.} other {# objectifs attendent une correspondance confirmée avant d'orienter les leçons.}}",
+        "unmappedHint": "Aucune compétence correspondante n'a été trouvée automatiquement. Les leçons restent en pratique libre tant que cet objectif n'est pas associé.",
+        "proposedLabel": "Compétence proposée",
+        "statusProposed": "À confirmer",
+        "statusUnmapped": "À associer",
+        "statusConfirmed": "Confirmé",
+        "statusNoMatch": "Pratique uniquement",
+        "confidence": "{percent} % de correspondance",
+        "confirmAll": "Confirmer toutes les propositions ({count})",
+        "confirmSelected": "Confirmer la sélection ({count})",
+        "confirming": "Confirmation…",
+        "confirmedToast": "{count, plural, one {# correspondance d'objectif confirmée.} other {# correspondances d'objectifs confirmées.}}",
+        "confirmFailed": "Impossible de confirmer les correspondances sélectionnées.",
+        "loadFailed": "Impossible de charger les correspondances d'objectifs pour le moment.",
+        "unverifiedTitle": "Codes de référentiel non vérifiés",
+        "unverifiedBody": "Ces codes n'ont pas été trouvés dans le catalogue vérifié. Ils n'orientent pas les leçons tant qu'ils ne sont pas corrigés ou associés à une compétence :"
       }
     },
     "classroomSync": {

@@ -11337,7 +11337,8 @@
         "parsed": "Parsed",
         "infected": "Failed malware scan",
         "download": "Download",
-        "empty": "No source documents yet."
+        "empty": "No source documents yet.",
+        "reupload": "Re-upload"
       },
       "conflict": {
         "title": "Which version do you want?",
@@ -11490,6 +11491,32 @@
       },
       "mine": {
         "empty": "No curricula yet — upload or write one to get started."
+      },
+      "banners": {
+        "needsReviewTitle": "{count, plural, one {# syllabus draft is waiting for review} other {# syllabus drafts are waiting for review}}",
+        "needsReviewBody": "Drafts do not steer student lessons until you review and publish them.",
+        "needsReviewCta": "Review now",
+        "parseFailedTitle": "{count, plural, one {# uploaded file could not be parsed} other {# uploaded files could not be parsed}}",
+        "parseFailedBody": "Retry parsing or upload a clearer copy so your class objectives can be extracted."
+      },
+      "mappings": {
+        "title": "Objective skill mappings",
+        "needsAttention": "{count, plural, one {# objective needs a confirmed skill mapping before it can steer lessons.} other {# objectives need confirmed skill mappings before they can steer lessons.}}",
+        "unmappedHint": "No automatic skill match was found. Lessons for this objective stay practice-only until it is mapped.",
+        "proposedLabel": "Proposed skill match",
+        "statusProposed": "Needs confirmation",
+        "statusUnmapped": "Needs mapping",
+        "statusConfirmed": "Confirmed",
+        "statusNoMatch": "Practice only",
+        "confidence": "{percent}% match",
+        "confirmAll": "Confirm all proposed ({count})",
+        "confirmSelected": "Confirm selected ({count})",
+        "confirming": "Confirming…",
+        "confirmedToast": "{count, plural, one {Confirmed # objective mapping.} other {Confirmed # objective mappings.}}",
+        "confirmFailed": "Could not confirm the selected mappings.",
+        "loadFailed": "Objective mappings could not be loaded right now.",
+        "unverifiedTitle": "Unverified standard codes",
+        "unverifiedBody": "These standard codes were not found in the verified catalogue. They do not steer lessons until corrected or mapped to a skill:"
       }
     },
     "classroomSync": {
