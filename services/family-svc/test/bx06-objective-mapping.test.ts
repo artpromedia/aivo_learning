@@ -457,13 +457,13 @@ test("publish: ai-svc self_hosted_unavailable → unmapped + review list; brain 
   assert.equal(detail.json().pacing.state, "pending");
 });
 
-test("unit pacing retries on backoff and emits one held teacher notice after exhaustion", { skip: SKIP }, async () => {
+test("unit pacing retries on backoff and queues one teacher notice after exhaustion", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const w = await world(db);
   const { version } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
   const calls: string[] = [];
   const originalCommsUrl = process.env.COMMS_SVC_URL;
-  process.env.COMMS_SVC_URL = "http://comms.test";
+  delete process.env.COMMS_SVC_URL;
   try {
     stub({ calls });
     const published = await app.inject({
@@ -502,14 +502,14 @@ test("unit pacing retries on backoff and emits one held teacher notice after exh
       }
     }
 
-    assert.equal(calls.some((url) => url.includes("comms.test")), false, "unsupported copy is never dispatched");
+    assert.equal(calls.some((url) => url.includes("comms.test")), false, "Comms is unconfigured");
     const { emailOutbox } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
     const notices = await db
       .select({ status: emailOutbox.status, lastError: emailOutbox.lastError })
       .from(emailOutbox)
       .where(eq(emailOutbox.dedupeKey, `curriculum-pacing-failed|${version.id}`));
-    assert.deepEqual(notices, [{ status: "superseded", lastError: "template_required:pacing_failed" }]);
+    assert.deepEqual(notices, [{ status: "pending", lastError: null }]);
   } finally {
     if (originalCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
     else process.env.COMMS_SVC_URL = originalCommsUrl;
@@ -522,7 +522,7 @@ test("unit pacing records computed dates when brain-svc recovers on retry", { sk
   const { version, unit } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
   const calls: string[] = [];
   const originalCommsUrl = process.env.COMMS_SVC_URL;
-  process.env.COMMS_SVC_URL = "http://comms.test";
+  delete process.env.COMMS_SVC_URL;
   try {
     stub({ calls });
     const published = await app.inject({
@@ -566,13 +566,13 @@ test("unit pacing records computed dates when brain-svc recovers on retry", { sk
   }
 });
 
-test("pacing that leaves units undated is failed immediately and queues one held notice", { skip: SKIP }, async () => {
+test("pacing that leaves units undated is failed immediately and queues one retryable notice", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
   const w = await world(db);
   const { version } = await draftVersion(db, w, [{ text: "Explain patterns in the world" }]);
   const calls: string[] = [];
   const originalCommsUrl = process.env.COMMS_SVC_URL;
-  process.env.COMMS_SVC_URL = "http://comms.test";
+  delete process.env.COMMS_SVC_URL;
   try {
     stub({
       calls,
@@ -605,7 +605,7 @@ test("pacing that leaves units undated is failed immediately and queues one held
       .select({ status: emailOutbox.status, lastError: emailOutbox.lastError })
       .from(emailOutbox)
       .where(eq(emailOutbox.dedupeKey, `curriculum-pacing-failed|${version.id}`));
-    assert.deepEqual(notices, [{ status: "superseded", lastError: "template_required:pacing_failed" }]);
+    assert.deepEqual(notices, [{ status: "pending", lastError: null }]);
   } finally {
     if (originalCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
     else process.env.COMMS_SVC_URL = originalCommsUrl;

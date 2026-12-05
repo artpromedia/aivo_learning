@@ -19285,6 +19285,18 @@ export interface operations {
                             eligible: boolean;
                             reason: ("flag_off" | "not_owner" | "school_enrolled") | null;
                         };
+                        subjects?: ({
+                            state?: string;
+                            honesty: {
+                                state: ("aligned" | "label_only" | "stand_in" | "fallback") | null;
+                                standardsStandIn: {
+                                    framework: string;
+                                    reason: string;
+                                } | null;
+                            };
+                        } & {
+                            [key: string]: unknown;
+                        })[];
                     } & {
                         [key: string]: unknown;
                     };
