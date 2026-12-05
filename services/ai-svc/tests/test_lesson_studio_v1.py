@@ -342,20 +342,22 @@ def test_the_canonical_messages_pass_the_gateway_s_pre_egress_identifier_screen(
 #: on its own in tests/test_subject_activity_catalog.py); everything else must
 #: still be byte-identical. User-prompt pins re-recorded when the lesson-shell
 #: contract's keyed-choice rule changed on purpose (standard-access plans now
-#: require 3+ choices on keyed steps, matching the participation gate); the
-#: system prompt pins are unchanged.
+#: require 3+ choices on keyed steps, matching the participation gate), and
+#: again when the objective-coverage, label-leak and finished-worked-example
+#: rules joined the contract (lesson-shell/2.4.0); the system prompt pins are
+#: unchanged.
 LESSON_SHELL_PINS = {
     "builder_default_plan": (
         "24466be36027a3be9b9faad7e99cffdfdc1706c3aa52f3707336da3033fb1da6",
-        "d3ea01525a1b1fe08b90007ca3596022990c351326daed81aa09df68ca410ae0",
+        "0d86db285dd8ac047fa3c21051858cb615b8548865f01849c22740d3ce3b03d0",
     ),
     "route_default_plan": (
         "43ae2be2b13739065610ec1a476b1e8a280051f60643241440e8df0badd5e23e",
-        "bcd9c7b636b96673e11166f6dd60fc03944d3da4f911f8c10caa91284857bd51",
+        "507286904515cf07863fc410751a7a32d81bf8e581abee764a4aa4d246bbc3dd",
     ),
     "route_fixture_plan": (
         "3ad800a86f3b0596ed780a98723c6cfe403689c0f5c9a0476521054d9cc0d726",
-        "4621fd25485457beefef9b7a1354ed815cd847d559e097a3833b13e750868992",
+        "136b53c0e67d0a8bb78a539fdcb389f5b5d7b9ee5039f9b443233e5d02566798",
     ),
 }
 
