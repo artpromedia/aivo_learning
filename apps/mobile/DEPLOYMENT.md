@@ -36,7 +36,22 @@ gh workflow run mobile.yml --ref main \
    `candidate-evidence-mobile-ota` records the verdict.
 2. Only then does `publish-update` ask the **`mobile-production`** Environment
    reviewer, check out exactly `ota_sha`, run the native-safety gate over
-   `ota_base_sha..ota_sha`, and `eas update --branch production`.
+   `ota_base_sha..ota_sha`, load the `production` profile's `EXPO_PUBLIC_*`
+   values from `eas.json`, check that an export with them carries the
+   production auth provider and Clerk key, and `eas update --branch production`.
+
+> **Where an OTA gets its `EXPO_PUBLIC_*` values.** `eas update` does not read
+> the `env` block of an `eas.json` build profile; it bundles with the process
+> environment. The workflow therefore exports the `production` profile's
+> `EXPO_PUBLIC_*` values (`scripts/ci/ota-profile-env.mjs env`) before the
+> export, and `scripts/ci/ota-profile-env.mjs check` refuses to publish a bundle
+> that still reads `EXPO_PUBLIC_AUTH_PROVIDER` at runtime or lacks the
+> production Clerk publishable key. Without it an OTA would fall back to the
+> legacy sign-in and drop Clerk on every installed app (RT-45). Change a
+> production value in `eas.json`, never in the workflow; a step-level
+> `EXPO_PUBLIC_*` override would fail the check. If an EAS environment on
+> expo.dev is ever adopted instead (`eas update --environment production`), keep
+> the check.
 
 Apps built with the `production` channel (see `eas.json`) check for updates on
 launch and apply the new JS bundle on the **next** launch
@@ -116,11 +131,11 @@ You said the Expo account exists — these are the values to wire in:
    create a token (a **robot** account is recommended for CI). Add it under
    GitHub → repo → Settings → Secrets and variables → Actions → **Secrets**.
 
-3. **`EXPO_PUBLIC_API_URL` repo variable** (optional but usually wanted). Same
-   GitHub page → **Variables**. This is the backend base URL baked into the
-   bundle (e.g. `https://app.aivolearning.com`). It's a *variable*, not a
-   secret, because any `EXPO_PUBLIC_*` value is embedded in the client anyway.
-   Leave it unset to ship the offline fixtures.
+3. **`EXPO_PUBLIC_*` values live in `eas.json`.** Store builds read them from
+   the build profile, and the OTA publish exports the same profile's values
+   (see "Where an OTA gets its `EXPO_PUBLIC_*` values" above), so the backend
+   URL, auth provider and Clerk publishable key are set once, per profile. The
+   `EXPO_PUBLIC_API_URL` repo variable is no longer read by the OTA publish.
 
 4. **First native build** so there's a binary the OTA channel can update:
    ```bash

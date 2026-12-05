@@ -31,7 +31,8 @@ name: Mobile
 #
 # Setup required once (see apps/mobile/DEPLOYMENT.md):
 #   - Repo secret   EXPO_TOKEN            (expo.dev -> Account -> Access tokens)
-#   - Repo variable EXPO_PUBLIC_API_URL   (backend base URL baked into the bundle; optional)
+#   - EXPO_PUBLIC_* values come from the eas.json build profile (scripts/ci/ota-profile-env.mjs),
+#     so an OTA carries the same API URL, auth provider and Clerk key as the store binary (RT-45).
 #   - Replace REPLACE_WITH_EAS_PROJECT_ID in apps/mobile/app.json with the real project id.
 
 on:
@@ -78,6 +79,8 @@ on:
       - "scripts/check-ux-parity.mjs"
       - "scripts/ci/check-ota-native-safety.mjs"
       - "scripts/ci/__tests__/check-ota-native-safety.test.mjs"
+      - "scripts/ci/ota-profile-env.mjs"
+      - "scripts/ci/__tests__/ota-profile-env.test.mjs"
       - "scripts/ci/__tests__/mobile-release-submit-contract.test.mjs"
       - ".github/workflows/mobile-release.yml"
       - ".github/workflows/mobile.yml"
@@ -274,8 +277,24 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: node --test scripts/ci/__tests__/mobile-release-submit-contract.test.mjs
 
+      # RT-45: the OTA guard below, and its own unit suite.
+      - name: OTA production-config guard self-test (node:test)
+        working-directory: ${{ github.workspace }}
+        run: node --test scripts/ci/__tests__/ota-profile-env.test.mjs
+
+      # Export with the production profile's EXPO_PUBLIC_* values so this job
+      # checks the payload an OTA would actually ship, not a bundle built with
+      # no auth provider and no Clerk key.
+      - name: Load the production profile's EXPO_PUBLIC_* values (eas.json)
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/ota-profile-env.mjs env --profile production
+
       - name: Bundle check (Metro export — proves the OTA payload builds)
         run: npx expo export --platform all --output-dir dist
+
+      - name: OTA production-config check (bundle carries the production profile)
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/ota-profile-env.mjs check --profile production --dist apps/mobile/dist
 
       - uses: actions/upload-artifact@v4
         with:
@@ -492,11 +511,29 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: npm ci
 
+      # RT-45. `eas update` does not read the `env` block of an eas.json build
+      # profile; it bundles with this process's environment. Without this step
+      # the OTA would bundle authProviderMode() === "legacy" and no Clerk key,
+      # and installed apps would lose Clerk sign-in. The values go to
+      # $GITHUB_ENV, so every later step (including `eas update`) sees them.
+      # No step below may set an EXPO_PUBLIC_* value of its own: a step-level
+      # `env:` overrides $GITHUB_ENV, and the check below would refuse it.
+      - name: Load the production profile's EXPO_PUBLIC_* values (eas.json)
+        working-directory: ${{ github.workspace }}
+        run: node scripts/ci/ota-profile-env.mjs env --profile production
+
+      # Pre-publish, blocking: export with the same environment `eas update`
+      # will use and refuse to publish if the bundle lacks the production auth
+      # provider or Clerk key.
+      - name: OTA production-config check (pre-publish, blocking)
+        run: |
+          set -euo pipefail
+          npx expo export --platform all --output-dir dist-ota-check
+          node ../../scripts/ci/ota-profile-env.mjs check --profile production --dist dist-ota-check
+
       - name: Publish OTA update (EAS Update -> production)
         env:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
-          # EXPO_PUBLIC_* is embedded in the JS bundle at export time; set it so the OTA points at prod.
-          EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           OTA_SHA: ${{ inputs.ota_sha }}
           VERDICT_SHA256: ${{ needs.verify-ota-evidence.outputs.verdict_sha256 }}
         # Publishes to the `production` branch; the `fingerprint` runtimeVersion means EAS only
@@ -505,8 +542,14 @@ jobs:
         # refused to publish if the policy ever regresses from fingerprint).
         run: |
           set -euo pipefail
-          eas update --branch production --message "OTA ${OTA_SHA} (candidate-evidence mobile-ota verdict ${VERDICT_SHA256:0:12})" --non-interactive
+          eas update --branch production --input-dir dist --message "OTA ${OTA_SHA} (candidate-evidence mobile-ota verdict ${VERDICT_SHA256:0:12})" --non-interactive
           echo "Published OTA ${OTA_SHA} to the EAS production branch (mobile-ota verdict ${VERDICT_SHA256})." >> "$GITHUB_STEP_SUMMARY"
+
+      # Post-publish: the bundle `eas update` exported itself must match the
+      # pre-publish check. A failure here means the published update lacks the
+      # production config; roll the production branch back (DEPLOYMENT.md).
+      - name: OTA production-config check (published bundle)
+        run: node ../../scripts/ci/ota-profile-env.mjs check --profile production --dist dist
 
   build:
     needs: validate
