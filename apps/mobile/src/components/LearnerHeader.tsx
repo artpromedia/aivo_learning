@@ -7,6 +7,7 @@ import { useLearnerProfile } from "@mobile/learnerProfile";
 import { TIER_ORDER, TIERS } from "@mobile/tierTheme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
 
 const LOGO = require("@assets/aivo-logo-purple.png");
 
@@ -30,10 +31,10 @@ const NAV: ReadonlyArray<{ id: string; labelKey: string; icon: string }> = [
 ];
 
 /** Learner top header: hamburger (nav + sign-out), logo, Safe Space badge, avatar.
- *  On tablet the left nav rail handles navigation, so the hamburger is hidden.
+ *  The menu shows on every width (RT-09): it holds the only header sign-out.
  *  No name prop = no avatar letter and no greeting: an honest absence, never a
  *  placeholder person (the old hardcoded default name is retired, D9). */
-export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolean }) {
+export function LearnerHeader({ name }: { name?: string; tablet?: boolean }) {
   const { screen, setScreen, logout } = useApp();
   const { tierId, setTierId, scanning, setScanning, audioFirst, setAudioFirst } = useLearnerProfile();
   const [menu, setMenu] = React.useState(false);
@@ -46,11 +47,12 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
   return (
     <View style={s.header}>
       <View style={s.left}>
-        {tablet ? null : (
-          <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
-            <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
-          </Pressable>
-        )}
+        {/* RT-09: the menu (and its sign-out) is reachable on every width; the
+            tablet rail's Settings opens LearnerSetup, which has no sign-out of its own
+            for profiles without a rail. */}
+        <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("menu")} testID="learner-menu" style={s.menuBtn}>
+          <Icon name="menu" size={20} color={C.primary} strokeWidth={2.2} />
+        </Pressable>
         <Image source={LOGO} style={s.logo} />
       </View>
       <View style={s.right}>
@@ -76,18 +78,21 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
               every phone viewport, and a clipped sign-out is unreachable (run 236
               lost all nine iOS walk-outs to exactly that). */}
           <Pressable accessible={false} style={s.sheet} onPress={undefined}>
+          <ScanModalScope visible={menu}>
             <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.sheetContent} testID="learner-menu-sheet">
             {/* No name from the session = no greeting line. Never a stand-in name. */}
             {name ? <Text style={s.sheetName}>{t("greeting", { name })}</Text> : null}
             {NAV.map((it) => {
               const active = screen === it.id;
               return (
-                <Pressable key={it.id} onPress={() => go(it.id)} style={[s.item, active && { backgroundColor: C.primaryWash }]}>
+                <ScanTarget key={it.id} asChild onActivate={() => go(it.id)} label={tRoot(it.labelKey)}>
+                <Pressable onPress={() => go(it.id)} accessibilityRole="button" testID={`learner-menu-item-${it.id}`} style={[s.item, active && { backgroundColor: C.primaryWash }]}>
                   <View style={[s.itemIcon, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
                     <Icon name={it.icon} size={16} color={active ? "#fff" : C.primary} />
                   </View>
                   <Text style={s.itemLabel}>{tRoot(it.labelKey)}</Text>
                 </Pressable>
+                </ScanTarget>
               );
             })}
             {/* D4: the numbered Support-level 1-5 picker is GONE from every
@@ -129,10 +134,13 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
                 </Pressable>
               </View>
             </View>
-            <Pressable onPress={logout} accessibilityRole="button" testID="learner-sign-out" style={s.signout}>
+            <ScanTarget asChild onActivate={logout} label={t("signOut")}>
+            <Pressable onPress={logout} accessibilityRole="button" accessibilityLabel={t("signOut")} testID="learner-sign-out" style={s.signout}>
               <Text style={s.signoutText}>{t("signOut")}</Text>
             </Pressable>
+            </ScanTarget>
             </ScrollView>
+          </ScanModalScope>
           </Pressable>
         </Pressable>
       </Modal>
@@ -144,7 +152,7 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 10 },
   left: { flexDirection: "row", alignItems: "center", gap: 12 },
   right: { flexDirection: "row", alignItems: "center", gap: 10 },
-  menuBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
+  menuBtn: { width: 48, height: 48, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   logo: { height: 28, width: 96, resizeMode: "contain" },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
   badgeText: { fontWeight: "800", fontSize: 13, color: C.teal },

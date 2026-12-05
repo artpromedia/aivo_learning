@@ -2737,7 +2737,8 @@
         "bufferTitle": "内置缓冲",
         "energyBody": "如果累了，就从一个轻松的步骤开始——动力会慢慢积累起来。",
         "energyTitle": "精力检查",
-        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。"
+        "sub": "大任务拆成小块就没那么吓人了。准备好了随时勾掉一个——不计时。",
+        "empty": "还没有计划。你的老师或大人可以添加一个。"
       },
       "sel": {
         "sub": "没有错误答案。选一个适合你的就好。",
@@ -3978,6 +3979,24 @@
           "notReady": "这节课还没准备好。你的学习内容已保存，先选别的吧。",
           "readyTitle": "你现在可以开始其中一个",
           "start": "开始{subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "这个活动现在不在你的列表里",
+            "body": "你的学习计划更新了。回到首页选下一个活动吧。"
+          },
+          "iepGoalRemoved": {
+            "title": "你的学习路线更新了",
+            "body": "这个活动换成了新的一步。回到首页继续吧。"
+          },
+          "noIepInForce": {
+            "title": "你的下一个活动正在准备",
+            "body": "过一会儿再来看看，或者回到首页选别的活动。"
+          },
+          "profileUnavailable": {
+            "title": "休息一下",
+            "body": "你的进度已保存。稍后再试一次。"
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5944,8 @@
         "adultSetBody": "由大人设置 · 想改就问问大人",
         "askFailed": "这次请求没发出去。可以再试一次。",
         "cancelFailed": "暂时没能取消这次请求。"
-      }
+      },
+      "signOut": "退出登录"
     },
     "recognition": {
       "ceremony": {
@@ -21876,20 +21896,25 @@
       },
       "complete": {
         "calmBreak": "休息一下，放松片刻",
-        "recap": [
-          "解出了关于钱的应用题",
-          "使用了数轴",
-          "需要时主动请求提示"
-        ],
         "recapTitle": "这是你完成的内容",
         "seeRewards": "查看我的奖励",
         "sub": "你今天展现了专注和坚持。",
-        "title": "作业完成\n做得很棒，Jordan！",
         "growth": "成长",
         "starsEarned": "获得 +{stars} 颗星 ⭐",
         "levelSuffix": "  ·  等级 {level}",
         "newBadge": "🏅 新徽章：{names}",
-        "newBadges": "🏅 新徽章：{names}"
+        "newBadges": "🏅 新徽章：{names}",
+        "titleLesson": "课程完成",
+        "titleLessonNamed": "课程完成\n做得很棒，{name}！",
+        "titleHomework": "作业完成",
+        "titleHomeworkNamed": "作业完成\n做得很棒，{name}！",
+        "backToToday": "返回今天",
+        "recapGoal": "练习内容：{goal}",
+        "recapIndependent": "{total} 题中独立完成 {solo} 题",
+        "recapMinutes": "{count, plural, other {学习了 # 分钟}}",
+        "recapHints": "{count, plural, other {用了 # 次提示}}",
+        "recapNoHints": "没用提示就完成了",
+        "recapBreaks": "{count, plural, other {休息了 # 次}}"
       },
       "home": {
         "calm": "平静",
@@ -23469,7 +23494,9 @@
         "progressStale": "上次测量距今超过 {days} 天，需要复核",
         "sessionsNoReview": "{total} 次会话中的 {done} 次 · 未记录复查日期",
         "sessionsNoTotal": "已进行 {done} 次会话 · 下次复查 {review}",
-        "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期"
+        "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期",
+        "feelingsTitle": "最近的心情",
+        "feelingsEmpty": "过去 14 天没有心情记录。"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",
@@ -23674,7 +23701,7 @@
       "specialNeeds": {
         "saveError": "无法保存该辅助尝试。",
         "title": "学习支持",
-        "sub": "阅读障碍、言语、专注力和社会情感学习支持会与学习后端同步。",
+        "sub": "练习阅读、说话、专注和表达感受。",
         "dyslexia": "阅读",
         "slp": "言语",
         "ef": "专注",
@@ -23684,7 +23711,6 @@
         "speechTrialSaved": "言语练习已保存。",
         "focusStepUpdated": "专注步骤已更新。",
         "emotionCheckInSaved": "“{emotion}”签到已保存。",
-        "masteryToGate": "距离{gate}关卡还有 {pct}%",
         "blend": "拼读 {sound}",
         "gotIt": "学会了",
         "practiceAgain": "再练一次",
@@ -23692,7 +23718,25 @@
         "trialsRecorded": "已记录 {trials} 次练习",
         "recordTrial": "记录练习",
         "ok": "完成",
-        "howAreYouFeeling": "你现在感觉怎么样？"
+        "howAreYouFeeling": "你现在感觉怎么样？",
+        "speechUnavailable": "说话练习暂时还不能保存尝试。继续大声练习吧！",
+        "skillLevel": "阅读 · 第 {level} 级",
+        "hearIt": "听一听",
+        "focusEmpty": "还没有计划。你的老师或大人可以添加一个。",
+        "calmBreak": "休息一下，平静一会儿",
+        "tellGrownUp": "告诉大人",
+        "tellGrownUpBody": "找一个你信任的大人，告诉他你的感受。",
+        "messageCalming": "谢谢你告诉我。有这种感觉没关系。",
+        "messagePositive": "谢谢你告诉我！",
+        "speechPractice": "先听，再大声说出来。",
+        "feeling": {
+          "happy": "开心",
+          "calm": "平静",
+          "worried": "担心",
+          "sad": "难过",
+          "frustrated": "沮丧",
+          "tired": "累了"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "学区",
@@ -23968,7 +24012,12 @@
           "continue": "继续",
           "skip": "我没有 / 暂时跳过"
         },
-        "continueToPlan": "继续选择方案"
+        "continueToPlan": "继续选择方案",
+        "pinConfirm": "请再次输入相同的 PIN，为 {who} 确认。",
+        "pinMismatch": "两次输入的 PIN 不一致。请输入新的 PIN，然后再次确认。",
+        "pinSaved": "{who} 的 PIN 已设置好。",
+        "handOff": "把设备交给 {who}",
+        "backHome": "返回首页"
       },
       "homework": {
         "genericError": "嗯,好像不太顺利——我们再试一次吧。",
@@ -25061,7 +25110,8 @@
         "tryAgain": "重试"
       },
       "pinPad": {
-        "delete": "删除"
+        "delete": "删除",
+        "refused": "这个 PIN 不对，再试一次。"
       },
       "switchScan": {
         "scanning": "扫描中 · {index}/{total}",
@@ -25074,7 +25124,9 @@
       "tutorSurface": {
         "sayOrType": "说出或输入你的答案",
         "typeAnswer": "输入你的答案",
-        "submit": "提交"
+        "submit": "提交",
+        "choiceYes": "是",
+        "choiceNotYet": "还没有"
       },
       "learnerHeader": {
         "safeSpace": "安全空间",

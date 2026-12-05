@@ -2791,7 +2791,8 @@
         "bufferTitle": "Margen incorporado",
         "energyBody": "Si estás cansado, empieza con un paso de poca energía: el impulso se va creando.",
         "energyTitle": "Chequeo de energía",
-        "sub": "Las tareas grandes se sienten más pequeñas en partes. Marca una cuando estés listo: sin temporizador."
+        "sub": "Las tareas grandes se sienten más pequeñas en partes. Marca una cuando estés listo: sin temporizador.",
+        "empty": "Aún no hay plan. Tu maestro o un adulto puede crear uno."
       },
       "sel": {
         "sub": "No hay respuestas incorrectas. Elige la que mejor te encaje.",
@@ -4032,6 +4033,24 @@
           "notReady": "Esta lección aún no está lista. Tu trabajo está guardado. Elige otra cosa por ahora.",
           "readyTitle": "Puedes empezar una de estas ahora",
           "start": "Empezar {subject}"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "Esta actividad no está en tu lista ahora",
+            "body": "Tu plan de aprendizaje cambió. Vuelve al inicio para elegir tu próxima actividad."
+          },
+          "iepGoalRemoved": {
+            "title": "Tu camino de aprendizaje cambió",
+            "body": "Esta actividad se cambió por un paso nuevo. Vuelve al inicio para seguir."
+          },
+          "noIepInForce": {
+            "title": "Tu próxima actividad se está preparando",
+            "body": "Vuelve en un rato o ve al inicio para elegir otra actividad."
+          },
+          "profileUnavailable": {
+            "title": "Una pausa rápida",
+            "body": "Guardamos tu lugar. Inténtalo de nuevo en un momento."
+          }
         }
       },
       "bridge": {
@@ -5979,7 +5998,8 @@
         "adultSetBody": "Lo configuró una persona adulta · pídele que lo cambie",
         "askFailed": "Esa petición no llegó. Puedes intentarlo de nuevo.",
         "cancelFailed": "No pudimos cancelar esa petición ahora."
-      }
+      },
+      "signOut": "Cerrar sesión"
     },
     "recognition": {
       "ceremony": {
@@ -21930,20 +21950,25 @@
       },
       "complete": {
         "calmBreak": "Tómate un descanso tranquilo",
-        "recap": [
-          "Resolviste el problema de matemáticas sobre dinero",
-          "Usaste una recta numérica",
-          "Pediste una pista cuando la necesitabas"
-        ],
         "recapTitle": "Esto es lo que lograste",
         "seeRewards": "Ver mis recompensas",
         "sub": "Hoy mostraste concentración y constancia.",
-        "title": "Tarea completada\n¡Buen trabajo, Jordan!",
         "growth": "progreso",
         "starsEarned": "+{stars} estrellas ganadas ⭐",
         "levelSuffix": "  ·  Nivel {level}",
         "newBadge": "🏅 Nueva insignia: {names}",
-        "newBadges": "🏅 Nuevas insignias: {names}"
+        "newBadges": "🏅 Nuevas insignias: {names}",
+        "titleLesson": "Lección completada",
+        "titleLessonNamed": "Lección completada\n¡Buen trabajo, {name}!",
+        "titleHomework": "Tarea completada",
+        "titleHomeworkNamed": "Tarea completada\n¡Buen trabajo, {name}!",
+        "backToToday": "Volver a Hoy",
+        "recapGoal": "Practicaste: {goal}",
+        "recapIndependent": "Hiciste {solo} de {total} por tu cuenta",
+        "recapMinutes": "{count, plural, one {# minuto de aprendizaje} other {# minutos de aprendizaje}}",
+        "recapHints": "{count, plural, one {Usaste # pista} other {Usaste # pistas}}",
+        "recapNoHints": "Lo hiciste sin pistas",
+        "recapBreaks": "{count, plural, one {Tomaste # descanso} other {Tomaste # descansos}}"
       },
       "home": {
         "calm": "Calma",
@@ -23523,7 +23548,9 @@
         "progressStale": "Última medición hace más de {days} días: toca revisar",
         "sessionsNoReview": "{done} de {total} sesiones · sin fecha de revisión registrada",
         "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
-        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada"
+        "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada",
+        "feelingsTitle": "Sentimientos recientes",
+        "feelingsEmpty": "Sin registros de sentimientos en los últimos 14 días."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",
@@ -23728,7 +23755,7 @@
       "specialNeeds": {
         "saveError": "No se pudo guardar ese intento de apoyo.",
         "title": "Apoyos de aprendizaje",
-        "sub": "Los apoyos de dislexia, habla, concentración y SEL se sincronizan con el backend de aprendizaje.",
+        "sub": "Practica lectura, habla, concentración y sentimientos.",
         "dyslexia": "Lectura",
         "slp": "Habla",
         "ef": "Concentración",
@@ -23738,7 +23765,6 @@
         "speechTrialSaved": "Ensayo de habla guardado.",
         "focusStepUpdated": "Paso de concentración actualizado.",
         "emotionCheckInSaved": "Registro de {emotion} guardado.",
-        "masteryToGate": "{pct}% para el nivel {gate}",
         "blend": "Combina {sound}",
         "gotIt": "¡Lo tengo!",
         "practiceAgain": "Practicar de nuevo",
@@ -23746,7 +23772,25 @@
         "trialsRecorded": "{trials} ensayos registrados",
         "recordTrial": "Registrar ensayo",
         "ok": "Listo",
-        "howAreYouFeeling": "¿Cómo te sientes?"
+        "howAreYouFeeling": "¿Cómo te sientes?",
+        "speechUnavailable": "La práctica del habla todavía no puede guardar intentos. ¡Sigue practicando en voz alta!",
+        "skillLevel": "Lectura · Nivel {level}",
+        "hearIt": "Escuchar",
+        "focusEmpty": "Aún no hay plan. Tu maestro o un adulto puede crear uno.",
+        "calmBreak": "Tomar una pausa tranquila",
+        "tellGrownUp": "Decírselo a un adulto",
+        "tellGrownUpBody": "Busca a un adulto de confianza y cuéntale cómo te sientes.",
+        "messageCalming": "Gracias por contármelo. Está bien sentirse así.",
+        "messagePositive": "¡Gracias por contarme cómo estás!",
+        "speechPractice": "Escucha y luego dilo en voz alta.",
+        "feeling": {
+          "happy": "Feliz",
+          "calm": "Tranquilo",
+          "worried": "Preocupado",
+          "sad": "Triste",
+          "frustrated": "Frustrado",
+          "tired": "Cansado"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "Distrito",
@@ -24022,7 +24066,12 @@
           "continue": "Continuar",
           "skip": "No tengo uno / omitir por ahora"
         },
-        "continueToPlan": "Continuar para elegir un plan"
+        "continueToPlan": "Continuar para elegir un plan",
+        "pinConfirm": "Vuelve a introducir el mismo PIN para confirmarlo para {who}.",
+        "pinMismatch": "Los dos PIN no coinciden. Introduce un PIN nuevo y luego confírmalo.",
+        "pinSaved": "El PIN de {who} está listo.",
+        "handOff": "Dale el dispositivo a {who}",
+        "backHome": "Volver al inicio"
       },
       "homework": {
         "genericError": "Mmm, eso no funcionó. ¡Intentémoslo de nuevo!",
@@ -25115,7 +25164,8 @@
         "tryAgain": "Reintentar"
       },
       "pinPad": {
-        "delete": "Borrar"
+        "delete": "Borrar",
+        "refused": "Ese PIN no funcionó. Inténtalo de nuevo."
       },
       "switchScan": {
         "scanning": "Escaneando · {index}/{total}",
@@ -25128,7 +25178,9 @@
       "tutorSurface": {
         "sayOrType": "Di o escribe tu respuesta",
         "typeAnswer": "Escribe tu respuesta",
-        "submit": "Enviar"
+        "submit": "Enviar",
+        "choiceYes": "Sí",
+        "choiceNotYet": "Todavía no"
       },
       "learnerHeader": {
         "safeSpace": "Espacio seguro",

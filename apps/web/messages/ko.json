@@ -2737,7 +2737,8 @@
         "bufferTitle": "여유 시간 포함",
         "energyBody": "피곤하면 에너지가 적게 드는 단계부터 시작하세요 — 점점 탄력이 붙어요.",
         "energyTitle": "에너지 체크",
-        "sub": "큰 일도 나누면 작게 느껴져요. 준비되면 하나씩 체크하세요 — 타이머는 없어요."
+        "sub": "큰 일도 나누면 작게 느껴져요. 준비되면 하나씩 체크하세요 — 타이머는 없어요.",
+        "empty": "아직 계획이 없어요. 선생님이나 어른이 만들어 줄 수 있어요."
       },
       "sel": {
         "sub": "틀린 답은 없어요. 맞는 것을 골라 보세요.",
@@ -3978,6 +3979,24 @@
           "notReady": "이 수업은 아직 준비되지 않았어요. 학습 내용은 저장되어 있어요. 지금은 다른 것을 골라 보세요.",
           "readyTitle": "지금 바로 시작할 수 있어요",
           "start": "{subject} 시작하기"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "이 활동은 지금 목록에 없어요",
+            "body": "학습 계획이 바뀌었어요. 홈으로 돌아가서 다음 활동을 골라 보세요."
+          },
+          "iepGoalRemoved": {
+            "title": "학습 길이 바뀌었어요",
+            "body": "이 활동은 새 단계로 바뀌었어요. 홈으로 돌아가서 계속하세요."
+          },
+          "noIepInForce": {
+            "title": "다음 활동을 준비하고 있어요",
+            "body": "조금 뒤에 다시 보거나 홈에서 다른 활동을 골라 보세요."
+          },
+          "profileUnavailable": {
+            "title": "잠깐 쉬어요",
+            "body": "하던 곳은 저장되어 있어요. 잠시 후에 다시 해 보세요."
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5944,8 @@
         "adultSetBody": "어른이 설정했어요 · 바꾸려면 어른에게 부탁해요",
         "askFailed": "요청이 가지 않았어요. 다시 해 볼 수 있어요.",
         "cancelFailed": "지금은 그 요청을 취소하지 못했어요."
-      }
+      },
+      "signOut": "로그아웃"
     },
     "recognition": {
       "ceremony": {
@@ -21876,20 +21896,25 @@
       },
       "complete": {
         "calmBreak": "차분히 쉬어 가기",
-        "recap": [
-          "돈 관련 문장제 문제를 풀었어요",
-          "수직선을 사용했어요",
-          "필요할 때 힌트를 요청했어요"
-        ],
         "recapTitle": "오늘 해낸 것들이에요",
         "seeRewards": "내 보상 보기",
         "sub": "오늘 집중력과 끈기를 보여 줬어요.",
-        "title": "숙제 완료\n정말 잘했어, Jordan!",
         "growth": "성장",
         "starsEarned": "별 +{stars}개 획득 ⭐",
         "levelSuffix": "  ·  레벨 {level}",
         "newBadge": "🏅 새 배지: {names}",
-        "newBadges": "🏅 새 배지: {names}"
+        "newBadges": "🏅 새 배지: {names}",
+        "titleLesson": "레슨 완료",
+        "titleLessonNamed": "레슨 완료\n정말 잘했어, {name}!",
+        "titleHomework": "숙제 완료",
+        "titleHomeworkNamed": "숙제 완료\n정말 잘했어, {name}!",
+        "backToToday": "오늘로 돌아가기",
+        "recapGoal": "연습한 내용: {goal}",
+        "recapIndependent": "{total}개 중 {solo}개를 혼자 해냈어요",
+        "recapMinutes": "{count, plural, other {#분 동안 배웠어요}}",
+        "recapHints": "{count, plural, other {힌트를 #번 썼어요}}",
+        "recapNoHints": "힌트 없이 해냈어요",
+        "recapBreaks": "{count, plural, other {휴식을 #번 했어요}}"
       },
       "home": {
         "calm": "차분히",
@@ -23469,7 +23494,9 @@
         "progressStale": "마지막 측정 후 {days}일 이상 경과 — 검토가 필요합니다",
         "sessionsNoReview": "{total}개 세션 중 {done}개 · 검토 날짜 미기록",
         "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
-        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록"
+        "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록",
+        "feelingsTitle": "최근 기분",
+        "feelingsEmpty": "최근 14일 동안 기분 기록이 없어요."
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",
@@ -23674,7 +23701,7 @@
       "specialNeeds": {
         "saveError": "해당 지원 시도를 저장할 수 없습니다.",
         "title": "학습 지원",
-        "sub": "난독증, 언어, 집중, SEL 지원이 학습 백엔드와 동기화됩니다.",
+        "sub": "읽기, 말하기, 집중, 감정을 연습해요.",
         "dyslexia": "읽기",
         "slp": "언어",
         "ef": "집중",
@@ -23684,7 +23711,6 @@
         "speechTrialSaved": "언어 시도가 저장되었습니다.",
         "focusStepUpdated": "집중 단계가 업데이트되었습니다.",
         "emotionCheckInSaved": "{emotion} 체크인이 저장되었습니다.",
-        "masteryToGate": "{gate} 관문까지 {pct}%",
         "blend": "{sound} 소리 합치기",
         "gotIt": "알겠어요",
         "practiceAgain": "다시 연습하기",
@@ -23692,7 +23718,25 @@
         "trialsRecorded": "{trials}회 시도 기록됨",
         "recordTrial": "시도 기록하기",
         "ok": "완료",
-        "howAreYouFeeling": "지금 기분이 어때요?"
+        "howAreYouFeeling": "지금 기분이 어때요?",
+        "speechUnavailable": "말하기 연습은 아직 시도를 저장할 수 없어요. 소리 내어 계속 연습해요!",
+        "skillLevel": "읽기 · 레벨 {level}",
+        "hearIt": "듣기",
+        "focusEmpty": "아직 계획이 없어요. 선생님이나 어른이 만들어 줄 수 있어요.",
+        "calmBreak": "차분한 휴식하기",
+        "tellGrownUp": "어른에게 말하기",
+        "tellGrownUpBody": "믿을 수 있는 어른을 찾아 기분을 이야기해 보세요.",
+        "messageCalming": "말해 줘서 고마워요. 그렇게 느껴도 괜찮아요.",
+        "messagePositive": "말해 줘서 고마워요!",
+        "speechPractice": "듣고 나서 소리 내어 말해 보세요.",
+        "feeling": {
+          "happy": "기뻐요",
+          "calm": "차분해요",
+          "worried": "걱정돼요",
+          "sad": "슬퍼요",
+          "frustrated": "답답해요",
+          "tired": "피곤해요"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "교육구",
@@ -23968,7 +24012,12 @@
           "continue": "계속하기",
           "skip": "해당 기록이 없음 / 지금은 건너뛰기"
         },
-        "continueToPlan": "플랜 선택으로 계속"
+        "continueToPlan": "플랜 선택으로 계속",
+        "pinConfirm": "{who}의 PIN을 확인하려면 같은 PIN을 한 번 더 입력하세요.",
+        "pinMismatch": "두 PIN이 일치하지 않습니다. 새 PIN을 입력한 뒤 다시 확인하세요.",
+        "pinSaved": "{who}의 PIN이 준비되었어요.",
+        "handOff": "{who}에게 기기 건네기",
+        "backHome": "홈으로 돌아가기"
       },
       "homework": {
         "genericError": "음, 잘 안 됐어요. 다시 해 볼까요.",
@@ -25061,7 +25110,8 @@
         "tryAgain": "다시 시도"
       },
       "pinPad": {
-        "delete": "삭제"
+        "delete": "삭제",
+        "refused": "그 PIN이 맞지 않아요. 다시 해 보세요."
       },
       "switchScan": {
         "scanning": "스캔 중 · {index}/{total}",
@@ -25074,7 +25124,9 @@
       "tutorSurface": {
         "sayOrType": "답을 말하거나 입력하세요",
         "typeAnswer": "답을 입력하세요",
-        "submit": "제출"
+        "submit": "제출",
+        "choiceYes": "네",
+        "choiceNotYet": "아직이요"
       },
       "learnerHeader": {
         "safeSpace": "안전한 공간",

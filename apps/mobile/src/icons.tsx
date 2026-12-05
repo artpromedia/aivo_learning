@@ -26,6 +26,8 @@ export const ICON_PATHS: Record<string, string> = {
   notes: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z",
   menu: "M3 6h18M3 12h18M3 18h18",
   more: "M4 6h16M4 12h16M4 18h16",
+  // PIN pad delete key (lucide `delete`). Mirrored in RTL like other directional glyphs.
+  backspace: "M10 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H10l-7-7zM18 9l-6 6M12 9l6 6",
   shield: "M12 2 4 5v6c0 5 3.5 8 8 11 4.5-3 8-6 8-11V5l-8-3Z",
   check: "M20 6 9 17l-5-5",
   chevron: "m9 6 6 6-6 6",
@@ -60,7 +62,7 @@ export const ICON_PATHS: Record<string, string> = {
  * go forward. Symbolic icons (home, bell, lock…) must NOT mirror, which is why
  * this is an explicit list rather than a blanket flip.
  */
-const MIRROR_IN_RTL = new Set(["chevron", "chevronLeft", "send"]);
+const MIRROR_IN_RTL = new Set(["chevron", "chevronLeft", "send", "backspace"]);
 
 export function Icon({
   name,

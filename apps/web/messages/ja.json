@@ -2737,7 +2737,8 @@
         "bufferTitle": "よゆうを組み込み済み",
         "energyBody": "つかれているときは、かるいステップから始めよう — だんだんちょうしが出てくるよ。",
         "energyTitle": "エネルギーチェック",
-        "sub": "大きなしごとも、こまかく分ければ小さく感じるよ。じゅんびができたら、ひとつずつチェックしてね — タイマーはなし。"
+        "sub": "大きなしごとも、こまかく分ければ小さく感じるよ。じゅんびができたら、ひとつずつチェックしてね — タイマーはなし。",
+        "empty": "まだ けいかくは ありません。せんせいか おとなの ひとが つくれます。"
       },
       "sel": {
         "sub": "まちがった答えはないよ。じぶんにあうものをえらんでね。",
@@ -3978,6 +3979,24 @@
           "notReady": "このレッスンはまだ準備ができていません。学習内容は保存されています。今はほかのものを選んでください。",
           "readyTitle": "今すぐ始められるもの",
           "start": "{subject}を始める"
+        },
+        "safe": {
+          "iepGoalInactive": {
+            "title": "このかつどうは今リストにありません",
+            "body": "学習プランが新しくなりました。ホームにもどって次のかつどうをえらんでね。"
+          },
+          "iepGoalRemoved": {
+            "title": "学習のみちが新しくなりました",
+            "body": "このかつどうは新しいステップにかわりました。ホームにもどってつづけてね。"
+          },
+          "noIepInForce": {
+            "title": "次のかつどうをじゅんびしています",
+            "body": "少したってからもう一度見るか、ホームで別のかつどうをえらんでね。"
+          },
+          "profileUnavailable": {
+            "title": "ちょっとひとやすみ",
+            "body": "どこまでやったかは保存されています。少ししてからもう一度ためしてね。"
+          }
         }
       },
       "bridge": {
@@ -5925,7 +5944,8 @@
         "adultSetBody": "おとなの人が設定したよ · 変えたいときはおとなの人に聞いてね",
         "askFailed": "お願いが届かなかったよ。もういちどやってみてね。",
         "cancelFailed": "そのお願いをいま取り消せませんでした。"
-      }
+      },
+      "signOut": "サインアウト"
     },
     "recognition": {
       "ceremony": {
@@ -21876,20 +21896,25 @@
       },
       "complete": {
         "calmBreak": "ひと息つこう",
-        "recap": [
-          "お金の文章題を解いた",
-          "数直線を使った",
-          "必要なときにヒントを求めた"
-        ],
         "recapTitle": "今日取り組んだこと",
         "seeRewards": "ごほうびを見る",
         "sub": "今日は集中して、最後までやり抜いたね。",
-        "title": "宿題が完了\nよくがんばったね、Jordan！",
         "growth": "せいちょう",
         "starsEarned": "スター +{stars} こ ⭐",
         "levelSuffix": "  ·  レベル {level}",
         "newBadge": "🏅 あたらしいバッジ：{names}",
-        "newBadges": "🏅 あたらしいバッジ：{names}"
+        "newBadges": "🏅 あたらしいバッジ：{names}",
+        "titleLesson": "レッスン完了",
+        "titleLessonNamed": "レッスン完了\nよくがんばったね、{name}！",
+        "titleHomework": "宿題が完了",
+        "titleHomeworkNamed": "宿題が完了\nよくがんばったね、{name}！",
+        "backToToday": "今日にもどる",
+        "recapGoal": "取り組んだこと：{goal}",
+        "recapIndependent": "{total}問中{solo}問を自分でできた",
+        "recapMinutes": "{count, plural, other {#分間 学習した}}",
+        "recapHints": "{count, plural, other {ヒントを#回使った}}",
+        "recapNoHints": "ヒントなしでできた",
+        "recapBreaks": "{count, plural, other {休けいを#回とった}}"
       },
       "home": {
         "calm": "おだやか",
@@ -23469,7 +23494,9 @@
         "progressStale": "最終測定から {days} 日以上経過 — 見直しが必要です",
         "sessionsNoReview": "{total} セッション中 {done} · レビュー日は未記録",
         "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
-        "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録"
+        "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録",
+        "feelingsTitle": "さいきんの きもち",
+        "feelingsEmpty": "この14日間、きもちの記録はありません。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",
@@ -23674,7 +23701,7 @@
       "specialNeeds": {
         "saveError": "そのサポートの試行を保存できませんでした。",
         "title": "学習サポート",
-        "sub": "ディスレクシア、発話、集中、SEL のサポートは学習バックエンドと同期します。",
+        "sub": "読む・話す・集中・気持ちの練習をしよう。",
         "dyslexia": "読み",
         "slp": "発話",
         "ef": "集中",
@@ -23684,7 +23711,6 @@
         "speechTrialSaved": "発話のトライアルを保存しました。",
         "focusStepUpdated": "集中ステップを更新しました。",
         "emotionCheckInSaved": "「{emotion}」のチェックインを保存しました。",
-        "masteryToGate": "ゲート{gate}まで {pct}%",
         "blend": "{sound} をブレンドしよう",
         "gotIt": "できた",
         "practiceAgain": "もう一度練習",
@@ -23692,7 +23718,25 @@
         "trialsRecorded": "{trials} 回のトライアルを記録",
         "recordTrial": "トライアルを記録",
         "ok": "完了",
-        "howAreYouFeeling": "今の気持ちはどう？"
+        "howAreYouFeeling": "今の気持ちはどう？",
+        "speechUnavailable": "話す練習はまだ記録をのこせません。声に出して練習をつづけよう！",
+        "skillLevel": "よみ · レベル {level}",
+        "hearIt": "きく",
+        "focusEmpty": "まだ けいかくは ありません。せんせいか おとなの ひとが つくれます。",
+        "calmBreak": "おちつく きゅうけいを する",
+        "tellGrownUp": "おとなに はなす",
+        "tellGrownUpBody": "しんらい できる おとなを みつけて、きもちを はなそう。",
+        "messageCalming": "おしえてくれて ありがとう。そう かんじても いいんだよ。",
+        "messagePositive": "おしえてくれて ありがとう！",
+        "speechPractice": "きいてから、こえに だして いってみよう。",
+        "feeling": {
+          "happy": "うれしい",
+          "calm": "おだやか",
+          "worried": "しんぱい",
+          "sad": "かなしい",
+          "frustrated": "イライラ",
+          "tired": "つかれた"
+        }
       },
       "teacherHome": {
         "sourceDistrict": "学区",
@@ -23968,7 +24012,12 @@
           "continue": "続ける",
           "skip": "持っていない／今はスキップ"
         },
-        "continueToPlan": "プラン選択に進む"
+        "continueToPlan": "プラン選択に進む",
+        "pinConfirm": "{who}のPINを確認するため、同じPINをもう一度入力してください。",
+        "pinMismatch": "2つのPINが一致しません。新しいPINを入力してから、もう一度確認してください。",
+        "pinSaved": "{who}のPINの準備ができました。",
+        "handOff": "端末を{who}にわたす",
+        "backHome": "ホームにもどる"
       },
       "homework": {
         "genericError": "うーん、うまくいきませんでした。もう一度試してみましょう。",
@@ -25061,7 +25110,8 @@
         "tryAgain": "再試行"
       },
       "pinPad": {
-        "delete": "削除"
+        "delete": "削除",
+        "refused": "そのPINはちがいました。もう一度ためしてね。"
       },
       "switchScan": {
         "scanning": "スキャン中 · {index}/{total}",
@@ -25074,7 +25124,9 @@
       "tutorSurface": {
         "sayOrType": "答えを話すか入力してください",
         "typeAnswer": "答えを入力してください",
-        "submit": "送信"
+        "submit": "送信",
+        "choiceYes": "はい",
+        "choiceNotYet": "まだ"
       },
       "learnerHeader": {
         "safeSpace": "セーフスペース",

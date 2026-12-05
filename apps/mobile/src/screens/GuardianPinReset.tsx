@@ -4,11 +4,12 @@ import { useTranslations } from "@mobile/i18n";
 import { MobileButton } from "@mobile/components/mobile-foundation";
 import { Text } from "@mobile/components/ApprovedType";
 import { PinPad } from "@mobile/components/PinPad";
+import { rememberDeviceFamily } from "@mobile/familyDevice";
 
-export function GuardianPinReset({ parentId, requested }: { parentId: string; requested?: string }) {
+export function GuardianPinReset({ parentId, requested, defaultOpen }: { parentId: string; requested?: string; defaultOpen?: boolean }) {
   const t = useTranslations("mobile.accountEntry");
   const onb = useTranslations("mobile.pages.onboarding");
-  const [open, setOpen] = React.useState(Boolean(requested));
+  const [open, setOpen] = React.useState(defaultOpen ?? Boolean(requested));
   const [profiles, setProfiles] = React.useState<{id: string; firstName: string}[]>([]);
   const [selected, setSelected] = React.useState<string | null>(null);
   const [message, setMessage] = React.useState("");
@@ -34,8 +35,9 @@ export function GuardianPinReset({ parentId, requested }: { parentId: string; re
     {child ? <><Text accessibilityRole="header">{onb("createPin", { who: child.firstName })}</Text>
       <PinPad variable onComplete={async pin => {
         const result = await api.setLearnerPin(child.id, pin).catch(() => null);
-        if (result?.status === "success" && result.data?.saved) { setSelected(null); setMessage(t("saved")); }
-        else setMessage(onb("pinError"));
+        if (result?.status === "success" && result.data?.saved) { setSelected(null); setMessage(t("saved")); void rememberDeviceFamily(parentId); return true; }
+        setMessage(onb("pinError"));
+        return false;
       }} /></> : profiles.map(p => <MobileButton key={p.id} label={p.firstName} variant="outline" onPress={() => { setSelected(p.id); setMessage(""); }} />)}
     {Boolean(message) && <Text accessibilityRole="alert">{message}</Text>}
     {failed && <MobileButton label={t("retry")} onPress={() => setAttempt(n => n + 1)} />}

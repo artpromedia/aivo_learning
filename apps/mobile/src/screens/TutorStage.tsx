@@ -11,7 +11,7 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AccessibilityInfo, findNodeHandle, AppState, View, Pressable, ActivityIndicator, StyleSheet, I18nManager } from "react-native";
 import { Text } from "../components/ApprovedType";
-import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
 import { getTutorShell } from "@aivo/lesson-shell/client";
@@ -32,7 +32,7 @@ import { speak, stopSpeaking } from "@mobile/speak";
 import { useLearnerStageSession as useLessonSession } from "@/lib/lesson-shell/useLearnerStageSession";
 import { getKLessonEligibility } from "@/lib/api/k-lessons";
 import { KStageNative } from "@mobile/components/kindergarten";
-import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { rememberLessonCompletion, rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCeremony";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
@@ -181,7 +181,7 @@ function newClientEventId(): string {
  * lesson shell renders unchanged.
  */
 function LessonTutorStage({ tutorId }: { tutorId?: string }) {
-  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate } = useApp();
+  const { setScreen, currentUser, authRole, stageTutor: storedTutor, navigate, registerNavGuard } = useApp();
   const stageTutor = tutorId ?? storedTutor;
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
@@ -388,6 +388,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   // render-phase-safe (idempotent latch, cleared when no step is active).
   const lockedShellMode = React.useRef<LearnerPresentationMode | null>(null);
   const stepActive = session.status === "inStep" || session.status === "saving";
+  const leaveGuardRelease = React.useRef<(() => void) | null>(null);
   if (!stepActive) lockedShellMode.current = null;
   else if (lockedShellMode.current === null && learner.status !== "loading") {
     lockedShellMode.current = resolution.mode;
@@ -542,10 +543,24 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       try {
         await focusSession.exit();
       } finally {
+        leaveGuardRelease.current?.();
         setScreen("home");
       }
     })().catch(() => {});
   }, [exiting, session, setScreen, focusSession]);
+
+  // RT-12: while a step is active, Back, the shell chevron, tabs and sign-out
+  // open the same end-early path as "Save and exit". Never on the welcome
+  // step or after completion.
+  const exitAndSaveRef = React.useRef(exitAndSave);
+  exitAndSaveRef.current = exitAndSave;
+  const guardStep = stepActive && session.step?.kind !== "welcome";
+  React.useEffect(() => {
+    if (!guardStep || !registerNavGuard) return;
+    const release = registerNavGuard("tutor-stage", () => "lesson-in-progress", () => exitAndSaveRef.current());
+    leaveGuardRelease.current = release;
+    return () => { release(); if (leaveGuardRelease.current === release) leaveGuardRelease.current = null; };
+  }, [guardStep, registerNavGuard]);
 
   // Read the current step aloud (accommodation-aware), one path shared by
   // the prompt card's control, the support sheet and the AAC "Again please".
@@ -741,6 +756,30 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   );
 
   const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
+  // RT-01 / RT-11: hand the celebration screen the REAL session (name, mode,
+  // summary, goal) and REPLACE the stage entry so Back never re-enters (and
+  // re-prepares) the lesson.
+  const goToComplete = () => {
+    const scope = { accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId };
+    rememberLessonRewards(scope, session.rewards);
+    const summary = session.summary;
+    const evidence = summary?.scored === true ? summary.independent : undefined;
+    const gradedTotal = evidence ? evidence.solo + evidence.supported : 0;
+    const profileName = learner.status === "success" && learner.data?.id === learnerId ? learner.data.firstName : undefined;
+    const learnerName = (profileName ?? currentUser?.firstName ?? "").trim() || null;
+    rememberLessonCompletion(scope, summary ? {
+      mode: sessionMode,
+      learnerName,
+      stars: summary.stars,
+      mins: summary.mins,
+      hintsUsed: summary.hintsUsed,
+      breaks: summary.breaks,
+      independent: evidence && gradedTotal > 0 ? { solo: evidence.solo, total: gradedTotal } : null,
+      goal: session.lessonGoal?.goal?.trim() || null,
+    } : null);
+    leaveGuardRelease.current?.();
+    navigate("complete", { mode: "replace", stageTutor: stageTutor ?? null });
+  };
   let body: React.ReactNode;
   let stageCoach: React.ReactNode = null;
   if (session.status === "loading") {
@@ -823,9 +862,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
       const resolverErrorAction = prepareResolverErrorAction(session.errorCode, refusal);
       body = safePlanError ? (
         <View style={s.gate} testID={safePlanError.testId}>
-          <Text style={s.gateTitle}>{safePlanError.title}</Text>
+          <Text style={s.gateTitle}>{t(safePlanError.titleKey)}</Text>
           <Text style={s.gateBody} accessibilityRole="alert">
-            {safePlanError.body}
+            {t(safePlanError.bodyKey)}
           </Text>
           <ScanTarget
             onActivate={() => (safePlanError.action === "retry" ? session.start() : setScreen("home"))}
@@ -1093,9 +1132,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
                 parentDestination: "tutors",
               }),
             }) : undefined}
-            onDone={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }}
+            onDone={goToComplete}
           />
-          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={() => { rememberLessonRewards({ accountId: currentUser?.userId ?? learnerId, learnerId, sessionId: session.sessionId }, session.rewards); setScreen("complete"); }} />
+          <LearnerNextStepNative outcome={resolveLearnerOutcome({ resume: { status: "unavailable", reason: "completed" }, lessonGoal: session.lessonGoal, register: registerForGrade(learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand : null) })} availableActions={["continue"]} onAction={goToComplete} />
         </View>
       )
     );
@@ -1366,7 +1405,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         !(session.errorCode === "answer" && attemptCardCoversFailure) ? (
           <View style={s.sessionErrorLine} accessibilityRole="alert" accessibilityLiveRegion="assertive" testID="lesson-session-error">
             <Text style={s.sessionErrorText}>
-              {learnerSafeSessionErrorCopy(session.errorCode)?.body ?? t(`session.error.${session.errorCode}`)}
+              {t(learnerSafeSessionErrorCopy(session.errorCode)?.bodyKey ?? `session.error.${session.errorCode}`)}
             </Text>
           </View>
         ) : null}
@@ -1736,36 +1775,17 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
  */
 export function learnerSafeSessionErrorCopy(
   code: string | null | undefined,
-): { title: string; body: string; action: "retry" | "home"; testId: string } | null {
+): { titleKey: string; bodyKey: string; action: "retry" | "home"; testId: string } | null {
+  // RT-30: catalog keys under learner.lesson; the call site translates.
   switch (code) {
     case "iep_goal_not_found_or_inactive":
-      return {
-        title: "This activity isn't on your list right now",
-        body: "Your learning plan was updated. Head back home to pick your next activity.",
-        action: "home",
-        testId: "tutor-error-iep-goal-inactive",
-      };
+      return { titleKey: "session.safe.iepGoalInactive.title", bodyKey: "session.safe.iepGoalInactive.body", action: "home", testId: "tutor-error-iep-goal-inactive" };
     case "iep_goal_removed_by_amendment":
-      return {
-        title: "Your learning path was updated",
-        body: "This activity has been replaced with a newer step. Head back home to continue.",
-        action: "home",
-        testId: "tutor-error-iep-goal-removed",
-      };
+      return { titleKey: "session.safe.iepGoalRemoved.title", bodyKey: "session.safe.iepGoalRemoved.body", action: "home", testId: "tutor-error-iep-goal-removed" };
     case "no_iep_version_in_force":
-      return {
-        title: "Your next activity is getting ready",
-        body: "Check back in a little while or head home to pick another activity.",
-        action: "home",
-        testId: "tutor-error-no-iep-in-force",
-      };
+      return { titleKey: "session.safe.noIepInForce.title", bodyKey: "session.safe.noIepInForce.body", action: "home", testId: "tutor-error-no-iep-in-force" };
     case "profile_temporarily_unavailable":
-      return {
-        title: "Taking a quick pause",
-        body: "Your place is saved. Try again in a moment.",
-        action: "retry",
-        testId: "tutor-error-profile-unavailable",
-      };
+      return { titleKey: "session.safe.profileUnavailable.title", bodyKey: "session.safe.profileUnavailable.body", action: "retry", testId: "tutor-error-profile-unavailable" };
     default:
       return null;
   }
@@ -1775,9 +1795,9 @@ const s = StyleSheet.create({
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
   gateTitle: { fontFamily: FONT.headingMd, fontSize: 20, color: C.ink, marginBottom: 6 },
   gateBody: { fontFamily: FONT.body, color: C.muted, lineHeight: 20 },
-  gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtn: { marginTop: 14, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontFamily: FONT.adultBold },
-  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
+  gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", minHeight: Math.max(TARGET.min, 48), justifyContent: "center", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnSecondaryText: { color: C.ink, fontFamily: FONT.adultBold },
   // W6 §1: the advance CTA wrapper, the violet gradient fill renders inside
   // (PrimaryCtaLabel); the wrapper clips and spaces.

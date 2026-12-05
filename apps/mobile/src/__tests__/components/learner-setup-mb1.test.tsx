@@ -31,11 +31,13 @@ jest.setTimeout(20_000);
 
 const mockSetScanning = jest.fn();
 const mockSetScanDelayMs = jest.fn();
+const mockSetupLogout = jest.fn(async () => {});
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
     scenario: "populated",
     currentUser: { userId: "l-1", role: "learner" },
+    logout: mockSetupLogout,
   }),
   useSessionUserId: () => "l-1",
 }));
@@ -325,4 +327,10 @@ test("all nine floor chips render from the shared SUPPORT_FLOOR, no numbered lev
     expect(screen.getByTestId(`floor-chip-${id}`)).toBeTruthy();
   }
   expect(screen.queryByText(/SUPPORT LEVEL/i)).toBeNull();
+});
+
+test("RT-09: My Learning Setup (the tablet rail's Settings) has a sign-out", async () => {
+  await renderReady();
+  fireEvent.press(screen.getByTestId("learner-setup-sign-out"));
+  expect(mockSetupLogout).toHaveBeenCalledTimes(1);
 });

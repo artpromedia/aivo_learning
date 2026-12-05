@@ -3,7 +3,7 @@ import { View, StyleSheet } from "react-native";
 import { Text } from "../components/ApprovedType";
 import Svg, { Circle } from "react-native-svg";
 import { C, FONT } from "@mobile/theme";
-import { lastLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { lastLessonCompletion, lastLessonRewards, type LessonCompletionRecap } from "@mobile/lib/lastLessonRewards";
 import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
@@ -49,16 +49,22 @@ function GrowthRing({ pct }: { pct: number }) {
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
 function LegacyComplete({ tablet }: { tablet?: boolean }) {
-  const { setScreen, currentUser, activeLearnerId, intent } = useApp();
+  const { setScreen, navigate, currentUser, activeLearnerId, intent } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
   const tp = useTranslations("learner.progress");
   const foundation = useTranslations("mobileFoundation");
-  const recap = t.raw<string[]>("recap") || [];
   const accountId = currentUser?.userId ?? null;
   const learnerId = (intent?.params?.learnerId as string | undefined) ?? activeLearnerId ?? accountId;
   const sessionId = (intent?.params?.sessionId ?? intent?.query?.sessionId) as string | undefined;
   const [xp] = React.useState(() => lastLessonRewards({ accountId, learnerId, sessionId }));
+  const [completion] = React.useState(() => lastLessonCompletion({ accountId, learnerId, sessionId }));
+  const learnerName = completion?.learnerName ?? (currentUser?.role === "learner" ? currentUser.firstName?.trim() || null : null);
+  const homework = completion?.mode === "homework";
+  const title = learnerName
+    ? t(homework ? "titleHomeworkNamed" : "titleLessonNamed", { name: learnerName })
+    : t(homework ? "titleHomework" : "titleLesson");
+  const recap = completion ? recapLines(completion, t) : [];
   const rewardAvailable = !!xp && Number.isFinite(xp.xpAwarded);
   const level = xp?.level;
   const newBadges = xp?.newBadges ?? [];
@@ -84,7 +90,7 @@ function LegacyComplete({ tablet }: { tablet?: boolean }) {
     </Text>
   ) : null;
 
-  const recapCard = (
+  const recapCard = recap.length ? (
     <MobileCard title={t("recapTitle")} testID="complete-recap" style={{ width: "100%" }}>
       {recap.map((line, i) => (
         <View key={i} style={[s.recapRow, i < recap.length - 1 && s.divider]}>
@@ -93,12 +99,12 @@ function LegacyComplete({ tablet }: { tablet?: boolean }) {
         </View>
       ))}
     </MobileCard>
-  );
+  ) : null;
 
   return (
     <MobileThemeProvider tone="learner">
       <View style={s.root} testID="learner-session-complete">
-        <MobileHeader title={t("title")} />
+        <MobileHeader title={title} />
         <View style={s.celebrationIcon} accessible={false}>
           <Icon name="complete" size={32} color={theme.accent} />
         </View>
@@ -121,11 +127,23 @@ function LegacyComplete({ tablet }: { tablet?: boolean }) {
             {recapCard}
           </>
         )}
-        <MobileButton label={t("seeRewards")} onPress={() => setScreen("rewards")} />
+        <MobileButton label={t("backToToday")} onPress={() => navigate("home")} testID="complete-back-to-today" />
+        <MobileButton label={t("seeRewards")} onPress={() => setScreen("rewards")} variant="outline" />
         <MobileButton label={t("calmBreak")} onPress={() => setScreen("calm")} variant="outline" />
       </View>
     </MobileThemeProvider>
   );
+}
+
+/** Recap lines from the REAL session only; an empty list renders no recap card. */
+function recapLines(c: LessonCompletionRecap, t: (key: string, values?: Record<string, string | number>) => string): string[] {
+  const lines: string[] = [];
+  if (c.goal) lines.push(t("recapGoal", { goal: c.goal }));
+  if (c.independent) lines.push(t("recapIndependent", { solo: c.independent.solo, total: c.independent.total }));
+  if (c.mins > 0) lines.push(t("recapMinutes", { count: c.mins }));
+  lines.push(c.hintsUsed > 0 ? t("recapHints", { count: c.hintsUsed }) : t("recapNoHints"));
+  if (c.breaks > 0) lines.push(t("recapBreaks", { count: c.breaks }));
+  return lines;
 }
 
 const s = StyleSheet.create({

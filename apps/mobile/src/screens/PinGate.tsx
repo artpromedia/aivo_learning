@@ -21,7 +21,7 @@ const LOGO = require("@assets/aivo-logo-purple.png");
  *  attribute so a flow can prove WHICH child's gate opened — a gate addressed
  *  to a specific learner never falls back to roster order. `pin-gate-root` /
  *  `pin-gate-title` are additive; the historical auth-pin-* ids stay. */
-export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit, onAdultHelp }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void; error?: string; onExit: () => void; onAdultHelp?: () => void }) {
+export function PinGate({ name, learnerId, bg: _bg, img, onUnlock, error, onExit, onAdultHelp }: { name: string; learnerId: string; bg: string; img?: number; onUnlock: (pin: string) => void | boolean | Promise<void | boolean>; error?: string; onExit: () => void; onAdultHelp?: () => void }) {
   const t = useTranslations("mobile.pages.pinGate");
   const te = useTranslations("mobile.accountEntry");
   return (
