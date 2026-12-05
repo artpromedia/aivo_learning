@@ -107,14 +107,14 @@ Ask the lead for a number before writing a migration.
 | DV2 | U3, U5, U7 (teacher side) | Devin | 2 | todo | |
 | DV3 | U4 | Devin | 3 | blocked (D2) | |
 | DV4 | U6 | Devin | 2 | todo | |
-| DV5 | U8 | Devin | 1 | todo | |
+| DV5 | U8 | Devin | 1 | done | `bb83228d7` |
 | DV6 | U9 | Devin | 3 | blocked (D7) | |
 | DV7 | R4 (identity) | Devin | 2 | todo | |
 | DV8 | R6 (hub) | Devin | 2 | blocked (CX7) | |
 | DV9 | S2 | Devin | 2 | todo | |
 | DV10 | I2 (coverage data) | Devin | 3 | blocked (CC4) | |
 | DV11 | I3 | Devin | 3 | blocked (DV10, CX7) | |
-| DV12 | I4 | Devin | 1 | todo | |
+| DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | blocked (DV1) | |
 | AG1 | S1 (Today) | Antigravity | 2 | blocked (CC5) | |
 | AG2 | I2 (screen) | Antigravity | 3 | blocked (DV10) | |
@@ -135,3 +135,12 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
 - Contracts added in `packages/aivo-intelligence-contracts/src/lesson-journey.ts` with Zod schemas, golden fixtures and seven JSON Schema artifacts.
 - `pnpm --filter @aivo/aivo-intelligence-contracts run build`: pass. `pnpm --filter @aivo/aivo-intelligence-contracts exec vitest run`: 34 files, 1073 tests passed. `schemas:check`: in sync.
 - Open question for the owner: D1 to D7 are all pending. Wave 1 and wave 2 tasks that do not depend on a decision can start.
+
+### Devin, 2026-12-05 01:44 UTC, Wave 1
+
+- Commits: `bb83228d7` (DV5, retire teacher syllabus POST); `242b54f8b` (DV12, remove rules without producers).
+- DV5 removed the POST handler, schema and storage helper while retaining GET reads. The caller audit found no web/mobile upload caller; `TeacherHomeV2` reads through the GET list route. `api:check` requires generated outputs committed, so the family OpenAPI JSON and TypeScript artifacts are included. Request for AG9: remove the web `api.uploadSyllabus` definition and test plus the BFF POST allowlist entry.
+- DV12 retains the producer-backed `scratchpad_success_rate` rule and removes the `no_scratchpad_success_rate` branch and geometry candidate. Repository search excluding docs and `node_modules` found the unsupported metric names only in the negative regression-test fixture.
+- Verification: `pnpm --filter @aivo/recommendation-svc test` passed (34 files, 220 tests passed, 103 skipped across 13 files). `DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/lj_devin ./node_modules/.bin/tsx --test test/teacher-syllabus.test.ts` from `services/family-svc` passed (2/2). `pnpm --filter @aivo/api-client run api:check` passed after DV5 was committed. `git diff --check` passed.
+- `pnpm --filter @aivo/family-svc test` reported 1164 tests: 1156 passed, 4 skipped, 4 failed. The failures were the B16 fixed learner ID already present on the reused `lj_devin` database and RLS runtime-role checks requiring `AIVO_RLS_RUNTIME_DATABASE_URL` in `care-support-evidence.test.ts` and `role-task-http.test.ts`. The base versions of those test files contain the same required-variable assertions; no separate base execution was run. Neither service defines a `typecheck` script.
+- Open item: provide the explicitly provisioned non-bypassing app_runtime database URL to run the two RLS runtime-role checks. No Devin-side design questions remain.
