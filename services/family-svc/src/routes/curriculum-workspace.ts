@@ -47,7 +47,6 @@ import {
   loadCurriculumTree,
   settleCurriculumRevision,
   type CurriculumDraftRevision,
-  type PublicationAuthorityLevel,
   type RawCurriculumUnit,
   type SettledCurriculumRevision,
 } from "@aivo/db";
@@ -138,8 +137,7 @@ const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 export const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
 const PUBLISHABLE_STATUSES = ["NEEDS_REVIEW", "APPROVED"] as const;
 const PARENT_HOMESCHOOL_PRECEDENCE = -1;
-// Request adding "parent" to the shared PublicationAuthorityLevel union.
-const PARENT_HOMESCHOOL_AUTHORITY_LEVEL = "parent" as PublicationAuthorityLevel;
+const PARENT_HOMESCHOOL_AUTHORITY_LEVEL = "parent";
 
 export interface CurriculumWorkspaceAuthor {
   kind: "teacher" | "parent_homeschool";
