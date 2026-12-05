@@ -1,0 +1,76 @@
+# Learner opens Supports (Special Needs, decision D3) and checks in a feeling
+# (RT-04, Devin item A7).
+#
+# WRITTEN, NOT RUN: no device or simulator was available when this was
+# written. The lead runs it by file on the candidate build.
+#
+# From the learner menu the learner opens Supports. The Reading tab shows the
+# practice word. On the Feelings tab, "Worried" offers a calm break and "Tell
+# a grown-up"; the grown-up option only tells the learner to find an adult and
+# claims no notification.
+#
+# Prerequisites (staging seed): the MAESTRO_LEARNER_NAME learner
+# (learner.alpha) can open Supports.
+#
+# Writes: one Feelings check-in (sel_checkins in the web app's store). It is
+# append-only and no fixture resets it; it shows in the parent's and the
+# therapist's recent check-ins, which no flow asserts on.
+# Tagged `unscheduled` (scripts/e2e-plan.mjs UNSCHEDULED_TAGS): in no planned
+# lane yet, so the lead runs it by file.
+# The learner PIN reaches the flow only through
+# scripts/ci/run-maestro-with-secure-pin.mjs (MAESTRO_LEARNER_PIN_D1..D4).
+appId: com.aivo.mobile
+name: learner-special-needs-feelings
+tags:
+  - learner
+  - special-needs
+  - unscheduled
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn:
+    id: "learner-menu"
+- extendedWaitUntil:
+    visible:
+      id: "learner-menu-sheet"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "learner-menu-item-special-needs"
+    direction: DOWN
+    timeout: 10000
+- tapOn:
+    id: "learner-menu-item-special-needs"
+- extendedWaitUntil:
+    visible:
+      id: "special-needs-root"
+    timeout: 30000
+# Reading is the first tab: the practice word renders.
+- extendedWaitUntil:
+    visible:
+      id: "special-needs-word"
+    timeout: 30000
+- tapOn:
+    id: "special-needs-tab-sel"
+- extendedWaitUntil:
+    visible:
+      id: "feeling-worried"
+    timeout: 20000
+- tapOn:
+    id: "feeling-worried"
+- extendedWaitUntil:
+    visible:
+      id: "feelings-calm-break"
+    timeout: 20000
+- assertVisible:
+    id: "feelings-tell-grown-up"
+- tapOn:
+    id: "feelings-tell-grown-up"
+- assertVisible:
+    id: "feelings-tell-grown-up-body"
