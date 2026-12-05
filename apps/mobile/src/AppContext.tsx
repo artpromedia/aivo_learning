@@ -169,7 +169,9 @@ interface AppState {
    * (including Android hardware back) hands that message to the confirm
    * handler instead of discarding the edit silently.
    */
-  registerNavGuard: (id: string, guard: () => string | null) => () => void;
+  /** `onBlocked`, when given, replaces the shared confirm sheet for this
+   *  guard (e.g. the lesson's own end-early sheet). */
+  registerNavGuard: (id: string, guard: () => string | null, onBlocked?: (proceed: () => void) => void) => () => void;
   /** Set by the shell: shows the "discard changes?" prompt for a blocked back. */
   setNavConfirm: (fn: ((message: string, proceed: () => void) => void) | null) => void;
   /**
@@ -377,6 +379,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // ordering (handoff §01.3 / Prompt 3 defect 1).
   const authority = React.useRef(new SessionNavAuthority());
 
+  // Unsaved-work guards. A screen registers a predicate; a blocked back is
+  // handed to the shell's confirm handler rather than dropping the edit.
+  const guards = React.useRef(new Map<string, { guard: () => string | null; onBlocked?: (proceed: () => void) => void }>());
+  const navConfirm = React.useRef<((message: string, proceed: () => void) => void) | null>(null);
+  const registerNavGuard = React.useCallback((id: string, guard: () => string | null, onBlocked?: (proceed: () => void) => void) => {
+    const entry = { guard, onBlocked };
+    guards.current.set(id, entry);
+    return () => { if (guards.current.get(id) === entry) guards.current.delete(id); };
+  }, []);
+  // RT-12: ONE leave check for back, tab/rail/drawer taps, sign-out and role
+  // switch. A fired guard asks first and runs `then` only on confirm; the
+  // confirmed `then` runs with guards bypassed so it cannot re-prompt.
+  // Without a confirm handler mounted we refuse rather than drop the edit.
+  const leaveConfirmed = React.useRef(false);
+  /** True when a guard fired: `then` now waits for the confirm. */
+  const leaveBlocked = React.useCallback((then: () => void): boolean => {
+    if (leaveConfirmed.current) return false;
+    for (const { guard, onBlocked } of guards.current.values()) {
+      const message = guard();
+      if (!message) continue;
+      const proceed = () => {
+        leaveConfirmed.current = true;
+        try { then(); } finally { leaveConfirmed.current = false; }
+      };
+      if (onBlocked) onBlocked(proceed);
+      else navConfirm.current?.(message, proceed);
+      return true;
+    }
+    return false;
+  }, []);
+  const confirmLeave = React.useCallback((then: () => void): boolean => {
+    if (leaveBlocked(then)) return false;
+    then();
+    return true;
+  }, [leaveBlocked]);
+  const setNavConfirm = React.useCallback((fn: ((message: string, proceed: () => void) => void) | null) => {
+    navConfirm.current = fn;
+  }, []);
+
   const navigate = React.useCallback(
     (target: string, options: NavigateOptions = {}) => {
       // Routed intents (deep links, push taps) declare their source; plain
@@ -398,6 +439,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         }
         return;
       }
+      if (kind === "navigate" && leaveBlocked(() => navigate(target, options))) return;
       authority.current.noteExplicitNavigation();
       if (options.intent) {
         emitNavEvent("route_intent_applied", { source: options.intent.source, screen: target });
@@ -412,7 +454,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
     },
-    [topLevel, interceptNav],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `navigate` re-enters itself only after confirm
+    [topLevel, interceptNav, leaveBlocked],
   );
 
   const replayParkedRoutedIntent = React.useCallback(() => {
@@ -433,13 +476,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setScreen = React.useCallback(
     (target: string) => {
       if (!interceptNav({ kind: "navigate", targetScreen: target })) return;
-      authority.current.noteExplicitNavigation();
-      setNav((prev) => {
-        const top = currentEntry(prev);
-        return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
+      confirmLeave(() => {
+        authority.current.noteExplicitNavigation();
+        setNav((prev) => {
+          const top = currentEntry(prev);
+          return navigateIn(prev, target, topLevel, { detail: top.detail, stageTutor: top.stageTutor });
+        });
       });
     },
-    [topLevel, interceptNav],
+    [topLevel, interceptNav, confirmLeave],
   );
 
   const setDetail = React.useCallback((d: DetailRef | null) => {
@@ -473,18 +518,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Unsaved-work guards. A screen registers a predicate; a blocked back is
-  // handed to the shell's confirm handler rather than dropping the edit.
-  const guards = React.useRef(new Map<string, () => string | null>());
-  const navConfirm = React.useRef<((message: string, proceed: () => void) => void) | null>(null);
-  const registerNavGuard = React.useCallback((id: string, guard: () => string | null) => {
-    guards.current.set(id, guard);
-    return () => { guards.current.delete(id); };
-  }, []);
-  const setNavConfirm = React.useCallback((fn: ((message: string, proceed: () => void) => void) | null) => {
-    navConfirm.current = fn;
-  }, []);
-
   const popNow = React.useCallback(() => {
     authority.current.noteExplicitNavigation();
     setNav((prev) => goBackIn(prev) ?? prev);
@@ -509,18 +542,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const popped = goBackIn(nav);
     const backTarget = popped ? currentEntry(popped).screen : null;
     if (!interceptNav({ kind: "back", targetScreen: backTarget })) return true;
-    for (const guard of guards.current.values()) {
-      const message = guard();
-      if (message) {
-        // A guard fired: ask, then pop only on confirm. Without a confirm
-        // handler mounted we refuse rather than silently discarding the edit.
-        navConfirm.current?.(message, popNow);
-        return true;
-      }
-    }
-    popNow();
+    confirmLeave(popNow);
     return true;
-  }, [nav, popNow, interceptNav]);
+  }, [nav, popNow, interceptNav, confirmLeave]);
 
   // Android hardware back. Returning true consumes the press; returning false
   // at the root lets the OS close the app, which is the behaviour users expect.
@@ -868,7 +892,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // surfaced to the screen so PIN verification is never bypassed.
     return res;
   }, [resetNav]);
-  const logout = React.useCallback(() => {
+  const doLogout = React.useCallback(() => {
     if (!interceptNav({ kind: "logout", targetScreen: null })) return;
     // Invalidate the signed-out user+role's persisted trail (and ONLY that
     // key — never a global wipe): the next sign-in on this device, by the same
@@ -907,6 +931,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     void clearPendingLink();
     void clearPendingInviteToken();
   }, [resetNav, interceptNav, currentUser?.userId, authRole, resetLearnerSelection]);
+  // RT-12/RT-41: unsaved work asks before a sign-out drops it.
+  const logout = React.useCallback(() => { confirmLeave(doLogout); }, [confirmLeave, doLogout]);
 
   const acceptPasswordInvite = React.useCallback(async (token: string, password: string) => {
     const r = await authAcceptInvite(token, password);
@@ -931,7 +957,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
     [currentUser, authRole],
   );
-  const switchRole = React.useCallback(async (r: Role) => {
+  const doSwitchRole = React.useCallback(async (r: Role) => {
     if (r === authRole) return;
     if (!interceptNav({ kind: "role_switch", targetScreen: null })) return;
     const ok = await authSetActiveRole(r, availableRoles);
@@ -958,6 +984,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void clearPendingInviteToken();
     }
   }, [authRole, availableRoles, currentUser, resetNav, interceptNav, resetLearnerSelection]);
+  // RT-12/RT-41: a role switch deletes the IEP draft, so unsaved work asks first.
+  const switchRole = React.useCallback((r: Role) => new Promise<void>((resolve) => {
+    if (r === authRole) { resolve(); return; }
+    const proceeded = confirmLeave(() => { void doSwitchRole(r).finally(resolve); });
+    if (!proceeded) resolve();
+  }), [authRole, confirmLeave, doSwitchRole]);
 
   const launchNavigationReady = !authRole || (!!currentUser && resolvedNav === navStateKey(currentUser.userId, authRole) && resolvedLearner === currentUser.userId);
   const value = React.useMemo<AppState>(
