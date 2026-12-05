@@ -9,3 +9,9 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+externalSecrets:
+  extraData:
+    - secretKey: CLAMAV_HOST
+      remoteRef:
+        key: aivo-staging/family-svc
+        property: CLAMAV_HOST

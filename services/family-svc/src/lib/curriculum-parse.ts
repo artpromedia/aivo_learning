@@ -50,7 +50,7 @@ import {
   inertLine,
   type StoredSourceAnchor,
 } from "./source-fidelity.js";
-import { readCurriculumDocument } from "./curriculum-storage.js";
+import { readCurriculumDocument, scanForMalware } from "./curriculum-storage.js";
 import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
 import { dedupeStandardCodes, isFragmentOf, mapCurriculumVersionObjectives } from "./objective-mapping.js";
 import { familyRouteLog } from "./route-log.js";
@@ -441,6 +441,8 @@ export interface ParseRunOptions {
   leaseMs?: number;
   /** Extraction boundary (tests inject an OCR-free / failing extractor). */
   extract?: typeof extractSyllabusText;
+  /** Scanner boundary (tests inject deterministic scan verdicts). */
+  scan?: typeof scanForMalware;
   /** Called after the parser answered, before the draft tree is committed. */
   beforeCommit?: () => Promise<void> | void;
   /**
@@ -636,6 +638,55 @@ export async function runOneParseJob(
       .where(eq(curriculumDocuments.id, due.documentId));
     if (!doc) return await fail("document_missing");
     if (doc.malwareScanStatus === "infected") return await fail("document_infected");
+    const scanRequired = process.env.NODE_ENV === "production" || process.env.CURRICULUM_AV_REQUIRED === "true";
+    if (scanRequired && doc.malwareScanStatus !== "clean") {
+      let scanVerdict: "clean" | "infected" | "unavailable" = "unavailable";
+      try {
+        const body = await readCurriculumDocument(doc.storageKey);
+        if (body) scanVerdict = await (opts.scan ?? scanForMalware)(body);
+      } catch {
+        scanVerdict = "unavailable";
+      }
+      if (leaseLost) return lost;
+      if (scanVerdict === "unavailable") {
+        const released = await db
+          .update(curriculumParseJobs)
+          .set({
+            status: "pending",
+            attempts: due.attempts,
+            lastError: "scanner_unavailable",
+            nextAttemptAt: new Date(now.getTime() + RETRY_BACKOFF_MS[0]!),
+            leaseOwner: null,
+            leaseExpiresAt: null,
+            heartbeatAt: null,
+            updatedAt: new Date(),
+          })
+          .where(holdsLease)
+          .returning({ id: curriculumParseJobs.id });
+        if (released.length === 0) return lost;
+        await db
+          .update(curriculumDocuments)
+          .set({
+            parseStatus: "scan_pending",
+            errorMeta: { code: "av_unavailable", message: "Malware scanner unavailable.", stage: "scan" },
+            updatedAt: new Date(),
+          })
+          .where(eq(curriculumDocuments.id, due.documentId));
+        familyRouteLog.logger.error(
+          { documentId: due.documentId, tenantId: due.tenantId, jobId: due.id },
+          "curriculum malware scan unavailable; parse held",
+        );
+        return { ran: true, jobId: due.id, outcome: "retry", error: "scanner_unavailable" };
+      }
+      await db
+        .update(curriculumDocuments)
+        .set({ malwareScanStatus: scanVerdict, updatedAt: new Date() })
+        .where(eq(curriculumDocuments.id, due.documentId));
+      if (scanVerdict === "infected") {
+        doc.malwareScanStatus = "infected";
+        return await fail("document_infected");
+      }
+    }
 
     await db
       .update(curriculumDocuments)
