@@ -348,9 +348,30 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(unit.pacingStart, JSON.stringify(unit)).toBeTruthy();
     expect(unit.pacingStart <= TODAY && TODAY <= unit.pacingEnd, `${unit.pacingStart}..${unit.pacingEnd} must cover ${TODAY} (${CLASS_TZ})`).toBe(true);
 
-    // Frozen contract B.7: the live payload's key set == the fixture's.
-    const shape = comparableKeyPaths(mappings, FIXTURE_CURRICULUM_VERSION_MAPPINGS);
+    // Frozen contract B.7: the live payload's key set == the fixture's. DV2 added
+    // two review signals beside it; like the family-svc contract test, they are
+    // checked on their own, recomputed from this same payload: the proposed
+    // objectives that wait for confirmation, and the codes the catalogue did not
+    // validate.
+    const { mappingAttention, unverifiedStandards, ...frozenMappings } = mappings;
+    const shape = comparableKeyPaths(frozenMappings, FIXTURE_CURRICULUM_VERSION_MAPPINGS);
     expect(shape.live).toEqual(shape.fixture);
+    const allObjectives = (mappings.units as any[]).flatMap((u) => u.objectives as any[]);
+    const proposedIds = allObjectives
+      .filter((o) => o.mappingStatus === "proposed" && (o.skillRefs as any[]).length > 0)
+      .map((o) => o.id as string);
+    expect(mappingAttention).toEqual({ needsConfirmation: proposedIds.length, objectiveIds: proposedIds });
+    expect(mappingAttention.objectiveIds).toContain(coded.id);
+    const unverifiedCodes = [
+      ...new Set(
+        allObjectives.flatMap((o) =>
+          (o.standards as any[])
+            .filter((st) => st.validationStatus !== "valid" && typeof st.code === "string" && st.code.trim())
+            .map((st) => (st.code as string).trim()),
+        ),
+      ),
+    ].sort((a, b) => a.localeCompare(b));
+    expect(unverifiedStandards).toEqual(unverifiedCodes);
 
     // …and on the LESSON, not just the flags: while the mapping is only
     // proposed, the at-level child's lesson is not bound to (or bridged
@@ -461,7 +482,28 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     // missing — the test still fails (the band is the teacher's whole reason
     // to see the row).
     expect.soft(bridge.deliveryBand, "the bridge cell carries the child's own delivery band").toBe("3");
-    const shape = comparableKeyPaths(body, FIXTURE_TEACHER_OBJECTIVE_COVERAGE);
+    // DV10: a cell with graded evidence also carries `learning`
+    // (ObjectiveCoverageLearning, optional by contract). It is checked on its
+    // own; the rest of the payload keeps the frozen shape.
+    const learningStatuses = ["secure", "developing", "insufficient_evidence"];
+    for (const student of body.students as any[]) {
+      for (const cell of student.cells as any[]) {
+        if (cell.learning === undefined) continue;
+        expect(Object.keys(cell.learning).sort()).toEqual(["gradedAttempts", "independentCorrect", "learningStatus"]);
+        expect(Number.isInteger(cell.learning.gradedAttempts)).toBe(true);
+        expect(Number.isInteger(cell.learning.independentCorrect)).toBe(true);
+        expect(cell.learning.independentCorrect).toBeLessThanOrEqual(cell.learning.gradedAttempts);
+        expect(learningStatuses).toContain(cell.learning.learningStatus);
+      }
+    }
+    const frozenCoverage = {
+      ...body,
+      students: (body.students as any[]).map((st) => ({
+        ...st,
+        cells: (st.cells as any[]).map(({ learning: _learning, ...cell }) => cell),
+      })),
+    };
+    const shape = comparableKeyPaths(frozenCoverage, FIXTURE_TEACHER_OBJECTIVE_COVERAGE);
     expect(shape.live).toEqual(shape.fixture);
 
     // The class view: counts only, never a row (a projector cannot show a child's level).
