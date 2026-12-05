@@ -1,12 +1,14 @@
 /**
- * Lesson journey audit, wave 1 (CC1, CC2), on the served-lesson gate:
+ * Lesson journey audit, wave 1 (CC1-CC3), on the served-lesson gate:
  *
  *   V1  the gate and the WS9 reviewer judge a served lesson against the
  *       contract objective for the served skill, and a generated lesson whose
  *       objective names a different concept is refused as objective_drift;
  *   V2  the reviewer sees the lesson's role toward the class objective and the
  *       teacher's method lines (quoted, as data), and a verdict judged without
- *       that context is never reused for a review that has it.
+ *       that context is never reused for a review that has it;
+ *   V3  AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE runs the same gate measure-only
+ *       in the background, capped per process.
  *
  * LABEL: ci-local-synthetic. Lessons, contracts and reviewer replies are synthetic.
  */
@@ -16,6 +18,7 @@ import type { Lesson } from "@aivo/lesson-shell";
 import type { LessonInstructionContract } from "@aivo/pedagogy";
 import { OBJECTIVE_DRIFT_REASON } from "@aivo/aivo-intelligence-contracts";
 import { redteamReviewVerdicts } from "@aivo/db";
+import { exportMetrics } from "@aivo/observability";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import {
   REVIEWER_TEACHER_METHOD_LINES_MAX,
@@ -25,7 +28,10 @@ import {
 } from "../src/services/redteam-review-agent.js";
 import {
   gateServedShellLesson,
+  lessonShellEnvelopeGateMeasured,
+  measuredGateMaxInFlight,
   objectiveDriftOf,
+  scheduleMeasuredShellGate,
   servedObjectiveContextOf,
 } from "../src/services/served-lesson-gate.js";
 import { classifyServedGateFailure } from "../src/services/lesson-gate-refusal.js";
@@ -391,4 +397,56 @@ test("V2: a verdict judged without the class context is not reused for a review 
   });
   assert.equal(again.telemetry?.verdictSource, "cache_hit");
   assert.equal(client.calls.solve, 2);
+});
+
+/* ------------------------------- V3 ------------------------------------- */
+
+test("V3: the Lesson Shell measure flag and the in-flight cap read their env", () => {
+  assert.equal(lessonShellEnvelopeGateMeasured({}), false);
+  assert.equal(lessonShellEnvelopeGateMeasured({ AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE: "true" }), true);
+  assert.equal(lessonShellEnvelopeGateMeasured({ AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE: "On" }), true);
+  assert.equal(lessonShellEnvelopeGateMeasured({ AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE: "no" }), false);
+  assert.equal(measuredGateMaxInFlight({}), 2);
+  assert.equal(measuredGateMaxInFlight({ AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT: "5" }), 5);
+  assert.equal(measuredGateMaxInFlight({ AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT: "0" }), 2);
+  assert.equal(measuredGateMaxInFlight({ AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT: "99" }), 2);
+});
+
+test("V3: a measured run starts after the caller returns, ignores the serve's abort signal, and caches the verdict", async () => {
+  const db = fakeDb();
+  const client = reviewer();
+  const aborted = new AbortController();
+  aborted.abort();
+  const handle = scheduleMeasuredShellGate(db, { ...base, lesson: lesson(), reviewerClient: client, signal: aborted.signal }, {});
+  assert.equal(handle.scheduled, true);
+  assert.equal(client.calls.solve, 0, "nothing ran on the caller's turn");
+  const result = await handle.done;
+  assert.equal(result?.ok, true, JSON.stringify(result && !result.ok && result.failedGates));
+  assert.equal(db.rows.length, 1, "the verdict is cached for later serves");
+});
+
+test("V3: a measured failure is reported, never thrown", async () => {
+  const client = reviewer({ async judgeRubric() { throw new Error("reviewer_unavailable"); } });
+  const handle = scheduleMeasuredShellGate(fakeDb(), { ...base, lesson: lesson(), reviewerClient: client }, {});
+  const result = await handle.done;
+  assert.equal(result?.ok, false);
+  assert.ok(result && !result.ok && result.failedGates.includes("redteam-review"));
+  assert.match(
+    exportMetrics(),
+    /aivo_lesson_envelope_gate_measured_total\{gate="redteam-review",outcome="failed",path="lesson_shell"\} [1-9]/,
+  );
+});
+
+test("V3: past the in-flight cap a serve is not measured, and the slot frees when a run ends", async () => {
+  const env = { AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT: "1" };
+  const first = scheduleMeasuredShellGate(fakeDb(), { ...base, lesson: lesson(), reviewerClient: reviewer() }, env);
+  const second = scheduleMeasuredShellGate(fakeDb(), { ...base, lesson: lesson(), reviewerClient: reviewer() }, env);
+  assert.equal(first.scheduled, true);
+  assert.equal(second.scheduled, false);
+  assert.equal(await second.done, null);
+  assert.match(exportMetrics(), /aivo_lesson_envelope_gate_measured_total\{gate="none",outcome="skipped_busy",path="lesson_shell"\} [1-9]/);
+  await first.done;
+  const third = scheduleMeasuredShellGate(fakeDb(), { ...base, lesson: lesson(), reviewerClient: reviewer() }, env);
+  assert.equal(third.scheduled, true);
+  await third.done;
 });

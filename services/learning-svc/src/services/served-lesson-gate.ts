@@ -50,6 +50,7 @@ import { conceptFamiliesIn } from "./objective-alignment-gate.js";
 import { authoredLegacyAdvisoryOf, participationGateCheck, studioParticipationCheck } from "./participation-gate.js";
 import { createAiSvcRedteamReviewerClient, reviewerFamilyOf } from "./redteam-reviewer-client.js";
 import { learningRouteLog } from "../lib/route-log.js";
+import { recordEnvelopeGateMeasured } from "../lib/metrics.js";
 
 const UNIFIED_ENVELOPE_GATES_ENV = "AIVO_UNIFIED_ENVELOPE_GATES";
 const REDTEAM_REVIEW_TIMEOUT_ENV = "AIVO_REDTEAM_REVIEW_TIMEOUT_MS";
@@ -197,6 +198,93 @@ export function servedRedteamReviewTimeoutMs(env: NodeJS.ProcessEnv = process.en
  */
 export function studioEnvelopeGateMeasured(env: NodeJS.ProcessEnv = process.env): boolean {
   return ["1", "true", "on"].includes((env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE ?? "").trim().toLowerCase());
+}
+
+/**
+ * Audit V3: with the unified gates off (production), the Lesson Shell runs the
+ * same gate measure-only when this flag is on. The review runs in the
+ * background after the serve decision, so it never blocks or slows a serve:
+ * the verdict is cached per content digest and the outcome is logged.
+ */
+export function lessonShellEnvelopeGateMeasured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return ["1", "true", "on"].includes((env.AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE ?? "").trim().toLowerCase());
+}
+
+const DEFAULT_MEASURED_GATE_MAX_IN_FLIGHT = 2;
+
+/** Background measured reviews allowed at once per process (AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT, 1-16). */
+export function measuredGateMaxInFlight(env: NodeJS.ProcessEnv = process.env): number {
+  const parsed = Number.parseInt(env.AIVO_ENVELOPE_GATE_MEASURE_MAX_IN_FLIGHT?.trim() ?? "", 10);
+  return Number.isFinite(parsed) && parsed >= 1 && parsed <= 16 ? parsed : DEFAULT_MEASURED_GATE_MAX_IN_FLIGHT;
+}
+
+let measuredShellGatesInFlight = 0;
+
+export interface MeasuredShellGateHandle {
+  /** False when the per-process cap was reached and this serve was not measured. */
+  scheduled: boolean;
+  /** Resolves with the gate result (null when skipped or the run threw). */
+  done: Promise<ServedLessonGateResult | null>;
+}
+
+/**
+ * Run the Lesson Shell gate measure-only, in the background. Never throws,
+ * never blocks the caller, and ignores the request's abort signal (the serve
+ * it measures has already been decided). Skips, and says so in the log, when
+ * the in-flight cap is reached.
+ */
+export function scheduleMeasuredShellGate(
+  db: any,
+  input: ServedLessonGateInput,
+  env: NodeJS.ProcessEnv = process.env,
+): MeasuredShellGateHandle {
+  const max = measuredGateMaxInFlight(env);
+  if (measuredShellGatesInFlight >= max) {
+    learningRouteLog.logger.info(
+      { event: "lesson_shell_envelope_gate_measured", outcome: "skipped_busy", requestId: input.requestId ?? null, inFlight: measuredShellGatesInFlight, max },
+      "lesson-shell measured gate skipped: in-flight cap reached",
+    );
+    recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: "skipped_busy" });
+    return { scheduled: false, done: Promise.resolve(null) };
+  }
+  measuredShellGatesInFlight += 1;
+  const { signal: _ignored, ...unsignalled } = input;
+  const done = new Promise<ServedLessonGateResult | null>((resolve) => {
+    setImmediate(() => {
+      gateServedShellLesson(db, unsignalled)
+        .then(
+          (result) => {
+            learningRouteLog.logger.info(
+              {
+                event: "lesson_shell_envelope_gate_measured",
+                outcome: result.ok ? "passed" : "failed",
+                requestId: input.requestId ?? null,
+                contentSource: input.contentSource ?? null,
+                failedGates: result.ok ? [] : result.failedGates,
+                gateTelemetry: result.telemetry ?? null,
+              },
+              result.ok ? "lesson-shell measured gate passed" : "lesson-shell measured gate failed (measure-only; served)",
+            );
+            recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: result.ok ? "passed" : "failed", failedGates: result.ok ? [] : result.failedGates });
+            return result;
+          },
+          (error: unknown) => {
+            learningRouteLog.logger.warn(
+              { event: "lesson_shell_envelope_gate_measured", outcome: "error", requestId: input.requestId ?? null, reviewErrorCode: servedReviewErrorCode(error) },
+              "lesson-shell measured gate threw (measure-only; served)",
+            );
+            recordEnvelopeGateMeasured({ path: "lesson_shell", outcome: "error" });
+            return null;
+          },
+        )
+        .then((result) => {
+          // Free the slot before anyone waiting on `done` resumes.
+          measuredShellGatesInFlight -= 1;
+          resolve(result);
+        });
+    });
+  });
+  return { scheduled: true, done };
 }
 
 const TOOL_BY_KIND: Readonly<Record<string, GeneratedTool>> = {

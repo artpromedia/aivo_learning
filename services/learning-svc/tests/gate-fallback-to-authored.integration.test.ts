@@ -421,3 +421,71 @@ test("Phase A bridge, AIVO_TEST_BRIDGE_AUTHORED_FALLBACK=true: a rejected genera
     assert.equal(session.generationMode, "llm_test_bridge");
   });
 });
+
+/**
+ * Audit V3: the production shape (unified gates off) with
+ * AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE on. The serve is decided exactly as
+ * with the gate off: a lesson the reviewer rejects is still served and its
+ * script is kept. The gate runs after the response, in the background, and
+ * stores its verdict for the measurement.
+ */
+async function measured(flag: string | undefined, run: () => Promise<void>) {
+  const keys = ["AIVO_UNIFIED_ENVELOPE_GATES", "AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE"] as const;
+  const before = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+  try {
+    delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+    if (flag === undefined) delete process.env.AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE;
+    else process.env.AIVO_LESSON_SHELL_ENVELOPE_GATE_MEASURE = flag;
+    await run();
+  } finally {
+    for (const k of keys) {
+      if (before[k] === undefined) delete process.env[k];
+      else process.env[k] = before[k];
+    }
+  }
+}
+
+async function verdictsFor(tenantId: string, waitMs: number): Promise<any[]> {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const rows = await db.select().from(dbmod.redteamReviewVerdicts).where(orm.eq(dbmod.redteamReviewVerdicts.tenantId, tenantId));
+    if (rows.length > 0 || Date.now() >= deadline) return rows;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
+
+test("V3: measure-only serves a lesson the reviewer rejects, keeps its script, and records the verdict in the background", { skip: SKIP }, async () => {
+  await clearSuiteCells();
+  generatedReview = "reject";
+  authoredReview = "pass";
+  await measured("true", async () => {
+    const learner = await seedLearner();
+    const res = await prepare(learner, "req-measure-1");
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.status, "ready");
+    assert.equal(res.body.lesson.title, GENERATED_TITLE, "measure-only never changes what is served");
+    const [session] = await sessionsOf(learner.learnerId);
+    assert.equal(session.contentSource, "generated");
+
+    const verdicts = await verdictsFor(learner.tenantId, 10_000);
+    assert.equal(verdicts.length, 1, "the background review stored its verdict");
+    assert.equal(verdicts[0].outcome, "rejected");
+    const rows = await scriptRows();
+    assert.deepEqual(rows.map((r: any) => r.status), ["active"], "a measured rejection retires nothing");
+  });
+});
+
+test("V3: with the gates off and nothing measured, prepare never calls the reviewer", { skip: SKIP }, async () => {
+  await clearSuiteCells();
+  generatedReview = "pass";
+  authoredReview = "pass";
+  reviewCalls = { generated: 0, authored: 0 };
+  await measured(undefined, async () => {
+    const learner = await seedLearner();
+    const res = await prepare(learner, "req-measure-off-1");
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.deepEqual(reviewCalls, { generated: 0, authored: 0 });
+    assert.equal((await verdictsFor(learner.tenantId, 0)).length, 0);
+  });
+});

@@ -77,6 +77,21 @@ async function withGates<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Audit V3: production shape (unified gates off) with the studio gate measured. */
+async function withMeasuredGate<T>(fn: () => Promise<T>): Promise<T> {
+  const saved = { unified: process.env.AIVO_UNIFIED_ENVELOPE_GATES, measure: process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE };
+  delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+  process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE = "true";
+  try {
+    return await fn();
+  } finally {
+    if (saved.unified === undefined) delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+    else process.env.AIVO_UNIFIED_ENVELOPE_GATES = saved.unified;
+    if (saved.measure === undefined) delete process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE;
+    else process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE = saved.measure;
+  }
+}
+
 async function withIepOutage<T>(fn: () => Promise<T>): Promise<T> {
   await t.h.db.execute(sql`ALTER TABLE iep_goals RENAME TO iep_goals_s8_outage`);
   try {
@@ -149,6 +164,62 @@ test("S8 (a): a reserve lesson the reviewer rejects is never stored", { skip: SK
     }
     assert.equal((await reserveRows(fam.learnerId)).length, 0);
   });
+});
+
+test("V3: with the gates off and the studio gate measured, the fill stores the real verdict as measure-only", { skip: SKIP }, async () => {
+  await withMeasuredGate(async () => {
+    const { fam } = await authorizedReserve("measured-pass");
+    const reviewsBefore = reviewCalls.length;
+    const filled = await fillFor(fam);
+    assert.equal(filled.filled, 1, JSON.stringify(filled));
+    assert.ok(reviewCalls.length > reviewsBefore, "the WS9 reviewer ran during the measured fill");
+    const [row] = await reserveRows(fam.learnerId);
+    const receipts = row.quality_gate_result.gateReceipts;
+    assert.equal(receipts.status, "measured_passed");
+    assert.equal(receipts.mode, "measure_only");
+    assert.equal(receipts.allPassed, true);
+    assert.match(receipts.reviewVerdict.verdictId, /^rtv_/);
+    // Only the enforced gate makes a row count as gated.
+    assert.equal(row.safety_gate_result.passed, false);
+    assert.equal(row.safety_gate_result.status, "measured_passed");
+  });
+});
+
+test("V3: a measured fill the reviewer rejects is still stored, with the failure recorded", { skip: SKIP }, async () => {
+  await withMeasuredGate(async () => {
+    const { fam } = await authorizedReserve("measured-fail");
+    reviewerDown = true;
+    try {
+      const filled = await fillFor(fam);
+      assert.equal(filled.filled, 1, JSON.stringify(filled));
+    } finally {
+      reviewerDown = false;
+    }
+    const [row] = await reserveRows(fam.learnerId);
+    const receipts = row.quality_gate_result.gateReceipts;
+    assert.equal(receipts.status, "measured_failed");
+    assert.equal(receipts.allPassed, false);
+    assert.ok(receipts.failedGates.includes("redteam-review"), JSON.stringify(receipts.failedGates));
+    assert.equal(row.safety_gate_result.passed, false);
+  });
+});
+
+test("V3: with the gates off and nothing measured, the fill does not call the reviewer", { skip: SKIP }, async () => {
+  const saved = { unified: process.env.AIVO_UNIFIED_ENVELOPE_GATES, measure: process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE };
+  delete process.env.AIVO_UNIFIED_ENVELOPE_GATES;
+  delete process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE;
+  try {
+    const { fam } = await authorizedReserve("unmeasured");
+    const reviewsBefore = reviewCalls.length;
+    const filled = await fillFor(fam);
+    assert.equal(filled.filled, 1, JSON.stringify(filled));
+    assert.equal(reviewCalls.length, reviewsBefore);
+    const [row] = await reserveRows(fam.learnerId);
+    assert.equal(row.quality_gate_result.gateReceipts.status, "not_run");
+  } finally {
+    if (saved.unified !== undefined) process.env.AIVO_UNIFIED_ENVELOPE_GATES = saved.unified;
+    if (saved.measure !== undefined) process.env.AIVO_STUDIO_ENVELOPE_GATE_MEASURE = saved.measure;
+  }
 });
 
 test("S8 (b): an unavailable IEP read serves only a reserve row built under the known-good IEP context", { skip: SKIP }, async () => {

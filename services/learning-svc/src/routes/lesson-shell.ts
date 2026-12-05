@@ -30,6 +30,8 @@ import { and, desc, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 import type { LessonEnvelope } from "@aivo/lesson-studio";
 import {
   gateServedShellLesson,
+  lessonShellEnvelopeGateMeasured,
+  scheduleMeasuredShellGate,
   servedObjectiveContextOf,
   unifiedEnvelopeGatesEnabled,
   type ServedLessonGateTelemetry,
@@ -6447,6 +6449,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         requestId: prepareRequestId,
       };
     };
+    if (!unifiedEnvelopeGatesEnabled() && lessonShellEnvelopeGateMeasured()) {
+      // Audit V3: measure-only. The same gate runs in the background on what
+      // is being served; a failure is logged, never refused, and the serve is
+      // not slowed. The verdict is cached per content digest.
+      scheduleMeasuredShellGate(db, shellGateInput());
+    }
     if (unifiedEnvelopeGatesEnabled()) {
       const gate = await gateServedShellLesson(db, shellGateInput());
       gateTelemetry = gate.telemetry ?? null;
