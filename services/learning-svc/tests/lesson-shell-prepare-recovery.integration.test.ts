@@ -395,6 +395,11 @@ test("client disconnect after commit reconciles via GET and POST on a second rep
     assert.equal(reconciled.body.operationState, "ready");
     assert.equal(reconciled.body.replayed, true);
     assert.equal(reconciled.body.sessionId, sid);
+    // The replay names the same source as the first answer (the client labels the lesson from it).
+    assert.ok(first.body.contentSource, "the first answer names its content source");
+    assert.equal(reconciled.body.contentSource, first.body.contentSource);
+    assert.equal(reconciled.body.generationMode, first.body.generationMode);
+    assert.equal(reconciled.body.serveState, first.body.serveState);
 
     // Client also retries POST with the same key on replica B.
     const retried = await injectJson(replicaB, fam.parentToken, "POST", "/api/learning/lesson-shell/prepare", {
@@ -404,6 +409,8 @@ test("client disconnect after commit reconciles via GET and POST on a second rep
     assert.equal(retried.status, 200);
     assert.equal(retried.body.replayed, true);
     assert.equal(retried.body.sessionId, sid);
+    assert.equal(retried.body.contentSource, first.body.contentSource);
+    assert.equal(retried.body.serveState, first.body.serveState);
 
     const sessions = await db
       .select()
@@ -477,6 +484,10 @@ test("cold prepare exceeding interactive budget returns 202 preparing and finish
     assert.equal(settled.body.operationState, "ready");
     assert.equal(settled.body.replayed, true);
     assert.ok(settled.body.sessionId, "settled response must include committed sessionId");
+    // A 202-then-GET client still learns where the lesson came from.
+    assert.equal(settled.body.contentSource, (await db.select().from(dbm.lessonSessions).where(orm.eq(dbm.lessonSessions.id, settled.body.sessionId)))[0].contentSource);
+    assert.ok(settled.body.contentSource, "the settled replay names its content source");
+    assert.ok(settled.body.serveState, "the settled replay names its serve state");
 
     const sessions = await db
       .select()

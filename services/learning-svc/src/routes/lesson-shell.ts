@@ -611,6 +611,31 @@ export function choiceShuffleEnabled(env: NodeJS.ProcessEnv = process.env): bool
 }
 
 /** The envelope render flags this serve's render profile turns on (the keys both contracts share). */
+const SERVED_CONTENT_SOURCES = new Set(["generated", "authored", "authored_variant", "authored_fallback"]);
+
+/**
+ * The serve provenance a replayed prepare answers with, read from the stored
+ * session: the same `contentSource`, `generationMode` and `serveState` the
+ * first answer carried (ADR 0014). A client that lost the first answer and
+ * reconciled through the status GET or a POST retry otherwise had no source
+ * to label the lesson with, and the staging lesson-servability probe read a
+ * reserve-served generated lesson as `contentSource: unknown`. A reserve
+ * session's `serveState: "reserve"` comes from `reserveWireOf`, spread after.
+ */
+function replayServeProvenance(row: { contentSource?: string | null; generationMode?: string | null; qualityGateResult?: unknown }): {
+  contentSource?: string;
+  generationMode?: string;
+  serveState: LessonServeState;
+} {
+  const contentSource = typeof row.contentSource === "string" && SERVED_CONTENT_SOURCES.has(row.contentSource) ? row.contentSource : null;
+  const stored = (row.qualityGateResult as { serveState?: LessonServeState } | null | undefined)?.serveState;
+  return {
+    ...(contentSource ? { contentSource } : {}),
+    ...(row.generationMode ? { generationMode: row.generationMode } : {}),
+    serveState: stored ?? lessonServeState({ contentSource: contentSource as Parameters<typeof lessonServeState>[0]["contentSource"] }),
+  };
+}
+
 function envelopeRenderProfileOf(profile: Record<string, unknown> | null | undefined): Partial<Record<string, boolean>> {
   const keys = ["readAloudAuto", "largeText", "reducedChoices", "chunking", "extraWaitTime", "highContrast", "reducedMotion", "simplifiedCopy", "visualsFirst"];
   return Object.fromEntries(keys.filter((k) => typeof profile?.[k] === "boolean").map((k) => [k, profile![k] as boolean]));
@@ -2550,6 +2575,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
         ...teachingWireForStored(existingShell),
         stepIndex: existingShell.state.stepIndex ?? 0,
+        ...replayServeProvenance(existing as any),
         // A reserve-served session says so on every replay (adult provenance).
         ...reserveWireOf((existing as any).qualityGateResult),
         replayed: true,
@@ -7518,6 +7544,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(existingShell.todayBinding ? { todayBinding: existingShell.todayBinding } : {}),
       ...teachingWireForStored(existingShell),
       stepIndex: existingShell.state.stepIndex ?? 0,
+      ...replayServeProvenance(existing as any),
       ...reserveWireOf((existing as any).qualityGateResult),
     });
   });
