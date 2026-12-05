@@ -67,6 +67,46 @@ export interface EvaluateResult {
   language: string;
   durationMs?: number;
   provenance: ScoringProvenance;
+  /**
+   * Present when the request carried fluency_support (SF5, SL2): accuracy is
+   * judged on the words the child intended, and repetitions and pauses are
+   * reported here instead of lowering any score.
+   */
+  fluencySupport?: { applied: true; repetitions: number };
+}
+
+export interface ScoreOptions {
+  fluencySupport?: boolean;
+}
+
+/**
+ * The words a child who stutters intended: whole-word repetitions ("the the
+ * cat"), part-word repetitions ("c c cat", "ca cat") and sound repetitions
+ * written with hyphens ("c-c-cat") collapse onto the word that follows.
+ */
+export function collapseDisfluencies(words: string[]): { intended: string[]; repetitions: number } {
+  const intended: string[] = [];
+  let repetitions = 0;
+  const expanded = words.map((w) => {
+    const parts = w.split("-").filter(Boolean);
+    if (parts.length < 2) return w;
+    const last = parts[parts.length - 1]!;
+    if (parts.slice(0, -1).every((p) => last.startsWith(p))) {
+      repetitions += parts.length - 1;
+      return last;
+    }
+    return w;
+  });
+  for (let i = 0; i < expanded.length; i++) {
+    const word = expanded[i]!;
+    const next = expanded[i + 1];
+    if (next !== undefined && (word === next || (word.length < next.length && next.startsWith(word)))) {
+      repetitions += 1;
+      continue;
+    }
+    intended.push(word);
+  }
+  return { intended, repetitions };
 }
 
 /**
@@ -260,6 +300,7 @@ export function registerEvaluateRoute(app: FastifyInstance, db: any | null = nul
       let targetText = "";
       let language = "";
       let learnerId = "";
+      let fluencySupport = false;
       let fieldCaptureBuild = "";
       const capture: Record<string, string> = {};
       let clientAborted = Boolean(request.raw.aborted || request.raw.destroyed);
@@ -287,6 +328,9 @@ export function registerEvaluateRoute(app: FastifyInstance, db: any | null = nul
               if (field.fieldname === "targetText") targetText = String(field.value ?? "");
               if (field.fieldname === "language") language = String(field.value ?? "");
               if (field.fieldname === "learnerId") learnerId = String(field.value ?? "").trim();
+              if (field.fieldname === "fluencySupport" || field.fieldname === "fluency_support") {
+                fluencySupport = ["true", "1", "yes"].includes(String(field.value ?? "").trim().toLowerCase());
+              }
               if (field.fieldname === "captureBuild") fieldCaptureBuild = String(field.value ?? "").trim();
               if (["sessionId", "turnId", "captureGeneration"].includes(field.fieldname)) {
                 capture[field.fieldname] = String(field.value ?? "").slice(0, 160);
@@ -414,7 +458,7 @@ export function registerEvaluateRoute(app: FastifyInstance, db: any | null = nul
             );
             return reply.send(buildNotEnoughEvidenceResult(asrResult));
           }
-          const result = scoreAgainstTarget(asrResult, targetText);
+          const result = scoreAgainstTarget(asrResult, targetText, { fluencySupport });
           return reply.send(result);
         }
 
@@ -446,10 +490,18 @@ export function registerEvaluateRoute(app: FastifyInstance, db: any | null = nul
 export function scoreAgainstTarget(
   asrResult: Extract<AsrResult, { status: "ok" }>,
   targetText: string,
+  options: ScoreOptions = {},
 ): EvaluateResult {
   const transcript = asrResult.transcript;
   const targetWords = tokenize(targetText);
-  const heardWords = tokenize(transcript.text);
+  const rawHeard = tokenize(transcript.text);
+  // Under fluency support, judge the words the child intended. A target that
+  // itself repeats a word ("I I I want") keeps its repetitions; only the
+  // child's disfluent repeats are removed.
+  const support = options.fluencySupport === true;
+  const collapsed = support ? collapseDisfluencies(rawHeard) : { intended: rawHeard, repetitions: 0 };
+  const targetRepeats = support ? collapseDisfluencies(targetWords).repetitions : 0;
+  const heardWords = support && targetRepeats === 0 ? collapsed.intended : rawHeard;
 
   // Red-team HW-07: a target the tokenizer cannot represent (non-Latin
   // scripts, symbol-only text) previously fell through to a DEFAULT 70 —
@@ -494,6 +546,7 @@ export function scoreAgainstTarget(
   return {
     transcript: transcript.text,
     scores: { pronunciation, fluency, perWord },
+    ...(support ? { fluencySupport: { applied: true as const, repetitions: collapsed.repetitions } } : {}),
     degraded: false,
     state: "live",
     scoringGrade: LIVE_SCORING_METHOD.grade,
