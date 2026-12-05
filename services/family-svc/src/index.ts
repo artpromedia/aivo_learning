@@ -390,6 +390,32 @@ async function start() {
   let pacingTimer = setTimeout(pacingSweep, PACING_RETRY_SWEEP_MS + Math.floor(Math.random() * 15000));
   pacingTimer.unref();
 
+  const { sweepCurriculumSourceFallbackSignals } = await import("./lib/curriculum-source-fallback-signals.js");
+  const CURRICULUM_SOURCE_SIGNAL_SWEEP_MS = 7 * 24 * 60 * 60 * 1000;
+  const curriculumSourceSignalSweep = async () => {
+    try {
+      const result = await sweepCurriculumSourceFallbackSignals((app as any).db, {
+        log: logger,
+      });
+      if (result.signals > 0) {
+        logger.info(result, "curriculum source fallback signals swept");
+      }
+    } catch (err) {
+      logger.warn({ err: (err as Error).message }, "curriculum source fallback signal sweep failed");
+    } finally {
+      curriculumSourceSignalTimer = setTimeout(
+        curriculumSourceSignalSweep,
+        CURRICULUM_SOURCE_SIGNAL_SWEEP_MS + Math.floor(Math.random() * 15 * 60 * 1000),
+      );
+      curriculumSourceSignalTimer.unref();
+    }
+  };
+  let curriculumSourceSignalTimer = setTimeout(
+    curriculumSourceSignalSweep,
+    CURRICULUM_SOURCE_SIGNAL_SWEEP_MS + Math.floor(Math.random() * 15 * 60 * 1000),
+  );
+  curriculumSourceSignalTimer.unref();
+
   // Planning-assistant session TTL sweep (WS17): open sessions past their
   // expiry transition to terminal EXPIRED (routes already fail closed on
   // touch — this keeps the open set honest between touches). Cheap no-op

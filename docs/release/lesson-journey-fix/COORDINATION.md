@@ -123,7 +123,7 @@ Ask the lead for a number before writing a migration.
 | DV8 | R6 (hub) | Devin | 4 | done | `8d64f262a` |
 | DV9 | S2 | Devin | 2 | done | `632d91541` |
 | DV10 | I2 (coverage data) | Devin | 3 | done | `281c3a3e1` |
-| DV11 | I3 | Devin | 3 | todo (DV10, CX7 done) | |
+| DV11 | I3 | Devin | 3 | done | `9600aefcb` |
 | DV12 | I4 | Devin | 1 | done | `242b54f8b` |
 | DV13 | S3 (content) | Devin | 3 | done | `4f22b32e2` |
 | AG1 | S1 (Today) | Antigravity | 2 | todo (CC5 done) | |
@@ -641,3 +641,18 @@ Append-only, newest last. Each entry: author, time (UTC), commits, commands run 
   - CI runs `( cd services/brain-svc && python -m mypy )` with mypy 2.3.0.
 - The ai-svc `LESSON_SHELL_PINS` request from the earlier CI entry is also still open.
 - Other failures on `2d14f516` and `b32056f4` (`verify`, `verify-test`, `verify-build`, `security-gate`, `db-certification*`, `billing-integration`, the mobile e2e jobs) are aggregate jobs whose sub-jobs were cancelled when a newer head was pushed. `seed-preflight` and `mobile-e2e-verdict` also fail on `main` with the same `lesson_generation_unavailable` error. The lead now holds pushes so one full run can finish.
+
+### Devin, 2026-12-05, DV11 implementation
+
+- Service commits:
+  - `54ba71ccb` — learning-svc class-objective status producer.
+  - `0e2d4d4fc` — family-svc curriculum-source fallback sweep.
+  - `9600aefcb` — recommendation-svc informational cards and rules.
+- Learning-svc exports `produceClassObjectiveStatusSignals(db, { classroomId, weekOf, subject? })`. It builds the DV10 cells only for the class's weekly-plan or syllabus-unit objectives, skips `not_started`, strips classmate names, codes, filenames and sensitive IEP/diagnostic text, and sends type/learner/subject/objective/week-scoped idempotent signals. **Lead wiring request:** register a weekly job for each classroom/week and an objective-change trigger, both calling this exact function with `db` and `{ classroomId, weekOf, subject? }`; learning-svc `src/index.ts` was not changed.
+- Family-svc derives fallback signals from the hub's `deriveState` and resolver context: `LABEL_ONLY` → `label_only`, `STANDARDS_STAND_IN` → `stand_in`, explicit `FALLBACK`/`NO_MATCH` evidence → `grade_level_fallback`, and unconfirmed teacher-plan mappings → `unmapped_objectives` with a count. `ALIGNMENT_UNVERIFIED` and absent honesty produce no signal. `schoolEnrolled` uses the shared DV3 enrollment check, including active classroom enrollment and accepted teacher links from both tables. The weekly sweep is jittered and unref'd; no publish/mapping-confirmation trigger was added.
+- **DV11 → AG8:** the recommendation types are `class_objective_update` and `curriculum_setup_needed`. Parent cards render title and `parentSummary` (plus a scalar proposed-change row when present); teacher cards render title and `teacherSummary` with parent-summary fallback, plus worded confidence. Class-objective cards target parents and teachers. Curriculum cards target parents and add teachers only when `schoolEnrolled`; no learner audience or learner summary is generated. Curriculum copy asks the teacher to map objectives for school-enrolled learners and to set up a home curriculum otherwise. Both types are informational only: accept/amend return 409 and apply handlers fail closed.
+- Verification:
+  - Learning objective-coverage tests: **9 passed, 0 failed**; learning-svc typecheck passed.
+  - Family targeted Postgres test: **1 passed**. Final full family-svc suite: **1,194 tests; 1,188 passed, 6 skipped, 0 failed**. Three OCR tests skipped because host `tesseract`/`pdftoppm` are unavailable; three live-ClamAV tests are intentionally skipped. The fixed B16 learner and parent-link rows were cleaned before the final run and again afterward; `lj_devin` remains running.
+  - Recommendation-svc suite: **221 passed, 103 skipped, 0 failed**. Family-svc and recommendation-svc builds passed.
+  - `pnpm --filter @aivo/api-client run api:check`: passed; generated outputs matched. Generation logged local missing-service-config warnings and skipped dev pack-store seeding.

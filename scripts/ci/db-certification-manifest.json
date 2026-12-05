@@ -266,6 +266,10 @@
           "minCases": 2
         },
         {
+          "file": "test/curriculum-source-fallback-signals.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/curriculum-unit-material.test.ts",
           "minCases": 4
         },

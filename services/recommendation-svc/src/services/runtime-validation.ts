@@ -29,6 +29,8 @@ export const PROFILE_RECOMMENDATION_TYPES = [
   "language_support_change",
   "rebaseline_request",
   "teacher_review_request",
+  "class_objective_update",
+  "curriculum_setup_needed",
 ] as const satisfies readonly ProfileRecommendationType[];
 type _CoversUnion =
   Exclude<ProfileRecommendationType, (typeof PROFILE_RECOMMENDATION_TYPES)[number]> extends never

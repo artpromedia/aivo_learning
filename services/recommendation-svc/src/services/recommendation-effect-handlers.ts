@@ -132,6 +132,9 @@ export function applyRecommendation(
         // These types do not mutate the Brain directly; they create a task
         // record handled elsewhere.
         break;
+      case "class_objective_update":
+      case "curriculum_setup_needed":
+        return { status: "FAILED", reason: "Informational recommendation has no apply effect" };
       default: {
         return { status: "FAILED", reason: `Unsupported effect type: ${recommendation.type}` };
       }
