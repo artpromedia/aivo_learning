@@ -16,6 +16,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from fastapi import HTTPException
 
 from ai_svc.routes.homework import AdaptRequest, adapt_homework_route
 from ai_svc.vision.homework_adapter import _SUPPORT_COMMUNICATION_MODES, adapt_homework
@@ -101,6 +102,40 @@ async def test_homework_adapt_resolves_topic_exclusions_for_the_system_prompt(
         assert "## Learner content exclusions" not in system_prompt
     assert discarded not in system_prompt
     assert "UNVALIDATED_TOPIC" not in system_prompt
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("source", "adapted"),
+    [
+        ("What is 3/4 + 1/8?", "At lunch, what is 3/4 + 1/8?"),
+        ("At lunch, what is 3/4 + 1/8?", None),
+    ],
+)
+async def test_homework_adapt_refuses_excluded_model_output_and_original_fallback(source, adapted):
+    candidate = (
+        {"adapted_problems": [{"problem_number": 1, "original": source, "adapted": adapted}]}
+        if adapted
+        else {}
+    )
+    with patch(
+        "ai_svc.vision.homework_adapter.generate_completion",
+        new=AsyncMock(return_value={"content": json.dumps(candidate)}),
+    ) as mock_gen, pytest.raises(HTTPException) as refused:
+        await adapt_homework_route(
+            AdaptRequest(
+                extracted_problems=[{"number": 1, "problem_text": source}],
+                brain_context=_brain_context({"grade_band": "5"}),
+                support_context={"content_exclusions": ["food_and_eating"]},
+            )
+        )
+
+    assert refused.value.status_code == 503
+    assert refused.value.detail["error"]["code"] == "generation_support_denied"
+    assert refused.value.detail["error"]["reasonCodes"] == ["content_exclusions"]
+    assert "At lunch" not in str(refused.value.detail)
+    assert "Governed presentation requirements" in mock_gen.call_args.kwargs["system_prompt"]
+    assert mock_gen.await_count == 1
 
 
 # --------------------------------------------------------------------------- #

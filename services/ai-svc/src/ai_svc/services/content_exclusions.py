@@ -13,15 +13,20 @@ _CONTENT_TOPIC_LABELS = {
 }
 
 
-def content_exclusion_instruction(support_context: object) -> str:
-    """A fixed instruction suitable for a Studio ``context.supports`` entry."""
+def content_exclusion_codes(support_context: object) -> tuple[str, ...]:
+    """Read only the closed topic codes, in canonical policy order."""
     if not isinstance(support_context, dict):
-        return ""
+        return ()
     exclusions = support_context.get("content_exclusions")
     if not isinstance(exclusions, list):
-        return ""
+        return ()
     codes = {code for code in exclusions if isinstance(code, str)}
-    labels = [label for code, label in _CONTENT_TOPIC_LABELS.items() if code in codes]
+    return tuple(code for code in _CONTENT_TOPIC_LABELS if code in codes)
+
+
+def content_exclusion_instruction(support_context: object) -> str:
+    """A fixed instruction suitable for a Studio ``context.supports`` entry."""
+    labels = [_CONTENT_TOPIC_LABELS[code] for code in content_exclusion_codes(support_context)]
     if not labels:
         return ""
     return (

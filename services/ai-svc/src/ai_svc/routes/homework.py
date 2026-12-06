@@ -22,6 +22,7 @@ from ..services.budget_caps import (
     tenant_budget_required_envelope,
 )
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
+from ..services.generation_support import GENERATION_SUPPORT_GATES, GenerationSupportDenied
 from ..services.homework_answer_withholding import (
     OUTCOME_BLOCK,
     OUTCOME_PASS,
@@ -182,7 +183,7 @@ def _problem_entry_fields(p: Any, position: int, adaptation_stale: bool) -> tupl
 LOCAL_INTEGRITY_POLICY_VERSION = VALIDATOR_VERSION
 
 _SURFACE = "homework_chat"
-_HARD_GATES = frozenset({"safety", "pii_leak"})
+_HARD_GATES = frozenset({"safety", "pii_leak"}) | GENERATION_SUPPORT_GATES
 
 _READABILITY_CORRECTION = (
     "## READING LEVEL CORRECTION (previous reply rejected)\n"
@@ -740,6 +741,8 @@ async def adapt_homework_route(body: AdaptRequest):
         return result.to_dict()
     except TenantBudgetRequired as e:
         raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
+    except GenerationSupportDenied as e:
+        raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
     except SelfHostedUnavailable as e:
         # Model policy: homework adaptation runs only on AIVO's own models.
         raise HTTPException(status_code=503, detail={"error": e.envelope()}) from e
@@ -1144,6 +1147,7 @@ async def homework_chat(body: HomeworkChatRequest):
             sensory_profile=body.brain_context.get("sensory_profile"),
             accommodations=body.brain_context.get("active_accommodations"),
             access_plan=access_plan,
+            support_context=prompt_brain.get("support_context"),
             tutor_sku=body.tutor_sku,
             model_used=result.get("model"),
             learner_id=body.brain_context.get("learner_id") or body.learner_id,

@@ -1521,6 +1521,29 @@ def test_text_above_the_reading_level_is_a_quality_mismatch_with_no_hidden_retry
     assert "botanical" not in res.text
 
 
+def test_studio_refuses_a_generated_topic_the_support_context_excludes(monkeypatch):
+    def change(lesson):
+        lesson["steps"][0]["prompt"] = "The table shows three lunch options."
+
+    client, captured = _client(monkeypatch, reply=_changed("growth-table", change))
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(support_context={"content_exclusions": ["food_and_eating"]}),
+    )
+    assert response.status_code == 502, response.text
+    error = _studio_error(response)
+    assert error["code"] == "lesson_studio_quality_mismatch"
+    assert {"path": "$", "rule": "content_exclusions"} in error["studio"]["violations"]
+    gate = next(
+        rule for rule in error["studio"]["quality_gate"]["gates"]
+        if rule["gate"] == "content_exclusions"
+    )
+    assert gate["details"] == {"reason_codes": ["food_and_eating"]}
+    assert "lunch options" not in response.text
+    assert captured["system"] == REFERENCE["system"]
+    assert captured["calls"] == 1 and captured["audits"] == []
+
+
 def test_the_reading_level_is_the_more_protective_of_the_two_inputs():
     grade_4 = studio.resolve_reading_level(
         "Grade 4", reading_demand="6", reading_demand_source="reading_demand"
