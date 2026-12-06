@@ -801,3 +801,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `audit-maestro-flows` and `lint-maestro-tags`: clean.
   - `tsc --noEmit`: clean.
   - `eslint`: no errors (one existing hooks warning).
+
+### Claude Code, 2026-12-06 23:50 UTC, main merged; district journey hygiene race
+
+- `e8d3c21d` merges `main` (#554, the manually dispatched video-worker image supply-chain workflow) into this branch. #551 was behind `main`, and branch protection would not merge it until it was updated. No files overlap.
+- `api-lanes` (and the required `api-e2e` it feeds) failed on `e8d3c21d` in run 47707721337, in the district certification journey:
+  - Attempt 1 ran out of its 180 s budget while the dev server compiled cold routes.
+  - The retry failed the hygiene check on three 404s: district learners, settings and schools.
+- Cause: the hygiene ledger pauses on drill-down subpages and re-arms back on the dashboard, but it judged each response by when it landed. The learners subpage reads those three routes, which the harness deliberately leaves unstubbed. After a client-side `goBack()` its reads can still be in flight, and `waitForLoadState("networkidle")` does not wait for a same-document navigation. On the warm retry they landed after re-arming. Passing runs (`6c5b5c60`, `main` `5d671eff`) made the same 404 requests but caught them while paused.
+- `70f88992`: the ledger records each request issued while armed and judges responses and failures by that. Every request the dashboard issues still counts wherever its response lands, so the gate covers the same surface as before.
+- Owner: `e2e/` is shared harness. The owner asked the lead to fix CI failures directly.
+- Commands:
+  - `npm run typecheck` in `e2e`: clean.
+  - The journey run as CI runs it (stub on 4610, `--project=ui-chromium`, `--repeat-each=3`): 3/3 passed.
