@@ -1,6 +1,7 @@
 import json
 import uuid
 from datetime import UTC, datetime
+from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
@@ -9,7 +10,8 @@ from sqlalchemy.orm import Session
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import RecommendationCreate, RecommendationResolve
-from brain_svc.services.recommendation_generator import generate_for_learner
+from brain_svc.services.access_control import verify_learner_access
+from brain_svc.services.recommendation_generator import collect_support_review_candidates, generate_for_learner
 
 router = APIRouter()
 
@@ -27,12 +29,29 @@ async def generate_recommendations(
 ):
     """Run the automatic recommendation generator for one learner.
 
-    This inspects causal_analyses, iep_profiles, assessment_attempts and
+    This inspects causal analyses, canonical accommodations, assessment attempts and
     iep_goals, then emits new PENDING brain_recommendations rows for any
     signal that does not already have a pending recommendation. Safe to
     call repeatedly — duplicates are skipped via a payload-based dedup key.
     """
+    verify_learner_access(db, auth, learner_id)
     return generate_for_learner(db, learner_id)
+
+
+@router.get("/{learner_id}/support-review-candidates")
+def support_review_candidates(
+    learner_id: UUID,
+    tenant_id: UUID,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """Source signals for the governed recommendation pipeline."""
+    if auth.role != "service" or (auth.tenant_id and auth.tenant_id != str(tenant_id)):
+        raise HTTPException(status_code=403, detail="Learner support review requires tenant-scoped service access")
+    result = collect_support_review_candidates(db, str(learner_id), str(tenant_id))
+    if result is None:
+        raise HTTPException(status_code=404, detail="Learner not found")
+    return result
 
 @router.post("/")
 async def create_recommendation(request: RecommendationCreate, db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):

@@ -10,7 +10,7 @@ Evidence sources:
   - assessment_attempts (rebaseline triggers, mastery deltas)
   - brain_states.mastery_levels (delta vs latest snapshot → tutor suggestion)
   - iep_goals (status met → iep_goal_met; stale → iep_refresh)
-  - iep_profiles.accommodations vs brain_states.active_accommodations
+  - in-force IEP/504 accommodations vs brain_states.active_accommodations
     (missing accommodation → accommodation_add)
   - brain_insights from teachers/therapists (curriculum_shift / path_adjustment)
 
@@ -25,11 +25,14 @@ from __future__ import annotations
 import json
 import uuid
 from collections.abc import Iterable
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+from brain_svc.models.database import bind_tenant
+from brain_svc.services.calendar_resolution import is_term_school_day, resolve_effective_calendar
 
 
 def _utcnow() -> datetime:
@@ -170,40 +173,32 @@ def _accommodation_gap_recommendations(
     brain = db.execute(
         text(
             "SELECT active_accommodations FROM brain_states "
-            "WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"
+            "WHERE learner_id = :lid AND tenant_id = :tid ORDER BY version DESC LIMIT 1"
         ),
-        {"lid": learner_id},
+        {"lid": learner_id, "tid": tenant_id},
     ).mappings().first()
-    iep = db.execute(
-        text(
-            "SELECT accommodations FROM iep_profiles "
-            "WHERE learner_id = :lid ORDER BY created_at DESC LIMIT 1"
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
-    if not brain or not iep:
+    if not brain:
         return []
 
     active = _json(brain.get("active_accommodations")) or []
-    iep_accs = _json(iep.get("accommodations")) or []
-    if not isinstance(active, list) or not isinstance(iep_accs, list):
+    if not isinstance(active, list):
         return []
     active_set = {str(a).strip().lower() for a in active}
+    accommodations = _canonical_accommodations(db, learner_id, tenant_id, _utcnow().date())
 
     created: list[str] = []
-    for acc in iep_accs:
-        name = str(acc).strip()
-        if not name:
+    for accommodation in accommodations:
+        name = accommodation["name"].strip()
+        if not name or name.lower() in active_set:
             continue
-        if name.lower() in active_set:
-            continue
+        plan_label = "IEP" if accommodation["plan_type"] == "iep" else "Section 504 plan"
         payload = {
             "targetTable": "brain_states",
             "targetField": "active_accommodations",
             "accommodation": name,
             "currentValue": None,
             "proposedValue": name,
-            "reason": "Accommodation present on IEP but not active on brain",
+            "reason": f"Accommodation on the active {plan_label} is missing from current supports",
             "requiresParentApproval": True,
         }
         if _dedup_key("accommodation_add", payload) in existing:
@@ -214,15 +209,150 @@ def _accommodation_gap_recommendations(
             tenant_id=tenant_id,
             rec_type="accommodation_add",
             title=f"Add accommodation: {name}",
-            description="This accommodation is on your child's IEP but not yet active.",
+            description=f"This accommodation is on your child's {plan_label} and needs a support review.",
             payload=payload,
-            evidence={"source": "iep_profile"},
-            source_signals=["iep_profiles.accommodations"],
+            evidence={"planId": str(accommodation["plan_id"]), "versionId": str(accommodation["version_id"])},
+            source_signals=["sped_accommodations"],
             confidence=0.9,
         )
         created.append(rec_id)
         existing.add(_dedup_key("accommodation_add", payload))
     return created
+
+
+def _canonical_accommodations(db: Session, learner_id: str, tenant_id: str, as_of: date):
+    """Read the version in force per plan type. A scheduled amendment leaves
+    the previously activated version in force until the change takes effect.
+    """
+    return db.execute(text("""
+        WITH versions AS (
+            SELECT v.id, v.plan_id, p.plan_type, v.version_number, v.activated_at,
+                   p.lifecycle_state, v.state, v.effective_start, v.effective_end,
+                   (p.lifecycle_state NOT IN ('archived', 'superseded')
+                    AND v.state = 'active'
+                    AND (p.active_version_id = v.id OR p.active_version_id IS NULL)) AS head
+            FROM sped_iep_plans p
+            JOIN sped_iep_versions v
+              ON v.plan_id = p.id AND v.learner_id = p.learner_id AND v.tenant_id = p.tenant_id
+            WHERE p.tenant_id = :tid AND p.learner_id = :lid
+              AND p.plan_type IN ('iep', 'section_504')
+        ), in_force AS (
+            SELECT DISTINCT ON (plan_type) id, plan_id, plan_type
+            FROM versions v
+            WHERE (v.effective_start IS NULL OR v.effective_start <= :as_of)
+              AND (v.effective_end IS NULL OR v.effective_end >= :as_of)
+              AND (v.head OR (
+                  v.state = 'superseded' AND v.lifecycle_state <> 'archived'
+                  AND EXISTS (
+                      SELECT 1 FROM versions scheduled
+                      WHERE scheduled.plan_type = v.plan_type AND scheduled.head
+                        AND scheduled.effective_start > :as_of
+                        AND scheduled.activated_at > v.activated_at
+                  )
+              ))
+            ORDER BY plan_type, head DESC, activated_at DESC NULLS LAST, version_number DESC, id
+        )
+        SELECT a.name, a.plan_id, a.version_id, v.plan_type
+        FROM in_force v
+        JOIN sped_accommodations a ON a.plan_id = v.plan_id AND a.version_id = v.id
+        WHERE a.tenant_id = :tid AND a.learner_id = :lid
+        ORDER BY v.plan_type, a.created_at, a.id
+    """), {"lid": learner_id, "tid": tenant_id, "as_of": as_of}).mappings().all()
+
+
+def _short_recheck_reason(calendar: dict, last_session: date, today: date) -> str | None:
+    if last_session >= today:
+        return None
+    for interval in calendar.get("breaks", []):
+        if interval.get("kind") == "summer" and (
+            last_session <= date.fromisoformat(interval["start_date"])
+            and date.fromisoformat(interval["end_date"]) < today
+        ):
+            return "after_summer_break"
+
+    day = last_session + timedelta(days=1)
+    school_days = 0
+    while day < today and school_days <= 21:
+        school_days += is_term_school_day(calendar, day)
+        day += timedelta(days=1)
+    return "after_21_school_days" if school_days > 21 else None
+
+
+def _last_session_recheck(db: Session, learner_id: str, tenant_id: str, today: date):
+    last = db.execute(text("""
+        SELECT max(completed_at) FROM lesson_sessions
+        WHERE tenant_id = :tid AND learner_id = :lid AND status = 'COMPLETED'
+    """), {"lid": learner_id, "tid": tenant_id}).scalar()
+    if last is None or last.date() >= today:
+        return None
+    calendar = resolve_effective_calendar(db, learner_id)
+    reason = _short_recheck_reason(calendar, last.date(), today) if calendar else None
+    return {"reason": reason, "lastSessionAt": last.isoformat()} if reason else None
+
+
+_REVIEW_FIELDS = {
+    "communication": {"speechOptional", "fluencySupport", "speechIntelligibilitySupport"},
+    "access": {"confirmBeforeSubmit"},
+    "sensory": {"photosensitive", "lowStimulation", "tactileOutput"},
+    "energy": {"fatigueSensitive"},
+}
+
+
+def collect_support_review_candidates(db: Session, learner_id: str, tenant_id: str) -> dict | None:
+    """Read candidates for the v2 owner to review, with no profile mutation.
+
+    Compare newer governed observations with the persisted revision. Academic
+    evidence is subject-keyed and must come from a measured baseline. Return
+    its reference for review rather than treating a source value as placement.
+    """
+    bind_tenant(db, tenant_id)
+    params = {"lid": learner_id, "tid": tenant_id}
+    learner = db.execute(text("""
+        SELECT support_profile, support_profile_version, support_profile_updated_at
+        FROM learners WHERE tenant_id = :tid AND id = :lid
+    """), params).mappings().one_or_none()
+    if learner is None:
+        return None
+
+    profile = learner["support_profile"] or {}
+    changes = []
+    if profile:
+        evidence = db.execute(text("""
+            SELECT DISTINCT ON (axis, field) id, axis, field, value, source
+            FROM learner_support_evidence
+            WHERE tenant_id = :tid AND learner_id = :lid AND recorded_at > :last_update
+            ORDER BY axis, field, recorded_at DESC, id DESC
+        """), {**params, "last_update": learner["support_profile_updated_at"]}).mappings()
+        for row in evidence:
+            axis, field = row["axis"], row["field"]
+            value = row["value"]
+            current = (profile.get(axis) or {}).get(field) if axis in {*_REVIEW_FIELDS, "academic"} else None
+            if axis == "academic" and row["source"] == "baseline" and isinstance(value, dict):
+                if value != current:
+                    changes.append({"axis": axis, "subject": field, "evidenceId": str(row["id"])})
+            elif field in _REVIEW_FIELDS.get(axis, ()) and row["source"] in {"iep", "care_team"}:
+                # Suggested additions only. Continuing or removing a governed
+                # accommodation requires its own plan decision.
+                if value is True and current is not True:
+                    changes.append({"axis": axis, "field": field, "proposedValue": True, "evidenceId": str(row["id"])})
+
+    return {
+        "learnerId": learner_id,
+        "tenantId": tenant_id,
+        "profileRevision": learner["support_profile_version"],
+        "requiresParentApproval": True,
+        "changes": changes,
+        "activePlanAccommodations": [
+            {
+                "name": row["name"],
+                "planType": row["plan_type"],
+                "planId": str(row["plan_id"]),
+                "versionId": str(row["version_id"]),
+            }
+            for row in _canonical_accommodations(db, learner_id, tenant_id, _utcnow().date())
+        ],
+        "shortRecheck": _last_session_recheck(db, learner_id, tenant_id, _utcnow().date()),
+    }
 
 
 def _rebaseline_recommendations(
@@ -246,36 +376,46 @@ def _rebaseline_recommendations(
         ),
         {"lid": learner_id},
     ).mappings().first()
-    if not baseline or not brain:
+    if not brain:
         return []
     if brain.get("approval_status") != "approved":
         return []
-    age = _utcnow() - baseline["created_at"]
-    if age < timedelta(days=180):
-        return []
-    payload = {
-        "targetTable": "brain_states",
-        "targetField": "functioning_level_profile",
-        "currentValue": None,
-        "proposedValue": "rebaseline",
-        "reason": f"Last baseline completed {age.days} days ago",
-        "requiresParentApproval": True,
-    }
     if "rebaseline" in existing:
         return []
+    recheck = _last_session_recheck(db, learner_id, tenant_id, _utcnow().date())
+    if recheck:
+        title = "A short check-in after time away"
+        description = "A short check-in can help confirm which learning supports still fit."
+        evidence = recheck
+        source_signals = ["lesson_sessions", "school_calendars"]
+    else:
+        if not baseline:
+            return []
+        age = _utcnow() - baseline["created_at"]
+        if age < timedelta(days=180):
+            return []
+        title = "Time for a fresh baseline assessment"
+        description = f"It's been {age.days} days since the last baseline."
+        evidence = {"lastBaselineAt": baseline["created_at"].isoformat(), "ageDays": age.days}
+        source_signals = ["assessment_attempts"]
+    payload = {
+        "targetTable": "assessment_attempts",
+        "targetField": "type",
+        "currentValue": None,
+        "proposedValue": "short_recheck" if recheck else "rebaseline",
+        "reason": description,
+        "requiresParentApproval": True,
+    }
     rec_id = _insert(
         db,
         learner_id=learner_id,
         tenant_id=tenant_id,
         rec_type="rebaseline",
-        title="Time for a fresh baseline assessment",
-        description=(
-            f"It's been {age.days} days since the last baseline. A new check-in "
-            "will keep the learning path matched to current ability."
-        ),
+        title=title,
+        description=description,
         payload=payload,
-        evidence={"lastBaselineAt": baseline["created_at"].isoformat(), "ageDays": age.days},
-        source_signals=["assessment_attempts"],
+        evidence=evidence,
+        source_signals=source_signals,
         confidence=0.7,
     )
     existing.add("rebaseline")
