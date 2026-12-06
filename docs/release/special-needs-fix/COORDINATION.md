@@ -1402,7 +1402,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
 | DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | requested | |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
-| DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | requested (Codex 23:34) | |
+| DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | (see handoff) |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |

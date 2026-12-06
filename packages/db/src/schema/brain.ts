@@ -25,6 +25,15 @@ export const brainSeedTemplates = pgTable("brain_seed_templates", {
   version: integer("version").notNull().default(1),
   /** Per-subject BKT priors the model cold-starts from (versioned with the template). */
   ktPriors: jsonb("kt_priors").default({}),
+  /**
+   * DB-16 (migration 0482): `legacy_level` marks the retired per-level seeds
+   * (kept for lineage and D12 amendments); `support_profile_v1` marks seeds
+   * that are the same for every level. The database requires a
+   * `support_profile_v1` row to carry the full academic domains and tutors,
+   * no accommodations, no curriculum focus and no priors, and refuses any
+   * other row at or above a level's neutral version. Rows are never updated.
+   */
+  seedGeneration: varchar("seed_generation", { length: 32 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
