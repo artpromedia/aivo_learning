@@ -33,12 +33,12 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
   const gate = async (request: any, reply: any, claims: any) => {
     const { learnerId } = request.params as { learnerId: string };
     if (String(claims.role).toUpperCase() !== "PARENT" || !isUuid(learnerId)) {
-      reply.code(403).send({ error: "FORBIDDEN" });
+      reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
       return null;
     }
     const learner = await ownLearner(db, learnerId, claims.sub, claims.tenantId);
     if (!learner) {
-      reply.code(403).send({ error: "FORBIDDEN" });
+      reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
       return null;
     }
     return { claims, learner };
@@ -120,13 +120,13 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
   app.put("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN" });
+    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
     return change(request, reply, "set", claims);
   });
   app.delete("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN" });
+    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
     return change(request, reply, "cleared", claims);
   });
 }

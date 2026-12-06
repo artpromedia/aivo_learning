@@ -32,7 +32,7 @@ export async function registerDailySheetRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId, sheetDate } = request.params as { learnerId: string; sheetDate: string };
     const learner = await ownLearner(learnerId, claims);
-    if (!learner) return reply.code(403).send({ error: "FORBIDDEN" });
+    if (!learner) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
     if (!DAY.test(sheetDate) || Number.isNaN(Date.parse(sheetDate))) return reply.code(400).send({ error: "invalid_date" });
     const entries = (request.body as { entries?: unknown })?.entries;
     const valid =
@@ -70,7 +70,7 @@ export async function registerDailySheetRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     const learner = await ownLearner(learnerId, claims);
-    if (!learner) return reply.code(403).send({ error: "FORBIDDEN" });
+    if (!learner) return reply.code(403).send({ error: "FORBIDDEN", code: "policy.denied_no_grant" });
     const q = request.query as { from?: string; to?: string };
     const conds = [eq(homeSchoolDailySheets.tenantId, learner.tenantId), eq(homeSchoolDailySheets.learnerId, learner.id)];
     if (q.from && DAY.test(q.from)) conds.push(gte(homeSchoolDailySheets.sheetDate, q.from));
