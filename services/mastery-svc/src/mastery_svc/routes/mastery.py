@@ -41,10 +41,11 @@ from mastery_svc.models.schemas import (
     ObserveResponse,
     SkillMastery,
 )
+from mastery_svc.models.tables import LearnerSkillMastery
 from mastery_svc.services import mastery_store, memory_store, retention
 from mastery_svc.services.banding import delivery_level_from_theta, target_difficulty_for_p
 from mastery_svc.services.memory_store import TenantScopeViolation
-from mastery_svc.services.skill_registry import UnknownSkillId
+from mastery_svc.services.skill_registry import UnknownSkillId, reading_component
 from mastery_svc.services.theta_reconciliation import reconcile_learner_thetas
 
 router = APIRouter()
@@ -94,6 +95,11 @@ def observe(
     require_service_caller(claims, "mastery observations are internal (service token required)")
     try:
         row, duplicate = mastery_store.observe(db, req)
+    except mastery_store.ReadAloudDecodingEvidence as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=api_error("validation-failed", "read-aloud target cannot measure print decoding"),
+        ) from exc
     except UnknownSkillId as exc:
         # Enforce mode (GL-A6-5): a new row may not be minted for a skill the
         # catalogue does not know. Contract envelope, not free text.
@@ -202,6 +208,25 @@ def theta_reconciliation(
     /{learner_id}/{skill_id} catch-all so the path is not swallowed."""
     require_learner_read(claims, learner_id)
     return reconcile_learner_thetas(db, learner_id)
+
+
+@router.get("/{learner_id}/reading-evidence")
+def reading_evidence(
+    learner_id: str,
+    tenant_id: str = Query(..., min_length=1),
+    db: Session = Depends(get_db),
+    claims: AuthClaims = Depends(require_auth),
+) -> dict:
+    """Separate measured reading components. An empty component is unmeasured."""
+    require_learner_read(claims, learner_id)
+    scope = _tenant_scope(claims, tenant_id)
+    rows = db.query(LearnerSkillMastery).filter_by(learner_id=learner_id, tenant_id=scope).all()
+    evidence: dict[str, list[dict]] = {"decoding": [], "comprehension": []}
+    for row in sorted(rows, key=lambda item: item.skill_id):
+        component = reading_component(row.skill_id)
+        if component and row.n_obs > 0:
+            evidence[component].append(mastery_wire_from_row(row))
+    return {"learnerId": learner_id, "tenantId": scope, **evidence}
 
 
 @router.get("/{learner_id}/review-due")

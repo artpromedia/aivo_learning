@@ -14,7 +14,11 @@ from mastery_svc.models.schemas import ObserveRequest
 from mastery_svc.models.tables import LearnerSkillMastery, MasteryObservation
 from mastery_svc.services import bkt, dkt, memory_store
 from mastery_svc.services.aggregate import sync_brain_state_aggregate
-from mastery_svc.services.skill_registry import check_new_skill
+from mastery_svc.services.skill_registry import check_new_skill, reading_component
+
+
+class ReadAloudDecodingEvidence(ValueError):
+    """Hearing the target word does not measure print decoding."""
 
 
 def _utcnow() -> datetime:
@@ -53,6 +57,12 @@ def list_skills(db: Session, learner_id: str, subject: str | None = None) -> lis
 
 def observe(db: Session, req: ObserveRequest) -> tuple[LearnerSkillMastery | None, bool]:
     """Apply one graded answer. Returns (row, duplicate). Idempotent on event_id."""
+    # This modality means the assessed text itself was read aloud. Reading
+    # instructions aloud, AAC, and scribing a response can still give access
+    # to a print decoding task without giving the learner the answer.
+    if req.modality == "target_read_aloud" and reading_component(req.skill_id) == "decoding":
+        raise ReadAloudDecodingEvidence
+
     if req.event_id:
         seen = (
             db.query(MasteryObservation)
