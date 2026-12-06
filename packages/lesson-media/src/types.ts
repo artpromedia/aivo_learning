@@ -305,8 +305,30 @@ export const GENERATED_CLIP_GATE_CHECKS = [
   "no_realistic_people_or_children_faces",
   "on_screen_text_script_match",
   "ws9_vision_review_agent",
+  "photosensitivity_flash_check",
 ] as const;
 export type GeneratedClipGateCheckName = (typeof GENERATED_CLIP_GATE_CHECKS)[number];
+
+/**
+ * CX10 (HM1): the result of the WCAG 2.3.1 flash check run on every decoded
+ * frame of a generated clip (`checkClipPhotosensitivity` in
+ * @aivo/lesson-media-render). A clip without `passed: true` here is never
+ * inserted into a scene; the slideshow frame is served instead.
+ */
+export interface GeneratedClipPhotosensitivity {
+  passed: boolean;
+  /** The analysis method and its version, so a receipt says what it checked. */
+  method: string;
+  methodVersion: number;
+  analyzedFrameCount: number;
+  frameRateHz: number;
+  /** Most general flashes found in any one-second period within one 10-degree field. */
+  maxGeneralFlashesPerSecond: number;
+  /** Most red flashes found in any one-second period within one 10-degree field. */
+  maxRedFlashesPerSecond: number;
+  /** Why it failed: general_flash, red_flash, or incomplete or unusable frames. Empty when passed. */
+  failures: string[];
+}
 
 export interface GeneratedClipGateCheckResult {
   check: GeneratedClipGateCheckName;
@@ -330,6 +352,11 @@ export interface GeneratedClipGateReceipt {
   safetyClassifierVersion: string;
   visionReviewerModelId: string;
   visionReviewerVerdict: "approved" | "rejected" | "error";
+  /**
+   * CX10: the flash check. Optional only so receipts stored before it existed
+   * still parse; such a clip is not eligible for a scene until it is re-checked.
+   */
+  photosensitivity?: GeneratedClipPhotosensitivity;
   rejectionReasons: string[];
 }
 

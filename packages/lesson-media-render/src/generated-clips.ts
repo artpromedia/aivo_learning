@@ -10,6 +10,7 @@
  *       2. No realistic depictions of real people or children's faces policy check
  *       3. On-screen text check against the lesson script
  *       4. Vision-capable WS9 review agent hook on sampled frames + script
+ *       5. CX10: the WCAG 2.3.1 flash check on every decoded frame (photosensitivity.ts)
  *       (Decision D6: no per-clip human review; fail-closed on any missing hook or error.)
  *   (d) Ahead-of-time reserve clip generation + cross-learner objective/level
  *       cache reuse (`ReserveGeneratedClipStore`, `generateOrReuseReserveClip`).
@@ -32,8 +33,10 @@ import {
   type GeneratedClipCacheKey,
   type GeneratedClipGateCheckResult,
   type GeneratedClipGateReceipt,
+  type GeneratedClipPhotosensitivity,
   type GeneratedClipSpec,
 } from "@aivo/lesson-media";
+import { checkClipPhotosensitivity, type FlashCheckInput } from "./photosensitivity.js";
 
 // ---------------------------------------------------------------------------
 // (b) Clip contract + cross-learner cache key
@@ -187,6 +190,11 @@ export interface GeneratedClipGateHooks {
     frames: SampledClipFrame[];
     lessonScriptText: string;
   }) => Promise<VisionReviewAgentResult>;
+  /**
+   * CX10: every frame of the rendered clip, for the flash check. Production
+   * passes `decodeClipFramesForFlashCheck`; sampled frames are not enough.
+   */
+  decodeFramesForFlashCheck: (args: { spec: GeneratedClipSpec; videoPath?: string }) => Promise<FlashCheckInput>;
 }
 
 function normalizeTokenSet(text: string): Set<string> {
@@ -227,6 +235,8 @@ export function verifyOnScreenTextAgainstScript(
 export async function evaluateGeneratedClipGates(args: {
   spec: GeneratedClipSpec;
   frames: SampledClipFrame[];
+  /** The rendered clip, for the flash check's decoder. */
+  videoPath?: string;
   lessonScriptText: string;
   hooks: Partial<GeneratedClipGateHooks>;
   now?: Date;
@@ -389,7 +399,40 @@ export async function evaluateGeneratedClipGates(args: {
     }
   }
 
-  const passed = specCheck.valid && checks.length === 4 && checks.every((c) => c.passed) && visionReviewerVerdict === "approved";
+  // Gate 5: CX10 flash check (WCAG 2.3.1 general and red flash thresholds) on every frame.
+  let photosensitivity: GeneratedClipPhotosensitivity | undefined;
+  if (!args.hooks.decodeFramesForFlashCheck) {
+    checks.push({
+      check: "photosensitivity_flash_check",
+      passed: false,
+      detail: "flash check frame decoder hook missing (fail-closed)",
+    });
+    rejectionReasons.push("photosensitivity_check_unavailable");
+  } else {
+    try {
+      const input = await args.hooks.decodeFramesForFlashCheck({ spec: args.spec, videoPath: args.videoPath });
+      photosensitivity = checkClipPhotosensitivity(input);
+      checks.push({
+        check: "photosensitivity_flash_check",
+        passed: photosensitivity.passed,
+        score: Math.max(photosensitivity.maxGeneralFlashesPerSecond, photosensitivity.maxRedFlashesPerSecond),
+        detail: photosensitivity.passed
+          ? `passed (${photosensitivity.analyzedFrameCount} frames at ${photosensitivity.frameRateHz} fps; at most ${photosensitivity.maxGeneralFlashesPerSecond} general and ${photosensitivity.maxRedFlashesPerSecond} red flashes a second)`
+          : `rejected: ${photosensitivity.failures.join(",")}`,
+      });
+      if (!photosensitivity.passed) rejectionReasons.push(...photosensitivity.failures.map((f) => `photosensitivity:${f}`));
+    } catch (err) {
+      checks.push({
+        check: "photosensitivity_flash_check",
+        passed: false,
+        detail: `flash check error (fail-closed): ${String(err)}`,
+      });
+      rejectionReasons.push("photosensitivity_check_error");
+    }
+  }
+
+  const passed = specCheck.valid && checks.length === 5 && checks.every((c) => c.passed)
+    && visionReviewerVerdict === "approved" && photosensitivity?.passed === true;
   return {
     clipId: args.spec.clipId,
     cacheKey: args.spec.cacheKey,
@@ -400,6 +443,7 @@ export async function evaluateGeneratedClipGates(args: {
     safetyClassifierVersion,
     visionReviewerModelId,
     visionReviewerVerdict,
+    ...(photosensitivity ? { photosensitivity } : {}),
     rejectionReasons: Array.from(new Set(rejectionReasons)),
   };
 }
@@ -426,7 +470,9 @@ export class ReserveGeneratedClipStore {
     const k = serializeGeneratedClipCacheKey(key);
     const rec = this.entries.get(k);
     if (!rec) return null;
-    if (rec.clip.spec.containsPersonalData !== false || !rec.clip.gateReceipt.passed) {
+    // CX10: an entry without a passed flash check (one cached before the
+    // check existed) is dropped, so the clip is generated and checked again.
+    if (rec.clip.spec.containsPersonalData !== false || !rec.clip.gateReceipt.passed || rec.clip.gateReceipt.photosensitivity?.passed !== true) {
       this.entries.delete(k);
       return null;
     }
@@ -435,7 +481,7 @@ export class ReserveGeneratedClipStore {
   }
 
   put(clip: ApprovedGeneratedClip, now = new Date()): boolean {
-    if (clip.spec.containsPersonalData !== false || !clip.gateReceipt.passed) {
+    if (clip.spec.containsPersonalData !== false || !clip.gateReceipt.passed || clip.gateReceipt.photosensitivity?.passed !== true) {
       return false;
     }
     const k = serializeGeneratedClipCacheKey(clip.spec.cacheKey);
@@ -471,7 +517,7 @@ export interface ReserveClipGenerationOutcome {
  *   1. Refuses live on-request generation (D4: reserve only, never on request).
  *   2. Checks cross-learner objective/level cache first (zero GPU cost on hit).
  *   3. Checks per-tenant daily budget cap (falls back to `deterministic_video`).
- *   4. Generates clip via provider, runs all 4 fail-closed gates + WS9 review.
+ *   4. Generates clip via provider, runs all 5 fail-closed gates (WS9 review and the CX10 flash check included).
  *   5. Caches and returns the approved clip only if all gates pass.
  */
 export async function generateOrReuseReserveClip(args: {
@@ -536,6 +582,7 @@ export async function generateOrReuseReserveClip(args: {
   const receipt = await evaluateGeneratedClipGates({
     spec: args.spec,
     frames: produced.frames,
+    videoPath: produced.videoPath,
     lessonScriptText: args.lessonScriptText,
     hooks: args.gateHooks,
     now: args.now,
@@ -783,9 +830,12 @@ export function isClipEligibleForSceneInsertion(clip: ApprovedGeneratedClip): { 
   if (!specCheck.valid) return { eligible: false, reason: `invalid_spec:${specCheck.errors[0]}` };
   if (!clip.gateReceipt?.passed) return { eligible: false, reason: "gate_receipt_not_passed" };
   if (clip.gateReceipt.visionReviewerVerdict !== "approved") return { eligible: false, reason: "ws9_vision_review_not_approved" };
-  if (clip.gateReceipt.checks.length < 4 || !clip.gateReceipt.checks.every((c) => c.passed)) {
+  if (clip.gateReceipt.checks.length < 5 || !clip.gateReceipt.checks.every((c) => c.passed)) {
     return { eligible: false, reason: "incomplete_gate_checks" };
   }
+  // CX10: no clip is served without a passed flash check, including a cached
+  // clip whose receipt predates the check.
+  if (clip.gateReceipt.photosensitivity?.passed !== true) return { eligible: false, reason: "photosensitivity_not_passed" };
   if (!clip.videoPath?.trim()) return { eligible: false, reason: "missing_video_path" };
   if (clip.spec.containsPersonalData !== false) return { eligible: false, reason: "personal_data_not_cleared" };
   return { eligible: true };

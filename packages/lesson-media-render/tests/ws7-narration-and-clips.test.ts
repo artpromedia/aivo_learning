@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { composeExplainerScript, deriveExplainerProfile, type ApprovedGeneratedClip, type GeneratedClipSpec } from "@aivo/lesson-media";
 import { getTemplateById } from "../../lesson-shell/src/templates/index.js";
+import type { FlashCheckInput } from "../src/photosensitivity.js";
 import {
   buildGeneratedClipCacheKey,
   composeSlideshowWithApprovedClips,
@@ -24,6 +25,18 @@ import {
   type RenderableScript,
   type SampledClipFrame,
 } from "../src/index.js";
+
+/** Every frame of a steady mid-grey clip at 24 fps: no flash at all. */
+function steadyFlashFrames(durationMs: number): FlashCheckInput {
+  const frameRateHz = 24;
+  const count = Math.floor((durationMs * frameRateHz) / 1000);
+  const rgba = new Uint8Array(32 * 24 * 4).fill(128);
+  return {
+    frameRateHz,
+    durationMs,
+    frames: Array.from({ length: count }, (_, i) => ({ timestampMs: (i * 1000) / frameRateHz, width: 32, height: 24, rgba })),
+  };
+}
 
 function makeStubMultiLangProvider(languages: readonly string[] = PLATFORM_NARRATION_LANGUAGES): NarrationProvider {
   return {
@@ -250,6 +263,8 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
       checkDepictionPolicy: async () => ({ allowed: true, realisticPersonDetected: false, childFaceDetected: false }),
       extractOnScreenText: async () => ({ detectedStrings: ["2/3", "thirds"] }),
       reviewWithVisionAgent: async () => ({ verdict: "approved", reviewerModelId: "ws9-vision-reviewer", reasons: [] }),
+      // CX10: every frame of a steady clip, so the flash check passes.
+      decodeFramesForFlashCheck: async ({ spec }) => steadyFlashFrames(spec.durationSec * 1000),
     };
   }
 
@@ -263,12 +278,13 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
     ).toBe(false);
   });
 
-  it("evaluates all 4 fail-closed gates + WS9 vision reviewer and rejects any failure", async () => {
+  it("evaluates all 5 fail-closed gates + WS9 vision reviewer and rejects any failure", async () => {
     const spec = makeSpec();
     const ok = await evaluateGeneratedClipGates({ spec, frames: sampleFrames, lessonScriptText, hooks: passingHooks() });
     expect(ok.passed).toBe(true);
     expect(ok.visionReviewerVerdict).toBe("approved");
-    expect(ok.checks).toHaveLength(4);
+    expect(ok.checks).toHaveLength(5);
+    expect(ok.photosensitivity?.passed).toBe(true);
 
     // Child face detected -> rejected
     const childFace = await evaluateGeneratedClipGates({

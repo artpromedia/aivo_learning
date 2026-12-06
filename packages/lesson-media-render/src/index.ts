@@ -5,5 +5,6 @@ export * from "./timeline.js";
 export * from "./qc.js";
 export * from "./narration-provider.js";
 export * from "./generated-clips.js";
+export * from "./photosensitivity.js";
 export * from "./render.js";
 export * from "./metrics.js";
