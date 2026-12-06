@@ -1,0 +1,359 @@
+{
+  "title": "DV8 Evaluation Review: Legal",
+  "reviewId": "DV8-LEG-1632efdda29e",
+  "reviewer": "Patrick Ukata",
+  "role": "Legal",
+  "dateUtc": "2026-12-06",
+  "repository": "artpromedia/aivo_learning",
+  "branch": "fix/lesson-video-runpod-provisioning",
+  "commit": "1632efdda29e5888dc901c5e52df4a6c4afb5fb2",
+  "scope": "My review covers the six model snapshots listed below for DV8 evaluation only.",
+  "modelReviewStatus": "license_reviewed",
+  "authorizesKeyExposure": false,
+  "authorizesPodLaunch": false,
+  "dependsOn": {
+    "role": "Security",
+    "reviewId": "DV8-SEC-1632efdda29e",
+    "file": "01-DV8-Security-Review.json",
+    "securityFileSha256": "sha256:73873161e10911dde87305919243d2b3108eeda2a87b75fd9ba32bb926873fbb",
+    "modelReview": "Each Security decision precedes my corresponding Legal decision and covers the same snapshot and weights.",
+    "keyException": "I require a valid, signed Security exception for the same commit, snapshots, image, controls and time limit before I sign the Legal exception. If Security withdraws its decision or the approval expires, the evaluation must stop.",
+    "securityExceptionSignatureRequired": true,
+    "securityExceptionSignatureReference": null
+  },
+  "whatIReviewed": {
+    "reviewPacket": {
+      "checked": true,
+      "path": "docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
+    },
+    "evidenceFolder": {
+      "checked": true,
+      "url": "https://github.com/artpromedia/aivo_learning/tree/1632efdda29e5888dc901c5e52df4a6c4afb5fb2/docs/aivo-model-program/evidence/aivo-video-acquisition/",
+      "contents": [
+        "evidence/dv6.log",
+        "Acquisition, verification and offline verification JSON logs for all six models.",
+        "Comparison of 00-snapshot.json, 01-security.json and 02-legal.json for each model."
+      ]
+    },
+    "videoWorkerTemplateAndImagePlan": {
+      "checked": true,
+      "paths": [
+        "infra/runpod/templates/README.md",
+        "infra/runpod/templates/video-worker.json",
+        "docker/Dockerfile.video-worker",
+        ".github/workflows/model-video-image-supply-chain.yml"
+      ]
+    },
+    "other": [
+      "ml/approvals/signing-policy.json",
+      "ml/runtime/video_startup.py",
+      "ml/runtime/video_worker.py",
+      "ml/runtime/video_backend.py",
+      "ml/evals/lesson_video/README.md",
+      "ml/src/aivo_ml/acquisition/approvals.py",
+      "ml/src/aivo_ml/acquisition/cache.py",
+      "ml/src/aivo_ml/acquisition/receipts.py"
+    ],
+    "limits": "The repository checks covered the recorded manifests and approval payloads. They did not authenticate the HMACs independently, rehash the model binaries, run the GPU worker or inspect a live pod.",
+    "keyExceptionSource": "https://github.com/artpromedia/aivo_learning/commit/1632efdda29e5888dc901c5e52df4a6c4afb5fb2"
+  },
+  "artifactsCovered": [
+    {
+      "model": "wan-video",
+      "variant": "I2V base",
+      "snapshotId": "snap-183cf8c15f73c422",
+      "covered": true,
+      "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c",
+      "upstream": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "revision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:0fd3e90d3dd0d6a8f2d5e19a87d9c8e12afeecb2120ef8b95828958c64fc15d8",
+      "securityDecidedAtUtc": "2026-12-06T17:12:37Z",
+      "securityPayloadSha256": "sha256:1a8989da7c10c227a204a470d7e00296776608a456763ff10e778310b749cc8e",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:02Z",
+      "approvalPayloadSha256": "sha256:8d017f5d0859fbc53ca5d60760e9e93a0b44ab13f6a8cf38b61c439bcfea2b76"
+    },
+    {
+      "model": "wan-video-lora-i2v-high",
+      "variant": "I2V high-noise LoRA",
+      "snapshotId": "snap-24dd46f266eadb23",
+      "covered": true,
+      "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c",
+      "upstream": "lightx2v/Wan2.2-Lightning",
+      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+      "baseSnapshotId": "snap-183cf8c15f73c422",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+      "securityDecidedAtUtc": "2026-12-06T17:12:52Z",
+      "securityPayloadSha256": "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-high/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:07Z",
+      "approvalPayloadSha256": "sha256:df13c5de9a4bc7315c3332e7d54dba8799aee6f648e7bef198cff210aa89804a"
+    },
+    {
+      "model": "wan-video-lora-i2v-low",
+      "variant": "I2V low-noise LoRA",
+      "snapshotId": "snap-799602bbb792c2dc",
+      "covered": true,
+      "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a",
+      "upstream": "lightx2v/Wan2.2-Lightning",
+      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+      "baseSnapshotId": "snap-183cf8c15f73c422",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+      "securityDecidedAtUtc": "2026-12-06T17:12:57Z",
+      "securityPayloadSha256": "sha256:0b56061f3e65c862690ea0d2da84c88572d27127fea4b5a15250224b47c87777",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-i2v-low/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:11Z",
+      "approvalPayloadSha256": "sha256:698156146124ae0ad195413bf33cb9df00b40075c34790c50c4860297879b8f4"
+    },
+    {
+      "model": "wan-video-t2v",
+      "variant": "T2V base",
+      "snapshotId": "snap-d31041695b0dee57",
+      "covered": true,
+      "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e",
+      "upstream": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "revision": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:65c3cc2d410ab56bf3b513f3ae5c78d9387375e3b8e042014f8cfc7a3fcc578e",
+      "securityDecidedAtUtc": "2026-12-06T17:13:01Z",
+      "securityPayloadSha256": "sha256:b55339f7c9be18ba4ae50e7248f88e1320925ce361834a40ecf77afa39063571",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-t2v/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:15Z",
+      "approvalPayloadSha256": "sha256:dbdf937b80567a9adf50d406cfb48b954d84226b53348ea4ecc2687d497bf5ff"
+    },
+    {
+      "model": "wan-video-lora-t2v-high",
+      "variant": "T2V high-noise LoRA",
+      "snapshotId": "snap-0528bc45119d11b5",
+      "covered": true,
+      "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3",
+      "upstream": "lightx2v/Wan2.2-Lightning",
+      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+      "baseSnapshotId": "snap-d31041695b0dee57",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+      "securityDecidedAtUtc": "2026-12-06T17:13:04Z",
+      "securityPayloadSha256": "sha256:4f84e35b8773d874af8b9b4eb52cf3e1cda2e3b495153817f292d89a5e4cf722",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-high/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:18Z",
+      "approvalPayloadSha256": "sha256:ac393fc610ad1baf36b25cfcf19cca30ed08a674eba3ed6674d3906682dd0d59"
+    },
+    {
+      "model": "wan-video-lora-t2v-low",
+      "variant": "T2V low-noise LoRA",
+      "snapshotId": "snap-93b0ba5128791163",
+      "covered": true,
+      "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f",
+      "upstream": "lightx2v/Wan2.2-Lightning",
+      "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+      "baseSnapshotId": "snap-d31041695b0dee57",
+      "license": "Apache-2.0",
+      "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+      "securityDecidedAtUtc": "2026-12-06T17:13:10Z",
+      "securityPayloadSha256": "sha256:7237aeb5ad6c9bcad77606aea25061f295a01d70cfe5bace90c5199e1c8eec07",
+      "approvalRecord": "docs/aivo-model-program/evidence/aivo-video-acquisition/approvals/wan-video-lora-t2v-low/02-legal.json",
+      "recordedDecisionAtUtc": "2026-12-06T17:14:22Z",
+      "approvalPayloadSha256": "sha256:033ee5b531474e5d6d6de0ce9e267a2a1aa81cb9eea7e44959b7f2c3c7522903"
+    }
+  ],
+  "findings": [
+    "My licensing decision follows Security for each of the six snapshots. Security, Legal and the acquiring operator are separate parties.",
+    "The frozen model-card metadata for both Wan 2.2 base models and all four LightX2V adapters identifies Apache-2.0. The recorded card digests match the README entries in each manifest.",
+    "None of the six manifests lists a separate LICENSE or NOTICE file. I rely on the frozen model cards and the Apache-2.0 terms for the licensing decision.",
+    "My review covers the model license for evaluation in the US, UK and EU. It does not determine privacy compliance, rights in third-party inputs or outputs, or the lawfulness of data transfers.",
+    "My licensing decision gives no permission to share the V4 acquisition key. That requires a separate Security decision followed by Legal sign-off."
+  ],
+  "roleSpecificQuestions": {
+    "licenseConfirmedForEvaluationUse": true,
+    "license": "Apache-2.0",
+    "confirmationBasis": "Existing per-snapshot legal records and the Apache-2.0 terms.",
+    "regionsConfirmedForLicenseReview": [
+      "US",
+      "UK",
+      "EU"
+    ],
+    "attributionAndNoticeRequirements": [
+      "For internal evaluation, retain the frozen model cards, source revisions, Apache-2.0 text and applicable upstream notices with the review evidence.",
+      "If the models or derivative works are redistributed, give recipients the Apache-2.0 license and prominently identify modified files. Preserve relevant copyright, patent, trademark and attribution notices in distributed derivative source.",
+      "If the upstream work includes a NOTICE file, reproduce its applicable attribution notices in readable form when distributing derivatives. No separate NOTICE file was recorded for these snapshots."
+    ]
+  },
+  "decision": {
+    "scope": "Six model snapshots for DV8 evaluation",
+    "outcome": "Approve",
+    "statement": "I confirm that Apache-2.0 permits evaluation of these six snapshots in the US, UK and EU, subject to the applicable license terms.",
+    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
+    "scopeLimit": "The model decisions do not authorize GPU spend, key exposure or deployment."
+  },
+  "notCoveredByThisReview": [
+    "GPU spend",
+    "Production serving",
+    "Tutor or reasoner integration"
+  ],
+  "references": [
+    {
+      "title": "Apache License, Version 2.0, sections 2, 4 and 6",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    {
+      "title": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "url": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B-Diffusers"
+    },
+    {
+      "title": "lightx2v/Wan2.2-Lightning",
+      "url": "https://huggingface.co/lightx2v/Wan2.2-Lightning"
+    },
+    {
+      "title": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "url": "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B-Diffusers"
+    }
+  ],
+  "signOff": {
+    "name": "Patrick Ukata",
+    "role": "Legal",
+    "dateUtc": "2026-12-06",
+    "scope": "The six individual model approvals below. Each signature covers its original payload only.",
+    "signatureFormat": "HMAC-SHA256 v4",
+    "payloadDigestsMatched": true,
+    "macsIndependentlyVerified": false,
+    "signedModelRecords": [
+      {
+        "decidedAt": "2026-12-06T17:14:02Z",
+        "fromState": "security_reviewed",
+        "rationale": "I2V A14B base (Wan-AI/Wan2.2-I2V-A14B-Diffusers). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:0fd3e90d3dd0d6a8f2d5e19a87d9c8e12afeecb2120ef8b95828958c64fc15d8; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:8d017f5d0859fbc53ca5d60760e9e93a0b44ab13f6a8cf38b61c439bcfea2b76",
+          "signature": "9406cf09d7c0ed7d18a8c31d8c275ddc7491c9764493f90a62d1fba56116b845",
+          "signedAt": "2026-12-06T17:14:02Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-183cf8c15f73c422",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+      },
+      {
+        "decidedAt": "2026-12-06T17:14:07Z",
+        "fromState": "security_reviewed",
+        "rationale": "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:df13c5de9a4bc7315c3332e7d54dba8799aee6f648e7bef198cff210aa89804a",
+          "signature": "45443cd414720ff489621460c1d7727823bdb5643689a35accb63715dde4491b",
+          "signedAt": "2026-12-06T17:14:07Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-24dd46f266eadb23",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
+      },
+      {
+        "decidedAt": "2026-12-06T17:14:11Z",
+        "fromState": "security_reviewed",
+        "rationale": "I2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:698156146124ae0ad195413bf33cb9df00b40075c34790c50c4860297879b8f4",
+          "signature": "2cbd63d4e8fbe1d8187e8133e1763186c8336594559724bcd74f7b9d018879b9",
+          "signedAt": "2026-12-06T17:14:11Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-799602bbb792c2dc",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a"
+      },
+      {
+        "decidedAt": "2026-12-06T17:14:15Z",
+        "fromState": "security_reviewed",
+        "rationale": "T2V A14B base (Wan-AI/Wan2.2-T2V-A14B-Diffusers). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:65c3cc2d410ab56bf3b513f3ae5c78d9387375e3b8e042014f8cfc7a3fcc578e; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:dbdf937b80567a9adf50d406cfb48b954d84226b53348ea4ecc2687d497bf5ff",
+          "signature": "f340b0f5a0a4f6a10c084e492a4b42d87c0d4e013c0e103a2abc8c8961363913",
+          "signedAt": "2026-12-06T17:14:15Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-d31041695b0dee57",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
+      },
+      {
+        "decidedAt": "2026-12-06T17:14:18Z",
+        "fromState": "security_reviewed",
+        "rationale": "T2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:ac393fc610ad1baf36b25cfcf19cca30ed08a674eba3ed6674d3906682dd0d59",
+          "signature": "0e9806a8ac73cd6387e75db05cc2ac4f5b481adc5d200466679b4e60fee26a93",
+          "signedAt": "2026-12-06T17:14:18Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-0528bc45119d11b5",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3"
+      },
+      {
+        "decidedAt": "2026-12-06T17:14:22Z",
+        "fromState": "security_reviewed",
+        "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+        "reviewKind": "legal",
+        "reviewer": "Patrick Ukata",
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 4,
+          "payloadSha256": "sha256:033ee5b531474e5d6d6de0ce9e267a2a1aa81cb9eea7e44959b7f2c3c7522903",
+          "signature": "bcbf0d6bd17f072e49f4a215b4f3002662205a6bd3b8ebcf91c86ca80bf07fec",
+          "signedAt": "2026-12-06T17:14:22Z",
+          "signer": "Patrick Ukata"
+        },
+        "snapshotId": "snap-93b0ba5128791163",
+        "toState": "license_reviewed",
+        "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+      }
+    ]
+  },
+  "keyException": {
+    "title": "DV8 temporary V4 key exception",
+    "signatureStatus": "awaiting_security_then_legal",
+    "effective": false,
+    "terms": {
+      "purpose": "One private DV8 evaluation using the six listed snapshots and synthetic test cases only.",
+      "verificationMethod": "Option 1. Temporarily use V4 in pod memory for verification only.",
+      "maximumPods": 1,
+      "maximumElapsedHoursFromPodCreation": 4,
+      "latestEndUtc": "2026-12-07T23:59:59Z",
+      "terminationRule": "Stop and terminate at the earliest of test completion, four hours after pod creation, the UTC cutoff, revocation, suspected exposure or a failed control. No reuse or automatic extension.",
+      "residualRisk": "V4 can create valid HMACs as well as verify them. A copied key could be used to forge approvals even after the pod is destroyed.",
+      "incidentResponse": "Stop the run, isolate and terminate the pod, notify Security and the key owner, and preserve redacted evidence. Revoke and rotate the affected key, investigate suspect records and revalidate affected approvals before reuse."
+    },
+    "conditions": [
+      "I require a signed Security decision before I sign. I adopt all of its controls and cannot extend its scope or expiry.",
+      "Any required policy-owner authorization must be recorded before V4 is released.",
+      "Use only synthetic inputs and authorized test assets. Restrict clips and logs to the evaluation team. Follow the approved retention schedule and keep credentials out of the evidence.",
+      "Preserve the licensing evidence and apply the redistribution requirements in roleSpecificQuestions before any external release. Reopen review for changed weights, new uses, or access outside the approved scope."
+    ],
+    "statementForSignature": "By signing, I approve this exception with conditions for the scope and duration authorized by Security. I accept the stated residual risk subject to those conditions. My approval ends when the Security approval ends or the time limit is reached, whichever comes first.",
+    "attestationForSignature": "I personally reviewed the materials above, and this is my own decision.",
+    "requiredRole": "Legal",
+    "signedAtUtc": null,
+    "signatureReference": null
+  }
+}
