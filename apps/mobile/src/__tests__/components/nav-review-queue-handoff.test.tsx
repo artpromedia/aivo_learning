@@ -54,6 +54,14 @@ describe("B15 (RT-38): Teacher Review queue label & web-handoff intent", () => {
     });
   });
 
+  it("knows every web-handoff destination in the nav registry", () => {
+    // navchrome.tsx writes each web-handoff path out for the route-intent
+    // audit; a new registry row must be added there too or it gets no intent.
+    const roles = ["learner", "parent", "teacher", "therapist", "caregiver"] as const;
+    const routes = roles.flatMap((r) => nativeDestinations(r).filter((d) => d.mobileScreen === "web-handoff").map((d) => d.route));
+    expect([...new Set(routes)]).toEqual(["/teacher/review-queue"]);
+  });
+
   it("WebHandoff handles null intent safely without crashing", () => {
     mockIntent = null;
     const ui = render(<WebHandoff />);
