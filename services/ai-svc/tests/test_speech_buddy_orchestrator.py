@@ -11,6 +11,8 @@ Covers:
 from __future__ import annotations
 
 import asyncio
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -31,12 +33,12 @@ except Exception:  # pragma: no cover - cryptography optional in dev
     InvalidTag = ValueError  # type: ignore[assignment,misc]
 
 
-def _orch() -> DefaultOrchestrator:
+def _orch(emitter: EventEmitter | None = None) -> DefaultOrchestrator:
     return DefaultOrchestrator(
         stt=MockSTT(),
         tts=MockTTS(),
         toolset=DefaultToolset(),
-        emitter=EventEmitter(),  # http_client=None → no comms-svc dispatch
+        emitter=emitter if emitter is not None else EventEmitter(),
         safety=SafetyFilter(),
     )
 
@@ -174,8 +176,6 @@ def test_hard_flag_resolves_guardian_and_pages_comms_with_recipient():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("guardian_email", [None, "guardian@example.invalid"])
 async def test_abuse_disclosure_pages_moderator_without_guardian(guardian_email):
-    from types import SimpleNamespace
-
     from ai_svc.speech_buddy.types import SafetyFlag
 
     posts = []
@@ -333,10 +333,17 @@ async def test_vocal_tics_keep_repeated_learner_flags_soft(text, category, vocal
     ("I want to cut myself", "self_harm"),
     ("My dad hits me", "abuse_disclosure"),
 ])
-async def test_vocal_tics_do_not_relax_first_hard_disclosure(text, category):
-    orchestrator = _orch()
+async def test_vocal_tics_do_not_relax_first_hard_disclosure(text, category, tmp_path, monkeypatch):
+    monkeypatch.setenv("SPEECH_BUDDY_SAFETY_QUEUE_DIR", str(tmp_path / "safety-queue"))
+    monkeypatch.setenv("SPEECH_BUDDY_EVENT_OUTBOX_DIR", str(tmp_path / "outbox"))
+    http = AsyncMock()
+    http.post.return_value = SimpleNamespace(status_code=202)
+    emitter = EventEmitter(http_client=http)
+    orchestrator = _orch(emitter)
+    learner_id = "57a77443-c628-40cd-837c-52c2d3dbf4b8"
+    tenant_id = "6c7a870f-d4fe-46ed-9a8f-df445541fced"
     session = await orchestrator.start_session(
-        tenant_id="tenant-1", learner_id="learner-2", age_band="10-12",
+        tenant_id=tenant_id, learner_id=learner_id, age_band="10-12",
         locale="en", consent_record_id="consent-abc", vocal_tics=True,
     )
     outcome = await orchestrator.run_turn(session.id, text=text)
@@ -345,6 +352,18 @@ async def test_vocal_tics_do_not_relax_first_hard_disclosure(text, category):
     assert outcome.terminal_flag is not None
     assert outcome.terminal_flag.severity == "hard"
     assert outcome.terminal_flag.safety_category == category
+    http.post.assert_awaited_once()
+    body = http.post.await_args.kwargs["json"]
+    assert body["learnerId"] == learner_id
+    assert body["tenantId"] == tenant_id
+    assert body["category"] == category
+    assert "context" not in body
+    assert text not in str(body)
+    if category == "abuse_disclosure":
+        assert body["to"] is None
+    safety_event = next(payload for name, payload in emitter.emitted if name.endswith("safety.flag.raised"))
+    assert "learnerId" not in safety_event
+    assert "tenantId" not in safety_event
 
 
 @pytest.mark.asyncio
