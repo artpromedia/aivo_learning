@@ -6,6 +6,7 @@ from ai_svc.services.surface_directives import (
     validate_tutor_surface_command,
     validate_tutor_surface_commands,
 )
+from ai_svc.services.tutor_surface_response import shape_tutor_surface_response
 
 
 def _geometry_command() -> dict:
@@ -133,6 +134,26 @@ def test_non_verbal_blocks_speech_required_command():
     )
     assert not ok
     assert "speech_required_for_non_verbal" in errors
+
+
+def test_governed_speech_optional_drops_required_command_on_standard_level():
+    command = _scratchpad_command(commandType="collect_answer")
+    result = shape_tutor_surface_response(
+        [command], {"functioningLevel": "STANDARD", "speechRequired": False}
+    )
+    assert result.total_dropped == 1
+    assert result.commands == ()
+    assert result.issues[0].code == "speech_required_when_speech_optional"
+
+
+def test_governed_speech_requirement_supersedes_the_legacy_level_hint():
+    command = _scratchpad_command(commandType="collect_answer")
+    valid, errors = validate_tutor_surface_command(
+        command,
+        {"functioningLevel": "NON_VERBAL", "speechAvailable": False, "speechRequired": True},
+    )
+    assert valid
+    assert errors == []
 
 
 def test_low_verbal_blocks_long_typed_response():

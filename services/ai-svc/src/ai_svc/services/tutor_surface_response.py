@@ -41,6 +41,7 @@ HARD_ERROR_CODES: frozenset[str] = frozenset(
         "unsupported_command_type",
         "unsafe_markup",
         "speech_required_for_non_verbal",
+        "speech_required_when_speech_optional",
         "long_text_for_low_verbal",
         "duplicate_command_id",
     }
@@ -155,7 +156,7 @@ def shape_tutor_surface_response(
         Either ``{"commands": [...]}`` or a bare list of command dicts.
     profile:
         Optional learner profile (``functioningLevel``,
-        ``speechAvailable``, ``accommodations``). Drives speech and
+        ``speechRequired``, ``speechAvailable``, ``accommodations``). Drives speech and
         long-text restrictions.
 
     Returns
