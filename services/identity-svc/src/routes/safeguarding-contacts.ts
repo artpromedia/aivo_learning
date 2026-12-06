@@ -6,12 +6,25 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
-import { schoolSafeguardingContacts, schools, users, withTenantContext } from "@aivo/db";
+import { appendAudit, auditEvents, schoolSafeguardingContacts, schools, users, withTenantContext } from "@aivo/db";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
 
 const ROLES = ["designated_reporter", "counselor", "school_nurse"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_STAFF = new Set(["LEARNER", "PARENT"]);
+
+async function auditContact(db: any, req: any, eventType: string, contactId: string, details: Record<string, unknown>) {
+  await appendAudit(db, "audit_events", auditEvents, {
+    tenantId: req.tenantId,
+    userId: req.user.sub,
+    eventType,
+    resourceType: "school_safeguarding_contact",
+    resourceId: contactId,
+    details,
+    ipAddress: req.ip ?? null,
+    userAgent: req.headers?.["user-agent"] ?? null,
+  });
+}
 
 async function schoolInScope(db: any, req: any, reply: any): Promise<string | null> {
   const schoolId = req.schoolId as string | undefined;
@@ -90,6 +103,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
       .returning({ id: schoolSafeguardingContacts.id });
     return { id: row.id as string, alreadyNamed: false };
     });
+    if (!named.alreadyNamed) await auditContact(db, req, "SAFEGUARDING_CONTACT_NAMED", named.id, { schoolId, userId: body.userId, role: body.role });
     return reply.status(named.alreadyNamed ? 200 : 201).send(named);
   });
 
@@ -111,6 +125,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
       )
       .returning({ id: schoolSafeguardingContacts.id }));
     if (!row) return reply.status(404).send({ error: "Contact not found", code: "contact_not_found" });
+    await auditContact(db, req, "SAFEGUARDING_CONTACT_REVOKED", row.id, { schoolId });
     return { id: row.id, revoked: true };
   });
 }
