@@ -24,6 +24,8 @@
  *     no learner identity). session_unique assets are never rendered.
  */
 import { createHash } from "node:crypto";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
+import { overviewLevelInputSchema } from "@aivo/aivo-intelligence-contracts/schema";
 import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   lessonExplainerAssets,
@@ -114,7 +116,14 @@ function ownedTtsConfigured(env: EnvSource): boolean {
  */
 export async function requestExplainerRender(
   db: any,
-  args: { assetId: string; tenantId: string; env?: EnvSource; now?: Date },
+  args: {
+    assetId: string;
+    tenantId: string;
+    env?: EnvSource;
+    now?: Date;
+    aheadOfTime?: boolean;
+    overviewLevel?: OverviewLevelInput | null;
+  },
 ): Promise<RenderRequestOutcome> {
   const env = args.env ?? process.env;
   const [asset] = await db
@@ -142,6 +151,10 @@ export async function requestExplainerRender(
   if (existing && existing.status !== "cancelled") {
     return { status: existing.status as RenderJobStatus, jobId: existing.id, coalesced: true };
   }
+
+  const aheadOfTime = args.aheadOfTime === true;
+  const level = aheadOfTime ? overviewLevelInputSchema.safeParse(args.overviewLevel) : null;
+  const origin = { aheadOfTime, overviewLevel: level?.success ? level.data : null };
 
   // Admission: queue depth first (no quota is spent on a refused request).
   const queueMax = intEnv(env, EXPLAINER_RENDER_QUEUE_MAX_ENV, QUEUE_MAX_DEFAULT);
@@ -174,7 +187,7 @@ export async function requestExplainerRender(
     // A cancelled job for an asset that is still wanted is re-queued in place.
     const [requeued] = await db
       .update(lessonExplainerRenderJobs)
-      .set({ status: "queued", attempts: 0, leaseOwner: null, leaseExpiresAt: null, nextAttemptAt: new Date(), cancelledAt: null, cancelReason: null, lastError: null, requestedByTenantId: args.tenantId, queuedAt: new Date(), startedAt: null, finishedAt: null, updatedAt: new Date() })
+      .set({ status: "queued", attempts: 0, leaseOwner: null, leaseExpiresAt: null, nextAttemptAt: new Date(), cancelledAt: null, cancelReason: null, lastError: null, requestedByTenantId: args.tenantId, queuedAt: new Date(), startedAt: null, finishedAt: null, updatedAt: new Date(), ...origin })
       .where(and(eq(lessonExplainerRenderJobs.id, existing.id), eq(lessonExplainerRenderJobs.status, "cancelled")))
       .returning({ id: lessonExplainerRenderJobs.id, status: lessonExplainerRenderJobs.status });
     if (requeued) return { status: "queued", jobId: requeued.id, coalesced: false };
@@ -183,7 +196,7 @@ export async function requestExplainerRender(
   }
   await db
     .insert(lessonExplainerRenderJobs)
-    .values({ assetId: args.assetId, renditionSet: RENDITION_SET, rendererVersion: RENDERER_VERSION, idempotencyKey: key, status: "queued", requestedByTenantId: args.tenantId })
+    .values({ assetId: args.assetId, renditionSet: RENDITION_SET, rendererVersion: RENDERER_VERSION, idempotencyKey: key, status: "queued", requestedByTenantId: args.tenantId, ...origin })
     .onConflictDoNothing();
   const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.idempotencyKey, key));
   return { status: job.status as RenderJobStatus, jobId: job.id, coalesced: false };

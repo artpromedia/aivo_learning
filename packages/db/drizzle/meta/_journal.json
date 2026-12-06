@@ -3347,6 +3347,13 @@
       "when": 1795564800041,
       "tag": "0478_lesson_overview_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 478,
+      "version": "7",
+      "when": 1795564800042,
+      "tag": "0479_explainer_ahead_of_time_origin",
+      "breakpoints": true
     }
   ]
 }
