@@ -769,6 +769,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerReflections", "learner_reflections", ["learner_id"], "learning-svc/export+erase"],
+  [
+    "learnerSelfDeterminationCheckins",
+    "learner_self_determination_checkins",
+    ["learner_id"],
+    "review_required",
+  ],
   ["learnerSettings", "learner_settings", ["learner_id"], "review_required"],
   [
     "learnerSkillMastery",
@@ -1184,6 +1190,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "shadowModelEstimates",
     "shadow_model_estimates",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedAccommodationConfirmations",
+    "sped_accommodation_confirmations",
     ["learner_id"],
     "review_required",
   ],
