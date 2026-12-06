@@ -64,6 +64,12 @@ const ACCESS_FROM_ANSWER: Record<string, AccessInput> = {
   typing: "keyboard",
 };
 
+const ACCESS_TIMING_FROM_OPTION: Record<string, { field: "scanDelayMs" | "dwellMs"; ms: number }> = {
+  "Slow scan speed (2+ seconds)": { field: "scanDelayMs", ms: 2000 },
+  "Short eye-gaze dwell (0.5–0.8s)": { field: "dwellMs", ms: 800 },
+  "Extended eye-gaze dwell (1.0s+)": { field: "dwellMs", ms: 1000 },
+};
+
 const REGULATION_SUPPORT_FROM_OPTION: Record<string, LearnerSupportProfile["regulation"]["supports"][number]> = {
   "Movement breaks": "movement_break",
   "Quiet space": "calm_space",
@@ -220,6 +226,25 @@ export function buildSupportProfileFromIntake(input: {
     const v = extra[key];
     return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : typeof v === "string" ? [v] : [];
   };
+  // Access from the switch and partner items (crosswalk B-05/B-01). Access
+  // only: these never change communication or functioning level. Timing is
+  // set only where the option states a number.
+  const accessInputs = new Set(p.access.inputs);
+  for (const label of picked("communication.ACC-SW-01")) {
+    if (label === "Single-switch auto-scan") accessInputs.add("switch_1");
+    if (label === "Two-switch step scan") accessInputs.add("switch_2");
+    if (label.includes("eye-gaze dwell")) accessInputs.add("eye_gaze");
+    const timing = ACCESS_TIMING_FROM_OPTION[label];
+    if (timing && p.access[timing.field] !== timing.ms) {
+      p.access[timing.field] = timing.ms;
+      say("access", timing.field, timing.ms);
+    }
+  }
+  if (picked("communication.ACC-PARTNER-01").length > 0) accessInputs.add("partner_assisted");
+  if (accessInputs.size !== p.access.inputs.length) {
+    p.access.inputs = [...accessInputs];
+    say("access", "inputs", p.access.inputs);
+  }
   const supports = new Set(p.regulation.supports);
   for (const label of [...picked("attention.REG-01"), ...picked("home.REG-02"), ...picked("routines.REG-02")]) {
     const s = REGULATION_SUPPORT_FROM_OPTION[label];

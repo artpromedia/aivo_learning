@@ -72,6 +72,27 @@ test("instrument regulation and sensory items map to exact slots only; academic 
   assert.ok(evidence.every((e) => e.axis === "regulation" || e.axis === "sensory"));
 });
 
+test("switch and partner items set access only, with stated timings", () => {
+  const { profile, evidence } = buildSupportProfileFromIntake({
+    learnerId: randomUUID(),
+    answers: {
+      additionalResponses: {
+        "communication.ACC-SW-01": ["Single-switch auto-scan", "Slow scan speed (2+ seconds)", "Standard scan speed"],
+        "communication.ACC-PARTNER-01": ["Partner reads options aloud and waits for signal"],
+      },
+    },
+    previous: null,
+    source: "test",
+    recordedAt: new Date().toISOString(),
+    recordedByRole: "parent",
+  });
+  assert.deepEqual(profile.access.inputs, ["touch", "switch_1", "partner_assisted"]);
+  assert.equal(profile.access.scanDelayMs, 2000);
+  assert.equal(profile.access.dwellMs, null);
+  assert.deepEqual(profile.communication.expressive, ["speech"]);
+  assert.ok(evidence.every((e) => e.axis === "access"));
+});
+
 test("intake writes the profile at version 1 then 2, appends evidence, and enqueues the event", { skip: !URL }, async () => {
   const { createDb, closeDb } = await import("@aivo/db");
   const db = createDb(URL);
