@@ -125,17 +125,17 @@ describe("no_producer is declared, not disguised as false", () => {
     }
   });
 
-  it("only the schedule-derived kind remains a declared gap (R19)", () => {
+  it("only the schedule-derived kind and the nurse health check are declared gaps (R19, DV17)", () => {
     // observation_requested and iep_input_requested left this list on
     // 2026-09-17: role_task_requests is their durable producer. A kind may
     // only leave when a REAL producer is wired — never by deleting the entry.
-    expect(Object.keys(NO_PRODUCER).sort()).toEqual(["class_starting_soon"]);
+    expect(Object.keys(NO_PRODUCER).sort()).toEqual(["class_starting_soon", "health_check_requested"]);
   });
 });
 
 describe("unreadableFeed is the fail-closed client fallback", () => {
   it("every kind of the role is covered, and none reads as available", () => {
-    for (const role of ["teacher", "therapist", "caregiver"] as const) {
+    for (const role of ["teacher", "therapist", "caregiver", "intervener", "school_nurse"] as const) {
       const f = unreadableFeed(role, "the task feed could not be read");
       expect(f.coverage.map((c) => c.kind).sort()).toEqual([...KINDS_BY_ROLE[role]].sort());
       expect(f.coverage.every((c) => c.verdict !== "available")).toBe(true);
@@ -167,6 +167,12 @@ describe("every role's kinds line up with its resolver", () => {
     expect(KINDS_BY_ROLE.caregiver).not.toContain("grading_due");
     // A teacher has no therapy-session note obligation.
     expect(KINDS_BY_ROLE.teacher).not.toContain("session_note_due");
+    // Least privilege (DV17): a nurse sees health checks only; an intervener
+    // never grades and never sees another practitioner's access grants.
+    expect(KINDS_BY_ROLE.school_nurse).toEqual(["health_check_requested"]);
+    expect(KINDS_BY_ROLE.intervener).not.toContain("grading_due");
+    expect(KINDS_BY_ROLE.intervener).not.toContain("access_exception");
+    expect(KINDS_BY_ROLE.intervener).not.toContain("health_check_requested");
   });
 });
 
