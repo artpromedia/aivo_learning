@@ -16,7 +16,7 @@
  * NOT call out to LLMs, network, or storage. The host service is
  * responsible for wiring those in.
  */
-import type { Activity, AdaptationProfile, ContentPack, LevelVariant } from "@aivo/content-pack";
+import type { Activity, AdaptationProfile, ContentPack, LevelVariant, VariantScoring } from "@aivo/content-pack";
 import { variantAuthorship } from "@aivo/content-pack";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { assertValidTutorDefinition, getCoverageStatus } from "@aivo/tutor-sdk";
@@ -232,6 +232,44 @@ export function checkPolicy(def: TutorDefinition, pre: SessionPreconditions): vo
   if (!def.functioningLevels.includes("STANDARD")) {
     // Defensive — but harmless. Authors should always include STANDARD.
   }
+}
+
+/**
+ * Subjects whose responses have no automatic answer checker beyond a keyed
+ * choice (audit CT6): speech, SEL, executive function and life skills.
+ */
+export const OBSERVATIONAL_BY_DEFAULT_SUBJECTS: readonly string[] = Object.freeze([
+  "speech",
+  "sel",
+  "executive_function",
+  "life_skills",
+]);
+
+/** Activity types that ask for no response, so nothing is scored. */
+const NO_RESPONSE_TYPES: ReadonlySet<Activity["type"]> = new Set(["narration", "video", "audio"]);
+/** Constructed responses: a person, not a key, judges them. */
+const CONSTRUCTED_RESPONSE_TYPES: ReadonlySet<Activity["type"]> = new Set(["voice", "draw"]);
+
+/**
+ * How a served activity is scored (CC6, CT6). Authored `scoring` wins. An
+ * activity the PRE_SYMBOLIC transform served (`score:observational`) is
+ * observational. In speech, SEL, executive function and life skills, a
+ * response no key can check (a voice or drawing response, or a choice,
+ * drag or match item with no correct choice) is observational: an adult
+ * records what they saw, and no accuracy figure is produced. A keyed choice
+ * item keeps accuracy. `prompt_level` is never inferred; it needs an adult
+ * recording the prompt level, so only an author sets it. `undefined` means
+ * nothing to add: accuracy when there is a response, nothing to score when
+ * there is none.
+ */
+export function servedScoring(activity: Activity, subject: string): VariantScoring | undefined {
+  if (activity.scoring) return activity.scoring;
+  if (activity.tags?.includes("score:observational")) return "observational";
+  if (NO_RESPONSE_TYPES.has(activity.type)) return undefined;
+  if (!OBSERVATIONAL_BY_DEFAULT_SUBJECTS.includes(subject)) return undefined;
+  const keyed = (activity.choices ?? []).some((c) => c.correct === true);
+  if (keyed && !CONSTRUCTED_RESPONSE_TYPES.has(activity.type)) return undefined;
+  return "observational";
 }
 
 /**
@@ -476,7 +514,8 @@ export function planSession(
       }
       adapted = transformed;
     }
-    activities.push(adapted);
+    const scoring = servedScoring(adapted, String(pack.subject));
+    activities.push(scoring && adapted.scoring !== scoring ? { ...adapted, scoring } : adapted);
     rationale.push(sc);
   }
 
