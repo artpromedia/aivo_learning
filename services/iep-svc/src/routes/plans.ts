@@ -1,3 +1,4 @@
+import type { PlanType } from "@aivo/iep-contracts";
 /**
  * IEP plan-head routes: create, read, and lifecycle-transition
  * `sped_iep_plans`. iep-svc is the SOLE writer of this table.
@@ -44,6 +45,8 @@ interface CreatePlanBody {
   annualReviewDue?: string;
   reevaluationDue?: string;
   compliancePackVersionId?: string;
+  /** DV10: iep | section_504 | mtss_tier2 | mtss_tier3 (DB-09); a stored plan never changes type. */
+  planType?: PlanType;
 }
 
 interface TransitionBody {
@@ -91,6 +94,7 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
             annualReviewDue: body.annualReviewDue,
             reevaluationDue: body.reevaluationDue,
             compliancePackVersionId: body.compliancePackVersionId,
+            planType: body.planType ?? "iep",
             createdBy: claims.sub,
             source: "human_entry",
           })
