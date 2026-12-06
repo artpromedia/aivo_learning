@@ -1,4 +1,4 @@
-import { familyDeletionSubjects, familyDeletionObjects, familyIdentityErasureReceipts } from "@aivo/db";
+import { familyDeletionSubjects, familyDeletionObjects, familyIdentityErasureReceipts, learnerAdultAlerts } from "@aivo/db";
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { internalServiceHeaders } from "@aivo/security";
@@ -259,7 +259,16 @@ export async function advanceFamilyDeletion(
       }
       digests.push(receipt.checksum);
     }
-    if (review) return wait("processing", review);
+    if (review) {
+      await wait("processing", review);
+      await tx.execute(sql`SELECT public.aivo_safety_record_account_closed(s.subject_id)
+        FROM ${familyDeletionSubjects} s JOIN learners l ON l.id=s.subject_id
+        WHERE s.request_id=${id}::uuid AND s.subject_type='learner' AND s.disposition='erase'
+          AND l.tenant_id=${tenantId}::uuid AND l.parent_id=${userId}::uuid
+          AND EXISTS (SELECT 1 FROM ${learnerAdultAlerts} a WHERE a.learner_id=l.id AND a.tenant_id=l.tenant_id
+            AND a.reason='safety_concern' AND a.service_context='family' AND a.account_closed_at IS NULL)`);
+      return true;
+    }
     const [objects] = rows(
       await tx.execute(sql`SELECT count(*) AS pending FROM ${familyDeletionObjects} o
       JOIN family_deletion_subjects s ON s.dsar_id=o.dsar_id

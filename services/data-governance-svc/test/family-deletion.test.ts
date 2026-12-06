@@ -21,6 +21,45 @@ import {
 } from "../src/services/family-deletion-worker.js";
 
 const url = process.env.AIVO_DELETION_TEST_DB;
+const retentionDb = process.env.DATABASE_URL;
+if (process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1" && (!url || !retentionDb)) {
+  throw new Error("AIVO_DELETION_TEST_DB and DATABASE_URL are required for family deletion certification");
+}
+
+test("an approved-to-process family deletion dates the kept safety record before erasure", { skip: !retentionDb }, async () => {
+  const db = createDb(retentionDb!);
+  const rollback = new Error("rollback test fixture");
+  const { sql } = await import("drizzle-orm");
+  try {
+    await assert.rejects(db.transaction(async (tx) => {
+      const tenant = randomUUID(), parent = randomUUID(), child = randomUUID(), login = randomUUID(), request = randomUUID();
+      await tx.execute(sql`INSERT INTO tenants(id,name,type) VALUES(${tenant},'Safety closure fixture','B2C_FAMILY')`);
+      await tx.execute(sql`INSERT INTO users(id,tenant_id,name,role,email_verified,email)
+        VALUES(${parent},${tenant},'Parent','PARENT',true,${parent + "@example.test"})`);
+      await tx.execute(sql`INSERT INTO users(id,tenant_id,name,role) VALUES(${login},${tenant},'Child','LEARNER')`);
+      await tx.execute(sql`INSERT INTO learners(id,tenant_id,parent_id,user_id,name) VALUES(${child},${tenant},${parent},${login},'Child')`);
+      const [alert] = await tx.execute(sql`INSERT INTO learner_adult_alerts
+        (tenant_id,learner_id,request_key,reason,urgency,context,safety_category,source_service,service_context)
+        VALUES(${tenant},${child},'safety-fixture','safety_concern','immediate','home','distress','comms-svc','family') RETURNING id`);
+      await tx.execute(sql`INSERT INTO account_deletion_requests(id,tenant_id,user_id,learner_id,scope,status,requested_at,next_check_at)
+        VALUES(${request},${tenant},${parent},${child},'learner','pending','2000-01-01','2000-01-01')`);
+      await tx.execute(sql`INSERT INTO family_deletion_subjects(request_id,subject_id,subject_type,disposition)
+        VALUES(${request},${child},'learner','erase')`);
+      const billing = async () => ({ requestId: request, status: "no_subscription" as const, stores: [] });
+      assert.equal(await advanceFamilyDeletion(tx, billing), true);
+      const [state] = await tx.execute(sql`SELECT q.status,a.account_closed_at IS NOT NULL AS dated FROM account_deletion_requests q
+        JOIN learner_adult_alerts a ON a.id=${alert!.id}::uuid WHERE q.id=${request}::uuid`);
+      assert.equal(state?.status, "processing");
+      assert.equal(state?.dated, true);
+      await assert.rejects(tx.transaction((savepoint) => savepoint.execute(sql`DELETE FROM learners WHERE id=${child}::uuid`)),
+        (err: any) => err.cause?.code === "23503" && err.cause?.table_name === "learner_adult_alerts");
+      throw rollback;
+    }), (err) => err === rollback);
+  } finally {
+    await db.$client.end();
+  }
+});
+
 test(
   "family deletion isolates siblings and tenants, honors cancellation, holds and receipts",
   { skip: !url },
@@ -54,6 +93,7 @@ test(
       CREATE TABLE tenants(id uuid PRIMARY KEY,type text NOT NULL);
       CREATE TABLE users(id uuid PRIMARY KEY,tenant_id uuid,role text,email_verified boolean,email text,deactivated_at timestamptz);
       CREATE TABLE learners(id uuid PRIMARY KEY,tenant_id uuid,parent_id uuid,district_id text,user_id uuid);
+      CREATE TABLE learner_adult_alerts(learner_id uuid,tenant_id uuid,reason text,service_context text,account_closed_at timestamptz);
       CREATE TABLE dsar_requests(id uuid PRIMARY KEY,tenant_id uuid,type text,regulation text,subject_id uuid,subject_type text,subject_email text,requester_id uuid,requester_role text,on_behalf_of_minor boolean,status text,identity_verified boolean,verification_method text,assignee_id uuid,evidence jsonb,notes text,ack_due_at timestamp,fulfillment_due_at timestamp,acknowledged_at timestamp,fulfilled_at timestamp,created_at timestamp,updated_at timestamp);
       CREATE TABLE dsar_events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),dsar_id uuid,event_type text,actor_id uuid,actor_role text,detail jsonb,created_at timestamp DEFAULT now());
       CREATE TABLE legal_holds(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),tenant_id uuid,scope_type text,scope_id text,released_at timestamp,expires_at timestamp);
