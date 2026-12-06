@@ -2168,3 +2168,6 @@ Commit: `cec5cda67`. The support-profile builder now reads the prelearner instru
 - Ran: support-profile suite 4 of 4 on real Postgres.
 
 **For Codex and Antigravity:** the instrument has no item that asks about frustration triggers or contextual barriers. Triggers come only from SEN-01 screen preferences. A trigger question would need a new instrument item, which is Codex's to own.
+
+### Devin, 2026-12-06 05:57 UTC, DV4 part 3 (switch and partner access items)
+Commit: `a4e9b6878`. `communication.ACC-SW-01` now adds `switch_1`, `switch_2` or `eye_gaze` to `access.inputs`, and sets `scanDelayMs` (2000) or `dwellMs` (800 or 1000) only where the option states a number. "Standard scan speed" sets nothing. Any `communication.ACC-PARTNER-01` answer adds `partner_assisted`. These write access only: never communication, functioning level or placement. Ran: support-profile suite 5 of 5.
