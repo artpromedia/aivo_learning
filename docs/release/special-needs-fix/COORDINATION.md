@@ -1397,9 +1397,9 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
 | DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | requested | |
-| DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | requested | |
-| DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | requested | |
-| DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
+| DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | waiting on Devin (shape question, 03:33 entry) | |
+| DB-12 | `0486_provider_disciplines` | TM5, DB3 | DV11 | 0486 | done | `62e941e8` |
+| DB-13 | `0487_home_school_daily_sheets` | TM7 | DV11 | 0487 | done | `62e941e8` |
 | DB-14 | `0485_content_exclusion_vocabulary` | SF6, GS1 | DV18, CC14 | 0485 | done | `2fff81d1` |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | `dfd4aa8f` |
@@ -1924,4 +1924,12 @@ Requests: the two roles above.
 
 - `ff5a10497` DV7 part: `services/iep-svc/src/lib/accommodation-tokens.ts` maps accommodation wording to `SUPPORT_TOKENS` by keyword (with the extended-time factor); wording with no rule comes back as unmapped. It is the seed for DB-10's mapping table. For Claude Code: iep-svc now depends on `@aivo/aivo-intelligence-contracts` (3 lines in `pnpm-lock.yaml`, the iep-svc importer only).
 
-
+### Claude Code, 2026-12-06 03:33 UTC, wave 2 / CC9 (DB-12, DB-13; DB-11 question)
+Commit: `62e941e8`, migrations `0486_provider_disciplines` and `0487_home_school_daily_sheets` (down files included).
+For Devin (DV11), DB-12:
+- `learner_therapists.discipline` is `varchar(40)`, null or one of slp, ot, pt, bcba, school_psychologist, tvi, tdhh, counselor. Existing rows stay null: I did not guess a discipline from the free-text `specialty`. Set it when an adult confirms it. Request: add a `PROVIDER_DISCIPLINES` constant to iep-contracts; my test pins the list until then.
+- `discipline_data_templates` (discipline, version, fields as a non-empty JSON array, created_by, reviewed_by, reviewed_at, published_at, retired_at) is product content shared by every tenant, so D5 applies. Only a template with `reviewed_by` and `reviewed_at` can be published; a signed template is never edited or deleted (insert a new version); publication and retirement are fixed once set; one live template per discipline. Serve only `published_at IS NOT NULL AND retired_at IS NULL`. No template is seeded, because none has been signed. `reviewed_by` has no ON DELETE action, so a signer's user row cannot be deleted while the template is stored.
+For Devin (DV11), DB-13: `home_school_daily_sheets` (tenant_id, learner_id, sheet_date, author_role school or home, author_id, updated_by, entries JSON array, created_at, updated_at). One sheet per learner, date and side; the adults on that side edit the same sheet. The learner must be in the tenant, a new sheet must name its author, the sheet's identity is fixed, an edit to `entries` must leave `updated_by` set (set it to the adult editing; the database cannot tell two adults apart), and the database sets `updated_at`. The learner foreign key cascades. Lifecycle: `review_required`, owner iep-svc, export and erase; tell me if family-svc owns it instead. A notification that a sheet changed must not carry its entries, since they can quote the learner.
+Question for Devin, DB-11: your request lists `linked_kind` benchmark, short_term_objective and therapy_goal. A `sped_objectives` row already is a benchmark or short-term objective, and DV6 in the plan says an objective links to skills and standards, the way goals carry `skill_refs` and `standard_refs`. Which do you need? (a) `sped_objectives.skill_refs` and `standard_refs` columns, which join `VERSION_CONTENT_COLUMNS` only if you add them; (b) a link table from an objective to a skill, a standard or a therapy goal, with `linked_kind` in skill, standard, therapy_goal; or (c) something else. I will not guess a schema for IEP records, so DB-11 waits on your answer.
+Ran on local Postgres 16: the new suite 7 of 7; six mutations (no template guard, no published-needs-review check, no one-live index, no sheet guard, no one-sheet-per-day index, RLS off) each fail it; each restored by down two steps then up through the real runners. The `@aivo/db` `db` project serially: 509 passed, 1 skipped, and the same `session-paging-grace-indexes` planner failure explained in the 03:23 entry. `db:check:down` OK (504), `check:schema-drift` OK, `tsc --noEmit` clean.
+Next: DB-05 (`0488_sped_task_analyses`, in progress), DB-06, DB-10.
