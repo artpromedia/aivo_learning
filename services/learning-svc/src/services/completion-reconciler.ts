@@ -56,7 +56,6 @@ import {
   enqueueScaffoldEvidenceCommand,
 } from "./brain-command-emitter.js";
 import {
-  emitMasterySignals,
   emitMasteryObservations,
   masteryModelEnabled,
   profileRecommendationsV2Enabled,
@@ -67,6 +66,7 @@ import { resolveGraphEvidenceKeying } from "./graph-evidence.js";
 import {
   applyStudioCompletionEffects,
   deriveRecommendationSignalContext,
+  emitCompletionMasterySignals,
   studioCompletionSessionOf,
   studioLearnerFacts,
   type StudioCompletionEffect,
@@ -648,7 +648,7 @@ async function backfillSession(
       now: completedAt,
       excludeSessionId: row.id,
     });
-    await emitMasterySignals({
+    await emitCompletionMasterySignals({
       db,
       tenantId: row.tenantId,
       learnerId: row.learnerId,
