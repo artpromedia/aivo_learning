@@ -712,7 +712,7 @@
                 "tests/learner-access-relationship.test.ts": 9,
                 "tests/learner-completion-recognition.test.ts": 5,
                 "tests/learner-work-routes.test.ts": 10,
-                "tests/lesson-explainer.test.ts": 12,
+                "tests/lesson-explainer.test.ts": 13,
                 "tests/lesson-mission-routes.test.ts": 6,
                 "tests/lesson-promotion-serving.test.ts": 3,
                 "tests/lesson-reserve-studio.integration.test.ts": 3,

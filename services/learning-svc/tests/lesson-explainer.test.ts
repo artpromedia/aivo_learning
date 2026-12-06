@@ -196,6 +196,46 @@ test("asset cache: same content + profile reuses one asset across sessions", { s
   assert.equal(b.playback.state, "not_started");
 });
 
+test("two early stops and two slower choices adjust the offer without adding learning evidence", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const { eq } = await import("drizzle-orm");
+  const { lessonSessions } = await import("@aivo/db");
+  const stateOf = async (sessionId: string) => {
+    const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+    return row.sessionData.lessonShell.state;
+  };
+  const played = [];
+  for (let i = 0; i < 2; i++) {
+    const response = await prepare(fam, { startFresh: true });
+    assert.equal(response.body.status, "ready");
+    const { sessionId, explainer } = response.body;
+    const watched = explainer.overview?.status === "ready" ? explainer.overview : explainer;
+    const before = await stateOf(sessionId);
+    const slower = await postEvent(fam, sessionId, {
+      eventType: "explainer_speed_changed", explainerId: watched.explainerId,
+      clientEventId: `presentation-speed-${i}`, payload: { speed: 0.75, surface: "web" },
+    });
+    const stopped = await postEvent(fam, sessionId, {
+      eventType: "explainer_skipped", explainerId: watched.explainerId,
+      clientEventId: `presentation-stop-${i}`, payload: { fromState: "playing", positionBucket: 10, surface: "web" },
+    });
+    assert.equal(slower.status, 200);
+    assert.equal(stopped.status, 200);
+    assert.deepEqual(await stateOf(sessionId), before);
+    played.push(sessionId);
+  }
+  assert.notEqual(played[0], played[1]);
+
+  const { body } = await prepare(fam, { startFresh: true });
+  assert.equal(body.status, "ready");
+  assert.equal(body.explainer.firstOffer, "preview");
+  assert.equal(body.explainer.presentationPace, "slower");
+  const state = await stateOf(body.sessionId);
+  assert.equal(state.masteryEst, state.masteryStart);
+  assert.deepEqual(state.outcomes, []);
+});
+
 test("both explainer cells use the served generation's bands and share across learners at the same level", { skip: SKIP }, async () => {
   const { generatedLessonScripts, lessonSessions } = await import("@aivo/db");
   const { getTemplateById } = await import("@aivo/lesson-shell");

@@ -537,6 +537,7 @@ import {
   renderInfoFor,
 } from "../services/lesson-explanations.js";
 import { lessonExplainerOffer } from "../services/lesson-explainer-offer.js";
+import { readExplainerPresentationPreference } from "../services/explainer-presentation.js";
 import {
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_GENERATION_PAUSED_REASON,
@@ -1064,6 +1065,7 @@ async function readWelcomeExplainer(
   input: {
     lessonSessionId: string;
     tenantId: string;
+    learnerId: string;
     visualsFirst: boolean;
     pacingSupport: boolean;
   },
@@ -1073,12 +1075,13 @@ async function readWelcomeExplainer(
   const readyPreview = { ...preview, ...(await renderInfoFor(db, {
     lessonSessionId: input.lessonSessionId, assetId: preview.explainerId, tenantId: input.tenantId, request: false,
   })) };
+  const preference = await readExplainerPresentationPreference(db, input).catch(() => undefined);
   try {
     const overview = await getExpandedExplanation(db, { ...input, purpose: "preview", focusStepId: null });
-    return lessonExplainerOffer(readyPreview, overview, input);
+    return lessonExplainerOffer(readyPreview, overview, { ...input, preference });
   } catch (err) {
     learningRouteLog.logger.warn({ event: "lesson_overview.fetch_failed", err }, "overview unavailable on read");
-    return lessonExplainerOffer(readyPreview, null, input);
+    return lessonExplainerOffer(readyPreview, null, { ...input, preference });
   }
 }
 
@@ -3338,6 +3341,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             resumedExplainer = await readWelcomeExplainer(db, {
               lessonSessionId: row.id,
               tenantId,
+              learnerId,
               visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
               pacingSupport: resumed.adaptation.pacing === "slow" || Boolean(resumed.renderProfile?.chunking),
             });
@@ -7100,6 +7104,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }
             explainer = lessonExplainerOffer(preview, overview, {
               pacingSupport: adaptation.pacing === "slow" || Boolean(servedRenderProfile.chunking),
+              preference: await readExplainerPresentationPreference(db, {
+                lessonSessionId: session.id, tenantId, learnerId,
+              }).catch(() => undefined),
             });
           }
         }
@@ -9759,6 +9766,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       const explainer = await readWelcomeExplainer(db, {
         lessonSessionId: sessionId,
         tenantId: access.tenantId,
+        learnerId: row.learnerId,
         visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
         pacingSupport: shellData?.adaptation.pacing === "slow" || Boolean(shellData?.renderProfile?.chunking),
       });
