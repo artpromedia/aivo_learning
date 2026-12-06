@@ -1,0 +1,19 @@
+# Direct dependencies of the GPU video worker (docker/Dockerfile.video-worker).
+# Compile the hashed lock with ml/runtime/compile-video-lock.sh; never edit
+# requirements-video.lock by hand. Base: pytorch/pytorch 2.8.0-cuda12.8-cudnn9-runtime
+# (Python 3.11), whose torch build is reused rather than reinstalled.
+torch==2.8.0
+# Diffusers ≥0.35 is required for Wan 2.2 A14B (transformer_2 + load_into_transformer_2).
+diffusers==0.43.0
+# transformers/accelerate/peft/safetensors match ml/requirements-adaptation.txt,
+# already verified against torch 2.8.0.
+transformers==5.17.0
+accelerate==1.15.0
+peft==0.20.0
+safetensors==0.8.0
+sentencepiece==0.2.3
+ftfy==6.3.1
+pillow
+fastapi==0.141.1
+uvicorn==0.34.3
+prometheus-client==0.26.0

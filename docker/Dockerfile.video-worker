@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-# Both build inputs require review; no floating CUDA base or unhashed lock is supplied.
+# Build inputs: a reviewed pytorch/pytorch@sha256 CUDA runtime base and the hashed
+# ml/runtime/requirements-video.lock (regenerate with ml/runtime/compile-video-lock.sh).
 ARG VIDEO_BASE_IMAGE
 FROM ${VIDEO_BASE_IMAGE} AS runtime
 
@@ -38,6 +39,8 @@ RUN python3 -m pip install --no-cache-dir --require-hashes -r /tmp/requirements-
 COPY ml/runtime/video_worker.py ml/runtime/video_backend.py ml/runtime/video_startup.py ml/runtime/pool_profiles.py /opt/aivo/ml/runtime/
 COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
 COPY ml/model-registry/ /opt/aivo/ml/model-registry/
+# verify_ladder resolves the signing policy relative to aivo_ml (ml/approvals/).
+COPY ml/approvals/signing-policy.json /opt/aivo/ml/approvals/signing-policy.json
 
 RUN groupadd --gid 10001 aivo \
     && useradd --uid 10001 --gid 10001 --create-home --shell /usr/sbin/nologin aivo \

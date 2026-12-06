@@ -124,8 +124,9 @@ def _metadata_result(provider: ReplayProvider, slug: str) -> tuple[dict, dict]:
     layout = VIDEO_ARTIFACTS[slug]
     records, issues = load_registry(CANDIDATES)
     assert not issues
-    record = records[slug]
-    assert record["revision"] is None
+    # Replay pinning from the pre-pin shape; the committed record carries the real pin.
+    assert records[slug]["revision"]
+    record = {**records[slug], "revision": None, "revisionProvenance": None, "upstreamRecheck": None}
     rows = []
     files = {}
     for entry in provider.list_files(layout.repo, REVISION):

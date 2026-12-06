@@ -4,7 +4,7 @@
   "runtimeKind": "video",
   "workload": "inference",
   "cloudType": "SECURE_CLOUD",
-  "gpuProfile": "h100-pcie-80gb",
+  "gpuProfile": "a100-sxm-80gb",
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-video-worker",
   "imageDigest": null,
