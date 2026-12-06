@@ -29,7 +29,7 @@
  *   adult will see.
  */
 import { FastifyInstance } from "fastify";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   classroomEnrollments,
   classrooms,
@@ -424,11 +424,16 @@ export async function recordAdultAlert(
   }
   try {
     return await withTenantContext(db, a.tenantId, async (tx: any) => {
+      const activeEnrollment = tx.select({ one: sql`1` }).from(classroomEnrollments)
+        .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+        .where(and(eq(classroomEnrollments.learnerId, a.learnerId), eq(classrooms.tenantId, a.tenantId), isNull(classroomEnrollments.removedAt)));
       const [learner] = await tx.select({
         schoolId: learners.schoolId, country: learners.country, region: learners.region,
+        hasEnrollment: sql<boolean>`exists (${activeEnrollment})`,
       }).from(learners).where(and(eq(learners.id, a.learnerId), eq(learners.tenantId, a.tenantId)));
       if (!learner) return null;
-      const serviceContext = learner.schoolId || a.context === "school_session" ? "school" : a.context === "home" ? "family" : null;
+      const serviceContext = learner.schoolId || learner.hasEnrollment || a.context === "school_session"
+        ? "school" : a.context === "home" ? "family" : null;
       const jurisdiction = serviceContext === "family" ? normalizeJurisdiction(learner) : null;
       const [row] = await tx
         .insert(learnerAdultAlerts)
