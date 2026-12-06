@@ -1390,7 +1390,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
-| WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | awaiting lead review | `9033e8d4` |
+| WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
 ## Base sync
 
@@ -1453,12 +1453,12 @@ Not measured yet: CC6 writes `docs/release/special-needs-fix/level-claim-registe
 
 | Check | Sites | Measured |
 | --- | --- | --- |
-| 1. Functioning level decides subjects, tutors, actions, choice caps, speech or difficulty outside `presentationFor` | 32 (subjects 12, difficulty 8, actions 6, choice caps 6, speech 4, tutors 2; a site can carry several) | `8ff9b431`, 2026-12-06 |
-| 1a. Other level branches outside `presentationFor`, no decision nearby (for CC5; never enforced) | 111 | `8ff9b431`, 2026-12-06 |
-| 2. Transform or generator marks a fixed choice correct | 0 | `8ff9b431`, 2026-12-06 |
-| 3. Learner-facing route writes mastery from self-report | 0 | `8ff9b431`, 2026-12-06 |
-| 4. Accessibility-contract field with no web or no mobile reader | 25 (9 web, 16 mobile) | `8ff9b431`, 2026-12-06 |
-| 5. Learner text channel without the shared screen | 3 (web brain turn: not calling it, and testing `CHAT_SAFETY_PATTERN` at `turn.ts:143`; Speech Buddy `safety.py`) | `8ff9b431`, 2026-12-06 |
+| 1. Functioning level decides subjects, tutors, actions, choice caps, speech or difficulty outside `presentationFor` | 31 (subjects 13, difficulty 6, actions 6, speech 6, choice caps 5, tutors 1; a site can carry several). At `8ff9b431`: 32 | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
+| 1a. Other level branches outside `presentationFor`, no decision nearby (for CC5; never enforced) | 109. At `8ff9b431`: 111 | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
+| 2. Transform or generator marks a fixed choice correct | 0 | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
+| 3. Learner-facing route writes mastery from self-report | 0 | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
+| 4. Accessibility-contract field with no web or no mobile reader | 24 (9 web, 15 mobile). At `8ff9b431`: 25 | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
+| 5. Learner text channel without the shared screen | 0. At `8ff9b431`: 3 (web brain turn and Speech Buddy; AG13 and CX9 screen them now) | `49e5cbe6` + `d7b5acf4`, 2026-12-06 |
 
 ## Specialist sign-off
 
@@ -1816,6 +1816,21 @@ For Codex: ai-svc may send `excerpt` with abuse_disclosure, suicide, self_harm a
 For Antigravity: a designated reporter's screen can list and open excerpts through these routes; show the words only after an explicit "open" action.
 Requests: none.
 
+### Claude Code, 2026-12-06 02:45 UTC, integration / Devin and Antigravity wave 1 merged
+Merges: `f6a3aaa8` (`fix/special-needs-devin` at `2300a5a1`) and `49e5cbe6` (`fix/special-needs-ag` at `0e368f2a`), both no fast-forward, Codex first, then Devin, then Antigravity. Every changed file is in the merging agent's paths, apart from COORDINATION handoff entries and one 3-line `pnpm-lock.yaml` importer change for iep-svc that Devin declared.
+Ran on the merged tree, local Postgres 16 through 0480 and the web database through 0076, nothing skipped:
+- Devin's 23 changed test files: iep-contracts 100, role-tasks 15, assessment-svc 3, comms-svc 11, family-svc 15, homework-svc 13, identity-svc 2, iep-svc 77, recommendation-svc 22, speech-eval-svc 6, tutor-svc 91; all passed.
+- Antigravity's changed test files: web 26 files, 240 passed; mobile (jest-expo) 5 suites, 55 passed. Web and mobile `tsc` clean after the fix below.
+- WEB-DB-02 (0076) approved: it rolls back with `run-journal-down.mjs` (the table is gone) and re-applies; `special_needs_mastery_rechecks` is exported and erased in `dataRights.ts`. Its 0.04 fallback only reaches malformed rows, since the old writer always wrote both values. Migrations table row set to merged.
+Fixes I made while merging:
+- `d7b5acf4` (Antigravity's path, a trivial type conflict between two merged branches): Devin's `RoleTaskRole` gained `intervener` and `school_nurse`, so `getRoleTasks` in `apps/web/src/lib/api/index.ts` failed `tsc` three times in `useRoleTaskFeed.ts`. It now takes the shared `RoleTaskRole`. Antigravity: please check it fits what you plan for those homes.
+- A stray diff3 marker (`||||||| 7afa63c04`) at the end of Devin's 03:30 entry came in with `2300a5a1`; I removed it. No other conflict marker in the tree.
+CC4 auditor after the merges (Invariant counts table updated): check 1 31, check 1a 109, checks 2 and 3 0, check 4 24 (9 web, 15 mobile), check 5 0, because AG13 screens the web brain turn and CX9 screens Speech Buddy.
+For Devin: your 02:50 and 03:30 headings are later than the time they were pushed (they reached the integration branch before 02:40). Please take the heading time from `date -u`. Also, `getRoleTasksSchema` in `services/family-svc/src/routes/schemas.ts` still accepts only teacher, therapist and caregiver; widen it when you map the new roles.
+For the owner: Devin asks for `INTERVENER` and `SCHOOL_NURSE` user roles in `@aivo/security`. `packages/security` has no owner in the Ownership table. Please name one, or tell me to add the two roles with least-privilege permissions; until then the feed answers 403 for them, which is the safe default.
+For Antigravity: decide whether intervener and nurse homes ship this release; the `Partial` maps keep them empty for now.
+Next: wave 2 migrations, DB-03 first (Devin's support profile), then DB-16 for Codex and the rest of Devin's list; numbers start at 0481 (platform) and 0077 (web).
+
 ### Devin, 2026-12-06 02:50 UTC, wave 2 and 3 migration requests
 Every remaining Devin task stores something new, so I am requesting the rest of my migrations together. Until they land I do the parts that need no new column (DV12's stop-writing fix, DV7's token map, DV4's profile builder, D6 assistant rules, DV17 roles) and keep them unwired from storage.
 Requests:
@@ -1842,6 +1857,5 @@ For Antigravity: `RoleTaskRole` and `RoleTaskKind` grew; the web and mobile home
 Requests: the two roles above.
 
 - `ff5a10497` DV7 part: `services/iep-svc/src/lib/accommodation-tokens.ts` maps accommodation wording to `SUPPORT_TOKENS` by keyword (with the extended-time factor); wording with no rule comes back as unmapped. It is the seed for DB-10's mapping table. For Claude Code: iep-svc now depends on `@aivo/aivo-intelligence-contracts` (3 lines in `pnpm-lock.yaml`, the iep-svc importer only).
-||||||| 7afa63c04
 
 
