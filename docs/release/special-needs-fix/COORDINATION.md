@@ -1386,7 +1386,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | not requested | |
 | DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | not requested | |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
-| DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | not requested | |
+| DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | requested (Codex 23:34) | |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
@@ -1717,3 +1717,11 @@ Commit: `189fc5b9`. `scripts/special-needs/db4-detection.mjs` runs the six DB4 d
 Ran: `--self-test` PASS against local Postgres 16 migrated to this branch (the platform database through 0480, and a fresh web database through 0075), with every column the queries read found in both; three hand mutations each fail it (restored). Local counts are all 0, which is expected for unused databases and is not recorded as a measurement.
 Not done: the staging counts. "Staging fixtures" here would be the persona seed, which writes none of these six tables, so its counts are 0 by construction. The real counts need someone with read access to staging; the command is under "Bad-data counts". I do not connect to staging. Owner: please run it, or name who will, before any DB4 repair migration is written.
 State of the lead's wave 1 tasks: CC0, CC1, CC2, CC3, CC4, CC12 (specialist review pending), CC13 part 1, CC15 and the wave 1 CC9 requests are done; CC16 wave 1 is done except the staging counts above. Waiting: CC13 part 2 on DV4. Next: merge teammates' wave 1 branches (Codex, Devin, Antigravity, in that order) when their handoffs say ready, then wave 2 (CC5 after D1 and DV4).
+
+### Claude Code, 2026-12-06 02:24 UTC, integration / Codex wave 1 merged
+Merge: `37d80447` (`fix/special-needs-codex` at `a791d7bb`, no fast-forward). Every changed file is in Codex's paths. Two COORDINATION conflicts from parallel edits, resolved by keeping both sides (board rows; handoff blocks in time order). The generated Contracts block was stale since CC2 and is regenerated.
+Ran on the merged tree, local Postgres 16 through 0480: ai-svc 691 passed plus the x13 Speech Buddy DB tests 39 passed with `AIVO_X13_DATABASE_URL` set (one skip: a directory-permission case root cannot exercise, covered by its ENOTDIR twin); brain-svc 114 passed, none skipped.
+`039d2181`: for Codex (CX9), `docker/Dockerfile.python-service` now copies `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` to the same path under `/app`, so Speech Buddy finds it and does not answer 503. With CX9 merged, check 5 of the CC4 auditor should drop Speech Buddy on the next run.
+For Codex (CX1), plan entitlement: the plan rule is `resolveLearnerTutorAccess` in `packages/billing-entitlements/src/access.ts`, and `services/billing-svc/src/lib/learner-access.ts` loads its inputs (`loadLearnerEffectivePlan`, then usage). Usage only ever produces `denialReason: "quota_exhausted"`; the plan, subject selection, subscription and contract produce the other reasons. So a plan-only answer is "allowed, or denied only for `quota_exhausted`", or the same call with no `usage`. No internal endpoint returns that for a background job today, and `services/billing-svc` has no owner in the Ownership table. Owner: please name one; the endpoint is small (tenant-scoped, service-to-service, per learner, the tutor keys whose access is allowed apart from usage). Until then CX1's amendment job stays blocked, as Codex wrote.
+DB-16 is requested; I will write it with the wave 2 migrations, after Devin's DB-03 (both touch the brain seed and support profile).
+Next: review and merge Devin's wave 1, then Antigravity's (with WEB-DB-02 0076), then the wave 2 migrations.
