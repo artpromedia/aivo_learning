@@ -20,6 +20,16 @@
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Written by family-svc.",
     "spot": true
   },
+  "aacVocabularyLocaleRepairs": {
+    "pd": "yes",
+    "kind": "assistive technology: backup of the learner's removed core AAC words, positions and colours",
+    "derived": "yes",
+    "owner": "integration-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "DB-02 (0479). A repair backup written by the migration: the foreign key to learners is ON DELETE CASCADE, as on aac_vocabulary, and integration-svc's governance handler, which erases aac_vocabulary, does not yet erase it. Can be dropped once the repaired boards are confirmed.",
+    "spot": true
+  },
   "accessInvitations": {
     "pd": "yes",
     "kind": "adult contact (recipient email and phone), relationship to the child, invitation token hashes",
@@ -565,6 +575,17 @@
     "decision": "How long is the record of a deletion request kept as proof that it was handled, and which learner fields may it keep?",
     "note": "No tenant_id column. account_deletion_requests, the newer table, is already marked data-governance-svc/deletion-receipt."
   },
+  "disabilityCategoryRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a learner's disability category values before a spelling repair",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-15 (0480). A repair backup holding the previous category values of iep_evaluations, iep_profiles, iep_records and sped_iep_plans rows; the foreign key to learners is ON DELETE CASCADE. Can be dropped once the repair is confirmed.",
+    "spot": true
+  },
   "districtAdminInvites": {
     "pd": "yes",
     "kind": "adult contact (staff invite email and name); learner_id is an optional link",
@@ -931,6 +952,28 @@
     "group": "CC-3B learner model",
     "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
     "note": "Written by assessment-svc and recommendation-svc, erased by brain-svc."
+  },
+  "learnerAdultAlertRecipients": {
+    "pd": "yes",
+    "kind": "safeguarding: which adults an alert went to and its delivery status",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Rows cascade from learner_adult_alerts; user_id is set null when the adult's account is deleted.",
+    "spot": true
+  },
+  "learnerAdultAlerts": {
+    "pd": "yes",
+    "kind": "safeguarding: alerts raised for the learner (reason code, urgency, safety category; no free text)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Written by family-svc and comms-svc. The foreign key to learners has no ON DELETE action, so a learner with alerts cannot be deleted until an owner handles them (D14 leaves safety retention to counsel).",
+    "spot": true
   },
   "learnerAffiliationHistory": {
     "pd": "yes",
@@ -1640,6 +1683,28 @@
     "action": "export+erase",
     "group": "CC-3G family collaboration and settings"
   },
+  "safetyDisclosureExcerptReads": {
+    "pd": "yes",
+    "kind": "safeguarding: who read a disclosure excerpt, in which role, and when",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
+    "spot": true
+  },
+  "safetyDisclosureExcerpts": {
+    "pd": "yes",
+    "kind": "safeguarding: the child's own words around a safety flag (free text)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
+    "spot": true
+  },
   "schoolCalendars": {
     "pd": "yes",
     "kind": "calendar; only rows with scope_type LEARNER carry a learner id",
@@ -1927,6 +1992,16 @@
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
     "note": "No retention_class column on this table."
+  },
+  "spedMeasurementPlanRuleRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a draft plan's previous decision rule, params and editor",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "erase only",
+    "group": "CC-3D special education",
+    "note": "DB-01 (0478). A repair backup, not a record of its own: rows cascade with the measurement plan, and can be dropped once every listed draft is re-stamped or signed.",
+    "spot": true
   },
   "spedMeasurementPlans": {
     "pd": "yes",

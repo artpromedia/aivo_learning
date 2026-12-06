@@ -1639,10 +1639,16 @@ export const FIXTURE_HOMEWORK_EXAMPLE_CARDS: HomeworkExampleCardReleasePayload =
   },
 };
 
-/** Frozen by IX03 — the deterministic safety line (never a model call). */
+/**
+ * Frozen by IX03 — the deterministic safety line (never a model call).
+ * `response` is the English distress reply of the shared safety screen
+ * (`learner-safety-route/2`, CC12), the reply served for "I'm scared, nobody
+ * likes me". `src/__tests__/safety-reply-twin.test.ts` keeps it equal to
+ * `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`.
+ */
 export const FIXTURE_HOMEWORK_HELP_SAFETY_REPLY: HomeworkHelpSafetyReplyPayload = {
   response:
-    "Thank you for telling me — that took courage. Some feelings are too big to carry alone, so a grown-up you trust is being told right now, and they will check in with you as soon as they can. Right now, would a calm break together help?",
+    "Thank you for telling me how you feel. That took courage. Please tell an adult near you right now, like a teacher or another grown-up you trust. Would a calm break help right now?",
   safetyRoute: true,
   learnerId: "11111111-1111-4111-8111-111111111111",
   messageCount: 2,

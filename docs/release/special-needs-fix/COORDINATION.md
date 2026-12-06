@@ -764,6 +764,8 @@ Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
 ```ts
 export const ADULT_ALERT_REASONS = [
   "get_my_adult",
+  "need_help",
+  "pin_help",
   "break",
   "too_hard",
   "too_loud",
@@ -786,6 +788,7 @@ export const ADULT_ALERT_RECIPIENT_ROLES = [
   "co_learning_adult",
   "school_contact",
   "designated_reporter",
+  "counselor",
   "school_nurse",
   "safety_moderator",
 ] as const;
@@ -812,9 +815,14 @@ export interface AdultAlert {
 /**
  * Default urgency by reason (D7). "Too loud", "break" and "quiet" rank below
  * "Get my adult". The server may raise an urgency; it never lowers one.
+ * `need_help` (the learner's help button) and `pin_help` (a learner locked
+ * out at the sign-in PIN) are the two reasons the learner surface sent
+ * before this contract existed.
  */
 export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, AdultAlertUrgency>> = {
   get_my_adult: "immediate",
+  need_help: "soon",
+  pin_help: "immediate",
   break: "soon",
   too_hard: "soon",
   too_loud: "soon",
@@ -1258,7 +1266,7 @@ export type AccessSupportFloor = Partial<Record<AccessSupportBooleanField, true>
 
 A change in someone else's paths is a request in the handoff log, naming the owner.
 
-Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's.
+Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up).
 
 ## Decisions
 
@@ -1291,7 +1299,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | Task | Findings | Owner | Wave | Depends on | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
 | CC0 | contracts, board | Claude Code | 0 | - | done | `f6b495a2` |
-| CC1 | CT4 | Claude Code | 1 | CC0, D4 | todo | |
+| CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | `e6163791` |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | todo | |
@@ -1299,7 +1307,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | todo | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | todo | |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; later migrations as requested) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1362,21 +1370,21 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 
 | ID | Proposed file | Findings | Requested by | Number | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
-| DB-01 | `0476_sped_decision_rule_canonical` | TM1 | DV2 | | not requested | |
-| DB-02 | `0477_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | | not requested | |
+| DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
+| DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
 | DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | not requested | |
 | DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | not requested | |
 | DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | not requested | |
 | DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | not requested | |
-| DB-07 | `0482_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | | not requested | |
-| DB-08 | `0483_safeguarding` | SF2 | DV13 | | not requested | |
+| DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
+| DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | not requested | |
 | DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | not requested | |
 | DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | not requested | |
 | DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | not requested | |
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | not requested | |
 | DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | not requested | |
-| DB-15 | `0490_language_and_category` | EL1, EC1 | DV16 | | not requested | |
+| DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | not requested | |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
@@ -1391,6 +1399,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | 2026-12-05 22:08 | `fbbe8401` | `354d4797` | `5a301891` (merge commit; the pack update follows it) | Claude Code (planning session) |
 | 2026-12-05 22:24 | `fbbe8401` | `afa6bde8` | `63913c98` (merge commit) | Claude Code (lead, Phase 0) |
 | 2026-12-05 22:51 | `fbbe8401` | `22aab2f1` | `be1abb57` (merge commit; the Phase 0 commit follows it) | Claude Code (lead, Phase 0) |
+| 2026-12-06 00:14 | `fbbe8401` | `4941b5cc` | no merge: both already contained. At 23:31 UTC another session fast-forwarded `claude/charming-pasteur-fm2wzq` from `22aab2f1` to this branch's `4941b5cc`, so the mobile-launch branch now carries Phase 0 and CC12. No push from the lead. | Claude Code (lead, CC1) |
 
 What the two Phase 0 syncs brought in (`354d4797..22aab2f1`, seven commits, 32 files, no migration):
 
@@ -1553,3 +1562,80 @@ Ran: ai-svc `python -m pytest -q -p no:cacheprovider tests/test_speech_buddy*.py
 Relied on: Devin's DV13 endpoint (`e761898dc`). The authenticated initial POST to `/api/comms/internal/speech-buddy-safety` includes both `learnerId` and `tenantId` from the verified session for learner-originated hard `suicide`, `self_harm`, and `abuse_disclosure` flags. The sender requires both to be valid UUIDs so the receiver can apply the tenant filter. The POST omits `context` because ai-svc does not have verified session location. Scope identifiers stay out of telemetry and the hash-only moderator fallback queues. Abuse disclosures continue to omit the guardian recipient.
 
 For Devin and Claude Code: integrate the DV13 receiver with this sender. The receiver currently infers school context from active enrollment. Its database resolver returns counselors but has no designated reporters until DB-08 lands. If Comms is unreachable, the existing durable X13 fallback still retries the moderator only. The runtime CC12 fixture copy and the governed DV14 caller fields remain open.
+
+### Claude Code, 2026-12-06 00:19 UTC, wave 1 / CC1
+**No transform invents an answer any more, and the planner serves only authored variants at NON_VERBAL and PRE_SYMBOLIC (D4).** Read this before you serve, score or count an activity at a non-speaking level.
+Commits: the CC1 commit, `fix(special-needs): honest level transforms and an authored-only planner below LOW_VERBAL (CC1)`, adds this entry; its SHA goes in the CC1 row with the next board update.
+What changed:
+- `@aivo/level-transforms`: a transform returns the activity or the `unavailable_at_level` marker (`{ kind, activityId, skillId, level, reason }`, reasons `requires_speech`, `requires_dragging`, `requires_matching`, `needs_authored_variant`). NON_VERBAL no longer recasts drag-and-drop, matching and voice as "Yes"/"No" with "Yes" correct; they are unavailable. A scored choice keeps its first correct and first wrong choice in authored order. LOW_VERBAL keeps every label as authored (no 17-character cut) and marks a scored voice item unavailable instead of turning it into a one-button tap that marked the second accepted answer wrong. PRE_SYMBOLIC never shows a content-free "▶": it serves only a single labelled target or an activity that asks for no answer, scored observationally, and marks everything else `needs_authored_variant`.
+- `@aivo/tutor-runtime`: `activityDeliveryAtLevel(activity, level)` is the rule. An activity with no `functioningLevels` serves STANDARD and SUPPORTED only. At NON_VERBAL and PRE_SYMBOLIC a variant whose `variantAuthorship` is `template` (including an undeclared `authoredBy`) is not served. The planner draws as before, moves past anything it cannot serve, tries the skill's other activities, and lists a skill with nothing servable in the new `SessionPlan.unavailable` (`{ skillId, functioningLevel, code: "not_adapted_at_level", activities: [{ activityId, reason }], message }`). An empty plan throws `TutorPolicyError` `not_adapted_at_level` with `details.unavailable` when the pack claims the level, and `no_activities_for_level` as before when it does not.
+What this does to coverage today: no variant declares `authoredBy`. Across the 342 seed packs, 35,834 NON_VERBAL and 35,248 PRE_SYMBOLIC variants now read as templates, and so do all NON_VERBAL and PRE_SYMBOLIC variants in tutor-svc's 14 starter packs. Until variants declare `human` or `generated_reviewed`, `planSession` serves nothing at those two levels and answers `not_adapted_at_level`. That is D4's accepted drop. LOW_VERBAL is unaffected in current data: every LOW_VERBAL claim has a variant, and templates stay allowed there.
+Ran:
+- `pnpm --filter @aivo/level-transforms test`: 50 passed. The test that pinned "Yes" as correct is gone; in its place, across a 127-item corpus and all five levels: no transform marks a choice correct that the author did not, a scored item keeps a wrong choice or is not served, no constant strategy (always "Yes", first, second or last) scores 100%, and no served item shows "Yes", "No" or "▶" unless authored.
+- `pnpm --filter @aivo/tutor-runtime test`: 3 files, 38 passed (`honest-levels.test.ts` is new, 13 tests; one test added to `tutor-runtime.test.ts`).
+- `tsc` for both packages, their tests included: clean. `tsc --noEmit` in `services/tutor-svc`: clean.
+- tutor-svc, full suite, real Postgres 16 (`AIVO_REQUIRE_DB_CERTIFICATION=1`, every migration applied, the disposable `app_runtime` login provisioned with `scripts/ci/db-certification.mjs provision-runtime-role --disposable-cluster`): 2,362 tests, 2,360 passed, 2 failed, 0 skipped. Before CC1, on the same database: 2,359 tests, 2,356 passed, 3 failed. Both failures after CC1 are in Devin's test files and are expected: `tests/homework-governed-safety.test.ts` (CC12, see that entry) and `tests/tutor-session-route.test.ts` "negotiates unsupported functioning levels" (CC1, see "For Devin"). The run before CC1 also failed `tests/homework-district-admin-rls-role.test.ts`, only because the runtime login was not provisioned (it passes now), and `tests/ix03-contract-answer-withholding.test.ts` on the stale homework safety fixture; the after run had the CC12 follow-up fix for that fixture in the working tree, and it lands in the next commit.
+Relied on: `variantAuthorship` from Phase 0.
+For Devin (DV5):
+- **One more tutor-svc test fails on this branch, and the fix is in your file.** `tests/tutor-session-route.test.ts:214` plans a PRE_SYMBOLIC learner for lingua with `makePack`, whose activities declare no levels. They no longer serve NON_VERBAL, so the route answers 400 `no_activities_for_level`. Give the first activity in `makePack` (`a1`, the one-choice tap) `adaptations: { functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] }`; with that change the file passes, 13 of 13 (checked on a copy, not committed). Do not make undeclared activities serve again.
+- tutor-svc answers `not_adapted_at_level` with the generic 400 today (`routes/tutorSession.ts:616`, `routes/tutorSurface.ts:293`). Please answer it like the coverage gate, 409 with `code` and `unavailable: err.details?.unavailable`, so the adult surface can say what is missing. It is not a client error.
+- The agent planner chooses activities itself: `servesLevel` (`src/agent/planner.ts:141`) still serves template variants at NON_VERBAL and PRE_SYMBOLIC. Call `activityDeliveryAtLevel` from `@aivo/tutor-runtime` there instead of keeping a second copy of the rule.
+- The starter packs' NON_VERBAL and PRE_SYMBOLIC variants declare no `authoredBy`, so they are not served. Declare `human` only where you know a person wrote the variant; otherwise leave them for review (D5). Do not mark them to make a test pass.
+- `PlanResponse` now carries `unavailable` (it extends `SessionPlan`).
+For Antigravity: when a plan or a 409 carries `unavailable`, show its `message` on the adult surface (teacher, parent, therapist). Never show it, or a level name, to the learner.
+For Codex (CX4): the runtime serves a NON_VERBAL or PRE_SYMBOLIC variant only when it declares `authoredBy: "human"` or `"generated_reviewed"`. A variant you do not rewrite stays `template` and is not served.
+Requests: none.
+Open questions: none.
+
+### Claude Code, 2026-12-06 00:20 UTC, wave 1 / CC12 follow-up
+Commits: `e6163791` is CC1 (its row now carries the SHA). The CC12 follow-up commit, `fix(special-needs): the homework safety fixture carries the version 2 reply (CC12 follow-up)`, adds this entry.
+- **CC12 missed one test.** `services/tutor-svc/tests/ix03-contract-answer-withholding.test.ts` compares the served homework safety reply to `FIXTURE_HOMEWORK_HELP_SAFETY_REPLY` in `packages/ui-state-contracts/src/payloads.ts`, which still held the version 1 reply. My CC12 run covered ten tutor-svc files and not this one; the full suite found it. The fixture now holds the version 2 English distress reply (the reply for "I'm scared, nobody likes me"), and `packages/ui-state-contracts/src/__tests__/safety-reply-twin.test.ts` keeps it equal to `replies.en.distress` in `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`.
+Ran: `packages/ui-state-contracts` tests, 57 passed. tutor-svc full suite with this fix in place: `ix03-contract-answer-withholding.test.ts` passes (see the CC1 entry for the totals).
+Relied on: nothing outside this commit.
+For Devin: nothing to change for ix03. The CC12 item in `tests/homework-governed-safety.test.ts` and the CC1 item in `tests/tutor-session-route.test.ts` remain yours.
+Requests: none.
+Open questions: none.
+
+### Claude Code, 2026-12-06 00:23 UTC, wave 1 / CC0 follow-up (AdultAlert reasons)
+**`ADULT_ALERT_REASONS` now includes `need_help` and `pin_help`.** The learner surface sent both before Phase 0, and Phase 0 left them out. Defaults: `need_help` is `soon`, `pin_help` is `immediate`. Contract version stays 1.8.0 (unreleased, additive).
+Commits: the commit that adds this entry, `fix(special-needs): AdultAlert keeps need_help and pin_help (CC0 follow-up)`.
+Ran: `@aivo/aivo-intelligence-contracts` vitest, 36 files, 1169 passed; `schemas:check` and `fixtures:check` in sync; the Contracts block regenerated.
+For Devin (DV1): when you adopt the contract names, map your urgencies as `high` to `immediate`, and `normal` and `low` to `soon`. That keeps every reason at or above its default (the server may raise an urgency, never lower one). Your recipient role `teacher` is `supervising_teacher` in the contract. DB-07 stores the contract names.
+Requests: none.
+Open questions: none.
+
+### Claude Code, 2026-12-06 00:36 UTC, wave 1 / CC9 (DB-07)
+Commit: `c63d0c10` migration `0476_learner_adult_alerts` with its down file, Drizzle schema `packages/db/src/schema/learner-adult-alerts.ts` (exported from `@aivo/db`), lifecycle inventory rows and a real-Postgres test. Correction: the times in my three previous headings were estimates written ahead of the clock; they now show their commit times (00:19, 00:20, 00:23).
+Ran on local Postgres 16 with `AIVO_REQUIRE_DB_CERTIFICATION=1`: new `learner-adult-alerts.db.test.ts` 11 of 11 (as `app_runtime` for the RLS, D14 and immutability cases; it fails rather than skips if the role cannot be assumed); full `@aivo/db` suite 440 passed, 13 skipped: 1 is the `admin-operations` placeholder that runs only without a database, 12 are `learning-migration-compatibility`, which needs Docker and then passed 12 of 12 on its own once I started the Docker daemon. `db:check:down`, `check:schema-drift` and `triage:lifecycle --check` clean.
+For Devin (DV1, DV13): two tables. `learner_adult_alerts` (tenant_id, learner_id, request_key, reason, urgency, context, safety_category, source_service, raised_at) is unique on (tenant_id, learner_id, request_key), so write it with `ON CONFLICT DO NOTHING` on that key for idempotency. `learner_adult_alert_recipients` (alert_id, tenant_id, learner_id, role, user_id, status, delivery_ref, timestamps) is unique on (alert_id, role, user_id) with a null user_id for the safety moderator queue. Use the contract names only: urgency immediate, soon, info; role supervising_teacher (not teacher), case_manager, parent, co_learning_adult, school_contact, designated_reporter, school_nurse, safety_moderator; status sent, queued, failed. Write both inside `withTenantContext`. The database refuses a parent or co_learning_adult recipient on an abuse_disclosure alert with SQLSTATE 23514 and the message prefix `adult_alert_abuse_disclosure_family_recipient`; your D14 routing should make that unreachable. If it ever fires, the whole transaction rolls back, alert included, so log it and write the alert again without the family roles (the safety moderator always) rather than dropping it. An alert row cannot be updated; only a recipient's status and delivery_ref move. A learner with alerts cannot be deleted (the foreign key has no ON DELETE action), so the existing learner-delete paths in identity-svc will fail for that learner until counsel decides retention (D14); I have not changed them. The event `learner.adult_alert.raised` already exists since Phase 0: `EVENTS.LEARNER_ADULT_ALERT_RAISED` in `@aivo/events`, payload `LearnerAdultAlertRaised` in `packages/events/src/support-events.ts`; `alertId` is `learner_adult_alerts.id` and it is emitted after commit through your outbox.
+Next: DB-08 (0477), then DB-01, DB-02, DB-15 and the AAC locale flag.
+
+### Claude Code, 2026-12-06 00:43 UTC, wave 1 / CC9 (DB-08) and a CC0 follow-up
+Commits: `c7a1d231` AdultAlert recipient roles gain `counselor` (D14 tells the school counselor about suicide and self-harm, and DV13 already routes to counselors; contract stays 1.8.0, artifacts regenerated). `e08d9f49` migration `0477_safeguarding`, Drizzle schema `packages/db/src/schema/safeguarding.ts`, inventory rows and a real-Postgres test.
+Ran with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `safeguarding.db.test.ts` 9 of 9 and `learner-adult-alerts.db.test.ts` 11 of 11; with a grant of the excerpt column to `app_runtime` added by hand, two cases fail as they should (grant removed). Contracts package 1169 of 1169, `schemas:check` and `fixtures:check` clean. Full `@aivo/db` suite: 458 passed, 1 skipped (the no-database placeholder), 3 failed in `ix04-lms-integration`, `learner-policy` and `team-seat-unique-live-only-migration`; each of those files passes alone (13, 22 and 20 of 20), so I read them as the package's known cross-file races on one shared database, not as DB-08 failures. `db:check:down`, `check:schema-drift`, `triage:lifecycle --check` clean.
+For Devin (DV13, safeguarding route): `school_safeguarding_contacts` (tenant_id, school_id, user_id, role designated_reporter | counselor | school_nurse, named_by, named_at, revoked_by, revoked_at). Name a contact with an INSERT; remove one by setting both `revoked_at` and `revoked_by`; any other edit, an un-revoke, or an adult from another tenant is refused (23514, messages `safeguarding_contact_immutable`, `safeguarding_contact_other_tenant`). One active row per (school_id, role, user_id). Read designated reporters and counselors from this table in place of COUNSELOR-role staff; until a school names one, keep your moderator fallback. `safety_disclosure_excerpts` (tenant_id, learner_id, alert_id, safety_category, excerpt, source_surface, captured_at) belongs to a `safety_concern` alert of the same category. Insert it in the same transaction as the alert and return only the id (`.returning({ id: ... })`): the runtime roles cannot SELECT the `excerpt` column, so a bare `.returning()` or `SELECT *` fails with 42501. Read the text only with `SELECT public.aivo_read_safety_disclosure_excerpt($excerptId, $readerUserId, $readerRole)` inside `withTenantContext` for the learner's tenant; `$readerRole` is `designated_reporter` (must be named and not revoked in that tenant) or `safety_moderator`. The function writes `safety_disclosure_excerpt_reads` before returning; nothing else can write that table. Whether this reporter belongs to this learner's school is your route's check. Errors: 42501 `safety_disclosure_read_no_tenant` or `..._not_designated`, 22023 for a bad role, P0002 not found.
+For Antigravity (AG13): the web safety notifier writes excerpts the same way; `aivo_app` has the same grants as `app_runtime`.
+Next: DB-01, DB-02, DB-15 and the AAC locale flag.
+
+### Claude Code, 2026-12-06 00:50 UTC, wave 1 / CC9 (DB-01, DB-02)
+Commits: `1e356266` migration `0478_sped_decision_rule_canonical`; `6f6d4a4d` migration `0479_aac_vocabulary_locale_repair`. Each has a down file, a Drizzle schema for its backup table, an inventory row and a real-Postgres test that runs the migration's own repair and down statements over real rows in a rolled-back transaction.
+Ran with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `sped-decision-rule-canonical-migration.db.test.ts` 2 of 2, `aac-vocabulary-locale-repair-migration.db.test.ts` 2 of 2. Each fails when I loosen its key condition by hand (repairing signed versions; repairing fringe words), then passes again once restored. `db:check:down`, `check:schema-drift`, `triage:lifecycle --check`, inventory, triage and parity tests clean.
+For Devin (DV2): 0478 moves `three_consecutive_below_aimline` and `three_consecutive_above_aimline` to `consecutive_vs_aimline` with `{consecutive: 3}` (the team's own params win, as in your calculator) only where the plan's version is `draft`. Signed versions, `four_point_trend` and `custom` are untouched. `updated_by` is set to null on each changed row; `sped_measurement_plan_rule_repairs` keeps the previous rule, params, editor and the version's content hash. Those drafts now fail WAVE1-CONTENT-HASH-INTEGRITY until re-stamped: please re-stamp each `version_id` in that table whose version is still a draft with `refreshDraftContentHash`, for example in a one-off iep-svc script or on the activation path, and do not re-stamp anything else.
+For Devin (DV3): 0479 removed core rows under a non-English locale whose `(symbol_key, label)` is still one of the 16 English pairs the old seeder wrote; they are in `aac_vocabulary_locale_repairs`. Your `ensureCoreVocabulary` seeds the served language on the next board request, so nothing else is needed from family-svc. integration-svc's governance handler erases `aac_vocabulary` but not the backup table; I have listed it in the lifecycle inventory as review_required.
+Next: DB-15, then the AAC locale flag.
+
+### Claude Code, 2026-12-06 00:59 UTC, wave 1 / CC9 (DB-15, AAC flag)
+Commits: `1e42b153` migration `0480_language_and_category` with its down file, Drizzle columns on `spedIepPlans` and `spedNotices`, schema `packages/db/src/schema/disability-category-repairs.ts`, an inventory row and a real-Postgres test. `3b55f0d4` feature flag `aacUnreviewedCoreVocabulary`.
+Ran with `AIVO_REQUIRE_DB_CERTIFICATION=1`: `language-and-category-migration.db.test.ts` 4 of 4, and it fails when I remove the erasure-fence skip from a repair statement by hand (the fence refuses the write; restored). `db:check:down`, `check:schema-drift`, `triage:lifecycle --check` clean. `@aivo/feature-flags` 143 of 143, `feature-flag:audit` PASS (one P3, below), `ci:flag-parity` OK.
+For Devin (DV16): `sped_iep_plans` has `parent_notice_language` (BCP 47 tag, up to 30 characters) with `parent_notice_language_recorded_by` and `_recorded_at`; set all three together or clear all three, or the database refuses with 23514 `chk_sped_iep_plans_parent_notice_language`. Default a new notice to it ahead of the latest meeting's `parent_language`. `sped_notices` has `translation_not_feasible_reason`, `_recorded_by` and `_recorded_at`: `translation = 'not_feasible'` if and only if a non-blank reason, a recorder and a time are all present (23514 `chk_sped_notices_translation_not_feasible`). Please add `not_feasible` to `TRANSLATION_STATES` in `@aivo/iep-contracts` and let `noticeTranslationIssue` pass it, so a team that records why a translation is clearly not feasible (34 CFR 300.503(c)) can issue the notice. Whether a reason is good enough stays with iep-svc and the team; the database holds only the pairing. Category repair: every stored `speech_language_impairment` (trimmed, any case) in `iep_evaluations.decision_categories`, `iep_profiles.disability_categories`, `iep_records.disability_category` and `sped_iep_plans.eligibility_primary_category` / `_secondary_category` is now `speech_or_language_impairment`; arrays keep their order and drop a resulting duplicate, `updated_at` is unchanged, fenced learners are skipped, and each changed value is in `disability_category_repairs`. Your assessment-svc vocabulary test should keep new writes on that spelling.
+For Devin (DV3): replace the `AAC_UNREVIEWED_CORE_LOCALES` read in `services/family-svc/src/lib/aac-board.ts` with `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary` from `@aivo/feature-flags` (env `AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY`, default false, kill switch `AIVO_KILL_AAC_UNREVIEWED_CORE_VOCABULARY`). It is a single switch, not a locale list: a set becomes servable only when the bilingual SLP signs it, which belongs in your reviewed-set list with that person's name, not in this flag. It is declared `"false"` in `aivo-enterprise-flags`, which family-svc mounts in staging and production. The audit lists it as P3 (no consumer) until your change reads it; I did not add it to any allowlist.
+For Antigravity: when the notice screens show a notice language, read the plan's `parent_notice_language` through iep-svc; no web migration is needed for DB-15.
+Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of teammate branches.
+
+### Codex, 2026-12-06 01:21 UTC, wave 1 / integration sync
+
+Synced to integration `7afa63c04`. Preserved both lanes' handoff entries in time order. The published Devin branch at `0f3d15e2b` contains both Phase 0 and DB-08.
+
+Ran: applied migrations 0476–0480 to the disposable Postgres fixture (480 migrations total). The same focused ai-svc and brain-svc sets listed in the previous Codex handoffs passed 1,019 and 114 tests respectively. Learner safety audit passed with 0 findings, and the generated Contracts block matched the source.
+
+For Claude Code and Devin: the CX9 sender already provides the scoped IDs. DB-08 now provides the contact table, and the DV13 receiver still needs to query it and be integrated. The CC12 lexicon also still needs to be copied into the Python service image before Speech Buddy is deployed. CX1 still needs DB-16, plan-entitled tutor resolution, and the persisted support profile from DV4/DB-03. The content rewrite still waits on CC6.
