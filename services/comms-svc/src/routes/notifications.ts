@@ -28,7 +28,7 @@ import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import { safetyQueueStore } from "../lib/safety-queue.js";
 import { moderatorPageDedupeKey, speechBuddySafetyMessage } from "../lib/safety-hard-flag.js";
-import { resolveSafetyContacts, routeSafetyFlag } from "../lib/safety-routing.js";
+import { recordSafetyAlert, resolveSafetyContacts, routeSafetyFlag } from "../lib/safety-routing.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -3056,6 +3056,25 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       const moderatorSendFailed = pagesModerator && !!moderatorAddr && !moderatorSendAccepted;
       if (moderatorSendFailed) moderatorQueued = await queueHardFlag("send_failed");
       const moderatorNotPaged = moderatorUnpaged || moderatorSendFailed;
+      const alertId = await recordSafetyAlert(db, {
+        learnerId: typeof learnerId === "string" ? learnerId : null,
+        tenantId: typeof tenantId === "string" ? tenantId : null,
+        correlationId: String(correlationId),
+        category: String(category),
+        contacts,
+        recipients: [
+          ...routing.recipients.map((r) => {
+            const sent = results.find((x) => x.to === r.address);
+            const status: "sent" | "queued" | "failed" =
+              sent && sent.status !== "failed" ? "sent" : r.role === "moderator" && moderatorQueued ? "queued" : "failed";
+            return { address: r.address, role: r.role, status, messageId: sent?.messageId ?? null };
+          }),
+          ...(moderatorUnpaged && moderatorQueued ? [{ address: "safety-queue", role: "moderator" as const, status: "queued" as const }] : []),
+        ],
+      });
+      if (alertId === null && typeof learnerId === "string") {
+        logger.warn({ category, correlationId }, "Speech Buddy safety flag delivered but no adult alert record was written");
+      }
       const auditWritten = await emitCommsAudit({
         db,
         request,
@@ -3075,6 +3094,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           context: contacts.context,
           recipientRoles: routing.recipients.map((r) => r.role),
           guardianWithheld: routing.guardianWithheld,
+          alertId,
         },
       });
       // X14: the audit append no longer fails silently. A delivery that
