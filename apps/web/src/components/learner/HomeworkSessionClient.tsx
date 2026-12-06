@@ -164,7 +164,13 @@ export function HomeworkSessionClient({
       className="mx-auto max-w-[1200px] px-4 pb-16 pt-2 sm:px-6"
       data-testid="homework-session-root"
       data-record={assignmentId}
-      style={{ ...readingVars } as React.CSSProperties}
+      data-learner-reading-surface={readingVars["--learner-font-family"] ? "dyslexia" : "default"}
+      style={{
+        ...readingVars,
+        fontFamily: "var(--learner-font-family, inherit)",
+        letterSpacing: "var(--learner-letter-spacing, normal)",
+        lineHeight: "var(--learner-line-height, inherit)",
+      } as React.CSSProperties}
     >
       <div className="mb-5 flex items-center justify-between gap-3">
         <Link href="/learner/homework" className="flex items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">

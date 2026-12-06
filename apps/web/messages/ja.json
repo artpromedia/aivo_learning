@@ -2903,7 +2903,12 @@
           "feelBad": "気分がよくない",
           "getMyAdult": "おとなの人をよぶ",
           "imOkay": "もう大丈夫"
-        }
+        },
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "adult": {
         "title": "おとなの人をよぶ",
@@ -2921,7 +2926,20 @@
         "failed": "これは送れなかったよ。",
         "failedSub": "「もういちどやってみる」を押すか、近くのおとなの人に伝えてね。",
         "pending": "{count, plural, other {#件のメッセージが送信を待っているよ。}}",
-        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。"
+        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。",
+        "sentTo": "{recipients}に知らせました。",
+        "roles": {
+          "parent": "ほごしゃ",
+          "teacher": "せんせい",
+          "supervising_teacher": "せんせい",
+          "case_manager": "たんとうのせんせい",
+          "co_learning_adult": "さぽーとのおとな",
+          "school_contact": "がっこう",
+          "school_nurse": "ほけんしつのせんせい",
+          "designated_reporter": "がっこうのあんぜんたんとう",
+          "safety_moderator": "あんぜんちーむ",
+          "counselor": "スクールカウンセラー"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "このステップには、まだべつのやり方がありません。ヒントをためすか、{tutor}に聞いてみましょう。",
         "hintUnavailable": "このステップのヒントはこれで全部です。{tutor}に聞くか、ひと休みしましょう。",
         "failed": "うまくいきませんでした。もう一度やってみてください。",
-        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。"
+        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。",
+        "tooHard": "これは難しすぎます",
+        "tooLoud": "音が大きすぎます",
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "presym": {
         "hearIt": "聞いてみる",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "まだ送れていないよ。だれも見ていないよ。",
         "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
         "failed": "これは送れなかったよ。もういちどやってみてね。",
-        "tryAgain": "もういちどやってみる"
+        "tryAgain": "もういちどやってみる",
+        "sentTo": "{recipients}に知らせました。"
       }
     },
     "classwork": {
@@ -6912,7 +6938,9 @@
         "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。",
         "tutorMemoriesLink": "チューターが覚えていることを見る",
         "title": "{name}の学習概要",
-        "purpose": "記録された進捗、目標、学習の好みを確認できます。"
+        "purpose": "記録された進捗、目標、学習の好みを確認できます。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "progress": {
         "empty": "進捗データはまだありません",
@@ -23462,7 +23490,9 @@
         "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
         "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録",
         "feelingsTitle": "さいきんの きもち",
-        "feelingsEmpty": "この14日間、きもちの記録はありません。"
+        "feelingsEmpty": "この14日間、きもちの記録はありません。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",

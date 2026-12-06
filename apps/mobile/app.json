@@ -169,7 +169,9 @@
             "./assets/family-editorial/AivoHeading.ttf",
             "./assets/family-editorial/AivoLabel.ttf",
             "./assets/family-editorial/AivoButton.ttf",
-            "./assets/family-editorial/AivoEyebrow.ttf"
+            "./assets/family-editorial/AivoEyebrow.ttf",
+            "./assets/fonts/AtkinsonHyperlegible_400Regular.ttf",
+            "./assets/fonts/AtkinsonHyperlegible_700Bold.ttf"
           ]
         }
       ],

@@ -6,9 +6,11 @@ import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import {
   flushAdultNotifyQueue,
+  formatDeliveredToNames,
   notifyMyAdult,
   pendingAdultNotifies,
   type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
 } from "@/lib/api/learner-notify";
 import { ToolPanel } from "./ToolPanel";
 
@@ -56,6 +58,7 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   const [state, setState] = React.useState<AdultState>("idle");
   const [offline, setOffline] = React.useState(false);
   const [pending, setPending] = React.useState(0);
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
 
   // Anything already waiting from an earlier visit gets one more try as soon
   // as this surface opens, and the count shown is the real queue length.
@@ -79,9 +82,11 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   const send = React.useCallback(async () => {
     if (state === "sending") return;
     setState("sending");
+    setDeliveredTo([]);
     const outcome = await notifyMyAdult({ learnerId, reason: "get_my_adult" });
     setOffline(outcome.offline);
     setPending(outcome.pending);
+    setDeliveredTo(outcome.deliveredTo ?? []);
     setState(outcome.delivery);
     trackLearnerEvent("adult_rescue_requested", {
       reason: "get_my_adult",
@@ -105,6 +110,10 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
   // enabled in every state, including while a send is in flight, so a learner
   // is never left tapping something that has stopped responding.
   const retrying = state === "failed" || state === "queued";
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
+      : "";
 
   const body = (
     <div className="text-center">
@@ -138,6 +147,11 @@ export function GetMyAdult({ learnerId, onDone, bare, autoSend }: GetMyAdultProp
         {state === "sent" ? (
           <>
             <p className="text-base font-bold text-emerald-700">{t("adult.sent")}</p>
+            {recipientNames ? (
+              <p data-testid="get-my-adult-delivered-to" className="mt-1 text-sm font-bold text-emerald-800">
+                {t("adult.sentTo", { recipients: recipientNames })}
+              </p>
+            ) : null}
             <p className="mt-1 text-sm font-semibold text-muted">{t("adult.sentSub")}</p>
           </>
         ) : null}

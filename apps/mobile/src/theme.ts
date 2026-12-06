@@ -85,6 +85,12 @@ export const JOURNEY = T.journey;
  */
 export const FONT = ACTIVE_WORKSPACE_THEME === "warm" ? T.fontWarm : T.font;
 
+/** Dyslexia-friendly face vendored in assets/fonts (Atkinson Hyperlegible, SIL OFL 1.1). */
+export const DYSLEXIA_FONT = {
+  regular: "AtkinsonHyperlegible_400Regular",
+  bold: "AtkinsonHyperlegible_700Bold",
+} as const;
+
 /** Body/nav type minimums — nav labels are never rendered below 11sp. */
 export const TYPE_MIN = T.type;
 

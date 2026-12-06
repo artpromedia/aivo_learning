@@ -2903,7 +2903,12 @@
           "feelBad": "Mir geht es nicht gut",
           "getMyAdult": "Meinen Erwachsenen holen",
           "imOkay": "Mir geht es wieder gut"
-        }
+        },
+        "alertSending": "Wir geben deiner Bezugsperson Bescheid.",
+        "alertSent": "Deine Bezugsperson wurde informiert.",
+        "alertSentTo": "Wir haben {recipients} Bescheid gesagt.",
+        "alertQueued": "Noch nicht gesendet. Sag einer erwachsenen Person in deiner Nähe Bescheid.",
+        "alertFailed": "Das konnte nicht gesendet werden. Sag einer erwachsenen Person in deiner Nähe Bescheid."
       },
       "adult": {
         "title": "Meinen Erwachsenen holen",
@@ -2921,7 +2926,20 @@
         "failed": "Das wurde nicht gesendet.",
         "failedSub": "Tipp auf Noch mal versuchen, oder sag einem Erwachsenen in deiner Nähe Bescheid.",
         "pending": "{count, plural, one {# Nachricht wartet aufs Senden.} other {# Nachrichten warten aufs Senden.}}",
-        "alwaysWorks": "Dieser Knopf funktioniert immer, online und offline."
+        "alwaysWorks": "Dieser Knopf funktioniert immer, online und offline.",
+        "sentTo": "Wir haben {recipients} Bescheid gesagt.",
+        "roles": {
+          "parent": "dein Elternteil",
+          "teacher": "deine Lehrkraft",
+          "supervising_teacher": "deine Lehrkraft",
+          "case_manager": "deine Bezugsperson",
+          "co_learning_adult": "deine Lernbegleitung",
+          "school_contact": "deine Schule",
+          "school_nurse": "die Schulgesundheitskraft",
+          "designated_reporter": "eine Schutzperson der Schule",
+          "safety_moderator": "das Sicherheitsteam",
+          "counselor": "die Schulberatung"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "Für diesen Schritt gibt es noch keinen anderen Weg. Du kannst einen Tipp ausprobieren oder {tutor} fragen.",
         "hintUnavailable": "Das waren alle Tipps für diesen Schritt. Du kannst {tutor} fragen oder eine Pause machen.",
         "failed": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
-        "offline": "Für diese Hilfe brauchst du eine Internetverbindung. Deine Arbeit ist gespeichert."
+        "offline": "Für diese Hilfe brauchst du eine Internetverbindung. Deine Arbeit ist gespeichert.",
+        "tooHard": "Das ist zu schwer",
+        "tooLoud": "Es ist zu laut",
+        "alertSending": "Wir geben deiner Bezugsperson Bescheid.",
+        "alertSent": "Deine Bezugsperson wurde informiert.",
+        "alertSentTo": "Wir haben {recipients} Bescheid gesagt.",
+        "alertQueued": "Noch nicht gesendet. Sag einer erwachsenen Person in deiner Nähe Bescheid.",
+        "alertFailed": "Das konnte nicht gesendet werden. Sag einer erwachsenen Person in deiner Nähe Bescheid."
       },
       "presym": {
         "hearIt": "Anhören",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "Das ist noch nicht gesendet. Noch hat es niemand gesehen.",
         "noAdult": "In deinem Konto ist noch kein Erwachsener eingerichtet.",
         "failed": "Das wurde nicht gesendet. Du kannst es noch mal versuchen.",
-        "tryAgain": "Noch mal versuchen"
+        "tryAgain": "Noch mal versuchen",
+        "sentTo": "Wir haben {recipients} Bescheid gesagt."
       }
     },
     "classwork": {
@@ -6912,7 +6938,9 @@
         "wellEmpty": "Wir lernen noch, was für {name} am besten funktioniert. Highlights erscheinen hier nach einigen Sitzungen.",
         "tutorMemoriesLink": "Sehen, woran sich Tutoren erinnern",
         "title": "Lernübersicht für {name}",
-        "purpose": "Ein Überblick über dokumentierte Fortschritte, Ziele und Lernvorlieben."
+        "purpose": "Ein Überblick über dokumentierte Fortschritte, Ziele und Lernvorlieben.",
+        "readingRecheckTitle": "Lesekompetenz sollte neu überprüft werden",
+        "readingRecheckBody": "Frühere selbst gemeldete Leseübungen wurden zuvor zur Lesekompetenz gezählt. Es wurde nichts entfernt; die nächste gemessene Leseaktivität aktualisiert dies automatisch."
       },
       "progress": {
         "empty": "Noch keine Fortschrittsdaten",
@@ -23462,7 +23490,9 @@
         "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
         "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst",
         "feelingsTitle": "Gefühle zuletzt",
-        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen."
+        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen.",
+        "readingRecheckTitle": "Lesekompetenz sollte neu überprüft werden",
+        "readingRecheckBody": "Frühere selbst gemeldete Leseübungen wurden zuvor zur Lesekompetenz gezählt. Es wurde nichts entfernt; die nächste gemessene Leseaktivität aktualisiert dies automatisch."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",

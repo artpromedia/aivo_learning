@@ -16,6 +16,7 @@ import { type Actor, isReadScopedRole } from "../../core/rbac";
 import { assertCanReadLearner } from "../../core/scope";
 import { appendAudit } from "../../core/audit";
 import { readingItemFor, type ReadingLevel } from "./reading-sequence";
+import { getReadingMasteryRecheck } from "./recheck";
 import { PHONEMES, CUEING_LEVELS, targetForProgress, phonemeByTarget, MASTERY_CRITERION, MASTERY_TRIALS, type CueLevel, type ErrorType } from "./phonemes";
 import type { SpecialNeedsData, DyslexiaSession, SlpSession, EfPlan, SelCheckin, EfStep, SelEmotionCode, SelCheckinEntry } from "@/lib/contracts/types";
 
@@ -271,7 +272,12 @@ export async function getSpecialNeeds(db: Db, actor: Actor, learnerId: string): 
     slp: await slpSession(db, actor, learnerId),
     ef: await efPlan(db, actor, learnerId),
     sel: await selCheckin(db, actor, learnerId),
-    ...(actor.role === "learner" ? {} : { recentCheckins: await recentCheckins(db, actor, learnerId) }),
+    ...(actor.role === "learner"
+      ? {}
+      : {
+          recentCheckins: await recentCheckins(db, actor, learnerId),
+          readingMasteryRecheck: await getReadingMasteryRecheck(db, actor.tenantId, learnerId),
+        }),
   };
 }
 

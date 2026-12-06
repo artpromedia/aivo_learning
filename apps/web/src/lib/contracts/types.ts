@@ -343,6 +343,11 @@ export interface BrainProfile {
   evidence?: { sensoryReported: boolean; energyReported: boolean; interestsReported: boolean; guideChosen: boolean };
   /** J4: brain-svc's visual_identity — hex hues + pulse derived from the child's evidence. */
   visualIdentity?: { primaryHue: string; secondaryHues: string[]; pulseRate: number | null };
+  /**
+   * WEB-DB-02 (CS2 / AG1): present for adult callers when reading mastery had
+   * legacy Special Needs self-report writes and is waiting for a measured re-check.
+   */
+  readingMasteryRecheck?: ReadingMasteryRecheck | null;
 }
 
 // ---------- assessment ----------
@@ -677,9 +682,30 @@ export type SelEmotionCode = "happy" | "calm" | "worried" | "sad" | "frustrated"
 export interface SelOption { code: SelEmotionCode; emoji: string; label: string }
 export interface SelCheckin { options: SelOption[]; picked?: SelEmotionCode; message?: string; messageCode?: "calming" | "positive" }
 export interface SelCheckinEntry { code: SelEmotionCode; at: string }
-/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). `recentCheckins` is
- *  present only for an adult caller (14 days, newest first, at most 30); never for the learner. */
-export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; ef: EfPlan | null; sel: SelCheckin; recentCheckins?: SelCheckinEntry[] }
+/**
+ * WEB-DB-02 (CS2 / AG1): flags learners whose reading mastery in `brain_states`
+ * had legacy Special Needs self-report writes (`source = 'special-needs'`).
+ * Shown only to parents/teachers; cleared by the next measured reading evidence.
+ */
+export interface ReadingMasteryRecheck {
+  subject: string;
+  status: "pending" | "cleared";
+  eventCount: number;
+  summedDeltaPct: number;
+  lastEventAt: string | null;
+  clearedAt: string | null;
+  clearedBySource: string | null;
+}
+/** `ef` is null until an adult creates a plan (RT-04: reads never invent one). `recentCheckins` and
+ *  `readingMasteryRecheck` are present only for an adult caller; never for the learner. */
+export interface SpecialNeedsData {
+  dyslexia: DyslexiaSession;
+  slp: SlpSession;
+  ef: EfPlan | null;
+  sel: SelCheckin;
+  recentCheckins?: SelCheckinEntry[];
+  readingMasteryRecheck?: ReadingMasteryRecheck | null;
+}
 
 // ============================================================================
 // Learner work surfaces (S5) — ink · geometry · number-line+math · scratchpad. Backs
