@@ -32,6 +32,7 @@ import {
 } from "./discovery.js";
 import { SUBJECT_IDS } from "./vocabulary.js";
 import { ACADEMIC_LEVEL_KEY_PATTERN, ACADEMIC_SECTION_KEYS } from "./learner-profile-sections.js";
+import { ABUSE_DISCLOSURE_EXCLUDED_ROLES } from "./learner-support.js";
 
 type JsonObject = Record<string, unknown>;
 
@@ -601,6 +602,37 @@ REFINEMENTS.RoleScopedPlacementSummary = (definition) => ({
 });
 
 REFINEMENTS.SubjectInstructionalContext = (definition) => ({ ...definition, allOf: instructionalContextRules() });
+
+/**
+ * AdultAlert rules (mirrors `adultAlertIssues` in learner-support.ts): a
+ * safety concern carries a category and nothing else does, and an abuse
+ * disclosure is never delivered to a parent or a co-learning adult (D14).
+ * Zod-only: `communication.primary` in `expressive` and `access.primary` in
+ * `inputs` on LearnerSupportProfile (draft-07 cannot relate two fields).
+ */
+function adultAlertRules(): JsonObject[] {
+  return [
+    rule(
+      "A safety concern names its category; no other reason carries one.",
+      at("reason", { const: "safety_concern" }),
+      at("safetyCategory", { type: "string" }),
+      at("safetyCategory", NULL),
+    ),
+    rule(
+      "An abuse disclosure is never delivered to a parent or a co-learning adult.",
+      at("safetyCategory", { const: "abuse_disclosure" }),
+      {
+        properties: {
+          deliveredTo: {
+            items: { properties: { role: { not: { enum: [...ABUSE_DISCLOSURE_EXCLUDED_ROLES] } } } },
+          },
+        },
+      },
+    ),
+  ];
+}
+
+REFINEMENTS.AdultAlert = (definition) => ({ ...definition, allOf: adultAlertRules() });
 
 /** Contract names that carry generator-level cross-field refinements. */
 export const REFINED_CONTRACTS = Object.freeze(Object.keys(REFINEMENTS));

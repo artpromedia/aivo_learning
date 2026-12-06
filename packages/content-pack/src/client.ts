@@ -41,7 +41,16 @@ export type {
   EvidenceDemand,
 } from "./types.js";
 
-export { EVIDENCE_DEMANDS } from "./types.js";
+export {
+  CONTENT_TOPICS,
+  EVIDENCE_DEMANDS,
+  TEMPLATE_BY_DEFAULT_LEVELS,
+  VARIANT_AUTHORSHIPS,
+  VARIANT_SCORING_MODES,
+  variantAuthorship,
+  variantScoring,
+} from "./types.js";
+export type { ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
 
 export {
   SEMVER_RE,

@@ -60,7 +60,8 @@
     "removed": [
       "learning-svc.sessions_complete_client_mastery",
       "api-client.complete_session_schema",
-      "api-client.legacy_client_type"
+      "api-client.legacy_client_type",
+      "apps-web.service"
     ],
     "restricted": [
       "learning-svc.gradebook_update"
@@ -73,7 +74,6 @@
       "CC-08-HOLD-BASELINE-ANCHOR-ROWS",
       "CC-08-HOLD-TUTOR-SESSION-COMPLETE-MASTERY",
       "CC-08-HOLD-WEB-HOMEWORK-WRITEBACK",
-      "CC-08-HOLD-WEB-SPECIAL-NEEDS",
       "CC-08-HOLD-WEB-LESSON-SHELL-FOLD",
       "CC-08-HOLD-WEB-IEP-PATCHES",
       "CC-08-HOLD-WEB-IEP-SAGA",
@@ -723,8 +723,7 @@
       "idempotency": "varies (absolute sets are replay-safe)",
       "purpose": "dyslexia blend nudge",
       "classification": "competing_authority",
-      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
-      "holdId": "CC-08-HOLD-WEB-SPECIAL-NEEDS"
+      "disposition": "REMOVED (2026-12-05, mobile launch red team RT-04): reading practice and observed attempts are audit rows only (dyslexia_attempt); the service reads brain_states.mastery_levels.reading for display and never writes it, and emits no MASTERY_UPDATED (special-needs/service.test.ts)"
     },
     {
       "id": "apps-web.store",

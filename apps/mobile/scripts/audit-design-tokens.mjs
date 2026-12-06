@@ -53,7 +53,7 @@ const LEARNER_FACE = /FONT\.(body|bodyBold|bodyMd)\b/;
 const ADULT_PALETTE = /C\.slate/;
 
 const LEARNER_TARGET_FILE =
-  /^src\/(?:screens\/(?:Learner|Play\.tsx|Tutors\.tsx|ReviewCheck\.tsx|EntryCheck\.tsx|HomeworkSession\.tsx)|components\/(?:LearnerBits\.tsx|LessonChat\.tsx|lessonShell|SwitchScan\.tsx|stage\/StageSceneNative\.tsx|kindergarten\/|today\/|learner-stage\/))/;
+  /^src\/(?:screens\/(?:Learner|Play\.tsx|Tutors\.tsx|ReviewCheck\.tsx|EntryCheck\.tsx|HomeworkSession\.tsx)|components\/(?:LearnerBits\.tsx|LessonChat\.tsx|lessonShell|SwitchScan\.tsx|stage\/|kindergarten\/|today\/|learner-stage\/))/;
 const MIN_HIT_TARGET = 44;
 
 function extractSmallStyleRules(source) {

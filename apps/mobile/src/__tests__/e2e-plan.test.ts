@@ -569,12 +569,18 @@ test("unscheduled flows drop on BOTH platforms and from every suite until the le
       assert.ok(excluded.includes("unscheduled"), `${event}: unscheduled exclusion missing from "${tags}"`);
     }
   }
-  // CC-1's homework-open-session-start variants are in the tree but in no
-  // planned selection on either platform.
+  // CC-1's homework-open-session-start variants and the RT-13 / RT-04 learner
+  // flows (written, not run) are in the tree but in no planned selection on
+  // either platform.
   for (const platform of ["android", "ios"] as const) {
     for (const suite of ["full", "deeplink", "smoke", "release-critical", "auth"]) {
       const flows = Object.keys(manifest({ suite, platform }).flows);
-      for (const flow of ["homework-typed-entry-guided.yaml", "homework-photo-unavailable-typed-entry.yaml"]) {
+      for (const flow of [
+        "homework-typed-entry-guided.yaml",
+        "homework-photo-unavailable-typed-entry.yaml",
+        "learner-quiz-take-submit.yaml",
+        "learner-special-needs-feelings.yaml",
+      ]) {
         assert.ok(!flows.includes(flow), `${platform}/${suite} must not schedule ${flow}`);
       }
     }

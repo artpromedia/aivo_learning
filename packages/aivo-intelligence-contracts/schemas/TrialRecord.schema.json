@@ -1,0 +1,143 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.8.0/TrialRecord.schema.json",
+  "contractVersion": "1.8.0",
+  "$ref": "#/definitions/TrialRecord",
+  "definitions": {
+    "TrialRecord": {
+      "type": "object",
+      "properties": {
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sessionId": {
+          "$ref": "#/definitions/TrialRecord/properties/learnerId"
+        },
+        "activityId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "goalId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "objectiveId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "skillId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "taskAnalysisStepId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trialIndex": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "promptLevel": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "gestural",
+            "verbal",
+            "visual",
+            "model",
+            "partial_physical",
+            "full_physical"
+          ]
+        },
+        "response": {
+          "type": "string",
+          "enum": [
+            "correct",
+            "incorrect",
+            "no_response",
+            "approximation",
+            "engaged",
+            "refused"
+          ]
+        },
+        "latencyMs": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "setting": {
+          "type": "string",
+          "enum": [
+            "school",
+            "home",
+            "clinic",
+            "community",
+            "virtual"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "learner_response",
+            "adult_observation"
+          ]
+        },
+        "recordedBy": {
+          "type": "object",
+          "properties": {
+            "role": {
+              "$ref": "#/definitions/TrialRecord/properties/learnerId"
+            },
+            "userId": {
+              "$ref": "#/definitions/TrialRecord/properties/learnerId"
+            }
+          },
+          "required": [
+            "role",
+            "userId"
+          ],
+          "additionalProperties": false
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "learnerId",
+        "sessionId",
+        "activityId",
+        "goalId",
+        "objectiveId",
+        "skillId",
+        "taskAnalysisStepId",
+        "trialIndex",
+        "promptLevel",
+        "response",
+        "latencyMs",
+        "setting",
+        "source",
+        "recordedBy",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

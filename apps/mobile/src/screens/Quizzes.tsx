@@ -244,7 +244,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
     // its record attribute — "direct-to-take, for the linked quiz" is an id
     // assertion, never a copy regex (handoff §04.1).
     <View testID="quiz-take-root" accessibilityValue={{ text: id }}>
-      <Pressable onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
+      <Pressable testID="quiz-take-back" onPress={() => (guardActive ? setPendingLeave(() => () => leave(false)) : leave(!!result))} accessibilityRole="button" style={[s.back, cardStyle, { minHeight: minTarget(a11y) }]}>
         <Text style={[s.backText, { color: theme.accentInk }]}><DirArrow dir="back" />{"  "}{t("back")}</Text>
       </Pressable>
       {pendingLeave ? (
@@ -282,7 +282,7 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
             </Text>
 
             {result ? (
-              <View style={[s.resultCard, cardStyle]} accessibilityLiveRegion="polite">
+              <View testID="quiz-take-result" style={[s.resultCard, cardStyle]} accessibilityLiveRegion="polite">
                 <Text style={{ fontSize: 34 }}>🎉</Text>
                 <Text style={[s.resultPct, { color: masteryColor(result.pctCorrect) }]}>{result.pctCorrect}%</Text>
                 <Text style={[s.resultScore, { color: theme.text }]}>{t("score", { pct: result.pctCorrect })}</Text>
@@ -327,11 +327,12 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
                       />
                     ) : (
                       <View style={q.type === "true_false" ? s.optRow : s.optCol}>
-                        {(q.type === "true_false" ? ["true", "false"] : q.options ?? []).map((opt) => {
+                        {(q.type === "true_false" ? ["true", "false"] : q.options ?? []).map((opt, j) => {
                           const selected = picked === opt;
                           return (
                             <Pressable
                               key={opt}
+                              testID={`quiz-option-${i + 1}-${j + 1}`}
                               onPress={() => { if (!result) setAnswer(q.id, opt); }}
                               disabled={!!result}
                               accessibilityRole="radio"

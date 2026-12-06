@@ -10,8 +10,15 @@ import { z } from "zod";
 import {
   AAC_INPUT_METHODS,
   ACCESSIBILITY_DEFAULTS,
+  ACCESS_SUPPORT_DEFAULTS,
   MAX_AAC_SCAN_DELAY_MS,
+  MAX_DWELL_MS,
+  MAX_READ_ALOUD_RATE,
   MIN_AAC_SCAN_DELAY_MS,
+  MIN_DWELL_MS,
+  MIN_READ_ALOUD_RATE,
+  isSignLanguageCode,
+  type AccessSupportSettings,
   type AccessibilityProfile,
 } from "./index.js";
 
@@ -57,4 +64,40 @@ export function applyAccessibilityPatch(
   patch: AccessibilityPatch,
 ): AccessibilityProfile {
   return { ...ACCESSIBILITY_DEFAULTS, ...(base ?? {}), ...patch };
+}
+
+/* ---------------------- Access support settings ----------------------- */
+
+// Same drift guard as above: exactly the keys of AccessSupportSettings.
+const supportShape = {
+  lowStimulation: z.boolean(),
+  photosensitive: z.boolean(),
+  cviPresentation: z.boolean(),
+  screenReader: z.boolean(),
+  confirmBeforeSubmit: z.boolean(),
+  dwellMs: z.number().int().min(MIN_DWELL_MS).max(MAX_DWELL_MS),
+  readAloudRate: z.number().min(MIN_READ_ALOUD_RATE).max(MAX_READ_ALOUD_RATE),
+  signLanguage: z
+    .string()
+    .refine(isSignLanguageCode, { message: "signLanguage must be a language code such as ase" })
+    .nullable(),
+} satisfies Record<keyof AccessSupportSettings, z.ZodTypeAny>;
+
+export const AccessSupportSettingsSchema = z.object(supportShape).strict();
+
+/** Partial + strict patch schema: every field optional, unknown keys rejected. */
+export const AccessSupportPatchSchema = z.object(supportShape).partial().strict();
+
+export type AccessSupportPatch = Partial<AccessSupportSettings>;
+
+/**
+ * Apply a validated patch onto stored settings, falling back to defaults.
+ * This does not decide WHO may make the change: a route that accepts a
+ * learner's patch calls `accessSupportClearViolations` first.
+ */
+export function applyAccessSupportPatch(
+  base: AccessSupportSettings | undefined,
+  patch: AccessSupportPatch,
+): AccessSupportSettings {
+  return { ...ACCESS_SUPPORT_DEFAULTS, ...(base ?? {}), ...patch };
 }
