@@ -142,6 +142,8 @@ export const safetyRecordDestructions = pgTable(
     /** records_officer | safety_moderator */
     instructionRole: varchar("instruction_role", { length: 24 }),
     destroyedAt: timestamp("destroyed_at", { withTimezone: true }).defaultNow().notNull(),
+    /** The school that created a school record (migration 0500); no foreign key. */
+    schoolId: uuid("school_id"),
   },
   (t) => [uniqueIndex("safety_record_destructions_alert_uidx").on(t.tenantId, t.alertId)],
 );

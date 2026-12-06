@@ -69,6 +69,21 @@ What it changes:
 
 Work: CC17 (contract, resolver, US federal rules, migration), state rules written by Claude Code and checked by Codex (CX13), DV19 (services), AG19 (adult screens).
 
+### 2026-12-06: D14, the family-account timeframe (owner's answer, applied to safety records only)
+
+The owner's answer to the COPPA timeframe question: "We keep family accounts deleted but data will be stored for 7years before being completely destroyed".
+
+What it changes now:
+- A US family learner under 13: their safety records (adult alerts, recipients, disclosure excerpts and the excerpt read log) are destroyed within 7 years of the account closing. The rule is `us-family-coppa-retention.v1`: 2557 days from `account_closed`, which covers any two leap days.
+- It is a limit, not a floor. AIVO's safety moderator can still destroy a record sooner, for example on a parent's request to delete their child's information. A floor would refuse that request, and AIVO's published COPPA notice (section 9) tells parents they can direct AIVO to delete their child's information.
+- The rule stays unused until two things happen. First, the COPPA notice (section 12) and the Delete Your Account page state this timeframe and its purpose. Today they promise erasure within 30 days and don't list safety records among the data kept. Second, Codex checks the rule (CX13).
+- An abuse disclosure is still never destroyed automatically.
+
+What it does not change yet:
+- The rest of a family's data. The published COPPA notice (section 12) and Delete Your Account page (sections 1 and 4) promise erasure within 30 days of a verified deletion request or account closure, with backup copies purged within 90 days. Keeping all of a child's data for 7 years would break those promises. It would also contradict the same notice's statement that AIVO keeps a child's information only as long as reasonably necessary for the purpose it was collected for, and never indefinitely. The owner confirms whether the 7 years was meant for all family data before anything else changes.
+
+Work: CC17 (rule set), AG19 or a legal-content task for the notice wording once the owner approves it, CX13 (check after the notice is published).
+
 ## Decisions from the mobile-launch effort that this plan respects
 
 - **Mobile-launch D3 (keep Special Needs and fix it to launch quality).** The Special Needs page stays. D10's "remove the page if nothing remains" does not apply; wave 2 routes each tab to the real lesson path.

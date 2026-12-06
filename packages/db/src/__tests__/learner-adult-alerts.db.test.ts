@@ -192,6 +192,11 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
       "retention_resolved_at",
       "keep_until",
       "delete_due_at",
+      // 0500: the school that created a school record, and the retention
+      // events the database dates.
+      "school_id",
+      "services_ended_at",
+      "account_closed_at",
     ];
     const recipientColumns = [
       "id",
@@ -230,6 +235,7 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
       { rel: "learner_adult_alert_recipients", tgname: "learner_adult_alert_recipients_safety_delete_guard" },
       { rel: "learner_adult_alerts", tgname: "aivo_privacy_erasure_fence" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_immutable" },
+      { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_place" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_safety_delete_guard" },
     ]);
     const [grants] = await sql`

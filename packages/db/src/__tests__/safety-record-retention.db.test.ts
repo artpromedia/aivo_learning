@@ -45,6 +45,9 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0498_safety_record_retention.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0498_safety_record_retention.down.sql"), "utf8");
+// 0500 builds on these columns; the round trip takes it off first and puts it back after.
+const LATER_UP = readFileSync(path.join(DB_ROOT, "drizzle/0500_safety_record_custody_and_events.sql"), "utf8");
+const LATER_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0500_safety_record_custody_and_events.down.sql"), "utf8");
 const ROLLBACK = new Error("rollback");
 const WORDS = "synthetic test words, not a real disclosure";
 const RULE = "us-family-coppa-retention.v1";
@@ -102,9 +105,10 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
     schoolIds.push(school!.id);
     const parentId = await user(tenantId, "PARENT");
     const childId = await user(tenantId, "LEARNER");
+    // The learner attends the school, so a school record knows its school (0500).
     const [learner] = await sql<{ id: string }[]>`
-      INSERT INTO learners (tenant_id, user_id, parent_id, name)
-      VALUES (${tenantId}, ${childId}, ${parentId}, 'Learner') RETURNING id`;
+      INSERT INTO learners (tenant_id, user_id, parent_id, name, school_id)
+      VALUES (${tenantId}, ${childId}, ${parentId}, 'Learner', ${school!.id}) RETURNING id`;
     learnerIds.push(learner!.id);
     return {
       tenantId,
@@ -525,11 +529,14 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
              WHERE table_schema = 'public' AND table_name = 'learner_adult_alerts' ORDER BY ordinal_position`
         ).map((r) => r.column_name);
       const before = await columns();
+      await tx.unsafe(LATER_DOWN);
+      const without0500 = await columns();
+      expect(without0500).toEqual(before.slice(0, -3));
       await tx.unsafe(DOWN);
       const after = await columns();
       const added = ["jurisdiction", "service_context", "served_under_idea", "retention_rule_ids", "retention_resolved_at", "keep_until", "delete_due_at"];
-      expect(before.slice(-7)).toEqual(added);
-      expect(after).toEqual(before.slice(0, -7));
+      expect(without0500.slice(-7)).toEqual(added);
+      expect(after).toEqual(without0500.slice(0, -7));
       expect(await tx`SELECT to_regclass('public.safety_record_destructions') AS t`).toEqual([{ t: null }]);
       expect(await tx`SELECT 1 FROM pg_proc WHERE proname IN ('aivo_destroy_safety_alert', 'aivo_safety_record_delete_guard')`).toHaveLength(0);
       const id = await tx<{ id: string }[]>`
@@ -542,6 +549,7 @@ describe.runIf(!!url)("migration 0498 safety-record retention (CC17, live Postgr
         (await refused(tx, (sp) => name(sp, a, a.officerId, "records_officer"))).message,
       ).toContain("chk_school_safeguarding_contacts_role");
       await tx.unsafe(UP);
+      await tx.unsafe(LATER_UP);
       expect(await columns()).toEqual(before);
     });
   });
