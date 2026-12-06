@@ -412,6 +412,15 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       .where(eq(brainStates.learnerId, learnerId));
     expect(brain.stateSeq).toBe(0);
     expect(brain.activeAccommodations as string[]).toContain("extra_time");
+    // LM5: a level change is a presentation hint on the brain only; no
+    // profile revision records it as cognition.
+    const revisions = await db
+      .select({ cognitiveProfile: learnerAdaptiveProfiles.cognitiveProfile })
+      .from(learnerAdaptiveProfiles)
+      .where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
+    for (const r of revisions) {
+      expect((r.cognitiveProfile as Record<string, unknown> | null)?.functioningLevel).toBeUndefined();
+    }
   });
 
   it("rejects an apply against a stale base profile version", async () => {
