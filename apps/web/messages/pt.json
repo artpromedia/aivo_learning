@@ -6912,7 +6912,9 @@
         "wellEmpty": "Ainda estamos aprendendo o que funciona melhor para {name}. Os destaques aparecerão aqui após algumas sessões.",
         "tutorMemoriesLink": "Ver o que os tutores lembram",
         "title": "Visão geral da aprendizagem de {name}",
-        "purpose": "Um resumo do progresso registrado, das metas e das preferências de aprendizagem."
+        "purpose": "Um resumo do progresso registrado, das metas e das preferências de aprendizagem.",
+        "readingRecheckTitle": "O domínio de leitura precisa de uma nova verificação",
+        "readingRecheckBody": "Práticas de leitura autorrelatadas anteriores foram somadas ao domínio de leitura. Nada foi removido; a próxima atividade de leitura medida atualizará isso automaticamente."
       },
       "progress": {
         "empty": "Ainda não há dados de progresso",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "{done} sessões trabalhadas · próxima revisão {review}",
         "sessionsNoTotalNoReview": "{done} sessões trabalhadas · sem data de revisão registada",
         "feelingsTitle": "Sentimentos recentes",
-        "feelingsEmpty": "Nenhum registro de sentimentos nos últimos 14 dias."
+        "feelingsEmpty": "Nenhum registro de sentimentos nos últimos 14 dias.",
+        "readingRecheckTitle": "O domínio de leitura precisa de uma nova verificação",
+        "readingRecheckBody": "Práticas de leitura autorrelatadas anteriores foram somadas ao domínio de leitura. Nada foi removido; a próxima atividade de leitura medida atualizará isso automaticamente."
       },
       "brainCloneWatch": {
         "confHigh": "Confiança alta",

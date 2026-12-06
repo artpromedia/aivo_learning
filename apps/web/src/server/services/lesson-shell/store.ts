@@ -1164,6 +1164,17 @@ export async function foldShellMasteryIntoBrain(
     },
   });
 
+  // WEB-DB-02 (CS2 / AG1): measured independent reading evidence clears any
+  // pending legacy special-needs reading mastery re-check without altering brain_states.
+  const { clearReadingMasteryRecheckOnMeasuredEvidence } = await import("../special-needs/recheck");
+  await clearReadingMasteryRecheckOnMeasuredEvidence(db, {
+    tenantId: args.tenantId,
+    learnerId: args.learnerId,
+    subject: key,
+    source: "lesson-shell",
+    eventId: args.sessionId,
+  });
+
   return {
     skill: key,
     before,

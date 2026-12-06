@@ -6912,7 +6912,9 @@
         "wellEmpty": "我们仍在了解最适合{name}的方式。几节课后，亮点将显示在这里。",
         "tutorMemoriesLink": "看看导师记住了什么",
         "title": "{name}的学习概览",
-        "purpose": "查看已记录的学习进度、目标和学习偏好。"
+        "purpose": "查看已记录的学习进度、目标和学习偏好。",
+        "readingRecheckTitle": "阅读掌握度需要重新核查",
+        "readingRecheckBody": "此前自报的阅读练习曾被计入阅读掌握度。系统未删除任何记录；下一次经过测评的阅读活动将自动刷新此状态。"
       },
       "progress": {
         "empty": "暂无进度数据",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "已进行 {done} 次会话 · 下次复查 {review}",
         "sessionsNoTotalNoReview": "已进行 {done} 次会话 · 未记录复查日期",
         "feelingsTitle": "最近的心情",
-        "feelingsEmpty": "过去 14 天没有心情记录。"
+        "feelingsEmpty": "过去 14 天没有心情记录。",
+        "readingRecheckTitle": "阅读掌握度需要重新核查",
+        "readingRecheckBody": "此前自报的阅读练习曾被计入阅读掌握度。系统未删除任何记录；下一次经过测评的阅读活动将自动刷新此状态。"
       },
       "brainCloneWatch": {
         "confHigh": "高置信度",

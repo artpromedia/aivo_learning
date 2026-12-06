@@ -6912,7 +6912,9 @@
         "wellEmpty": "{name}に最適な方法をまだ学んでいます。数回のセッション後にハイライトがここに表示されます。",
         "tutorMemoriesLink": "チューターが覚えていることを見る",
         "title": "{name}の学習概要",
-        "purpose": "記録された進捗、目標、学習の好みを確認できます。"
+        "purpose": "記録された進捗、目標、学習の好みを確認できます。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "progress": {
         "empty": "進捗データはまだありません",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "{done} セッション実施 · 次回レビュー {review}",
         "sessionsNoTotalNoReview": "{done} セッション実施 · レビュー日は未記録",
         "feelingsTitle": "さいきんの きもち",
-        "feelingsEmpty": "この14日間、きもちの記録はありません。"
+        "feelingsEmpty": "この14日間、きもちの記録はありません。",
+        "readingRecheckTitle": "読解の習得状況の再確認が必要です",
+        "readingRecheckBody": "以前の自己申告による読解練習が習得度に加算されていました。データは削除されていません。次の測定された読解アクティビティで自動的に更新されます。"
       },
       "brainCloneWatch": {
         "confHigh": "高い信頼度",

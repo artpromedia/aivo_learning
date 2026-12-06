@@ -6912,7 +6912,9 @@
         "wellEmpty": "Nous apprenons encore ce qui fonctionne le mieux pour {name}. Les points forts apparaîtront ici après quelques sessions.",
         "tutorMemoriesLink": "Voir ce que les tuteurs retiennent",
         "title": "Vue d’ensemble des apprentissages de {name}",
-        "purpose": "Un aperçu des progrès consignés, des objectifs et des préférences d’apprentissage."
+        "purpose": "Un aperçu des progrès consignés, des objectifs et des préférences d’apprentissage.",
+        "readingRecheckTitle": "La maîtrise de la lecture doit être vérifiée à nouveau",
+        "readingRecheckBody": "D’anciennes pratiques de lecture auto-déclarées avaient été ajoutées à la maîtrise de la lecture. Rien n’a été retiré ; la prochaine activité de lecture mesurée actualisera cela automatiquement."
       },
       "progress": {
         "empty": "Aucune donnée de progression pour le moment",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "{done} séances travaillées · prochaine revue {review}",
         "sessionsNoTotalNoReview": "{done} séances travaillées · aucune date de revue enregistrée",
         "feelingsTitle": "Émotions récentes",
-        "feelingsEmpty": "Aucun relevé d'émotion ces 14 derniers jours."
+        "feelingsEmpty": "Aucun relevé d'émotion ces 14 derniers jours.",
+        "readingRecheckTitle": "La maîtrise de la lecture doit être vérifiée à nouveau",
+        "readingRecheckBody": "D’anciennes pratiques de lecture auto-déclarées avaient été ajoutées à la maîtrise de la lecture. Rien n’a été retiré ; la prochaine activité de lecture mesurée actualisera cela automatiquement."
       },
       "brainCloneWatch": {
         "confHigh": "Confiance élevée",

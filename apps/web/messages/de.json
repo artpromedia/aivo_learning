@@ -6912,7 +6912,9 @@
         "wellEmpty": "Wir lernen noch, was für {name} am besten funktioniert. Highlights erscheinen hier nach einigen Sitzungen.",
         "tutorMemoriesLink": "Sehen, woran sich Tutoren erinnern",
         "title": "Lernübersicht für {name}",
-        "purpose": "Ein Überblick über dokumentierte Fortschritte, Ziele und Lernvorlieben."
+        "purpose": "Ein Überblick über dokumentierte Fortschritte, Ziele und Lernvorlieben.",
+        "readingRecheckTitle": "Lesekompetenz sollte neu überprüft werden",
+        "readingRecheckBody": "Frühere selbst gemeldete Leseübungen wurden zuvor zur Lesekompetenz gezählt. Es wurde nichts entfernt; die nächste gemessene Leseaktivität aktualisiert dies automatisch."
       },
       "progress": {
         "empty": "Noch keine Fortschrittsdaten",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "{done} Sitzungen bearbeitet · nächste Überprüfung {review}",
         "sessionsNoTotalNoReview": "{done} Sitzungen bearbeitet · kein Überprüfungstermin erfasst",
         "feelingsTitle": "Gefühle zuletzt",
-        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen."
+        "feelingsEmpty": "Keine Gefühls-Check-ins in den letzten 14 Tagen.",
+        "readingRecheckTitle": "Lesekompetenz sollte neu überprüft werden",
+        "readingRecheckBody": "Frühere selbst gemeldete Leseübungen wurden zuvor zur Lesekompetenz gezählt. Es wurde nichts entfernt; die nächste gemessene Leseaktivität aktualisiert dies automatisch."
       },
       "brainCloneWatch": {
         "confHigh": "Hohe Zuverlässigkeit",

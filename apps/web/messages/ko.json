@@ -6912,7 +6912,9 @@
         "wellEmpty": "{name}에게 가장 잘 맞는 방법을 아직 배우는 중입니다. 몇 번의 세션 후 하이라이트가 여기에 표시됩니다.",
         "tutorMemoriesLink": "튜터가 기억하는 것 보기",
         "title": "{name}의 학습 개요",
-        "purpose": "기록된 진도, 목표 및 학습 선호도를 한눈에 확인하세요."
+        "purpose": "기록된 진도, 목표 및 학습 선호도를 한눈에 확인하세요.",
+        "readingRecheckTitle": "읽기 숙달도 재확인이 필요합니다",
+        "readingRecheckBody": "이전의 자가 보고 읽기 연습이 읽기 숙달도에 반영되어 있었습니다. 삭제된 내용은 없으며, 다음 측정 읽기 활동이 자동으로 갱신합니다."
       },
       "progress": {
         "empty": "아직 진행 데이터가 없습니다",
@@ -23462,7 +23464,9 @@
         "sessionsNoTotal": "{done}개 세션 진행 · 다음 검토 {review}",
         "sessionsNoTotalNoReview": "{done}개 세션 진행 · 검토 날짜 미기록",
         "feelingsTitle": "최근 기분",
-        "feelingsEmpty": "최근 14일 동안 기분 기록이 없어요."
+        "feelingsEmpty": "최근 14일 동안 기분 기록이 없어요.",
+        "readingRecheckTitle": "읽기 숙달도 재확인이 필요합니다",
+        "readingRecheckBody": "이전의 자가 보고 읽기 연습이 읽기 숙달도에 반영되어 있었습니다. 삭제된 내용은 없으며, 다음 측정 읽기 활동이 자동으로 갱신합니다."
       },
       "brainCloneWatch": {
         "confHigh": "높은 신뢰도",

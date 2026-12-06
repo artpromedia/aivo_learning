@@ -3215,7 +3215,9 @@
         "wellEmpty": "We’re still learning what works best for {name}. Highlights appear here after a few sessions.",
         "tutorMemoriesLink": "See what tutors remember",
         "title": "{name}’s learning overview",
-        "purpose": "A snapshot of recorded progress, goals and learning preferences."
+        "purpose": "A snapshot of recorded progress, goals and learning preferences.",
+        "readingRecheckTitle": "Reading mastery needs a fresh check",
+        "readingRecheckBody": "Earlier self-reported reading practice was previously added to reading mastery. Nothing has been removed; the next measured reading activity will refresh this automatically."
       },
       "iep": {
         "glance": "IEP at a glance",
@@ -24670,7 +24672,9 @@
         "sessionsNoTotal": "{done} sessions worked · next review {review}",
         "sessionsNoTotalNoReview": "{done} sessions worked · no review date recorded",
         "feelingsTitle": "Recent feelings",
-        "feelingsEmpty": "No feelings check-ins in the last 14 days."
+        "feelingsEmpty": "No feelings check-ins in the last 14 days.",
+        "readingRecheckTitle": "Reading mastery needs a fresh check",
+        "readingRecheckBody": "Earlier self-reported reading practice was previously added to reading mastery. Nothing has been removed; the next measured reading activity will refresh this automatically."
       },
       "brainInsights": {
         "title": "Learning insights",

@@ -1263,8 +1263,30 @@ export function RecentFeelingsCard({ learnerId }: { learnerId: string }) {
   const r = useData(() => api.getSpecialNeeds(learnerId), [learnerId], null);
   if (r.status !== "success") return null;
   const items = r.data?.recentCheckins ?? [];
+  const recheckPending = r.data?.readingMasteryRecheck?.status === "pending";
   return (
     <View testID="learner-detail-feelings" style={{ marginTop: 16 }}>
+      {recheckPending && (
+        <View
+          testID="learner-detail-reading-recheck"
+          accessibilityRole="summary"
+          style={{
+            marginBottom: 12,
+            padding: 12,
+            borderRadius: 10,
+            backgroundColor: C.warnBg,
+            borderWidth: 1,
+            borderColor: C.warn,
+          }}
+        >
+          <Text style={{ fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink }}>
+            {t("readingRecheckTitle")}
+          </Text>
+          <Text style={{ color: C.ink2, fontSize: 13, marginTop: 4 }}>
+            {t("readingRecheckBody")}
+          </Text>
+        </View>
+      )}
       <Text style={{ fontFamily: FONT.headingMd, fontSize: 17, color: C.ink }}>{t("feelingsTitle")}</Text>
       {items.length === 0 ? (
         <Text testID="learner-detail-feelings-empty" style={{ color: C.muted, marginTop: 6 }}>{t("feelingsEmpty")}</Text>

@@ -65,6 +65,16 @@ export default function OverviewTab() {
         {signInId}
       </header>
       <LevelVsGradeStrip learnerId={learnerId} name={name} recommendationsHref="#recommendations" />
+      {brainProfile?.readingMasteryRecheck?.status === "pending" && (
+        <div
+          role="status"
+          data-testid="reading-mastery-recheck-notice"
+          className="rounded-card border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        >
+          <div className="font-heading font-bold">{t("readingRecheckTitle")}</div>
+          <p className="mt-1 text-xs leading-relaxed text-amber-900">{t("readingRecheckBody")}</p>
+        </div>
+      )}
       {/* K4: Kindergarten progress — renders only for a K learner (placement measuredBand === "K"). */}
       <KParentProgressMount learnerId={learnerId} learnerName={name} />
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
