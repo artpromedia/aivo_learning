@@ -1327,9 +1327,9 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
-| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing done; DB-07 persistence, event pending) | 3c2384c57 |
-| DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696 |
-| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | doing (locale honesty, es set flagged off, safety words, colours done; DB-02 re-sync pending) | 33113f086 |
+| DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
+| DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
+| DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
 | DV4 | LM1, LM3, LM4, LM6, AT9, HM3 (assessment-svc) | Devin | 2 | CC0, D1, D15 | todo | |
 | DV5 | LM2, RS3, CS4, HM2 (tutor-svc) | Devin | 2 | DV4 | todo | |
 | DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | doing (explicit-column commit done; rest of DV6 open) | 9cb0eebdb |
@@ -1339,10 +1339,10 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV10 | TM4 | Devin | 3 | D9, DV7 | todo | |
 | DV11 | TM5, TM7, TM8, DB3 | Devin | 3 | DV6 | todo | |
 | DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | todo | |
-| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | doing (routing done; DB-07/DB-08 persistence, safeguarding route pending) | e761898dc |
+| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | doing (routing, DB-08 contacts, DB-07 record done; safeguarding-contacts admin route and excerpt writer pending) | e761898dc, 6cfcc4ab7 |
 | DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | doing (part 1 key + speech optional done; chat category waits CC12) | 927276b82 |
 | DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | done | b96750467 |
-| DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category done; DB-15 parts pending) | 605e48e42 |
+| DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | todo | |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | todo | |
@@ -1592,3 +1592,25 @@ For Antigravity (DV15): speech-eval multipart field `fluencySupport=true` (or `f
 For Antigravity (DV14, DV16, DV3): homework `profile` accepts `speechOptional` and `communicationMode`. Notices default to the parent language recorded on the latest meeting; `POST /api/iep/notices/:id/issue` returns 409 `translation_required` for a non-English notice whose translation is not_required or pending. assessment-svc stores `speech_or_language_impairment` and returns 422 `developmental_delay_age` outside ages 3 to 9. CoughDrop sync response adds `boardLanguage: { locale, requestedLocale, fallbackToEnglish, reviewStatus }`; tell the parent when `fallbackToEnglish` is true. `SymbolItem.imageUrl` is now optional (absent when `AAC_SYMBOL_BASE_URL` is unset; show the label).
 Requests: DB-01 (TM1 draft rules to canonical names, backup table; signed versions keep their names), DB-02 (re-sync after backup of core rows stored with English labels under a non-en locale), DB-07 (adult alerts + recipients), DB-08 (safeguarding contacts: designated reporter, counselor, school nurse, restricted disclosure excerpt), DB-15 (parent notice locale, translation-not-feasible reason, category repair). Flag: `AAC_UNREVIEWED_CORE_LOCALES` (env, default empty) should become a feature flag that stays off until the bilingual SLP signs. Event: learner.adult_alert.raised.
 Open questions: none.
+
+### Devin, 2026-12-06 01:45 UTC, wave 1 follow-ups after Phase 0 and CC9
+Merged `origin/ccr-ecadec0d-o88v9d` at `7afa63c04` into `fix/special-needs-devin` (merge `0f3d15e2b`, no rebase; only this file conflicted).
+Commits:
+- `e817673a7` tutor-svc tests follow CC12 (`homework-governed-safety` compares to `screenLearnerMessage(...).reply`) and CC1 (`makePack` `a1` declares its levels).
+- `5bc962f9c` DV5 part: the agent planner's `servesLevel` calls `activityDeliveryAtLevel` from `@aivo/tutor-runtime`; `not_adapted_at_level` is a 409 with `code` and `unavailable` on `/plan` and the surface route. The k12 journey fixture's NON_VERBAL/PRE_SYMBOLIC variants declare `authoredBy: "human"` (test fixture only; no starter pack was marked).
+- `d892fe441` DV16/DB-15: `not_feasible` in `TRANSLATION_STATES`; create-notice takes `translationNotFeasibleReason` (required with `not_feasible`, refused without it, 400 `translation_not_feasible_reason`) and records recorder/time; `noticeTranslationIssue` passes `not_feasible` only with a non-blank reason. New `PUT /api/iep/plans/:planId/parent-notice-language { language: string | null }` sets or clears all three DB-15 columns; new notices default to the plan's language, then the latest meeting's, then English.
+- `86506585c` DV3: `AAC_UNREVIEWED_CORE_LOCALES` is gone; family-svc reads `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary`.
+- `defc7a3f2` DV1/DB-07: `/api/family/notify` writes `learner_adult_alerts` (checked with `adultAlertIssues`, before delivery) and one `learner_adult_alert_recipients` row per intended adult (`sent` or `failed`). **Wire change for Antigravity:** the response now uses contract names: `urgency` is `immediate` or `soon`, recipient role `teacher` is `supervising_teacher`, and it adds `alertId`, `context` and `deliveredTo[].status`. Inbox rows keep their existing urgency.
+- `6cfcc4ab7` DV13/DB-07/DB-08: comms-svc reads designated reporters and counselors from unrevoked `school_safeguarding_contacts` (no longer COUNSELOR-role staff) and records each routed flag as a `safety_concern` alert (request key `safety:<correlationId>`, moderator row with null user, never a parent on abuse_disclosure).
+- `cf4832f1b` DV2/DB-01: `restampDecisionRuleRepairs` and `services/iep-svc/src/scripts/restamp-decision-rule-repairs.ts` re-stamp only draft versions listed in `sped_measurement_plan_rule_repairs`; run once per environment after 0478.
+Ran (local Postgres 16, every migration through 0480 applied):
+- tutor-svc `tutor-session-route`, `agent-*`, `tutor-surface*`, `homework-governed-safety`: 607 passed, 1 failed (`run_code subprocess mode` "does not leak parent environment secrets", fails the same with my planner change stashed: an environment issue in this container, not this change).
+- iep-contracts 134 of 134, `schemas:check` in sync; iep-svc `notice-language` 9 of 9, `restamp-rule-repairs` 1 of 1 (real Postgres); `tsc --noEmit` clean.
+- family-svc `learner-notify` 10 of 10 and `aac-board` 4 of 4 (real Postgres); `tsc` clean.
+- comms-svc new `safeguarding-contacts-db.test.ts` 2 of 2 (real Postgres) plus `speech-buddy-safety-routing` 8 of 8; `tsc` clean.
+For Codex: unchanged ask: send `learnerId` and `tenantId` with each safety flag; without them comms-svc cannot find school contacts or write the alert record.
+For Antigravity: adopt the notify response names above (AG surfaces showing who was told). The notice screens can set the plan's notice language through the new PUT route.
+Still mine: DB-08 safeguarding-contacts admin route and the excerpt writer, the DV1 support event, then wave 2 (DV4 onward).
+Requests: none new.
+Open questions: none.
+
