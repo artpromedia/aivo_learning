@@ -140,6 +140,8 @@ AIVO_MODEL_FAMILY: tuple[str, ...] = (
     "aivo-vision",
     "aivo-asr",
     "aivo-tts",
+    "aivo-image",
+    "aivo-video",
     # Subject specialists (ADR 0023).
     "aivo-math",
     "aivo-code",
