@@ -50,7 +50,8 @@ function GrowthRing({ pct }: { pct: number }) {
  */
 function LegacyComplete({ tablet }: { tablet?: boolean }) {
   const { setScreen, navigate, currentUser, activeLearnerId, intent } = useApp();
-  const { theme } = useLearnerProfile();
+  const { theme, lowStimulation, quietCelebration } = useLearnerProfile();
+  const quiet = lowStimulation || quietCelebration;
   const t = useTranslations("mobile.learner.complete");
   const tp = useTranslations("learner.progress");
   const foundation = useTranslations("mobileFoundation");
@@ -103,11 +104,16 @@ function LegacyComplete({ tablet }: { tablet?: boolean }) {
 
   return (
     <MobileThemeProvider tone="learner">
-      <View style={s.root} testID="learner-session-complete">
+      <View
+        style={[s.root, lowStimulation && { backgroundColor: C.lowstimPage }]}
+        testID="learner-session-complete"
+      >
         <MobileHeader title={title} />
-        <View style={s.celebrationIcon} accessible={false}>
-          <Icon name="complete" size={32} color={theme.accent} />
-        </View>
+        {!quiet ? (
+          <View style={s.celebrationIcon} accessible={false}>
+            <Icon name="complete" size={32} color={theme.accent} />
+          </View>
+        ) : null}
         <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("sub")}</Text>
         {tablet ? (
           <View style={s.row}>

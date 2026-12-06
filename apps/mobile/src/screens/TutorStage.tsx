@@ -67,6 +67,7 @@ import {
 import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { triggerMobileHaptic } from "@mobile/lib/lowStimulation";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
 import { StageScratchpadNative } from "@mobile/components/learner-stage/DeferredScratchpadNative";
 import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSessionChrome";
@@ -500,7 +501,43 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
    * learner can always add or switch for this session. The list exists so
    * MAKING that change permanent routes to the adult workflow.
    */
-  const { scanning: adultConfiguredScanning } = useLearnerProfile();
+  const {
+    scanning: adultConfiguredScanning,
+    lowStimulation: profileLowStim,
+    photosensitive: profilePhotosensitive,
+    hapticsEnabled: profileHaptics,
+    extraHints: profileExtraHints,
+    calmAudioCues,
+    quietCelebration,
+    a11y: profileA11y,
+  } = useLearnerProfile();
+  const rpExtras = session.renderProfile as {
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
+    photosensitive?: boolean;
+  } | null;
+  const effectivePhotosensitive = profilePhotosensitive || Boolean(rpExtras?.photosensitive);
+  const effectiveLowStim =
+    profileLowStim || Boolean(session.renderProfile?.lowStimulation) || effectivePhotosensitive;
+  const effectiveReducedMotion =
+    profileA11y.reduceMotion || Boolean(session.renderProfile?.reducedMotion) || effectiveLowStim || effectivePhotosensitive;
+  const effectiveHaptics =
+    (profileHaptics || Boolean(rpExtras?.hapticsEnabled)) && !effectivePhotosensitive;
+  const effectiveExtraHints = profileExtraHints || Boolean(rpExtras?.extraHints);
+
+  const prevHapticPhaseRef = React.useRef(session.phase);
+  React.useEffect(() => {
+    if (session.phase === prevHapticPhaseRef.current) return;
+    prevHapticPhaseRef.current = session.phase;
+    if (session.phase === "right" || session.phase === "accepted") {
+      triggerMobileHaptic(effectiveHaptics, {
+        reducedMotion: effectiveReducedMotion,
+        photosensitive: effectivePhotosensitive,
+        durationMs: 25,
+      });
+    }
+  }, [session.phase, effectiveHaptics, effectiveReducedMotion, effectivePhotosensitive]);
+
   const adultRequiredMethods = React.useMemo<readonly ResponseMethod[]>(
     () => (adultConfiguredScanning ? ["aac", "switch"] : []),
     [adultConfiguredScanning],
@@ -761,7 +798,15 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     </View>
   );
 
-  const stagePreferences: StagePreferences = { theme: session.renderProfile?.highContrast ? "high-contrast" : "light", band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle", reducedMotion: Boolean(session.renderProfile?.reducedMotion), quiet: Boolean(session.renderProfile?.reducedMotion), soundEnabled: false, hapticsEnabled: false, dir: I18nManager.isRTL ? "rtl" : "ltr" };
+  const stagePreferences: StagePreferences = {
+    theme: session.renderProfile?.highContrast ? "high-contrast" : "light",
+    band: resolution.ageBand === "prek2" ? "early" : resolution.ageBand === "g912" ? "secondary" : "middle",
+    reducedMotion: effectiveReducedMotion,
+    quiet: effectiveLowStim || quietCelebration || calmAudioCues,
+    soundEnabled: false,
+    hapticsEnabled: effectiveHaptics,
+    dir: I18nManager.isRTL ? "rtl" : "ltr",
+  };
   // RT-01 / RT-11: hand the celebration screen the REAL session (name, mode,
   // summary, goal) and REPLACE the stage entry so Back never re-enters (and
   // re-prepares) the lesson.
@@ -1247,7 +1292,9 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         step={step}
         register={resolution.ageBand ?? registerFallbackForContentBand("k5")}
         presentationMode={shellPresentation.mode}
-        reducedMotion={Boolean(session.renderProfile?.reducedMotion)}
+        reducedMotion={effectiveReducedMotion}
+        lowStimulation={effectiveLowStim}
+        hapticsEnabled={effectiveHaptics}
         surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
@@ -1401,6 +1448,35 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
               {t(learnerSafeSessionErrorCopy(session.errorCode)?.bodyKey ?? `session.error.${session.errorCode}`)}
             </Text>
           </View>
+        ) : null}
+        {effectiveExtraHints &&
+        step.kind !== "welcome" &&
+        !session.awaitingNext &&
+        ((step.hintCount ?? 0) === 0 || session.revealedHints.length < (step.hintCount ?? 0)) ? (
+          <ScanTarget onActivate={() => void session.stuck()} label={t("tryHint")}>
+            <Pressable
+              onPress={() => void session.stuck()}
+              disabled={Boolean(session.supportPending)}
+              accessibilityRole="button"
+              testID="lesson-extra-hint-btn"
+              style={{
+                alignSelf: "flex-start",
+                marginTop: 8,
+                minHeight: 44,
+                paddingHorizontal: 16,
+                paddingVertical: 10,
+                borderRadius: RADIUS.pill,
+                borderWidth: 1,
+                borderColor: C.border,
+                backgroundColor: C.card,
+                justifyContent: "center",
+              }}
+            >
+              <Text style={{ fontSize: 15, fontWeight: "700", fontFamily: FONT.body, color: C.primary }}>
+                {t("tryHint")}
+              </Text>
+            </Pressable>
+          </ScanTarget>
         ) : null}
         {!step.evidenceForm ? <FeedbackBanner
           phase={session.phase}

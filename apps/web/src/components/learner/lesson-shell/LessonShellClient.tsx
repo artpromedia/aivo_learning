@@ -42,6 +42,12 @@ import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
 import { readingPrefCssVars, readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
 import {
+  deriveWebSensoryCssVars,
+  triggerWebHaptic,
+  useCalmDimEverything,
+  useLearnerRenderSettings,
+} from "@/lib/a11y/low-stimulation";
+import {
   lessonShellPresentation,
   type LearnerPresentationMode,
 } from "@/components/home/contract";
@@ -295,6 +301,8 @@ export function LessonShellClient({
   // software-only method the web shell can drive end-to-end (1-switch
   // auto-scan, 2-switch step-scan); other methods keep the plain tap targets.
   const a11yProfile = useLearnerAccessibilityProfile(learnerId);
+  const { renderSettings, accessSupport } = useLearnerRenderSettings(learnerId);
+  const { dimmed: calmDimmed } = useCalmDimEverything(learnerId);
   // Reading accommodations (dyslexia-friendly face/size/spacing, tint) stamp
   // the shell root as --learner-* CSS vars, the canonical engine the IEP
   // console already uses, now live in the lesson itself (W2 §5.2).
@@ -303,6 +311,12 @@ export function LessonShellClient({
   // honors them alongside the canonical accessibility prefs (design §5:
   // flags consumed by every surface, either source alone is sufficient).
   const rpFlags = view.renderProfile;
+  const rpExtras = rpFlags as {
+    reducedAudio?: boolean;
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
+    photosensitive?: boolean;
+  } | null;
   const aacMethod = a11yProfile?.aacInputMethod ?? (rpFlags?.switchScan ? "switch_1" : "touch");
   // Choosing "Switch access" in the response-method sheet arms the scanner for
   // this session even when no adult set it up: adding a way to answer is
@@ -311,13 +325,21 @@ export function LessonShellClient({
     (!!a11yProfile?.aacEnabled && (aacMethod === "switch_1" || aacMethod === "switch_2")) ||
     !!rpFlags?.switchScan ||
     view.responseMethod === "switch";
-  const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion;
-  const lowStimulation = !!rpFlags?.lowStimulation;
+  const photosensitive = Boolean(accessSupport.photosensitive || rpExtras?.photosensitive);
+  const reducedMotion = !!a11yProfile?.reducedMotion || !!rpFlags?.reducedMotion || photosensitive;
+  const lowStimulation =
+    !!rpFlags?.lowStimulation || renderSettings.lowStimulation || calmDimmed || photosensitive;
+  const hapticsEnabled =
+    Boolean(a11yProfile?.hapticsEnabled || renderSettings.hapticsEnabled || rpExtras?.hapticsEnabled) &&
+    !photosensitive;
+  const extraHints = Boolean(
+    a11yProfile?.extraHints || renderSettings.extraHints || rpExtras?.extraHints,
+  );
   const reducedAudio =
     !!a11yProfile?.calmAudioCues ||
     !!a11yProfile?.quietCelebration ||
     !!(a11yProfile as { reducedAudio?: boolean } | null)?.reducedAudio ||
-    !!(rpFlags as { reducedAudio?: boolean } | null)?.reducedAudio;
+    !!rpExtras?.reducedAudio;
   const quietByDefault = reducedAudio || lowStimulation;
 
   const tutor = highContrastIdentity(tutorOrFallback(view.tutor, tutorSlug), !!rpFlags?.highContrast);
@@ -407,6 +429,16 @@ export function LessonShellClient({
   // representation. A failed or pending profile read resolves to safe_unknown
   // (every support on, low density), never to the least-supported level.
   const presentationHandle = useLearnerPresentation(learnerId);
+  const sensoryVars = React.useMemo(
+    () =>
+      deriveWebSensoryCssVars({
+        functioningLevel: presentationHandle.resolution.mode,
+        lowStimulation,
+        reducedMotion,
+        photosensitive,
+      }),
+    [presentationHandle.resolution.mode, lowStimulation, reducedMotion, photosensitive],
+  );
   const outcomeProfile = presentationHandle.learner;
   const outcomeRegister = registerForGrade(outcomeProfile?.status === "success" && outcomeProfile.data?.id === learnerId ? outcomeProfile.data.gradeBand : null);
   // teaching-segment/v1 realization: the learner's usable profile interest,
@@ -480,10 +512,15 @@ export function LessonShellClient({
   React.useEffect(() => {
     if (view.phase === prevPhaseRef.current) return;
     prevPhaseRef.current = view.phase;
-    if (view.phase === "right" || view.phase === "accepted") sound.cue("snap");
-    else if (view.phase === "wrong") sound.cue("soft");
-    else if (view.phase === "support") sound.cue("chime");
-  }, [sound, view.phase]);
+    if (view.phase === "right" || view.phase === "accepted") {
+      sound.cue("snap");
+      triggerWebHaptic(hapticsEnabled, { reducedMotion, photosensitive, durationMs: 25 });
+    } else if (view.phase === "wrong") {
+      sound.cue("soft");
+    } else if (view.phase === "support") {
+      sound.cue("chime");
+    }
+  }, [sound, view.phase, hapticsEnabled, reducedMotion, photosensitive]);
   const winPlayedRef = React.useRef(false);
   React.useEffect(() => {
     if (view.status === "complete" && !winPlayedRef.current) {
@@ -979,6 +1016,7 @@ export function LessonShellClient({
         {stageEnabled ? <CompletionCeremony accountId={scoringActor?.actorId ?? learnerId} learnerId={learnerId} sessionId={view.sessionId ?? ""} result={view.completionResult} /> : <CompleteOverlay
           summary={view.summary}
           tutor={tutor}
+          quietCelebration={lowStimulation ? true : undefined}
           syncState={view.syncState}
           rewards={view.rewards}
           probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
@@ -1461,6 +1499,9 @@ export function LessonShellClient({
             step={step}
             register={presentationHandle.ageBand ?? registerFallbackForContentBand("k5")}
             presentationMode={shellPresentation.mode}
+            reducedMotion={reducedMotion}
+            lowStimulation={lowStimulation}
+            hapticsEnabled={hapticsEnabled}
             surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
             preservedStageDraft={preservedStageDraft}
             onRespond={(value, o) =>
@@ -1660,6 +1701,26 @@ export function LessonShellClient({
         </div>
       )}
 
+      {extraHints &&
+        step.kind !== "welcome" &&
+        !view.awaitingNext &&
+        ((step.hintCount ?? 0) === 0 || view.revealedHints.length < (step.hintCount ?? 0)) && (
+          <div className="mt-3 flex justify-start">
+            <button
+              type="button"
+              data-testid="lesson-extra-hint-btn"
+              disabled={Boolean(view.supportPending)}
+              onClick={() => void view.stuck()}
+              className={cn(
+                "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold text-primary hover:bg-surface disabled:opacity-60",
+                FOCUS_RING,
+              )}
+            >
+              <LearnerUiIcon name="lightbulb" className="size-4" /> {t("tryHint")}
+            </button>
+          </div>
+        )}
+
       {/* Agent `say` surface (spec §2): the accepted utterance in FULL under
           the "{tutor} says:" prefix, additive, polite, never focus-stealing.
           Mounted for every step kind (stage steps included) so an applied
@@ -1718,17 +1779,27 @@ export function LessonShellClient({
   return (
     <ShellStateRoot uiState={uiState} access={access}>
     <div
+      data-learner-lesson-shell=""
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
       data-learner-reading-surface={effectiveReadingVars["--learner-font-family"] ? "dyslexia" : "default"}
-      className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
+      data-low-stimulation={lowStimulation ? "true" : "false"}
+      data-lowstim={lowStimulation ? "on" : "off"}
+      data-photosensitive={photosensitive ? "true" : "false"}
+      data-extra-hints={extraHints ? "true" : "false"}
+      className={cn("min-h-screen", (reducedMotion || lowStimulation) && "shell-reduced-motion")}
       style={{
+        ...sensoryVars,
         ...readingSurfaceStyle(effectiveReadingVars),
-        background: rpFlags?.highContrast ? "#FFFFFF" : "var(--canvas)",
+        background: rpFlags?.highContrast
+          ? "#FFFFFF"
+          : lowStimulation
+            ? "var(--lowstim-page, #F4F5F6)"
+            : "var(--canvas)",
       } as React.CSSProperties}
     >
       {stageEnabled ? <StageFrame authority={view}
         minimumTarget={shellPresentation.vars.hitTarget}
-        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: quietByDefault, soundEnabled: !sound.muted, hapticsEnabled: false, dir: locale === "ar" ? "rtl" : "ltr" }}
+        preferences={{ theme: rpFlags?.highContrast ? "high-contrast" : "light", band: presentationHandle.ageBand === "prek2" ? "early" : presentationHandle.ageBand === "g912" ? "secondary" : "middle", reducedMotion, quiet: quietByDefault, soundEnabled: !sound.muted, hapticsEnabled, dir: locale === "ar" ? "rtl" : "ltr" }}
         onEvent={(event) => { if (event.type === "EXIT_REQUESTED") void handleExit(); if (event.type === "HELP_REQUESTED") setSupportOpen(true); }}
         slots={{
           breadcrumb: (

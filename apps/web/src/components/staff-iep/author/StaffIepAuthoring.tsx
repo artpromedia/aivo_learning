@@ -393,6 +393,9 @@ function AuthoringBody({
           )}
           {section === "accommodations" && (
             <AccommodationsSection
+              learnerId={learnerId}
+              planId={planId}
+              planType={planType}
               versionId={versionId}
               rows={accommodations}
               readOnly={readOnly}

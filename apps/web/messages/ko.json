@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "자극 줄이기",
-        "body": "차분한 공간을 은은하게 하고, 움직임을 멈춰요.",
+        "body": "끄기 전까지 앱 전체 화면을 차분하게 어둡히고 움직임을 멈춥니다.",
         "on": "자극 줄이기 켜짐",
         "off": "자극 줄이기 꺼짐",
-        "scope": "여기서는 차분한 공간만 바뀌어요. 모든 화면을 바꾸려면 내 학습 설정으로 가요."
+        "scope": "여기나 내 학습 설정에서 끄기 전까지 오늘, 수업, 스튜디오 전체에 계속 유지됩니다."
       },
       "aac": {
         "title": "필요해요…",
@@ -27695,7 +27695,11 @@
           "suggestedBadge": "제안: 적용하려면 확인하세요 — {support}",
           "suggestedBannerBody": "제안된 수업 설정은 사례 관리자가 확인하기 전까지 학습자의 수업에 적용되지 않습니다.",
           "declinedBadge": "거절됨 — 교실 수동 지원",
-          "agentCheckedBadge": "에이전트 점검"
+          "agentCheckedBadge": "에이전트 점검",
+          "confirmAction": "확인",
+          "declineAction": "거절",
+          "confirmSaving": "저장 중…",
+          "confirmError": "결정을 저장할 수 없습니다. 지정된 사례 관리자만 IEP 또는 504 수업 설정을 확인하거나 거절할 수 있습니다."
         },
         "services": {
           "empty": "처방된 서비스가 없습니다",
@@ -28571,6 +28575,58 @@
       "kind_other": "업데이트",
       "adoptReviewed": "검토된 항목을 학교 초안에 추가",
       "adoptionResult": "{imported} 신규 아이템이 추가되었습니다. {services} 서비스에는 초안의 공급자, 세션 기간 및 빈도가 필요합니다."
+    },
+    "provenance": {
+      "agentChecked": "에이전트 확인됨",
+      "agentCheckedTitle": "자동 에이전트 실행으로 확인됨; 전문가 서명 없음",
+      "personSigned": "사람이 서명함",
+      "specialistSigned": "전문가가 서명함",
+      "unchecked": "확인되지 않음",
+      "authorship": {
+        "agent_checked": "에이전트가 작성하고 확인함; 전문가 검토 없음",
+        "human": "이 지원 수준에 맞게 사람이 작성함",
+        "generated_reviewed": "생성 후 사람이 검토함",
+        "template": "지원 단서가 포함된 표준 템플릿"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "시간 연장",
+      "read_aloud": "소리 내어 읽기",
+      "speech_to_text": "음성 받아쓰기",
+      "captions": "자막",
+      "audio_description": "화면 해설",
+      "large_text": "큰 글자",
+      "high_contrast": "고대비",
+      "reduced_motion": "움직임 줄이기",
+      "chunking": "단계 나누기",
+      "simplified_language": "쉬운 표현",
+      "visual_supports": "시각 지원",
+      "visual_schedule": "시각 일정표",
+      "visual_timer": "시각 타이머",
+      "first_then": "먼저 / 다음 보드",
+      "transition_warnings": "전환 예고",
+      "reduced_choices": "선택지 줄이기",
+      "breaks": "정기 휴식",
+      "movement_breaks": "움직임 휴식",
+      "switch_access": "스위치 접근",
+      "aac": "AAC 의사소통",
+      "keyboard_input": "키보드 입력",
+      "scribe": "대필 지원",
+      "alternative_response": "대체 응답",
+      "calculator": "계산기",
+      "manipulatives": "조작 교구",
+      "graphic_organizer": "시각 조직자",
+      "dyslexia_font": "읽기 쉬운 글꼴",
+      "low_stimulation": "저자극 모드",
+      "confirm_before_submit": "제출 전 확인",
+      "screen_reader": "스크린 리더",
+      "haptic_cues": "촉각 신호",
+      "cvi_presentation": "CVI 화면 표시",
+      "speech_optional": "말하기 선택 사항",
+      "fluency_support": "유창성 지원",
+      "speech_intelligibility_support": "발음 명료도 지원",
+      "declarative_language": "서술형 언어",
+      "literal_language": "문자 그대로의 언어"
     }
   },
   "integrations": {
@@ -29728,6 +29784,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "home": {
@@ -29826,6 +29886,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "routines": {
@@ -29890,6 +29954,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "classroom": {
@@ -29944,6 +30012,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "service": {
@@ -30111,7 +30183,12 @@
         "social_studies": "사회",
         "arts": "예술",
         "world_languages": "외국어",
-        "physical_education": "체육"
+        "physical_education": "체육",
+        "loud_sounds": "큰 소리",
+        "waiting": "기다리기",
+        "changes_in_routine": "일과의 변화",
+        "too_many_choices": "너무 많은 선택지",
+        "being_rushed": "재촉당하기"
       },
       "settings": {
         "home": "가정",

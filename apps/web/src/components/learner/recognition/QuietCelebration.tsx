@@ -33,6 +33,7 @@ import * as React from "react";
 import { cn } from "@/lib/cn";
 import { LearnerPresentationContext } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
+import { useCalmDimEverything, useLearnerRenderSettings } from "@/lib/a11y/low-stimulation";
 import {
   getStoredQuietCelebration,
   resolveQuietCelebration,
@@ -151,6 +152,10 @@ export function useQuietCelebration(options: QuietCelebrationOptions = {}): Quie
     [learnerId],
   );
 
+  const { dimmed: calmDimmed } = useCalmDimEverything(learnerId ?? undefined);
+  const { renderSettings, accessSupport } = useLearnerRenderSettings(learnerId ?? undefined);
+  const lowStimulation = calmDimmed || renderSettings.lowStimulation || accessSupport.photosensitive;
+
   const stored: StoredQuietCelebration =
     supplied !== undefined
       ? supplied
@@ -160,11 +165,15 @@ export function useQuietCelebration(options: QuietCelebrationOptions = {}): Quie
           ? true
           : null;
 
-  const quiet = options.override ?? resolveQuietCelebration({ stored, session, ageBand });
+  const quiet =
+    options.override !== undefined
+      ? options.override
+      : lowStimulation || resolveQuietCelebration({ stored, session, ageBand });
+  const effectiveReduceMotion = reduceMotion || lowStimulation;
 
   return {
     quiet,
-    reduceMotion,
+    reduceMotion: effectiveReduceMotion,
     ageBand,
     learnerId,
     stored,

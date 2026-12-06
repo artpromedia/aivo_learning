@@ -52,9 +52,10 @@ export interface DomainTaskCtx {
   submissionPending?: boolean;
   reducedMotion?: boolean;
   lowStimulation?: boolean;
+  hapticsEnabled?: boolean;
 }
 
-export type DomainPresentation = Pick<DomainTaskCtx, "register" | "presentationMode" | "reducedMotion" | "lowStimulation">;
+export type DomainPresentation = Pick<DomainTaskCtx, "register" | "presentationMode" | "reducedMotion" | "lowStimulation" | "hapticsEnabled">;
 
 export const DomainPresentationContext = React.createContext<DomainPresentation>({
   presentationMode: "safe_unknown",
@@ -233,6 +234,7 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
     register: props.register ?? presentation.register,
     reducedMotion: props.reducedMotion ?? presentation.reducedMotion,
     lowStimulation: props.lowStimulation ?? presentation.lowStimulation,
+    hapticsEnabled: props.hapticsEnabled ?? presentation.hapticsEnabled,
     presentationMode:
       props.presentationMode ?? presentation.presentationMode ?? "safe_unknown",
   };

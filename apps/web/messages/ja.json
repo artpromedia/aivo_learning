@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "低刺激モード",
-        "body": "おちつきスペースを暗めにして、動きを止めるよ。",
+        "body": "オフにするまで、アプリ全体を暗くして動きを止めます。",
         "on": "低刺激モード オン",
         "off": "低刺激モード オフ",
-        "scope": "変わるのはおちつきスペースだけだよ。ぜんぶの画面を変えたいときは「わたしの学習設定」へ。"
+        "scope": "ここまたは「わたしの学習設定」でオフにするまで、今日・レッスン・スタジオ全体でオンのままになります。"
       },
       "aac": {
         "title": "〜がほしい…",
@@ -27695,7 +27695,11 @@
           "suggestedBadge": "提案：適用するには確認してください — {support}",
           "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
           "declinedBadge": "却下 — 教室での手動支援",
-          "agentCheckedBadge": "エージェント確認済み"
+          "agentCheckedBadge": "エージェント確認済み",
+          "confirmAction": "確定する",
+          "declineAction": "却下する",
+          "confirmSaving": "保存中…",
+          "confirmError": "判断を保存できませんでした。IEP または 504 の授業設定を確定・却下できるのは担当ケースマネージャーのみです。"
         },
         "services": {
           "empty": "支援サービスは記録されていません",
@@ -28571,6 +28575,58 @@
       "kind_other": "更新",
       "adoptReviewed": "レビュー済みの項目を学校のドラフトに追加する",
       "adoptionResult": "{imported} に新しいアイテムが追加されました。 {services} サービスには、ドラフトでプロバイダー、セッション期間、および頻度が必要です。"
+    },
+    "provenance": {
+      "agentChecked": "エージェント確認済み",
+      "agentCheckedTitle": "自動エージェント実行で確認済み。専門家の署名はありません",
+      "personSigned": "人による署名済み",
+      "specialistSigned": "専門家による署名済み",
+      "unchecked": "未確認",
+      "authorship": {
+        "agent_checked": "エージェントが作成・確認しました。専門家の確認は受けていません",
+        "human": "この支援レベル向けに人が作成しました",
+        "generated_reviewed": "生成後に人が確認しました",
+        "template": "支援ヒント付きの標準テンプレート"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "時間延長",
+      "read_aloud": "読み上げ",
+      "speech_to_text": "音声入力",
+      "captions": "字幕",
+      "audio_description": "音声ガイド",
+      "large_text": "大きい文字",
+      "high_contrast": "ハイコントラスト",
+      "reduced_motion": "動きを抑える",
+      "chunking": "小分けステップ",
+      "simplified_language": "やさしい表現",
+      "visual_supports": "視覚支援",
+      "visual_schedule": "視覚スケジュール",
+      "visual_timer": "視覚タイマー",
+      "first_then": "まず・つぎボード",
+      "transition_warnings": "切り替え予告",
+      "reduced_choices": "選択肢を減らす",
+      "breaks": "定期休憩",
+      "movement_breaks": "体を動かす休憩",
+      "switch_access": "スイッチ操作",
+      "aac": "AACコミュニケーション",
+      "keyboard_input": "キーボード入力",
+      "scribe": "代筆支援",
+      "alternative_response": "代替回答方法",
+      "calculator": "電卓",
+      "manipulatives": "操作教材",
+      "graphic_organizer": "思考整理図",
+      "dyslexia_font": "読みやすいフォント",
+      "low_stimulation": "低刺激モード",
+      "confirm_before_submit": "送信前の確認",
+      "screen_reader": "スクリーンリーダー",
+      "haptic_cues": "触覚フィードバック",
+      "cvi_presentation": "CVI向け表示",
+      "speech_optional": "発話は任意",
+      "fluency_support": "吃音・流暢性支援",
+      "speech_intelligibility_support": "発音の聞き取り支援",
+      "declarative_language": "叙述的な声かけ",
+      "literal_language": "文字通りの表現"
     }
   },
   "integrations": {
@@ -29728,6 +29784,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "home": {
@@ -29826,6 +29886,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "routines": {
@@ -29890,6 +29954,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "classroom": {
@@ -29944,6 +30012,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "service": {
@@ -30111,7 +30183,12 @@
         "social_studies": "社会",
         "arts": "芸術",
         "world_languages": "外国語",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "大きな音",
+        "waiting": "待つこと",
+        "changes_in_routine": "ルーチンの変化",
+        "too_many_choices": "選択肢が多すぎること",
+        "being_rushed": "急かされること"
       },
       "settings": {
         "home": "家庭",

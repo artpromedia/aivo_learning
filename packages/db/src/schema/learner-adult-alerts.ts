@@ -15,15 +15,22 @@
  *     `safety_concern`;
  *   - an abuse disclosure never has a `parent` or `co_learning_adult`
  *     recipient (D14);
- *   - an alert row is never updated; a recipient's status may move.
+ *   - an alert row is never updated, except that its place is set once and
+ *     the retention job records its decision (0498); a recipient's status
+ *     may move;
+ *   - a `safety_concern` alert, and its recipients, are removed only through
+ *     `aivo_destroy_safety_alert` (0498), which records the destruction in
+ *     `safetyRecordDestructions`.
  *
  * Both tables use FORCE ROW LEVEL SECURITY on `app.tenant_id` and the
  * privacy-erasure fence. Write them inside `withTenantContext`.
  */
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   timestamp,
   uniqueIndex,
@@ -57,6 +64,23 @@ export const learnerAdultAlerts = pgTable(
     /** The service that raised it, e.g. family-svc, comms-svc, tutor-svc. */
     sourceService: varchar("source_service", { length: 40 }).notNull(),
     raisedAt: timestamp("raised_at", { withTimezone: true }).defaultNow().notNull(),
+    // Retention by place (CC17, migration 0498; D14 as amended 2026-12-06).
+    // The writer sets the place once; null means unknown, which
+    // `resolveSafetyRetention` treats as unruled (kept, restricted, never
+    // destroyed on a timer). The retention job records its decision in the
+    // last four columns and may recompute them.
+    /** ISO 3166-1 "US" or 3166-2 "US-IA": where the child is served. */
+    jurisdiction: varchar("jurisdiction", { length: 8 }),
+    /** school | family (SafetyServiceContext). */
+    serviceContext: varchar("service_context", { length: 8 }),
+    servedUnderIdea: boolean("served_under_idea"),
+    /** The checked SAFETY_RECORD_RETENTION_RULES ids applied. */
+    retentionRuleIds: jsonb("retention_rule_ids").$type<string[]>().notNull().default([]),
+    retentionResolvedAt: timestamp("retention_resolved_at", { withTimezone: true }),
+    /** Not destroyed before this (the law's minimum). */
+    keepUntil: timestamp("keep_until", { withTimezone: true }),
+    /** Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse disclosure. */
+    deleteDueAt: timestamp("delete_due_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("learner_adult_alerts_request_key_uidx").on(t.tenantId, t.learnerId, t.requestKey),

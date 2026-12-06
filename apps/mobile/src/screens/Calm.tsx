@@ -36,6 +36,7 @@ import {
   type LearnerNotifyReason,
 } from "@/lib/api/learner-notify";
 import { DirArrow } from "@mobile/components/DirArrow";
+import { useMobileCalmDim } from "@mobile/lib/lowStimulation";
 
 /**
  * The Calm Space regulation hub · native twin of web RegulationHub (redesign
@@ -120,7 +121,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
     const requested = intent?.query.tool;
     return isRegulationToolId(requested) ? requested : null;
   });
-  const [lowStim, setLowStim] = React.useState(false);
+  const { dimmed: lowStim, toggleDimmed } = useMobileCalmDim(learnerId);
   const osReduced = useOsReducedMotion();
   // Low-stimulation stills decorative motion too: one switch, one truth.
   const reduceMotion = osReduced || a11y.reduceMotion || lowStim;
@@ -148,13 +149,11 @@ export function Calm({ tablet }: { tablet?: boolean }) {
   }, []);
 
   // Dimming is a switch, not a screen: the grid card and the header chip
-  // drive the same state and only the ON edge counts as picking the tool.
+  // drive the same app-wide state and only the ON edge counts as picking the tool.
   const toggleLowStim = React.useCallback(() => {
-    setLowStim((on) => {
-      if (!on) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
-      return !on;
-    });
-  }, []);
+    const next = toggleDimmed();
+    if (next) trackLearnerEvent("regulation_selected", { tool: "low_stim" });
+  }, [toggleDimmed]);
 
   const openTool = (id: RegulationToolId) => {
     if (id === "low_stim") {

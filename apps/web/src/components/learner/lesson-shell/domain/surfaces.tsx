@@ -677,12 +677,16 @@ export function CadenceBeatSurface(ctx: DomainTaskCtx) {
   const variant = useDomainVariant(ctx);
   const { beats, bpm } = ctx.step.domainTask!.payload as { beats: number; bpm?: number };
   const [taps, setTaps] = React.useState<number[]>([]);
-  const [haptics, setHaptics] = React.useState(false);
+  const [haptics, setHaptics] = React.useState(() => Boolean(ctx.hapticsEnabled));
+  React.useEffect(() => {
+    if (ctx.hapticsEnabled) setHaptics(true);
+  }, [ctx.hapticsEnabled]);
   const tap = () => {
     setTaps((current) => (current.length < beats ? [...current, Date.now()] : current));
     if (
       haptics &&
       !ctx.reducedMotion &&
+      !ctx.lowStimulation &&
       typeof navigator !== "undefined" &&
       typeof document !== "undefined" &&
       document.documentElement.dataset.sensory !== "calm"

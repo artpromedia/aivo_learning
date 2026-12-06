@@ -30,6 +30,7 @@ import type { LearnerHomeDensity } from "@/components/home/contract";
 import { CapabilityLinks } from "@/components/learning-experience/CapabilityLinks";
 import { ClassroomLiveCard } from "@/components/learning-experience/ClassroomExperience";
 import { DEFAULT_LEARNING_EXPERIENCE_FLAGS, type LearningExperienceFlags } from "@/lib/learning-experience/feature-disabled";
+import { useCalmDimEverything, useLearnerRenderSettings } from "@/lib/a11y/low-stimulation";
 
 export interface TodayScreenProps {
   envelope: SourceEnvelope<TodayPlanApiVM> & { data: TodayPlanApiVM };
@@ -71,6 +72,13 @@ export function TodayScreen({
   const router = useRouter();
   const { show } = useReceiptToast();
   const [whyItem, setWhyItem] = useState<TodayPlanItemVM | null>(null);
+  const { dimmed: calmDimmed } = useCalmDimEverything(learnerId);
+  const { renderSettings, accessSupport } = useLearnerRenderSettings(learnerId);
+  const photosensitive = accessSupport.photosensitive;
+  const lowStimulation = calmDimmed || renderSettings.lowStimulation || photosensitive;
+  const effectiveDensity = lowStimulation
+    ? { hitTarget: density?.hitTarget ?? 48, motionBudget: 0 as const }
+    : density;
   const plan = envelope.data;
 
   const startLocked = useRef(false);
@@ -167,7 +175,13 @@ export function TodayScreen({
   const otherPlanItems = plan.items.filter((item) => item.id !== primaryItem?.id);
 
   return (
-    <section className="mx-auto max-w-4xl" aria-label={greeting}>
+    <section
+      className={lowStimulation ? "mx-auto max-w-4xl shell-reduced-motion" : "mx-auto max-w-4xl"}
+      data-low-stimulation={lowStimulation ? "true" : "false"}
+      data-lowstim={lowStimulation ? "on" : "off"}
+      data-photosensitive={photosensitive ? "true" : "false"}
+      aria-label={greeting}
+    >
       {banner ? (
         <p
           role="status"
@@ -264,7 +278,7 @@ export function TodayScreen({
               item={primaryItem}
               onStart={onStart}
               onWhyThis={setWhyItem}
-              density={density}
+              density={effectiveDensity}
               primary
             />
           ) : (
@@ -282,7 +296,7 @@ export function TodayScreen({
                     item={item}
                     onStart={onStart}
                     onWhyThis={setWhyItem}
-                    density={density}
+                    density={effectiveDensity}
                   />
                 ))}
               </div>
@@ -296,7 +310,7 @@ export function TodayScreen({
           <div className="flex flex-col gap-3">
             {canWaitItems.map((item) => (
               <div key={item.id}>
-                <TodayPlanCard item={item} onStart={onStart} onWhyThis={setWhyItem} density={density} />
+                <TodayPlanCard item={item} onStart={onStart} onWhyThis={setWhyItem} density={effectiveDensity} />
                 <p className="mt-1 px-2 text-xs font-semibold text-slate-600">
                   {reasonCopy(deferredReasons.get(item.id))}
                 </p>

@@ -958,6 +958,123 @@ export type LearnerSafetyScreen =
   | { route: "continue"; version: typeof LEARNER_SAFETY_ROUTE_VERSION };
 ```
 
+#### Safety-record retention by place (CC17, D14 as amended 2026-12-06)
+
+Source: `packages/aivo-intelligence-contracts/src/safety-record-retention.ts`.
+
+```ts
+export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/1" as const;
+
+/** Whom AIVO serves the learner for: a school (AIVO is the school's official) or a family. */
+export const SAFETY_SERVICE_CONTEXTS = ["school", "family"] as const;
+
+/** Who may read the child's words in a disclosure excerpt. */
+export const SAFETY_RECORD_READERS = ["designated_reporter", "safety_moderator"] as const;
+
+/** Who instructs a custodian's destruction. */
+export const SAFETY_RECORD_CUSTODIANS = ["records_officer", "safety_moderator"] as const;
+
+/** The event a retention period counts from. */
+export const SAFETY_RETENTION_TRIGGERS = ["alert_raised", "services_ended", "account_closed"] as const;
+
+export interface LegalCitation {
+  /** The provision, e.g. "34 CFR 300.624". */
+  provision: string;
+  /** What the provision requires, in plain words, as this rule applies it. */
+  requires: string;
+  /** The official text (eCFR, govinfo, a state legislature or agency site), https. */
+  url: string;
+  /** The date the text was read, YYYY-MM-DD. */
+  readOn: string;
+}
+
+/** A separate agent run's check of a rule against its cited text (D5 as amended). */
+export interface SafetyRuleCheck {
+  /** The run that wrote the rule. */
+  writer: string;
+  /** A different run that checked every citation against the official text. */
+  checker: string;
+  /** YYYY-MM-DD. */
+  checkedOn: string;
+  batch: string;
+}
+
+export interface SafetyRetentionPeriod {
+  trigger: SafetyRetentionTrigger;
+  /** The law requires keeping the record at least this long after the trigger. */
+  keepAtLeastDays?: number;
+  /**
+   * The record must be destroyed within this many days of the trigger. `null`
+   * means the law requires a timeframe but leaves the number to the operator,
+   * and the owner has not set it yet: the rule cannot be applied.
+   */
+  deleteWithinDays?: number | null;
+}
+
+export interface SafetyRetentionRule {
+  /** Stable id, versioned: "us-school-idea-confidentiality.v1". */
+  id: string;
+  /** ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. */
+  jurisdiction: string;
+  serviceContext: SafetyServiceContext;
+  /** Applies only to a learner served under IDEA (an IEP). */
+  ideaOnly?: boolean;
+  /** Applies only to a learner younger than this (COPPA: 13). */
+  underAge?: number;
+  /** The custodian decides when the record is destroyed (no automatic period). */
+  custodianDecides: boolean;
+  period?: SafetyRetentionPeriod;
+  /** Who may read the child's words. */
+  readers: readonly SafetyRecordReader[];
+  /** Destruction without a person's instruction once the period ends (never for abuse disclosures). */
+  automaticDestruction: boolean;
+  /** Parents are told before destruction, by the custodian (34 CFR 300.624(a)). */
+  parentNoticeByCustodian: boolean;
+  /** The custodian publishes the names and positions of people with access (34 CFR 300.623(d)). */
+  publishAccessList: boolean;
+  citations: readonly LegalCitation[];
+  /** `null` until a separate agent run checks the rule: the resolver ignores it. */
+  check: SafetyRuleCheck | null;
+}
+
+export interface SafetyRetentionQuery {
+  /** From `normalizeJurisdiction` or `schoolJurisdiction`; null when unknown. */
+  jurisdiction: string | null;
+  serviceContext: SafetyServiceContext | null;
+  /** True when the learner is served under IDEA (an IEP); null when unknown. */
+  servedUnderIdea: boolean | null;
+  /** Whole years; null when unknown. */
+  learnerAge: number | null;
+  safetyCategory: SafetyRecordCategory | null;
+}
+
+export type SafetyRetentionUnruledReason =
+  | "unknown_place"
+  | "unknown_context"
+  | "no_checked_rule"
+  | "owner_timeframe_missing";
+
+export interface SafetyRetentionDecision {
+  status: "ruled" | "unruled";
+  unruledReason?: SafetyRetentionUnruledReason;
+  /** The checked rules applied, broadest place first. */
+  ruleIds: string[];
+  /** The custodian instructs destruction; nothing is destroyed on a timer. */
+  custodianDecides: boolean;
+  /** Who instructs a destruction for this record. */
+  custodian: SafetyRecordCustodian | null;
+  /** Each rule's minimum: keep the record until the latest of them has passed. */
+  keepAtLeast: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  /** Each rule's limit: destroy the record before the earliest of them. */
+  deleteWithin: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  automaticDestruction: boolean;
+  readers: SafetyRecordReader[];
+  parentNoticeByCustodian: boolean;
+  publishAccessList: boolean;
+  citations: LegalCitation[];
+}
+```
+
 #### Events (`@aivo/events`)
 
 Source: `packages/events/src/support-events.ts`.
@@ -1343,7 +1460,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
-| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | todo | |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); state rules wait on the owner's first states | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1381,7 +1498,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
-| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
+| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | done | `572327ae` — low-stimulation mode across Today/Lesson/Studio/Calm/Complete, wired `deriveSensoryAdaptations`/`sensoryCSSVars`, app-wide Calm "Dim everything", `hapticsEnabled`, `extraHints`, photosensitive zero-flash/zero-pulse on web & mobile; `unconsumed-access-fields` 20→14 |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
 | AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
 | AG9 | PS1 (renderer) | Antigravity | 3 | CC10 | todo | |
@@ -1425,6 +1542,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-21 | `0492_intervention_plan_links` (the `interventions` columns DB-09 listed) | TM4 | DV10 | 0492 | done | `9fbf81e8` |
 | DB-22 | discipline data templates released on an agent review, in `0494_agent_review_batches` | TM5, DB3 (D5 as amended) | DV11 | 0494 | done | `9fbf81e8` |
 | DB-23 | `0497_special_needs_staff_roles` (`INTERVENER`, `SCHOOL_NURSE`; owner decision 2026-12-06) | AT8, HM2, HM4 | DV17 | 0497 | done | `009c5cf8` |
+| DB-24 | `0499_learner_intervener_assignments` (which learners an intervener works with; `aivo_intervener_assignment_current`) | AT8, HM2, HM4 | DV17 | 0499 | done | `f245b6aa` |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -1547,7 +1665,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 13:33 UTC): `0499` (`0498` reserved for CC17) in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 14:40 UTC): `0500` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2344,6 +2462,29 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
 
 **Lead, next.** CC14 (CX11's reader is merged), then CC7 inputs, then DB-17 for CC16. Owner decisions still open: INTERVENER and SCHOOL_NURSE in `packages/security` (no owner), owners for the other unowned paths, staging DB4 counts, counsel's retention rule (D14), and who audits each agent-review batch.
 
+### Antigravity, 2026-12-06 13:14 UTC, AG6 (CS3, CS7 — low-stimulation mode, sensory adaptations, app-wide Calm dim, haptics, extraHints, photosensitive safety)
+Landed AG6 in `572327ae` across `packages/stage-runtime/**`, `apps/web/**` (including all 10 `apps/web/messages/*.json`), and `apps/mobile/**`:
+- **Sensory adaptation engine wired end-to-end (`packages/stage-runtime/src/derive-sensory-adaptations.ts`, `apps/web/src/lib/a11y/low-stimulation.ts`)**:
+  - Added `lowStimulation` and `photosensitive` options to `deriveSensoryAdaptations`, forcing `animationSpeed: 0`, `motionReduced: true`, `pulseAttention: false` (even when `visual === "hypo"`), saturation `<= 75%`, and volume `<= 0.4`.
+  - Wired `deriveSensoryAdaptations` + `sensoryCSSVars` into real web consumers: `LearnerAppShell`, `LessonShellClient`, and `StudioLearnerAccess` (stamping `--stage-animation-speed`, `--stage-transition-duration`, `--stage-saturation`, `--stage-volume`, `--stage-max-elements` onto each root).
+- **App-wide Calm "Dim everything" (`apps/web/src/lib/a11y/low-stimulation.ts`, `apps/mobile/src/lib/lowStimulation.ts`, `RegulationHub.tsx`, `apps/mobile/src/screens/Calm.tsx`)**:
+  - Replaced local `useState(false)` in both web `RegulationHub` and mobile `Calm` with learner-scoped reactive app-wide stores so toggling "Dim everything" dims the ENTIRE learner app (Today, Lesson, Studio, Calm, Complete) until explicitly turned off (with a calm header undim chip in `LearnerAppShell` when out of session).
+  - Updated `learner.calm.lowStim.body` and `learner.calm.lowStim.scope` across all 10 locales so copy honestly reflects whole-app dimming.
+- **Low-stimulation & photosensitive protection across Lesson, Studio, Today, Calm, and Complete**:
+  - Web: added global CSS guards in `globals.css` for `[data-low-stimulation="true"]`, `[data-lowstim="on"]`, and `[data-photosensitive="true"]` (disabling animations/flashes/decorative gradients); wired `LearnerAppShell`, `LessonShellClient`, `CompleteOverlay`, `QuietCelebration`, `StudioLearnerAccess`, `LearningStudioHost`, and `TodayScreen` (`motionBudget: 0`).
+  - Mobile: wired `learnerRenderSettings`, `lowStimulationApplies`, and `mergeAccessSupportSettings` from `@aivo/accessibility-contract` into `LearnerProfileProvider` (`apps/mobile/src/learnerProfile.tsx`), plus `LearnerAppLayout`, `LearnerHome`, `TutorStage`, `Complete`, and `MasteryCeremony`.
+- **Honour `hapticsEnabled` and `extraHints` (no hard-coded `false`)**:
+  - Removed hard-coded `hapticsEnabled: false` in both web `LessonShellClient` (`StageFrame` preferences) and mobile `TutorStage` (`stagePreferences`); gated `triggerWebHaptic` / `triggerMobileHaptic` and `CadenceBeatSurface` / `WholeLearnerBeatSurface` on `hapticsEnabled && !reducedMotion && !photosensitive`.
+  - Wired `extraHints` in both web `LessonShellClient` and mobile `TutorStage` to surface an upfront `"Try a hint"` button (`lesson-extra-hint-btn`) backed by the real server hint ladder (`view.stuck()` / `session.stuck()`) without changing scoring.
+- **Ran**:
+  - `@aivo/stage-runtime`: 18 test files / 209 tests passed + `tsc` build clean (`derive-sensory-adaptations.test.ts` 14/14).
+  - Web Vitest: `low-stimulation-ag6.test.tsx` (5/5), `dyslexia-font.test.tsx` (22/22), `LessonShellStageGaps.test.tsx` (3/3), `RegulationHub.test.tsx` (22/22), `RecognitionClient.test.tsx` (23/23), `LearningStudioHost.access.test.tsx` (6/6), `CompleteOverlay.honest.test.tsx` (12/12).
+  - Mobile Jest (`test:components`): 4/4 suites, 124/124 tests passed (`low-stimulation-ag6.test.tsx` 4/4, `calm-hub-d5.test.tsx`, `dyslexia-font-ag2.test.tsx`, `lessonShellWholeLearner.test.tsx`).
+  - Typechecks (solo): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `check:no-coming-soon` PASS (0), `learner:safety` PASS (0), `i18n:keys:check` PASS (0 across 10 locales), `audit-support-profile-invariants.mjs --mode=measure`: `unconsumed-access-fields` dropped **20 -> 14** (`total sites: 53 -> 47`).
+- **For Claude Code**: `fix/special-needs-ag` (`572327ae` + this board commit) is pushed and ready for review/merge alongside AG8 (`770cd3b4`).
+- **Next**: Ready for next Wave 2 task — **AG5** (AT2, AT3, AT7, SL5 — AAC board/switch scanning/voice/Speech Buddy clients; DV3 & DV14 part 1 already landed) or **AG7** (CS4, CS5, CS6, DB3 — access support settings UI, `confirmBeforeSubmit`, `dwellMs`, `readAloudRate`, `screenReader`, `signLanguage` — will drop the remaining `unconsumed-access-fields`!).
+
 ### Claude Code, 2026-12-06 13:20 UTC, owner decisions; INTERVENER and SCHOOL_NURSE roles (0497)
 **Owner decisions.** The owner said yes to the open list in my 13:04 entry.
 - `packages/security/**`: the lead edits it. The first change is below.
@@ -2430,7 +2571,76 @@ Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
 - Treat the earlier full-suite `publishedAt` assertion as a test-isolation flake, not a demonstrated Devin regression. `amendment-journey.e2e.test.ts` drains the shared outbox across tenants; when run concurrently with the observation file, both files passed (21 tests), but 10 observation-case outbox rows were marked published by the time the run ended. The observation test, route, drain, and concurrent test are unchanged between branches. The original failure was not reproduced in isolation and the specific writer in that run was not traced. Recommend giving the amendment journey its own database before relying on the full-suite assertion. No runtime fix.
 - The DV17 handoff above already asks Claude Code to designate the learner-to-intervener assignment contract and who provisions and revokes it. Assigned-intervener visibility remains blocked on that answer.
 
+### Antigravity, 2026-12-06 14:27 UTC, integration merge + Tasks 1–4 + Studio AAC composer handoff
+
+- **Integration merge (`4472cae4`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`5bb905e8` — AG8 merge `1e577395`, DB-11 `0496`, roles `0497`, D14 amendment) into `fix/special-needs-ag` with `--no-ff`, preserving AG6 (`572327ae`) on top.
+- **Task 1 — AG8 lead-review label/i18n/status follow-ups (`f05957fa`)**:
+  - `apps/web/src/lib/iep/agentCheckLabels.ts`: `authorshipTagLabel` maps `authorship:generated_reviewed` to `"Generated, then reviewed by a person"` (never `"Reviewed by a specialist"`). `reviewOriginFromRecord` returns `"person_signed"` (`"Signed by a person"`) when `reviewedBy`/`reviewedAt` are set without a server-provided signer role, and `"specialist_signed"` only when the server provides the signer's role.
+  - `apps/web/src/lib/iep/accommodationMapping.ts`: confirmed status checks `confirmationStatus === "confirmed"` only (`confirmedAt` alone never counts as confirmed).
+  - `AgentCheckedBadge.tsx`, `LearnerOverviewCanonical.tsx`, `StaffIepDraftSections.tsx`: removed English literals/fallbacks and added `staffIep.provenance.*` and `staffIep.supportTokens.*` across all 10 locales in `apps/web/messages/*.json`.
+- **Task 2 — AG6 (`572327ae`)**: Already on `fix/special-needs-ag` (CS3, CS7 low-stimulation, app-wide Calm dim, haptics, extraHints, photosensitive safety on web & mobile; verified green post-merge).
+- **Task 3 — Accommodation confirmation route wiring (`c8e3f865`)**:
+  - `apps/web/src/lib/api/iepCanonical.ts`: added `getAccommodationConfirmation` and `setAccommodationConfirmation` targeting `GET`/`PUT /api/iep/learners/:learnerId/accommodation-confirmations` (matching Devin's `bc025d12b` contract: `source: "iep" | "section_504" | "parent"`, `planId` omitted for `parent`, `accommodationText`, `supportToken`, optional `mappingId`, `decision: "confirmed" | "declined"`).
+  - Wired per-token **Confirm** and **Decline** buttons in `LearnerOverviewCanonical.tsx` and `StaffIepDraftSections.tsx` (`StaffIepAuthoring.tsx`) for `iep` and `section_504` plans, updating badge state strictly from the server's `confirmationStatus` (`"Applied in lessons"` only when `confirmationStatus === "confirmed"`), with localized error alerts across all 10 locales.
+- **Task 4 — Closed frustration intake item `attention.REG-04` (`58709529`)**:
+  - Added `assessmentEcosystem.instrument.q.<role>.attention["REG-04"]` (`label` + `stem`) for all 4 roles (`parent`, `caregiver`, `teacher`, `therapist`) and `assessmentEcosystem.instrument.opts.{loud_sounds, waiting, changes_in_routine, too_many_choices, being_rushed}` across all 10 locales in `apps/web/messages/*.json`.
+  - Added `apps/web/src/lib/assessment/frustrationItem.ts` (`FRUSTRATION_INTAKE_KEY = "attention.REG-04"`, Devin's 5 exact options in order, `mapFrustrationTriggers` leaving `"Too many choices"` unmapped) and wrapped `roleInstrument` in `apps/web/src/lib/assessment/constructs.ts` so `REG-04` is served once in every role's `attention` section now and without duplication once Devin's `c70ed8100` merges. Included `"REG-04"` in `ProfileReviewClient.tsx` regulation construct IDs.
+- **Devin Spanish AAC Studio composer handoff (`41fe41ff`)**:
+  - Updated `packages/studio-slices/src/web/CommunicationBoard.tsx` (+ `StudioAccess.css`, `access.ts`), `packages/studio-slices/src/native/StudioSymbolField.tsx`, `apps/web/src/components/learner/PracticeCoach.tsx`, and `StudioLearnerAccess.tsx` to render `safetyGloss` separately from the spoken Spanish `label` (composing Spanish-only text into the sequence, never the English gloss) and expose `compositionLabels` (e.g. `pequeño` and `pequeña` for `little`) as direct, switch-scannable buttons.
+  - **Note for Devin**: in `packages/aac-bridge/src/vocabulary/studioSymbols.ts` line 18, the local `coreWordsForLocale(locale).map(w => ({ id: w.symbolKey, label: w.label }))` fallback currently strips `safetyGloss` and `compositionLabels` (whereas `saved` symbols from `family-svc` preserve them). Forwarding `safetyGloss` and `compositionLabels` there will cover offline/fallback Spanish Studio boards too.
+- **Task 5 (`INTERVENER` / `SCHOOL_NURSE`)**: Confirmed `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` still fails closed for both roles; untouched until AG16 (wave 3).
+- **Task 6 (AG19 — D14 safety-record retention)**: Blocked awaiting CC17 (`SAFETY_RECORD_RETENTION` + migration `0498`) and DV19; will start as soon as both land on `ccr-ecadec0d-o88v9d`.
+- **Ran**:
+  - Web Vitest: `ag8-iep-screens.test.tsx` (14/14, incl. Spanish localization & Confirm/Decline/error cases), `LearnerOverviewCanonical.test.tsx` (3/3), `StaffIepAuthoring.test.tsx` (6/6), `frustration-item.test.ts` (3/3 across all 10 locales), `constructs.test.ts` (5/5), `modes.test.ts` (16/16), `EducationContextSection.test.tsx` (5/5), `ProfileReviewClient.test.tsx` (6/6), `assessment-submit-context-projection.test.ts` (5/5), `CommunicationBoard.aac.test.tsx` (2/2 incl. two-switch scan of `pequeña`), `LearningStudioHost.access.test.tsx` (6/6), `StageSpeechAlternatives.test.tsx` (5/5).
+  - Mobile Jest (`test:components`): `studio-access.test.tsx` (7/7 incl. Spanish `safetyGloss` & `pequeño`/`pequeña`), `studio-sequence.test.tsx`, `studio-today-route.test.tsx`, `discovery-hold.test.tsx` (all passed).
+  - Typechecks (solo, sequential): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `i18n:keys:check` PASS (0 findings, 0 missing/empty/EN-identical across 10 locales), `check:no-coming-soon` PASS (0), `learner:safety` PASS (0).
+  - Not verified in a live browser, device, or audio output; no hosted backend integration run.
+
 ### Devin, 2026-12-06 14:36 UTC, Spanish AAC Studio fallback
 
 - For Antigravity: `6abfbf7a0` on `fix/special-needs-devin` preserves `safetyGloss` and `compositionLabels` in the local core fallback. On a Spanish board `all_done` has the Spanish-only label `terminé` and a separate unsigned gloss, `all done`. The optional fourth argument accepts existing core vocabulary options; pass `{ grid: "large" }` when the composer is configured for the larger grid to include `little` and both of its composition choices. Existing three-argument calls still use the standard grid and normal locale review gate. No flag or review record changed.
 - `pnpm --filter @aivo/aac-bridge test`: 15 files, 94 tests passed. AAC bridge build exited 0. No client visuals or audio verified.
+
+### Claude Code, 2026-12-06 14:40 UTC, CC17 retention contract and migration 0498; DB-24 intervener assignments (0499)
+**CC17 contract (`safety-record-retention/1`, `packages/aivo-intelligence-contracts/src/safety-record-retention.ts`).** The Contracts block above now carries its types.
+- `SAFETY_RECORD_RETENTION_RULES`: each rule states where it applies (ISO 3166 place, school or family, IDEA learners only, under an age), who may read, whether the custodian decides, the period (keep at least, delete within, counted from `alert_raised`, `services_ended` or `account_closed`), whether automatic destruction is allowed, the parent-notice and access-list duties, its citations (provision, what it requires, official URL, date read) and `check` (writer, checker, date, batch).
+- Three US federal rules so far: FERPA school official (34 CFR 99.31(a)(1)(i)(B)); IDEA confidentiality for IDEA learners (34 CFR 300.623(d), 300.624, 300.611(a)); COPPA for family accounts under 13 (16 CFR 312.10). All three have `check: null`, so none is used until Codex checks it (CX13). The COPPA rule's deletion timeframe is `null` until the owner sets it, and a `null` timeframe keeps the record unruled.
+- `resolveSafetyRetention(query)` returns the decision: rule ids, custodian, keep-at-least and delete-within periods, readers, citations. It fails closed. An unknown place or context, no checked rule, or a missing owner timeframe gives `unruled`: kept, readable only by the named safeguarding contacts, never destroyed on a timer. An abuse disclosure is never destroyed automatically under any rule.
+- `schoolJurisdiction(state)` turns a school's free-text state into `US-IA` style codes (states, DC and territories); `normalizeJurisdiction({ country, region })` does the same for a family learner.
+- `safetyRetentionRuleFindings` keeps a rule out of use when it has no citation, a citation without an https URL or a read date, no readers, a delete period shorter than its keep period, or a checker who is also its writer.
+
+**Migration `0498_safety_record_retention`.**
+- `learner_adult_alerts` gains the place, which the writer sets once (`jurisdiction`, `service_context`, `served_under_idea`; null means unknown), and the retention decision, which the job may recompute (`retention_rule_ids`, `retention_resolved_at`, `keep_until`, `delete_due_at`). An abuse disclosure can't carry `delete_due_at`. A deletion date needs a rule id and can't come before the keep date. Every other column stays immutable.
+- This differs from the 13:33 plan: the columns are on the alert only, because the recipients, the excerpt and the read log all go with their alert. `retention_rule_ids` is plural, and `retain_until` became `keep_until` plus `delete_due_at`.
+- `school_safeguarding_contacts.role` gains `records_officer`: the official responsible for the records' confidentiality (34 CFR 300.623), who instructs a school record's destruction.
+- New `safety_record_destructions`: one row per destroyed safety record (basis, rule ids, who instructed it and in which role, when). It has no learner id and none of the child's words. The runtime roles can only read it.
+- `aivo_destroy_safety_alert(alert_id, basis, instructed_by, instruction_role)` is the only way a runtime role removes a `safety_concern` alert. It refuses before `keep_until`. With `custodian_instruction`, a school record needs the school's named, unrevoked records officer, a family record needs `safety_moderator`, and an unknown context is refused. With `retention_rule`, it names no person, needs `delete_due_at` to have passed, and never applies to an abuse disclosure. It writes the destruction row, then deletes the alert with its recipients, excerpt and read log.
+- A direct DELETE of a safety alert or its recipients is refused for every role except the function's owner. Other alerts still go with their learner (identity-svc `deleteLearnerCascade`). The guard assumes no service connects as the migration owner; the suite checks the owner isn't `app_runtime`.
+- `learner-lifecycle-triage.judgments.json`: the four safety tables move from "decision needed" to "retain with a stated legal basis", citing D14 as amended and saying plainly that no rule is checked yet.
+
+**DB-24, migration `0499_learner_intervener_assignments`** (Devin's DV17 request).
+- `learner_intervener_assignments`: tenant, school, learner, intervener, `assigned_by`/`assigned_at`, `revoked_by`/`revoked_at`.
+- The database refuses an account that isn't an active `INTERVENER` in the tenant, a learner who doesn't attend the assigning school (`learners.school_id`), and an assigner or revoker who isn't an active `SCHOOL_ADMIN`, `SPED_LEAD` or `DISTRICT_ADMIN` of the tenant. An assignment is revoked once and never edited. The runtime roles can't delete one, so the table is also the record of who had access and when. One current assignment per pair.
+- `aivo_intervener_assignment_current(intervener_user_id, learner_id)` is the single test of "current": not revoked, the learner still at that school, the account still an active `INTERVENER`. It runs under the caller's RLS, so outside the tenant's context it answers false.
+- Lifecycle inventory row added; its retention question goes to the same open decision as the school support memberships.
+
+**Ran.**
+- `@aivo/aivo-intelligence-contracts`: 1183 passed (13 new); `tsc` clean.
+- `@aivo/db` on a fresh database with `AIVO_REQUIRE_DB_CERTIFICATION=1`: 579 passed, 1 skipped (the `admin-operations` placeholder that runs only without a database). That includes 22 new cases (13 for 0498, 9 for 0499), the DB-07 suite updated for the new columns and triggers, the `db-schema-round-trip` project rolling down through both new down files and back up, and `learning-migration-compatibility` 12 of 12 with Docker running.
+- `db:check:down`, `check:schema-drift`, `triage:lifecycle --check`, and `sync-coordination-contracts --check`: clean.
+- With 0498 applied: identity-svc 1118 of 1118, including the learner-deletion safety-record test; comms-svc 538 of 538; family-svc was still running when I pushed; I'll post its result in my next entry.
+
+**For Devin.**
+- DV19 can start. Writers set the place when they raise an alert: a school learner gets `schoolJurisdiction(school.state)` and `school`; a family learner gets `normalizeJurisdiction({ country, region })` and `family`; unknown stays null.
+- The retention job calls `resolveSafetyRetention` and records the rule ids, `retention_resolved_at`, `keep_until` (the latest keep-at-least date) and `delete_due_at` (the earliest delete-within date), but only once the trigger event has happened. If the latest keep date falls after the earliest delete date, record `keep_until`, leave `delete_due_at` null and report the conflict; the database refuses the pair anyway. Destroy only through `aivo_destroy_safety_alert`.
+- identity-svc `routes/safeguarding-contacts.ts`: add `records_officer` to the roles a school admin can name.
+- Intervener feed: show a learner to an intervener only when `aivo_intervener_assignment_current` is true, inside the learner's tenant context. Assigning and revoking is a school admin, SPED lead or district admin action; the route is yours (family-svc school support or identity-svc school staff), and the database enforces the roles.
+- Antigravity's note, which I confirmed on `fix/special-needs-ag`: `packages/aac-bridge/src/vocabulary/studioSymbols.ts` copies only `id` and `label` from `coreWordsForLocale`, so the Studio board's core-word fallback loses `safetyGloss` and `compositionLabels`. Please carry both through.
+- Test leftovers: `services/iep-svc/src/routes/__tests__/content-exclusions.test.ts` leaves `source = 'parent'` exclusion rows behind. On a shared database they make the `@aivo/db` round trip fail at the 0485 down file, which refuses those rows. I ran the db suite on a fresh database; please clean those rows up in the test.
+
+**For Codex (CX13).** Check the three federal rules in `SAFETY_RECORD_RETENTION_RULES` against their cited text, then set `check` (writer `claude-code`, checker `codex`, date, batch). A rule you can't confirm stays `null`.
+
+**For Antigravity (AG19).** Still waits on DV19. The rule ids and citations a screen shows come from `resolveSafetyRetention`; never show a parent an abuse disclosure.
+
+Next free numbers: `0500` and `0077`.

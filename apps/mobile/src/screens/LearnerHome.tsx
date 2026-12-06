@@ -67,7 +67,7 @@ export function LearnerHome({ tablet }: { tablet?: boolean }) {
 
 function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   const { navigate, logout } = useApp();
-  const { theme, a11y, audioFirst } = useLearnerProfile();
+  const { theme, a11y, audioFirst, lowStimulation } = useLearnerProfile();
   const t = useTranslations("learner.home");
   const tFull = useTranslations();
   const ts = useTranslations("learner.safeUnknown");
@@ -94,7 +94,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
   const mode = resolution.mode;
   const ageBand = resolution.ageBand ?? "g35";
   const p = learnerHomePresentation(mode, ageBand, { narrow: !tablet, sideNavCapable: tablet });
-  const density = learnerDensityForMode(mode, a11y.reduceMotion);
+  const density = learnerDensityForMode(mode, a11y.reduceMotion || lowStimulation);
   // The biggest of the density hit floor, the register CTA height, and the
   // device accessibility dial wins.
   const ctaMinHeight = Math.max(density.hitTarget, p.vars.ctaHeight, a11y.hitTarget);

@@ -6926,10 +6926,10 @@
       },
       "lowStim": {
         "title": "Low-stim mode",
-        "body": "This dims the Calm Space and stops things from moving.",
+        "body": "This dims the whole app and stops things from moving until you turn it off.",
         "on": "Low-stimulation on",
         "off": "Low-stimulation off",
-        "scope": "This changes the Calm Space only. To change every screen, go to My Learning Setup."
+        "scope": "Stays on across Today, lessons, and Studio until you switch it off here or in My Learning Setup."
       },
       "aac": {
         "title": "I need…",
@@ -27662,7 +27662,11 @@
           "suggestedBadge": "Suggested: confirm to apply — {support}",
           "suggestedBannerBody": "Suggested lesson settings do not apply to the learner’s lessons until the case manager confirms them.",
           "declinedBadge": "Declined — manual classroom support",
-          "agentCheckedBadge": "Agent-checked"
+          "agentCheckedBadge": "Agent-checked",
+          "confirmAction": "Confirm",
+          "declineAction": "Decline",
+          "confirmSaving": "Saving…",
+          "confirmError": "Could not save your decision. Only the assigned case manager can confirm or decline IEP or 504 lesson settings."
         },
         "services": {
           "empty": "No services prescribed",
@@ -28538,6 +28542,58 @@
       "kind_staff_response": "School responded",
       "kind_closed": "Closed",
       "kind_other": "Update"
+    },
+    "provenance": {
+      "agentChecked": "Agent-checked",
+      "agentCheckedTitle": "Checked by an automated agent run; not signed by a specialist",
+      "personSigned": "Signed by a person",
+      "specialistSigned": "Specialist-signed",
+      "unchecked": "Not checked",
+      "authorship": {
+        "agent_checked": "Written and checked by agents; not reviewed by a specialist",
+        "human": "Authored by a person for this support level",
+        "generated_reviewed": "Generated, then reviewed by a person",
+        "template": "Standard template with support cues"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Extended time",
+      "read_aloud": "Read aloud",
+      "speech_to_text": "Speech to text",
+      "captions": "Captions",
+      "audio_description": "Audio description",
+      "large_text": "Large text",
+      "high_contrast": "High contrast",
+      "reduced_motion": "Reduced motion",
+      "chunking": "Chunked steps",
+      "simplified_language": "Simplified language",
+      "visual_supports": "Visual supports",
+      "visual_schedule": "Visual schedule",
+      "visual_timer": "Visual timer",
+      "first_then": "First / then board",
+      "transition_warnings": "Transition warnings",
+      "reduced_choices": "Reduced choices",
+      "breaks": "Scheduled breaks",
+      "movement_breaks": "Movement breaks",
+      "switch_access": "Switch access",
+      "aac": "AAC communication",
+      "keyboard_input": "Keyboard input",
+      "scribe": "Scribe",
+      "alternative_response": "Alternative response",
+      "calculator": "Calculator",
+      "manipulatives": "Manipulatives",
+      "graphic_organizer": "Graphic organizer",
+      "dyslexia_font": "Easy-read font",
+      "low_stimulation": "Low stimulation",
+      "confirm_before_submit": "Confirm before submit",
+      "screen_reader": "Screen reader",
+      "haptic_cues": "Haptic cues",
+      "cvi_presentation": "CVI presentation",
+      "speech_optional": "Speech optional",
+      "fluency_support": "Fluency support",
+      "speech_intelligibility_support": "Speech clarity support",
+      "declarative_language": "Declarative language",
+      "literal_language": "Literal language"
     }
   },
   "progress": {
@@ -29802,6 +29858,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "home": {
@@ -29900,6 +29960,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "routines": {
@@ -29964,6 +30028,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "classroom": {
@@ -30018,6 +30086,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "service": {
@@ -30185,7 +30257,12 @@
         "social_studies": "Social studies",
         "arts": "Arts",
         "world_languages": "World languages",
-        "physical_education": "Physical education"
+        "physical_education": "Physical education",
+        "loud_sounds": "Loud sounds",
+        "waiting": "Waiting",
+        "changes_in_routine": "Changes in routine",
+        "too_many_choices": "Too many choices",
+        "being_rushed": "Being rushed"
       },
       "settings": {
         "home": "Home",
