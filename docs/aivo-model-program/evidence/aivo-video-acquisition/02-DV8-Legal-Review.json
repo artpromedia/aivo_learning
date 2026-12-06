@@ -1,26 +1,51 @@
 {
   "title": "DV8 Evaluation Review: Legal",
-  "reviewId": "DV8-LEG-1632efdda29e",
+  "reviewId": "DV8-LEG-22c253704188",
   "reviewer": "Patrick Ukata",
   "role": "Legal",
   "dateUtc": "2026-12-06",
   "repository": "artpromedia/aivo_learning",
   "branch": "fix/lesson-video-runpod-provisioning",
-  "commit": "1632efdda29e5888dc901c5e52df4a6c4afb5fb2",
-  "scope": "My review covers the six model snapshots listed below for DV8 evaluation only.",
+  "commit": "22c25370418841f1b622371008143dc772159d76",
+  "scope": "My approval covers evaluation of the six listed snapshots under Apache-2.0. Each Legal decision follows the Security decision for the same snapshot and weights.",
   "modelReviewStatus": "license_reviewed",
+  "decision": {
+    "scope": "Six model snapshots for DV8 evaluation",
+    "outcome": "Approved",
+    "statement": "I approve use of the six listed snapshots for DV8 evaluation in the US, UK and EU under Apache-2.0. My decision relies on the prior Security approval for each snapshot.",
+    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
+    "scopeLimit": "This decision covers the listed model snapshots only. GPU spending and pod launch require separate authorization."
+  },
   "authorizesKeyExposure": false,
   "authorizesPodLaunch": false,
+  "keyException": {
+    "status": "superseded",
+    "required": false,
+    "policyOwnerOverrideRequired": false,
+    "reason": "Option 2 keeps V4 on the Vault host. The evaluation pod receives no receipt key. No key exception, exception signature or exception expiry applies."
+  },
   "dependsOn": {
     "role": "Security",
-    "reviewId": "DV8-SEC-1632efdda29e",
+    "reviewId": "DV8-SEC-22c253704188",
     "file": "01-DV8-Security-Review.json",
-    "securityFileSha256": "sha256:73873161e10911dde87305919243d2b3108eeda2a87b75fd9ba32bb926873fbb",
-    "modelReview": "Each Security decision precedes my corresponding Legal decision and covers the same snapshot and weights.",
-    "keyException": "I require a valid, signed Security exception for the same commit, snapshots, image, controls and time limit before I sign the Legal exception. If Security withdraws its decision or the approval expires, the evaluation must stop.",
-    "securityExceptionSignatureRequired": true,
-    "securityExceptionSignatureReference": null
+    "modelPrerequisite": "Satisfied for all six snapshots. Each securityPayloadSha256 identifies the prior Security decision for the corresponding snapshot.",
+    "securityModelRecordsSha256": "sha256:7ca28480c821b3b2ce872a4119c9bc28794d204ade5c4bd50edf18ec85bba266",
+    "digestBasis": "SHA-256 of the Security signedModelRecords array serialized as compact UTF-8 JSON with sorted object keys and unescaped Unicode. This reference remains stable when the design sign-off is added.",
+    "designPrerequisite": "Security must sign off on option 2 before launch. The design change does not alter my model license decisions or require a Legal signature for V4 exposure."
   },
+  "verificationDesign": {
+    "option": 2,
+    "method": "Off-pod signature verification",
+    "receiptKeyOnPod": false,
+    "legalDisposition": "No V4 exception applies. My license approval does not authorize release of V4 or use of the models beyond the documented evaluation scope."
+  },
+  "beforeLaunch": [
+    "Record Security sign-off on the off-pod design for this revision.",
+    "On aivo-app1, verify all six approval documents using the Vault-host script. Match every candidate, snapshot ID and weights digest to this review. Preserve the verified output and transfer the six document digests through trusted configuration.",
+    "Review and merge PR #554, then build the worker image. Verify its immutable digest, signature, provenance, software bill of materials and vulnerability scan.",
+    "Obtain separate GPU spending approval within the existing USD 100 cap."
+  ],
+  "pullRequest": "https://github.com/artpromedia/aivo_learning/pull/554",
   "whatIReviewed": {
     "reviewPacket": {
       "checked": true,
@@ -28,7 +53,7 @@
     },
     "evidenceFolder": {
       "checked": true,
-      "url": "https://github.com/artpromedia/aivo_learning/tree/1632efdda29e5888dc901c5e52df4a6c4afb5fb2/docs/aivo-model-program/evidence/aivo-video-acquisition/",
+      "url": "https://github.com/artpromedia/aivo_learning/tree/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/",
       "contents": [
         "evidence/dv6.log",
         "Acquisition, verification and offline verification JSON logs for all six models.",
@@ -52,10 +77,14 @@
       "ml/evals/lesson_video/README.md",
       "ml/src/aivo_ml/acquisition/approvals.py",
       "ml/src/aivo_ml/acquisition/cache.py",
-      "ml/src/aivo_ml/acquisition/receipts.py"
+      "ml/src/aivo_ml/acquisition/receipts.py",
+      "ml/scripts/attest_video_ladders.py",
+      "ml/runtime/tests/test_video_worker.py",
+      "ml/src/aivo_ml/acquisition/weights_validation.py",
+      "docs/release/lesson-video-fix/RUNPOD-HANDOFF.md"
     ],
-    "limits": "The repository checks covered the recorded manifests and approval payloads. They did not authenticate the HMACs independently, rehash the model binaries, run the GPU worker or inspect a live pod.",
-    "keyExceptionSource": "https://github.com/artpromedia/aivo_learning/commit/1632efdda29e5888dc901c5e52df4a6c4afb5fb2"
+    "limits": "The review of repository records and source code did not include running the Vault-host script with V4, independently authenticating the HMACs, rehashing the model binaries or testing a live pod.",
+    "designChange": "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
   },
   "artifactsCovered": [
     {
@@ -164,7 +193,7 @@
     "The frozen model-card metadata for both Wan 2.2 base models and all four LightX2V adapters identifies Apache-2.0. The recorded card digests match the README entries in each manifest.",
     "None of the six manifests lists a separate LICENSE or NOTICE file. I rely on the frozen model cards and the Apache-2.0 terms for the licensing decision.",
     "My review covers the model license for evaluation in the US, UK and EU. It does not determine privacy compliance, rights in third-party inputs or outputs, or the lawfulness of data transfers.",
-    "My licensing decision gives no permission to share the V4 acquisition key. That requires a separate Security decision followed by Legal sign-off."
+    "The new verification process changes where signatures are checked. It leaves the six model snapshots, their weights and their license declarations unchanged. No receipt key is transferred to the evaluation pod."
   ],
   "roleSpecificQuestions": {
     "licenseConfirmedForEvaluationUse": true,
@@ -180,13 +209,6 @@
       "If the models or derivative works are redistributed, give recipients the Apache-2.0 license and prominently identify modified files. Preserve relevant copyright, patent, trademark and attribution notices in distributed derivative source.",
       "If the upstream work includes a NOTICE file, reproduce its applicable attribution notices in readable form when distributing derivatives. No separate NOTICE file was recorded for these snapshots."
     ]
-  },
-  "decision": {
-    "scope": "Six model snapshots for DV8 evaluation",
-    "outcome": "Approve",
-    "statement": "I confirm that Apache-2.0 permits evaluation of these six snapshots in the US, UK and EU, subject to the applicable license terms.",
-    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
-    "scopeLimit": "The model decisions do not authorize GPU spend, key exposure or deployment."
   },
   "notCoveredByThisReview": [
     "GPU spend",
@@ -329,31 +351,5 @@
         "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
       }
     ]
-  },
-  "keyException": {
-    "title": "DV8 temporary V4 key exception",
-    "signatureStatus": "awaiting_security_then_legal",
-    "effective": false,
-    "terms": {
-      "purpose": "One private DV8 evaluation using the six listed snapshots and synthetic test cases only.",
-      "verificationMethod": "Option 1. Temporarily use V4 in pod memory for verification only.",
-      "maximumPods": 1,
-      "maximumElapsedHoursFromPodCreation": 4,
-      "latestEndUtc": "2026-12-07T23:59:59Z",
-      "terminationRule": "Stop and terminate at the earliest of test completion, four hours after pod creation, the UTC cutoff, revocation, suspected exposure or a failed control. No reuse or automatic extension.",
-      "residualRisk": "V4 can create valid HMACs as well as verify them. A copied key could be used to forge approvals even after the pod is destroyed.",
-      "incidentResponse": "Stop the run, isolate and terminate the pod, notify Security and the key owner, and preserve redacted evidence. Revoke and rotate the affected key, investigate suspect records and revalidate affected approvals before reuse."
-    },
-    "conditions": [
-      "I require a signed Security decision before I sign. I adopt all of its controls and cannot extend its scope or expiry.",
-      "Any required policy-owner authorization must be recorded before V4 is released.",
-      "Use only synthetic inputs and authorized test assets. Restrict clips and logs to the evaluation team. Follow the approved retention schedule and keep credentials out of the evidence.",
-      "Preserve the licensing evidence and apply the redistribution requirements in roleSpecificQuestions before any external release. Reopen review for changed weights, new uses, or access outside the approved scope."
-    ],
-    "statementForSignature": "By signing, I approve this exception with conditions for the scope and duration authorized by Security. I accept the stated residual risk subject to those conditions. My approval ends when the Security approval ends or the time limit is reached, whichever comes first.",
-    "attestationForSignature": "I personally reviewed the materials above, and this is my own decision.",
-    "requiredRole": "Legal",
-    "signedAtUtc": null,
-    "signatureReference": null
   }
 }

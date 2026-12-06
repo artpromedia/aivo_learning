@@ -18,6 +18,7 @@ from typing import Any
 
 from aivo_ml.acquisition.approvals import verify_ladder
 from aivo_ml.acquisition.cache import canonicalize
+from aivo_ml.acquisition.inspection import MAX_JSON_DEPTH, json_depth
 from aivo_ml.acquisition.video_layout import (
     VIDEO_ARTIFACTS,
     VideoArtifactLayout,
@@ -27,6 +28,7 @@ from aivo_ml.acquisition.weights_validation import load_snapshot_document, valid
 from aivo_ml.video_jobs import DIGEST, FIXED_NEGATIVE_PROMPT, FPS, FRAMES, MODEL_ID, STEPS
 
 MAX_KEYFRAME_BYTES = 4 * 1024 * 1024
+MAX_DOCUMENT_BYTES = 4 * 1024 * 1024
 MAX_ARTIFACT_BYTES = 16 * 1024 * 1024
 MAX_SNAPSHOT_BYTES = 150 * 1024**3
 MAX_ADAPTER_BYTES = 2 * 1024**3
@@ -83,6 +85,26 @@ def _real_digest(digest: Any) -> bool:
     )
 
 
+def _attested_document(pin: SnapshotPin) -> dict[str, Any]:
+    """Hash and parse one bounded read, so the parsed bytes are the attested bytes."""
+    with pin.document.open("rb") as handle:
+        raw = handle.read(MAX_DOCUMENT_BYTES + 1)
+    attested = "sha256:" + hashlib.sha256(raw).hexdigest()
+    if (
+        len(raw) > MAX_DOCUMENT_BYTES
+        or not _real_digest(pin.document_digest)
+        or not hmac.compare_digest(attested, pin.document_digest)
+    ):
+        raise ValueError("video_snapshot_document_attestation_mismatch")
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
+        raise ValueError("video_snapshot_document_invalid") from exc
+    if not isinstance(document, dict) or json_depth(document) > MAX_JSON_DEPTH:
+        raise ValueError("video_snapshot_document_invalid")
+    return document
+
+
 def _verified_snapshot(
     pin: SnapshotPin,
     candidate: str,
@@ -93,14 +115,11 @@ def _verified_snapshot(
     if not _real_digest(pin.digest) or pin.directory.is_symlink() or pin.document.is_symlink():
         raise ValueError("video_snapshot_pins_invalid")
     if evaluation_only:
-        attested = "sha256:" + hashlib.sha256(pin.document.read_bytes()).hexdigest()
-        if not _real_digest(pin.document_digest) or not hmac.compare_digest(
-            attested, pin.document_digest
-        ):
-            raise ValueError("video_snapshot_document_attestation_mismatch")
-    document, issues = load_snapshot_document(pin.document)
-    if document is None or issues:
-        raise ValueError("video_snapshot_document_invalid")
+        document = _attested_document(pin)
+    else:
+        document, issues = load_snapshot_document(pin.document)
+        if document is None or issues:
+            raise ValueError("video_snapshot_document_invalid")
     file_manifest_digest = document.get("fileManifestDigest")
     if (
         document.get("candidateId") != candidate

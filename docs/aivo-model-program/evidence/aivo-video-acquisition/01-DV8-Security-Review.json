@@ -1,16 +1,59 @@
 {
   "title": "DV8 Evaluation Review: Security",
-  "reviewId": "DV8-SEC-1632efdda29e",
+  "reviewId": "DV8-SEC-22c253704188",
   "reviewer": "Nnamdi Uzokwe",
   "role": "Security",
   "dateUtc": "2026-12-06",
   "repository": "artpromedia/aivo_learning",
   "branch": "fix/lesson-video-runpod-provisioning",
-  "commit": "1632efdda29e5888dc901c5e52df4a6c4afb5fb2",
-  "scope": "My review covers the six model snapshots listed below for DV8 evaluation only.",
+  "commit": "22c25370418841f1b622371008143dc772159d76",
+  "scope": "My model approval covers the six snapshots listed below. The off-pod verification design has a separate Security sign-off.",
   "modelReviewStatus": "security_reviewed",
+  "decision": {
+    "scope": "Six model snapshots for DV8 evaluation",
+    "outcome": "Approved",
+    "statement": "I approve the six listed snapshots for DV8 evaluation at the security_reviewed stage. My approval is limited to their recorded snapshot IDs and weights digests.",
+    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
+    "scopeLimit": "This decision covers the listed model snapshots only. GPU spending and pod launch require separate authorization."
+  },
   "authorizesKeyExposure": false,
   "authorizesPodLaunch": false,
+  "keyException": {
+    "status": "superseded",
+    "required": false,
+    "policyOwnerOverrideRequired": false,
+    "reason": "Option 2 keeps V4 on the Vault host. The evaluation pod receives no receipt key. No key exception, exception signature or exception expiry applies."
+  },
+  "verificationDesign": {
+    "option": 2,
+    "method": "Off-pod signature verification",
+    "receiptKeyOnPod": false,
+    "securitySignOff": {
+      "status": "pending",
+      "role": "Security",
+      "statementForSignature": "I approve option 2 for DV8 evaluation of the six listed snapshots at commit 22c25370418841f1b622371008143dc772159d76. V4 remains on the Vault host. I require the operator to verify all six signed approval chains there and deliver the resulting document digests through a trusted configuration channel. The evaluation pod must reject unapproved documents and mismatched model files. I authorize no receipt key on the pod.",
+      "signedAtUtc": null,
+      "signatureReference": null
+    },
+    "vaultHost": "aivo-app1",
+    "attestationScript": "ml/scripts/attest_video_ladders.py",
+    "attestationStatus": "No completed Vault-host attestation with the real key was supplied.",
+    "requiredDocumentCount": 6,
+    "workerDocumentDigestVariables": {
+      "base": "AIVO_VIDEO_SNAPSHOT_DOCUMENT_DIGEST",
+      "highNoiseAdapter": "AIVO_VIDEO_LORA_HIGH_DOCUMENT_DIGEST",
+      "lowNoiseAdapter": "AIVO_VIDEO_LORA_LOW_DOCUMENT_DIGEST"
+    },
+    "mapping": "Use the I2V base and its high- and low-noise adapters together. Use the separate T2V set for T2V. Each run uses three document digests from the verified set of six.",
+    "digestSource": "Use the documentDigest values from the verified Vault-host output. The model weights, manifest and approval payload hashes in this review identify different data."
+  },
+  "beforeLaunch": [
+    "Record Security sign-off on the off-pod design for this revision.",
+    "On aivo-app1, verify all six approval documents using the Vault-host script. Match every candidate, snapshot ID and weights digest to this review. Preserve the verified output and transfer the six document digests through trusted configuration.",
+    "Review and merge PR #554, then build the worker image. Verify its immutable digest, signature, provenance, software bill of materials and vulnerability scan.",
+    "Obtain separate GPU spending approval within the existing USD 100 cap."
+  ],
+  "pullRequest": "https://github.com/artpromedia/aivo_learning/pull/554",
   "whatIReviewed": {
     "reviewPacket": {
       "checked": true,
@@ -18,7 +61,7 @@
     },
     "evidenceFolder": {
       "checked": true,
-      "url": "https://github.com/artpromedia/aivo_learning/tree/1632efdda29e5888dc901c5e52df4a6c4afb5fb2/docs/aivo-model-program/evidence/aivo-video-acquisition/",
+      "url": "https://github.com/artpromedia/aivo_learning/tree/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/",
       "contents": [
         "evidence/dv6.log",
         "Acquisition, verification and offline verification JSON logs for all six models.",
@@ -42,10 +85,14 @@
       "ml/evals/lesson_video/README.md",
       "ml/src/aivo_ml/acquisition/approvals.py",
       "ml/src/aivo_ml/acquisition/cache.py",
-      "ml/src/aivo_ml/acquisition/receipts.py"
+      "ml/src/aivo_ml/acquisition/receipts.py",
+      "ml/scripts/attest_video_ladders.py",
+      "ml/runtime/tests/test_video_worker.py",
+      "ml/src/aivo_ml/acquisition/weights_validation.py",
+      "docs/release/lesson-video-fix/RUNPOD-HANDOFF.md"
     ],
-    "limits": "The repository checks covered the recorded manifests and approval payloads. They did not authenticate the HMACs independently, rehash the model binaries, run the GPU worker or inspect a live pod.",
-    "keyExceptionSource": "https://github.com/artpromedia/aivo_learning/commit/1632efdda29e5888dc901c5e52df4a6c4afb5fb2"
+    "limits": "The review of repository records and source code did not include running the Vault-host script with V4, independently authenticating the HMACs, rehashing the model binaries or testing a live pod.",
+    "designChange": "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
   },
   "artifactsCovered": [
     {
@@ -153,28 +200,22 @@
     "I base my decision on the six acquisition records and their verification results. All six report matching file hashes. The 92 manifest entries include 60 safetensors files and no listed Python or pickle-family files.",
     "The six manifest digests, aggregate weight digests and model-card digests match the recorded metadata. Each high- and low-noise adapter references the correct base snapshot. All twelve approval payload hashes match their records.",
     "The offline checks passed with sockets disabled and remote code disallowed. They covered configuration and safetensors headers. They do not establish GPU performance or runtime safety.",
-    "The image build and signing workflow exists. The template contains no approved image digest, so I require the signed image and its supporting evidence before launch.",
-    "The default image command omits --evaluation-only. I require the operator to enable that flag and confirm the worker listens only on 127.0.0.1.",
-    "My model approvals cover the six snapshots. Allowing a pod to hold V4 requires a separate decision because anyone who copies the key can forge approvals after the pod is destroyed."
+    "The Vault-host script verifies the approval chain before it returns the SHA-256 digest of the exact document bytes. It rejects an empty key or an ineligible approval chain.",
+    "The evaluation worker rejects environment variable names containing RECEIPT_KEY. It checks each document digest, the approval sequence, the base and adapter pairing, and the model files. The production path still requires verified signatures.",
+    "The worker trusts the expected digest supplied by the operator. Keep that configuration separate from the writable model store and protect it against substitution.",
+    "The worker hashes the document and then reopens it to parse it. If another writer can change the file between reads, the worker could parse different bytes. Use immutable storage or parse the same bounded byte buffer that was hashed.",
+    "The new unit test uses simulated approval and file checks. It covers missing and incorrect document digests, a matching digest, rejection of a receipt key and the production signature requirement. It does not establish that the six real documents passed Vault verification."
   ],
   "roleSpecificQuestions": {
-    "verificationOption": 1,
-    "verificationMethod": "For this single test, I require V4 to remain in volatile memory on a private, loopback-only pod. This method may be used only after the separate exception is signed and all conditions are met.",
+    "verificationOption": 2,
+    "verificationMethod": "Verify the signatures on the Vault host. Send only the resulting document digests to the evaluation pod through trusted configuration.",
     "otherSecurityRequirements": [
-      "Verify the exact worker image digest, image signature, build provenance, software bill of materials and vulnerability scan. Record the approved digest and private pod reference in the run record.",
-      "Run as a non-root user with --evaluation-only. Confirm the worker listens only on 127.0.0.1. Publish no ports, restrict operator access and deny runtime network egress.",
-      "Mount the pinned snapshots and approval documents read-only. Check the matching base and high/low adapters, approval signatures, revisions and measured digests before loading. Abort on any mismatch.",
-      "Keep V4 in volatile memory only and restrict access to the verification process. Exclude it from images, arguments, persistent storage, logs, dumps and evidence. Do not sign anything on the pod.",
-      "Enforce the time limit independently of the worker. Remove key access as soon as verification ends, verify teardown and keep a redacted termination record."
-    ],
-    "withoutException": "Do not start the pod. Keep signature verification mandatory."
-  },
-  "decision": {
-    "scope": "Six model snapshots for DV8 evaluation",
-    "outcome": "Approve",
-    "statement": "I approve the six listed snapshots at the security_reviewed stage. Each approval applies only to the recorded snapshot and weights digest.",
-    "validity": "The six signed model records specify no expiration date. Any change to a snapshot or its weights requires a new review.",
-    "scopeLimit": "The model decisions do not authorize GPU spend, key exposure or deployment."
+      "Start the worker with --evaluation-only. Confirm that it binds to 127.0.0.1, publishes no public ports and cannot make outbound network connections.",
+      "Run the signed image as a non-root user. Mount the approved documents and model files read-only. Ensure no other writer can replace the documents during verification.",
+      "Keep all receipt keys off the pod, including its environment, images, mounted files and logs.",
+      "Stop on any missing or mismatched digest, invalid approval chain or incorrect adapter pairing. Do not fall back to placing V4 on the pod.",
+      "Use synthetic test inputs, restrict access to evaluation outputs and record pod shutdown."
+    ]
   },
   "notCoveredByThisReview": [
     "GPU spend",
@@ -183,12 +224,12 @@
   ],
   "references": [
     {
-      "title": "HMAC shared-key construction, RFC 2104, sections 1â€“3",
-      "url": "https://datatracker.ietf.org/doc/html/rfc2104"
+      "title": "DV8 verification design and runtime changes",
+      "url": "https://github.com/artpromedia/aivo_learning/commit/22c25370418841f1b622371008143dc772159d76"
     },
     {
-      "title": "OWASP Secrets Management Cheat Sheet, incident response",
-      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+      "title": "DV8 review packet",
+      "url": "https://github.com/artpromedia/aivo_learning/blob/22c25370418841f1b622371008143dc772159d76/docs/aivo-model-program/evidence/aivo-video-acquisition/REVIEW-PACKET.md"
     }
   ],
   "signOff": {
@@ -309,29 +350,5 @@
         "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
       }
     ]
-  },
-  "keyException": {
-    "title": "DV8 temporary V4 key exception",
-    "signatureStatus": "awaiting_security_signature",
-    "effective": false,
-    "terms": {
-      "purpose": "One private DV8 evaluation using the six listed snapshots and synthetic test cases only.",
-      "verificationMethod": "Option 1. Temporarily use V4 in pod memory for verification only.",
-      "maximumPods": 1,
-      "maximumElapsedHoursFromPodCreation": 4,
-      "latestEndUtc": "2026-12-07T23:59:59Z",
-      "terminationRule": "Stop and terminate at the earliest of test completion, four hours after pod creation, the UTC cutoff, revocation, suspected exposure or a failed control. No reuse or automatic extension.",
-      "residualRisk": "V4 can create valid HMACs as well as verify them. A copied key could be used to forge approvals even after the pod is destroyed.",
-      "incidentResponse": "Stop the run, isolate and terminate the pod, notify Security and the key owner, and preserve redacted evidence. Revoke and rotate the affected key, investigate suspect records and revalidate affected approvals before reuse."
-    },
-    "conditions": [
-      "I require separate signatures from Security and Legal, in that order, and any required policy-owner authorization before V4 is released.",
-      "I require every control in roleSpecificQuestions.otherSecurityRequirements and the incident response set out in this exception."
-    ],
-    "statementForSignature": "By signing, I approve this exception with conditions for one private DV8 evaluation. I accept the residual risk that a copied V4 key could be used to forge approvals. I require the controls, time limit and incident response set out in this review.",
-    "attestationForSignature": "I personally reviewed the materials above, and this is my own decision.",
-    "requiredRole": "Security",
-    "signedAtUtc": null,
-    "signatureReference": null
   }
 }

@@ -306,7 +306,11 @@ def test_evaluation_only_needs_offpod_document_pin_and_no_signing_key(tmp_path, 
     path = tmp_path / "base.json"
     path.write_text(json.dumps(document))
     pinned = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-    monkeypatch.setattr(backend, "load_snapshot_document", lambda _p: (document, []))
+    monkeypatch.setattr(
+        backend,
+        "load_snapshot_document",
+        lambda _p: pytest.fail("evaluation path must parse the hashed bytes"),
+    )
     monkeypatch.setattr(
         backend,
         "verify_ladder",
@@ -329,6 +333,7 @@ def test_evaluation_only_needs_offpod_document_pin_and_no_signing_key(tmp_path, 
             backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=True)
     pin = backend.SnapshotPin(tmp_path, path, document["weightsDigest"], pinned)
     assert backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=True)
+    monkeypatch.setattr(backend, "load_snapshot_document", lambda _p: (document, []))
     with pytest.raises(ValueError, match="ladder_not_qualified"):
         backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=False)
     monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V4", "x")
