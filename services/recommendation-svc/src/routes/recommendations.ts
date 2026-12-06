@@ -17,6 +17,7 @@
  *     durable saga → APPLIED (with a receipt) or FAILED. No fake success.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { isPastRecommendationDeadline } from "../services/progression-timing.js";
 import { explainProfileRecommendationApprovalRefusal, type TenantRole } from "@aivo/enterprise-core";
 import { and, asc, eq, sql } from "drizzle-orm";
 import {
@@ -1033,6 +1034,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
         return reply.code(409).send({ error: "recommendation_informational_only" });
       }
@@ -1088,6 +1092,9 @@ export function registerRecommendationRoutes(
       }
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       if (INFORMATIONAL_RECOMMENDATION_TYPES.has(recommendation.type)) {
         return reply.code(409).send({ error: "recommendation_informational_only" });
       }
@@ -1187,6 +1194,9 @@ export function registerRecommendationRoutes(
       if (!recommendation) return reply.code(404).send({ error: "Not found" });
       const actor = await authorizeDecision(request, reply, recommendation);
       if (!actor) return;
+      if (isPastRecommendationDeadline(recommendation)) {
+        return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+      }
       const sanitizedContext = request.body?.context
         ? sanitizeApproverContext(request.body.context)
         : sanitizeApproverContext({ freeText: request.body?.reason });

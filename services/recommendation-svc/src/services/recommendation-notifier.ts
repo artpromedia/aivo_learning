@@ -188,7 +188,8 @@ async function createTasksAndDeliver(
    *  task becomes `profile_change` → the brain-profile change summary). */
   overrideFor?: (recipient: CareTeamRecipient) => { kind?: string; path?: string } | undefined,
   notice?: RecommendationNoticeKind,
-): Promise<void> {
+  options: { dedupeStage?: number; include?: (recipient: CareTeamRecipient) => boolean } = {},
+): Promise<number> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const { learnerName, recipients } = await resolveCareTeamRecipients(dbLike, rec.learnerId);
@@ -197,18 +198,25 @@ async function createTasksAndDeliver(
       { event: "recommendation.notify_no_recipients", learnerId: rec.learnerId, kind },
       "[recommendation-notifier] no active care-team recipients resolved",
     );
-    return;
+    return 0;
   }
   const roles = audienceRoles(rec);
-  const audience = recipients.filter((r) => roles.has(r.role));
+  const audience = recipients.filter((r) => roles.has(r.role) && (options.include?.(r) ?? true));
 
+  let created = 0;
   for (const recipient of audience) {
     const override = overrideFor?.(recipient);
     const recipientKind = override?.kind ?? kind;
     const recipientPath =
       override?.path ?? recommendationDeepLinkPath(recipient.role, rec.learnerId, rec.id);
     const message = body(recipient);
-    const idempotencyKey = `${recipientKind}:${rec.id}:${recipient.userId}`;
+    const idempotencyKey = [recipientKind, rec.id, recipient.userId, options.dedupeStage]
+      .filter((part) => part !== undefined).join(":");
+    if (options.dedupeStage) {
+      const [existing] = await db.select({ id: notificationTasks.id }).from(notificationTasks)
+        .where(eq(notificationTasks.dedupeKey, idempotencyKey)).limit(1);
+      if (existing) continue;
+    }
     const isLevelChange = rec.type === "delivery_level_change";
     // 1. Durable task of record (deduped per recipient × recommendation × kind).
     const [task] = await db
@@ -235,6 +243,7 @@ async function createTasksAndDeliver(
       .onConflictDoNothing()
       .returning({ id: notificationTasks.id });
     if (!task) continue; // deduped — already recorded
+    created++;
 
     const isParent = recipient.role === "parent";
     if (isParent || (isLevelChange && notice && (recipient.role === "teacher" || recipient.role === "caregiver"))) {
@@ -285,6 +294,7 @@ async function createTasksAndDeliver(
     },
     "[recommendation-notifier] care-team tasks recorded",
   );
+  return created;
 }
 
 /** New PENDING recommendations → care-team review tasks. */
@@ -346,7 +356,7 @@ export async function notifyDecisionOutcome(
   dbLike: DbLike,
   log: LogLike,
   rec: ProfileRecommendation,
-  action: "approved" | "amended" | "declined",
+  action: "approved" | "amended" | "declined" | "expired",
 ): Promise<void> {
   try {
     const kind: RecommendationNoticeKind | null =
@@ -398,6 +408,7 @@ export async function notifyDecisionOutcome(
             }
           : undefined,
       kind,
+      kind === "recommendation_expired" ? { include: (recipient) => recipient.role === "parent" } : undefined,
     );
   } catch (err) {
     log.warn(
@@ -409,6 +420,23 @@ export async function notifyDecisionOutcome(
       "[recommendation-notifier] decision notification failed",
     );
   }
+}
+
+export async function notifyProgressionReminder(
+  db: DbLike,
+  log: LogLike,
+  rec: ProfileRecommendation,
+  day: 3 | 7,
+): Promise<number> {
+  return createTasksAndDeliver(
+    db, log, rec,
+    "recommendation_reminder",
+    "Reminder: review a learning change",
+    () => `Please review ${describeLevelChange(rec)} before the suggestion expires.`,
+    undefined,
+    "recommendation_reminder",
+    { dedupeStage: day, include: (recipient) => recipient.role !== "teacher" || Boolean(rec.schoolId) },
+  );
 }
 
 /** @deprecated superseded by notifyCareTeamOfPending (kept for callers not yet migrated). */

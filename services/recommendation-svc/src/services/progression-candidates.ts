@@ -45,6 +45,7 @@ import {
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { SubjectSessionEvidence } from "./lesson-evidence-window.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
+import { progressionExpiresAt } from "./progression-timing.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
 import {
   dedupKeyFor,
@@ -221,8 +222,10 @@ function newRecommendation(
     policyVersion?: string;
     requiredRecipients?: ProfileRecommendation["requiredRecipients"];
   },
+  at = new Date(),
 ): ProfileRecommendation {
-  const now = new Date().toISOString();
+  const now = at.toISOString();
+  const policyVersion = fields.policyVersion ?? CANDIDATE_POLICY_VERSION;
   return {
     id: randomUUID(),
     learnerId: input.learnerId,
@@ -250,7 +253,12 @@ function newRecommendation(
     status: "PENDING",
     dedupKey: dedupKeyFor(fields.type, fields.dedupScope ?? null),
     requiredRecipients: fields.requiredRecipients ?? defaultRequiredRecipients(fields.type),
-    policyVersion: fields.policyVersion ?? CANDIDATE_POLICY_VERSION,
+    policyVersion,
+    expiresAt:
+      fields.type === "delivery_level_change" &&
+      (policyVersion === CANDIDATE_POLICY_VERSION || policyVersion === DOWNWARD_DELIVERY_POLICY_VERSION)
+        ? progressionExpiresAt(at)
+        : undefined,
     createdAt: now,
     updatedAt: now,
   };
@@ -261,6 +269,7 @@ function newRecommendation(
  */
 export function buildUpwardDeliveryCandidates(
   input: GenerateCandidatesInput,
+  now = new Date(),
 ): ProfileRecommendation[] {
   const globalBand = normalizeGradeBand(input.currentProfile?.deliveryLevel);
   const gradeBand = normalizeGradeBand(input.currentProfile?.gradeBand);
@@ -346,7 +355,7 @@ export function buildUpwardDeliveryCandidates(
           affectsInstructionalAccess: true,
           dedupScope: groupKey,
           requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-        }),
+        }, now),
       );
       continue;
     }
@@ -379,7 +388,7 @@ export function buildUpwardDeliveryCandidates(
         affectsInstructionalAccess: true,
         dedupScope: groupKey,
         requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-      }),
+      }, now),
     );
   }
   return out;
@@ -674,7 +683,7 @@ export function buildDownwardDeliveryCandidates(
         dedupScope: subjectKey,
         policyVersion: policy.version,
         requiredRecipients: DIFFICULTY_VISIBLE_ROLES.map((role) => ({ role })),
-      }),
+      }, now),
     );
   }
   return out;
