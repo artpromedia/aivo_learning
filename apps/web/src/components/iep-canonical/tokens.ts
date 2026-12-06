@@ -6,8 +6,9 @@
  * Hexes are copied verbatim from the handoff's audited-at-AA token table —
  * this is the EXISTING AIVO palette, nothing new.
  */
-import type { CompliancePackState, EvidenceState, MigrationConflictKind, MigrationRunState, ProvenanceLabel, ServiceSessionOutcome } from "@aivo/iep-contracts";
+import type { CompliancePackState, DecisionRuleKind, EvidenceState, MigrationConflictKind, MigrationRunState, ProvenanceLabel, ServiceSessionOutcome } from "@aivo/iep-contracts";
 import type { LucideIcon } from "lucide-react";
+import type { CanonicalPlanType } from "@/lib/iep/accommodationMapping";
 
 export interface StateVisual {
   glyph: string;
@@ -317,6 +318,29 @@ export const METRIC_TYPE_LABELS: Record<string, string> = {
   ordinal_rubric: "Ordinal rubric",
 };
 
+/** Canonical decision-rule kinds (DECISION_RULE_KINDS, @aivo/iep-contracts, DV2/AG8). */
+export const DECISION_RULE_LABELS: Record<DecisionRuleKind, string> = {
+  consecutive_vs_aimline: "Consecutive points vs. aim line",
+  trend_vs_aimline: "Trend slope vs. aim line",
+  mastery_criterion: "Mastery criterion",
+  gas_scale: "Goal attainment scaling (GAS)",
+};
+
+export const DECISION_RULE_DEFAULT_PARAMS: Record<DecisionRuleKind, ReadonlyArray<{ key: string; value: string }>> = {
+  consecutive_vs_aimline: [{ key: "consecutive", value: "3" }],
+  trend_vs_aimline: [{ key: "slopeTolerance", value: "0" }],
+  mastery_criterion: [{ key: "consecutive", value: "3" }],
+  gas_scale: [],
+};
+
+/** D9 canonical plan types (`sped_iep_plans.plan_type`, DB-09/AG8). */
+export const PLAN_TYPE_META: Record<CanonicalPlanType, StateVisual> = {
+  iep: { glyph: "◆", label: "IEP", text: "#234F45", bg: "#EAF2EE" },
+  section_504: { glyph: "◆", label: "Section 504", text: "#075985", bg: "#E0F2FE" },
+  mtss_tier2: { glyph: "◑", label: "MTSS Tier 2", text: "#B45309", bg: "#FEF7E6" },
+  mtss_tier3: { glyph: "◕", label: "MTSS Tier 3", text: "#B45309", bg: "#FEF7E6" },
+};
+
 /** Measurement-plan validation issue codes (`validateMeasurementPlan`, @aivo/iep-contracts/schema) — human text + the field id each links to in the error summary. */
 export const MEASUREMENT_PLAN_ISSUE_TEXT: Record<string, { message: string; fieldId: string }> = {
   "plan:unit-empty": { message: "Native unit is required.", fieldId: "mp-unit" },
@@ -325,7 +349,16 @@ export const MEASUREMENT_PLAN_ISSUE_TEXT: Record<string, { message: string; fiel
   "plan:baseline-after-target": { message: "Baseline date is after the target date.", fieldId: "mp-baseline-asof" },
   "plan:channels-empty": { message: "At least one channel (independent or supported) is required.", fieldId: "mp-channels" },
   "plan:decision-rule-kind-empty": { message: "A decision-rule kind is required — this goal is not measurable without one.", fieldId: "mp-decision-rule-kind" },
+  "plan:decision-rule-legacy": { message: "This legacy decision rule is no longer accepted on new plans — choose one of the canonical decision rules.", fieldId: "mp-decision-rule-kind" },
+  "plan:decision-rule-unknown": { message: "Choose a canonical decision rule from the list.", fieldId: "mp-decision-rule-kind" },
 };
+
+/** Resolve an issue code that may carry a `:index` or `:legacyKind` suffix. */
+export function lookupMeasurementPlanIssue(code: string): { message: string; fieldId: string } | undefined {
+  if (MEASUREMENT_PLAN_ISSUE_TEXT[code]) return MEASUREMENT_PLAN_ISSUE_TEXT[code];
+  const base = code.replace(/:[^:]+$/, "");
+  return MEASUREMENT_PLAN_ISSUE_TEXT[base];
+}
 
 /**
  * `EvidenceState` (`@aivo/iep-contracts` `EVIDENCE_STATES`) — the closed

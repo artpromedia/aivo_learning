@@ -19,7 +19,13 @@ import { NotEnabledState } from "./NotEnabledState";
 import { VersionBanner } from "./VersionBanner";
 import { GoalProgressStatusCard } from "./GoalProgress";
 import { Pill } from "./Pill";
-import { CONSENT_STATE_META, DELIVERY_STATE_META } from "./tokens";
+import { CONSENT_STATE_META, DELIVERY_STATE_META, PLAN_TYPE_META } from "./tokens";
+import {
+  classifyAccommodationMapping,
+  isCanonicalPlanType,
+  SUPPORT_TOKEN_LABELS,
+  type CanonicalPlanType,
+} from "@/lib/iep/accommodationMapping";
 
 function isUnauthorizedError(error?: { code: string; ref?: string }): boolean {
   if (!error) return false;
@@ -151,31 +157,43 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
 
   const unsigned = overview.signatureStatus?.required.filter((s) => !s.signed) ?? [];
   const pendingConsents = overview.consents.filter((c) => c.state === "pending");
+  const planType: CanonicalPlanType = isCanonicalPlanType(overview.plan.planType) ? overview.plan.planType : "iep";
+  const implAccommodations = impl?.accommodations ?? [];
+  const unmappedFromRows = implAccommodations
+    .filter((a) => classifyAccommodationMapping(a).unmapped)
+    .map((a) => a.name || a.description);
+  const unmappedAccommodations =
+    impl?.unmappedAccommodations && impl.unmappedAccommodations.length > 0
+      ? impl.unmappedAccommodations
+      : unmappedFromRows;
 
   return (
     <StaffPage width="wide">
       <StaffPageHeader
         title="IEP overview — canonical"
         meta={
-          planStatus ? (
-            <span
-              className={
-                planStatus === "in_force"
-                  ? "rounded-pill bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800"
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill visual={PLAN_TYPE_META[planType]} />
+            {planStatus ? (
+              <span
+                className={
+                  planStatus === "in_force"
+                    ? "rounded-pill bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-800"
+                    : planStatus === "scheduled_only"
+                      ? "rounded-pill bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-sky-900"
+                      : "rounded-pill bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900"
+                }
+              >
+                {planStatus === "in_force"
+                  ? "Plan status: In force"
                   : planStatus === "scheduled_only"
-                    ? "rounded-pill bg-sky-100 px-2.5 py-0.5 text-xs font-extrabold text-sky-900"
-                    : "rounded-pill bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-900"
-              }
-            >
-              {planStatus === "in_force"
-                ? "Plan status: In force"
-                : planStatus === "scheduled_only"
-                  ? "Plan status: Scheduled only"
-                  : planStatus === "lapsed"
-                    ? "Plan status: Lapsed"
-                    : `Plan status: ${planStatus.replace(/_/g, " ")}`}
-            </span>
-          ) : undefined
+                    ? "Plan status: Scheduled only"
+                    : planStatus === "lapsed"
+                      ? "Plan status: Lapsed"
+                      : `Plan status: ${planStatus.replace(/_/g, " ")}`}
+              </span>
+            ) : null}
+          </div>
         }
         actions={
           <>
@@ -216,6 +234,50 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           effectiveStart={scheduledVersion.effectiveStart}
           effectiveEnd={scheduledVersion.effectiveEnd}
         />
+      )}
+
+      {(implAccommodations.length > 0 || unmappedAccommodations.length > 0) && (
+        <StaffSection headingId="accommodations-heading" title="Accommodations" bodyClassName="flex flex-col gap-2.5">
+          {unmappedAccommodations.length > 0 && (
+            <StaffNotice role="status" tone="warning">
+              <strong>
+                {unmappedAccommodations.length} unmapped accommodation{unmappedAccommodations.length === 1 ? "" : "s"}
+              </strong>{" "}
+              — kept on the legal record for classroom staff delivery (not mapped to an automatic lesson setting):{" "}
+              <span className="font-semibold">{unmappedAccommodations.join("; ")}</span>
+            </StaffNotice>
+          )}
+          {implAccommodations.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {implAccommodations.map((acc) => {
+                const mapping = classifyAccommodationMapping(acc);
+                return (
+                  <li key={acc.id} className="rounded-input border border-default bg-card p-3 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-ink">{acc.name || acc.description}</span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {mapping.unmapped ? (
+                          <span className="rounded-chip bg-amber-100 px-2 py-0.5 font-bold text-amber-900">
+                            ◌ Unmapped — manual classroom support
+                          </span>
+                        ) : (
+                          mapping.mappedTokens.map((tok) => (
+                            <span key={tok} className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800">
+                              ✓ {SUPPORT_TOKEN_LABELS[tok]}
+                            </span>
+                          ))
+                        )}
+                      </div>
+                    </div>
+                    {acc.name && acc.description && acc.description !== acc.name && (
+                      <p className="mt-1 text-ink-2">{acc.description}</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </StaffSection>
       )}
 
       <StaffSection headingId="goals-heading" title="Goals" bodyClassName="flex flex-col gap-2.5">
