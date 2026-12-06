@@ -109,7 +109,8 @@
     "summarization",
     "translation",
     "curriculum_question",
-    "practice_generation"
+    "practice_generation",
+    "lesson_overview_extension"
   ],
   "approvedDeploymentEnvironments": [],
   "plannedDeploymentEnvironments": [

@@ -24,6 +24,7 @@ TASK_TYPES: tuple[str, ...] = (
     "translation",
     "curriculum_question",
     "practice_generation",
+    "lesson_overview_extension",
     "complex_stem",
     "multi_step_reasoning",
     "visual_homework",
@@ -65,7 +66,13 @@ HIGH_IMPACT_TASKS: frozenset[str] = frozenset(
 #: the reasoner. A reasoner request is never "background" merely because
 #: it is a reasoner request.
 BACKGROUND_CAPACITY_TASKS: frozenset[str] = frozenset(
-    {"practice_generation", "assessment_generation", "learning_path_decision", "iep_adaptation"}
+    {
+        "practice_generation",
+        "lesson_overview_extension",
+        "assessment_generation",
+        "learning_path_decision",
+        "iep_adaptation",
+    }
 )
 
 

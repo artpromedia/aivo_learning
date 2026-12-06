@@ -468,7 +468,7 @@ def test_vocabularies_are_closed():
     assert THINKING_MODES == ("non_thinking", "thinking")
     assert DEPRECATION_STATES == ("not_activated", "active", "deprecated", "retired")
     assert "approved" in READINESS_STATES and "rejected" in READINESS_STATES
-    assert len(CAPABILITIES) == 20 and len(set(CAPABILITIES)) == 20
+    assert len(CAPABILITIES) == 21 and len(set(CAPABILITIES)) == 21
 
 
 def test_deep_copy_of_a_clean_record_stays_clean(candidates):
