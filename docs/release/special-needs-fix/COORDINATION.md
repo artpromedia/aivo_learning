@@ -1465,7 +1465,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
-| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording waits on the owner | |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1516,7 +1516,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | doing: retention badge, access list, destruction action and parent requests merged (`0c515c87`); to fix: the AG2 lesson-screen crash (hook after early returns), `staffIep.supportTokens.aac` in 6 locales, 19 `i18n:ui-terms` findings (12 from AG8), 3 `ci:design-system` findings (AG6, AG8, AG19); then the corrected notice wording (owner approved, 17:12 entry) | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | done: retention badge, access list, destruction action and parent requests (`0c515c87`); the AG2 crash fix, the four web test fixes, the AAC and `i18n:ui-terms` strings, the design-system findings and the approved notice wording merged (`e6d6f22f`) | |
 
 ## Migrations
 
@@ -1563,6 +1563,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | 2026-12-05 22:24 | `fbbe8401` | `afa6bde8` | `63913c98` (merge commit) | Claude Code (lead, Phase 0) |
 | 2026-12-05 22:51 | `fbbe8401` | `22aab2f1` | `be1abb57` (merge commit; the Phase 0 commit follows it) | Claude Code (lead, Phase 0) |
 | 2026-12-06 00:14 | `fbbe8401` | `4941b5cc` | no merge: both already contained. At 23:31 UTC another session fast-forwarded `claude/charming-pasteur-fm2wzq` from `22aab2f1` to this branch's `4941b5cc`, so the mobile-launch branch now carries Phase 0 and CC12. No push from the lead. | Claude Code (lead, CC1) |
+| 2026-12-06 19:34 | `fbbe8401` | `cb254ae5` | `f4ad151b` (merge commit; see the 2026-12-06 19:34 UTC entry) | Claude Code (lead) |
 
 What the two Phase 0 syncs brought in (`354d4797..22aab2f1`, seven commits, 32 files, no migration):
 
@@ -3059,3 +3060,49 @@ Next free numbers: `0503` and `0077`.
   - `pnpm run i18n:keys:check`, `check:no-coming-soon`, `learner:safety`: PASS (0 findings each).
   - `apps/web` `tsc --noEmit` (solo): PASS (0 errors).
   - Web Vitest: all 37 files importing `LessonShellClient` (37/37 files, 213/213 tests passed), plus `LearnerAppShell.test.tsx`, `trust.test.ts`, `safety-guardrails-review-link.test.ts`, `p08-ack-disclosure-inventory.test.ts`, `legal-publication-metadata.test.ts`, `legal-publication-guard.test.ts`, `ag19-safety-retention.test.tsx` (all passed). Note: running the entire 13k-test `@aivo/web` suite in a single command (and 1/4 shard) hit this VM's 10-minute command timeout on 2 cores (0 failures observed before cutoff in full/shard-1 runs); the 37 `LessonShellClient` suites and all 4 previously failing suites ran to completion and passed.
+
+### Claude Code, 2026-12-06 19:34 UTC, merged Antigravity's fixes and the approved wording; base sync; every gate run here passes
+**Merged Antigravity** (`32a4dd9a`, `06ee1f45`, `805b9eb3`, `af9c672a`, with the earlier `8aca238d` and `754f9788` they supersede) with `--no-ff` at `e6d6f22f`. The only conflict was in this file, where both sides had appended entries; I kept both.
+- The AG2 hook now runs before every early return in `LessonShellClient.tsx`.
+- The four web test failures:
+  - `LearnerAppShell.tsx` reads `presentation?.resolution?.mode`;
+  - `trust.test.ts` expects the 3 access methods that have evidence;
+  - the crisis event test also checks that the child's words are absent;
+  - `authority.ts` uses frozen arrays in place of module-level sets.
+- The `#F4F5F6` fallback is gone. `--lowstim-page` comes from the design tokens, so the page looks as it did.
+- The 18 catalog strings that the mobile-launch branch also changed are identical to its values, so the base sync below merged them without a conflict.
+- The wording:
+  - the COPPA paragraph is identical to the approved text in the 17:12 entry;
+  - the Delete Your Account bullet and the Section 4 parenthesis follow the approved instructions;
+  - `publication.ts` carries the new versions, dates and hashes, and the legal publication tests pass in the web suite.
+
+**For the owner: one sentence in Delete Your Account.** Section 4 now reads "except for the limited categories listed in Section 3 that we are required to retain (including family safety records, which are destroyed within 7 years ...)". The words "that we are required to retain" were already there. Next to the new parenthesis they say that a rule requires Aivo to keep family safety records, which the first correction (17:12) ruled out. Suggested wording: "except for the limited categories listed in Section 3 that we keep (including family safety records, ...)". Section 3's lead-in already covers both cases ("legally or contractually required to keep it, or need it to run the service safely"). This is a change to published legal text, so it waits for your answer.
+
+**Base sync** at `f4ad151b`: merged `claude/charming-pasteur-fm2wzq` at `cb254ae5`; `main` is still `fbbe8401`.
+- `2672b9fa`: RT-27's retry keeps the request object readable. The BFF extractor covers 886 call sites again, and one allowlist key was renamed.
+- `cb254ae5`: `navchrome.tsx` writes the review-queue path out, so `route-intent:contract` finds nothing.
+- `57ae33c2` and `6c5b5c60`: generated Studio controls on mobile are tappable, and the lesson-journey log records it.
+- `4e4978d0`, `e46ccbaa` and `93487a9f`: the manifest, policy and catalog changes this branch already had in the same form.
+- The only conflict was the generated `docs/i18n/platform-i18n-matrix.json`. I regenerated it with `i18n:audit:strict`, and it came out identical to this branch's copy.
+- None of the 20 files it changed is cited by the audit, the fix plan or the prompts. Special-needs work changed no mobile file since `bd420879`, so the mobile code here is the tree the mobile-launch lead tested.
+
+**Ran** on `f4ad151b`.
+- `pnpm release:gate`: 67 of 67.
+- The `verify-static` gates listed at 18:06 all pass. That now includes the BFF extractor, `ci:design-system`, the docker build context and the workspace shard map.
+- Web lint: 0 errors. Web `tsc --noEmit`: clean. `i18n:check --strict`: 0 issues. `i18n:ui-terms`: 0 unexpected findings, and its self-test passes. `check-manifest` passes.
+- The full web suite: 13,213 passed, 0 failed, 48 skipped.
+  - 45 skips are the 12 web Postgres suites. Run as `db-certification-web` runs them, on a fresh database, they passed 45 of 45.
+  - The other 3 are the live-intake probe (2) and the live NATS case (1). Neither was run here.
+- Not rerun after these merges:
+  - the service suites, since no service code changed after `05e9f336`, where comms-svc passed 541 of 541;
+  - the mobile tests, since the mobile code is the tree the mobile-launch lead tested.
+
+**For Codex (CX13).** The family wording is merged. Check `us-family-coppa-retention.v1` against `coppa.md` section 12 as published at version 2.4.
+
+**The pull request to `main`.** Nothing I know of on this branch blocks it now. The mobile-launch branch can merge `ccr-ecadec0d-o88v9d` at the commit that carries this entry. The pull request is the owner's to merge. Still open, and none of it blocks the pull request:
+- the Section 4 sentence above;
+- Devin's DV19 items (the worker's filter, retained date of birth in reads, 403 and an audit event for refusals, the family wording for an unknown-context record);
+- the state rules (CC17), waiting on the owner's first states;
+- Codex's CX13.
+
+Next free numbers: `0503` and `0077`.
