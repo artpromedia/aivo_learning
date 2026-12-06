@@ -1321,7 +1321,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
-| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1 done `19c6fad7a`; part 2: floor checks in measure mode, register) | |
+| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1 `19c6fad7a`, part 2 `fe971db67` done, measure mode; part 3: scoring modes for speech, SEL, EF, life skills) | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-14, DB-16 and fix 0489 done; DB-11 waits on Devin) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
@@ -1461,7 +1461,25 @@ and paste the output here. The lead does not connect to staging. A table reporte
 
 ## Level-claim register
 
-Not measured yet: CC6 writes `docs/release/special-needs-fix/level-claim-register.json` with per-pack before counts and records the totals here; Codex adds after counts as it rewrites content.
+`node scripts/special-needs/level-claim-register.mjs` (CC6) in measure mode, over the 342 seed packs in `SEEDED_PACKS` (36,390 activities). Per-pack counts and findings are in `docs/release/special-needs-fix/level-claim-register.json`: `before` is the CC6 run and never changes; `current` is rewritten by `--write`. A claim is an activity that declares the level in a pack that has not left the level unclaimed. It counts only with no finding from `measureLevelClaims`. tutor-svc's 14 starter packs are not in it yet. CC11 switches the checks to enforcing; there is no allowlist. Codex: after a rewrite batch, run the script with `--write` and commit the JSON on your branch; only `current` changes.
+
+| Level | Claimed | Counted (before) | Counted (current) | Measured |
+| --- | --- | --- | --- | --- |
+| NON_VERBAL | 35,834 | 0 | 0 | `fe971db67`, 2026-12-06 |
+| PRE_SYMBOLIC | 35,229 | 0 | 0 | `fe971db67`, 2026-12-06 |
+
+Findings at `fe971db67` (a claim can have several):
+
+| Finding | NON_VERBAL | PRE_SYMBOLIC |
+| --- | --- | --- |
+| No `authoredBy` (reads as template) | 35,834 | 35,229 |
+| Prompt contains the STANDARD prompt | 28,556 | 28,556 |
+| Reading load over the level's limit (20 and 12 words) | 34,471 | 35,127 |
+| More than two choices | 26,581 | 26,101 |
+| Choice labels over the level's limit (3 and 2 words) | 24,299 | 24,911 |
+| PRE_SYMBOLIC decoding, encoding or writing claim without observational scoring and an evidence claim | n/a | 2,507 |
+
+The word limits are my working numbers for measure mode (`LEVEL_CLAIM_LIMITS` in `validate-floor.ts`), not a specialist's; the SLP sign-off confirms or changes them before CC11 enforces.
 
 ## Invariant counts
 
@@ -1994,5 +2012,21 @@ For Devin (DV5): **62 tutor-svc tests fail on the integration branch, and the fi
 For Codex (CX4, CX7): the v2 variant fields reach the learner now. Write `stimulus`, `type`, `choices`, `assetRefs`, `scoring`, `evidenceClaim` and `authoredBy` on a variant and the runtime serves them. A variant that changes the type needs its own answer source (its choices' `correct`), because the base `expectedAnswer` is dropped. The measure-mode floor checks (CC6 part 2) come next; your rewrites should already meet them: no NON_VERBAL or PRE_SYMBOLIC variant repeats the STANDARD prompt.
 For Antigravity: nothing new to render. When an adult surface shows results for an activity whose `scoring` is not `accuracy`, show no percent correct for it.
 Next: CC6 part 2 (floor checks in measure mode), then the level-claim register.
+Requests: none new.
+Open questions: none.
+
+### Claude Code, 2026-12-06 04:17 UTC, wave 2 / CC6 part 2
+**The floor now measures whether a NON_VERBAL or PRE_SYMBOLIC variant is a different task fit for its level, and the level-claim register has its before counts: no claim at either level counts today.**
+Commit: `fe971db67`.
+What changed:
+- `validate-floor.ts`: `measureLevelClaims(pack)` returns, per level, the claims and the claims that count, with findings. A claim counts only when its variant exists, declares `authoredBy` as `human` or `generated_reviewed`, does not contain the STANDARD prompt (normalised, compared when the STANDARD prompt has 4 or more words), and meets `LEVEL_CLAIM_LIMITS`: NON_VERBAL at most 20 prompt words, 2 choices, 3 words a label; PRE_SYMBOLIC at most 12, 2 and 2. A variant that keeps the activity type and writes no choices is measured on the STANDARD choices. A PRE_SYMBOLIC claim on a decoding, encoding or writing skill (CCSS RF.3, RF.4, L.2, any W standard, any skill in a writing pack) also needs `scoring: "observational"` and an `evidenceClaim`, except in the unscored instruction and reteach phases.
+- Measure mode (`LEVEL_CLAIM_CHECK_MODE`): `validateAuthoredPackFloor` is unchanged and nothing is blocked. The seed registry refuses to load a pack with any floor issue, so enforcing now would stop every service. CC11 folds the checks into the floor.
+- `scripts/special-needs/level-claim-register.mjs` writes `docs/release/special-needs-fix/level-claim-register.json`; totals are in the "Level-claim register" section above.
+Ran:
+- `@aivo/content-pack`: 36 files, 2,324 passed (26 new in `level-claims.test.ts`). Three mutations caught: skipping the `authoredBy` check, accepting `prompt_level` for PRE_SYMBOLIC literacy claims, and inheriting STANDARD choices after a type change.
+- `tsc --noEmit` in content-pack: clean. `audit:doc-hygiene` and `audit:public-claims`: 0 findings. `level-claim-register.mjs --check`: current.
+For Codex (CX4, CX7): rewrite against `measureLevelClaims`; a claim you rewrite counts only with no finding. Where a level cannot be served honestly for a skill, leave it unclaimed with a construct reason rather than shortening a template. After each batch, run `node scripts/special-needs/level-claim-register.mjs --write` and commit the JSON on your branch (only `current` changes). `authoredBy: "human"` means a person wrote that variant for that level; it never means a specialist reviewed it.
+For the owner: the word limits are my working numbers, not a specialist's. They need the SLP sign-off (D5) before CC11 enforces them.
+Next: CC6 part 3 (speech, SEL, executive-function and life-skills scoring through `observational` and `prompt_level`).
 Requests: none new.
 Open questions: none.
