@@ -1,6 +1,6 @@
 # Aivo COPPA Compliance Notice (Children's Privacy)
 
-**Version:** 2.3 · **Last updated:** November 2, 2026
+**Version:** 2.4 · **Last updated:** December 6, 2026
 
 Aivo AI Learning Technologies Inc. ("**Aivo**," "**we**," "**us**") operates an AI‑powered adaptive learning platform used by children, including children under 13. This Notice explains, in detail, how we comply with the **Children's Online Privacy Protection Act of 1998 and the FTC's COPPA Rule, 16 CFR Part 312, including the amendments adopted in 2025**, and how parents and schools exercise their rights.
 
@@ -157,6 +157,8 @@ Consistent with the amended COPPA Rule, where we would disclose a child's person
 ## 12. Data Retention and Deletion
 
 We retain children's personal information only as long as **reasonably necessary** to provide the Services and fulfill the purpose for which it was collected, after which we delete or de‑identify it, consistent with our **written retention policy**. For family accounts: a child's personal information is collected for the educational purpose described in Section 4, kept only while the account remains active and the information continues to serve that purpose, and deleted within **30 days** of a verified parental deletion request or account closure — residual copies in encrypted backups are purged within **90 days** — subject to any legal‑hold requirements and the narrow retained categories described on the **[Delete Your Account](/delete-account)** page. We delete a child's personal information promptly upon a school's instruction for school accounts. We do **not** retain children's information indefinitely, and we do not retain it for secondary purposes.
+
+**Family safety records.** Where a safety alert (such as a self‑harm, suicide, or abuse‑disclosure report) is raised for a child on a family account, Aivo keeps that restricted safety record — the alert, its recipients, any restricted disclosure excerpt, its access log, and only the child's name and date of birth needed to identify the record after profile deletion — separately from ordinary learning data, accessible only to Aivo's safety moderators, to protect the child's safety and meet safeguarding and legal obligations. Following account closure, family safety records are destroyed within **7 years** (and never kept indefinitely). That 7‑year timeframe is a maximum retention limit, not a minimum floor: a verified parent may request deletion of their child's information at any time, and safety moderators review and carry out custodian destruction instructions (abuse‑disclosure records are never deleted automatically without moderator review).
 
 ---
 

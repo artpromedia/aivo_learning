@@ -1,6 +1,6 @@
 # Delete Your Aivo Account and Data
 
-**Version:** 1.3 · **Last updated:** November 27, 2026
+**Version:** 1.4 · **Last updated:** December 6, 2026
 
 This page explains how to request deletion of your **Aivo** account and the data associated with it. Aivo is the AI‑powered adaptive learning platform operated by **Aivo AI Learning Technologies Inc.** ("Aivo," "we," "us"), published on Google Play and the App Store as **Aivo Learning**. These steps apply to accounts created in the Aivo mobile apps and at aivolearning.com.
 
@@ -48,6 +48,7 @@ We verify that the request comes from the account holder (or a verified parent, 
 **Kept for a limited time or by law.** A small set of records is retained only where we are legally or contractually required to keep it, or need it to run the service safely:
 
 - **Billing and tax records** (invoices, payment references — never full card numbers) are retained for the period required by financial and tax law, then deleted.
+- **Family safety records** (restricted alerts raised for self‑harm, suicide, or abuse disclosures, their recipients, restricted disclosure excerpts, their access logs, and only the child's name and date of birth needed to identify the record after profile deletion) are retained strictly for child safety, safeguarding continuity, and legal obligations, accessible only to Aivo's safety moderators, and are destroyed within **7 years** of account closure (never kept indefinitely). That 7‑year period is a maximum limit, not a minimum floor: a verified parent may still request deletion of their child's information at any time, and abuse‑disclosure records are reviewed by a safety moderator rather than deleted automatically.
 - **Security and audit logs** needed to detect abuse and meet legal obligations are retained on a rolling schedule and then deleted or de‑identified.
 - **De‑identified or aggregate data** that can no longer be linked to you or a learner may be retained; it contains no personal information.
 - Records we are required to preserve by a legal hold, subpoena, or a school/district contract are retained until that obligation ends.
@@ -55,7 +56,7 @@ We verify that the request comes from the account holder (or a verified parent, 
 <a id="12"></a>
 ## 4. Retention period
 
-We begin processing a verified deletion request promptly and complete the erasure of personal data within **30 days**, except for the limited categories listed in Section 3 that we are required to retain. Backups are purged on our rolling backup cycle, so residual copies in encrypted backups are removed within **90 days**. After these periods, the retained categories in Section 3 are deleted or de‑identified on their own legally defined schedules.
+We begin processing a verified deletion request promptly and complete the erasure of personal data within **30 days**, except for the limited categories listed in Section 3 that we are required to retain (including family safety records, which are kept restricted to safety moderators and destroyed within **7 years** of account closure). Backups are purged on our rolling backup cycle, so residual copies in encrypted backups are removed within **90 days**. After these periods, the retained categories in Section 3 are deleted or de‑identified on their own legally defined schedules.
 
 Cancelling a plan ends paid access according to its billing terms. To stop an Apple or Google subscription from renewing, open the store that bills you. The family privacy screen links to both stores. Deletion is permanent once completed. If you want a copy of your data, export it first from **Settings → Privacy → Export** before you delete.
 

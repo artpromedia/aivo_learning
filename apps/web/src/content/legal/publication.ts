@@ -87,12 +87,12 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
   },
   coppa: {
     status: "published",
-    version: "2.3",
-    lastUpdated: "November 2, 2026",
-    contentSha256: "4dafb6b6152d6b08a73b9fa6559e7dd56b0c029657b9a66e72cb4ea19ec0feb8",
+    version: "2.4",
+    lastUpdated: "December 6, 2026",
+    contentSha256: "8fd8635b9691ccd3868c895f54191af757002760a13ce24cfba00f4c806b60b7",
     summary: "How AIVO Learning protects children's privacy under COPPA.",
     changeSummary: [
-      "The product name is now written “Aivo” in the body text. No change to terms, rights, obligations or meaning.",
+      "Documented the purpose, moderator-only access, and 7-year post-closure maximum deletion timeframe for family safety records in Section 12.",
     ],
     claimIds: ["coppa-practices", "no-third-party-model-training"],
   },
@@ -144,12 +144,12 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
   },
   "delete-account": {
     status: "published",
-    version: "1.3",
-    lastUpdated: "November 27, 2026",
-    contentSha256: "86ef0c6576f8186b6fae8af99ab0ace5c86dc005d8f9eb214a6e2ce3228f72fa",
+    version: "1.4",
+    lastUpdated: "December 6, 2026",
+    contentSha256: "bcd138a46174c6dce2875898fde346374fc63329c1c318f7f3a1d2a5409b9e81",
     summary: "How to delete an AIVO Learning account and what happens to the data.",
     changeSummary: [
-      "Clarified the 14-day deletion grace period and cancellation workflow.",
+      "Listed restricted family safety records in Sections 3 and 4 with their safeguarding purpose and 7-year post-closure maximum deletion limit.",
     ],
     claimIds: [],
   },
