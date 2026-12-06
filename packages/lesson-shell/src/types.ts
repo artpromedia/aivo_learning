@@ -817,13 +817,31 @@ export const renderProfileSchema = z.object({
   /** Switch scanning: timed highlight over visible enabled controls. */
   switchScan: z.boolean().default(false),
   /**
-   * Low-stimulation presentation, as an EXPLICIT learner or guardian
-   * preference only. Absent means not requested (no default is injected);
-   * `false` means explicitly declined. Never inferred from content density,
-   * a diagnosis or a contrast setting: it is a sensory preference, not a
-   * diagnosis, and nothing derives it from other profile fields.
+   * Low-stimulation presentation: no confetti, no decorative animation, no
+   * sound effects, no dense backgrounds (special-needs CC2, audit CS3). Set
+   * from what an adult or the learner recorded: the low-stimulation
+   * setting, photosensitivity or CVI presentation, a `hyper` visual or
+   * auditory sensitivity or the `calm` sensory mode
+   * (@aivo/accessibility-contract learnerRenderSettings), or a
+   * `low_stimulation` support. Never inferred from content density, a
+   * diagnosis label or a contrast setting. Absent means not requested;
+   * `false` means explicitly declined.
    */
   lowStimulation: z.boolean().optional(),
+  /**
+   * Render lesson text in the dyslexia-friendly face (CC2, audit CS1): the
+   * learner's dyslexiaFriendlyFont setting or a `dyslexia_font` support.
+   * A typeface, not bigger text. Absent means off.
+   */
+  dyslexiaFont: z.boolean().optional(),
+  /** The learner turned haptic feedback on (CC2, audit CS7). Absent means off. */
+  hapticsEnabled: z.boolean().optional(),
+  /**
+   * The learner asked for hints to be offered more readily (CC2, audit
+   * CS7). Hints stay optional and never change what is scored. Absent means
+   * off.
+   */
+  extraHints: z.boolean().optional(),
   /** Learner-friendly support chips ("Read aloud", "Smaller steps") for the Made-for-you card. */
   supports: z.array(z.string()),
   /** Learner-safe brain line for the Made-for-you card. */
@@ -1107,6 +1125,13 @@ export interface LessonShellState {
    * it (absent = nothing recorded yet).
    */
   teaching?: TeachingShellLedger;
+  /**
+   * Special-needs CC13 (audit SL2): step id → the speech attempt id whose
+   * below-tolerance first try was answered with a retry, not a verdict. A
+   * resubmission of that same attempt gets the same retry; a different,
+   * later attempt on the step is scored. Absent = no retry offered yet.
+   */
+  speechRetries?: Record<string, string>;
 }
 
 /** Durable per-session record of adaptive actions (server-owned). */

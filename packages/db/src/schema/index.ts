@@ -209,3 +209,13 @@ export * from "./sped-measurement-plan-rule-repairs.js";
 export * from "./aac-vocabulary-locale-repairs.js";
 // Special-needs fix (CC9): backup of disability categories respelled to the federal-baseline name (DB-15, 0480).
 export * from "./disability-category-repairs.js";
+// Special-needs fix (CC9): evidence behind the stored support profile (DB-03, 0481).
+export * from "./learner-support-evidence.js";
+// Special-needs fix (CC9): trial-by-trial records with a database-computed evidence kind (DB-04, 0483).
+export * from "./learner-trial-records.js";
+// Special-needs fix (CC9): signed data-collection templates per provider discipline (DB-12, 0486).
+export * from "./discipline-data-templates.js";
+// Special-needs fix (CC9): daily home-school communication sheets (DB-13, 0487).
+export * from "./home-school-daily-sheets.js";
+// Special-needs fix (CC9): task analyses and their steps for the IEP team (DB-05, 0488).
+export * from "./sped-task-analyses.js";

@@ -32,6 +32,11 @@ import {
   DELIVERY_STATES,
   EVIDENCE_STATES,
   GOAL_PROGRESS_STATUSES,
+  DECISION_RULE_KINDS,
+  LEGACY_DECISION_RULE_ALIASES,
+  LEGACY_DECISION_RULES_NEEDING_CHOICE,
+  isDecisionRuleKind,
+  isLegacyDecisionRuleKind,
   IDEA_EVENT_TYPES,
   IEP_LIFECYCLE_STATES,
   IEP_VERSION_STATES,
@@ -382,6 +387,18 @@ export const iepObjectiveSchema = z
   })
   .strict() satisfies z.ZodType<IepObjective>;
 
+export const canonicalDecisionRuleKindSchema = z.enum(DECISION_RULE_KINDS);
+const legacyDecisionRuleKindSchema = z.enum([
+  ...(Object.keys(LEGACY_DECISION_RULE_ALIASES) as [keyof typeof LEGACY_DECISION_RULE_ALIASES]),
+  ...LEGACY_DECISION_RULES_NEEDING_CHOICE,
+]);
+/**
+ * Stored plans may carry a legacy name (signed versions are never
+ * rewritten); every new or changed plan is held to the canonical set by
+ * `validateMeasurementPlan` and the draft schema below.
+ */
+const decisionRuleKindSchema = z.union([canonicalDecisionRuleKindSchema, legacyDecisionRuleKindSchema]);
+
 /* Plan content reused by the entity schema and the patch draft schema. */
 const measurementPlanContentShape = {
   objectiveId: uuid.optional(),
@@ -400,7 +417,7 @@ const measurementPlanContentShape = {
   expectedTrajectory: z.array(z.object({ at: isoDate, value: z.number() }).strict()),
   decisionRule: z
     .object({
-      kind: z.string(),
+      kind: decisionRuleKindSchema,
       params: z.record(z.string(), z.union([z.number(), z.string(), z.boolean()])),
     })
     .strict(),
@@ -1257,7 +1274,10 @@ export const iepServicePrescriptionDraftSchema = z
   .strict() satisfies z.ZodType<IepServicePrescriptionDraft>;
 
 export const iepMeasurementPlanDraftSchema = z
-  .object(measurementPlanContentShape)
+  .object({
+    ...measurementPlanContentShape,
+    decisionRule: measurementPlanContentShape.decisionRule.extend({ kind: canonicalDecisionRuleKindSchema }),
+  })
   .strict() satisfies z.ZodType<IepMeasurementPlanDraft>;
 
 export const iepAssessmentParticipationDraftSchema = z
@@ -1855,6 +1875,10 @@ export function validateMeasurementPlan(plan: IepGoalMeasurementPlan): string[] 
   }
   if (blank(plan.decisionRule.kind)) {
     issues.push("plan:decision-rule-kind-empty");
+  } else if (isLegacyDecisionRuleKind(plan.decisionRule.kind)) {
+    issues.push(`plan:decision-rule-legacy:${plan.decisionRule.kind}`);
+  } else if (!isDecisionRuleKind(plan.decisionRule.kind)) {
+    issues.push(`plan:decision-rule-unknown:${plan.decisionRule.kind}`);
   }
   plan.expectedTrajectory.forEach((point, index) => {
     if (point.at < plan.baseline.asOf || point.at > plan.target.by) {

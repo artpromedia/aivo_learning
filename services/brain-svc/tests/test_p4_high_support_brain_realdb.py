@@ -281,6 +281,9 @@ def _assert_p4_brain(brain: dict, *, source: str) -> None:
     assert profile["level"] == "NON_VERBAL"
     assert profile["source"] == source
     assert profile["interests"] == EXPECTED["functioningLevelProfile"]["interests"]
+    signals = brain["disabilitySignals"]
+    assert signals["communication_mode"] == INPUTS["parentAssessment"]["communicationMode"]
+    assert signals["communication_needs"] == signals["communication_mode"]
     # Supports: the level's own (switch scanning, AAC) and the finalised IEP's.
     assert set(EXPECTED["activeAccommodations"]) <= set(brain["activeAccommodations"])
     assert set(EXPECTED["activeTutors"]) <= set(brain["activeTutors"])
@@ -351,6 +354,25 @@ def test_p4_worker_pass_builds_a_non_verbal_brain_that_teaches_only_after_parent
     taught = teaching.json()
     assert taught["approvalStatus"] == "approved"
     _assert_p4_brain(taught, source="explicit")
+
+    # Older approved brains only stored communication_needs. The tutor's
+    # normal read gets communication_mode without modifying that revision.
+    with SessionLocal.begin() as db:
+        db.execute(
+            text("""UPDATE brain_states
+                    SET disability_signals = disability_signals - 'communication_mode'
+                    WHERE learner_id = :lid"""),
+            {"lid": p4.learner_id},
+        )
+    legacy_teaching = client.get(f"/api/brain/{p4.learner_id}?approved=true", headers=p4.bearer)
+    assert legacy_teaching.status_code == 200, legacy_teaching.text
+    _assert_p4_brain(legacy_teaching.json(), source="explicit")
+    with SessionLocal.begin() as db:
+        stored_signals = db.execute(
+            text("SELECT disability_signals FROM brain_states WHERE learner_id = :lid"),
+            {"lid": p4.learner_id},
+        ).scalar_one()
+        assert "communication_mode" not in stored_signals
 
 
 def test_p4_another_familys_parent_cannot_read_or_approve_the_brain(client, p4):

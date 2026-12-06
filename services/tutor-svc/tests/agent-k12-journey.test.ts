@@ -58,11 +58,14 @@ const LEVELS: Activity["adaptations"] = {
       prompt: "Tap the answer.",
       responseMode: "pointing",
       supports: ["touch trail", "no spoken response required"],
+      // A test fixture standing in for a person-written variant (D4 serves no template here).
+      authoredBy: "human",
     },
     PRE_SYMBOLIC: {
       prompt: "Facilitator: guide one choice with real objects.",
       responseMode: "manipulation",
       supports: ["object kit", "joint-attention script"],
+      authoredBy: "human",
     },
   },
 };

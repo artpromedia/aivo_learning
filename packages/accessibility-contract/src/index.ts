@@ -280,6 +280,19 @@ export {
   type RequiredSupportFloor,
 } from "./merge.js";
 
+/* ------------------------ Lesson render settings ----------------------- */
+
+/**
+ * The learner's stored settings → the lesson render flags they turn on
+ * (special-needs CC2). One rule for learning-svc, web and mobile; the shared
+ * cases are `fixtures/render-settings-parity.json`.
+ */
+export {
+  learnerRenderSettings,
+  type LearnerRenderSettings,
+  type StoredSensoryProfile,
+} from "./render-settings.js";
+
 /* ---------------------- Access support settings ----------------------- */
 
 /**

@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",

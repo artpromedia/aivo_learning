@@ -96,7 +96,8 @@ const post = (token: string, url: string, payload: unknown) =>
   app.inject({ method: "POST", url, headers: { authorization: `Bearer ${token}` }, payload: payload as any });
 
 test("safety language gets the shared deterministic safe line before any model call — even with ai-svc down", { skip: SKIP }, async () => {
-  const { CHAT_SAFETY_REPLY } = await import("@aivo/aivo-intelligence-contracts");
+  const { screenLearnerMessage } = await import("@aivo/aivo-intelligence-contracts");
+  const CHAT_SAFETY_REPLY = screenLearnerMessage("I'm scared, nobody likes me").reply;
   const f = await seed();
   aiCalls = [];
   aiMode = "down";

@@ -672,6 +672,32 @@ def test_a_lesson_shell_gets_the_whole_lesson_output_budget_unless_the_caller_se
     assert captured["max_tokens"] == 2000
 
 
+def test_route_uses_one_resolved_choice_limit_for_prompt_and_gate(monkeypatch):
+    client, captured = _client(monkeypatch)
+    support_fixture = (
+        Path(__file__).resolve().parents[3]
+        / "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
+    )
+    cases = json.loads(support_fixture.read_text())["cases"]
+    context = next(case["expected"]["supportContext"] for case in cases if case["name"] == "maya/math")
+    response = client.post(
+        "/api/ai/generate",
+        json=_body(
+            functioning_level="NON_VERBAL",
+            brain_context={"access_plan": {"choiceCount": 2, "readingDemand": "K"}},
+            support_context=context,
+        ),
+    )
+    assert response.status_code == 200
+    assert "at most 6 choices" in captured["user"]
+    assert "grade-appropriate stems" in captured["system"]
+    compliance = next(
+        gate for gate in response.json()["quality_gate_log"]["gates"]
+        if gate["gate"] == "compliance"
+    )
+    assert compliance["details"]["choice_count"]["max_choices"] == 6
+
+
 def test_route_renders_the_sent_plan_and_profile_and_logs_neither(monkeypatch, caplog):
     client, captured = _client(monkeypatch)
     plan = next(c["plan"] for c in FIXTURE["cases"] if c["plan"]["band"] == "6-8")

@@ -45,6 +45,16 @@ logger = logging.getLogger(__name__)
 HOMEWORK_ADAPTATION_MODEL_CHAIN: tuple[str, ...] = ("aivo-educore", "aivo-tutor", "aivo-reasoner")
 HOMEWORK_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
 
+# Pinned against the shared Phase 0 parity fixture by the homework adapter tests.
+_SUPPORT_COMMUNICATION_MODES = frozenset({
+    "speech", "speech_limited", "aac_symbols", "aac_text", "sign", "tactile",
+    "typing", "gesture", "pre_intentional",
+})
+_LEGACY_COMMUNICATION_MODES = _SUPPORT_COMMUNICATION_MODES | {
+    "verbal", "mixed", "limited_verbal", "non_verbal", "pre_symbolic",
+    "aac_device", "aac", "sign_language", "unknown",
+}
+
 
 async def self_hosted_completion(
     system_prompt: str,
@@ -385,6 +395,34 @@ def _context_band(brain_context: dict[str, Any]) -> str | None:
     return None
 
 
+def _homework_communication_modes(
+    brain_context: dict[str, Any], support_context: dict[str, Any] | None
+) -> str:
+    support = (
+        support_context if support_context is not None else brain_context.get("support_context")
+    )
+    modes = support.get("communication_modes") if isinstance(support, dict) else None
+    if isinstance(modes, list):
+        codes = dict.fromkeys(
+            mode for mode in modes
+            if isinstance(mode, str) and mode in _SUPPORT_COMMUNICATION_MODES
+        )
+        if codes:
+            return ", ".join(codes)
+
+    # Keep the minimised legacy context authoritative over raw brain signals.
+    for block, key in (
+        ("access_settings", "communication_mode"),
+        ("disability_signals", "communication_mode"),
+        ("disability_signals", "communication_needs"),
+    ):
+        context = brain_context.get(block)
+        mode = context.get(key) if isinstance(context, dict) else None
+        if isinstance(mode, str) and mode in _LEGACY_COMMUNICATION_MODES:
+            return mode
+    return "verbal"
+
+
 async def adapt_homework(
     extracted_problems: list[dict[str, Any]],
     brain_context: dict[str, Any],
@@ -392,6 +430,7 @@ async def adapt_homework(
     tenant_id: str | None = None,
     instructional_context: dict[str, Any] | None = None,
     functioning_level: str | None = None,
+    support_context: dict[str, Any] | None = None,
 ) -> AdaptedAssignment:
     # CC-07 follow-up: the adaptation is a hosted call and must be charged to
     # the learner's tenant — the explicit ``tenant_id`` the route resolved, or
@@ -406,13 +445,7 @@ async def adapt_homework(
     functioning_level = functioning_level or (
         (brain_context.get("functioning_level_profile") or {}).get("level", "STANDARD")
     )
-    # HW-3: presentation access settings (minimised context) first; the raw
-    # disability signals are no longer sent for homework.
-    communication_mode = (
-        (brain_context.get("access_settings") or {}).get("communication_mode")
-        or (brain_context.get("disability_signals") or {}).get("communication_mode")
-        or "verbal"
-    )
+    communication_mode = _homework_communication_modes(brain_context, support_context)
     # Four-area Discovery P04: prefer the SUBJECT-specific instructional context
     # (delivery band + reading demand) over the aggregate delivery_level, which
     # was the enrolled/aggregate θ band and never subject-specific (B6). The

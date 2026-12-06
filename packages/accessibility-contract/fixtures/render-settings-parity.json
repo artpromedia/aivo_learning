@@ -1,0 +1,233 @@
+{
+  "description": "Special-needs fix CC2: stored learner settings to lesson render flags. learnerRenderSettings(prefs, sensory) in @aivo/accessibility-contract must return `expected` for every case; learning-svc, the web lesson store (AG2, AG6) and mobile test against this file.",
+  "version": 1,
+  "cases": [
+    {
+      "name": "nothing stored",
+      "prefs": null,
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "defaults only",
+      "prefs": {
+        "largeText": false,
+        "dyslexiaFriendlyFont": false
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "dyslexia-friendly font (contract field)",
+      "prefs": {
+        "dyslexiaFriendlyFont": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": true,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "dyslexia font under the older key",
+      "prefs": {
+        "dyslexiaFont": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": true,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "large text is not the dyslexia font",
+      "prefs": {
+        "largeText": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "low-stimulation setting",
+      "prefs": {
+        "lowStimulation": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "photosensitive",
+      "prefs": {
+        "photosensitive": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "CVI presentation",
+      "prefs": {
+        "cviPresentation": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "hyper visual sensitivity",
+      "prefs": {},
+      "sensory": {
+        "visual": "hyper",
+        "auditory": "typical",
+        "mode": "standard"
+      },
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "hyper auditory sensitivity",
+      "prefs": {},
+      "sensory": {
+        "visual": "typical",
+        "auditory": "hyper",
+        "mode": "standard"
+      },
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "calm sensory mode",
+      "prefs": {},
+      "sensory": {
+        "visual": "typical",
+        "auditory": "typical",
+        "mode": "calm"
+      },
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": true,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "hypo sensitivity and high-contrast mode are not low stimulation",
+      "prefs": {},
+      "sensory": {
+        "visual": "hypo",
+        "auditory": "hypo",
+        "mode": "high-contrast"
+      },
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "reduced motion alone is not low stimulation",
+      "prefs": {
+        "reducedMotion": true,
+        "quietCelebration": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "haptics and extra hints",
+      "prefs": {
+        "hapticsEnabled": true,
+        "extraHints": true
+      },
+      "sensory": null,
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": true,
+        "extraHints": true
+      }
+    },
+    {
+      "name": "malformed values turn nothing on",
+      "prefs": {
+        "lowStimulation": "yes",
+        "dyslexiaFriendlyFont": 1,
+        "hapticsEnabled": "true"
+      },
+      "sensory": {
+        "visual": 7,
+        "mode": null
+      },
+      "expected": {
+        "dyslexiaFont": false,
+        "lowStimulation": false,
+        "hapticsEnabled": false,
+        "extraHints": false
+      }
+    },
+    {
+      "name": "everything at once",
+      "prefs": {
+        "dyslexiaFriendlyFont": true,
+        "photosensitive": true,
+        "hapticsEnabled": true,
+        "extraHints": true
+      },
+      "sensory": {
+        "visual": "hyper"
+      },
+      "expected": {
+        "dyslexiaFont": true,
+        "lowStimulation": true,
+        "hapticsEnabled": true,
+        "extraHints": true
+      }
+    }
+  ]
+}

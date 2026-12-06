@@ -49,6 +49,18 @@ export const learners = pgTable("learners", {
   // NULL = never computed: reads derive it from grade_source.
   gradeNeedsConfirmation: boolean("grade_needs_confirmation"),
   functioningLevel: functioningLevelEnum("functioning_level").default("STANDARD"),
+  // ---- Support profile (DB-03, migration 0481; decision D1) ----
+  // One LearnerSupportProfile (@aivo/aivo-intelligence-contracts), validated
+  // by the writer with `learnerSupportProfileSchema`. NULL until written.
+  // `functioningLevel` above is then a presentation hint for old rows only.
+  // The database requires the four columns to be set together, the profile's
+  // `learnerId` to be this row, `healthSafety` to hold only the two D15 flags,
+  // and `supportProfileVersion` to rise by exactly one per change (write with
+  // `WHERE support_profile_version = <the revision you read>`).
+  supportProfile: jsonb("support_profile"),
+  supportProfileVersion: integer("support_profile_version"),
+  supportProfileUpdatedAt: timestamp("support_profile_updated_at", { withTimezone: true }),
+  supportProfileUpdatedBy: uuid("support_profile_updated_by").references(() => users.id, { onDelete: "set null" }),
   communicationMode: varchar("communication_mode", { length: 50 }),
   diagnoses: jsonb("diagnoses").default([]),
   reportedIepStatus: varchar("reported_iep_status", { length: 24 }),

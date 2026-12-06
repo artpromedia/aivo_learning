@@ -15,8 +15,9 @@
  * missing its required accommodations) and `authority_withdrawn` (no new
  * adaptive processing); this module only accepts the two plannable outcomes.
  */
-import { eq } from "drizzle-orm";
-import { learnerAccessibilityPrefs, type GoverningProfileLookup } from "@aivo/db";
+import { desc, eq } from "drizzle-orm";
+import { learnerAccessibilityPrefs, sensoryProfiles, type GoverningProfileLookup } from "@aivo/db";
+import type { StoredSensoryProfile } from "@aivo/accessibility-contract";
 import type { AccessProfile, CognitiveLearningProfile, ContractSupports, DomainPlacement } from "@aivo/pedagogy";
 import { resolveSessionSupports } from "./support-delivery.js";
 
@@ -58,6 +59,31 @@ export async function readLearnerAccessibilityPrefs(
     return prefsRow?.prefs ?? null;
   } catch (err) {
     log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err }, "accessibility prefs unreadable; no learner-selected supports this serve");
+    return null;
+  }
+}
+
+/**
+ * The learner's latest stored sensory profile (sensory_profiles: per-channel
+ * sensitivity and UI mode), for the low-stimulation render setting (CC2,
+ * audit CS3). Best-effort: unreadable means no setting from it, never a
+ * failed lesson.
+ */
+export async function readLearnerSensoryProfile(
+  db: any,
+  learnerId: string,
+  log: { warn: (obj: unknown, msg: string) => void },
+): Promise<StoredSensoryProfile | null> {
+  try {
+    const [row] = await db
+      .select({ visual: sensoryProfiles.visual, auditory: sensoryProfiles.auditory, mode: sensoryProfiles.mode })
+      .from(sensoryProfiles)
+      .where(eq(sensoryProfiles.learnerId, learnerId))
+      .orderBy(desc(sensoryProfiles.updatedAt))
+      .limit(1);
+    return row ?? null;
+  } catch (err) {
+    log.warn({ event: "lesson_shell.sensory_profile_unreadable", err }, "sensory profile unreadable; no low-stimulation setting from it this serve");
     return null;
   }
 }

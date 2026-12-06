@@ -2615,6 +2615,9 @@ importers:
 
   services/iep-svc:
     dependencies:
+      '@aivo/aivo-intelligence-contracts':
+        specifier: workspace:*
+        version: link:../../packages/aivo-intelligence-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client
@@ -2743,6 +2746,9 @@ importers:
 
   services/learning-svc:
     dependencies:
+      '@aivo/accessibility-contract':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-contract
       '@aivo/aivo-intelligence-contracts':
         specifier: workspace:*
         version: link:../../packages/aivo-intelligence-contracts

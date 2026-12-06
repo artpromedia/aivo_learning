@@ -3361,6 +3361,69 @@
       "when": 1795564800043,
       "tag": "0480_language_and_category",
       "breakpoints": true
+    },
+    {
+      "idx": 480,
+      "version": "7",
+      "when": 1795564800044,
+      "tag": "0481_learner_support_profile",
+      "breakpoints": true
+    },
+    {
+      "idx": 481,
+      "version": "7",
+      "when": 1795564800045,
+      "tag": "0482_brain_seed_templates_vnext",
+      "breakpoints": true
+    },
+    {
+      "idx": 482,
+      "version": "7",
+      "when": 1795564800046,
+      "tag": "0483_learner_trial_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 483,
+      "version": "7",
+      "when": 1795564800047,
+      "tag": "0484_sped_plan_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 484,
+      "version": "7",
+      "when": 1795564800048,
+      "tag": "0485_content_exclusion_vocabulary",
+      "breakpoints": true
+    },
+    {
+      "idx": 485,
+      "version": "7",
+      "when": 1795564800049,
+      "tag": "0486_provider_disciplines",
+      "breakpoints": true
+    },
+    {
+      "idx": 486,
+      "version": "7",
+      "when": 1795564800050,
+      "tag": "0487_home_school_daily_sheets",
+      "breakpoints": true
+    },
+    {
+      "idx": 487,
+      "version": "7",
+      "when": 1795564800051,
+      "tag": "0488_sped_task_analyses",
+      "breakpoints": true
+    },
+    {
+      "idx": 488,
+      "version": "7",
+      "when": 1795564800052,
+      "tag": "0489_append_only_recorder_erasure",
+      "breakpoints": true
     }
   ]
 }

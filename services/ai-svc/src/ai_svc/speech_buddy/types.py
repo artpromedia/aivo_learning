@@ -57,6 +57,7 @@ SafetyFlagCategory = Literal[
     "pii",
     "jailbreak",
 ]
+LearnerSafetyCategory = Literal["suicide", "self_harm", "abuse_disclosure", "distress"]
 SafetyFlagSeverity = Literal["soft", "hard"]
 
 SpeechBuddyState = Literal[
@@ -80,6 +81,8 @@ class SafetyFlag:
     source: Literal["child_input", "buddy_output"]
     layer: Literal["regex", "classifier", "llm_judge"]
     raised_at: str
+    safety_category: LearnerSafetyCategory | None = None
+    lexicon_entry_id: str | None = None
 
 
 @dataclass
@@ -100,6 +103,7 @@ class SpeechBuddySession:
     # low_verbal / aac / nonverbal / mixed) — drives response-modality
     # directives; it NEVER implies anything about reasoning capacity.
     communication_mode: str = "verbal"
+    vocal_tics: bool = False
 
 
 @dataclass

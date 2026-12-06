@@ -199,7 +199,8 @@
                 "not_required",
                 "pending",
                 "machine_translated",
-                "human_reviewed"
+                "human_reviewed",
+                "not_feasible"
               ]
             },
             "reviewerId": {

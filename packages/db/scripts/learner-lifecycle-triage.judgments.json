@@ -766,6 +766,16 @@
     "group": "CC-3G family collaboration and settings",
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
   },
+  "homeSchoolDailySheets": {
+    "pd": "yes",
+    "kind": "daily home-school communication about the learner's day, written by school and home adults; can quote the learner",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "note": "DB-13 (0487). The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV11) writes these rows.",
+    "spot": true
+  },
   "homeworkHelperUsageEvents": {
     "pd": "yes",
     "kind": "Homework Helper usage meter deltas",
@@ -1293,6 +1303,16 @@
     "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column.",
     "spot": true
   },
+  "learnerSupportEvidence": {
+    "pd": "yes",
+    "kind": "support-profile evidence: who said what about the learner's communication, access, sensory, regulation, energy, two health flags and academic placement",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "DB-03 (0481). Append-only. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. The profile itself is learners.support_profile and goes with the learner row. No export handler exists yet; assessment-svc (DV4) writes these rows and the profile.",
+    "spot": true
+  },
   "learnerTeachers": {
     "pd": "yes",
     "kind": "adult contact (teacher email), role, classroom, permissions, invitation token hash",
@@ -1322,6 +1342,17 @@
     "group": "CC-3A family access and invitations",
     "note": "Token hash must stay out of the export.",
     "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerTrialRecords": {
+    "pd": "yes",
+    "kind": "trial-by-trial learning data: prompt level, response, latency, setting and who recorded it, often against an IEP goal",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-04 (0483). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, like sped_goal_observations, so a learner with trials cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
   },
   "learnerUpgradeRequests": {
     "pd": "yes",
@@ -2184,6 +2215,28 @@
     "action": "decision needed",
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTaskAnalyses": {
+    "pd": "yes",
+    "kind": "special education: the IEP team's task analysis for one learner (title, chaining, plan and goal)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-05 (0488). The foreign key to learners has no ON DELETE action, like learner_trial_records, so a learner with task analyses cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedTaskAnalysisSteps": {
+    "pd": "yes",
+    "kind": "special education: the ordered steps of a learner's task analysis, with mastery criteria",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-05 (0488). Steps go with their task analysis (ON DELETE CASCADE), except a step that a trial names, which is never deleted. No export or erase handler exists yet.",
+    "spot": true
   },
   "spedTasks": {
     "pd": "yes",

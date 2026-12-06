@@ -203,7 +203,9 @@ export function buildHomeworkLearnerContext(input: BuildHomeworkLearnerContextIn
 
   const responseMethod = str(plan?.responseMode) ?? str(ic?.access?.responseModes?.[0]);
   const communicationMode =
-    str(ic?.communication?.accessMode) ?? str(obj(brain.disability_signals).communication_mode);
+    str(ic?.communication?.accessMode) ??
+    str(obj(brain.disability_signals).communication_mode) ??
+    str(obj(brain.disability_signals).communication_needs);
   const breakPolicy = str(plan?.breakPolicy);
 
   // Per-subject band first; the aggregate only as a labelled fallback.

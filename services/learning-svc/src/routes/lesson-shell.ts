@@ -412,7 +412,7 @@ import {
   type ServingQualification,
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
-import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs, readLearnerSensoryProfile } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
 import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import {
@@ -2950,6 +2950,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
     const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
+    // CC2 (CS3): the sensory profile's hyper sensitivity or calm mode turns
+    // on low-stimulation presentation (best-effort).
+    const sensoryProfile = await readLearnerSensoryProfile(db, learnerId, learningRouteLog.logger);
     const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
     // D-C: the governing profile's planning inputs (accessProfile,
     // cognitiveProfile, brain + required accommodations, and the early
@@ -3477,7 +3480,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // B3/P06: an approved REQUIRED accommodation reaches the renderer even
     // when the brain-derived render profile lacks it, before composition
     // (chunking, reduced choices … shape the composed steps).
-    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs);
+    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs, sensoryProfile);
     adaptation.renderProfile = renderProfileWithAppliedVariation(adaptation.renderProfile, appliedVariation);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
@@ -7988,7 +7991,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (!verified.ok) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
-          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt, locale: feedbackLocale });
+          speechScoring = scoreSpeechAttempt({
+            step,
+            attempt: verified.attempt,
+            locale: feedbackLocale,
+            // CC13 (SL2): a first try below tolerance is a retry; only a later attempt is scored.
+            retryAttemptId: prior.speechRetries?.[step.id] ?? null,
+          });
         } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
@@ -8357,9 +8366,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // task-support@v1: the verdict's own targeted feedback (miss #1) and a
         // solve-together reveal (miss #2) are assistance the NEXT attempt's
         // evidence must account for — recorded in the durable ledger now.
-        const applied = taskAttempt
+        const appliedWithTask = taskAttempt
           ? { ...appliedRaw, state: taskAttempt.ledgerRecords.reduce((s, r) => withAssistanceRecord(s, step.id, r), appliedRaw.state) }
           : appliedRaw;
+        // CC13 (SL2): remember which attempt got the first-try retry, so a
+        // later, different attempt on this step is the one scored.
+        const applied =
+          body.speech && speechEvidence?.reason === "retry_offered"
+            ? {
+                ...appliedWithTask,
+                state: {
+                  ...appliedWithTask.state,
+                  speechRetries: { ...(appliedWithTask.state.speechRetries ?? {}), [step.id]: body.speech.attemptId },
+                },
+              }
+            : appliedWithTask;
 
         // Adaptive continuation after the answer lands: a failed check branches
         // to the deterministic ADAPT/RETEACH sequence (reteach through another

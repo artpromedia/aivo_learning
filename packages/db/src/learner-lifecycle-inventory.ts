@@ -492,6 +492,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "homeSchoolDailySheets",
+    "home_school_daily_sheets",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "homeworkArtifacts",
     "homework_artifacts",
     ["learner_id"],
@@ -802,6 +808,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerSupportCardRevisions", "learner_support_card_revisions", ["learner_id"], "learning-svc/export+erase"],
+  [
+    "learnerSupportEvidence",
+    "learner_support_evidence",
+    ["learner_id"],
+    "review_required",
+  ],
   ["learnerTeachers", "learner_teachers", ["learner_id"], "review_required"],
   [
     "learnerThemeUses",
@@ -812,6 +824,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "learnerTherapists",
     "learner_therapists",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerTrialRecords",
+    "learner_trial_records",
     ["learner_id"],
     "review_required",
   ],
@@ -1339,6 +1357,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "spedSupplementaryAids",
     "sped_supplementary_aids",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedTaskAnalyses",
+    "sped_task_analyses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedTaskAnalysisSteps",
+    "sped_task_analysis_steps",
     ["learner_id"],
     "review_required",
   ],

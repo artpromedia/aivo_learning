@@ -18,7 +18,7 @@ import os
 
 import httpx
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
 from ..internal_secret import is_deployed_environment
 from ..services.media_gateway import MediaEgressFailed
@@ -32,6 +32,7 @@ from ..speech_buddy import (
     get_default_async_judge,
     get_default_planner,
 )
+from ..speech_buddy.learner_safety import LearnerSafetyUnavailable, require_learner_safety_registry
 
 _FUNCTIONING_LEVELS = ("STANDARD", "SUPPORTED", "INTENSIVE")
 
@@ -137,6 +138,8 @@ class StartSessionBody(BaseModel):
     # read as "mixed" (choices offered alongside speech) — a modality support,
     # never a statement about reasoning capacity.
     communicationMode: str | None = Field(None, max_length=32)
+    # tutor-svc supplies the functional flag from the governed support profile.
+    vocalTics: StrictBool = False
 
 
 class TurnBody(BaseModel):
@@ -154,9 +157,17 @@ class EndBody(BaseModel):
     reason: str = "completed"
 
 
+def _check_safety_registry() -> None:
+    try:
+        require_learner_safety_registry()
+    except LearnerSafetyUnavailable as exc:
+        raise HTTPException(status_code=503, detail={"code": "learner_safety_unavailable"}) from exc
+
+
 @router.post("/sessions")
 async def start_session(body: StartSessionBody, x_internal_key: str | None = Header(default=None, alias="x-internal-key")):
     _check_internal(x_internal_key)
+    _check_safety_registry()
     if body.ageBand not in AGE_BANDS:
         raise HTTPException(status_code=400, detail=f"ageBand must be one of {AGE_BANDS}")
     skills = [s for s in body.targetedSkills if s in SKILL_TAGS]
@@ -191,6 +202,7 @@ async def start_session(body: StartSessionBody, x_internal_key: str | None = Hea
         targeted_skills=tuple(skills),  # type: ignore[arg-type]
         functioning_level=functioning,  # type: ignore[arg-type]
         communication_mode=communication_mode,
+        vocal_tics=body.vocalTics,
     )
     return {
         "sessionId": session.id,
@@ -219,6 +231,7 @@ async def run_turn(
 ):
     _check_internal(x_internal_key)
     _check_ownership(session_id, tenant_id=x_aivo_tenant_id, learner_id=x_aivo_learner_id)
+    _check_safety_registry()
     if body.text is None and body.audioBase64 is None:
         raise HTTPException(status_code=400, detail="text or audioBase64 required")
     # Red-team G08: mid-session profile revalidation. The caller resolves the
@@ -267,6 +280,7 @@ async def run_turn(
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     import base64 as _b64
+    learner_safety = outcome.learner_safety
     return {
         "buddyText": outcome.buddy_text,
         "buddyAudioBase64": (
@@ -277,6 +291,12 @@ async def run_turn(
         "endedReason": outcome.ended_reason,
         "audioUnavailableReason": outcome.audio_unavailable_reason,
         "trace": outcome.trace.as_dict(),
+        **({
+            "learnerSafety": {
+                "safetyCategory": learner_safety.category,
+                "lexiconEntryId": learner_safety.lexicon_entry_id,
+            },
+        } if learner_safety is not None else {}),
         "safetyFlags": [
             {
                 "category": f.category,
@@ -285,6 +305,7 @@ async def run_turn(
                 "layer": f.layer,
                 "correlationId": f.correlation_id,
                 "raisedAt": f.raised_at,
+                **({"safetyCategory": f.safety_category} if f.safety_category is not None else {}),
             }
             for f in outcome.turn_event.safety_flags
         ],

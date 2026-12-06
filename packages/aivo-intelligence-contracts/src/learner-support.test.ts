@@ -52,6 +52,7 @@ import {
   supportAgeBandFor,
   supportContextFor,
   trialEvidenceKind,
+  HEALTH_SAFETY_FIELDS,
   type LearnerSupportProfile,
 } from "./learner-support.js";
 import { LEARNER_SAFETY_CATEGORIES } from "./learner-safety.js";
@@ -566,6 +567,16 @@ describe("profile schema", () => {
       const parsed = learnerSupportProfileSchema.safeParse(persona.profile);
       expect(parsed.success, persona.name).toBe(true);
     }
+  });
+
+  it("holds no health field beyond the two D15 flags, which the database also enforces", () => {
+    for (const persona of SUPPORT_PERSONA_FIXTURES) {
+      expect(Object.keys(persona.profile.healthSafety).sort(), persona.name).toEqual([...HEALTH_SAFETY_FIELDS].sort());
+    }
+    const base = SUPPORT_PERSONA_FIXTURES[0]!.profile;
+    expect(
+      learnerSupportProfileSchema.safeParse({ ...base, healthSafety: { ...base.healthSafety, medication: "x" } }).success,
+    ).toBe(false);
   });
 
   it("accepts the presentation of every persona", () => {

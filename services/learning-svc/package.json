@@ -19,6 +19,7 @@
     "coverage:matrix": "tsx evals/coverage-matrix.ts"
   },
   "dependencies": {
+    "@aivo/accessibility-contract": "workspace:*",
     "@aivo/aivo-intelligence-contracts": "workspace:*",
     "@aivo/answer-withholding": "workspace:*",
     "@aivo/billing-entitlements": "workspace:*",

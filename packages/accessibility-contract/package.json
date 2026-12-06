@@ -16,10 +16,12 @@
       "types": "./dist/schema.d.ts",
       "import": "./dist/schema.js",
       "default": "./dist/schema.js"
-    }
+    },
+    "./fixtures/render-settings-parity.json": "./fixtures/render-settings-parity.json"
   },
   "files": [
     "dist",
+    "fixtures",
     "package.json"
   ],
   "scripts": {

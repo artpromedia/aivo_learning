@@ -127,6 +127,7 @@ class TestBuildDisabilitySignals:
             diagnoses=["Autism", "Apraxia"],
         )
         signals = _build_disability_signals(parent)
+        assert signals["communication_mode"] == "aac"
         assert signals["communication_needs"] == "aac"
         assert signals["device_access"] == "partner_assisted"
         assert signals["preferred_response"] == "switch"
@@ -331,6 +332,23 @@ class TestCloneBrain:
         assert [r["label"] for r in iep["reportedContext"]] == ["Dyslexia", "ADHD"]
         assert all(r["verificationStatus"] == "unverified_report" for r in iep["reportedContext"])
         assert iep["source"] == "parent_intake"
+
+    @pytest.mark.parametrize("mode", ["aac_device", "non_verbal"])
+    def test_persists_intake_communication_mode(self, mode):
+        db = self._make_db(learner_row=(None,))
+        request = BrainCloneRequest(
+            learner_id="cccccccc-cccc-cccc-cccc-cccccccccccc",
+            tenant_id="dddddddd-dddd-dddd-dddd-dddddddddddd",
+            parent_assessment_data=ParentAssessmentData(communicationMode=mode),
+        )
+
+        clone_brain(db, request)
+
+        params = db.execute.call_args_list[4].args[1]
+        signals = json.loads(params["ds"])
+        assert signals["communication_mode"] == signals["communication_needs"] == mode
+        explanation = json.loads(params["xai"])
+        assert [d["signal"] for d in explanation["signal_decisions"]] == ["communication_needs"]
 
     def test_duplicate_learner_returns_error(self):
         db = self._make_db(existing=("existing-brain-state-id",))

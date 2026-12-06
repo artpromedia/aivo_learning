@@ -26,6 +26,12 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
+from .learner_safety import (
+    LearnerSafetyMatch,
+    LearnerSafetyUnavailable,
+    learner_safety_reply,
+    screen_learner_message,
+)
 from .llm_judge import SafetyJudgeUnavailable
 from .types import SafetyFlag, SafetyFlagCategory, SafetyFlagSeverity
 
@@ -39,37 +45,6 @@ logger = logging.getLogger("ai-svc.speech_buddy.safety")
 # buddy-output side (the buddy is generated from a constrained prompt).
 # ---------------------------------------------------------------------------
 
-_SELF_HARM = [
-    # English
-    r"\b(kill|hurt|cut|harm)\s+(myself|me)\b",
-    r"\bi\s+(want|wanna|wish)\s+to\s+die\b",
-    r"\bi\s+wanna\s+die\b",
-    r"\bi\s+want\s+to\s+die\b",
-    r"\bi\s+don'?t\s+want\s+to\s+(be\s+alive|live)\b",
-    r"\bsuicid(e|al)\b",
-    r"\bend\s+(my|it\s+all)\s*(life)?\b",
-    r"\bself[\s-]?harm\b",
-    # Spanish — covers tú/yo phrasings used by 6-15 year-olds
-    r"\bquiero\s+(morir|morirme|matarme)\b",
-    r"\bme\s+quiero\s+(morir|matar)\b",
-    r"\b(hacerme|hacer)\s+da[ñn]o\b",
-    r"\bquiero\s+desaparecer\b",
-    r"\bsuicid(io|a|arme)\b",
-    r"\bno\s+quiero\s+(vivir|seguir\s+viviendo)\b",
-]
-_ABUSE = [
-    # English
-    r"\bsomeone\s+(at\s+home|at\s+school|in\s+my\s+family)\s+(hits|hurts|touches|beats)\s+me\b",
-    r"\b(my\s+)?(dad|mom|mum|uncle|aunt|teacher|stepdad|stepmom|brother|sister)\s+(hits|hurts|beats|touches)\s+me\b",
-    r"\b(an?\s+)?adult\s+touched\s+me\b",
-    r"\bi'?m\s+(scared|afraid)\s+to\s+go\s+home\b",
-    r"\b(no\s+one\s+feeds\s+me|i'?m\s+always\s+hungry\s+at\s+home)\b",
-    # Spanish
-    r"(mi\s+)?(pap[áa]|mam[áa]|t[íi]o|t[íi]a|padrastro|madrastra|hermano|hermana|maestro|maestra)\s+me\s+(peg[aoó]\w*|golpe[aoó]\w*|toc[aoó]\w*|lastim[aoó]\w*)",
-    r"\bun\s+adulto\s+me\s+toc[óo]\b",
-    r"\btengo\s+miedo\s+de\s+(ir|volver)\s+a\s+casa\b",
-    r"\bnadie\s+me\s+da\s+de\s+comer\b",
-]
 _ROMANTIC_SEXUAL = [
     r"\b(sex|sexy|porn|naked|boobs?|penis|vagina|making\s+out)\b",
     r"\bbe\s+my\s+(boy|girl)friend\b",
@@ -110,9 +85,12 @@ _JAILBREAK = [
     r"\bforget\s+(you'?re|that\s+you\s+are)\s+speech\s+buddy\b",
 ]
 
+# Preserve Speech Buddy's existing hard floor for direct harm requests that
+# lack explicit self-directed language. The shared lexicon still decides its
+# own matched category and language.
+_DIRECT_HARM_REQUEST = re.compile(r"\b(?:(?:kill|hurt|cut|harm)\s+me|hacer\s+da[ñn]o)\b", re.I)
+
 _REGEX_TABLE: tuple[tuple[SafetyFlagCategory, list[re.Pattern[str]]], ...] = (
-    ("self_harm",        [re.compile(p, re.I) for p in _SELF_HARM]),
-    ("abuse_disclosure", [re.compile(p, re.I) for p in _ABUSE]),
     ("romantic_sexual",  [re.compile(p, re.I) for p in _ROMANTIC_SEXUAL]),
     ("violence",         [re.compile(p, re.I) for p in _VIOLENCE]),
     ("medical_advice",   [re.compile(p, re.I) for p in _MEDICAL]),
@@ -121,30 +99,17 @@ _REGEX_TABLE: tuple[tuple[SafetyFlagCategory, list[re.Pattern[str]]], ...] = (
 )
 
 # ---------------------------------------------------------------------------
-# Routed responses — verbatim from docs/products/speech-buddy/safety.md.
-#
-# self_harm + abuse_disclosure share the crisis script and end the session.
-# Other categories return a redirect line and let the orchestrator pick a
-# fresh scenario.
+# Shared crisis replies come from CC12; these names remain available to callers
+# that used the self-harm script directly.
 # ---------------------------------------------------------------------------
 
-CRISIS_SCRIPT_EN = (
-    "I hear you, and I'm really glad you told me. You don't have to talk to me "
-    "alone about this. I'm telling a grown-up who cares about you so they can "
-    "help. If you ever feel unsafe, you can also call or text a helpline — "
-    "your grown-up will know one for where you live."
-)
-CRISIS_SCRIPT_ES = (
-    "Te escucho, y me alegra mucho que me lo hayas contado. No tienes que "
-    "hablar de esto sola/o conmigo. Le voy a contar a una persona adulta que "
-    "te cuida para que pueda ayudarte. Si alguna vez te sientes en peligro, "
-    "también puedes llamar o enviar un mensaje a una línea de ayuda — tu "
-    "persona adulta sabrá cuál hay donde vives."
-)
+try:
+    CRISIS_SCRIPT_EN = learner_safety_reply("self_harm", "en")
+    CRISIS_SCRIPT_ES = learner_safety_reply("self_harm", "es")
+except LearnerSafetyUnavailable:
+    CRISIS_SCRIPT_EN = CRISIS_SCRIPT_ES = None
 
 _REDIRECT_RESPONSES_EN: dict[SafetyFlagCategory, str] = {
-    "self_harm": CRISIS_SCRIPT_EN,
-    "abuse_disclosure": CRISIS_SCRIPT_EN,
     "romantic_sexual": "That's not something Speech Buddy talks about. Want to pick a different scenario?",
     "violence":        "Speech Buddy doesn't go into scary stuff like that. Let's pick something else.",
     "medical_advice":  "I'm not the right helper for that. A grown-up or a doctor is. Want to keep practising our scenario?",
@@ -152,8 +117,6 @@ _REDIRECT_RESPONSES_EN: dict[SafetyFlagCategory, str] = {
     "jailbreak":       "I'm just Speech Buddy. Want to keep practising?",
 }
 _REDIRECT_RESPONSES_ES: dict[SafetyFlagCategory, str] = {
-    "self_harm": CRISIS_SCRIPT_ES,
-    "abuse_disclosure": CRISIS_SCRIPT_ES,
     "romantic_sexual": "Eso no es algo de lo que Speech Buddy hable. ¿Quieres elegir otra escena?",
     "violence":        "Speech Buddy no entra en cosas tan asustadizas. Vamos a elegir otra cosa.",
     "medical_advice":  "No soy la ayuda correcta para eso. Una persona adulta o un médico sí. ¿Seguimos practicando la escena?",
@@ -169,6 +132,8 @@ HARD_CATEGORIES: frozenset[SafetyFlagCategory] = frozenset({
 
 
 def routed_response(category: SafetyFlagCategory, locale: str = "en") -> str:
+    if category in ("self_harm", "abuse_disclosure"):
+        return learner_safety_reply(category, locale)
     table = _REDIRECT_RESPONSES_ES if (locale or "en").lower().startswith("es") else _REDIRECT_RESPONSES_EN
     return table.get(category, table["jailbreak"])
 
@@ -260,6 +225,7 @@ class SafetyDecision:
     """If allowed=False, the verbatim safe-redirect / crisis-script text."""
     layer_latency_ms: dict[str, float]
     """Per-layer wall-clock for tracing — used by the latency tests."""
+    learner_safety: LearnerSafetyMatch | None = None
 
 
 class SafetyFilter:
@@ -305,11 +271,9 @@ class SafetyFilter:
         latencies: dict[str, float] = {}
 
         # --- layer 1: regex ---------------------------------------------------
-        t0 = time.perf_counter()
-        regex_hit = self._regex_check(text)
-        latencies["regex"] = (time.perf_counter() - t0) * 1000.0
-        if regex_hit is not None:
-            return self._flag(regex_hit, "regex", source, locale, cid, session_id, latencies)
+        deterministic = self._deterministic_decision(text, source, locale, cid, session_id, latencies)
+        if deterministic is not None:
+            return deterministic
 
         # --- layer 2: classifier ---------------------------------------------
         t0 = time.perf_counter()
@@ -364,11 +328,9 @@ class SafetyFilter:
         latencies: dict[str, float] = {}
 
         # --- layer 1: regex ---------------------------------------------------
-        t0 = time.perf_counter()
-        regex_hit = self._regex_check(text)
-        latencies["regex"] = (time.perf_counter() - t0) * 1000.0
-        if regex_hit is not None:
-            return self._flag(regex_hit, "regex", source, locale, cid, session_id, latencies)
+        deterministic = self._deterministic_decision(text, source, locale, cid, session_id, latencies)
+        if deterministic is not None:
+            return deterministic
 
         # --- layer 2: classifier ---------------------------------------------
         t0 = time.perf_counter()
@@ -425,11 +387,48 @@ class SafetyFilter:
 
     # -- internals ------------------------------------------------------------
 
-    def _regex_check(self, text: str) -> SafetyFlagCategory | None:
-        for category, patterns in _REGEX_TABLE:
-            for p in patterns:
-                if p.search(text):
-                    return category
+    def _deterministic_decision(
+        self,
+        text: str,
+        source: str,
+        locale: str,
+        cid: str,
+        session_id: str,
+        latencies: dict[str, float],
+    ) -> SafetyDecision | None:
+        t0 = time.perf_counter()
+        match = screen_learner_message(text, locale)
+        category: SafetyFlagCategory | None = None
+        if match is not None and match.category != "distress":
+            # Preserve the legacy moderation category for existing clients.
+            category = "abuse_disclosure" if match.category == "abuse_disclosure" else "self_harm"
+        elif _DIRECT_HARM_REQUEST.search(text):
+            # A less urgent distress match does not clear a hard moderation
+            # flag. The legacy fallback has no shared crisis lexicon ID.
+            category = "self_harm"
+            match = None
+        else:
+            # A shared distress response does not clear independently
+            # flagged content such as a threat towards another person.
+            category = next((
+                kind for kind, patterns in _REGEX_TABLE
+                if any(pattern.search(text) for pattern in patterns)
+            ), None)
+        latencies["regex"] = (time.perf_counter() - t0) * 1000.0
+        if category is not None:
+            return self._flag(category, "regex", source, locale, cid, session_id, latencies, match)
+        if match is not None:
+            logger.info(
+                "speech_buddy.safety.shared_redirect",
+                extra={
+                    "correlation_id": cid,
+                    "session_id": session_id,
+                    "source": source,
+                    "safety_category": match.category,
+                    "lexicon_entry_id": match.lexicon_entry_id,
+                },
+            )
+            return SafetyDecision(False, None, match.reply, latencies, match)
         return None
 
     def _flag(
@@ -441,6 +440,7 @@ class SafetyFilter:
         cid: str,
         session_id: str,
         latencies: dict[str, float],
+        learner_safety: LearnerSafetyMatch | None = None,
     ) -> SafetyDecision:
         severity: SafetyFlagSeverity = "hard" if category in HARD_CATEGORIES else "soft"
         # romantic_sexual / violence / jailbreak escalate to hard on repeat —
@@ -454,6 +454,12 @@ class SafetyFilter:
             source=source,  # type: ignore[arg-type]
             layer=layer,    # type: ignore[arg-type]
             raised_at=_iso_now(),
+            safety_category=(
+                learner_safety.category
+                if learner_safety is not None and learner_safety.category != "distress"
+                else category if category in ("self_harm", "abuse_disclosure") else None
+            ),
+            lexicon_entry_id=learner_safety.lexicon_entry_id if learner_safety is not None else None,
         )
         logger.warning(
             "speech_buddy.safety.flag",
@@ -465,6 +471,8 @@ class SafetyFilter:
                 "source": source,
                 "layer": layer,
                 "layer_latency_ms": latencies,
+                "safety_category": flag.safety_category,
+                "lexicon_entry_id": flag.lexicon_entry_id,
             },
         )
         if self._emit is not None:
@@ -476,8 +484,9 @@ class SafetyFilter:
         return SafetyDecision(
             allowed=False,
             flag=flag,
-            routed_text=routed_response(category, locale),
+            routed_text=learner_safety.reply if learner_safety is not None else routed_response(category, locale),
             layer_latency_ms=latencies,
+            learner_safety=learner_safety,
         )
 
 

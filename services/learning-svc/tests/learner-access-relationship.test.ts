@@ -225,6 +225,24 @@ test("guardian (parent of record) → 200 on read and write", { skip: SKIP }, as
   assert.equal(await probeCount(), before + 1);
 });
 
+test("CC15 (EC2): the frameworks label names only frameworks this learner's alignments reach, never a default list", { skip: SKIP }, async () => {
+  const { learnerStandards, standardAlignments } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  // A WIDA standard exists in the tenant but is aligned to no one.
+  await db.insert(learnerStandards).values({ id: `cc15-wida-${stamp}`, tenantId: fx.tenantId, framework: "WIDA", code: "ELD-1", description: "WIDA" } as any);
+  const none = await getProgress(bearer(fx.tokens.guardian));
+  assert.equal(none.status, 200);
+  assert.equal(none.body.frameworks, "", "no alignment, no framework claimed");
+  assert.ok(!String(none.body.frameworks).includes("WIDA"));
+
+  await db.insert(learnerStandards).values({ id: `cc15-ccss-${stamp}`, tenantId: fx.tenantId, framework: "CCSS", code: "RF.3.3", description: "Decode words" } as any);
+  await db.insert(standardAlignments).values({ id: `cc15-align-${stamp}`, tenantId: fx.tenantId, learnerId: fx.learnerId, standardId: `cc15-ccss-${stamp}`, lessons: 2, masteryPct: 40 } as any);
+  const aligned = await getProgress(bearer(fx.tokens.guardian));
+  assert.equal(aligned.status, 200);
+  assert.equal(aligned.body.frameworks, "CCSS");
+  assert.ok(aligned.body.standards.some((x: any) => x.code === "RF.3.3"));
+});
+
 test("teacher with an ACCEPTED grant → 200; a PENDING grant is not a relationship → 404", { skip: SKIP }, async () => {
   const granted = await getProgress(bearer(fx.tokens.grantedTeacher));
   assert.equal(granted.status, 200);

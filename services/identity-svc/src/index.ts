@@ -65,6 +65,7 @@ import { registerPlatformCurriculumSyncRoutes } from "./routes/platform-curricul
 import { registerDistrictProvisioningRoutes } from "./routes/district-provisioning.js";
 import { registerDistrictSchoolAssignmentRoutes } from "./routes/district-school-assignments.js";
 import { registerSchoolRoutes } from "./routes/school.js";
+import { registerSafeguardingContactRoutes } from "./routes/safeguarding-contacts.js";
 import { registerRosteringRoutes } from "./routes/rostering.js";
 import { registerSsoRoutes } from "./routes/sso.js";
 import { registerOrgSsoRoutes } from "./routes/org-sso.js";
@@ -521,6 +522,7 @@ export async function buildApp() {
   await registerDistrictProvisioningRoutes(app);
   await registerDistrictSchoolAssignmentRoutes(app);
   await registerSchoolRoutes(app);
+  await registerSafeguardingContactRoutes(app);
   // Sprint 2 (district pilot): invite parents into the district tenant.
   // /api/district/parents inherits requireDistrictAdmin from the tenant-scope
   // hook above; /api/school/parents uses requireSchoolAdmin per-route.
