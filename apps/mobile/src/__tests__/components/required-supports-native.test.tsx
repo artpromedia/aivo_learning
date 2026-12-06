@@ -196,4 +196,89 @@ describe("native required supports (server fixtures)", () => {
     expect(getExpandedExplanation).toHaveBeenCalledTimes(2);
     expect(screen.getByTestId("expanded-video")).toBeTruthy();
   });
+
+  it("AG2 P2: discards an obsolete overview response if sessionId or purpose changes mid-flight", async () => {
+    let resolveStale!: (val: unknown) => void;
+    const stalePromise = new Promise((resolve) => {
+      resolveStale = resolve;
+    });
+    (requestExpandedExplanation as jest.Mock).mockReturnValueOnce(stalePromise);
+
+    const view = render(<ExpandedExplanationNative sessionId="sess-old" purpose="preview" />);
+    fireEvent.press(screen.getByRole("button"));
+
+    // Navigate to a new session while the previous request is still in flight.
+    view.rerender(<ExpandedExplanationNative sessionId="sess-new" purpose="preview" />);
+    expect(screen.getByTestId("expanded-offer")).toBeTruthy();
+
+    // Old request resolves after session change — must be discarded.
+    await act(async () => {
+      resolveStale({ status: "success", data: fx("explainer.expanded.preview-ready") });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId("expanded-explanation")).toBeNull();
+    expect(screen.getByTestId("expanded-offer")).toBeTruthy();
+  });
+
+  it("AG2 P2: chunks multi-sentence transcript blocks into readable fallback captions", async () => {
+    const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+    const origFetch = global.fetch;
+    global.fetch = jest.fn(async () => ({ ok: false, text: async () => "" })) as unknown as typeof fetch;
+
+    try {
+      const base = fx("explainer.expanded.preview-ready");
+      const longParagraph =
+        "Fractions name equal parts of one whole bar. Compare halves and fourths by checking the size of each piece. Fewer equal pieces means each piece is bigger.";
+      const readyDesc = {
+        ...base,
+        durationSec: 60,
+        render: { status: "ready", pending: false, narration: "synthetic_voice" },
+        playbackMode: "encoded_video",
+        transcript: [{ sceneId: "s1", label: "Intro", startMs: 0, text: longParagraph }],
+        media: [
+          {
+            kind: "mp4",
+            renditionId: "11111111-1111-4111-8111-111111111111",
+            endpoint: "/api/learning/lesson-shell/sess/explainer/media/11111111-1111-4111-8111-111111111111",
+            durationMs: 60_000,
+          },
+        ],
+      };
+
+      (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: readyDesc });
+      render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+      await act(async () => {
+        fireEvent.press(screen.getByRole("button"));
+      });
+
+      const collectText = (node: unknown): string => {
+        if (typeof node === "string") return node;
+        if (Array.isArray(node)) return node.map(collectText).join(" ");
+        if (node && typeof node === "object" && "children" in node) {
+          return collectText((node as { children: unknown }).children);
+        }
+        return "";
+      };
+
+      const captionBox = screen.getByTestId("explainer-video-captions");
+      const firstCaptionText = collectText(captionBox).replace(/\s+/g, " ").trim();
+      expect(firstCaptionText).toContain("Fractions name equal parts of one whole bar.");
+      // Must NOT dump the entire multi-sentence paragraph into the caption overlay at once.
+      expect(firstCaptionText).not.toContain("Fewer equal pieces means each piece is bigger.");
+
+      // Advancing playhead advances to the later caption chunk.
+      const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+        __emit: (event: string, payload?: unknown) => void;
+      };
+      act(() => {
+        player.__emit("timeUpdate", { currentTime: 50 });
+      });
+      const lateCaptionText = collectText(screen.getByTestId("explainer-video-captions")).replace(/\s+/g, " ").trim();
+      expect(lateCaptionText).toContain("Fewer equal pieces means each piece is bigger.");
+    } finally {
+      global.fetch = origFetch;
+    }
+  });
 });
+

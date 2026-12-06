@@ -1,12 +1,15 @@
 # Personalized Lesson Explainer native video (AG2 / EX6; ADR 0017):
 # sign in → open a tutor lesson → verify no autoplay on offer → tap Watch
-# preview → verify native video player mounts with accessible controls and
-# captions on by default → toggle captions / speed / skip → verify the lesson
-# is STILL startable.
+# preview → require the native encoded video player AND its first rendered
+# native video frame (storyboard fallback MUST fail this flow) → verify
+# accessible controls and captions on by default → toggle captions / speed /
+# skip → verify the lesson is STILL startable.
 #
-# Requires AIVO_FEATURE_LESSON_EXPLAINERS=true and a ready encoded rendition
-# (deterministic_video) on the environment under test; tag-filtered so
-# always-on suites remain unchanged when the flag is dark.
+# Environment prerequisite (seeded in staging fixture harness outside
+# apps/mobile/**): AIVO_FEATURE_LESSON_EXPLAINERS=true and a ready encoded
+# `deterministic_video` rendition (`mp4` + `captions`) for the lesson opened
+# by ${MAESTRO_LESSON_TUTOR_SLUG}. Tag-filtered (`flag-gated`) so always-on
+# suites remain unchanged when the flag is dark.
 appId: com.aivo.mobile
 name: lesson-explainer-video
 tags:
@@ -39,7 +42,6 @@ tags:
       id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     direction: DOWN
     timeout: 20000
-    centerElement: true
 - runFlow:
     file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
@@ -69,27 +71,31 @@ tags:
     visible:
       id: "explainer-playing-surface"
     timeout: 15000
-# Native video controls (48 dp, ScanTarget) when a ready rendition is served.
-- runFlow:
-    when:
-      visible:
-        id: "explainer-encoded-video"
-    commands:
-      - assertVisible:
-          id: "explainer-video-play-toggle"
-      - assertVisible:
-          id: "explainer-video-replay10"
-      - assertVisible:
-          id: "explainer-video-captions-toggle"
-      - assertVisible:
-          id: "explainer-video-speed"
-      - tapOn:
-          id: "explainer-video-speed"
-      - tapOn:
-          id: "explainer-video-captions-toggle"
-      - tapOn:
-          id: "explainer-video-captions-toggle"
-# Persistent skip works in one tap in both video and storyboard modes.
+# Require the native encoded-video player AND its first decoded video frame
+# (`VideoView.onFirstFrameRender`). A storyboard fallback MUST fail here.
+- extendedWaitUntil:
+    visible:
+      id: "explainer-encoded-video"
+    timeout: 20000
+- extendedWaitUntil:
+    visible:
+      id: "explainer-video-first-frame"
+    timeout: 20000
+- assertVisible:
+    id: "explainer-video-play-toggle"
+- assertVisible:
+    id: "explainer-video-replay10"
+- assertVisible:
+    id: "explainer-video-captions-toggle"
+- assertVisible:
+    id: "explainer-video-speed"
+- tapOn:
+    id: "explainer-video-speed"
+- tapOn:
+    id: "explainer-video-captions-toggle"
+- tapOn:
+    id: "explainer-video-captions-toggle"
+# Persistent skip works in one tap while native video is playing.
 - tapOn:
     id: "explainer-skip-persistent"
 - assertVisible: "Preview available anytime"

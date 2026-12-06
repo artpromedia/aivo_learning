@@ -14,7 +14,7 @@ import {
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
-import { pickCaptionsRendition, pickPlayableVideoRendition } from "@mobile/lib/webvtt";
+import { buildTimedFallbackCues, pickCaptionsRendition, pickPlayableVideoRendition } from "@mobile/lib/webvtt";
 import { ExplainerVideoPlayerNative } from "./ExplainerVideoPlayerNative";
 
 /**
@@ -151,17 +151,51 @@ export function ExpandedExplanationNative({
   const [seekRequest, setSeekRequest] = React.useState<{ ms: number; seq: number } | null>(null);
   const [pollTick, setPollTick] = React.useState(0);
   const polls = React.useRef(0);
+  const mountedRef = React.useRef(true);
+  const requestSeqRef = React.useRef(0);
+
+  React.useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestSeqRef.current += 1;
+    };
+  }, []);
+
+  // Reset local state and invalidate any in-flight request whenever the target
+  // session, purpose, or focus step changes so stale responses never overwrite.
+  React.useEffect(() => {
+    requestSeqRef.current += 1;
+    polls.current = 0;
+    setPhase("offer");
+    setDesc(null);
+    setSectionIdx(0);
+    setShowTranscript(false);
+    setMediaFailed(false);
+    setSeekRequest(null);
+    setPollTick(0);
+  }, [sessionId, purpose, focusStepId]);
 
   const open = async () => {
+    const seq = ++requestSeqRef.current;
     setPhase("loading");
     setMediaFailed(false);
     polls.current = 0;
     setPollTick(0);
-    const res = await requestExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
-    if (res.status === "success" && res.data) {
-      setDesc(res.data);
-      setPhase("open");
-    } else setPhase("error");
+    try {
+      const res = await requestExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
+      if (!mountedRef.current || requestSeqRef.current !== seq) return;
+      if (res.status === "success" && res.data) {
+        setDesc(res.data);
+        setSectionIdx(0);
+        setPhase("open");
+      } else {
+        setPhase("error");
+      }
+    } catch {
+      if (!mountedRef.current || requestSeqRef.current !== seq) return;
+      setPhase("error");
+    }
   };
 
   React.useEffect(() => {
@@ -170,20 +204,21 @@ export function ExpandedExplanationNative({
       return;
     }
     let cancelled = false;
+    const pollSeq = requestSeqRef.current;
     const id = setTimeout(async () => {
       polls.current += 1;
       try {
         const res = await getExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
-        if (cancelled) return;
+        if (cancelled || !mountedRef.current || requestSeqRef.current !== pollSeq) return;
         if (res.status === "success" && res.data) {
           setDesc(res.data);
           return;
         }
       } catch {
-        if (cancelled) return;
+        if (cancelled || !mountedRef.current || requestSeqRef.current !== pollSeq) return;
       }
       // Transient poll failure: schedule the next bounded retry instead of stalling.
-      if (!cancelled && polls.current < EXPANDED_MAX_POLLS) {
+      if (!cancelled && mountedRef.current && requestSeqRef.current === pollSeq && polls.current < EXPANDED_MAX_POLLS) {
         setPollTick((n) => n + 1);
       }
     }, EXPANDED_POLL_MS);
@@ -235,15 +270,9 @@ export function ExpandedExplanationNative({
   const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
   const durationSec = videoRendition?.durationMs ? videoRendition.durationMs / 1000 : desc.durationSec;
   const durationMs = videoRendition?.durationMs ?? (desc.durationSec ? desc.durationSec * 1000 : 180_000);
-  // Fallback captions derived from the server transcript so captions stay visible
-  // even when the WebVTT track is absent, slow, or fails to load.
-  const fallbackCues = transcript
-    .filter((b) => Boolean(b.text?.trim()))
-    .map((b, i, arr) => ({
-      startMs: b.startMs,
-      endMs: Math.max(b.startMs + 1500, arr[i + 1]?.startMs ?? durationMs),
-      text: b.text,
-    }));
+  // Short, timed fallback captions derived from the server transcript so captions
+  // stay readable (≤2 lines) even when the WebVTT track is absent, slow, or fails.
+  const fallbackCues = buildTimedFallbackCues(transcript, durationMs, largeText ? 48 : 56);
 
   return (
     <View testID="expanded-explanation" style={st.panel}>

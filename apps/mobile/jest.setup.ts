@@ -130,7 +130,11 @@ jest.mock("expo-video", () => {
     return ref.current;
   });
   const VideoView = (props: Record<string, unknown>) =>
-    React.createElement(View, { testID: props.testID ?? "expo-video-view", style: props.style });
+    React.createElement(View, {
+      testID: props.testID ?? "expo-video-view",
+      style: props.style,
+      onFirstFrameRender: props.onFirstFrameRender,
+    });
   return { useVideoPlayer, VideoView };
 });
 

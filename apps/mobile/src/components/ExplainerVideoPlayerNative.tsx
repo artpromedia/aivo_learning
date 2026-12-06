@@ -115,18 +115,24 @@ export function ExplainerVideoPlayerNative({
   const t = useTranslations("learner.lesson.explainer");
   const { width } = useWindowDimensions();
 
-  const clampedInitialMs = Math.max(0, Math.min(Math.max(1000, durationMs), initialPlayheadMs));
-  const [playing, setPlaying] = React.useState(autoStart);
+  const safeDurationMs = Math.max(1000, durationMs);
+  const maxInitialMs = safeDurationMs > 1000 ? safeDurationMs - 1000 : 0;
+  const clampedInitialMs = Math.max(0, Math.min(maxInitialMs, initialPlayheadMs));
+  // Learner playback intent is updated ONLY by explicit learner actions (or
+  // completion), never overwritten by native buffering pauses.
+  const [desiredPlaying, setDesiredPlaying] = React.useState(autoStart);
+  const [buffering, setBuffering] = React.useState(false);
+  const [firstFrameRendered, setFirstFrameRendered] = React.useState(false);
   const [playheadMs, setPlayheadMs] = React.useState(clampedInitialMs);
-  const [totalMs, setTotalMs] = React.useState(Math.max(1000, durationMs));
+  const [totalMs, setTotalMs] = React.useState(safeDurationMs);
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
   const [vttCues, setVttCues] = React.useState<WebVttCue[] | null>(null);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
-  const playingRef = React.useRef(playing);
-  playingRef.current = playing;
+  const desiredPlayingRef = React.useRef(desiredPlaying);
+  desiredPlayingRef.current = desiredPlaying;
   const playheadMsRef = React.useRef(playheadMs);
   playheadMsRef.current = playheadMs;
   const totalMsRef = React.useRef(totalMs);
@@ -147,6 +153,10 @@ export function ExplainerVideoPlayerNative({
   React.useEffect(() => {
     setTotalMs(Math.max(1000, durationMs));
   }, [durationMs]);
+
+  React.useEffect(() => {
+    setFirstFrameRendered(false);
+  }, [videoUrl]);
 
   const source = React.useMemo(() => {
     const rawHeaders = authHeaders() as Record<string, string | undefined>;
@@ -190,30 +200,43 @@ export function ExplainerVideoPlayerNative({
       player.addListener("timeUpdate", ({ currentTime }) => {
         if (typeof currentTime === "number" && Number.isFinite(currentTime)) {
           const nextMs = Math.max(0, Math.round(currentTime * 1000));
+          playheadMsRef.current = nextMs;
           setPlayheadMs(nextMs);
-          onPlaybackStateChangeRef.current?.(playingRef.current, nextMs);
+          onPlaybackStateChangeRef.current?.(desiredPlayingRef.current, nextMs);
         }
         if (typeof player.duration === "number" && Number.isFinite(player.duration) && player.duration > 0) {
           setTotalMs(Math.round(player.duration * 1000));
         }
       }),
       player.addListener("playingChange", ({ isPlaying }) => {
-        const nextPlaying = Boolean(isPlaying);
-        setPlaying(nextPlaying);
-        onPlaybackStateChangeRef.current?.(nextPlaying, playheadMsRef.current);
+        const nativePlaying = Boolean(isPlaying);
+        if (nativePlaying) {
+          setBuffering(false);
+        } else if (desiredPlayingRef.current && !doneRef.current) {
+          // Transient native stall/buffering while the learner wants playback:
+          // surface buffering state without overwriting learner play intent.
+          setBuffering(true);
+        }
       }),
       player.addListener("statusChange", ({ status }) => {
         if (status === "error" && !erroredRef.current) {
           erroredRef.current = true;
           onErrorRef.current();
+        } else if (status === "loading" && desiredPlayingRef.current && !doneRef.current) {
+          setBuffering(true);
+        } else if (status === "readyToPlay") {
+          setBuffering(false);
         }
       }),
       player.addListener("playToEnd", () => {
         if (doneRef.current) return;
         doneRef.current = true;
+        desiredPlayingRef.current = false;
         setDone(true);
-        setPlaying(false);
+        setDesiredPlaying(false);
+        setBuffering(false);
         const endMs = Math.max(playheadMsRef.current, totalMsRef.current);
+        playheadMsRef.current = endMs;
         setPlayheadMs(endMs);
         onPlaybackStateChangeRef.current?.(false, endMs);
         onCompleteRef.current?.({
@@ -263,7 +286,7 @@ export function ExplainerVideoPlayerNative({
       }
       playheadMsRef.current = clamped;
       setPlayheadMs(clamped);
-      onPlaybackStateChangeRef.current?.(playingRef.current, clamped);
+      onPlaybackStateChangeRef.current?.(desiredPlayingRef.current, clamped);
       if (clamped < totalMsRef.current && doneRef.current) {
         doneRef.current = false;
         setDone(false);
@@ -280,7 +303,7 @@ export function ExplainerVideoPlayerNative({
   }, [seekRequest, seekTo]);
 
   const togglePlay = React.useCallback(() => {
-    setPlaying((was) => {
+    setDesiredPlaying((was) => {
       const next = !was;
       let nextMs = playheadMsRef.current;
       try {
@@ -296,11 +319,12 @@ export function ExplainerVideoPlayerNative({
           player.play();
         } else {
           player.pause();
+          setBuffering(false);
         }
       } catch {
         // Ignore if player is releasing.
       }
-      playingRef.current = next;
+      desiredPlayingRef.current = next;
       onPlaybackStateChangeRef.current?.(next, nextMs);
       onEvent?.(next ? "explainer_played" : "explainer_paused", {
         positionBucket: Math.floor(nextMs / 5000) * 5,
@@ -336,7 +360,7 @@ export function ExplainerVideoPlayerNative({
     } catch {
       // Ignore if player is releasing.
     }
-    onSkip(playingRef.current && !done ? "playing" : "paused", Math.floor(playheadMsRef.current / 5000) * 5);
+    onSkip(desiredPlayingRef.current && !done ? "playing" : "paused", Math.floor(playheadMsRef.current / 5000) * 5);
   }, [done, onSkip, player]);
 
   const activeCues = vttCues ?? fallbackCues;
@@ -374,18 +398,30 @@ export function ExplainerVideoPlayerNative({
 
       {/* ---- 16:9 native video stage with WebVTT caption overlay ---- */}
       <View style={[s.stage, { height: stageHeight, backgroundColor: EXPLAINER.fieldTo }]}>
-        <VideoView
-          testID="explainer-native-video-view"
-          player={player}
-          nativeControls={false}
-          contentFit="contain"
-          allowsPictureInPicture={false}
+        <View
+          testID={firstFrameRendered ? "explainer-video-first-frame" : undefined}
+          collapsable={false}
           style={StyleSheet.absoluteFill}
-        />
-        {!playing && !done ? (
+        >
+          <VideoView
+            testID="explainer-native-video-view"
+            player={player}
+            nativeControls={false}
+            contentFit="contain"
+            allowsPictureInPicture={false}
+            onFirstFrameRender={() => {
+              setFirstFrameRendered(true);
+              setBuffering(false);
+            }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+        {!desiredPlaying && !done ? (
           <View style={s.pausedOverlay} pointerEvents="none">
             <Text style={s.pausedText}>{t("pausedLine")}</Text>
           </View>
+        ) : buffering && !done ? (
+          <View style={s.pausedOverlay} pointerEvents="none" testID="explainer-video-buffering" />
         ) : null}
         {captionLines.length > 0 ? (
           <View style={s.captionWrap} pointerEvents="none" testID="explainer-video-captions">
@@ -402,16 +438,16 @@ export function ExplainerVideoPlayerNative({
 
       {/* ---- 48 dp accessible controls: play · -10s · ±5s adjustable seek · CC · speed ---- */}
       <View style={s.controlsRow}>
-        <ScanTarget onActivate={togglePlay} label={playing ? t("pause") : t("play")} radius={999}>
+        <ScanTarget onActivate={togglePlay} label={desiredPlaying ? t("pause") : t("play")} radius={999}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={playing ? t("pause") : t("play")}
-            accessibilityState={{ selected: playing }}
+            accessibilityLabel={desiredPlaying ? t("pause") : t("play")}
+            accessibilityState={{ selected: desiredPlaying }}
             onPress={togglePlay}
             testID="explainer-video-play-toggle"
             style={[s.playBtn, { backgroundColor: accentColor }]}
           >
-            <Text style={s.playBtnText}>{playing ? "❚❚" : "▶"}</Text>
+            <Text style={s.playBtnText}>{desiredPlaying ? "❚❚" : "▶"}</Text>
           </Pressable>
         </ScanTarget>
         <ScanTarget onActivate={() => seekTo(playheadMsRef.current - 10_000, "replay10")} label={t("replay10")} radius={999}>

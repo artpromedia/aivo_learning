@@ -689,4 +689,104 @@ test("AG2 P1: pausing offline storyboard then reconnecting keeps native video pa
   }
 });
 
+test("AG2 P2: native buffering pause does not overwrite learner play intent or mount fallback paused", () => {
+  const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+
+  try {
+    const h = handlers();
+    const readyDesc = buildDescriptor({
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: READY_MEDIA,
+    });
+
+    const view = render(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+      __emit: (event: string, payload?: unknown) => void;
+    };
+
+    // Native decoder stalls while buffering -> emits playingChange(false).
+    act(() => {
+      player.__emit("playingChange", { isPlaying: false });
+    });
+    expect(screen.queryByText("Paused, take your time")).toBeNull();
+    expect(screen.getByTestId("explainer-video-buffering")).toBeTruthy();
+
+    // Network drops while buffering -> storyboard fallback must mount PLAYING, not paused.
+    useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+    view.rerender(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+    expect(screen.queryByText("Paused, take your time")).toBeNull();
+    expect(speak).toHaveBeenCalled();
+    view.unmount();
+  } finally {
+    useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+  }
+});
+
+test("AG2 P2: falling back from a longer video to a shorter storyboard does not fire onComplete on mount", () => {
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  const h = handlers();
+  const baseDesc = buildDescriptor();
+  const longerDurationMs = baseDesc.script!.totalDurationMs + 45_000;
+  const readyDesc = buildDescriptor({
+    render: { status: "ready", pending: false, narration: "synthetic_voice" },
+    playbackMode: "encoded_video",
+    media: [
+      { ...READY_MEDIA![0], durationMs: longerDurationMs },
+      READY_MEDIA![1],
+    ],
+  });
+
+  const view = render(
+    <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+    __emit: (event: string, payload?: unknown) => void;
+  };
+
+  // Advance video past the storyboard's totalDurationMs, pause, then hit a video error.
+  act(() => {
+    player.__emit("timeUpdate", { currentTime: (baseDesc.script!.totalDurationMs + 15_000) / 1000 });
+  });
+  fireEvent.press(screen.getByTestId("explainer-video-play-toggle"));
+  act(() => {
+    player.__emit("statusChange", { status: "error", error: { message: "mid-stream error" } });
+  });
+
+  // Fallback storyboard mounts paused and strictly below totalDurationMs — must NOT auto-complete.
+  expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+  expect(h.onComplete).not.toHaveBeenCalled();
+  expect(screen.getByText("Paused, take your time")).toBeTruthy();
+  view.unmount();
+});
+
+test("AG2: exposes explainer-video-first-frame only after VideoView emits onFirstFrameRender", () => {
+  const h = handlers();
+  const readyDesc = buildDescriptor({
+    render: { status: "ready", pending: false, narration: "synthetic_voice" },
+    playbackMode: "encoded_video",
+    media: READY_MEDIA,
+  });
+
+  const view = render(
+    <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  expect(screen.queryByTestId("explainer-video-first-frame")).toBeNull();
+
+  const videoView = screen.getByTestId("explainer-native-video-view");
+  act(() => {
+    (videoView.props.onFirstFrameRender as () => void)();
+  });
+  expect(screen.getByTestId("explainer-video-first-frame")).toBeTruthy();
+  view.unmount();
+});
+
+
 

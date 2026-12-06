@@ -401,8 +401,10 @@ function ExplainerPlayerNative({
   const { width } = useWindowDimensions();
   const reducedMotion = useOsReducedMotion() || reducedMotionPref;
   const total = script.totalDurationMs;
+  const maxInitialMs = total > 1000 ? total - 1000 : Math.max(0, total - 1);
+  const clampedInitialMs = total > 0 ? Math.max(0, Math.min(maxInitialMs, initialPlayheadMs)) : 0;
   const [playing, setPlaying] = React.useState(initialPlaying);
-  const [playheadMs, setPlayheadMs] = React.useState(Math.max(0, Math.min(total, initialPlayheadMs)));
+  const [playheadMs, setPlayheadMs] = React.useState(clampedInitialMs);
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
@@ -445,7 +447,7 @@ function ExplainerPlayerNative({
   const captionsOnRef = React.useRef(captionsOn);
   captionsOnRef.current = captionsOn;
   React.useEffect(() => {
-    if (done || playheadMs < total) return;
+    if (done || total <= 0 || !playing || playheadMs < total) return;
     doneRef.current = true;
     setDone(true);
     setPlaying(false);
@@ -453,7 +455,7 @@ function ExplainerPlayerNative({
     onPlaybackStateChangeRef.current?.(false, total);
     onComplete({ watchedPct: 100, speedUsed: speedRef.current, captionsOn: captionsOnRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playheadMs, total, done]);
+  }, [playheadMs, total, done, playing]);
 
   // One utterance per cue; leaving the screen stops narration (the caller
   // unmounts this player and TutorStage stops speech on unmount too).

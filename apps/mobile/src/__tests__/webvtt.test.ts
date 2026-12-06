@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildTimedFallbackCues,
   isAuthorizedExplainerMediaEndpoint,
   parseWebVtt,
   pickCaptionsRendition,
@@ -68,5 +69,34 @@ describe("webvtt parser and explainer rendition pickers (AG2 / EX6)", () => {
     assert.equal(isAuthorizedExplainerMediaEndpoint("https://evil.example/video.mp4"), false);
     assert.equal(pickPlayableVideoRendition(media as never)?.renditionId, "hd-1");
     assert.equal(pickCaptionsRendition(media as never)?.renditionId, "cap-1");
+  });
+
+  it("splits multi-sentence transcript blocks into readable, monotonic timed fallback cues", () => {
+    const cues = buildTimedFallbackCues(
+      [
+        {
+          startMs: 0,
+          text: "First we split the bar into two equal halves. Next we compare one half against one fourth so the bigger piece is clear.",
+        },
+        {
+          startMs: 30_000,
+          text: "Now try one step on your own.",
+        },
+      ],
+      45_000,
+      54,
+    );
+
+    assert.ok(cues.length >= 4, `expected at least 4 chunked cues, got ${cues.length}`);
+    for (let i = 0; i < cues.length; i += 1) {
+      assert.ok(cues[i].text.length <= 54, `cue ${i} too long: "${cues[i].text}"`);
+      assert.ok(cues[i].endMs - cues[i].startMs >= 1200, `cue ${i} shorter than 1.2s`);
+      if (i > 0) {
+        assert.ok(cues[i].startMs >= cues[i - 1].endMs, `cue ${i} overlaps cue ${i - 1}`);
+      }
+    }
+    assert.equal(vttCueAt(cues, 0)?.text, cues[0].text);
+    assert.notEqual(vttCueAt(cues, 20_000)?.text, cues[0].text);
+    assert.equal(vttCueAt(cues, 31_000)?.text, "Now try one step on your own.");
   });
 });
