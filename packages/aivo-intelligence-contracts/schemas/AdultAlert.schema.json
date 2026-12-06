@@ -14,6 +14,8 @@
           "type": "string",
           "enum": [
             "get_my_adult",
+            "need_help",
+            "pin_help",
             "break",
             "too_hard",
             "too_loud",

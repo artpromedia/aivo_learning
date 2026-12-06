@@ -254,6 +254,8 @@
     ],
     "adultAlertReasons": [
       "get_my_adult",
+      "need_help",
+      "pin_help",
       "break",
       "too_hard",
       "too_loud",
@@ -318,6 +320,8 @@
     "reducedChoicesLoad": 3,
     "adultAlertDefaultUrgency": {
       "get_my_adult": "immediate",
+      "need_help": "soon",
+      "pin_help": "immediate",
       "break": "soon",
       "too_hard": "soon",
       "too_loud": "soon",

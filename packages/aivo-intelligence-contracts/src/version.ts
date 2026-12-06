@@ -32,8 +32,9 @@
  * fixtures/learner-safety-lexicon.json, replies that never claim an adult
  * was told, and crisis resources only from verified rows. Its result gains
  * fields and its replies change; the version 1 pattern and reply stay
- * exported, deprecated, until their last callers move. Every 1.7.0 shape is
- * unchanged.
+ * exported, deprecated, until their last callers move. AdultAlert's reasons
+ * include `need_help` and `pin_help`, which the learner surface already sent.
+ * Every 1.7.0 shape is unchanged.
  *
  * 1.7.0 (additive, BK-F3 placement areas — docs/assessment/four-area-discovery/
  * bk-f3-discovery-areas-design.md): family-learning-profile/2.1 = 2.0 plus

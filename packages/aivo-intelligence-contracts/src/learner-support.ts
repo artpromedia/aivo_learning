@@ -955,6 +955,8 @@ export function trialEvidenceKind(trial: Pick<TrialRecord, "source" | "promptLev
 
 export const ADULT_ALERT_REASONS = [
   "get_my_adult",
+  "need_help",
+  "pin_help",
   "break",
   "too_hard",
   "too_loud",
@@ -1008,9 +1010,14 @@ export interface AdultAlert {
 /**
  * Default urgency by reason (D7). "Too loud", "break" and "quiet" rank below
  * "Get my adult". The server may raise an urgency; it never lowers one.
+ * `need_help` (the learner's help button) and `pin_help` (a learner locked
+ * out at the sign-in PIN) are the two reasons the learner surface sent
+ * before this contract existed.
  */
 export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, AdultAlertUrgency>> = {
   get_my_adult: "immediate",
+  need_help: "soon",
+  pin_help: "immediate",
   break: "soon",
   too_hard: "soon",
   too_loud: "soon",

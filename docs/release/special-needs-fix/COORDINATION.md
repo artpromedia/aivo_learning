@@ -764,6 +764,8 @@ Source: `packages/aivo-intelligence-contracts/src/learner-support.ts`.
 ```ts
 export const ADULT_ALERT_REASONS = [
   "get_my_adult",
+  "need_help",
+  "pin_help",
   "break",
   "too_hard",
   "too_loud",
@@ -812,9 +814,14 @@ export interface AdultAlert {
 /**
  * Default urgency by reason (D7). "Too loud", "break" and "quiet" rank below
  * "Get my adult". The server may raise an urgency; it never lowers one.
+ * `need_help` (the learner's help button) and `pin_help` (a learner locked
+ * out at the sign-in PIN) are the two reasons the learner surface sent
+ * before this contract existed.
  */
 export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, AdultAlertUrgency>> = {
   get_my_adult: "immediate",
+  need_help: "soon",
+  pin_help: "immediate",
   break: "soon",
   too_hard: "soon",
   too_loud: "soon",
@@ -1534,5 +1541,13 @@ Commits: `e6163791` is CC1 (its row now carries the SHA). The CC12 follow-up com
 Ran: `packages/ui-state-contracts` tests, 57 passed. tutor-svc full suite with this fix in place: `ix03-contract-answer-withholding.test.ts` passes (see the CC1 entry for the totals).
 Relied on: nothing outside this commit.
 For Devin: nothing to change for ix03. The CC12 item in `tests/homework-governed-safety.test.ts` and the CC1 item in `tests/tutor-session-route.test.ts` remain yours.
+Requests: none.
+Open questions: none.
+
+### Claude Code, 2026-12-06 01:00 UTC, wave 1 / CC0 follow-up (AdultAlert reasons)
+**`ADULT_ALERT_REASONS` now includes `need_help` and `pin_help`.** The learner surface sent both before Phase 0, and Phase 0 left them out. Defaults: `need_help` is `soon`, `pin_help` is `immediate`. Contract version stays 1.8.0 (unreleased, additive).
+Commits: the commit that adds this entry, `fix(special-needs): AdultAlert keeps need_help and pin_help (CC0 follow-up)`.
+Ran: `@aivo/aivo-intelligence-contracts` vitest, 36 files, 1169 passed; `schemas:check` and `fixtures:check` in sync; the Contracts block regenerated.
+For Devin (DV1): when you adopt the contract names, map your urgencies as `high` to `immediate`, and `normal` and `low` to `soon`. That keeps every reason at or above its default (the server may raise an urgency, never lower one). Your recipient role `teacher` is `supervising_teacher` in the contract. DB-07 stores the contract names.
 Requests: none.
 Open questions: none.
