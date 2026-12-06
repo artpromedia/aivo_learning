@@ -7,6 +7,7 @@ from ..prompts.tutor_personas import (
     TUTOR_PERSONAS,
     tutor_adaptation,
 )
+from .content_exclusions import build_content_exclusions_block
 from .injection_guard import detect_prompt_injection
 from .learner_history import learner_history_guidance
 from .lesson_shell_activities import (
@@ -608,6 +609,10 @@ def build_tutor_system_prompt(
     )
     if access_plan_block:
         layer2_parts.append(access_plan_block)
+
+    exclusions_block = build_content_exclusions_block(brain_context.get("support_context"))
+    if exclusions_block:
+        layer2_parts.append(f"\n{exclusions_block}")
 
     # The language directive is appended last so it is the most recent
     # instruction the model sees before generating — this maximises
@@ -1325,6 +1330,10 @@ Never reference real children or specific personal situations."""
     access_plan_block = _build_access_plan_block(access_plan, support_context)
     if access_plan_block:
         system_prompt += f"\n{access_plan_block}"
+
+    exclusions_block = build_content_exclusions_block(support_context)
+    if exclusions_block:
+        system_prompt += f"\n\n{exclusions_block}"
 
     curriculum_block = _build_curriculum_grounding_block(curriculum_context)
     if curriculum_block:

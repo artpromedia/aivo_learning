@@ -55,6 +55,15 @@ test("LJ WS2 crosswalk covers every caregiver item with either a consumer or an 
   );
 });
 
+test("each role has the same closed frustration trigger choices", () => {
+  for (const role of ALL_ROLES) {
+    const question = roleInstrument(role, "Maya").find((section) => section.key === "attention")
+      ?.questions.find((item) => item.id === "REG-04");
+    assert.equal(question?.type, "multi");
+    assert.deepEqual(question.opts, ["Loud sounds", "Waiting", "Changes in routine", "Too many choices", "Being rushed"]);
+  }
+});
+
 test("LJ WS2 B-09: Counseling maps to canonical sel instead of other", () => {
   assert.equal(THERAPY_DISCIPLINE_CANONICAL.Counseling, "sel");
 });

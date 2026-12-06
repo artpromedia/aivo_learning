@@ -5,7 +5,7 @@
  * with the old whole-row select still verifies under explicit selection.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { eq, getTableColumns } from "drizzle-orm";
+import { eq, getTableColumns, sql } from "drizzle-orm";
 import * as dbModule from "@aivo/db";
 import { createDb, spedGoals, spedIepPlans, spedIepVersions, spedObjectives, type Database } from "@aivo/db";
 import { contentHashOf } from "./canonical-json.js";
@@ -110,11 +110,47 @@ describe("version content hash on real Postgres", () => {
       .insert(spedObjectives)
       .values({ ...scope, goalId: goal!.id, statement: "Read 65 wcpm.", sequence: 1, criterion: "65 wcpm twice" });
 
-    // The pre-DV6 whole-row hash, as stored on versions signed before this change.
-    const whole = async (t: typeof spedGoals | typeof spedObjectives) =>
-      db!.select().from(t as never).where(eq((t as typeof spedGoals).versionId, versionId));
-    const legacy = await assembleVersionContent(db, versionId);
-    const legacyWholeRows = { ...legacy, goals: await whole(spedGoals), objectives: await whole(spedObjectives) };
-    expect(await computeVersionContentHash(db, versionId)).toBe(contentHashOf(legacyWholeRows));
+    // Reproduce the whole-row hash over the columns that existed when
+    // signatures were made, regardless of which later migrations are applied.
+    const legacy = {
+      ...await assembleVersionContent(db, versionId),
+      goals: await db.select(pickColumns(spedGoals, VERSION_CONTENT_COLUMNS.spedGoals) as Pick<
+        typeof spedGoals, (typeof VERSION_CONTENT_COLUMNS.spedGoals)[number]
+      >)
+        .from(spedGoals).where(eq(spedGoals.versionId, versionId)),
+      objectives: await db.select(pickColumns(spedObjectives, VERSION_CONTENT_COLUMNS.spedObjectives) as Pick<
+        typeof spedObjectives, (typeof VERSION_CONTENT_COLUMNS.spedObjectives)[number]
+      >)
+        .from(spedObjectives).where(eq(spedObjectives.versionId, versionId)),
+    };
+    const priorHash = contentHashOf(legacy);
+    expect(await computeVersionContentHash(db, versionId)).toBe(priorHash);
+
+    await db.transaction(async (tx) => {
+      // Shadow only this connection's objective table to exercise both
+      // schemas without changing shared tables or signed rows.
+      await tx.execute(sql`CREATE TEMP TABLE sped_objectives ON COMMIT DROP AS
+        SELECT * FROM ${spedObjectives} WHERE ${spedObjectives.versionId} = ${versionId}`);
+      await tx.execute(sql`ALTER TABLE pg_temp.sped_objectives
+        DROP COLUMN IF EXISTS skill_refs, DROP COLUMN IF EXISTS standard_refs`);
+      expect(await computeVersionContentHash(tx, versionId)).toBe(priorHash);
+
+      await tx.execute(sql`ALTER TABLE pg_temp.sped_objectives
+        ADD COLUMN skill_refs jsonb NOT NULL DEFAULT '[]'::jsonb,
+        ADD COLUMN standard_refs jsonb NOT NULL DEFAULT '[]'::jsonb`);
+      expect(await computeVersionContentHash(tx, versionId)).toBe(priorHash);
+
+      const skillRefs = [{ skillId: "fluency" }];
+      const standardRefs = [{ framework: "CCSS", code: "RF.3.4" }];
+      await tx.execute(sql`UPDATE pg_temp.sped_objectives SET skill_refs = ${JSON.stringify(skillRefs)}::jsonb`);
+      const skillOnly = contentHashOf({ ...legacy, objectives: [{ ...legacy.objectives[0], skillRefs }] });
+      expect(skillOnly).not.toBe(priorHash);
+      expect(await computeVersionContentHash(tx, versionId)).toBe(skillOnly);
+
+      await tx.execute(sql`UPDATE pg_temp.sped_objectives SET standard_refs = ${JSON.stringify(standardRefs)}::jsonb`);
+      const withLinks = contentHashOf({ ...legacy, objectives: [{ ...legacy.objectives[0], skillRefs, standardRefs }] });
+      expect(withLinks).not.toBe(skillOnly);
+      expect(await computeVersionContentHash(tx, versionId)).toBe(withLinks);
+    });
   });
 });

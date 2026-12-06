@@ -365,6 +365,10 @@ export const spedObjectives = pgTable(
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),
     ...spedMigrationProvenance(),
+    /** [{skillGraphId, skillId}] explicit skill-graph links, as on goals (DB-11, 0496). */
+    skillRefs: jsonb("skill_refs").notNull().default([]),
+    /** [{framework, code, description?}] explicit standard links, as on goals (DB-11, 0496). */
+    standardRefs: jsonb("standard_refs").notNull().default([]),
   },
   (t) => [
     index("sped_objectives_goal_idx").on(t.goalId, t.sequence),

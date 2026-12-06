@@ -1,2 +1,2 @@
 export { StudioAccessRegion } from './StudioAccessRegion';
-export { CommunicationBoard, StudioCommunicationContext } from './CommunicationBoard';
+export { CommunicationBoard, StudioCommunicationContext, type CommunicationBoardSymbol } from './CommunicationBoard';

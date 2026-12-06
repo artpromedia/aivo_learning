@@ -221,4 +221,38 @@ describe("crisis notification (D14 routing)", () => {
     const rows = await notifyCrisis(db, { tenantId: "tenant-other", learnerId: "liam", reason: "x" });
     expect(rows).toHaveLength(0);
   });
+
+  it("AG4 follow-up: dispatchAdultAlertViaFamilySvc accepts canonical supervising_teacher and school_nurse roles", async () => {
+    const { dispatchAdultAlertViaFamilySvc } = await import("../services/safety/authority");
+    process.env.FAMILY_SVC_URL = "http://family-svc.internal";
+    process.env.INTERNAL_SERVICE_KEY = "test-internal-key";
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            requestId: "req-school-1",
+            accepted: true,
+            deliveredTo: [
+              { role: "supervising_teacher", name: "Ms. Alvarez", status: "sent" },
+              { role: "school_nurse", name: "Nurse Patel", status: "sent" },
+              { role: "parent", name: "Maya", status: "failed" },
+            ],
+          }),
+          { status: 201 },
+        ),
+      ),
+    );
+    try {
+      const result = await dispatchAdultAlertViaFamilySvc({ learnerId: "liam", reason: "feel_sick" });
+      expect(result.dispatched).toBe(true);
+      expect(result.requestId).toBe("req-school-1");
+      expect(result.deliveredTo).toEqual([
+        { role: "supervising_teacher", name: "Ms. Alvarez" },
+        { role: "school_nurse", name: "Nurse Patel" },
+      ]);
+    } finally {
+      delete process.env.FAMILY_SVC_URL;
+    }
+  });
 });

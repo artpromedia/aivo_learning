@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "低刺激モード",
-        "body": "おちつきスペースを暗めにして、動きを止めるよ。",
+        "body": "オフにするまで、アプリ全体を暗くして動きを止めます。",
         "on": "低刺激モード オン",
         "off": "低刺激モード オフ",
-        "scope": "変わるのはおちつきスペースだけだよ。ぜんぶの画面を変えたいときは「わたしの学習設定」へ。"
+        "scope": "ここまたは「わたしの学習設定」でオフにするまで、今日・レッスン・スタジオ全体でオンのままになります。"
       },
       "aac": {
         "title": "〜がほしい…",
@@ -27386,7 +27386,9 @@
         "success": "ケースマネージャーを割り当てました。",
         "successCreatedPlan": "ケースマネージャーを割り当てました — この学習者の計画ヘッドを作成しました。",
         "receiptLabel": "記録済み",
-        "done": "完了"
+        "done": "完了",
+        "planTypeLabel": "計画の種類",
+        "noSchoolForPlan": "この学習者には学校が割り当てられていません。IEP・504・MTSS計画には学校が必要です。保護者は代わりにサポートプロフィールに配慮を記録します。"
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "目標を保存",
           "add": "目標を追加",
           "create": "目標を作成",
-          "cancel": "キャンセル"
+          "cancel": "キャンセル",
+          "standardsLabel": "関連する学習基準",
+          "addStandard": "+ 基準を関連付ける",
+          "noStandards": "まだ基準が関連付けられていません。",
+          "standardFrameworkLabel": "枠組み",
+          "standardCodeLabel": "基準コード",
+          "standardDescLabel": "説明（任意）",
+          "skillsLabel": "関連するスキル",
+          "addSkill": "+ スキルを関連付ける",
+          "noSkills": "まだスキルが関連付けられていません。",
+          "skillGraphLabel": "スキルグラフ",
+          "skillIdLabel": "スキルID",
+          "removeLink": "削除",
+          "objectivesRequiredLabel": "この目標には短期目標が必要です",
+          "objectivesHeading": "短期目標",
+          "addObjective": "+ 短期目標を追加",
+          "noObjectives": "短期目標はまだ記録されていません。",
+          "objectiveStatementLabel": "短期目標の内容",
+          "objectiveCriterionLabel": "達成基準",
+          "objectiveTargetDateLabel": "目標日（任意）",
+          "createObjective": "短期目標を作成",
+          "section504Notice": "セクション504計画ではIEP目標ではなく合理的配慮と教室支援を記録します。"
         },
         "review": {
           "title": "確認して提出",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "この学習者にはまだIEPプランがありません。先に学校管理者または特別支援教育リードがケースマネージャーを割り当てる必要があります。",
           "planInForce": "この学習者のIEPは発効中です。変更は新しい下書きではなく、推奨または修正を通じて行ってください。",
           "underReview": "この下書きはチームのレビュー中です。編集する前に再オープンしてください。",
-          "notAuthorized": "このIEPを編集する権限がありません。作成できるのは学習者の現在のケースマネージャーのみです。学校の特別支援教育リードに相談してください。"
+          "notAuthorized": "このIEPを編集する権限がありません。作成できるのは学習者の現在のケースマネージャーのみです。学校の特別支援教育リードに相談してください。",
+          "noGoalsOn504": "セクション504計画にIEP目標は追加できません。代わりに合理的配慮と支援を記録してください。"
+        },
+        "accommodations": {
+          "empty": "合理的配慮はまだ記録されていません",
+          "emptyBody": "下から最初の合理的配慮を追加してください。",
+          "emptyReadOnly": "このバージョンには合理的配慮が記録されていません。",
+          "unmappedBannerTitle": "未割り当ての配慮が {count} 件あります",
+          "unmappedBannerBody": "自動レッスン設定には対応していませんが、教室での手動支援として公式記録に保持されます：",
+          "unmappedBadge": "未割り当て — 教室での手動支援",
+          "nameLabel": "配慮の名称",
+          "frequencyLabel": "頻度（任意）",
+          "descriptionLabel": "詳細",
+          "contextsLabel": "場面（カンマ区切り、任意）",
+          "settingsLabel": "場所（カンマ区切り、任意）",
+          "save": "配慮を保存",
+          "add": "配慮を追加",
+          "create": "配慮を作成",
+          "remove": "削除",
+          "cancel": "キャンセル",
+          "appliedBadge": "レッスンに適用済み：{support}",
+          "suggestedBadge": "提案：適用するには確認してください — {support}",
+          "suggestedBannerBody": "提案された設定は、ケースマネージャーが確認するまで学習者のレッスンには適用されません。",
+          "declinedBadge": "却下 — 教室での手動支援",
+          "agentCheckedBadge": "エージェント確認済み",
+          "confirmAction": "確定する",
+          "declineAction": "却下する",
+          "confirmSaving": "保存中…",
+          "confirmError": "判断を保存できませんでした。IEP または 504 の授業設定を確定・却下できるのは担当ケースマネージャーのみです。"
+        },
+        "services": {
+          "empty": "支援サービスは記録されていません",
+          "emptyBody": "下から最初の支援サービスを追加してください。",
+          "emptyReadOnly": "このバージョンには支援サービスがありません。",
+          "editExistingNote": "既存のサービスの変更や終了はチームの提案・改定手続きで行います。",
+          "serviceTypeLabel": "サービス種別",
+          "categoryLabel": "区分",
+          "providerRoleLabel": "担当職種",
+          "locationLabel": "実施場所",
+          "frequencyCountLabel": "期間あたりの回数",
+          "frequencyPeriodLabel": "頻度単位",
+          "minutesLabel": "1回あたりの分数",
+          "groupSizeLabel": "グループ形態",
+          "startDateLabel": "開始日",
+          "endDateLabel": "終了日",
+          "add": "サービスを追加",
+          "create": "サービスを作成",
+          "cancel": "キャンセル"
+        },
+        "placement": {
+          "empty": "配置はまだ記録されていません",
+          "emptyBody": "下に最も制限の少ない学習環境（LRE）を記録してください。",
+          "emptyReadOnly": "このバージョンには配置が記録されていません。",
+          "descriptionLabel": "配置の説明",
+          "genEdPercentLabel": "通常学級での割合 %",
+          "lreLabel": "最も制限の少ない環境（LRE）の説明",
+          "nonparticipationLabel": "通常学級に参加しない時間の理由",
+          "save": "配置を保存",
+          "add": "配置を追加",
+          "create": "配置を作成",
+          "cancel": "キャンセル"
+        },
+        "transition": {
+          "title": "移行支援計画",
+          "learnerVoiceLabel": "学習者本人の言葉（原文のまま・読み取り専用）",
+          "postsecondaryLabel": "卒業後の目標",
+          "addGoal": "+ 卒業後の目標を追加",
+          "areaLabel": "分野（進学・就労など）",
+          "goalLabel": "目標",
+          "servicesLabel": "移行支援サービス",
+          "addService": "+ 移行支援サービスを追加",
+          "serviceLabel": "サービス",
+          "providerLabel": "担当機関（任意）",
+          "timelineLabel": "時期（任意）",
+          "coursesLabel": "履修科目（1行に1件）",
+          "ageOfMajorityLabel": "成年通知の期限（任意）",
+          "noneRecorded": "まだ記録されていません。",
+          "remove": "削除",
+          "save": "移行支援計画を保存",
+          "create": "移行支援計画を作成"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "更新",
       "adoptReviewed": "レビュー済みの項目を学校のドラフトに追加する",
       "adoptionResult": "{imported} に新しいアイテムが追加されました。 {services} サービスには、ドラフトでプロバイダー、セッション期間、および頻度が必要です。"
+    },
+    "provenance": {
+      "agentChecked": "エージェント確認済み",
+      "agentCheckedTitle": "自動エージェント実行で確認済み。専門家の署名はありません",
+      "personSigned": "人による署名済み",
+      "specialistSigned": "専門家による署名済み",
+      "unchecked": "未確認",
+      "authorship": {
+        "agent_checked": "エージェントが作成・確認しました。専門家の確認は受けていません",
+        "human": "この支援レベル向けに人が作成しました",
+        "generated_reviewed": "生成後に人が確認しました",
+        "template": "支援ヒント付きの標準テンプレート"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "時間延長",
+      "read_aloud": "読み上げ",
+      "speech_to_text": "音声入力",
+      "captions": "字幕",
+      "audio_description": "音声ガイド",
+      "large_text": "大きい文字",
+      "high_contrast": "ハイコントラスト",
+      "reduced_motion": "動きを抑える",
+      "chunking": "小分けステップ",
+      "simplified_language": "やさしい表現",
+      "visual_supports": "視覚支援",
+      "visual_schedule": "視覚スケジュール",
+      "visual_timer": "視覚タイマー",
+      "first_then": "まず・つぎボード",
+      "transition_warnings": "切り替え予告",
+      "reduced_choices": "選択肢を減らす",
+      "breaks": "定期休憩",
+      "movement_breaks": "体を動かす休憩",
+      "switch_access": "スイッチ操作",
+      "aac": "AACコミュニケーション",
+      "keyboard_input": "キーボード入力",
+      "scribe": "代筆支援",
+      "alternative_response": "代替回答方法",
+      "calculator": "電卓",
+      "manipulatives": "操作教材",
+      "graphic_organizer": "思考整理図",
+      "dyslexia_font": "読みやすいフォント",
+      "low_stimulation": "低刺激モード",
+      "confirm_before_submit": "送信前の確認",
+      "screen_reader": "スクリーンリーダー",
+      "haptic_cues": "触覚フィードバック",
+      "cvi_presentation": "CVI向け表示",
+      "speech_optional": "発話は任意",
+      "fluency_support": "吃音・流暢性支援",
+      "speech_intelligibility_support": "発音の聞き取り支援",
+      "declarative_language": "叙述的な声かけ",
+      "literal_language": "文字通りの表現"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "効果的なサポート",
               "stem": "{name}さんが落ち着いて再び集中するのに、実際に役立つサポートは？"
+            },
+            "REG-04": {
+              "label": "イライラのきっかけ",
+              "stem": "{name}さんがイライラしやすいのはどんなことですか？"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "社会",
         "arts": "芸術",
         "world_languages": "外国語",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "大きな音",
+        "waiting": "待つこと",
+        "changes_in_routine": "ルーチンの変化",
+        "too_many_choices": "選択肢が多すぎること",
+        "being_rushed": "急かされること"
       },
       "settings": {
         "home": "家庭",

@@ -2823,6 +2823,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     "THERAPIST",
     "CAREGIVER",
     "SPED_LEAD",
+    "INTERVENER",
+    "SCHOOL_NURSE",
     // Sponsor-org first-admin invites (§12.3).
     "NONPROFIT_ADMIN",
     "FOUNDATION_ADMIN",

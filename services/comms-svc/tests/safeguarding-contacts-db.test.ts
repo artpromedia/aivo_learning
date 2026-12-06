@@ -9,6 +9,9 @@ import { cleanupTenants } from "./cleanup-tenants.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 
+if (process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1" && !process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is required for safeguarding certification");
+}
 const SKIP = !process.env.DATABASE_URL ? "DATABASE_URL not set" : false;
 const CREATED_TENANTS: string[] = [];
 after(async () => {
@@ -27,7 +30,7 @@ async function seed(db: any) {
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `d14-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
   CREATED_TENANTS.push(t.id);
-  const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}` } as any).returning();
+  const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}`, state: "Iowa" } as any).returning();
   const mk = async (role: string, tag: string) =>
     (await db.insert(users).values({ tenantId: t.id, name: tag, role, email: `${tag}-${stamp}@test.local`, schoolId: school.id } as any).returning())[0];
   const admin = await mk("SCHOOL_ADMIN", "admin");
@@ -47,7 +50,7 @@ async function seed(db: any) {
     .update(schoolSafeguardingContacts)
     .set({ revokedAt: new Date(), revokedBy: admin.id })
     .where(and(eq(schoolSafeguardingContacts.userId, revoked.id), eq(schoolSafeguardingContacts.role, "designated_reporter")));
-  return { tenant: t, learner, reporter, counselor, revoked, unnamedCounselor, parent };
+  return { tenant: t, school, admin, learner, reporter, counselor, revoked, unnamedCounselor, parent };
 }
 
 test("named, unrevoked safeguarding contacts are the school's reporters and counselors", { skip: SKIP }, async () => {
@@ -88,6 +91,8 @@ test("a routed abuse disclosure is recorded without the guardian, idempotent on 
     assert.ok(alertId);
     assert.equal(await recordSafetyAlert(db, input), null, "a retried flag keeps its first record");
     const [alert] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alertId!));
+    assert.equal(alert.jurisdiction, "US-IA");
+    assert.equal(alert.serviceContext, "school");
     assert.deepEqual(
       { reason: alert.reason, category: alert.safetyCategory, context: alert.context, urgency: alert.urgency },
       { reason: "safety_concern", category: "abuse_disclosure", context: "school_session", urgency: "immediate" },
@@ -153,8 +158,88 @@ test("the child's words are kept apart and read only by a named reporter, every 
       tx.select().from(safetyDisclosureExcerptReads).where(eq(safetyDisclosureExcerptReads.excerptId, meta.id)),
     );
     assert.deepEqual((reads as any[]).map((r) => [r.readerUserId, r.readerRole]), [[s.reporter.id, "designated_reporter"]]);
+
+    const { schoolSafeguardingContacts } = await import("@aivo/db");
+    const { sql } = await import("drizzle-orm");
+    await db.insert(schoolSafeguardingContacts).values({
+      tenantId: s.tenant.id, schoolId: s.school.id, userId: s.counselor.id, role: "designated_reporter", namedBy: s.admin.id,
+    });
+    const unaddressed = await app.inject({ method: "POST", url: `/api/comms/safety-excerpts/${meta.id}/read`, headers: await bearer(s.counselor), payload: {} });
+    assert.equal(unaddressed.statusCode, 404);
+    const requestUrl = "/api/comms/safety-record-requests";
+    const payload = { learnerId: s.learner.id, action: "destroy" };
+    const missingOfficer = await app.inject({ method: "POST", url: requestUrl, headers: await bearer(s.parent), payload });
+    assert.equal(missingOfficer.statusCode, 409);
+    await db.insert(schoolSafeguardingContacts).values({
+      tenantId: s.tenant.id, schoolId: s.school.id, userId: s.admin.id, role: "records_officer", namedBy: s.admin.id,
+    });
+    for (const action of ["view", "destroy"]) {
+      const request = await app.inject({ method: "POST", url: requestUrl, headers: await bearer(s.parent), payload: { ...payload, action } });
+      assert.equal(request.statusCode, 202, request.body);
+      assert.deepEqual(request.json(), { status: "queued", custodian: "school" });
+    }
+    const emails = await db.execute(sql`select to_email, text_body from email_outbox where tenant_id = ${s.tenant.id} and tag = 'school-records-request'`);
+    assert.equal(emails.length, 2);
+    assert.ok(emails.every((email) => email.to_email === s.admin.email && !String(email.text_body).includes("he hurts me")));
   } finally {
     await app.close();
     await (db as any).$client?.end?.({ timeout: 2 });
+  }
+});
+
+test("retention keeps unruled and abuse records and destroys only a due record under a checked rule", { skip: SKIP }, async () => {
+  const runtimeUrl = process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  assert.ok(runtimeUrl, "AIVO_RLS_RUNTIME_DATABASE_URL is required for the live retention test");
+  const { createDb, closeDb, learnerAdultAlerts, safetyRecordDestructions } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { runSafetyRecordRetentionOnce } = await import("../src/lib/safety-record-retention.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const runtime = createDb(runtimeUrl);
+  try {
+    const [identity] = await runtime.execute(sql`select rolbypassrls, rolsuper from pg_roles where rolname = current_user`);
+    assert.equal(identity?.rolbypassrls, false);
+    assert.equal(identity?.rolsuper, false);
+    const s = await seed(db);
+    const make = (category: string, jurisdiction: string | null) => ({
+      tenantId: s.tenant.id, learnerId: s.learner.id, requestKey: crypto.randomUUID(), reason: "safety_concern",
+      urgency: "immediate", context: "school_session", serviceContext: "school", safetyCategory: category,
+      sourceService: "comms-svc", jurisdiction, raisedAt: new Date("2000-01-01T00:00:00Z"),
+    });
+    const [due, abuse, unknown] = await db.insert(learnerAdultAlerts)
+      .values([make("distress", "US-IA"), make("abuse_disclosure", "US-IA"), make("distress", null)]).returning();
+    const rule = {
+      id: "fixture-school.v1", jurisdiction: "US-IA", serviceContext: "school", custodianDecides: false,
+      readers: ["designated_reporter"], automaticDestruction: true, parentNoticeByCustodian: false, publishAccessList: false,
+      period: { trigger: "alert_raised", keepAtLeastDays: 1, deleteWithinDays: 2 },
+      citations: [{ provision: "Test fixture", requires: "Test fixture", url: "https://example.test/rule", readOn: "2000-01-01" }],
+      check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
+    } as const;
+    const options = { tenantId: s.tenant.id, now: new Date("2001-01-01T00:00:00Z") };
+    assert.equal((await runSafetyRecordRetentionOnce(runtime, { ...options, rules: [{ ...rule, check: null }] })).unruled, 3);
+    assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.tenantId, s.tenant.id))).length, 3);
+    assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { ...options, rules: [rule] }), {
+      scanned: 3, unruled: 1, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, destroyed: 1,
+    });
+    const rows = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.tenantId, s.tenant.id));
+    assert.deepEqual(rows.map((r) => r.id).sort(), [abuse!.id, unknown!.id].sort());
+    assert.ok(rows.every((r) => r.deleteDueAt === null));
+    const [logged] = await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, due!.id));
+    assert.equal(logged?.basis, "retention_rule");
+    assert.deepEqual(logged?.retentionRuleIds, [rule.id]);
+
+    const { schoolSafeguardingContacts, withTenantContext } = await import("@aivo/db");
+    await db.insert(schoolSafeguardingContacts).values({
+      tenantId: s.tenant.id, schoolId: s.school.id, userId: s.admin.id, role: "records_officer", namedBy: s.admin.id,
+    });
+    await withTenantContext(runtime, s.tenant.id, (tx) => tx.execute(sql`
+      select public.aivo_destroy_safety_alert(${abuse!.id}::uuid, 'custodian_instruction', ${s.admin.id}::uuid, 'records_officer')
+    `));
+    const [instruction] = await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, abuse!.id));
+    assert.equal(instruction?.instructedBy, s.admin.id);
+    assert.equal(instruction?.instructionRole, "records_officer");
+    assert.ok(instruction?.destroyedAt);
+  } finally {
+    await closeDb(runtime);
+    await closeDb(db);
   }
 });

@@ -3,7 +3,9 @@
  * SF2 and SF4; decision D14).
  *
  * `schoolSafeguardingContacts`: the adults a school admin names as the
- * school's designated reporter, counselor and school nurse. A contact is
+ * school's designated reporter, counselor, school nurse and records officer
+ * (0498: the official responsible for the records' confidentiality, 34 CFR
+ * 300.623, who instructs a school safety record's destruction). A contact is
  * revoked (`revokedAt`, `revokedBy`), not deleted; the migration refuses any
  * other edit and a named adult from another tenant.
  *
@@ -26,7 +28,7 @@
  * privacy-erasure fence; CHECK constraints and triggers are in the migration.
  */
 import { sql } from "drizzle-orm";
-import { foreignKey, index, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { foreignKey, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 import { schools } from "./schools.js";
@@ -115,6 +117,38 @@ export const safetyDisclosureExcerptReads = pgTable(
   ],
 );
 
+/**
+ * One row per destroyed safety record (CC17, migration 0498). Written only by
+ * `aivo_destroy_safety_alert`; the runtime roles may read it. It holds no
+ * identifier of the child: no learner id, none of the child's words.
+ */
+export const safetyRecordDestructions = pgTable(
+  "safety_record_destructions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id, { onDelete: "cascade" }),
+    /** The destroyed alert's id; no foreign key, the alert is gone. */
+    alertId: uuid("alert_id").notNull(),
+    safetyCategory: varchar("safety_category", { length: 24 }),
+    serviceContext: varchar("service_context", { length: 8 }),
+    jurisdiction: varchar("jurisdiction", { length: 8 }),
+    /** custodian_instruction | retention_rule */
+    basis: varchar("basis", { length: 24 }).notNull(),
+    retentionRuleIds: jsonb("retention_rule_ids").$type<string[]>().notNull().default([]),
+    /** No foreign key: the record outlives the account. */
+    instructedBy: uuid("instructed_by"),
+    /** records_officer | safety_moderator */
+    instructionRole: varchar("instruction_role", { length: 24 }),
+    destroyedAt: timestamp("destroyed_at", { withTimezone: true }).defaultNow().notNull(),
+    /** The school that created a school record (migration 0500); no foreign key. */
+    schoolId: uuid("school_id"),
+  },
+  (t) => [uniqueIndex("safety_record_destructions_alert_uidx").on(t.tenantId, t.alertId)],
+);
+
 export type SchoolSafeguardingContactRow = typeof schoolSafeguardingContacts.$inferSelect;
 export type SafetyDisclosureExcerptRow = typeof safetyDisclosureExcerpts.$inferSelect;
 export type SafetyDisclosureExcerptReadRow = typeof safetyDisclosureExcerptReads.$inferSelect;
+export type SafetyRecordDestructionRow = typeof safetyRecordDestructions.$inferSelect;

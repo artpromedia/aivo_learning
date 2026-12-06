@@ -20,7 +20,7 @@
  * evaluator fed by `assembleVersionContent` — never silently ignore content
  * a future route adds.
  */
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import {
   spedAccommodations,
   spedAssessmentParticipation,
@@ -50,8 +50,8 @@ import { contentHashOf } from "./canonical-json.js";
  * `select()` would pick the new column up and every already-signed version
  * would stop verifying. This list is the frozen set at the time explicit
  * selection landed (identical to the full row then, so existing hashes are
- * unchanged). A new column joins the hash only by being added here
- * deliberately, together with a plan for versions signed before it.
+ * unchanged). Later signed fields need an explicit encoding that preserves
+ * hashes for versions signed before they existed.
  */
 export const VERSION_CONTENT_COLUMNS = {
   spedPresentLevels: [
@@ -205,6 +205,16 @@ export interface AssembledVersionContent {
 
 type VersionTable = { versionId: unknown };
 
+type ObjectiveLinks = { skillRefs: unknown; standardRefs: unknown };
+
+function omitEmptyObjectiveLinks({ skillRefs, standardRefs, ...row }: ObjectiveLinks & Record<string, unknown>) {
+  return {
+    ...row,
+    ...(Array.isArray(skillRefs) && skillRefs.length > 0 ? { skillRefs } : {}),
+    ...(Array.isArray(standardRefs) && standardRefs.length > 0 ? { standardRefs } : {}),
+  };
+}
+
 /** `{ column: table.column }` for the frozen hashed columns of one table. */
 export function pickColumns(table: object, columns: readonly string[]): Record<string, unknown> {
   const source = table as Record<string, unknown>;
@@ -228,6 +238,14 @@ export async function assembleVersionContent(
   const from = <K extends keyof typeof VERSION_CONTENT_COLUMNS>(key: K, table: VersionTable) =>
     dbAny.select(pickColumns(table, VERSION_CONTENT_COLUMNS[key])).from(table).where(byVersion(table));
 
+  // Look up only the two DB-11 keys in the row JSON so this works before
+  // the columns exist as well as after the migration adds them.
+  const objectiveRows = dbAny.select({
+    ...pickColumns(spedObjectives, VERSION_CONTENT_COLUMNS.spedObjectives),
+    skillRefs: sql`to_jsonb(${spedObjectives}) -> 'skill_refs'`,
+    standardRefs: sql`to_jsonb(${spedObjectives}) -> 'standard_refs'`,
+  }).from(spedObjectives).where(byVersion(spedObjectives)).orderBy(asc(spedObjectives.sequence));
+
   const [
     presentLevels,
     goals,
@@ -248,7 +266,7 @@ export async function assembleVersionContent(
   ] = await Promise.all([
     from("spedPresentLevels", spedPresentLevels).orderBy(asc(spedPresentLevels.area)),
     from("spedGoals", spedGoals).orderBy(asc(spedGoals.createdAt)),
-    from("spedObjectives", spedObjectives).orderBy(asc(spedObjectives.sequence)),
+    objectiveRows,
     from("spedMeasurementPlans", spedMeasurementPlans).orderBy(asc(spedMeasurementPlans.createdAt)),
     from("spedAccommodations", spedAccommodations).orderBy(asc(spedAccommodations.createdAt)),
     from("spedModifications", spedModifications).orderBy(asc(spedModifications.createdAt)),
@@ -267,7 +285,7 @@ export async function assembleVersionContent(
   return {
     presentLevels,
     goals,
-    objectives,
+    objectives: objectives.map(omitEmptyObjectiveLinks),
     measurementPlans,
     accommodations,
     modifications,

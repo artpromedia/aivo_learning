@@ -374,6 +374,11 @@ export const iepGoalSchema = z
   })
   .strict() satisfies z.ZodType<IepGoal>;
 
+export const iepObjectiveLinksSchema = z.object({
+  standardRefs: goalContentShape.standardRefs.optional(),
+  skillRefs: goalContentShape.skillRefs.optional(),
+}).strict();
+
 export const iepObjectiveSchema = z
   .object({
     ...canonicalRecordShape,
@@ -382,6 +387,7 @@ export const iepObjectiveSchema = z
     statement: z.string().min(1),
     sequence: z.number().int().min(0),
     criterion: z.string().min(1),
+    ...iepObjectiveLinksSchema.shape,
     targetDate: isoDate.optional(),
     migration: migrationProvenanceSchema.optional(),
   })

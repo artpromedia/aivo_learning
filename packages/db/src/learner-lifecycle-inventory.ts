@@ -676,6 +676,13 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // DB-24 (0499): which learners an intervener works with.
+  [
+    "learnerIntervenerAssignments",
+    "learner_intervener_assignments",
+    ["learner_id"],
+    "review_required",
+  ],
   // Completion recognition (0416): engagement-svc rewards, classified with the
   // rest of the engagement family (xp_events, learner_badges, avatar_inventory).
   ["learnerKnowledgeCards", "learner_knowledge_cards", ["learner_id"], "review_required"],

@@ -3,7 +3,13 @@ import { AccessibilityInfo } from "react-native";
 import { TIERS, a11yFor, tierForGrade, type TierId, type TierTheme, type SupportLevel, type A11ySettings } from "@mobile/tierTheme";
 import {
   ACCESSIBILITY_DEFAULTS,
+  ACCESS_SUPPORT_DEFAULTS,
+  ACCESS_SUPPORT_FIELDS,
   clampScanDelayMs,
+  learnerRenderSettings,
+  lowStimulationApplies,
+  mergeAccessSupportSettings,
+  type AccessSupportSettings,
   type AccessibilityProfile,
 } from "@aivo/accessibility-contract";
 import { SAFE_UNKNOWN_DENSITY, isLearnerPresentationProfile, type LearnerPresentationMode } from "@aivo/learner-ui/presentation";
@@ -12,6 +18,7 @@ import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { LearnerReadingProvider } from "@mobile/components/ApprovedType";
+import { useMobileCalmDim } from "@mobile/lib/lowStimulation";
 
 interface LearnerProfileState {
   tierId: TierId;
@@ -39,6 +46,26 @@ interface LearnerProfileState {
   /** Scan/dwell interval from the canonical contract (clamped, ms). */
   scanDelayMs: number;
   setScanDelayMs: (ms: number) => void;
+  /** App-wide low-stimulation state: Calm "Dim everything" OR stored lowStimulation/photosensitive/CVI (AG6). */
+  lowStimulation: boolean;
+  /** Calm "Dim everything" toggle persisted across all mobile learner screens until undone. */
+  calmDimmed: boolean;
+  setCalmDimmed: (v: boolean) => void;
+  toggleCalmDimmed: () => boolean;
+  /** Protective photosensitivity flag (adult-only off; never flashes or runs rapid motion). */
+  photosensitive: boolean;
+  /** Protective CVI presentation flag (adult-only off; implies low-stimulation). */
+  cviPresentation: boolean;
+  /** Learner haptic preference from canonical contract (CS7). */
+  hapticsEnabled: boolean;
+  setHapticsEnabled: (v: boolean) => void;
+  /** Learner extra-hints preference from canonical contract (CS7). */
+  extraHints: boolean;
+  setExtraHints: (v: boolean) => void;
+  /** Calm audio cues preference from canonical contract. */
+  calmAudioCues: boolean;
+  /** Quiet celebration preference from canonical contract. */
+  quietCelebration: boolean;
   theme: TierTheme;
   a11y: A11ySettings;
 }
@@ -70,17 +97,31 @@ const Ctx = React.createContext<LearnerProfileState | null>(null);
 // mobile read so the bearer token authorizes the learner.
 const PREFS_PATH = "/api/bff/assessment/api/assessments/accessibility-preferences";
 
-async function fetchPrefs(learnerId: string): Promise<Partial<AccessibilityProfile> | null> {
+type RawPrefsBlob = Partial<AccessibilityProfile> & Partial<AccessSupportSettings> & Record<string, unknown>;
+
+async function fetchPrefs(learnerId: string): Promise<RawPrefsBlob | null> {
   try {
     const res = await fetch(apiUrl(`${PREFS_PATH}/${encodeURIComponent(learnerId)}`), {
       headers: { accept: "application/json", ...authHeaders() },
     });
     if (!res.ok) return null;
-    const body = (await res.json().catch(() => null)) as { prefs?: Partial<AccessibilityProfile> | null } | null;
+    const body = (await res.json().catch(() => null)) as { prefs?: RawPrefsBlob | null } | null;
     return body?.prefs ?? null;
   } catch {
     return null;
   }
+}
+
+function extractAccessSupport(prefs: RawPrefsBlob): AccessSupportSettings {
+  const persistent: Record<string, unknown> = {};
+  for (const field of ACCESS_SUPPORT_FIELDS) {
+    if (field in prefs) persistent[field] = prefs[field];
+  }
+  return mergeAccessSupportSettings({
+    floor: {},
+    persistent: persistent as Partial<AccessSupportSettings>,
+    session: {},
+  });
 }
 
 function pushPrefs(learnerId: string, patch: Partial<AccessibilityProfile>): void {
@@ -134,7 +175,17 @@ export function LearnerProfileProvider({
   const [dyslexiaFriendlyFont, setDyslexiaFriendlyFontState] = React.useState(false);
   const [largeText, setLargeTextState] = React.useState(false);
   const [scanDelayMs, setScanDelayState] = React.useState<number>(ACCESSIBILITY_DEFAULTS.aacScanDelayMs);
+  const [profileLowStimulation, setProfileLowStimulation] = React.useState(false);
+  const [profileReducedMotion, setProfileReducedMotion] = React.useState(false);
+  const [photosensitive, setPhotosensitive] = React.useState(false);
+  const [cviPresentation, setCviPresentation] = React.useState(false);
+  const [hapticsEnabled, setHapticsEnabledState] = React.useState(false);
+  const [extraHints, setExtraHintsState] = React.useState(false);
+  const [calmAudioCues, setCalmAudioCues] = React.useState(false);
+  const [quietCelebration, setQuietCelebration] = React.useState(false);
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
+  const { dimmed: calmDimmed, setDimmed: setCalmDimmed, toggleDimmed: toggleCalmDimmed } =
+    useMobileCalmDim(learnerId);
 
   React.useEffect(() => {
     if (!userChoseTierRef.current && userGradeBand) {
@@ -156,11 +207,21 @@ export function LearnerProfileProvider({
     let alive = true;
     void fetchPrefs(learnerId).then((prefs) => {
       if (!alive || !prefs) return;
+      const derived = learnerRenderSettings(prefs);
+      const support = extractAccessSupport(prefs);
       if (typeof prefs.aacEnabled === "boolean") setScanningState(prefs.aacEnabled);
       if (typeof prefs.audioFirst === "boolean") setAudioFirstState(prefs.audioFirst);
-      if (typeof prefs.dyslexiaFriendlyFont === "boolean") setDyslexiaFriendlyFontState(prefs.dyslexiaFriendlyFont);
+      setDyslexiaFriendlyFontState(derived.dyslexiaFont);
       if (typeof prefs.largeText === "boolean") setLargeTextState(prefs.largeText);
       if (typeof prefs.aacScanDelayMs === "number") setScanDelayState(clampScanDelayMs(prefs.aacScanDelayMs));
+      setProfileLowStimulation(derived.lowStimulation || lowStimulationApplies(support));
+      setProfileReducedMotion(prefs.reducedMotion === true || support.photosensitive);
+      setPhotosensitive(support.photosensitive);
+      setCviPresentation(support.cviPresentation);
+      setHapticsEnabledState(derived.hapticsEnabled);
+      setExtraHintsState(derived.extraHints);
+      setCalmAudioCues(prefs.calmAudioCues === true);
+      setQuietCelebration(prefs.quietCelebration === true);
     });
     if (!userChoseTierRef.current && !userGradeBand && typeof api?.getLearner === "function") {
       void Promise.resolve(api.getLearner(learnerId))
@@ -207,21 +268,54 @@ export function LearnerProfileProvider({
     setScanDelayState(clamped);
     if (learnerId) pushPrefs(learnerId, { aacScanDelayMs: clamped });
   }, [learnerId]);
+  const setHapticsEnabled = React.useCallback((v: boolean) => {
+    setHapticsEnabledState(v);
+    if (learnerId) pushPrefs(learnerId, { hapticsEnabled: v });
+  }, [learnerId]);
+  const setExtraHints = React.useCallback((v: boolean) => {
+    setExtraHintsState(v);
+    if (learnerId) pushPrefs(learnerId, { extraHints: v });
+  }, [learnerId]);
+
+  const effectiveLowStimulation = calmDimmed || profileLowStimulation || photosensitive || cviPresentation;
+  const effectiveReduceMotion = systemReduceMotion || profileReducedMotion || effectiveLowStimulation || photosensitive;
 
   const value = React.useMemo<LearnerProfileState>(
-    () => ({
+    () => {
+      const baseA11y = isLearnerPresentationProfile(presentationMode)
+        ? a11yFor(SUPPORT_LEVEL_BY_PROFILE[presentationMode], effectiveReduceMotion)
+        : safeUnknownA11y(level, effectiveReduceMotion);
+      const a11y: A11ySettings = effectiveLowStimulation || effectiveReduceMotion
+        ? { ...baseA11y, reduceMotion: true, motionBudget: 0 }
+        : baseA11y;
+      return {
+        tierId, setTierId, level, setLevel, presentationMode, setPresentationMode,
+        scanning, setScanning, audioFirst, setAudioFirst,
+        dyslexiaFriendlyFont, setDyslexiaFriendlyFont, largeText,
+        scanDelayMs, setScanDelayMs,
+        lowStimulation: effectiveLowStimulation,
+        calmDimmed, setCalmDimmed, toggleCalmDimmed,
+        photosensitive, cviPresentation,
+        hapticsEnabled: hapticsEnabled && !photosensitive,
+        setHapticsEnabled,
+        extraHints, setExtraHints,
+        calmAudioCues, quietCelebration: quietCelebration || effectiveLowStimulation,
+        theme: TIERS[tierId],
+        a11y,
+      };
+    },
+    [
       tierId, setTierId, level, setLevel, presentationMode, setPresentationMode,
       scanning, setScanning, audioFirst, setAudioFirst,
       dyslexiaFriendlyFont, setDyslexiaFriendlyFont, largeText,
       scanDelayMs, setScanDelayMs,
-      theme: TIERS[tierId],
-      // D0: a11y follows the RESOLVED mode. A known profile keeps today's
-      // exact level-derived settings; an unknown one sits on the safe floor.
-      a11y: isLearnerPresentationProfile(presentationMode)
-        ? a11yFor(SUPPORT_LEVEL_BY_PROFILE[presentationMode], systemReduceMotion)
-        : safeUnknownA11y(level, systemReduceMotion),
-    }),
-    [tierId, setTierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, dyslexiaFriendlyFont, setDyslexiaFriendlyFont, largeText, scanDelayMs, setScanDelayMs, systemReduceMotion],
+      effectiveLowStimulation, effectiveReduceMotion,
+      calmDimmed, setCalmDimmed, toggleCalmDimmed,
+      photosensitive, cviPresentation,
+      hapticsEnabled, setHapticsEnabled,
+      extraHints, setExtraHints,
+      calmAudioCues, quietCelebration,
+    ],
   );
   return (
     <Ctx.Provider value={value}>
@@ -247,6 +341,13 @@ export function useLearnerProfile(): LearnerProfileState {
     scanning: false, setScanning: () => {}, audioFirst: false, setAudioFirst: () => {},
     dyslexiaFriendlyFont: false, setDyslexiaFriendlyFont: () => {}, largeText: false,
     scanDelayMs: ACCESSIBILITY_DEFAULTS.aacScanDelayMs, setScanDelayMs: () => {},
+    lowStimulation: ACCESS_SUPPORT_DEFAULTS.lowStimulation,
+    calmDimmed: false, setCalmDimmed: () => {}, toggleCalmDimmed: () => false,
+    photosensitive: ACCESS_SUPPORT_DEFAULTS.photosensitive,
+    cviPresentation: ACCESS_SUPPORT_DEFAULTS.cviPresentation,
+    hapticsEnabled: false, setHapticsEnabled: () => {},
+    extraHints: false, setExtraHints: () => {},
+    calmAudioCues: false, quietCelebration: false,
     theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };
 }

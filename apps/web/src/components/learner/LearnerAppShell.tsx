@@ -37,6 +37,11 @@ import {
 } from "@/lib/offline/reserveServiceWorker";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
+import {
+  deriveWebSensoryCssVars,
+  useCalmDimEverything,
+  useLearnerRenderSettings,
+} from "@/lib/a11y/low-stimulation";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
@@ -73,9 +78,25 @@ export function LearnerAppShell({
   workspaceTheme: WorkspaceTheme;
 }) {
   const t = useTranslations("learner");
+  const tCalm = useTranslations("learner.calm");
   const tToday = useTranslations("todayTasks");
   const tShell = useTranslations("auth.shell");
   const presentation = useLearnerPresentation(user.id);
+  const { dimmed: calmDimmed, setDimmed: setCalmDimmed } = useCalmDimEverything(user.id);
+  const { profile: a11yProfile, renderSettings, accessSupport } = useLearnerRenderSettings(user.id);
+  const photosensitive = accessSupport.photosensitive;
+  const lowStimulation = calmDimmed || renderSettings.lowStimulation || photosensitive;
+  const reducedMotion = Boolean(a11yProfile?.reducedMotion || lowStimulation || photosensitive);
+  const sensoryVars = React.useMemo(
+    () =>
+      deriveWebSensoryCssVars({
+        functioningLevel: presentation.resolution.mode,
+        lowStimulation,
+        reducedMotion,
+        photosensitive,
+      }),
+    [presentation.resolution.mode, lowStimulation, reducedMotion, photosensitive],
+  );
   const profileName =
     presentation.learner.status === "success"
       ? [presentation.learner.data?.firstName, presentation.learner.data?.lastName].filter(Boolean).join(" ")
@@ -183,11 +204,20 @@ export function LearnerAppShell({
       <StageLayoutContext.Provider value={setStageOnly}>
       <div
         data-learner-shell=""
+        data-low-stimulation={lowStimulation ? "true" : "false"}
+        data-lowstim={lowStimulation ? "on" : "off"}
+        data-photosensitive={photosensitive ? "true" : "false"}
         data-offline-learner-scope={user.tenantId ? `${user.tenantId}:${user.id}` : undefined}
         className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
+          reducedMotion ? "shell-reduced-motion " : ""
+        }${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}
-        style={bottomNavVisible ? { height: "100dvh" } : undefined}
+        style={{
+          ...sensoryVars,
+          ...(lowStimulation ? { background: "var(--lowstim-page, #F4F5F6)" } : {}),
+          ...(bottomNavVisible ? { height: "100dvh" } : {}),
+        } as React.CSSProperties}
       >
         <header style={stageOnly && inSession ? { display: "none" } : undefined} className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
           <div className="flex items-center gap-3.5">
@@ -205,6 +235,17 @@ export function LearnerAppShell({
             </Link>
           </div>
           <div className="flex items-center gap-3.5">
+            {calmDimmed && !inSession ? (
+              <button
+                type="button"
+                data-testid="shell-lowstim-undim"
+                onClick={() => setCalmDimmed(false)}
+                aria-pressed="true"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-pill border border-subtle bg-white px-3.5 py-1.5 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {tCalm("hub.lowStimOn")}
+              </button>
+            ) : null}
             <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-sm font-bold text-teal-700 sm:inline-flex">
               <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
             </span>

@@ -40,6 +40,16 @@ export interface DeriveSensoryOptions {
    * 0 forces `motionReduced` and zeroes `animationSpeed`.
    */
   motionScale?: number;
+  /**
+   * Low-stimulation presentation (CS3): zeroes animation speed, disables
+   * attention pulsing, lowers saturation and volume.
+   */
+  lowStimulation?: boolean;
+  /**
+   * Photosensitivity protection (CS3/CS7): never flashes, pulses, or runs
+   * rapid motion — overrides hypo-visual `pulseAttention`.
+   */
+  photosensitive?: boolean;
 }
 
 export function deriveSensoryAdaptations(
@@ -96,7 +106,16 @@ export function deriveSensoryAdaptations(
     if (scale === 0) {
       a.animationSpeed = 0;
       a.motionReduced = true;
+      a.pulseAttention = false;
     }
+  }
+
+  if (opts.lowStimulation || opts.photosensitive) {
+    a.animationSpeed = 0;
+    a.motionReduced = true;
+    a.pulseAttention = false;
+    a.colorSaturation = Math.min(a.colorSaturation, 75);
+    a.volumeLevel = Math.min(a.volumeLevel, 0.4);
   }
 
   return a;

@@ -25,6 +25,8 @@ import { asc, and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notIn
 import {
   homeworkAssignments,
   homeworkStatusEnum,
+  learnerAdultAlerts,
+  learnerAdultAlertRecipients,
   learnerTeachers,
   learnerTherapists,
   learners,
@@ -476,22 +478,35 @@ const sharedAssignmentToday: Producer = async (ctx) => {
       }), (row: any) => ({ id: row.id, at: new Date(row.createdAt).toISOString() }));
 };
 
-/** An upcoming therapy session for a learner the caregiver supports. */
+function intervenerScope(ctx: ProducerContext, learnerId: typeof learners.id | typeof therapySessions.learnerId | typeof roleTaskRequests.learnerId) {
+  return and(
+    ctx.learnerId ? eq(learnerId, ctx.learnerId) : undefined,
+    sql`public.aivo_intervener_assignment_current(${ctx.viewerUserId}::uuid, ${learnerId})`,
+  );
+}
+
+function withIntervenerScope<T>(ctx: ProducerContext, query: Parameters<typeof runScoped<T>>[2]): Promise<T> {
+  return runScoped(ctx.db, { sub: ctx.viewerUserId, tenantId: ctx.tenantId, role: "INTERVENER" }, query);
+}
+
+/** An upcoming therapy session for a learner the viewer supports. */
 const upcomingSession: Producer = async (ctx) => {
-  const ids = await accessibleLearners(ctx, SESSIONS_READ);
-  if (ids.length === 0) return { tasks: [] };
-  const rows = await ctx.db
+  const intervener = ctx.role === "intervener";
+  const ids = intervener ? [] : await accessibleLearners(ctx, SESSIONS_READ);
+  if (!intervener && ids.length === 0) return { tasks: [] };
+  const query = (db: ProducerContext["db"]) => db
     .select({
       id: therapySessions.id,
       learnerId: therapySessions.learnerId,
       sessionDate: therapySessions.sessionDate,
     })
     .from(therapySessions)
-    .where(and(inArray(therapySessions.learnerId, ids),
+    .where(and(intervener ? intervenerScope(ctx, therapySessions.learnerId) : inArray(therapySessions.learnerId, ids),
         eq(therapySessions.tenantId, ctx.tenantId),
         taskAfter(ctx, therapySessions.id, therapySessions.sessionDate, false), gt(therapySessions.sessionDate, ctx.now)))
     .orderBy(asc(taskSortTime(therapySessions.sessionDate)), asc(therapySessions.id))
     .limit(ctx.pageSize + 1);
+  const rows = intervener ? await withIntervenerScope(ctx, query) : await query(ctx.db);
 
   return taskPage(ctx, rows, (row: any) => ({
       id: `upcoming_session:${row.id}`,
@@ -505,7 +520,7 @@ const upcomingSession: Producer = async (ctx) => {
       source: "therapy_sessions.session_date in the future",
       labelKey: "tasks.upcomingSession",
       labelParams: { startsAt: new Date(row.sessionDate).toISOString() },
-      actions: [createRoleTaskAction({ id: "open_schedule", sessionId: row.id, learnerId: row.learnerId })],
+      actions: intervener ? [] : [createRoleTaskAction({ id: "open_schedule", sessionId: row.id, learnerId: row.learnerId })],
     }), (row: any) => ({ id: row.id, at: new Date(row.sessionDate).toISOString() }));
 };
 
@@ -519,9 +534,10 @@ const upcomingSession: Producer = async (ctx) => {
  */
 function taskRequestProducer(kind: "observation_requested" | "iep_input_requested"): Producer {
   return async (ctx) => {
+    const intervener = ctx.role === "intervener";
     // Lazy expiry is best-effort; the SELECT also excludes past-due rows,
     // so a failed cleanup does not resurrect an expired request.
-    try {
+    if (!intervener) try {
       await ctx.db
         .update(roleTaskRequests)
         .set({ status: "EXPIRED", updatedAt: ctx.now })
@@ -539,13 +555,14 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
     } catch {
       // Expiry is hygiene, not the obligation.
     }
-    const allRows = await ctx.db
+    const query = (db: ProducerContext["db"]) => db
       .select()
       .from(roleTaskRequests)
       .where(
         and(
           eq(roleTaskRequests.tenantId, ctx.tenantId),
-          ctx.learnerId ? eq(roleTaskRequests.learnerId, ctx.learnerId) : undefined,
+          intervener ? intervenerScope(ctx, roleTaskRequests.learnerId)
+            : ctx.learnerId ? eq(roleTaskRequests.learnerId, ctx.learnerId) : undefined,
           taskAfter(ctx, roleTaskRequests.id, roleTaskRequests.createdAt),
           or(isNull(roleTaskRequests.dueAt), gte(roleTaskRequests.dueAt, ctx.now)),
           eq(roleTaskRequests.recipientUserId, ctx.viewerUserId),
@@ -555,6 +572,7 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
       )
       .orderBy(asc(taskSortTime(roleTaskRequests.createdAt)), asc(roleTaskRequests.id))
       .limit(ctx.pageSize + 1);
+    const allRows = intervener ? await withIntervenerScope(ctx, query) : await query(ctx.db);
     // B12: the card (and its private note) only surfaces while the viewer
     // CURRENTLY holds the receiving authority — a recipient id on the row is
     // routing, not authority. Decided canonically (C01 fix round 4, F3):
@@ -562,13 +580,13 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
     // caseload relationship keeps its card, and a lookup failure THROWS so the
     // feed reports the kind `unavailable` instead of "no work".
     const { decideTaskRequestRecipients } = await import("./task-request-eligibility.js");
-    const eligibility = await decideTaskRequestRecipients(
+    const eligibility = intervener ? null : await decideTaskRequestRecipients(
       ctx.db,
       { sub: ctx.viewerUserId, tenantId: ctx.tenantId, role: ctx.role.toUpperCase() },
       allRows.map((r: any) => ({ kind: String(r.kind), learnerId: String(r.learnerId) })),
     );
-    if (!eligibility.ok) throw new Error(`task request eligibility ${eligibility.reason}`);
-    return taskPage(ctx, allRows, (row: any) => eligibility.eligible(kind, String(row.learnerId)) ? ({
+    if (eligibility && !eligibility.ok) throw new Error(`task request eligibility ${eligibility.reason}`);
+    return taskPage(ctx, allRows, (row: any) => (!eligibility || eligibility.eligible(kind, String(row.learnerId))) ? ({
       id: `task-request:${row.id}`,
       kind,
       learnerId: String(row.learnerId),
@@ -582,12 +600,41 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
         kind === "observation_requested"
           ? "tasks.observationRequested"
           : "tasks.iepInputRequested",
-      actions: [createRoleTaskAction({ id: kind === "observation_requested" ? "respond_observation" : "provide_iep_input", requestId: String(row.id), learnerId: String(row.learnerId) })],
+      actions: intervener ? [] : [createRoleTaskAction({ id: kind === "observation_requested" ? "respond_observation" : "provide_iep_input", requestId: String(row.id), learnerId: String(row.learnerId) })],
     }) : null, (row: any) => ({ id: row.id, at: new Date(row.createdAt).toISOString() }));
   };
 }
 
+const healthCheckRequested: Producer = async (ctx) => {
+  const alert = learnerAdultAlerts;
+  const recipient = learnerAdultAlertRecipients;
+  const rows = await runScoped(ctx.db, {
+    sub: ctx.viewerUserId, tenantId: ctx.tenantId, role: "SCHOOL_NURSE",
+  }, (tx) => tx.select({ id: alert.id, learnerId: alert.learnerId, raisedAt: alert.raisedAt })
+    .from(recipient)
+    .innerJoin(alert, and(eq(alert.id, recipient.alertId), eq(alert.tenantId, recipient.tenantId),
+      eq(alert.learnerId, recipient.learnerId)))
+    .where(and(
+      eq(recipient.tenantId, ctx.tenantId), eq(recipient.userId, ctx.viewerUserId),
+      eq(recipient.role, "school_nurse"), eq(alert.context, "school_session"),
+      inArray(alert.reason, ["feel_sick", "unresponsive"]),
+      ctx.learnerId ? eq(alert.learnerId, ctx.learnerId) : undefined,
+      taskAfter(ctx, alert.id, alert.raisedAt, true),
+    ))
+    .orderBy(desc(taskSortTime(alert.raisedAt)), desc(alert.id)).limit(ctx.pageSize + 1));
+  type Alert = { id: string; learnerId: string; raisedAt: Date };
+  return taskPage(ctx, rows as Alert[], (row) => ({
+    id: `health_check_requested:${row.id}`, kind: "health_check_requested",
+    learnerId: row.learnerId, learnerName: null,
+    subjectId: row.id, subjectType: "learner_adult_alert", dueAt: null,
+    observedAt: row.raisedAt.toISOString(), source: "learner_adult_alert_recipients",
+    labelKey: "health_check_requested", actions: [],
+  }), (row) => ({ id: row.id, at: row.raisedAt.toISOString() }));
+};
+
 const PRODUCERS: Partial<Record<RoleTaskRole, Partial<Record<RoleTaskKind, Producer>>>> = {
+  intervener: { upcoming_session: upcomingSession, observation_requested: taskRequestProducer("observation_requested") },
+  school_nurse: { health_check_requested: healthCheckRequested },
   teacher: {
     grading_due: gradingDue,
     access_exception: accessException("teacher"),
@@ -655,7 +702,7 @@ export async function buildRoleTaskFeed(input: BuildFeedInput): Promise<RoleTask
   });
   const after = input.cursor ? decodeTaskCursor(input.cursor, cursorScopeFor(input.kind!), input.kind).after : undefined;
   if (after && input.kind !== "access_exception" && input.kind !== "goal_review_due" && !after.at) throw new RoleTaskInputError("invalid_task_cursor");
-  if (input.learnerId) {
+  if (input.learnerId && input.role !== "school_nurse" && input.role !== "intervener") {
     const policies = input.role === "caregiver"
       ? [CAREGIVER_ASSIGNMENTS_READ, SESSIONS_READ, OBSERVATION_REQUEST_RECEIVE]
       : input.role === "therapist"

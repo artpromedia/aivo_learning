@@ -25,6 +25,7 @@
  * response: never trust a field's presence or type without checking.
  */
 import type { Result } from "@/lib/contracts/types";
+import type { CanonicalPlanType } from "@/lib/iep/accommodationMapping";
 import { apiUrl, authHeaders } from "./wire/base";
 import type {
   AgentAudience,
@@ -354,12 +355,28 @@ export interface CanonicalPlanWire {
   id: string;
   learnerId: string;
   lifecycleState: IepLifecycleState;
+  /** D9 / DB-09 plan type (`iep`, `section_504`, `mtss_tier2`, `mtss_tier3`). Defaults to `iep` when omitted. */
+  planType?: CanonicalPlanType;
   activeVersionId: string | null;
   effectiveStart: string | null;
   effectiveEnd: string | null;
   annualReviewDue: string | null;
   reevaluationDue: string | null;
   rightsTransferredAt: string | null;
+}
+
+export interface CreateCanonicalPlanInput {
+  learnerId: string;
+  planType?: CanonicalPlanType;
+  effectivePeriod?: { start: string; end?: string };
+  annualReviewDue?: string;
+  reevaluationDue?: string;
+  compliancePackVersionId?: string;
+}
+
+/** `POST /api/iep/plans` — creates a new plan head for a school-enrolled learner (D9, DV10). */
+export function createCanonicalPlan(input: CreateCanonicalPlanInput): Promise<Result<CanonicalPlanWire>> {
+  return callCanonical(`/plans`, { method: "POST", body: input });
 }
 
 export function listLearnerPlans(learnerId: string): Promise<Result<CanonicalPlanWire[]>> {
@@ -565,6 +582,21 @@ export interface GoalObjectiveWire {
 
 export function listGoalObjectives(goalId: string): Promise<Result<GoalObjectiveWire[]>> {
   return callCanonical(`/goals/${encodeURIComponent(goalId)}/objectives`);
+}
+
+export interface CreateGoalObjectiveInput {
+  statement: string;
+  sequence: number;
+  criterion: string;
+  targetDate?: string;
+}
+
+/** `POST /api/iep/goals/:goalId/objectives` — adds a short-term objective on a DRAFT version (AG8). */
+export function createGoalObjective(
+  goalId: string,
+  input: CreateGoalObjectiveInput,
+): Promise<Result<GoalObjectiveWire>> {
+  return callCanonical(`/goals/${encodeURIComponent(goalId)}/objectives`, { method: "POST", body: input });
 }
 
 /* --------------------------- Measurement plans ------------------------------ */
@@ -793,6 +825,8 @@ export interface GoalProgressSnapshotWire {
   excludedObservationIds?: string[];
   dataFreshAsOf: string;
   decisionTrace?: { rule: string; fired: string[] };
+  /** DV2: set when a signed plan uses a legacy decision rule with no faithful canonical equivalent. */
+  decisionRuleChoiceRequired?: { legacyKind: string; options: readonly string[] };
 }
 
 export function getGoalProgress(goalId: string): Promise<Result<GoalProgressSnapshotWire>> {
@@ -2258,7 +2292,24 @@ export interface LearnerImplementationWire {
   scheduledVersion: ActiveVersionSummaryWire | null;
   responsibilities: (ResponsibilityWire & { personId: string; staffRole?: string | null })[];
   goals: { id: string; domain: string; statement: string; versionId?: string }[];
-  accommodations: { id: string; versionId?: string; name?: string; description: string; contexts?: string[]; frequency?: string | null }[];
+  accommodations: {
+    id: string;
+    versionId?: string;
+    name?: string;
+    description: string;
+    contexts?: string[];
+    frequency?: string | null;
+    supportTokens?: string[];
+    unmapped?: boolean;
+    confirmationStatus?: "confirmed" | "declined" | "pending" | null;
+    confirmedAt?: string | null;
+    reviewedBy?: string | null;
+    reviewedAt?: string | null;
+    agentReviewedAt?: string | null;
+    agentBatch?: string | null;
+  }[];
+  /** DV7: accommodation wordings that do not map to an automatic support token. */
+  unmappedAccommodations?: string[];
 }
 
 /** Case-manager / staff tenant-scoped learner implementation view (in-force + scheduled versions and live duties). */
@@ -2269,6 +2320,61 @@ export function getLearnerImplementation(
   return callCanonical(`/learners/${encodeURIComponent(learnerId)}/implementation`, {
     supportReason: opts?.supportReason,
   });
+}
+
+export type AccommodationConfirmationSource = "iep" | "section_504" | "parent";
+export type AccommodationConfirmationDecision = "confirmed" | "declined";
+export type AccommodationConfirmationStatus = "confirmed" | "declined" | "pending";
+
+export interface AccommodationConfirmationWire {
+  confirmationStatus: AccommodationConfirmationStatus;
+  confirmedAt: string | null;
+  reviewedAt: string | null;
+  agentReviewedAt: string | null;
+}
+
+export interface AccommodationConfirmationQuery {
+  source: AccommodationConfirmationSource;
+  planId?: string;
+  accommodationText: string;
+  supportToken: string;
+  mappingId?: string;
+}
+
+/** DB-19 / 0495: Read the live confirmation decision for one accommodation-to-support mapping. */
+export function getAccommodationConfirmation(
+  learnerId: string,
+  query: AccommodationConfirmationQuery,
+): Promise<Result<AccommodationConfirmationWire>> {
+  const params = new URLSearchParams({
+    source: query.source,
+    accommodationText: query.accommodationText,
+    supportToken: query.supportToken,
+  });
+  if (query.planId) params.set("planId", query.planId);
+  if (query.mappingId) params.set("mappingId", query.mappingId);
+  return callCanonical(
+    `/learners/${encodeURIComponent(learnerId)}/accommodation-confirmations?${params.toString()}`,
+  );
+}
+
+/** DB-19 / 0495: Case manager (IEP/504) or parent confirms or declines an automated lesson support. */
+export function setAccommodationConfirmation(
+  learnerId: string,
+  input: AccommodationConfirmationQuery & { decision: AccommodationConfirmationDecision },
+): Promise<Result<AccommodationConfirmationWire>> {
+  const body: Record<string, string> = {
+    source: input.source,
+    accommodationText: input.accommodationText.trim(),
+    supportToken: input.supportToken,
+    decision: input.decision,
+  };
+  if (input.planId) body.planId = input.planId;
+  if (input.mappingId) body.mappingId = input.mappingId;
+  return callCanonical(
+    `/learners/${encodeURIComponent(learnerId)}/accommodation-confirmations`,
+    { method: "PUT", body },
+  );
 }
 
 export function reassignResponsibility(
@@ -2395,9 +2501,11 @@ export interface CaseManagerAssignmentWire {
  */
 export function assignCaseManager(
   learnerId: string,
-  input: { personId: string; effectiveAt?: string; reason?: string; planId?: string },
+  input: { personId: string; effectiveAt?: string; reason?: string; planId?: string; planType?: CanonicalPlanType },
 ): Promise<Result<CaseManagerAssignmentWire>> {
-  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`, { method: "POST", body: input });
+  const { planType, ...rest } = input;
+  const body = planType && planType !== "iep" ? { ...rest, planType } : rest;
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`, { method: "POST", body });
 }
 
 export interface CaseManagerStateWire {

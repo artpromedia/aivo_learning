@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Modo tranquilo",
-        "body": "Isto deixa o Espaço da Calma mais suave e para o que se mexe.",
+        "body": "Isso diminui o brilho de todo o aplicativo e para os movimentos até você desligar.",
         "on": "Modo tranquilo ligado",
         "off": "Modo tranquilo desligado",
-        "scope": "Isto muda só o Espaço da Calma. Para mudar todas as telas, vá em Meu Jeito de Aprender."
+        "scope": "Fica ligado em Hoje, nas lições e no Estúdio até você desligar aqui ou em Minhas configurações de aprendizagem."
       },
       "aac": {
         "title": "Eu preciso…",
@@ -27386,7 +27386,9 @@
         "success": "Gestor de casos atribuído.",
         "successCreatedPlan": "Gestor de casos atribuído — um cabeçalho de plano foi aberto para este aluno.",
         "receiptLabel": "Registrado",
-        "done": "Concluído"
+        "done": "Concluído",
+        "planTypeLabel": "Tipo de plano",
+        "noSchoolForPlan": "Este estudante não está vinculado a uma escola. Planos IEP, 504 e MTSS exigem vínculo escolar — os responsáveis registram adaptações no perfil de apoio."
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "Salvar meta",
           "add": "Adicionar uma meta",
           "create": "Criar meta",
-          "cancel": "Cancelar"
+          "cancel": "Cancelar",
+          "standardsLabel": "Padrões vinculados",
+          "addStandard": "+ Vincular padrão",
+          "noStandards": "Nenhum padrão vinculado ainda.",
+          "standardFrameworkLabel": "Referencial",
+          "standardCodeLabel": "Código do padrão",
+          "standardDescLabel": "Descrição (opcional)",
+          "skillsLabel": "Habilidades vinculadas",
+          "addSkill": "+ Vincular habilidade",
+          "noSkills": "Nenhuma habilidade vinculada ainda.",
+          "skillGraphLabel": "Grafo de habilidades",
+          "skillIdLabel": "ID da habilidade",
+          "removeLink": "Remover",
+          "objectivesRequiredLabel": "Objetivos de curto prazo obrigatórios para esta meta",
+          "objectivesHeading": "Objetivos de curto prazo",
+          "addObjective": "+ Adicionar objetivo",
+          "noObjectives": "Nenhum objetivo de curto prazo registrado.",
+          "objectiveStatementLabel": "Descrição do objetivo",
+          "objectiveCriterionLabel": "Critério de domínio",
+          "objectiveTargetDateLabel": "Data-alvo (opcional)",
+          "createObjective": "Criar objetivo",
+          "section504Notice": "Planos da Seção 504 incluem adaptações e apoios em sala sem metas de IEP."
         },
         "review": {
           "title": "Revisar e enviar",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "Este aluno ainda não tem um plano IEP. Um administrador escolar ou o responsável pela educação especial precisa primeiro designar um gestor de caso.",
           "planInForce": "O IEP deste aluno está em vigor. Altere-o por meio de uma recomendação ou emenda, não de um novo rascunho.",
           "underReview": "Este rascunho está em revisão pela equipe. Reabra-o antes de editar.",
-          "notAuthorized": "Você não tem autorização para editar este IEP. Somente o gestor de caso ativo do aluno pode redigi-lo — fale com o responsável pela educação especial da sua escola."
+          "notAuthorized": "Você não tem autorização para editar este IEP. Somente o gestor de caso ativo do aluno pode redigi-lo — fale com o responsável pela educação especial da sua escola.",
+          "noGoalsOn504": "Planos da Seção 504 não incluem metas de IEP. Registre adaptações e apoios neste plano."
+        },
+        "accommodations": {
+          "empty": "Nenhuma adaptação registrada",
+          "emptyBody": "Adicione a primeira adaptação abaixo.",
+          "emptyReadOnly": "Esta versão não possui adaptações registradas.",
+          "unmappedBannerTitle": "{count} adaptação(ões) sem mapeamento automático",
+          "unmappedBannerBody": "Mantida no registro legal para aplicação manual em sala — não mapeada para configuração automática de aula:",
+          "unmappedBadge": "Sem mapeamento — apoio manual em sala",
+          "nameLabel": "Nome da adaptação",
+          "frequencyLabel": "Frequência (opcional)",
+          "descriptionLabel": "Descrição",
+          "contextsLabel": "Contextos (separados por vírgula, opcional)",
+          "settingsLabel": "Ambientes (separados por vírgula, opcional)",
+          "save": "Salvar adaptação",
+          "add": "Adicionar adaptação",
+          "create": "Criar adaptação",
+          "remove": "Remover",
+          "cancel": "Cancelar",
+          "appliedBadge": "Aplicado nas aulas: {support}",
+          "suggestedBadge": "Sugerido: confirmar para aplicar — {support}",
+          "suggestedBannerBody": "Configurações sugeridas não são aplicadas às aulas do estudante até que o gestor de caso as confirme.",
+          "declinedBadge": "Recusado — apoio manual em sala",
+          "agentCheckedBadge": "Verificado por agente",
+          "confirmAction": "Confirmar",
+          "declineAction": "Recusar",
+          "confirmSaving": "Salvando…",
+          "confirmError": "Não foi possível salvar sua decisão. Apenas o gestor de caso designado pode confirmar ou recusar ajustes de IEP ou 504."
+        },
+        "services": {
+          "empty": "Nenhum serviço prescrito",
+          "emptyBody": "Adicione a primeira prescrição de serviço abaixo.",
+          "emptyReadOnly": "Esta versão não possui serviços prescritos.",
+          "editExistingNote": "Alterar ou encerrar um serviço existente é feito por recomendação ou aditivo da equipe.",
+          "serviceTypeLabel": "Tipo de serviço",
+          "categoryLabel": "Categoria",
+          "providerRoleLabel": "Função do profissional",
+          "locationLabel": "Local",
+          "frequencyCountLabel": "Sessões por período",
+          "frequencyPeriodLabel": "Período de frequência",
+          "minutesLabel": "Minutos por sessão",
+          "groupSizeLabel": "Tamanho do grupo",
+          "startDateLabel": "Data de início",
+          "endDateLabel": "Data de término",
+          "add": "Adicionar serviço",
+          "create": "Criar serviço",
+          "cancel": "Cancelar"
+        },
+        "placement": {
+          "empty": "Nenhuma colocação registrada",
+          "emptyBody": "Registre abaixo a colocação no ambiente menos restritivo.",
+          "emptyReadOnly": "Esta versão não possui colocação registrada.",
+          "descriptionLabel": "Descrição da colocação",
+          "genEdPercentLabel": "% ensino regular",
+          "lreLabel": "Declaração de ambiente menos restritivo",
+          "nonparticipationLabel": "Explicação da não participação no ensino regular",
+          "save": "Salvar colocação",
+          "add": "Adicionar colocação",
+          "create": "Criar colocação",
+          "cancel": "Cancelar"
+        },
+        "transition": {
+          "title": "Plano de transição",
+          "learnerVoiceLabel": "Palavras do estudante (literais — somente leitura)",
+          "postsecondaryLabel": "Metas pós-escolares",
+          "addGoal": "+ Adicionar meta pós-escolar",
+          "areaLabel": "Área (ex.: educação, emprego)",
+          "goalLabel": "Meta",
+          "servicesLabel": "Serviços de transição",
+          "addService": "+ Adicionar serviço de transição",
+          "serviceLabel": "Serviço",
+          "providerLabel": "Profissional (opcional)",
+          "timelineLabel": "Prazo (opcional)",
+          "coursesLabel": "Disciplinas de estudo (uma por linha)",
+          "ageOfMajorityLabel": "Aviso de maioridade até (opcional)",
+          "noneRecorded": "Nada registrado ainda.",
+          "remove": "Remover",
+          "save": "Salvar plano de transição",
+          "create": "Criar plano de transição"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "Atualização",
       "adoptReviewed": "Adicionar itens revisados ​​ao rascunho escolar",
       "adoptionResult": "Novos itens {imported} adicionados. Os serviços {services} precisam de um provedor, duração da sessão e frequência no rascunho."
+    },
+    "provenance": {
+      "agentChecked": "Verificado por agente",
+      "agentCheckedTitle": "Verificado por execução automática de agente; sem assinatura de especialista",
+      "personSigned": "Assinado por uma pessoa",
+      "specialistSigned": "Assinado por especialista",
+      "unchecked": "Não verificado",
+      "authorship": {
+        "agent_checked": "Escrito e verificado por agentes; não revisado por um especialista",
+        "human": "Elaborado por uma pessoa para este nível de apoio",
+        "generated_reviewed": "Gerado e depois revisado por uma pessoa",
+        "template": "Modelo padrão com pistas de apoio"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Tempo estendido",
+      "read_aloud": "Leitura em voz alta",
+      "speech_to_text": "Voz para texto",
+      "captions": "Legendas",
+      "audio_description": "Audiodescrição",
+      "large_text": "Texto grande",
+      "high_contrast": "Alto contraste",
+      "reduced_motion": "Movimento reduzido",
+      "chunking": "Etapas fracionadas",
+      "simplified_language": "Linguagem simplificada",
+      "visual_supports": "Apoios visuais",
+      "visual_schedule": "Rotina visual",
+      "visual_timer": "Temporizador visual",
+      "first_then": "Quadro primeiro / depois",
+      "transition_warnings": "Avisos de transição",
+      "reduced_choices": "Menos opções",
+      "breaks": "Pausas programadas",
+      "movement_breaks": "Pausas de movimento",
+      "switch_access": "Acesso por acionador",
+      "aac": "Comunicação CAA",
+      "keyboard_input": "Entrada por teclado",
+      "scribe": "Transcritor",
+      "alternative_response": "Resposta alternativa",
+      "calculator": "Calculadora",
+      "manipulatives": "Materiais manipuláveis",
+      "graphic_organizer": "Organizador gráfico",
+      "dyslexia_font": "Fonte de fácil leitura",
+      "low_stimulation": "Baixa estimulação",
+      "confirm_before_submit": "Confirmar antes de enviar",
+      "screen_reader": "Leitor de tela",
+      "haptic_cues": "Sinais táteis",
+      "cvi_presentation": "Apresentação CVI",
+      "speech_optional": "Fala opcional",
+      "fluency_support": "Apoio à fluência",
+      "speech_intelligibility_support": "Apoio à clareza da fala",
+      "declarative_language": "Linguagem declarativa",
+      "literal_language": "Linguagem literal"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "Estudos sociais",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educação física"
+        "physical_education": "Educação física",
+        "loud_sounds": "Sons altos",
+        "waiting": "Esperar",
+        "changes_in_routine": "Mudanças na rotina",
+        "too_many_choices": "Muitas opções",
+        "being_rushed": "Ser apressado"
       },
       "settings": {
         "home": "Casa",

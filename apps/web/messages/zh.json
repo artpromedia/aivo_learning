@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "低刺激模式",
-        "body": "它会调暗平静空间，让东西都不再动。",
+        "body": "这会调暗整个应用并停止画面动态，直到你手动关闭为止。",
         "on": "低刺激已开",
         "off": "低刺激已关",
-        "scope": "这里只改平静空间。想改每个屏幕，去“我的学习设置”。"
+        "scope": "在“今天”、课程和工作室中都会保持开启，直到你在这里或“我的学习设置”中关闭。"
       },
       "aac": {
         "title": "我需要…",
@@ -27386,7 +27386,9 @@
         "success": "已分配个案管理者。",
         "successCreatedPlan": "已分配个案管理者 — 已为该学习者建立计划主档。",
         "receiptLabel": "已记录",
-        "done": "完成"
+        "done": "完成",
+        "planTypeLabel": "计划类型",
+        "noSchoolForPlan": "该学习者未分配学校。IEP、504 和 MTSS 计划需要学校归属；家长可在学习者支持档案中记录教学调整。"
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "保存目标",
           "add": "添加目标",
           "create": "创建目标",
-          "cancel": "取消"
+          "cancel": "取消",
+          "standardsLabel": "关联标准",
+          "addStandard": "+ 关联标准",
+          "noStandards": "尚未关联标准。",
+          "standardFrameworkLabel": "标准框架",
+          "standardCodeLabel": "标准代码",
+          "standardDescLabel": "说明（可选）",
+          "skillsLabel": "关联技能",
+          "addSkill": "+ 关联技能",
+          "noSkills": "尚未关联技能。",
+          "skillGraphLabel": "技能图谱",
+          "skillIdLabel": "技能 ID",
+          "removeLink": "移除",
+          "objectivesRequiredLabel": "此目标需要短期目标",
+          "objectivesHeading": "短期目标",
+          "addObjective": "+ 添加短期目标",
+          "noObjectives": "尚未记录短期目标。",
+          "objectiveStatementLabel": "短期目标说明",
+          "objectiveCriterionLabel": "达成标准",
+          "objectiveTargetDateLabel": "目标日期（可选）",
+          "createObjective": "创建短期目标",
+          "section504Notice": "504 计划记录教学调整与课堂支持，不包含 IEP 目标流程。"
         },
         "review": {
           "title": "检查并提交",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "该学习者还没有 IEP 计划。必须先由学校管理员或特殊教育负责人指派个案管理者。",
           "planInForce": "该学习者的 IEP 正在生效。请通过建议或修订来更改，而不是新建草稿。",
           "underReview": "该草稿正在接受团队审核。编辑前请先重新打开。",
-          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。"
+          "notAuthorized": "你无权编辑此 IEP。只有该学习者当前的个案管理者才能撰写——请联系你所在学校的特殊教育负责人。",
+          "noGoalsOn504": "504 计划不设 IEP 目标，请在此计划中记录教学调整与支持措施。"
+        },
+        "accommodations": {
+          "empty": "尚未记录教学调整",
+          "emptyBody": "请在下方添加第一项教学调整。",
+          "emptyReadOnly": "此版本尚未记录教学调整。",
+          "unmappedBannerTitle": "{count} 项未映射的教学调整",
+          "unmappedBannerBody": "已保留在正式记录中供课堂人工落实，不对应自动课程设置：",
+          "unmappedBadge": "未映射 — 课堂人工支持",
+          "nameLabel": "调整名称",
+          "frequencyLabel": "频率（可选）",
+          "descriptionLabel": "说明",
+          "contextsLabel": "适用情境（逗号分隔，可选）",
+          "settingsLabel": "适用场所（逗号分隔，可选）",
+          "save": "保存调整",
+          "add": "添加教学调整",
+          "create": "创建调整",
+          "remove": "移除",
+          "cancel": "取消",
+          "appliedBadge": "已在课程中应用：{support}",
+          "suggestedBadge": "建议：确认后应用 — {support}",
+          "suggestedBannerBody": "建议的课程设置在个案管理员确认之前不会应用到学习者的课程中。",
+          "declinedBadge": "已拒绝 — 课堂人工支持",
+          "agentCheckedBadge": "智能体核验",
+          "confirmAction": "确认",
+          "declineAction": "拒绝",
+          "confirmSaving": "正在保存…",
+          "confirmError": "无法保存决定。只有指定的个案管理员可以确认或拒绝 IEP 或 504 课程设置。"
+        },
+        "services": {
+          "empty": "尚未规定支持服务",
+          "emptyBody": "请在下方添加第一项服务。",
+          "emptyReadOnly": "此版本尚未规定支持服务。",
+          "editExistingNote": "修改或终止现有服务需通过团队建议或修订流程办理。",
+          "serviceTypeLabel": "服务类型",
+          "categoryLabel": "类别",
+          "providerRoleLabel": "服务人员角色",
+          "locationLabel": "地点",
+          "frequencyCountLabel": "每周期次数",
+          "frequencyPeriodLabel": "频率周期",
+          "minutesLabel": "每次时长（分钟）",
+          "groupSizeLabel": "分组规模",
+          "startDateLabel": "开始日期",
+          "endDateLabel": "结束日期",
+          "add": "添加服务",
+          "create": "创建服务",
+          "cancel": "取消"
+        },
+        "placement": {
+          "empty": "尚未记录安置信息",
+          "emptyBody": "请在下方记录最少限制环境（LRE）安置。",
+          "emptyReadOnly": "此版本尚未记录安置信息。",
+          "descriptionLabel": "安置说明",
+          "genEdPercentLabel": "普通班级比例 %",
+          "lreLabel": "最少限制环境（LRE）说明",
+          "nonparticipationLabel": "未参与普通班级活动的原因说明",
+          "save": "保存安置",
+          "add": "添加安置",
+          "create": "创建安置",
+          "cancel": "取消"
+        },
+        "transition": {
+          "title": "转衔计划",
+          "learnerVoiceLabel": "学习者原话（逐字保留 — 只读）",
+          "postsecondaryLabel": "毕业后目标",
+          "addGoal": "+ 添加毕业后目标",
+          "areaLabel": "领域（如升学、就业）",
+          "goalLabel": "目标",
+          "servicesLabel": "转衔服务",
+          "addService": "+ 添加转衔服务",
+          "serviceLabel": "服务",
+          "providerLabel": "提供方（可选）",
+          "timelineLabel": "时间安排（可选）",
+          "coursesLabel": "修读课程（每行一项）",
+          "ageOfMajorityLabel": "成年权利移交通知截止日（可选）",
+          "noneRecorded": "尚无记录。",
+          "remove": "移除",
+          "save": "保存转衔计划",
+          "create": "创建转衔计划"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "更新",
       "adoptReviewed": "将审阅的项目添加到学校草稿中",
       "adoptionResult": "添加了 {imported} 新物品。 {services} 服务需要草稿中的提供商、会话持续时间和频率。"
+    },
+    "provenance": {
+      "agentChecked": "代理已核查",
+      "agentCheckedTitle": "由自动化代理核查，未经专家签署",
+      "personSigned": "个人已签署",
+      "specialistSigned": "专家已签署",
+      "unchecked": "未核查",
+      "authorship": {
+        "agent_checked": "由代理编写并核查，未经专家审阅",
+        "human": "由人员针对此支持层级编写",
+        "generated_reviewed": "自动生成后经人员审阅",
+        "template": "带支持提示的标准模板"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "延长时间",
+      "read_aloud": "朗读",
+      "speech_to_text": "语音转文字",
+      "captions": "字幕",
+      "audio_description": "音频描述",
+      "large_text": "大号字体",
+      "high_contrast": "高对比度",
+      "reduced_motion": "减少动态效果",
+      "chunking": "分步拆分",
+      "simplified_language": "简化语言",
+      "visual_supports": "视觉支持",
+      "visual_schedule": "视觉日程表",
+      "visual_timer": "视觉计时器",
+      "first_then": "先/后提示板",
+      "transition_warnings": "切换提醒",
+      "reduced_choices": "减少选项",
+      "breaks": "定时休息",
+      "movement_breaks": "活动休息",
+      "switch_access": "开关访问",
+      "aac": "AAC 辅助沟通",
+      "keyboard_input": "键盘输入",
+      "scribe": "代写支持",
+      "alternative_response": "替代作答方式",
+      "calculator": "计算器",
+      "manipulatives": "教具操作",
+      "graphic_organizer": "图形组织器",
+      "dyslexia_font": "易读字体",
+      "low_stimulation": "低刺激模式",
+      "confirm_before_submit": "提交前确认",
+      "screen_reader": "屏幕阅读器",
+      "haptic_cues": "触觉提示",
+      "cvi_presentation": "CVI 视觉呈现",
+      "speech_optional": "可选口语",
+      "fluency_support": "流畅度支持",
+      "speech_intelligibility_support": "语音清晰度支持",
+      "declarative_language": "陈述式语言",
+      "literal_language": "直白字面语言"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "社会研究",
         "arts": "艺术",
         "world_languages": "外语",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "很大的声音",
+        "waiting": "等待",
+        "changes_in_routine": "日程变化",
+        "too_many_choices": "选择太多",
+        "being_rushed": "被催促"
       },
       "settings": {
         "home": "家里",

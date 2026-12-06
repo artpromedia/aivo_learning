@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Mode apaisé",
-        "body": "Ça tamise l'Espace calme et arrête ce qui bouge.",
+        "body": "Cela tamise toute l’application et arrête les mouvements jusqu’à ce que tu le désactives.",
         "on": "Mode apaisé activé",
         "off": "Mode apaisé désactivé",
-        "scope": "Ça change seulement l'Espace calme. Pour changer tous les écrans, va dans Mes réglages d'apprentissage."
+        "scope": "Reste activé dans Aujourd’hui, les leçons et le Studio jusqu’à ce que tu le désactives ici ou dans Mon espace d’apprentissage."
       },
       "aac": {
         "title": "J'ai besoin…",
@@ -27386,7 +27386,9 @@
         "success": "Gestionnaire de dossier désigné.",
         "successCreatedPlan": "Gestionnaire de dossier désigné — un en-tête de plan a été ouvert pour cet apprenant.",
         "receiptLabel": "Enregistré",
-        "done": "Terminé"
+        "done": "Terminé",
+        "planTypeLabel": "Type de plan",
+        "noSchoolForPlan": "Cet élève n’est rattaché à aucune école. Les plans IEP, 504 et MTSS nécessitent une école ; les parents enregistrent les aménagements dans le profil de soutien."
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "Enregistrer l'objectif",
           "add": "Ajouter un objectif",
           "create": "Créer l'objectif",
-          "cancel": "Annuler"
+          "cancel": "Annuler",
+          "standardsLabel": "Normes liées",
+          "addStandard": "+ Lier une norme",
+          "noStandards": "Aucune norme liée pour le moment.",
+          "standardFrameworkLabel": "Référentiel",
+          "standardCodeLabel": "Code de la norme",
+          "standardDescLabel": "Description (facultatif)",
+          "skillsLabel": "Compétences liées",
+          "addSkill": "+ Lier une compétence",
+          "noSkills": "Aucune compétence liée pour le moment.",
+          "skillGraphLabel": "Graphe de compétences",
+          "skillIdLabel": "ID de compétence",
+          "removeLink": "Retirer",
+          "objectivesRequiredLabel": "Objectifs à court terme requis pour ce but",
+          "objectivesHeading": "Objectifs à court terme",
+          "addObjective": "+ Ajouter un objectif",
+          "noObjectives": "Aucun objectif à court terme enregistré.",
+          "objectiveStatementLabel": "Énoncé de l’objectif",
+          "objectiveCriterionLabel": "Critère de maîtrise",
+          "objectiveTargetDateLabel": "Date cible (facultatif)",
+          "createObjective": "Créer l’objectif",
+          "section504Notice": "Les plans Section 504 portent sur les aménagements et soutiens en classe sans objectifs IEP."
         },
         "review": {
           "title": "Relire et envoyer",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "Cet apprenant n'a pas encore de plan IEP. Un administrateur scolaire ou le responsable de l'éducation spécialisée doit d'abord désigner un gestionnaire de dossier.",
           "planInForce": "L'IEP de cet apprenant est en vigueur. Modifiez-le par une recommandation ou un avenant, pas par un nouveau brouillon.",
           "underReview": "Ce brouillon est en cours d'examen par l'équipe. Rouvrez-le avant de le modifier.",
-          "notAuthorized": "Vous n'êtes pas autorisé à modifier cet IEP. Seul le gestionnaire de dossier actif de l'apprenant peut le rédiger — adressez-vous au responsable de l'éducation spécialisée de votre école."
+          "notAuthorized": "Vous n'êtes pas autorisé à modifier cet IEP. Seul le gestionnaire de dossier actif de l'apprenant peut le rédiger — adressez-vous au responsable de l'éducation spécialisée de votre école.",
+          "noGoalsOn504": "Les plans Section 504 ne comportent pas d’objectifs IEP. Enregistrez plutôt des aménagements et soutiens."
+        },
+        "accommodations": {
+          "empty": "Aucun aménagement enregistré",
+          "emptyBody": "Ajoutez le premier aménagement ci-dessous.",
+          "emptyReadOnly": "Cette version ne contient aucun aménagement.",
+          "unmappedBannerTitle": "{count} aménagement(s) non mappé(s)",
+          "unmappedBannerBody": "Conservé au dossier légal pour une mise en œuvre manuelle en classe — non relié à un réglage automatique de leçon :",
+          "unmappedBadge": "Non mappé — soutien manuel en classe",
+          "nameLabel": "Nom de l’aménagement",
+          "frequencyLabel": "Fréquence (facultatif)",
+          "descriptionLabel": "Description",
+          "contextsLabel": "Contextes (séparés par des virgules, facultatif)",
+          "settingsLabel": "Lieux (séparés par des virgules, facultatif)",
+          "save": "Enregistrer l’aménagement",
+          "add": "Ajouter un aménagement",
+          "create": "Créer l’aménagement",
+          "remove": "Supprimer",
+          "cancel": "Annuler",
+          "appliedBadge": "Appliqué dans les leçons : {support}",
+          "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
+          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
+          "declinedBadge": "Refusé — soutien manuel en classe",
+          "agentCheckedBadge": "Vérifié par agent",
+          "confirmAction": "Confirmer",
+          "declineAction": "Refuser",
+          "confirmSaving": "Enregistrement…",
+          "confirmError": "Impossible d’enregistrer votre décision. Seul le responsable de dossier désigné peut confirmer ou refuser les réglages IEP ou 504."
+        },
+        "services": {
+          "empty": "Aucun service prescrit",
+          "emptyBody": "Ajoutez la première prescription de service ci-dessous.",
+          "emptyReadOnly": "Cette version ne comporte aucun service prescrit.",
+          "editExistingNote": "La modification ou la fin d’un service existant passe par une recommandation ou un avenant de l’équipe.",
+          "serviceTypeLabel": "Type de service",
+          "categoryLabel": "Catégorie",
+          "providerRoleLabel": "Rôle de l’intervenant",
+          "locationLabel": "Lieu",
+          "frequencyCountLabel": "Séances par période",
+          "frequencyPeriodLabel": "Périodicité",
+          "minutesLabel": "Minutes par séance",
+          "groupSizeLabel": "Taille du groupe",
+          "startDateLabel": "Date de début",
+          "endDateLabel": "Date de fin",
+          "add": "Ajouter un service",
+          "create": "Créer le service",
+          "cancel": "Annuler"
+        },
+        "placement": {
+          "empty": "Aucun placement enregistré",
+          "emptyBody": "Indiquez le placement en milieu le moins restrictif ci-dessous.",
+          "emptyReadOnly": "Cette version ne comporte aucun placement enregistré.",
+          "descriptionLabel": "Description du placement",
+          "genEdPercentLabel": "% classe ordinaire",
+          "lreLabel": "Énoncé du milieu le moins restrictif",
+          "nonparticipationLabel": "Explication de non-participation en classe ordinaire",
+          "save": "Enregistrer le placement",
+          "add": "Ajouter un placement",
+          "create": "Créer le placement",
+          "cancel": "Annuler"
+        },
+        "transition": {
+          "title": "Plan de transition",
+          "learnerVoiceLabel": "Paroles de l’élève (textuelles — lecture seule)",
+          "postsecondaryLabel": "Objectifs postsecondaires",
+          "addGoal": "+ Ajouter un objectif postsecondaire",
+          "areaLabel": "Domaine (ex. études, emploi)",
+          "goalLabel": "Objectif",
+          "servicesLabel": "Services de transition",
+          "addService": "+ Ajouter un service de transition",
+          "serviceLabel": "Service",
+          "providerLabel": "Intervenant (facultatif)",
+          "timelineLabel": "Échéancier (facultatif)",
+          "coursesLabel": "Cours d’études (un par ligne)",
+          "ageOfMajorityLabel": "Avis de majorité dû avant le (facultatif)",
+          "noneRecorded": "Aucun élément enregistré.",
+          "remove": "Retirer",
+          "save": "Enregistrer le plan de transition",
+          "create": "Créer le plan de transition"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "Mise à jour",
       "adoptReviewed": "Ajouter les éléments révisés au brouillon de l'école",
       "adoptionResult": "Nouveaux éléments {imported} ajoutés. Les services {services} nécessitent un fournisseur, une durée de session et une fréquence dans le projet."
+    },
+    "provenance": {
+      "agentChecked": "Vérifié par agent",
+      "agentCheckedTitle": "Vérifié par un agent automatisé ; non signé par un spécialiste",
+      "personSigned": "Signé par une personne",
+      "specialistSigned": "Signé par un spécialiste",
+      "unchecked": "Non vérifié",
+      "authorship": {
+        "agent_checked": "Rédigé et vérifié par des agents ; non relu par un spécialiste",
+        "human": "Rédigé par une personne pour ce niveau de soutien",
+        "generated_reviewed": "Généré, puis relu par une personne",
+        "template": "Modèle standard avec repères de soutien"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Temps supplémentaire",
+      "read_aloud": "Lecture à voix haute",
+      "speech_to_text": "Dictée vocale",
+      "captions": "Sous-titres",
+      "audio_description": "Audiodescription",
+      "large_text": "Grand texte",
+      "high_contrast": "Contraste élevé",
+      "reduced_motion": "Mouvement réduit",
+      "chunking": "Étapes découpées",
+      "simplified_language": "Langage simplifié",
+      "visual_supports": "Supports visuels",
+      "visual_schedule": "Emploi du temps visuel",
+      "visual_timer": "Minuteur visuel",
+      "first_then": "Tableau d’abord / ensuite",
+      "transition_warnings": "Alertes de transition",
+      "reduced_choices": "Choix réduits",
+      "breaks": "Pauses planifiées",
+      "movement_breaks": "Pauses actives",
+      "switch_access": "Accès par contacteur",
+      "aac": "Communication CAA",
+      "keyboard_input": "Saisie au clavier",
+      "scribe": "Secrétaire de rédaction",
+      "alternative_response": "Réponse alternative",
+      "calculator": "Calculatrice",
+      "manipulatives": "Objets de manipulation",
+      "graphic_organizer": "Organiseur graphique",
+      "dyslexia_font": "Police facile à lire",
+      "low_stimulation": "Faible stimulation",
+      "confirm_before_submit": "Confirmer avant d’envoyer",
+      "screen_reader": "Lecteur d’écran",
+      "haptic_cues": "Repères haptiques",
+      "cvi_presentation": "Présentation CVI",
+      "speech_optional": "Parole facultative",
+      "fluency_support": "Aide à la fluence",
+      "speech_intelligibility_support": "Aide à la clarté de la parole",
+      "declarative_language": "Langage déclaratif",
+      "literal_language": "Langage littéral"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "Sciences sociales",
         "arts": "Arts",
         "world_languages": "Langues",
-        "physical_education": "Éducation physique"
+        "physical_education": "Éducation physique",
+        "loud_sounds": "Sons forts",
+        "waiting": "Attendre",
+        "changes_in_routine": "Changements de routine",
+        "too_many_choices": "Trop de choix",
+        "being_rushed": "Être pressé"
       },
       "settings": {
         "home": "Maison",

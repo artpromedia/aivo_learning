@@ -35,6 +35,47 @@ it("constructs and revises an AAC message using saved, core and fringe symbols w
   expect(JSON.parse(ui.getByTestId("receipt").props.children)).toEqual([{ id: "river", label: "River" }, { id: "want", label: "want" }]);
 });
 
+it("displays safetyGloss separately and offers pequeño/pequeña composition choices on mobile StudioSymbolField", () => {
+  function SpanishSymbolTask() {
+    const [message, set] = React.useState({ text: "", symbols: [] as { id: string; label: string }[] });
+    return (
+      <StudioVocabularyContext.Provider
+        value={{
+          locale: "es",
+          symbols: [
+            { id: "all_done", label: "terminé", safetyGloss: "all done" },
+            { id: "little", label: "pequeño", compositionLabels: ["pequeño", "pequeña"] },
+          ],
+        }}
+      >
+        <StudioSymbolField
+          label="Build a message"
+          value={message.text}
+          selected={message.symbols}
+          allowTyping={false}
+          options={[]}
+          onChange={(text, symbols) => set({ text, symbols })}
+        />
+        <Text testID="receipt">{JSON.stringify(message.symbols)}</Text>
+      </StudioVocabularyContext.Provider>
+    );
+  }
+
+  const ui = render(<SpanishSymbolTask />);
+  expect(ui.getByText("all done")).toBeTruthy();
+  expect(ui.getByText("terminé")).toBeTruthy();
+  expect(ui.getByText("pequeño")).toBeTruthy();
+  expect(ui.getByText("pequeña")).toBeTruthy();
+
+  fireEvent.press(ui.getByTestId("studio-symbol-all_done"));
+  fireEvent.press(ui.getByTestId("studio-symbol-little-1"));
+  expect(ui.getByTestId("studio-aac-message").props.children).toBe("terminé pequeña");
+  expect(JSON.parse(ui.getByTestId("receipt").props.children)).toEqual([
+    { id: "all_done", label: "terminé" },
+    { id: "little", label: "pequeña" },
+  ]);
+});
+
 it("keeps a single-switch selection inside the top modal and restores the background cycle", () => {
   const outer = jest.fn(), inside = jest.fn();
   function Controls({ modal }: { modal: boolean }) {

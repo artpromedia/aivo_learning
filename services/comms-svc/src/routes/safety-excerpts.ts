@@ -5,9 +5,11 @@
  * read. Listing returns metadata only, never the words.
  */
 import type { FastifyInstance } from "fastify";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { learnerAdultAlertRecipients, type TenantTransaction } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitCommsAudit } from "../lib/audit.js";
+import { enqueueEmail } from "../lib/email-outbox.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,16 +37,20 @@ async function readerScope(db: any, req: any, reply: any, requestedTenant?: stri
     reply.status(403).send({ error: "Forbidden", code: "not_designated_reporter" });
     return null;
   }
-  const { schoolSafeguardingContacts, withTenantContext } = await import("@aivo/db");
-  const named: unknown[] = await withTenantContext(db, user.tenantId, (tx: any) =>
+  const tenantId = user.tenantId;
+  const { schoolSafeguardingContacts, users, withTenantContext } = await import("@aivo/db");
+  const named = await withTenantContext(db, tenantId, (tx) =>
     tx
       .select({ id: schoolSafeguardingContacts.id })
       .from(schoolSafeguardingContacts)
+      .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, tenantId)))
       .where(
         and(
+          eq(schoolSafeguardingContacts.tenantId, tenantId),
           eq(schoolSafeguardingContacts.userId, user.sub),
           eq(schoolSafeguardingContacts.role, "designated_reporter"),
           isNull(schoolSafeguardingContacts.revokedAt),
+          isNull(users.deactivatedAt),
         ),
       )
       .limit(1),
@@ -53,17 +59,64 @@ async function readerScope(db: any, req: any, reply: any, requestedTenant?: stri
     reply.status(403).send({ error: "Only a named designated reporter can read disclosures", code: "not_designated_reporter" });
     return null;
   }
-  return { tenantId: user.tenantId, role: "designated_reporter" as const };
+  return { tenantId, role: "designated_reporter" as const };
 }
 
 export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
+  app.post("/api/comms/safety-record-requests", { preHandler: caller }, async (req: any, reply) => {
+    const user = req.user as { sub: string; role: string; tenantId?: string };
+    if (user.role !== "PARENT" || !user.tenantId || !UUID_RE.test(user.tenantId) || !UUID_RE.test(user.sub)) {
+      return reply.status(403).send({ error: "Forbidden" });
+    }
+    const { learnerId, action } = (req.body ?? {}) as { learnerId?: string; action?: string };
+    if (typeof learnerId !== "string" || !UUID_RE.test(learnerId) || (action !== "view" && action !== "destroy")) {
+      return reply.status(400).send({ error: "learnerId and a view or destroy action are required" });
+    }
+    const { classrooms, classroomEnrollments, learners, schoolSafeguardingContacts, schools, users, withTenantContext } = await import("@aivo/db");
+    const tenantId = user.tenantId;
+    const routed = await withTenantContext(db, tenantId, async (tx) => {
+      const [learner] = await tx.select({ schoolId: learners.schoolId, name: learners.name, email: users.email })
+        .from(learners).innerJoin(users, and(eq(users.id, learners.parentId), eq(users.tenantId, tenantId)))
+        .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId), eq(learners.parentId, user.sub), isNull(users.deactivatedAt)));
+      if (!learner) return "not_found";
+      const enrolled = learner.schoolId ? [] : await tx.selectDistinct({ id: classrooms.schoolId })
+        .from(classroomEnrollments).innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+        .where(and(eq(classroomEnrollments.learnerId, learnerId), eq(classrooms.tenantId, tenantId), isNull(classroomEnrollments.removedAt)))
+        .limit(2);
+      const schoolId = learner.schoolId ?? (enrolled.length === 1 ? enrolled[0]?.id : null);
+      if (!schoolId) return "unavailable";
+      const [school] = await tx.select({ id: schools.id }).from(schools)
+        .where(and(eq(schools.id, schoolId), eq(schools.tenantId, tenantId)));
+      if (!school) return "unavailable";
+      const officers = await tx.selectDistinct({ email: users.email })
+        .from(schoolSafeguardingContacts)
+        .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, tenantId)))
+        .where(and(eq(schoolSafeguardingContacts.schoolId, schoolId), eq(schoolSafeguardingContacts.tenantId, tenantId),
+          eq(schoolSafeguardingContacts.role, "records_officer"), isNull(schoolSafeguardingContacts.revokedAt), isNull(users.deactivatedAt)));
+      const recipients = officers.flatMap(({ email }) => email ? [email] : []);
+      if (!recipients.length) return "unavailable";
+      for (const to of recipients) {
+        await enqueueEmail(tx, {
+          kind: "raw", to, tenantId, tag: "school-records-request",
+          subject: "School records request",
+          textBody: `A parent requested to ${action} school records for ${learner.name} (learner ID: ${learnerId}). Review the request as custodian; this notice does not confirm that any record exists.`,
+          ...(learner.email ? { replyTo: learner.email } : {}),
+        });
+      }
+      return "queued";
+    });
+    if (routed === "not_found") return reply.status(404).send({ error: "Learner not found" });
+    if (routed === "unavailable") return reply.status(409).send({ error: "School custodian unavailable", code: "school_custodian_unavailable" });
+    return reply.header("cache-control", "no-store").status(202).send({ status: "queued", custodian: "school" });
+  });
+
   app.get("/api/comms/safety-excerpts", { preHandler: caller }, async (req: any, reply) => {
     const q = (req.query ?? {}) as { learnerId?: string; tenantId?: string };
     if (!q.learnerId || !UUID_RE.test(q.learnerId)) return reply.status(400).send({ error: "learnerId is required" });
     const scope = await readerScope(db, req, reply, q.tenantId);
     if (!scope) return;
     const { safetyDisclosureExcerpts, withTenantContext } = await import("@aivo/db");
-    const rows = await withTenantContext(db, scope.tenantId, (tx: any) =>
+    const rows = await withTenantContext(db, scope.tenantId, (tx) =>
       tx
         .select({
           id: safetyDisclosureExcerpts.id,
@@ -73,10 +126,19 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
           capturedAt: safetyDisclosureExcerpts.capturedAt,
         })
         .from(safetyDisclosureExcerpts)
-        .where(eq(safetyDisclosureExcerpts.learnerId, q.learnerId!))
+        .where(and(eq(safetyDisclosureExcerpts.tenantId, scope.tenantId),
+          eq(safetyDisclosureExcerpts.learnerId, q.learnerId!),
+          scope.role === "designated_reporter"
+            ? inArray(safetyDisclosureExcerpts.alertId, addressedAlerts(tx, scope.tenantId, req.user.sub))
+            : undefined))
         .orderBy(desc(safetyDisclosureExcerpts.capturedAt))
         .limit(100),
     );
+    const logged = await emitCommsAudit({
+      db, request: req, eventType: "SAFETY_EXCERPT_LIST_READ", tenantId: scope.tenantId,
+      userId: req.user.sub, learnerId: q.learnerId, details: { readAs: scope.role },
+    });
+    if (!logged) return reply.status(503).send({ error: "Safety access log unavailable" });
     reply.header("cache-control", "no-store");
     return { excerpts: rows };
   });
@@ -86,12 +148,19 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
     if (!UUID_RE.test(excerptId)) return reply.status(404).send({ error: "Not found" });
     const scope = await readerScope(db, req, reply, (req.body as any)?.tenantId);
     if (!scope) return;
-    const { withTenantContext } = await import("@aivo/db");
+    const { safetyDisclosureExcerpts, withTenantContext } = await import("@aivo/db");
     try {
-      const result: any = await withTenantContext(db, scope.tenantId, (tx: any) =>
-        tx.execute(sql`select public.aivo_read_safety_disclosure_excerpt(${excerptId}::uuid, ${req.user.sub}::uuid, ${scope.role}) as excerpt`),
-      );
-      const row = (result.rows ?? result)[0];
+      const result = await withTenantContext(db, scope.tenantId, async (tx) => {
+        if (scope.role === "designated_reporter") {
+          const [addressed] = await tx.select({ id: safetyDisclosureExcerpts.id }).from(safetyDisclosureExcerpts)
+            .where(and(eq(safetyDisclosureExcerpts.id, excerptId), eq(safetyDisclosureExcerpts.tenantId, scope.tenantId),
+              inArray(safetyDisclosureExcerpts.alertId, addressedAlerts(tx, scope.tenantId, req.user.sub))));
+          if (!addressed) return null;
+        }
+        return tx.execute<{ excerpt: string }>(sql`select public.aivo_read_safety_disclosure_excerpt(${excerptId}::uuid, ${req.user.sub}::uuid, ${scope.role}) as excerpt`);
+      });
+      if (!result) return reply.status(404).send({ error: "Not found" });
+      const row = result[0];
       await emitCommsAudit({ db, request: req, eventType: "SAFETY_EXCERPT_READ", tenantId: scope.tenantId, userId: req.user.sub, resourceId: excerptId, details: { readAs: scope.role } });
       reply.header("cache-control", "no-store");
       return { id: excerptId, excerpt: row?.excerpt ?? null, readAs: scope.role };
@@ -102,4 +171,10 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
       throw err;
     }
   });
+}
+
+function addressedAlerts(tx: TenantTransaction, tenantId: string, userId: string) {
+  return tx.select({ id: learnerAdultAlertRecipients.alertId }).from(learnerAdultAlertRecipients)
+    .where(and(eq(learnerAdultAlertRecipients.tenantId, tenantId), eq(learnerAdultAlertRecipients.userId, userId),
+      eq(learnerAdultAlertRecipients.role, "designated_reporter")));
 }

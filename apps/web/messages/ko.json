@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "자극 줄이기",
-        "body": "차분한 공간을 은은하게 하고, 움직임을 멈춰요.",
+        "body": "끄기 전까지 앱 전체 화면을 차분하게 어둡히고 움직임을 멈춥니다.",
         "on": "자극 줄이기 켜짐",
         "off": "자극 줄이기 꺼짐",
-        "scope": "여기서는 차분한 공간만 바뀌어요. 모든 화면을 바꾸려면 내 학습 설정으로 가요."
+        "scope": "여기나 내 학습 설정에서 끄기 전까지 오늘, 수업, 스튜디오 전체에 계속 유지됩니다."
       },
       "aac": {
         "title": "필요해요…",
@@ -27386,7 +27386,9 @@
         "success": "사례 관리자가 배정되었습니다.",
         "successCreatedPlan": "사례 관리자가 배정되었습니다 — 이 학습자의 계획 헤드가 생성되었습니다.",
         "receiptLabel": "기록됨",
-        "done": "완료"
+        "done": "완료",
+        "planTypeLabel": "계획 유형",
+        "noSchoolForPlan": "이 학습자는 학교에 배정되어 있지 않습니다. IEP, 504, MTSS 계획에는 학교 배정이 필요하며, 보호자는 지원 프로필에 편의를 기록합니다."
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "목표 저장",
           "add": "목표 추가",
           "create": "목표 생성",
-          "cancel": "취소"
+          "cancel": "취소",
+          "standardsLabel": "연결된 성취기준",
+          "addStandard": "+ 성취기준 연결",
+          "noStandards": "연결된 성취기준이 아직 없습니다.",
+          "standardFrameworkLabel": "프레임워크",
+          "standardCodeLabel": "기준 코드",
+          "standardDescLabel": "설명(선택)",
+          "skillsLabel": "연결된 기술",
+          "addSkill": "+ 기술 연결",
+          "noSkills": "연결된 기술이 아직 없습니다.",
+          "skillGraphLabel": "기술 그래프",
+          "skillIdLabel": "기술 ID",
+          "removeLink": "제거",
+          "objectivesRequiredLabel": "이 목표에는 단기 목표가 필요합니다",
+          "objectivesHeading": "단기 목표",
+          "addObjective": "+ 단기 목표 추가",
+          "noObjectives": "기록된 단기 목표가 아직 없습니다.",
+          "objectiveStatementLabel": "단기 목표 내용",
+          "objectiveCriterionLabel": "숙달 기준",
+          "objectiveTargetDateLabel": "목표 날짜(선택)",
+          "createObjective": "단기 목표 만들기",
+          "section504Notice": "섹션 504 계획은 IEP 목표 없이 편의 지원과 교실 지원을 포함합니다."
         },
         "review": {
           "title": "검토 후 제출",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "이 학습자에게는 아직 IEP 계획이 없습니다. 먼저 학교 관리자 또는 특수교육 책임자가 사례 관리자를 지정해야 합니다.",
           "planInForce": "이 학습자의 IEP가 시행 중입니다. 새 초안이 아니라 권고나 수정을 통해 변경하세요.",
           "underReview": "이 초안은 팀 검토 중입니다. 편집하기 전에 다시 여세요.",
-          "notAuthorized": "이 IEP를 편집할 권한이 없습니다. 학습자의 현재 사례 관리자만 작성할 수 있습니다. 학교 특수교육 책임자에게 문의하세요."
+          "notAuthorized": "이 IEP를 편집할 권한이 없습니다. 학습자의 현재 사례 관리자만 작성할 수 있습니다. 학교 특수교육 책임자에게 문의하세요.",
+          "noGoalsOn504": "섹션 504 계획에는 IEP 목표를 추가할 수 없습니다. 대신 편의 지원과 지원을 기록하세요."
+        },
+        "accommodations": {
+          "empty": "기록된 편의 지원이 없습니다",
+          "emptyBody": "아래에서 첫 번째 편의 지원을 추가하세요.",
+          "emptyReadOnly": "이 버전에는 기록된 편의 지원이 없습니다.",
+          "unmappedBannerTitle": "매핑되지 않은 지원 {count}건",
+          "unmappedBannerBody": "자동 수업 설정에 매핑되지 않아 교실 내 수동 지원으로 공식 기록에 유지됩니다:",
+          "unmappedBadge": "미매핑 — 교실 수동 지원",
+          "nameLabel": "지원 이름",
+          "frequencyLabel": "빈도(선택)",
+          "descriptionLabel": "설명",
+          "contextsLabel": "상황(쉼표 구분, 선택)",
+          "settingsLabel": "장소(쉼표 구분, 선택)",
+          "save": "지원 저장",
+          "add": "편의 지원 추가",
+          "create": "지원 만들기",
+          "remove": "제거",
+          "cancel": "취소",
+          "appliedBadge": "수업에 적용됨: {support}",
+          "suggestedBadge": "제안: 적용하려면 확인하세요 — {support}",
+          "suggestedBannerBody": "제안된 수업 설정은 사례 관리자가 확인하기 전까지 학습자의 수업에 적용되지 않습니다.",
+          "declinedBadge": "거절됨 — 교실 수동 지원",
+          "agentCheckedBadge": "에이전트 점검",
+          "confirmAction": "확인",
+          "declineAction": "거절",
+          "confirmSaving": "저장 중…",
+          "confirmError": "결정을 저장할 수 없습니다. 지정된 사례 관리자만 IEP 또는 504 수업 설정을 확인하거나 거절할 수 있습니다."
+        },
+        "services": {
+          "empty": "처방된 서비스가 없습니다",
+          "emptyBody": "아래에서 첫 번째 서비스를 추가하세요.",
+          "emptyReadOnly": "이 버전에는 처방된 서비스가 없습니다.",
+          "editExistingNote": "기존 서비스 변경 또는 종료는 팀 권고나 개정 절차를 통해 진행합니다.",
+          "serviceTypeLabel": "서비스 유형",
+          "categoryLabel": "범주",
+          "providerRoleLabel": "제공자 역할",
+          "locationLabel": "장소",
+          "frequencyCountLabel": "기간당 횟수",
+          "frequencyPeriodLabel": "빈도 기간",
+          "minutesLabel": "회당 시간(분)",
+          "groupSizeLabel": "그룹 크기",
+          "startDateLabel": "시작일",
+          "endDateLabel": "종료일",
+          "add": "서비스 추가",
+          "create": "서비스 만들기",
+          "cancel": "취소"
+        },
+        "placement": {
+          "empty": "배치 정보가 기록되지 않았습니다",
+          "emptyBody": "아래에 최소제한환경(LRE) 배치를 기록하세요.",
+          "emptyReadOnly": "이 버전에는 배치 정보가 없습니다.",
+          "descriptionLabel": "배치 설명",
+          "genEdPercentLabel": "일반학급 비율 %",
+          "lreLabel": "최소제한환경(LRE) 진술",
+          "nonparticipationLabel": "일반학급 미참여 사유 설명",
+          "save": "배치 저장",
+          "add": "배치 추가",
+          "create": "배치 만들기",
+          "cancel": "취소"
+        },
+        "transition": {
+          "title": "전환 계획",
+          "learnerVoiceLabel": "학생 본인의 말(원문 그대로 — 읽기 전용)",
+          "postsecondaryLabel": "졸업 후 목표",
+          "addGoal": "+ 졸업 후 목표 추가",
+          "areaLabel": "영역(예: 진학, 취업)",
+          "goalLabel": "목표",
+          "servicesLabel": "전환 서비스",
+          "addService": "+ 전환 서비스 추가",
+          "serviceLabel": "서비스",
+          "providerLabel": "제공 기관(선택)",
+          "timelineLabel": "일정(선택)",
+          "coursesLabel": "이수 교과(한 줄에 하나)",
+          "ageOfMajorityLabel": "성년 권리 이관 통지 기한(선택)",
+          "noneRecorded": "기록된 내용이 아직 없습니다.",
+          "remove": "제거",
+          "save": "전환 계획 저장",
+          "create": "전환 계획 만들기"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "업데이트",
       "adoptReviewed": "검토된 항목을 학교 초안에 추가",
       "adoptionResult": "{imported} 신규 아이템이 추가되었습니다. {services} 서비스에는 초안의 공급자, 세션 기간 및 빈도가 필요합니다."
+    },
+    "provenance": {
+      "agentChecked": "에이전트 확인됨",
+      "agentCheckedTitle": "자동 에이전트 실행으로 확인됨; 전문가 서명 없음",
+      "personSigned": "사람이 서명함",
+      "specialistSigned": "전문가가 서명함",
+      "unchecked": "확인되지 않음",
+      "authorship": {
+        "agent_checked": "에이전트가 작성하고 확인함; 전문가 검토 없음",
+        "human": "이 지원 수준에 맞게 사람이 작성함",
+        "generated_reviewed": "생성 후 사람이 검토함",
+        "template": "지원 단서가 포함된 표준 템플릿"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "시간 연장",
+      "read_aloud": "소리 내어 읽기",
+      "speech_to_text": "음성 받아쓰기",
+      "captions": "자막",
+      "audio_description": "화면 해설",
+      "large_text": "큰 글자",
+      "high_contrast": "고대비",
+      "reduced_motion": "움직임 줄이기",
+      "chunking": "단계 나누기",
+      "simplified_language": "쉬운 표현",
+      "visual_supports": "시각 지원",
+      "visual_schedule": "시각 일정표",
+      "visual_timer": "시각 타이머",
+      "first_then": "먼저 / 다음 보드",
+      "transition_warnings": "전환 예고",
+      "reduced_choices": "선택지 줄이기",
+      "breaks": "정기 휴식",
+      "movement_breaks": "움직임 휴식",
+      "switch_access": "스위치 접근",
+      "aac": "AAC 의사소통",
+      "keyboard_input": "키보드 입력",
+      "scribe": "대필 지원",
+      "alternative_response": "대체 응답",
+      "calculator": "계산기",
+      "manipulatives": "조작 교구",
+      "graphic_organizer": "시각 조직자",
+      "dyslexia_font": "읽기 쉬운 글꼴",
+      "low_stimulation": "저자극 모드",
+      "confirm_before_submit": "제출 전 확인",
+      "screen_reader": "스크린 리더",
+      "haptic_cues": "촉각 신호",
+      "cvi_presentation": "CVI 화면 표시",
+      "speech_optional": "말하기 선택 사항",
+      "fluency_support": "유창성 지원",
+      "speech_intelligibility_support": "발음 명료도 지원",
+      "declarative_language": "서술형 언어",
+      "literal_language": "문자 그대로의 언어"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "효과적인 지원",
               "stem": "어떤 지원이 실제로 {name}이(가) 진정하고 다시 집중하는 데 도움이 되나요?"
+            },
+            "REG-04": {
+              "label": "좌절 유발 요인",
+              "stem": "{name}이(가) 주로 어떤 상황에서 좌절감을 느끼나요?"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "사회",
         "arts": "예술",
         "world_languages": "외국어",
-        "physical_education": "체육"
+        "physical_education": "체육",
+        "loud_sounds": "큰 소리",
+        "waiting": "기다리기",
+        "changes_in_routine": "일과의 변화",
+        "too_many_choices": "너무 많은 선택지",
+        "being_rushed": "재촉당하기"
       },
       "settings": {
         "home": "가정",

@@ -3466,6 +3466,41 @@
       "when": 1795564800058,
       "tag": "0495_sped_accommodation_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 495,
+      "version": "7",
+      "when": 1795564800059,
+      "tag": "0496_sped_objective_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 496,
+      "version": "7",
+      "when": 1795564800060,
+      "tag": "0497_special_needs_staff_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 497,
+      "version": "7",
+      "when": 1795564800061,
+      "tag": "0498_safety_record_retention",
+      "breakpoints": true
+    },
+    {
+      "idx": 498,
+      "version": "7",
+      "when": 1795564800062,
+      "tag": "0499_learner_intervener_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 499,
+      "version": "7",
+      "when": 1795564800063,
+      "tag": "0500_safety_record_custody_and_events",
+      "breakpoints": true
     }
   ]
 }

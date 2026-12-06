@@ -1087,6 +1087,7 @@ export function LearningStudioHost({
     </div>
   );
 
+  const lowStimEnvelope = Boolean((profile as { lowStimulation?: boolean }).lowStimulation);
   return (
     <ProfiledStudioAccess learnerId={learnerId} aacRequired={aacRequired} switchRequired={switchRequired}>
     <main
@@ -1100,10 +1101,11 @@ export function LearningStudioHost({
       data-envelope-id={validEnvelope.envelopeId}
       data-pipeline={validEnvelope.pipeline}
       data-studio-theme={validEnvelope.theme}
-      data-reduced-motion={profile.reducedMotion ? "true" : "false"}
+      data-reduced-motion={profile.reducedMotion || lowStimEnvelope ? "true" : "false"}
+      data-low-stimulation={lowStimEnvelope ? "true" : "false"}
       data-high-contrast={profile.highContrast ? "true" : "false"}
       data-large-text={profile.largeText ? "true" : "false"}
-      className={`mx-auto max-w-3xl space-y-4 rounded-2xl p-6 ${themeConfig.containerClass}`}
+      className={`mx-auto max-w-3xl space-y-4 rounded-2xl p-6 ${lowStimEnvelope ? "bg-[var(--lowstim-page,#F4F5F6)] text-slate-900 shell-reduced-motion" : themeConfig.containerClass}`}
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>

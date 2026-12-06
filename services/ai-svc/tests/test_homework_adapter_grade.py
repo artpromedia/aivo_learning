@@ -69,6 +69,40 @@ async def _run_and_capture_result(alignment: dict | None, instructional_context:
         )
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("support_context", "expected", "discarded"),
+    [
+        (None, "death and grief", "food and eating"),
+        ({"content_exclusions": ["food_and_eating", "UNVALIDATED_TOPIC"]}, "food and eating", "death and grief"),
+        ({"content_exclusions": []}, None, "death and grief"),
+    ],
+)
+async def test_homework_adapt_resolves_topic_exclusions_for_the_system_prompt(
+    support_context, expected, discarded
+):
+    brain = _brain_context({"grade_band": "5"})
+    brain["support_context"] = {"content_exclusions": ["death_and_grief", "UNVALIDATED_TOPIC"]}
+    with patch(
+        "ai_svc.vision.homework_adapter.generate_completion",
+        new=AsyncMock(return_value=_LLM_RESPONSE),
+    ) as mock_gen:
+        await adapt_homework_route(AdaptRequest(
+            extracted_problems=_PROBLEMS,
+            brain_context=brain,
+            support_context=support_context,
+        ))
+
+    system_prompt = mock_gen.call_args.kwargs["system_prompt"]
+    if expected:
+        assert "## Learner content exclusions" in system_prompt
+        assert expected in system_prompt
+    else:
+        assert "## Learner content exclusions" not in system_prompt
+    assert discarded not in system_prompt
+    assert "UNVALIDATED_TOPIC" not in system_prompt
+
+
 # --------------------------------------------------------------------------- #
 # Legacy path (no instructional context) — behaviour preserved.
 # --------------------------------------------------------------------------- #

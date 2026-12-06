@@ -2884,10 +2884,10 @@
       },
       "lowStim": {
         "title": "Reizarm-Modus",
-        "body": "Das dimmt den Ruheraum und hält alles still.",
+        "body": "Das dimmt die gesamte App und stoppt Bewegungen, bis du es wieder ausschaltest.",
         "on": "Reizarm an",
         "off": "Reizarm aus",
-        "scope": "Das ändert nur den Ruheraum. Für alle Bildschirme geh zu Meine Lerneinstellungen."
+        "scope": "Bleibt in Heute, den Lektionen und im Studio aktiv, bis du es hier oder in Meinen Lerneinstellungen ausschaltest."
       },
       "aac": {
         "title": "Ich brauche…",
@@ -27386,7 +27386,9 @@
         "success": "Fallmanager zugewiesen.",
         "successCreatedPlan": "Fallmanager zugewiesen — für diesen Lernenden wurde ein Plankopf eröffnet.",
         "receiptLabel": "Erfasst",
-        "done": "Fertig"
+        "done": "Fertig",
+        "planTypeLabel": "Plantyp",
+        "noSchoolForPlan": "Dieser Lernende ist keiner Schule zugeordnet. IEP-, 504- und MTSS-Pläne erfordern eine Schulzuordnung — Eltern erfassen Unterstützungen stattdessen im Unterstützungsprofil."
       }
     },
     "livingCanonical": {
@@ -27630,7 +27632,28 @@
           "save": "Ziel speichern",
           "add": "Ziel hinzufügen",
           "create": "Ziel erstellen",
-          "cancel": "Abbrechen"
+          "cancel": "Abbrechen",
+          "standardsLabel": "Verknüpfte Standards",
+          "addStandard": "+ Standard verknüpfen",
+          "noStandards": "Noch keine Standards verknüpft.",
+          "standardFrameworkLabel": "Rahmenwerk",
+          "standardCodeLabel": "Standardcode",
+          "standardDescLabel": "Beschreibung (optional)",
+          "skillsLabel": "Verknüpfte Kompetenzen",
+          "addSkill": "+ Kompetenz verknüpfen",
+          "noSkills": "Noch keine Kompetenzen verknüpft.",
+          "skillGraphLabel": "Kompetenzgraph",
+          "skillIdLabel": "Kompetenz-ID",
+          "removeLink": "Entfernen",
+          "objectivesRequiredLabel": "Kurzfristige Teilziele für dieses Ziel erforderlich",
+          "objectivesHeading": "Kurzfristige Teilziele",
+          "addObjective": "+ Teilziel hinzufügen",
+          "noObjectives": "Noch keine Teilziele erfasst.",
+          "objectiveStatementLabel": "Teilziel-Beschreibung",
+          "objectiveCriterionLabel": "Erfolgskriterium",
+          "objectiveTargetDateLabel": "Zieldatum (optional)",
+          "createObjective": "Teilziel erstellen",
+          "section504Notice": "Section-504-Pläne enthalten Nachteilsausgleiche und Unterstützung im Unterricht ohne IEP-Ziele."
         },
         "review": {
           "title": "Prüfen & einreichen",
@@ -27648,7 +27671,86 @@
           "noPlanHead": "Für diese:n Lernende:n gibt es noch keinen IEP-Plan. Eine Schuladministration oder die Leitung der Sonderpädagogik muss zuerst eine Fallmanagerin oder einen Fallmanager zuweisen.",
           "planInForce": "Der IEP dieser:dieses Lernenden ist in Kraft. Änderungen erfolgen über eine Empfehlung oder Ergänzung, nicht über einen neuen Entwurf.",
           "underReview": "Dieser Entwurf wird gerade vom Team geprüft. Öffnen Sie ihn erneut, bevor Sie ihn bearbeiten.",
-          "notAuthorized": "Sie sind nicht berechtigt, diesen IEP zu bearbeiten. Nur die aktive Fallmanagerin oder der aktive Fallmanager der:des Lernenden kann ihn verfassen – wenden Sie sich an die Leitung der Sonderpädagogik Ihrer Schule."
+          "notAuthorized": "Sie sind nicht berechtigt, diesen IEP zu bearbeiten. Nur die aktive Fallmanagerin oder der aktive Fallmanager der:des Lernenden kann ihn verfassen – wenden Sie sich an die Leitung der Sonderpädagogik Ihrer Schule.",
+          "noGoalsOn504": "Section-504-Pläne enthalten keine IEP-Ziele. Erfassen Sie stattdessen Nachteilsausgleiche und Unterstützungen."
+        },
+        "accommodations": {
+          "empty": "Keine Nachteilsausgleiche erfasst",
+          "emptyBody": "Fügen Sie unten den ersten Nachteilsausgleich hinzu.",
+          "emptyReadOnly": "Diese Version enthält keine Nachteilsausgleiche.",
+          "unmappedBannerTitle": "{count} nicht zugeordnete Unterstützung(en)",
+          "unmappedBannerBody": "Im rechtlichen Plan für manuelle Umsetzung im Unterricht gespeichert — keiner automatischen Lektionseinstellung zugeordnet:",
+          "unmappedBadge": "Nicht zugeordnet — manuelle Unterstützung im Unterricht",
+          "nameLabel": "Bezeichnung",
+          "frequencyLabel": "Häufigkeit (optional)",
+          "descriptionLabel": "Beschreibung",
+          "contextsLabel": "Kontexte (kommagetrennt, optional)",
+          "settingsLabel": "Lernorte (kommagetrennt, optional)",
+          "save": "Speichern",
+          "add": "Nachteilsausgleich hinzufügen",
+          "create": "Erstellen",
+          "remove": "Entfernen",
+          "cancel": "Abbrechen",
+          "appliedBadge": "Im Unterricht aktiv: {support}",
+          "suggestedBadge": "Vorschlag: zum Anwenden bestätigen — {support}",
+          "suggestedBannerBody": "Vorgeschlagene Einstellungen gelten erst für die Lektionen des Lernenden, wenn die Fallleitung sie bestätigt.",
+          "declinedBadge": "Abgelehnt — manuelle Unterstützung im Unterricht",
+          "agentCheckedBadge": "Agenten-geprüft",
+          "confirmAction": "Bestätigen",
+          "declineAction": "Ablehnen",
+          "confirmSaving": "Wird gespeichert…",
+          "confirmError": "Entscheidung konnte nicht gespeichert werden. Nur die zuständige Fallleitung darf IEP- oder 504-Einstellungen bestätigen oder ablehnen."
+        },
+        "services": {
+          "empty": "Keine Förderleistungen eingetragen",
+          "emptyBody": "Fügen Sie unten die erste Leistung hinzu.",
+          "emptyReadOnly": "Diese Version enthält keine Förderleistungen.",
+          "editExistingNote": "Änderungen oder Beendigungen bestehender Leistungen erfolgen über eine Team-Empfehlung oder Planänderung.",
+          "serviceTypeLabel": "Leistungsart",
+          "categoryLabel": "Kategorie",
+          "providerRoleLabel": "Fachkraft-Rolle",
+          "locationLabel": "Ort",
+          "frequencyCountLabel": "Einheiten pro Zeitraum",
+          "frequencyPeriodLabel": "Zeitraum",
+          "minutesLabel": "Minuten pro Einheit",
+          "groupSizeLabel": "Gruppengröße",
+          "startDateLabel": "Startdatum",
+          "endDateLabel": "Enddatum",
+          "add": "Leistung hinzufügen",
+          "create": "Leistung erstellen",
+          "cancel": "Abbrechen"
+        },
+        "placement": {
+          "empty": "Kein Förderort erfasst",
+          "emptyBody": "Erfassen Sie unten den Förderort im am wenigsten einschränkenden Umfeld.",
+          "emptyReadOnly": "Diese Version enthält keinen Förderort.",
+          "descriptionLabel": "Beschreibung des Förderorts",
+          "genEdPercentLabel": "Anteil Regelunterricht %",
+          "lreLabel": "Begründung des Lernumfelds",
+          "nonparticipationLabel": "Begründung von Zeiten außerhalb des Regelunterrichts",
+          "save": "Förderort speichern",
+          "add": "Förderort hinzufügen",
+          "create": "Förderort erstellen",
+          "cancel": "Abbrechen"
+        },
+        "transition": {
+          "title": "Übergangsplan",
+          "learnerVoiceLabel": "Eigene Worte des Lernenden (wörtlich — schreibgeschützt)",
+          "postsecondaryLabel": "Ziele nach der Schule",
+          "addGoal": "+ Ziel hinzufügen",
+          "areaLabel": "Bereich (z. B. Bildung, Beruf)",
+          "goalLabel": "Ziel",
+          "servicesLabel": "Übergangsleistungen",
+          "addService": "+ Übergangsleistung hinzufügen",
+          "serviceLabel": "Leistung",
+          "providerLabel": "Anbieter (optional)",
+          "timelineLabel": "Zeitplan (optional)",
+          "coursesLabel": "Kurse (einer pro Zeile)",
+          "ageOfMajorityLabel": "Hinweis zur Volljährigkeit fällig bis (optional)",
+          "noneRecorded": "Noch nichts erfasst.",
+          "remove": "Entfernen",
+          "save": "Übergangsplan speichern",
+          "create": "Übergangsplan erstellen"
         }
       },
       "consent": {
@@ -28473,6 +28575,58 @@
       "kind_other": "Aktualisierung",
       "adoptReviewed": "Fügen Sie überprüfte Elemente zum Schulentwurf hinzu",
       "adoptionResult": "{imported} neue Artikel hinzugefügt. {services}-Dienste benötigen im Entwurf einen Anbieter, eine Sitzungsdauer und eine Häufigkeit."
+    },
+    "provenance": {
+      "agentChecked": "Vom Agenten geprüft",
+      "agentCheckedTitle": "Von einem automatisierten Agentenlauf geprüft; nicht von einer Fachkraft unterzeichnet",
+      "personSigned": "Von einer Person unterzeichnet",
+      "specialistSigned": "Von einer Fachkraft unterzeichnet",
+      "unchecked": "Nicht geprüft",
+      "authorship": {
+        "agent_checked": "Von Agenten erstellt und geprüft; nicht von einer Fachkraft überprüft",
+        "human": "Von einer Person für diese Unterstützungsstufe verfasst",
+        "generated_reviewed": "Generiert und anschließend von einer Person geprüft",
+        "template": "Standardvorlage mit Unterstützungshinweisen"
+      }
+    },
+    "supportTokens": {
+      "extended_time": "Zeitzugabe",
+      "read_aloud": "Vorlesefunktion",
+      "speech_to_text": "Sprache zu Text",
+      "captions": "Untertitel",
+      "audio_description": "Audiodeskription",
+      "large_text": "Große Schrift",
+      "high_contrast": "Hoher Kontrast",
+      "reduced_motion": "Reduzierte Bewegung",
+      "chunking": "Unterteilte Schritte",
+      "simplified_language": "Vereinfachte Sprache",
+      "visual_supports": "Visuelle Hilfen",
+      "visual_schedule": "Visueller Zeitplan",
+      "visual_timer": "Visueller Timer",
+      "first_then": "Zuerst-/Dann-Tafel",
+      "transition_warnings": "Übergangshinweise",
+      "reduced_choices": "Weniger Auswahlmöglichkeiten",
+      "breaks": "Geplante Pausen",
+      "movement_breaks": "Bewegungspausen",
+      "switch_access": "Tastersteuerung",
+      "aac": "UK-Kommunikation",
+      "keyboard_input": "Tastatureingabe",
+      "scribe": "Schreibassistenz",
+      "alternative_response": "Alternative Antwortform",
+      "calculator": "Taschenrechner",
+      "manipulatives": "Anschauungsmaterial",
+      "graphic_organizer": "Grafischer Organizer",
+      "dyslexia_font": "Gut lesbare Schrift",
+      "low_stimulation": "Reizarme Darstellung",
+      "confirm_before_submit": "Vor dem Absenden bestätigen",
+      "screen_reader": "Screenreader",
+      "haptic_cues": "Haptische Hinweise",
+      "cvi_presentation": "CVI-Darstellung",
+      "speech_optional": "Sprechen optional",
+      "fluency_support": "Redefluss-Unterstützung",
+      "speech_intelligibility_support": "Sprachverständlichkeitshilfe",
+      "declarative_language": "Deklarative Sprache",
+      "literal_language": "Wörtliche Sprache"
     }
   },
   "integrations": {
@@ -29630,6 +29784,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "home": {
@@ -29728,6 +29886,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "routines": {
@@ -29792,6 +29954,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "classroom": {
@@ -29846,6 +30012,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "service": {
@@ -30013,7 +30183,12 @@
         "social_studies": "Sachkunde",
         "arts": "Kunst",
         "world_languages": "Fremdsprachen",
-        "physical_education": "Sport"
+        "physical_education": "Sport",
+        "loud_sounds": "Laute Geräusche",
+        "waiting": "Warten",
+        "changes_in_routine": "Änderungen im Ablauf",
+        "too_many_choices": "Zu viele Auswahlmöglichkeiten",
+        "being_rushed": "Gehetzt werden"
       },
       "settings": {
         "home": "Zuhause",

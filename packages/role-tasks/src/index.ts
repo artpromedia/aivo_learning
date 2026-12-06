@@ -168,9 +168,6 @@ export const NO_PRODUCER: Partial<Record<RoleTaskKind, string>> = {
   class_starting_soon:
     "no class-schedule source carries start times (enterprise_classes has none), " +
     "so 'starting soon' cannot be derived from a fact",
-  health_check_requested:
-    "learner_adult_alert_recipients (DB-07) records each school_nurse alert, " +
-    "but no task feed reads it yet, so an open health check cannot be listed",
   // observation_requested and iep_input_requested left this list on
   // 2026-09-17 (R19): role_task_requests is their durable producer — a real
   // request record with requester/recipient authority, lifecycle and
