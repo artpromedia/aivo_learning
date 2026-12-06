@@ -1230,6 +1230,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "spedMeasurementPlanRuleRepairs",
+    "sped_measurement_plan_rule_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "spedMeasurementPlans",
     "sped_measurement_plans",
     ["learner_id"],

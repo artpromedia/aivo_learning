@@ -1972,6 +1972,16 @@
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
     "note": "No retention_class column on this table."
   },
+  "spedMeasurementPlanRuleRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a draft plan's previous decision rule, params and editor",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "erase only",
+    "group": "CC-3D special education",
+    "note": "DB-01 (0478). A repair backup, not a record of its own: rows cascade with the measurement plan, and can be dropped once every listed draft is re-stamped or signed.",
+    "spot": true
+  },
   "spedMeasurementPlans": {
     "pd": "yes",
     "kind": "special education: goal measurement plans, baselines and targets",

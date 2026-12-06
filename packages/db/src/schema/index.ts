@@ -203,3 +203,5 @@ export * from "./community-facilitator.js";
 export * from "./learner-adult-alerts.js";
 // Special-needs fix (CC9): safeguarding contacts, disclosure excerpts and their read log (DB-08, 0477).
 export * from "./safeguarding.js";
+// Special-needs fix (CC9): backup of draft plans moved to canonical decision rules (DB-01, 0478).
+export * from "./sped-measurement-plan-rule-repairs.js";
