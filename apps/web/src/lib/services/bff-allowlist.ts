@@ -216,6 +216,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/comms/safety-excerpts" },
     { method: "POST", pattern: "/api/comms/safety-excerpts/:param/read" },
     { method: "POST", pattern: "/api/comms/safety-record-requests" },
+    { method: "POST", pattern: "/api/comms/safety-records/:param/destroy" },
     { method: "GET", pattern: "/api/comms/tasks" },
     { method: "POST", pattern: "/api/comms/tasks/:param/complete" },
     { method: "POST", pattern: "/api/comms/tasks/:param/read" },

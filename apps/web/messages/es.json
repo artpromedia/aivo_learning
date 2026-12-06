@@ -7374,7 +7374,8 @@
         "queuedDestroyTitle": "Solicitud de destrucción enviada al responsable de registros",
         "queuedNeutralNote": "El responsable de registros de la escuela revisará esta solicitud como custodio. Enviar una solicitud no confirma la existencia de ningún registro.",
         "custodianUnavailable": "Actualmente no hay un responsable de registros escolares designado en AIVO para este estudiante. Comuníquese directamente con la escuela.",
-        "error": "No se pudo enviar la solicitud a la escuela. Inténtelo de nuevo o comuníquese directamente con la escuela."
+        "error": "No se pudo enviar la solicitud a la escuela. Inténtelo de nuevo o comuníquese directamente con la escuela.",
+        "rateLimited": "Se han enviado demasiadas solicitudes de registros escolares recientemente. Espere e inténtelo más tarde."
       }
     },
     "recommendations": {
@@ -21873,6 +21874,21 @@
         "school_nurse": "Enfermero/a escolar",
         "records_officer": "Responsable de registros"
       }
+    },
+    "custodianDestroy": {
+      "title": "Instrucción de destrucción del responsable de registros",
+      "body": "Solo un responsable de registros activo y no revocado de la escuela que creó el registro de seguridad puede ordenar su destrucción. Esta acción no envía avisos a los padres ni muestra palabras del menor.",
+      "alertIdLabel": "ID de alerta del registro de seguridad",
+      "alertIdPlaceholder": "Ingrese el UUID de la alerta",
+      "noticeCheckbox": "Confirmo que se ha entregado el aviso a los padres cuando corresponde según 34 CFR 300.624",
+      "submit": "Ordenar destrucción",
+      "submitting": "Enviando instrucción de destrucción…",
+      "destroyedTitle": "Registro de seguridad destruido por instrucción del custodio",
+      "receiptId": "ID de recibo de destrucción: {id}",
+      "noticeRequired": "Destrucción bloqueada: debe confirmar el aviso a los padres antes de destruir este registro (34 CFR 300.624).",
+      "retained": "Destrucción bloqueada: este registro sigue dentro de su plazo legal de conservación, no tiene regla o espera su evento desencadenante.",
+      "notFoundOrDenied": "No se encontró ningún registro de seguridad accesible bajo su autoridad de responsable de registros escolares.",
+      "error": "No se pudo ejecutar la instrucción de destrucción. Inténtelo de nuevo."
     }
   },
   "mobile": {

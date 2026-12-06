@@ -7320,7 +7320,8 @@
         "queuedDestroyTitle": "销毁申请已发送至学校记录管理员",
         "queuedNeutralNote": "学校记录管理员将作为保管方审核该申请。提交申请不代表确认存在任何记录。",
         "custodianUnavailable": "该学习者在 AIVO 中暂未关联已指定的学校记录管理员，请直接联系学校办公室。",
-        "error": "无法向学校发送申请，请重试或直接联系学校。"
+        "error": "无法向学校发送申请，请重试或直接联系学校。",
+        "rateLimited": "近期提交的学校记录申请过多，请稍后再试。"
       }
     },
     "recommendations": {
@@ -21819,6 +21820,21 @@
         "school_nurse": "校医／学校护士",
         "records_officer": "记录管理员"
       }
+    },
+    "custodianDestroy": {
+      "title": "记录管理员销毁指令",
+      "body": "仅限创建该安全记录学校的在职且未被撤销授权的记录管理员可下达销毁指令。此操作不会发送家长通知，也不会显示儿童原话。",
+      "alertIdLabel": "安全记录警报 ID",
+      "alertIdPlaceholder": "输入警报 UUID",
+      "noticeCheckbox": "我确认已按 34 CFR 300.624 要求向家长发出必要通知",
+      "submit": "下达销毁指令",
+      "submitting": "正在提交销毁指令…",
+      "destroyedTitle": "已按保管方指令销毁安全记录",
+      "receiptId": "销毁回执 ID：{id}",
+      "noticeRequired": "已阻止销毁：销毁该记录前必须先确认已完成家长通知（34 CFR 300.624）。",
+      "retained": "已阻止销毁：该记录仍在法定保留期内、尚无适用规则或正在等待触发事件。",
+      "notFoundOrDenied": "在您的学校记录管理员权限范围内未找到可操作的安全记录。",
+      "error": "无法执行销毁指令，请重试。"
     }
   },
   "mobile": {

@@ -2149,6 +2149,7 @@ export interface SafetyBacklog {
 }
 /** D14 / CC17 / AG19: optional retention metadata supplied on adult safeguarding records. */
 export interface SafetyReviewRetentionWire {
+  alertId?: string | null;
   jurisdiction?: string | null;
   serviceContext?: "school" | "family" | null;
   servedUnderIdea?: boolean | null;

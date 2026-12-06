@@ -4774,7 +4774,8 @@
         "queuedDestroyTitle": "Destruction request sent to the school records officer",
         "queuedNeutralNote": "Your school records officer will review this request as custodian. Sending a request does not confirm whether any record exists.",
         "custodianUnavailable": "No school records officer is currently named in AIVO for this learner. Please contact the school office directly.",
-        "error": "Could not send your request to the school. Please try again or contact the school directly."
+        "error": "Could not send your request to the school. Please try again or contact the school directly.",
+        "rateLimited": "Too many school-record requests have been sent recently. Please wait and try again later."
       }
     },
     "notifications": {
@@ -16632,6 +16633,21 @@
         "school_nurse": "School nurse",
         "records_officer": "Records officer"
       }
+    },
+    "custodianDestroy": {
+      "title": "Records officer destruction instruction",
+      "body": "Only an active, unrevoked records officer of the school that created a safety record can instruct its destruction. This action does not send parental notice or display a child’s words.",
+      "alertIdLabel": "Safety record alert ID",
+      "alertIdPlaceholder": "Enter alert UUID",
+      "noticeCheckbox": "I confirm parental notice has been given where required under 34 CFR 300.624",
+      "submit": "Instruct destruction",
+      "submitting": "Submitting destruction instruction…",
+      "destroyedTitle": "Safety record destroyed by custodian instruction",
+      "receiptId": "Destruction receipt ID: {id}",
+      "noticeRequired": "Destruction blocked: parental notice must be confirmed before this record can be destroyed (34 CFR 300.624).",
+      "retained": "Destruction blocked: this record is still within its legal retention period, unruled, or awaiting its triggering event.",
+      "notFoundOrDenied": "No accessible safety record was found for your school records officer authority.",
+      "error": "Could not carry out the destruction instruction. Please try again."
     }
   },
   "marketing": {

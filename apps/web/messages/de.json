@@ -7320,7 +7320,8 @@
         "queuedDestroyTitle": "Vernichtungsanfrage an die Schulaktenstelle gesendet",
         "queuedNeutralNote": "Die Aktenbeauftragten der Schule prüfen diese Anfrage als zuständige Stelle. Das Absenden bestätigt nicht, ob eine Akte vorliegt.",
         "custodianUnavailable": "In AIVO ist für dieses Kind derzeit keine Schulaktenstelle benannt. Bitte wenden Sie sich direkt an das Schulsekretariat.",
-        "error": "Die Anfrage konnte nicht an die Schule gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie die Schule direkt."
+        "error": "Die Anfrage konnte nicht an die Schule gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie die Schule direkt.",
+        "rateLimited": "In letzter Zeit wurden zu viele Anfragen zu Schulakten gesendet. Bitte warten Sie und versuchen Sie es später erneut."
       }
     },
     "recommendations": {
@@ -21819,6 +21820,21 @@
         "school_nurse": "Schulgesundheitsfachkraft",
         "records_officer": "Aktenbeauftragte"
       }
+    },
+    "custodianDestroy": {
+      "title": "Vernichtungsanweisung durch die Aktenbeauftragten",
+      "body": "Nur aktive, nicht abberufene Aktenbeauftragte der erstellenden Schule können die Vernichtung einer Sicherheitsakte anweisen. Diese Aktion versendet keine Elternbenachrichtigung und zeigt keine Aussagen des Kindes an.",
+      "alertIdLabel": "Alert-ID der Sicherheitsakte",
+      "alertIdPlaceholder": "Alert-UUID eingeben",
+      "noticeCheckbox": "Ich bestätige, dass die erforderliche Elternbenachrichtigung gemäß 34 CFR 300.624 erfolgt ist",
+      "submit": "Vernichtung anweisen",
+      "submitting": "Vernichtungsanweisung wird übermittelt…",
+      "destroyedTitle": "Sicherheitsakte auf Anweisung der zuständigen Stelle vernichtet",
+      "receiptId": "Vernichtungsbeleg-ID: {id}",
+      "noticeRequired": "Vernichtung blockiert: Die Elternbenachrichtigung muss vor der Vernichtung bestätigt werden (34 CFR 300.624).",
+      "retained": "Vernichtung blockiert: Diese Akte befindet sich noch innerhalb der gesetzlichen Aufbewahrungsfrist, ist ungeregelt oder wartet auf das auslösende Ereignis.",
+      "notFoundOrDenied": "Für Ihre Berechtigung als Schulaktenbeauftragte wurde keine zugängliche Sicherheitsakte gefunden.",
+      "error": "Die Vernichtungsanweisung konnte nicht ausgeführt werden. Bitte versuchen Sie es erneut."
     }
   },
   "mobile": {

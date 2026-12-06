@@ -28,6 +28,7 @@ export function SchoolRecordsRequestSection() {
   const [outcome, setOutcome] = React.useState<
     | { kind: "queued"; action: ParentRecordsRequestAction }
     | { kind: "unavailable" }
+    | { kind: "rate_limited" }
     | { kind: "error" }
     | null
   >(null);
@@ -47,6 +48,10 @@ export function SchoolRecordsRequestSection() {
     }
     if (result.error?.code === "school_custodian_unavailable") {
       setOutcome({ kind: "unavailable" });
+      return;
+    }
+    if (result.error?.code === "rate_limited") {
+      setOutcome({ kind: "rate_limited" });
       return;
     }
     setOutcome({ kind: "error" });
@@ -134,6 +139,16 @@ export function SchoolRecordsRequestSection() {
           className="rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950"
         >
           {t("custodianUnavailable")}
+        </div>
+      )}
+
+      {outcome?.kind === "rate_limited" && (
+        <div
+          role="alert"
+          data-testid="school-records-request-rate-limited"
+          className="rounded-md border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm text-amber-950"
+        >
+          {t("rateLimited")}
         </div>
       )}
 

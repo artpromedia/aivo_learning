@@ -205,6 +205,21 @@ export async function submitParentSchoolRecordsRequest(
     );
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     if (!res.ok) {
+      if (res.status === 429) {
+        const retryAfterRaw = res.headers?.get?.("retry-after");
+        const retryAfterSeconds = retryAfterRaw ? Number.parseInt(retryAfterRaw, 10) : Number.NaN;
+        return {
+          status: "error",
+          error: {
+            code: "rate_limited",
+            message: typeof body?.error === "string" ? body.error : "Too many requests",
+            retryable: true,
+            ...(Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+              ? { details: { retryAfterSeconds } }
+              : {}),
+          },
+        };
+      }
       return {
         status: "error",
         error: {
@@ -226,6 +241,57 @@ export async function submitParentSchoolRecordsRequest(
       status: "error",
       error: { code: "NETWORK_ERROR", message: "Network error", retryable: true },
     };
+  }
+}
+
+export type CustodianDestructionOutcome =
+  | { status: "destroyed"; destructionId: string }
+  | { status: "retained" }
+  | { status: "notice_required" }
+  | { status: "not_found" }
+  | { status: "forbidden" }
+  | { status: "error" };
+
+/**
+ * D14 / DV19 / 0500: Instruct destruction of a school-held safety record via
+ * POST /api/comms/safety-records/:alertId/destroy.
+ *
+ * Only an active, unrevoked records officer of the creating school can
+ * succeed. Never sends notice or returns a child's words.
+ */
+export async function destroySchoolSafetyRecord(
+  alertId: string,
+  options: { parentNoticeConfirmed: boolean },
+): Promise<CustodianDestructionOutcome> {
+  const trimmed = alertId.trim();
+  if (!trimmed) return { status: "not_found" };
+  try {
+    const res = await fetch(
+      apiUrl(`/api/bff/comms/api/comms/safety-records/${encodeURIComponent(trimmed)}/destroy`),
+      {
+        method: "POST",
+        headers: {
+          accept: "application/json",
+          "content-type": "application/json",
+          ...authHeaders(),
+        },
+        body: JSON.stringify({ parentNoticeConfirmed: options.parentNoticeConfirmed === true }),
+        cache: "no-store",
+      },
+    );
+    const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+    if (res.ok && body?.status === "destroyed" && typeof body.destructionId === "string") {
+      return { status: "destroyed", destructionId: body.destructionId };
+    }
+    if (res.status === 409) {
+      if (body?.error === "notice_required") return { status: "notice_required" };
+      if (body?.error === "retained") return { status: "retained" };
+    }
+    if (res.status === 404) return { status: "not_found" };
+    if (res.status === 403) return { status: "forbidden" };
+    return { status: "error" };
+  } catch {
+    return { status: "error" };
   }
 }
 

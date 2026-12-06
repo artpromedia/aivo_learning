@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 import { SafetyRetentionBadge } from "@/components/admin/SafetyRetentionBadge";
+import { CustodianDestructionAction } from "@/components/admin/CustodianDestructionAction";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { useResult } from "@/lib/api/useResult";
@@ -141,6 +142,10 @@ export function SchoolSafeguardingAccessList({
           )
         )}
       </section>
+
+      <div className="print:hidden">
+        <CustodianDestructionAction />
+      </div>
     </div>
   );
 }

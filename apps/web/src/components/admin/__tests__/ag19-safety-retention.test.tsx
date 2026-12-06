@@ -15,6 +15,7 @@ import {
 } from "@/lib/safety/retention";
 import { SafetyRetentionBadge } from "../SafetyRetentionBadge";
 import { SchoolSafeguardingAccessList } from "../SchoolSafeguardingAccessList";
+import { CustodianDestructionAction } from "../CustodianDestructionAction";
 import { SchoolRecordsRequestSection } from "@/components/parent/privacy/SchoolRecordsRequestSection";
 
 const useParentLearners = vi.fn();
@@ -227,4 +228,109 @@ describe("AG19 — Parent SchoolRecordsRequestSection", () => {
       expect(String(url)).not.toContain("safety-excerpts");
     }
   });
+
+  it("shows an honest rate-limit message on 429 Retry-After", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(JSON.stringify({ error: "Too many requests" }), {
+        status: 429,
+        headers: { "content-type": "application/json", "retry-after": "1800" },
+      }),
+    );
+
+    wrap(<SchoolRecordsRequestSection />);
+    const select = screen.getByLabelText("Select a learner") as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "11111111-1111-4111-8111-111111111111" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("school-records-request-view"));
+    });
+    expect(screen.getByTestId("school-records-request-rate-limited").textContent).toContain(
+      "Too many school-record requests",
+    );
+  });
 });
+
+describe("AG19 — CustodianDestructionAction (POST /api/comms/safety-records/:alertId/destroy)", () => {
+  it("handles 409 notice_required, 409 retained, 404 denied, and 200 destroyed with receipt ID", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "notice_required" }), {
+          status: 409,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "destroyed", destructionId: "dest-999" }), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "retained" }), {
+          status: 409,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: "Not found" }), {
+          status: 404,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+
+    wrap(<CustodianDestructionAction />);
+
+    const input = screen.getByTestId("custodian-destroy-alert-id") as HTMLInputElement;
+    const checkbox = screen.getByTestId("custodian-destroy-notice-checkbox") as HTMLInputElement;
+    const submit = screen.getByTestId("custodian-destroy-submit") as HTMLButtonElement;
+
+    expect(checkbox.checked).toBe(false);
+    fireEvent.change(input, { target: { value: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" } });
+
+    // 1. Without notice checkbox -> server returns 409 notice_required
+    await act(async () => {
+      fireEvent.click(submit);
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/bff/comms/api/comms/safety-records/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/destroy",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ parentNoticeConfirmed: false }),
+      }),
+    );
+    expect(screen.getByTestId("custodian-destroy-notice-required").textContent).toContain("34 CFR 300.624");
+
+    // 2. Check parental notice confirmation -> server returns 200 destroyed with destructionId
+    fireEvent.click(checkbox);
+    expect(checkbox.checked).toBe(true);
+    await act(async () => {
+      fireEvent.click(submit);
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      2,
+      "/api/bff/comms/api/comms/safety-records/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/destroy",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ parentNoticeConfirmed: true }),
+      }),
+    );
+    expect(screen.getByTestId("custodian-destroy-receipt").textContent).toContain("dest-999");
+
+    // 3. 409 retained
+    await act(async () => {
+      fireEvent.click(submit);
+    });
+    expect(screen.getByTestId("custodian-destroy-retained").textContent).toContain("legal retention period");
+
+    // 4. 404 not accessible / wrong school officer
+    await act(async () => {
+      fireEvent.click(submit);
+    });
+    expect(screen.getByTestId("custodian-destroy-denied").textContent).toContain(
+      "school records officer authority",
+    );
+  });
+});
+

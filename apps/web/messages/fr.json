@@ -7320,7 +7320,8 @@
         "queuedDestroyTitle": "Demande de destruction transmise au responsable des dossiers",
         "queuedNeutralNote": "Le responsable des dossiers examinera cette demande en tant que dépositaire. L’envoi d’une demande ne confirme l’existence d’aucun dossier.",
         "custodianUnavailable": "Aucun responsable des dossiers scolaires n’est désigné dans AIVO pour cet élève. Veuillez contacter directement l’école.",
-        "error": "Impossible d’envoyer la demande à l’école. Réessayez ou contactez directement l’établissement."
+        "error": "Impossible d’envoyer la demande à l’école. Réessayez ou contactez directement l’établissement.",
+        "rateLimited": "Trop de demandes de dossiers scolaires ont été envoyées récemment. Veuillez patienter avant de réessayer."
       }
     },
     "recommendations": {
@@ -21819,6 +21820,21 @@
         "school_nurse": "Infirmier scolaire",
         "records_officer": "Responsable des dossiers"
       }
+    },
+    "custodianDestroy": {
+      "title": "Instruction de destruction par le responsable des dossiers",
+      "body": "Seul un responsable des dossiers actif et non révoqué de l’école ayant créé le dossier de sécurité peut ordonner sa destruction. Cette action n’envoie pas d’avis aux parents et n’affiche pas les propos de l’enfant.",
+      "alertIdLabel": "Identifiant d’alerte du dossier de sécurité",
+      "alertIdPlaceholder": "Saisir l’UUID de l’alerte",
+      "noticeCheckbox": "Je confirme que l’avis aux parents a été donné lorsque requis par 34 CFR 300.624",
+      "submit": "Ordonner la destruction",
+      "submitting": "Envoi de l’instruction de destruction…",
+      "destroyedTitle": "Dossier de sécurité détruit sur instruction du dépositaire",
+      "receiptId": "Identifiant du reçu de destruction : {id}",
+      "noticeRequired": "Destruction bloquée : l’avis aux parents doit être confirmé avant la destruction de ce dossier (34 CFR 300.624).",
+      "retained": "Destruction bloquée : ce dossier est encore dans sa période légale de conservation, sans règle applicable ou en attente de son événement déclencheur.",
+      "notFoundOrDenied": "Aucun dossier de sécurité accessible n’a été trouvé pour votre mandat de responsable des dossiers scolaires.",
+      "error": "Impossible d’exécuter l’instruction de destruction. Veuillez réessayer."
     }
   },
   "mobile": {
