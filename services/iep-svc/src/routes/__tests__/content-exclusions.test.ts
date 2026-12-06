@@ -59,6 +59,10 @@ describe("team content exclusions (DV18, DB-14)", () => {
     expect(p0.ex).toEqual([{ topic: "death_and_grief", source: "iep_team" }, { topic: "family_structure", source: "parent" }]);
     expect(p0.role).toBe("case_manager");
     expect(Number(p0.v)).toBe(4);
+    const notes: any = await db.execute(sql`SELECT type, parent_id FROM parent_notifications WHERE learner_id = ${identity.learnerId} ORDER BY created_at, type`);
+    const noteRows = notes.rows ?? notes;
+    expect(noteRows.map((n: any) => n.type)).toEqual(["content_exclusion_team_set", "content_exclusion_team_set", "content_exclusion_team_cleared"]);
+    expect(noteRows.every((n: any) => n.parent_id === identity.guardian.id)).toBe(true);
     const events: any = await db.execute(sql`SELECT payload->>'source' AS source, payload->>'change' AS change FROM adaptive_event_outbox WHERE learner_id = ${identity.learnerId} AND event_type = 'learner.content_exclusion.changed' ORDER BY created_at`);
     expect((events.rows ?? events).map((e: any) => `${e.change}:${e.source}`)).toEqual(["set:iep_team", "set:504_team", "cleared:504_team"]);
   });

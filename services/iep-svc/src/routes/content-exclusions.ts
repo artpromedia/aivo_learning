@@ -6,14 +6,14 @@
  *   - Team ownership supersedes a parent's open exclusion on the same topic
  *     (the parent can no longer clear it); the parent row is closed.
  *   - The team clears only its own exclusions; a parent's stays the parent's.
- * Each change is audited and publishes `learner.content_exclusion.changed`
- * (family-svc and the support profile consume it). FORCE RLS: queries run
- * inside `withTenantContext`.
+ * Each change is audited, tells the learner's parent in-app, rewrites the
+ * support profile's exclusions and publishes `learner.content_exclusion.changed`.
+ * FORCE RLS: queries run inside `withTenantContext`.
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
 import { CONTENT_TOPICS } from "@aivo/aivo-intelligence-contracts";
-import { enqueueAdaptiveEvent, learnerWholeLearnerExclusions, spedIepPlans, withTenantContext, type Database } from "@aivo/db";
+import { enqueueAdaptiveEvent, learnerWholeLearnerExclusions, learners, parentNotifications, spedIepPlans, withTenantContext, type Database } from "@aivo/db";
 import { EVENTS, subjectFor, supportEventPayloadIssues, type LearnerContentExclusionChanged } from "@aivo/events";
 import { authenticate } from "../lib/auth.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
@@ -107,6 +107,21 @@ export function registerTeamContentExclusionRoutes(app: FastifyInstance, db: Dat
         audience: AUDIENCE,
         idempotencyKey: `learner.content_exclusion.changed:${learnerId}:${topic}:${kind}:${now.getTime()}`,
       });
+      const [owner] = await tx.select({ parentId: learners.parentId }).from(learners).where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId))).limit(1);
+      if (owner?.parentId) {
+        const label = topic.replace(/_/g, " ");
+        await tx.insert(parentNotifications).values({
+          parentId: owner.parentId,
+          learnerId,
+          type: kind === "set" ? "content_exclusion_team_set" : "content_exclusion_team_cleared",
+          title: kind === "set" ? `The school team turned off lessons about ${label}` : `The school team turned lessons about ${label} back on`,
+          body:
+            kind === "set"
+              ? `Your child's ${source === "504_team" ? "504" : "IEP"} team recorded this as part of the plan. Ask the case manager if you have questions.`
+              : `Your child's ${source === "504_team" ? "504" : "IEP"} team removed this exclusion from the plan. You can still turn the topic off yourself in family settings.`,
+          urgency: "normal",
+        });
+      }
       const profileVersion = await syncProfileContentExclusions(tx, { tenantId, learnerId, actorId, actorRole: "case_manager", updateSource: "plan_activation", provenanceSource: `plan:${plan.id}`, sourceService: "iep-svc", now });
       return { status: kind === "set" ? 201 : 200, body: { topic, source, planRef: plan.id, change: kind, changed: true, supersededParent: kind === "set" && !!existing, supportProfileVersion: profileVersion } };
     });
