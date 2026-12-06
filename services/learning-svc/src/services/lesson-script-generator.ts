@@ -43,6 +43,7 @@ import { canonicalSubjectKey } from "@aivo/scoring";
 import { sha256Hex, stableStringify, teacherMaterialKeyPart, teacherMaterialWire, type TeacherMaterialExcerpt } from "@aivo/aivo-intelligence-contracts";
 import type { AccessPlan, LessonInstructionContract } from "@aivo/pedagogy";
 import { generateLessonContent, type GenerationServing } from "./content-generator.js";
+import { learningRouteLog } from "../lib/route-log.js";
 import {
   recordLessonGenerationFailure,
   recordLessonGenerationLatency,
@@ -156,8 +157,8 @@ export interface LeveledCell {
   brainContext: Record<string, unknown>;
   currentMastery?: number;
   masteryTrend?: string;
-  /**
   learnerHistory?: LearnerHistoryForGeneration | null;
+  /**
    * Devin mission WS1/WS3 — the LessonInstructionContract built BEFORE
    * content selection. When present it is THE source of the canonical
    * objective/standards/prerequisite plan/access constraints forwarded to
@@ -522,9 +523,9 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     // context adds nothing the contract's access fingerprint does not
     // already bind (see learnerContextKeyPart).
     learnerContext: learnerContextKeyPart(cell.learnerContext, c !== null),
-    // CR-E: a learner with an IEP in force is keyed to a cell of their own.
     // D5: only these coarse, closed teaching choices split the shared cell.
     ...(cell.learnerHistory ? { learnerHistory: learnerHistoryWire(cell.learnerHistory) } : {}),
+    // CR-E: a learner with an IEP in force is keyed to a cell of their own.
     // The lesson may have been written from that learner's goal statements,
     // so it is never read back for another learner, even one whose context
     // digest is equal. Present only for such a learner, so every other cell
@@ -612,8 +613,8 @@ export function curriculumContextFor(cell: LeveledCell): Record<string, unknown>
     .filter((o) => o.kind === "target")
     .map((o) => ({ id: c.curriculum.objectiveId, text: o.text, standardCodes: o.standardCode ? [o.standardCode] : [], gradeBand: o.gradeBand }));
   return {
-    instructionContractVersion: c.contractVersion,
     ...history,
+    instructionContractVersion: c.contractVersion,
     instructionContractDigest: c.digest,
     curriculumSource: c.curriculum.authority,
     sourceStatus: c.curriculum.targetStatus,
@@ -1210,7 +1211,32 @@ export function dbScriptStore(db: any): ScriptStore {
       return row ?? null;
     },
     async save(cell, row) {
-      return saveScriptRow(db, cell, row, "active");
+      const saved = await saveScriptRow(db, cell, row, "active");
+      const tenantId = cell.instructionContract?.scope.tenantId ?? cell.brainContext.tenant_id;
+      if (typeof tenantId === "string" && tenantId && cell.learnerContext?.iep.state !== "in_force") {
+        const contentScope = cell.instructionContract?.sources.authorizationScope === "tenant" ? "tenant:" + tenantId : "global";
+        void import("./lesson-overview-prewarm.js").then(({ generatedOverviewPreparationEnabled, prewarmGeneratedOverview, queueOverviewPrewarm }) => {
+          if (!generatedOverviewPreparationEnabled()) return;
+          const candidate = {
+            template: row.template,
+            contentHash: row.contentHash,
+            deliveryLevel: cell.deliveryLevel,
+            readingDemand: cell.readingDemand ?? null,
+            locale: cell.locale,
+            tutorSlug: cell.tutorSlug,
+          };
+          const key = JSON.stringify([contentScope, candidate.contentHash, candidate.deliveryLevel, candidate.readingDemand, candidate.locale]);
+          queueOverviewPrewarm(key, () =>
+            prewarmGeneratedOverview(db, candidate, { tenantId, contentScope }),
+          );
+        }).catch((error: unknown) => {
+          learningRouteLog.logger.warn({
+            event: "lesson_overview.prewarm_unavailable",
+            errorType: error instanceof Error ? error.name : "unknown",
+          }, "overview preparation could not start");
+        });
+      }
+      return saved;
     },
   };
 }

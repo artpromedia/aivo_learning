@@ -472,6 +472,62 @@ test("CC2: a forced render timeout is retried once in Postgres and counted at /m
   }
 });
 
+test("CC10: internal lookahead queues a neutral overview with the reserve disabled and creates no session", { skip: SKIP }, async () => {
+  const fam = await seedFamily();
+  const prepared = await prepare(fam);
+  assert.equal(prepared.body.status, "ready");
+  const { lessonExplainerAssets, lessonExplainerRenderJobs, lessonSessions } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const { expectedInternalServiceToken } = await import("../src/lib/tenant.js");
+  const { OVERVIEW_PREWARM_SERVICE } = await import("../src/services/lesson-overview-prewarm.js");
+  const token = expectedInternalServiceToken();
+  const originalRefillFlag = process.env.AIVO_LESSON_RESERVE_REFILL;
+  process.env.AIVO_LESSON_RESERVE_REFILL = "off";
+  let neutralAssetId: string | undefined;
+  try {
+    const request = { learnerId: fam.learnerId, tutorSlug: "nova", mode: "lesson", overviewPrewarm: true };
+    const asGuardian = await call(fam, "POST", "/api/learning/lesson-shell/prepare", request);
+    assert.ok(["ready", "resume"].includes(asGuardian.body.status), "a guardian request follows the normal prepare path");
+    const before = await db.select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.tenantId, fam.tenantId));
+
+    const warm = await app.inject({
+      method: "POST",
+      url: "/api/learning/lesson-shell/prepare",
+      headers: {
+        "x-internal-service": OVERVIEW_PREWARM_SERVICE,
+        ...(token ? { "x-service-token": token } : {}),
+        "x-tenant-id": fam.tenantId,
+      },
+      payload: request,
+    });
+    assert.equal(warm.statusCode, 200, warm.body.slice(0, 300));
+    assert.deepEqual(warm.json(), { status: "overview_prewarm", renderStatus: "queued" });
+    const after = await db.select({ id: lessonSessions.id }).from(lessonSessions).where(eq(lessonSessions.tenantId, fam.tenantId));
+    assert.deepEqual(after, before);
+
+    const [neutral] = await db
+      .select({
+        assetId: lessonExplainerAssets.id,
+        status: lessonExplainerRenderJobs.status,
+        aheadOfTime: lessonExplainerRenderJobs.aheadOfTime,
+      })
+      .from(lessonExplainerAssets)
+      .innerJoin(lessonExplainerRenderJobs, eq(lessonExplainerRenderJobs.assetId, lessonExplainerAssets.id))
+      .where(and(
+        eq(lessonExplainerAssets.profileClass, "P0"),
+        eq(lessonExplainerAssets.format, "expanded"),
+        eq(lessonExplainerRenderJobs.requestedByTenantId, fam.tenantId),
+      ));
+    assert.equal(neutral?.status, "queued");
+    assert.equal(neutral.aheadOfTime, true);
+    neutralAssetId = neutral.assetId;
+  } finally {
+    if (originalRefillFlag === undefined) delete process.env.AIVO_LESSON_RESERVE_REFILL;
+    else process.env.AIVO_LESSON_RESERVE_REFILL = originalRefillFlag;
+    if (neutralAssetId) await restoreCell(neutralAssetId);
+  }
+});
+
 test("P21: a recap needs worked items (honest not_applicable); a reteach never narrates the item it re-checks", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const r = await prepare(fam);

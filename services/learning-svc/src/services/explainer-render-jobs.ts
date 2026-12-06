@@ -93,6 +93,10 @@ function intEnv(env: EnvSource, key: string, dflt: number): number {
   return Number.isFinite(n) && n >= 0 ? Math.floor(n) : dflt;
 }
 
+export function explainerRenderQueueLimit(env: EnvSource = process.env): number {
+  return intEnv(env, EXPLAINER_RENDER_QUEUE_MAX_ENV, QUEUE_MAX_DEFAULT);
+}
+
 export function renderJobKey(assetId: string): string {
   return createHash("sha256").update(`${assetId}|${RENDITION_SET}|${RENDERER_VERSION}`).digest("hex");
 }
@@ -151,13 +155,12 @@ export async function requestExplainerRender(
   if (existing && existing.status !== "cancelled") {
     return { status: existing.status as RenderJobStatus, jobId: existing.id, coalesced: true };
   }
-
   const aheadOfTime = args.aheadOfTime === true;
   const level = aheadOfTime ? overviewLevelInputSchema.safeParse(args.overviewLevel) : null;
   const origin = { aheadOfTime, overviewLevel: level?.success ? level.data : null };
 
   // Admission: queue depth first (no quota is spent on a refused request).
-  const queueMax = intEnv(env, EXPLAINER_RENDER_QUEUE_MAX_ENV, QUEUE_MAX_DEFAULT);
+  const queueMax = explainerRenderQueueLimit(env);
   const [{ depth }] = await db
     .select({ depth: sql<number>`count(*)`.mapWith(Number) })
     .from(lessonExplainerRenderJobs)

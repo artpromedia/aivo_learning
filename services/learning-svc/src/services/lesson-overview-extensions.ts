@@ -33,13 +33,15 @@ interface LessonOverviewRequest {
   level: OverviewLevelInputWire;
   locale: string;
   lesson_script_mode: GeneratedLessonScriptMode;
-  lesson: {
-    title: string;
-    objective: string;
-    facts: string[];
-    item_prompts: string[];
-    item_answers?: string[];
-  };
+  lesson: ReviewedOverviewLesson;
+}
+
+export interface ReviewedOverviewLesson {
+  title: string;
+  objective: string;
+  facts: string[];
+  item_prompts: string[];
+  item_answers?: string[];
 }
 
 export interface GeneratedOverviewClient {
@@ -89,7 +91,7 @@ function ownedClient(env: EnvSource): GeneratedOverviewClient | null {
   return { extend: (input) => call("extend", input), verify: (input) => call("verify", input) };
 }
 
-function modelLesson(lesson: Lesson): LessonOverviewRequest["lesson"] | null {
+function modelLesson(lesson: Lesson): ReviewedOverviewLesson {
   const facts = [
     lesson.why, lesson.byEnd, ...lesson.already,
     ...lesson.steps.filter((step) => step.kind === "teach").flatMap((step) => [
@@ -100,12 +102,17 @@ function modelLesson(lesson: Lesson): LessonOverviewRequest["lesson"] | null {
   const items = lesson.steps.filter((step) => isScoredKind(step.kind));
   const itemPrompts = items.map((step) => step.prompt.trim()).filter(Boolean);
   const itemAnswers = items.flatMap((step) => step.choices?.filter((choice) => choice.correct).map((choice) => choice.t) ?? []);
-  const prose = [lesson.title, lesson.objective, ...facts, ...itemPrompts, ...itemAnswers];
-  if (facts.length === 0 || itemPrompts.length > 36 || itemAnswers.length > 36 ||
-      prose.some((part) => part.length > 1200 || findForbiddenVocabulary(part) || EMAIL_ADDRESS.test(part))) {
+  return { title: lesson.title, objective: lesson.objective, facts, item_prompts: itemPrompts, item_answers: itemAnswers };
+}
+
+function safeModelLesson(lesson: ReviewedOverviewLesson): ReviewedOverviewLesson | null {
+  const { title, objective, facts, item_prompts, item_answers = [] } = lesson;
+  const prose = [title, objective, ...facts, ...item_prompts, ...item_answers];
+  if (facts.length === 0 || item_prompts.length > 36 || item_answers.length > 36 ||
+      prose.some((part) => !part.trim() || part.length > 1200 || findForbiddenVocabulary(part) || EMAIL_ADDRESS.test(part))) {
     return null;
   }
-  return { title: lesson.title, objective: lesson.objective, facts: facts.slice(0, 36), item_prompts: itemPrompts, item_answers: itemAnswers };
+  return { title, objective, facts: facts.slice(0, 36), item_prompts, item_answers };
 }
 
 function featureEnabled(env: EnvSource): boolean {
@@ -140,16 +147,15 @@ export async function ensureGeneratedOverviewExtension(
   db: Database,
   input: GeneratedOverviewCell & {
     tenantId: string;
-    lesson: Lesson;
     lessonScriptMode: GeneratedLessonScriptMode;
-  },
+  } & ({ lesson: Lesson } | { reviewedStudioLesson: ReviewedOverviewLesson }),
   opts: { env?: EnvSource; client?: GeneratedOverviewClient } = {},
 ): Promise<GeneratedOverviewExtensionWire | null> {
   const env = opts.env ?? process.env;
   const cell = normalizedCell(input);
   if (!cell || !featureEnabled(env) || input.lessonScriptMode === "llm_test_bridge") return null;
   const client = opts.client ?? ownedClient(env);
-  const lesson = modelLesson(input.lesson);
+  const lesson = safeModelLesson("lesson" in input ? modelLesson(input.lesson) : input.reviewedStudioLesson);
   if (!client || !lesson) return null;
 
   const now = new Date();

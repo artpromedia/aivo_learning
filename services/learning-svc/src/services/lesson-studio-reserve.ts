@@ -33,6 +33,7 @@ import {
   publishStudioReserve,
   studioServingRefusal,
 } from "./lesson-studio-generation.js";
+import { queuePublishedStudioOverview } from "./lesson-studio-overview-prewarm.js";
 import {
   ensureStudioAssignmentForOccurrence,
   studioScopeOf,
@@ -472,10 +473,10 @@ export async function serveStudioReserve(
       if ((item.script as StoredGeneratedLesson | null)?.scope !== match.groundingKey) return false;
       const stored = (item.qualityGateResult as { provenance?: { classGrounding?: unknown } } | null)?.provenance?.classGrounding;
       if (!studioReserveGroundingMatches(stored, grounding)) return "curriculum_changed";
-      return !input.accept || input.accept(item);
       const snapshot = (item.qualityGateResult as { resolvedPlan?: ResolvedStudioPlan } | null)?.resolvedPlan;
       if (stableStringify(snapshot?.server?.learnerHistory ?? null) !==
           stableStringify(input.resolved.server.learnerHistory ?? null)) return "plan_changed";
+      return !input.accept || input.accept(item);
     },
   });
   if (!claimed) return null;
@@ -505,5 +506,13 @@ export async function serveStudioReserve(
     return null;
   }
   if (publication.lessonSessionId && !claimed.joined) await bindReserveSession(db, item.id, publication.lessonSessionId, tenantId);
+  if (publication.published) {
+    queuePublishedStudioOverview(db, {
+      tenantId,
+      tutorSlug: input.assignment.tutorSlug,
+      stored: publication.row.record as StoredGeneratedLesson,
+      provenance: publication.row.provenance,
+    });
+  }
   return { item, publication };
 }
