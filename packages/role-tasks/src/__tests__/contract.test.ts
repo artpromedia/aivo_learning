@@ -125,11 +125,11 @@ describe("no_producer is declared, not disguised as false", () => {
     }
   });
 
-  it("only the schedule-derived kind and the nurse health check are declared gaps (R19, DV17)", () => {
+  it("only the schedule-derived kind is declared a platform-wide gap (R19, DV17)", () => {
     // observation_requested and iep_input_requested left this list on
     // 2026-09-17: role_task_requests is their durable producer. A kind may
     // only leave when a REAL producer is wired — never by deleting the entry.
-    expect(Object.keys(NO_PRODUCER).sort()).toEqual(["class_starting_soon", "health_check_requested"]);
+    expect(Object.keys(NO_PRODUCER).sort()).toEqual(["class_starting_soon"]);
   });
 });
 

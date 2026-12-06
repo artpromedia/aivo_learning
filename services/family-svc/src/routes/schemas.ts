@@ -2876,7 +2876,7 @@ const roleTaskFeedResponse = {
   type: "object",
   required: ["role", "viewerUserId", "generatedAt", "tasks", "coverage"],
   properties: {
-    role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+    role: { type: "string", enum: ["teacher", "therapist", "caregiver", "intervener", "school_nurse"] },
     viewerUserId: { type: "string" },
     generatedAt: { type: "string" },
     contractVersion: { type: "string", enum: ["role-tasks/2"] },
@@ -2899,10 +2899,10 @@ export const getRoleTasksSchema = {
        * A hint only. The role is taken from the VERIFIED claims; this may
        * narrow to a role the caller actually holds and nothing else.
        */
-      role: { type: "string", enum: ["teacher", "therapist", "caregiver"] },
+      role: { type: "string", enum: ["teacher", "therapist", "caregiver", "intervener", "school_nurse"] },
       tz: { type: "string" },
       learnerId: { type: "string", format: "uuid" },
-      kind: { type: "string", enum: ["grading_due", "access_exception", "session_within_hour", "session_note_due", "goal_review_due", "shared_assignment_today", "upcoming_session", "class_starting_soon", "observation_requested", "iep_input_requested"] },
+      kind: { type: "string", enum: ["grading_due", "access_exception", "session_within_hour", "session_note_due", "goal_review_due", "shared_assignment_today", "upcoming_session", "class_starting_soon", "observation_requested", "iep_input_requested", "health_check_requested"] },
       limit: { type: "integer", minimum: 1, maximum: 200 },
       cursor: { type: "string", maxLength: 2048 },
     },

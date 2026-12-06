@@ -15,15 +15,22 @@
  *     `safety_concern`;
  *   - an abuse disclosure never has a `parent` or `co_learning_adult`
  *     recipient (D14);
- *   - an alert row is never updated; a recipient's status may move.
+ *   - an alert row is never updated, except that its place is set once and
+ *     the retention job records its decision (0498); a recipient's status
+ *     may move;
+ *   - a `safety_concern` alert, and its recipients, are removed only through
+ *     `aivo_destroy_safety_alert` (0498), which records the destruction in
+ *     `safetyRecordDestructions`.
  *
  * Both tables use FORCE ROW LEVEL SECURITY on `app.tenant_id` and the
  * privacy-erasure fence. Write them inside `withTenantContext`.
  */
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   foreignKey,
   index,
+  jsonb,
   pgTable,
   timestamp,
   uniqueIndex,
@@ -32,6 +39,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { learners } from "./learners.js";
+import { schools } from "./schools.js";
 import { users } from "./users.js";
 
 export const learnerAdultAlerts = pgTable(
@@ -57,11 +65,46 @@ export const learnerAdultAlerts = pgTable(
     /** The service that raised it, e.g. family-svc, comms-svc, tutor-svc. */
     sourceService: varchar("source_service", { length: 40 }).notNull(),
     raisedAt: timestamp("raised_at", { withTimezone: true }).defaultNow().notNull(),
+    // Retention by place (CC17, migration 0498; D14 as amended 2026-12-06).
+    // The writer sets the place once; null means unknown, which
+    // `resolveSafetyRetention` treats as unruled (kept, restricted, never
+    // destroyed on a timer). The retention job records its decision in the
+    // last four columns and may recompute them.
+    /** ISO 3166-1 "US" or 3166-2 "US-IA": where the child is served. */
+    jurisdiction: varchar("jurisdiction", { length: 8 }),
+    /** school | family (SafetyServiceContext). */
+    serviceContext: varchar("service_context", { length: 8 }),
+    servedUnderIdea: boolean("served_under_idea"),
+    /** The checked SAFETY_RECORD_RETENTION_RULES ids applied. */
+    retentionRuleIds: jsonb("retention_rule_ids").$type<string[]>().notNull().default([]),
+    retentionResolvedAt: timestamp("retention_resolved_at", { withTimezone: true }),
+    /** Not destroyed before this (the law's minimum). */
+    keepUntil: timestamp("keep_until", { withTimezone: true }),
+    /** Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse disclosure. */
+    deleteDueAt: timestamp("delete_due_at", { withTimezone: true }),
+    // Custody and retention events (migration 0500).
+    /**
+     * The school that created a school record, set when it is raised (from
+     * the learner's school or their one active classroom enrollment) and
+     * never changed. Only that school's records officer instructs its
+     * destruction. Null for a family record, or when the school is unknown.
+     */
+    schoolId: uuid("school_id"),
+    /** When the learner stopped attending `schoolId`; set and cleared by the database only. */
+    servicesEndedAt: timestamp("services_ended_at", { withTimezone: true }),
+    /** When a family deletion request covering the learner was carried out; set only by `aivo_safety_record_account_closed`. */
+    accountClosedAt: timestamp("account_closed_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("learner_adult_alerts_request_key_uidx").on(t.tenantId, t.learnerId, t.requestKey),
     uniqueIndex("learner_adult_alerts_scope_uidx").on(t.id, t.tenantId, t.learnerId),
     index("learner_adult_alerts_learner_idx").on(t.tenantId, t.learnerId, t.raisedAt),
+    foreignKey({
+      name: "learner_adult_alerts_school_fk",
+      columns: [t.schoolId, t.tenantId],
+      foreignColumns: [schools.id, schools.tenantId],
+    }),
+    index("learner_adult_alerts_school_idx").on(t.tenantId, t.schoolId).where(sql`school_id IS NOT NULL`),
   ],
 );
 

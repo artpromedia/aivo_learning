@@ -6,6 +6,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderTemplate, AVAILABLE_TEMPLATES } from "../src/lib/templates.js";
 
+test("special-needs staff invite copy does not promise teacher access", () => {
+  for (const [role, label] of [["INTERVENER", "an intervener"], ["SCHOOL_NURSE", "a school nurse"]]) {
+    const invite = renderTemplate("teacher_invite", { role });
+    assert.ok(invite.html.includes(`as ${label}`));
+    assert.ok(invite.text.includes(`as ${label}`));
+    assert.doesNotMatch(invite.html, /manage your classes|as a teacher/);
+  }
+});
+
 test("contribution_nudge + invite_expiry_warning are registered templates", () => {
   assert.ok(AVAILABLE_TEMPLATES.some((t) => t.id === "contribution_nudge"));
   assert.ok(AVAILABLE_TEMPLATES.some((t) => t.id === "invite_expiry_warning"));

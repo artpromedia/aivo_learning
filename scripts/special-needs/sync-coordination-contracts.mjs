@@ -124,6 +124,24 @@ const SOURCES = [
     ],
   },
   {
+    heading: "Safety-record retention by place (CC17, D14 as amended 2026-12-06)",
+    file: "packages/aivo-intelligence-contracts/src/safety-record-retention.ts",
+    names: [
+      "SAFETY_RECORD_RETENTION_VERSION",
+      "SAFETY_SERVICE_CONTEXTS",
+      "SAFETY_RECORD_READERS",
+      "SAFETY_RECORD_CUSTODIANS",
+      "SAFETY_RETENTION_TRIGGERS",
+      "LegalCitation",
+      "SafetyRuleCheck",
+      "SafetyRetentionPeriod",
+      "SafetyRetentionRule",
+      "SafetyRetentionQuery",
+      "SafetyRetentionUnruledReason",
+      "SafetyRetentionDecision",
+    ],
+  },
+  {
     heading: "Events (`@aivo/events`)",
     file: "packages/events/src/support-events.ts",
     names: [

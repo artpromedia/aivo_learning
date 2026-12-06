@@ -21,11 +21,20 @@ describe("core vocabulary review (D13 as amended)", () => {
     }
   });
 
-  it("an enabled Spanish board keeps the English word beside unsigned safety words", () => {
-    const es = resolveCoreVocabulary("es-US", { unreviewedLocalesEnabled: ["es"] });
+  it("an enabled Spanish board provides English gloss metadata for every unsigned safety word", () => {
+    const es = resolveCoreVocabulary("es-US", { unreviewedLocalesEnabled: ["es"], grid: "large" });
+    const words = Object.fromEntries(es.words.map((word) => [word.symbolKey, word]));
     expect(es.locale).toBe("es");
-    expect(es.words.find((w) => w.symbolKey === "hurt")?.label).toBe("me duele / hurt");
-    expect(es.words.find((w) => w.symbolKey === "want")?.label).toBe("quiero");
+    expect(words.hurt).toMatchObject({ label: "me duele", safetyGloss: "hurt" });
+    expect(words.all_done).toMatchObject({ label: "terminé", safetyGloss: "all done" });
+    expect(words.want?.label).toBe("quiero");
+    expect(words.want?.safetyGloss).toBeUndefined();
+    expect(words.stop?.label).toBe("¡Para!");
+    expect(words.it?.label).toBe("eso");
+    expect(words.that?.label).toBe("eso");
+    expect(words.sick).toMatchObject({ label: "me siento mal", safetyGloss: "sick" });
+    expect(words.too_loud?.label).toBe("demasiado ruido");
+    expect(words.little?.compositionLabels).toEqual(["pequeño", "pequeña"]);
   });
 
   it("English labels are never mixed into an English board", () => {

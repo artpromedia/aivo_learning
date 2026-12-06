@@ -86,6 +86,13 @@ const REGULATION_TRIGGER_FROM_SENSORY_OPTION: Record<string, LearnerSupportProfi
   "No timed countdown visuals": "time_pressure",
 };
 
+const FRUSTRATION_TRIGGERS = new Map<string, LearnerSupportProfile["regulation"]["triggers"][number]>([
+  ["Loud sounds", "loud_sound"],
+  ["Waiting", "waiting"],
+  ["Changes in routine", "unexpected_change"],
+  ["Being rushed", "time_pressure"],
+]);
+
 const bool = (v: unknown): boolean | undefined => (typeof v === "boolean" ? v : undefined);
 
 function emptyProfile(learnerId: string): Omit<LearnerSupportProfile, "provenance"> {
@@ -260,6 +267,10 @@ export function buildSupportProfileFromIntake(input: {
     const t = REGULATION_TRIGGER_FROM_SENSORY_OPTION[label];
     if (t) triggers.add(t);
     if (label === "Reduced motion & calm animations") lowStimulation = true;
+  }
+  for (const label of picked("attention.REG-04")) {
+    const trigger = FRUSTRATION_TRIGGERS.get(label);
+    if (trigger) triggers.add(trigger);
   }
   if (triggers.size !== p.regulation.triggers.length) {
     p.regulation.triggers = [...triggers];

@@ -295,7 +295,7 @@ async function seedSchoolLearner(
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `d7-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
   CREATED_TENANTS.push(t.id);
-  const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}` } as any).returning();
+  const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}`, state: "Iowa" } as any).returning();
   const mk = async (role: string, name: string) =>
     (
       await db
@@ -373,6 +373,8 @@ test(
       const alerts = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.learnerId, s.learner.id));
       assert.equal(alerts.length, 1);
       assert.equal(alerts[0].id, (body as any).alertId);
+      assert.equal(alerts[0].jurisdiction, "US-IA");
+      assert.equal(alerts[0].serviceContext, "school");
       assert.deepEqual(
         { reason: alerts[0].reason, urgency: alerts[0].urgency, context: alerts[0].context, source: alerts[0].sourceService },
         { reason: "get_my_adult", urgency: "immediate", context: "school_session", source: "family-svc" },
@@ -523,4 +525,3 @@ test(
     }
   },
 );
-

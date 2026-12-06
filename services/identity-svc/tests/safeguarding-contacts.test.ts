@@ -5,6 +5,9 @@ import crypto from "node:crypto";
 import { cleanupTenants } from "./cleanup-tenants.js";
 
 const SKIP = !process.env.DATABASE_URL;
+if (SKIP && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1") {
+  throw new Error("DATABASE_URL is required for safeguarding certification");
+}
 
 async function tokenFor(user: any, tenantId: string, schoolId?: string) {
   const { signJWT } = await import("@aivo/security");
@@ -58,6 +61,14 @@ test("a school admin names, lists and revokes safeguarding contacts; only own ac
     assert.equal(row.revokedBy, admin.id);
     const afterList = await app.inject({ method: "GET", url: "/api/school/safeguarding-contacts", headers });
     assert.equal(afterList.json().contacts.length, 0);
+    const officer = await app.inject({ method: "POST", url: "/api/school/safeguarding-contacts", headers, payload: { userId: admin.id, role: "records_officer" } });
+    assert.equal(officer.statusCode, 201, officer.body);
+    const exported = await app.inject({ method: "GET", url: "/api/school/safeguarding-contacts/access-list", headers });
+    assert.equal(exported.statusCode, 200, exported.body);
+    assert.deepEqual(exported.json(), { schoolId: school.id, contacts: [{ name: "admin", position: "records_officer" }] });
+    const denied = await app.inject({ method: "GET", url: "/api/school/safeguarding-contacts/access-list",
+      headers: { authorization: `Bearer ${await tokenFor(parent, tenant.id, school.id)}` } });
+    assert.equal(denied.statusCode, 403);
     const twice = await app.inject({ method: "DELETE", url: `/api/school/safeguarding-contacts/${id}`, headers });
     assert.equal(twice.statusCode, 404);
   } finally {

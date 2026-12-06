@@ -9,7 +9,7 @@ const SKIP = dbSuiteSkip();
 
 test("parent or the provider confirms a discipline; others cannot; templates are served only once published", { skip: SKIP }, async () => {
   const Fastify = (await import("fastify")).default;
-  const { createDb, closeDb, tenants, users, learners, learnerTherapists, disciplineDataTemplates } = await import("@aivo/db");
+  const { createDb, closeDb, tenants, users, learners, learnerTherapists, disciplineDataTemplates, agentReviewBatches } = await import("@aivo/db");
   const { initKeys, signJWT } = await import("@aivo/security");
   const { eq } = await import("drizzle-orm");
   const { registerProviderDisciplineRoutes } = await import("../src/routes/provider-disciplines.js");
@@ -58,6 +58,26 @@ test("parent or the provider confirms a discipline; others cannot; templates are
     const served = await app.inject({ method: "GET", url: "/api/family/discipline-templates/tvi", headers: await auth(therapist) });
     assert.equal(served.statusCode, 200, served.body);
     assert.equal(served.json().version, version);
+    assert.equal(served.json().reviewedAt, now.toISOString());
+    assert.equal(served.json().reviewedBy, reviewer.id);
+    assert.equal(served.json().agentReviewedAt, null);
+    assert.equal(served.json().agentBatch, null);
+
+    await db.update(disciplineDataTemplates).set({ retiredAt: new Date() }).where(eq(disciplineDataTemplates.id, tpl.id));
+    const batch = `dv11d-${crypto.randomUUID()}`;
+    await db.insert(agentReviewBatches).values({ batch, scope: "discipline_data_templates" });
+    const [agentTemplate] = await db.insert(disciplineDataTemplates).values({
+      discipline: "tvi", version: version + 1, fields: [{ key: "contrast", label: "Contrast" }],
+      agentWriter: "fixture-writer", agentReviewer: "fixture-reviewer", agentReviewedAt: now,
+      agentBatch: batch, publishedAt: now,
+    }).returning();
+    templateId = agentTemplate.id;
+    const agentServed = await app.inject({ method: "GET", url: "/api/family/discipline-templates/tvi", headers: await auth(therapist) });
+    assert.equal(agentServed.statusCode, 200, agentServed.body);
+    assert.equal(agentServed.json().reviewedAt, null);
+    assert.equal(agentServed.json().reviewedBy, null);
+    assert.equal(agentServed.json().agentReviewedAt, now.toISOString());
+    assert.equal(agentServed.json().agentBatch, batch);
   } finally {
     await app.close();
     if (templateId) {
