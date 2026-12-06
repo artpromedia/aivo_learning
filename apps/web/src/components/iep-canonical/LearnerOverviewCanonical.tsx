@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Sparkles, Microscope } from "lucide-react";
 import {
   getCanonicalLearnerOverview,
@@ -24,7 +25,6 @@ import { CONSENT_STATE_META, DELIVERY_STATE_META, PLAN_TYPE_META } from "./token
 import {
   classifyAccommodationMapping,
   isCanonicalPlanType,
-  SUPPORT_TOKEN_LABELS,
   type CanonicalPlanType,
 } from "@/lib/iep/accommodationMapping";
 
@@ -57,6 +57,8 @@ function successorNumber(overview: CanonicalLearnerOverview): number | null {
 }
 
 export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
+  const tAcc = useTranslations("staffIep.author.edit.accommodations");
+  const tSupports = useTranslations("staffIep.supportTokens");
   const r = useResult(() => getCanonicalLearnerOverview(learnerId), [learnerId], { identity: learnerId });
   const implR = useResult(() => getLearnerImplementation(learnerId), [learnerId], { identity: learnerId });
 
@@ -265,7 +267,8 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                                 data-mapping-status="confirmed"
                                 className="rounded-chip bg-emerald-50 px-2 py-0.5 font-bold text-emerald-800"
                               >
-                                <span aria-hidden>✓ </span>Applied in lessons: {SUPPORT_TOKEN_LABELS[tok]}
+                                <span aria-hidden>✓ </span>
+                                {tAcc("appliedBadge", { support: tSupports(tok) })}
                               </span>
                             ))}
                             <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
@@ -278,7 +281,8 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                                 data-mapping-status="suggested"
                                 className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 font-bold text-sky-900"
                               >
-                                <span aria-hidden>◌ </span>Suggested: confirm to apply — {SUPPORT_TOKEN_LABELS[tok]}
+                                <span aria-hidden>◌ </span>
+                                {tAcc("suggestedBadge", { support: tSupports(tok) })}
                               </span>
                             ))}
                             <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} />
@@ -288,14 +292,16 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
                             data-mapping-status="declined"
                             className="rounded-chip bg-surface px-2 py-0.5 font-bold text-muted"
                           >
-                            <span aria-hidden>✕ </span>Declined — manual classroom support
+                            <span aria-hidden>✕ </span>
+                            {tAcc("declinedBadge")}
                           </span>
                         ) : (
                           <span
                             data-mapping-status="unmapped"
                             className="rounded-chip bg-amber-100 px-2 py-0.5 font-bold text-amber-900"
                           >
-                            <span aria-hidden>◌ </span>Unmapped — manual classroom support
+                            <span aria-hidden>◌ </span>
+                            {tAcc("unmappedBadge")}
                           </span>
                         )}
                       </div>

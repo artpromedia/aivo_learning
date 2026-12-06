@@ -31,18 +31,33 @@ import {
   reviewOriginFromRecord,
 } from "@/lib/iep/agentCheckLabels";
 
-vi.mock("next-intl", () => {
-  const lookup = (path: string): unknown =>
-    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), en as Record<string, unknown>);
-  return {
-    useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
+const IntlMessagesContext = React.createContext<Record<string, unknown>>(en as Record<string, unknown>);
+
+vi.mock("next-intl", () => ({
+  NextIntlClientProvider: ({
+    messages,
+    children,
+  }: {
+    locale?: string;
+    messages: Record<string, unknown>;
+    children: React.ReactNode;
+  }) => React.createElement(IntlMessagesContext.Provider, { value: messages }, children),
+  useTranslations: (ns?: string) => {
+    const messages = React.useContext(IntlMessagesContext);
+    return (key: string, vals?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
-      const raw = lookup(full);
+      const raw = full
+        .split(".")
+        .reduce<unknown>(
+          (acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined),
+          messages,
+        );
       if (typeof raw !== "string") throw new Error(`Missing i18n key: ${full}`);
       return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
-    },
-  };
-});
+    };
+  },
+}));
+import { NextIntlClientProvider } from "next-intl";
 
 const getGoal = vi.fn();
 const getVersion = vi.fn();
@@ -446,9 +461,34 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     expect(serverUnconfirmed.reviewOrigin).toBe("agent_checked");
   });
 
-  it("labels agent-checked discipline templates and served activity tags honestly (never 'reviewed')", () => {
+  it("labels agent-checked discipline templates, person signatures, and served activity tags honestly (lead review follow-up)", () => {
     expect(reviewOriginFromRecord({ agentReviewedAt: "2026-03-01T00:00:00Z", reviewedAt: null })).toBe("agent_checked");
-    expect(reviewOriginFromRecord({ agentReviewedAt: "2026-03-01T00:00:00Z", reviewedAt: "2026-03-02T00:00:00Z" })).toBe("specialist_signed");
+    // reviewedAt/reviewedBy record that a person signed, NOT their role.
+    expect(reviewOriginFromRecord({ agentReviewedAt: "2026-03-01T00:00:00Z", reviewedAt: "2026-03-02T00:00:00Z" })).toBe("person_signed");
+    expect(reviewOriginFromRecord({ reviewedBy: "user-123" })).toBe("person_signed");
+    expect(
+      disciplineTemplateReviewLabel({
+        publishedAt: "2026-03-01T00:00:00Z",
+        reviewedAt: "2026-03-02T00:00:00Z",
+        reviewedBy: "user-123",
+      }),
+    ).toBe("Signed by a person");
+
+    // Only when the server sends the signer's role does it classify as specialist_signed.
+    expect(
+      reviewOriginFromRecord({
+        reviewedAt: "2026-03-02T00:00:00Z",
+        reviewedBy: "user-123",
+        signerRole: "Speech-Language Pathologist",
+      }),
+    ).toBe("specialist_signed");
+    expect(
+      disciplineTemplateReviewLabel({
+        reviewedAt: "2026-03-02T00:00:00Z",
+        reviewedBy: "user-123",
+        signerRole: "Speech-Language Pathologist",
+      }),
+    ).toBe("Signed by Speech-Language Pathologist");
 
     const tmplLabel = disciplineTemplateReviewLabel({
       publishedAt: "2026-03-01T00:00:00Z",
@@ -461,6 +501,154 @@ describe("AG8 — StaffIepAuthoring links skills/standards, creates objectives, 
     expect(authorshipTagLabel(["level:non_verbal", "authorship:agent_checked"])).toBe(
       "Written and checked by agents; not reviewed by a specialist",
     );
+    expect(authorshipTagLabel(["authorship:generated_reviewed"])).toBe(
+      "Generated, then reviewed by a person",
+    );
+    expect(authorshipTagLabel(["authorship:generated_reviewed"])).not.toContain("specialist");
+
+    // confirmedAt alone MUST NOT count as confirmed — only confirmationStatus === "confirmed".
+    expect(
+      classifyAccommodationMapping({
+        name: "Read aloud",
+        supportTokens: ["read_aloud"],
+        confirmedAt: "2026-03-01T00:00:00Z",
+      }).status,
+    ).toBe("suggested");
+    expect(
+      classifyAccommodationMapping({
+        name: "Read aloud",
+        supportTokens: ["read_aloud"],
+        confirmationStatus: "pending",
+        confirmedAt: "2026-03-01T00:00:00Z",
+      }).status,
+    ).toBe("suggested");
+    expect(
+      classifyAccommodationMapping({
+        name: "Read aloud",
+        supportTokens: ["read_aloud"],
+        confirmationStatus: "declined",
+        confirmedAt: "2026-03-01T00:00:00Z",
+      }).status,
+    ).toBe("declined");
+    expect(
+      classifyAccommodationMapping({
+        name: "Read aloud",
+        supportTokens: ["read_aloud"],
+        confirmationStatus: "confirmed",
+      }).status,
+    ).toBe("confirmed");
+  });
+
+  it("localizes LearnerOverviewCanonical accommodation badges, support names, and AgentCheckedBadge without English literals", async () => {
+    const esMessages = (await import("../../../../messages/es.json")).default;
+    const { AgentCheckedBadge } = await import("../AgentCheckedBadge");
+
+    getCanonicalLearnerOverview.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: "l1",
+        plan: {
+          id: "p1",
+          learnerId: "l1",
+          lifecycleState: "active",
+          planType: "iep",
+          activeVersionId: "v1",
+          effectiveStart: "2026-01-01",
+          effectiveEnd: "2027-01-01",
+          annualReviewDue: "2027-01-01",
+          reevaluationDue: null,
+          rightsTransferredAt: null,
+        },
+        versions: [
+          {
+            id: "v1",
+            planId: "p1",
+            versionNumber: 1,
+            state: "active",
+            reason: "initial",
+            effectiveStart: "2026-01-01",
+            effectiveEnd: "2027-01-01",
+            activatedAt: "2026-01-01T00:00:00Z",
+            supersededAt: null,
+            amendmentOfVersionId: null,
+            contentHash: "h1",
+          },
+        ],
+        renderedVersion: {
+          id: "v1",
+          versionNumber: 1,
+          state: "active",
+          reason: "initial",
+          goals: [],
+          servicePrescriptions: [],
+        },
+        signatureStatus: null,
+        consents: [],
+        meetings: [],
+        openRecommendations: [],
+        recentNotices: [],
+        assembledAt: "2026-03-01T00:00:00Z",
+      },
+    });
+    getLearnerImplementation.mockResolvedValue({
+      status: "success",
+      data: {
+        learnerId: "l1",
+        planStatus: "in_force",
+        version: { id: "v1", versionNumber: 1, effectiveStart: "2026-01-01", effectiveEnd: "2027-01-01", activatedAt: "2026-01-01T00:00:00Z", contentHash8: "h1" },
+        responsibilities: [],
+        goals: [],
+        accommodations: [
+          {
+            id: "acc-es-1",
+            name: "Read aloud",
+            description: "Read aloud directions",
+            supportTokens: ["read_aloud"],
+            confirmationStatus: "confirmed",
+            agentReviewedAt: "2026-03-01T00:00:00Z",
+          },
+          {
+            id: "acc-es-2",
+            name: "Extended time",
+            description: "1.5x time",
+            supportTokens: ["extended_time"],
+            confirmationStatus: "pending",
+            confirmedAt: "2026-03-01T00:00:00Z",
+          },
+        ],
+      },
+    });
+
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(
+        <NextIntlClientProvider locale="es" messages={esMessages as unknown as React.ComponentProps<typeof NextIntlClientProvider>["messages"]}>
+          <LearnerOverviewCanonical learnerId="l1" />
+          <AgentCheckedBadge activityTags={["authorship:generated_reviewed"]} />
+        </NextIntlClientProvider>,
+      );
+      for (let i = 0; i < 15; i++) await Promise.resolve();
+    });
+
+    const confirmed = container.querySelector('[data-mapping-status="confirmed"]')?.textContent ?? "";
+    expect(confirmed).toContain("Aplicado en lecciones: Lectura en voz alta");
+    expect(confirmed).not.toContain("Applied in lessons");
+    expect(confirmed).not.toContain("Read aloud");
+
+    const suggested = container.querySelector('[data-mapping-status="suggested"]')?.textContent ?? "";
+    expect(suggested).toContain("Sugerido: confirmar para aplicar — Tiempo adicional");
+    expect(suggested).not.toContain("Suggested: confirm to apply");
+    expect(suggested).not.toContain("Extended time");
+
+    const agentBadge = container.querySelector('[data-provenance="agent_checked"]')?.textContent ?? "";
+    expect(agentBadge).toContain("Verificado por agente");
+    expect(agentBadge).not.toContain("Agent-checked");
+
+    const authoredBadge = container.querySelector('[data-provenance="authored"]')?.textContent ?? "";
+    expect(authoredBadge).toContain("Generado y luego revisado por una persona");
+    expect(authoredBadge).not.toContain("Generated, then reviewed by a person");
   });
 
   it("renders editable controls for services, placement, and transition (preserving verbatim learner voice)", async () => {

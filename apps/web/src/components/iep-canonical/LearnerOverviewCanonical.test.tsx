@@ -19,6 +19,8 @@ vi.mock("@/lib/api/iepCanonical", async () => {
   };
 });
 
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../messages/en.json";
 import { LearnerOverviewCanonical } from "./LearnerOverviewCanonical";
 
 const L1 = "11111111-1111-4111-8111-111111111111";
@@ -96,7 +98,11 @@ async function render(el: React.ReactElement) {
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(el);
+    root!.render(
+      <NextIntlClientProvider locale="en" messages={en as unknown as React.ComponentProps<typeof NextIntlClientProvider>["messages"]}>
+        {el}
+      </NextIntlClientProvider>,
+    );
     for (let i = 0; i < 15; i++) await Promise.resolve();
   });
 }

@@ -24,7 +24,6 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { AgentCheckedBadge } from "@/components/iep-canonical/AgentCheckedBadge";
 import {
   classifyAccommodationMapping,
-  SUPPORT_TOKEN_LABELS,
 } from "@/lib/iep/accommodationMapping";
 import {
   createVersionAccommodation,
@@ -143,6 +142,8 @@ export function AccommodationsSection({
       ? classifyAccommodationMapping({ name: newRow.name, description: newRow.description })
       : null;
 
+  const tSupports = useTranslations("staffIep.supportTokens");
+
   const renderMappingBadges = (mapping: ReturnType<typeof classifyAccommodationMapping>) => {
     if (mapping.status === "confirmed") {
       return (
@@ -154,7 +155,7 @@ export function AccommodationsSection({
               className="rounded-chip bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800"
             >
               <span aria-hidden>✓ </span>
-              {t("appliedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
+              {t("appliedBadge", { support: tSupports(tok) })}
             </span>
           ))}
           <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
@@ -171,7 +172,7 @@ export function AccommodationsSection({
               className="rounded-chip border border-dashed border-sky-400 bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-900"
             >
               <span aria-hidden>◌ </span>
-              {t("suggestedBadge", { support: SUPPORT_TOKEN_LABELS[tok] })}
+              {t("suggestedBadge", { support: tSupports(tok) })}
             </span>
           ))}
           <AgentCheckedBadge reviewOrigin={mapping.reviewOrigin} labelOverride={t("agentCheckedBadge")} />
