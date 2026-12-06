@@ -13,6 +13,7 @@ import { EVENTS, subjectFor, supportEventPayloadIssues, type LearnerContentExclu
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { authenticateRequest, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { syncProfileContentExclusions } from "../lib/profile-exclusions.js";
 
 const TOPICS = new Set<string>(CONTENT_TOPICS);
 const AUDIENCE = `jetstream:${subjectFor(EVENTS.LEARNER_CONTENT_EXCLUSION_CHANGED)}`;
@@ -97,6 +98,7 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
         audience: AUDIENCE,
         idempotencyKey: `learner.content_exclusion.changed:${learner.id}:${topic}:${kind}:${now.getTime()}`,
       });
+      await syncProfileContentExclusions(tx, { tenantId: learner.tenantId, learnerId: learner.id, actorId: claims.sub, actorRole: "parent", updateSource: "parent_edit", provenanceSource: "parent", sourceService: "family-svc", now });
       return { status: kind === "set" ? 201 : 200, source: "parent", changed: true };
     });
     if (result.changed) {

@@ -19,6 +19,7 @@ import { authenticate } from "../lib/auth.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { inlineOperation } from "./schemas.js";
+import { syncProfileContentExclusions } from "../lib/profile-exclusions.js";
 
 const obj = { type: "object", additionalProperties: true } as const;
 const uuid = { type: "string", format: "uuid" } as const;
@@ -106,7 +107,8 @@ export function registerTeamContentExclusionRoutes(app: FastifyInstance, db: Dat
         audience: AUDIENCE,
         idempotencyKey: `learner.content_exclusion.changed:${learnerId}:${topic}:${kind}:${now.getTime()}`,
       });
-      return { status: kind === "set" ? 201 : 200, body: { topic, source, planRef: plan.id, change: kind, changed: true, supersededParent: kind === "set" && !!existing } };
+      const profileVersion = await syncProfileContentExclusions(tx, { tenantId, learnerId, actorId, actorRole: "case_manager", updateSource: "plan_activation", provenanceSource: `plan:${plan.id}`, sourceService: "iep-svc", now });
+      return { status: kind === "set" ? 201 : 200, body: { topic, source, planRef: plan.id, change: kind, changed: true, supersededParent: kind === "set" && !!existing, supportProfileVersion: profileVersion } };
     });
   };
 

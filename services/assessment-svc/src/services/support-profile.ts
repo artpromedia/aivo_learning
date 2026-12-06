@@ -22,9 +22,9 @@ import {
   type SupportProvenanceSection,
 } from "@aivo/aivo-intelligence-contracts";
 import { learnerSupportProfileSchema } from "@aivo/aivo-intelligence-contracts/schema";
-import { enqueueAdaptiveEvent, learnerSupportEvidence, learners, withTenantContext } from "@aivo/db";
+import { enqueueAdaptiveEvent, learnerSupportEvidence, learners, withTenantContext, learnerWholeLearnerExclusions } from "@aivo/db";
 import { EVENTS, subjectFor, type LearnerSupportProfileUpdated } from "@aivo/events";
-import { eq, sql } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 export interface IntakeAnswers {
   communicationMode?: string;
@@ -277,6 +277,13 @@ export async function recordIntakeSupportProfile(
       recordedByRole: input.reporterRole,
     });
 
+    if (!previous) {
+      built.profile.contentExclusions = await tx
+        .select({ topic: learnerWholeLearnerExclusions.topic, source: learnerWholeLearnerExclusions.source })
+        .from(learnerWholeLearnerExclusions)
+        .where(and(eq(learnerWholeLearnerExclusions.tenantId, input.tenantId), eq(learnerWholeLearnerExclusions.learnerId, input.learnerId), isNull(learnerWholeLearnerExclusions.clearedAt)))
+        .orderBy(asc(learnerWholeLearnerExclusions.topic));
+    }
     if (built.evidence.length > 0) {
       await tx.insert(learnerSupportEvidence).values(
         built.evidence.map((e) => ({
