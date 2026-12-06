@@ -3,7 +3,7 @@
  * Grade labels select graph objectives. They do not assign a proficiency
  * rating. The curriculum owner's PR review is the review of record.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, DifficultyLevel, Rubric } from "../types.js";
 
 const exchange = "actfl.nh.inters.9";
@@ -661,7 +661,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const worldLanguages912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const worldLanguages912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

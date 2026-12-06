@@ -17,7 +17,7 @@
  * No audio/video activity types are used.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 /** Two open hands making a basket shape under a falling ball. */
 const CATCH_HANDS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 84'><circle cx='40' cy='14' r='9' fill='#e46b5d' stroke='#933527' stroke-width='2'/><path d='M36 10 q4 4 8 0' stroke='#933527' stroke-width='2' fill='none'/><line x1='40' y1='26' x2='40' y2='38' stroke='#aaa' stroke-width='2' stroke-dasharray='3 3'/><g fill='#f4b183' stroke='#7a4a1f' stroke-width='2'><path d='M16 46 q-4 16 10 24 q6 3 14 3 q-14 -6 -14 -20 q0 -5 2 -9 Z'/><path d='M64 46 q4 16 -10 24 q-6 3 -14 3 q14 -6 14 -20 q0 -5 -2 -9 Z'/></g><path d='M26 74 q14 6 28 0' stroke='#7a4a1f' stroke-width='2' fill='none'/></svg>`;
@@ -935,7 +935,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const peHealthK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const peHealthK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

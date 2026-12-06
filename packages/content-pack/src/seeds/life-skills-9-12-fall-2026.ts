@@ -1,5 +1,5 @@
 /** Compass transition practice for Grades 9–12 and ADULT. All case records are fictional. */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const GOAL = "cec.ls.sd.goals.9";
@@ -623,7 +623,7 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 // This candidate seal binds the bytes for validation. Approval is recorded on the slice PR.
-export const lifeSkills912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const lifeSkills912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

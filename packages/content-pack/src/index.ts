@@ -294,6 +294,8 @@ export {
 export { SUPERSEDED_SEEDED_PACKS, getSupersededSeededPack } from "./seeds/superseded/index.js";
 
 export { PATTERN_COVERAGE, type PatternCoverageEntry } from "./pattern-coverage.js";
+// CX11: eye-contact and masking content lint (also run by the publish floor).
+export * from "./content-lint.js";
 export * from "./math-workbench.js";
 export * from "./scenes/math-workbenches.js";
 export * from "./nova-math.js";

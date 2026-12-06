@@ -63,7 +63,7 @@
  * Agent-authored. See docs/curriculum/k12-7/review/writing-2-fall-2026.md.
  */
 import type { ContentPack, Rubric, RubricCriterion } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 type Level = "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
 
@@ -1565,7 +1565,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const writing2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const writing2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",

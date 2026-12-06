@@ -18,7 +18,7 @@
  * carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const PUSH_CART_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 105'><rect x='14' y='50' width='48' height='13' rx='6' fill='#f2c9a0' stroke='#c99b6a' stroke-width='2'/><circle cx='68' cy='56' r='11' fill='#f2c9a0' stroke='#c99b6a' stroke-width='2'/><rect x='84' y='38' width='72' height='34' rx='4' fill='#c0392b' stroke='#7b241c' stroke-width='2'/><circle cx='100' cy='80' r='9' fill='#333'/><circle cx='140' cy='80' r='9' fill='#333'/><line x1='165' y1='55' x2='192' y2='55' stroke='#2c3e50' stroke-width='5'/><polygon points='192,47 206,55 192,63' fill='#2c3e50'/></svg>`;
 const PULL_ROPE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 105'><rect x='14' y='42' width='58' height='32' rx='4' fill='#6ba24a' stroke='#3c6423' stroke-width='2'/><circle cx='28' cy='82' r='8' fill='#333'/><circle cx='58' cy='82' r='8' fill='#333'/><line x1='72' y1='58' x2='142' y2='58' stroke='#a67c52' stroke-width='4'/><circle cx='152' cy='58' r='11' fill='#f2c9a0' stroke='#c99b6a' stroke-width='2'/><rect x='160' y='52' width='38' height='13' rx='6' fill='#f2c9a0' stroke='#c99b6a' stroke-width='2'/><line x1='84' y1='24' x2='120' y2='24' stroke='#2c3e50' stroke-width='5'/><polygon points='120,16 134,24 120,32' fill='#2c3e50'/></svg>`;
@@ -833,7 +833,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const scienceKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const scienceKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

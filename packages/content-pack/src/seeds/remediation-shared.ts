@@ -19,7 +19,7 @@
  *     the one in `K12_9_REVIEW_OF_RECORD`. No human reviewer name is fabricated
  *     in either.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 export const REMEDIATION_DATE = "2026-11-16T00:00:00Z";
@@ -388,7 +388,7 @@ export function sealRemediationPack(
   subjectTitle: string,
   bandGroup: BandGroupKey,
 ): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: REMEDIATION_DATE,
@@ -420,7 +420,7 @@ export function sealWave1Pack(
   packTitle: string,
   gradeBand: string,
 ): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: REMEDIATION_DATE,
@@ -436,7 +436,7 @@ export function sealWave2Pack(
   packTitle: string,
   gradeBand: string,
 ): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: REMEDIATION_DATE,
@@ -452,7 +452,7 @@ export function sealWave3Pack(
   packTitle: string,
   gradeBand: string,
 ): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: REMEDIATION_DATE,
@@ -468,7 +468,7 @@ export function sealWave4Pack(
   packTitle: string,
   gradeBand: string,
 ): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: REMEDIATION_DATE,

@@ -105,7 +105,7 @@ const activities: Activity[] = [
     prompt: "Match each player statement during a contested PE scrimmage to its step in Pause -> Listen -> Restate -> Agree.",
     choices: [
       { id: "aivo-physical-education-8-conflict-routine-play-pair-1", label: "Hold up, let's freeze the ball for twenty seconds so we can sort this out", value: "Step 1: Pause", correct: true },
-      { id: "aivo-physical-education-8-conflict-routine-play-pair-2", label: "Keeping quiet and making eye contact while a teammate explains their view", value: "Step 2: Listen", correct: true },
+      { id: "aivo-physical-education-8-conflict-routine-play-pair-2", label: "Letting a teammate finish explaining their view without interrupting", value: "Step 2: Listen", correct: true },
       { id: "aivo-physical-education-8-conflict-routine-play-pair-3", label: "You're saying the ball clipped the cone before crossing the goal line, right?", value: "Step 3: Restate", correct: true },
       { id: "aivo-physical-education-8-conflict-routine-play-pair-4", label: "Since neither side had a clean angle, let's do-over the check ball at the top", value: "Step 4: Agree on restart", correct: true },
     ],

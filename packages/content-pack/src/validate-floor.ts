@@ -18,6 +18,9 @@
  *   - full functioning-level coverage: at least one activity must serve
  *     each of the five levels (STANDARD, SUPPORTED, LOW_VERBAL,
  *     NON_VERBAL, PRE_SYMBOLIC — the `@aivo/level-transforms` ladder).
+
+ *   - no learner-facing text that demands eye contact, and no masking
+ *     behaviour scored as the correct answer (CX11, `content-lint.ts`).
  *
  * admin-svc's content-cms publish route enforces this floor server-side;
  * tutor-svc enforces it on starter packs at boot; and the seed registry
@@ -39,6 +42,7 @@ import { variantAuthorship, variantScoring } from "./types.js";
 import type { AgentReview } from "./types.js";
 import { validateContentPack } from "./validate.js";
 import { computeContentDigest, sha256Hex, SHA256_HEX_RE } from "./digest.js";
+import { neurodiversityLintIssues } from "./content-lint.js";
 
 /**
  * The five functioning levels of the platform's access ladder (kept in
@@ -1138,6 +1142,8 @@ export function validateAuthoredPackFloor(
   checkSequence(pack, issues);
   checkRubrics(pack, issues);
   checkAdaptations(pack, issues);
+  // CX11: no eye-contact demand and no masking scored as correct.
+  issues.push(...neurodiversityLintIssues(pack));
 
   return issues;
 }

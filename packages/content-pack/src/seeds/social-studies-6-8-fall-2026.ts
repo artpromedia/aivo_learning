@@ -58,7 +58,7 @@
  * pack self-contained; sealAuthoredPack computes their checksums.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const INCIDENT_LOG_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 136'><g font-family='sans-serif'><rect x='2' y='2' width='296' height='132' rx='6' fill='#fbfaf6' stroke='#6b6b6b' stroke-width='2'/><text x='150' y='17' font-size='9' font-weight='bold' text-anchor='middle' fill='#222'>HARBOR VIEW MIDDLE SCHOOL · Office log, Oct 5-9</text><text x='150' y='28' font-size='7' font-style='italic' text-anchor='middle' fill='#666'>Classroom-created case data</text><rect x='8' y='34' width='284' height='18' fill='#e9eef5'/><rect x='8' y='74' width='284' height='18' fill='#e9eef5'/><g font-size='8' fill='#222'><text x='12' y='46'>Students wearing cause wristbands</text><text x='288' y='46' text-anchor='end'>140 of 620</text><text x='12' y='66'>Classes stopped by a wristband dispute</text><text x='288' y='66' text-anchor='end'>0</text><text x='12' y='86'>Cafeteria shouting matches</text><text x='288' y='86' text-anchor='end'>1 (staff ended it in 5 min)</text><text x='12' y='106'>Family emails about wristbands</text><text x='288' y='106' text-anchor='end'>4 (2 for a ban, 2 against)</text></g><line x1='8' y1='114' x2='292' y2='114' stroke='#bbb'/><text x='150' y='127' font-size='8' text-anchor='middle' fill='#a33333'>Proposed rule: no cause wristbands at school.</text></g></svg>`;
 
@@ -1021,7 +1021,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const socialStudies68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const socialStudies68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

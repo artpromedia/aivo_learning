@@ -18,7 +18,7 @@
  * carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const BEAT_HEARTS_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 70'><g fill='#d43'><path d='M35 55 q-22 -16 -14 -30 a11 11 0 0 1 14 -2 a11 11 0 0 1 14 2 q8 14 -14 30 z'/><path d='M100 55 q-22 -16 -14 -30 a11 11 0 0 1 14 -2 a11 11 0 0 1 14 2 q8 14 -14 30 z'/><path d='M165 55 q-22 -16 -14 -30 a11 11 0 0 1 14 -2 a11 11 0 0 1 14 2 q8 14 -14 30 z'/><path d='M230 55 q-22 -16 -14 -30 a11 11 0 0 1 14 -2 a11 11 0 0 1 14 2 q8 14 -14 30 z'/></g></svg>`;
 const RHYTHM_TA_TITI_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 110'><rect x='3' y='3' width='274' height='104' rx='10' fill='#fffdf5' stroke='#8a6220' stroke-width='3'/><g stroke='#123' stroke-width='6' stroke-linecap='round'><line x1='40' y1='20' x2='40' y2='70'/><line x1='105' y1='20' x2='105' y2='70'/><line x1='160' y1='20' x2='160' y2='70'/><line x1='190' y1='20' x2='190' y2='70'/><line x1='160' y1='20' x2='190' y2='20'/><line x1='245' y1='20' x2='245' y2='70'/></g><text x='40' y='95' font-size='16' text-anchor='middle' fill='#333'>ta</text><text x='105' y='95' font-size='16' text-anchor='middle' fill='#333'>ta</text><text x='175' y='95' font-size='16' text-anchor='middle' fill='#333'>ti-ti</text><text x='245' y='95' font-size='16' text-anchor='middle' fill='#333'>ta</text></svg>`;
@@ -873,7 +873,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const musicKFall2026: ContentPack = sealAuthoredPack(draft, {
+export const musicKFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

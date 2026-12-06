@@ -19,7 +19,7 @@
  * explicitly with authored variants for every low-communication claim.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const REPEAT_BLOCK_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 120'><path d='M20 15 h150 a10 10 0 0 1 10 10 v20 h-110 v30 h110 v20 a10 10 0 0 1 -10 10 h-150 a10 10 0 0 1 -10 -10 v-70 a10 10 0 0 1 10 -10 Z' fill='#e67e22' stroke='#a65210' stroke-width='3'/><text x='30' y='40' font-family='sans-serif' font-size='18' fill='#fff'>repeat 4</text><rect x='80' y='50' width='100' height='24' rx='6' fill='#39c' stroke='#147' stroke-width='2'/><text x='100' y='67' font-family='sans-serif' font-size='15' fill='#fff'>hop</text></svg>`;
 const BEAD_PATTERN_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 60'><line x1='10' y1='30' x2='250' y2='30' stroke='#b8a' stroke-width='3'/><g stroke='#822' stroke-width='2'><circle cx='35' cy='30' r='15' fill='#e23'/><circle cx='115' cy='30' r='15' fill='#e23'/><circle cx='195' cy='30' r='15' fill='#e23'/></g><g stroke='#127' stroke-width='2'><circle cx='75' cy='30' r='15' fill='#36c'/><circle cx='155' cy='30' r='15' fill='#36c'/><circle cx='235' cy='30' r='15' fill='#36c'/></g></svg>`;
@@ -816,7 +816,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding1Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding1Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

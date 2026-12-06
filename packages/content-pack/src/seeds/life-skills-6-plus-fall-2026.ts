@@ -18,7 +18,7 @@
  * exchanges, hand-under-hand task steps — never childish materials.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const TASK_BOARD_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100'><g font-family='sans-serif' font-size='9' text-anchor='middle'><rect x='5' y='28' width='72' height='44' rx='6' fill='#347' stroke='#125'/><text x='41' y='46' fill='#fff' font-weight='bold'>BIG TASK</text><text x='41' y='60' fill='#cde'>do laundry</text><g stroke='#555' stroke-width='2' fill='#555'><line x1='77' y1='50' x2='92' y2='50'/><polygon points='92,46 98,50 92,54'/></g><rect x='100' y='10' width='58' height='34' rx='5' fill='#e8f2e0' stroke='#470'/><text x='129' y='24'>Step 1</text><text x='129' y='36'>sort clothes</text><rect x='100' y='54' width='58' height='34' rx='5' fill='#e8f2e0' stroke='#470'/><text x='129' y='68'>Step 2</text><text x='129' y='80'>load + soap</text><rect x='170' y='10' width='58' height='34' rx='5' fill='#e8f2e0' stroke='#470'/><text x='199' y='24'>Step 3</text><text x='199' y='36'>start washer</text><rect x='170' y='54' width='58' height='34' rx='5' fill='#e8f2e0' stroke='#470'/><text x='199' y='68'>Step 4</text><text x='199' y='80'>dry + fold</text><rect x='240' y='28' width='55' height='44' rx='6' fill='#fdf3d8' stroke='#a70'/><text x='267' y='46'>CHECK:</text><text x='267' y='60'>done?</text></g></svg>`;
 const VISUAL_TIMER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 110'><circle cx='60' cy='55' r='42' fill='#fff' stroke='#333' stroke-width='3'/><path d='M60 55 L60 13 A42 42 0 0 1 96 34 Z' fill='#e66'/><line x1='60' y1='55' x2='60' y2='13' stroke='#333' stroke-width='2'/><line x1='60' y1='55' x2='96' y2='34' stroke='#333' stroke-width='2'/><circle cx='60' cy='55' r='3' fill='#333'/><rect x='120' y='35' width='70' height='40' rx='6' fill='#123' stroke='#345'/><text x='155' y='61' font-size='16' text-anchor='middle' font-family='monospace' fill='#6f6'>10:00</text><text x='100' y='102' font-size='9' text-anchor='middle' font-family='sans-serif'>Red wedge = time left: 10 minutes</text></svg>`;
@@ -898,7 +898,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const lifeSkills6PlusFall2026: ContentPack = sealAuthoredPack(draft, {
+export const lifeSkills6PlusFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

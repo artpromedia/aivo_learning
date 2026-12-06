@@ -1,6 +1,6 @@
 /** Cadence Grades 3–5. Original exercises; candidate for curriculum owner review. */
 import type { Activity, ContentPack, Rubric } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const BARS = "aivo.music.3.write-barred-rhythms";
 const COMPARE = "aivo.music.4.compare-interpretations";
@@ -372,7 +372,7 @@ const draft: Omit<ContentPack, "review"> = {
   activities,
 };
 
-export const music35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const music35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

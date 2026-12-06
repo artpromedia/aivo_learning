@@ -1,6 +1,6 @@
 /** Pixel Grades 3–5, candidate for curriculum-owner review. */
 import type { Activity, ContentPack, Rubric } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const ROUTE = "csta.1B-AP-08.revision";
 const PROGRAM = "csta.1B-AP-10";
@@ -522,7 +522,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const coding35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const coding35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: DATE,

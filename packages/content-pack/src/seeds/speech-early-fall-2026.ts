@@ -17,7 +17,7 @@
  * IS the communication being taught and honored.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const LIPS_TOGETHER_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 120'><circle cx='70' cy='62' r='48' fill='#fcd7a1' stroke='#c8956c' stroke-width='2'/><circle cx='54' cy='50' r='5' fill='#333'/><circle cx='86' cy='50' r='5' fill='#333'/><path d='M66 62 q4 6 8 0' stroke='#c8956c' stroke-width='2' fill='none'/><ellipse cx='70' cy='86' rx='20' ry='7' fill='#d9534f'/><line x1='50' y1='86' x2='90' y2='86' stroke='#8a2f2d' stroke-width='2'/><path d='M18 42 q4 -4 8 0 q4 4 8 0' stroke='#666' stroke-width='2' fill='none'/><text x='12' y='32' font-size='11' fill='#666'>mmm</text><path d='M104 82 l8 -6 M104 86 l10 0 M104 90 l8 6' stroke='#369' stroke-width='2'/><text x='102' y='70' font-size='11' fill='#369'>buh!</text></svg>`;
 const BALL_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><circle cx='30' cy='30' r='24' fill='#e05252' stroke='#993322' stroke-width='2'/><path d='M8 24 q22 14 44 0' stroke='#993322' stroke-width='2' fill='none'/><path d='M8 36 q22 -14 44 0' stroke='#993322' stroke-width='2' fill='none'/><circle cx='21' cy='19' r='5' fill='#f5a3a3'/></svg>`;
@@ -500,19 +500,19 @@ const draft: Omit<ContentPack, "review"> = {
       type: "narration",
       phase: "reteach",
       prompt:
-        "Sometimes we ask and nothing happens right away — that's when we use ASK, THEN WAIT. First, ask one time: say it, point to it, or press it. Then hold your hands still and count in your head — one banana, two banana. Look at your grown-up's face: their eyes tell you they heard. If they are helping someone else, your ask is still working — it is just in line! Grabbing jumps out of line; waiting keeps your ask first.",
+        "Sometimes we ask and nothing happens right away — that's when we use ASK, THEN WAIT. First, ask one time: say it, point to it, or press it. Then wait and count in your head — one banana, two banana. Your grown-up shows they heard with a nod, a word, or a sign. If they are helping someone else, your ask is still working — it is just in line! Grabbing jumps out of line; waiting keeps your ask first.",
       difficulty: "intro",
       assetRefs: ["img-snack-scene"],
       adaptations: {
         functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"],
         variants: {
           LOW_VERBAL: {
-            prompt: "Ask one time — one word or one button. Then hands still. Look at the grown-up's face. Wait... they heard you!",
+            prompt: "Ask one time — one word or one button. Then wait and count. Wait... they heard you!",
             responseMode: "pointing",
             supports: ["ask-then-wait shown as two picture steps", "counting visual during the wait"],
           },
           NON_VERBAL: {
-            prompt: "Press your button one time. Then hands in your lap and eyes on the grown-up. The screen counts the wait with you.",
+            prompt: "Press your button one time. Then wait. The screen counts the wait with you.",
             responseMode: "aac_symbol",
             supports: ["on-screen waiting timer with pictures", "single button press honored — no re-pressing needed"],
           },
@@ -520,7 +520,7 @@ const draft: Omit<ContentPack, "review"> = {
             prompt:
               "Facilitator: run the snack routine with a two-second wait. When the learner reaches for the cracker, say you asked! then pause briefly with a warm face before giving it, slowly stretching the wait across turns. The learner learns the ask still works even when the answer takes a moment.",
             responseMode: "gesture",
-            supports: ["stretch-the-wait snack routine", "warm eye contact held through every wait"],
+            supports: ["stretch-the-wait snack routine", "a warm, calm presence through every wait, with no demand to look at the adult"],
           },
         },
       },
@@ -584,8 +584,8 @@ const draft: Omit<ContentPack, "review"> = {
       difficulty: "stretch",
       assetRefs: ["img-turn-faces"],
       choices: [
-        { id: "reply", label: "Look at Grandpa and say: Yum! Pancakes!", correct: true },
-        { id: "silent", label: "Look at your plate and say nothing", correct: false },
+        { id: "reply", label: "Say, sign, or tap: Yum! Pancakes!", correct: true },
+        { id: "silent", label: "Keep eating and give Grandpa no answer", correct: false },
         { id: "topic", label: "Sing a song about trucks", correct: false },
       ],
       adaptations: {
@@ -754,7 +754,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const speechEarlyFall2026: ContentPack = sealAuthoredPack(draft, {
+export const speechEarlyFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

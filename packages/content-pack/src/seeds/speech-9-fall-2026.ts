@@ -19,7 +19,7 @@
  * watered-down text.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const REGISTER_SCALE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 90'><defs><linearGradient id='reg' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='#8bc'/><stop offset='1' stop-color='#348'/></linearGradient></defs><rect x='20' y='40' width='220' height='12' rx='6' fill='url(#reg)'/><circle cx='40' cy='22' r='8' fill='#666'/><line x1='40' y1='30' x2='40' y2='40' stroke='#666' stroke-width='2'/><text x='40' y='68' font-size='9' text-anchor='middle' font-family='sans-serif'>Friend</text><circle cx='130' cy='22' r='8' fill='#666'/><line x1='130' y1='30' x2='130' y2='40' stroke='#666' stroke-width='2'/><text x='130' y='68' font-size='9' text-anchor='middle' font-family='sans-serif'>Teacher</text><circle cx='220' cy='22' r='8' fill='#666'/><line x1='220' y1='30' x2='220' y2='40' stroke='#666' stroke-width='2'/><text x='220' y='68' font-size='9' text-anchor='middle' font-family='sans-serif'>Interviewer</text><text x='20' y='84' font-size='9' font-family='sans-serif' fill='#8bc'>casual</text><text x='240' y='84' font-size='9' text-anchor='end' font-family='sans-serif' fill='#348'>formal</text></svg>`;
 const TALK_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 70'><g font-family='sans-serif' font-size='9' text-anchor='middle'><rect x='5' y='20' width='50' height='30' rx='5' fill='#fda' stroke='#a70'/><text x='30' y='38'>Hook</text><rect x='75' y='20' width='55' height='30' rx='5' fill='#adf' stroke='#07a'/><text x='102' y='38'>Main idea</text><rect x='150' y='20' width='60' height='30' rx='5' fill='#cfa' stroke='#470'/><text x='180' y='34'>Points</text><text x='180' y='45'>1 - 2 - 3</text><rect x='230' y='20' width='60' height='30' rx='5' fill='#fac' stroke='#a07'/><text x='260' y='38'>Wrap-up</text></g><g stroke='#555' stroke-width='2' fill='#555'><line x1='55' y1='35' x2='72' y2='35'/><polygon points='72,31 78,35 72,39'/><line x1='130' y1='35' x2='147' y2='35'/><polygon points='147,31 153,35 147,39'/><line x1='210' y1='35' x2='227' y2='35'/><polygon points='227,31 233,35 227,39'/></g></svg>`;
@@ -935,7 +935,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const speech9Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const speech9Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

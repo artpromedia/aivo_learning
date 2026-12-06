@@ -402,7 +402,7 @@ const activities: Activity[] = [
     skillId: S_aivoMusic1ComposeRhythmCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-1-compose-rhythm-cards","steps"],
     prompt: "Look at this rhythm mat from left to right: box 1 has ta, box 2 has ti-ti, box 3 has a quarter rest, and box 4 has ta. What happens when your finger reaches box 3? Hint: A quarter rest takes up a whole beat of time, just without any sound.",
-    choices: remChoices(["You keep one full silent beat with quiet hands before playing box 4","You tap two extra short sounds to fill the empty space","You skip box 3 and jump straight from box 2 to box 4 without pausing"], 0),
+    choices: remChoices(["You keep one full silent beat before playing box 4","You tap two extra short sounds to fill the empty space","You skip box 3 and jump straight from box 2 to box 4 without pausing"], 0),
   }, [
     "Look at this rhythm mat from left to right: box 1 has ta, box 2 has ti-ti, box 3 has a quarter rest, and box 4 has ta. What happens when your finger reaches box 3? Take your time; one step at a time with read-aloud available.",
     "Look at this rhythm mat from left to right: box 1 has ta, box 2 has ti-ti, box 3 has a quarter rest, and box 4 has ta. What happens when your finger reaches box 3? Point, tap, or say one word to answer.",

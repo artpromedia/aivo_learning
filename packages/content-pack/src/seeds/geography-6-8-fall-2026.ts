@@ -47,7 +47,7 @@
  * pack self-contained and every one is something a prompt depends on.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const DISTRICT_TABLE_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 190'><rect width='300' height='190' fill='#fff'/><g font-family='sans-serif' font-size='11' fill='#222'><text x='150' y='15' text-anchor='middle' font-weight='bold'>Sorrel Valley districts (fictional), 2026</text><rect x='8' y='23' width='284' height='20' fill='#e3ebf5'/><text x='16' y='37' font-weight='bold'>District</text><text x='196' y='37' text-anchor='end' font-weight='bold'>Population</text><text x='286' y='37' text-anchor='end' font-weight='bold'>Area (km²)</text><text x='16' y='58'>Old Town</text><text x='196' y='58' text-anchor='end'>15,000</text><text x='286' y='58' text-anchor='end'>10</text><text x='16' y='78'>Riverside</text><text x='196' y='78' text-anchor='end'>24,000</text><text x='286' y='78' text-anchor='end'>40</text><text x='16' y='98'>Junction</text><text x='196' y='98' text-anchor='end'>9,000</text><text x='286' y='98' text-anchor='end'>30</text><text x='16' y='118'>Mesa Flats</text><text x='196' y='118' text-anchor='end'>6,000</text><text x='286' y='118' text-anchor='end'>120</text><text x='16' y='138'>Canyon</text><text x='196' y='138' text-anchor='end'>2,400</text><text x='286' y='138' text-anchor='end'>80</text><text x='16' y='158'>Ridge</text><text x='196' y='158' text-anchor='end'>3,600</text><text x='286' y='158' text-anchor='end'>120</text><line x1='8' y1='166' x2='292' y2='166' stroke='#555'/><g font-weight='bold'><text x='16' y='182'>Valley total</text><text x='196' y='182' text-anchor='end'>60,000</text><text x='286' y='182' text-anchor='end'>400</text></g></g></svg>`;
 
@@ -1163,7 +1163,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const geography68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const geography68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

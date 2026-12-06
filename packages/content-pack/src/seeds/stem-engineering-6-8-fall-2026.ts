@@ -51,7 +51,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const BRIEF_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 180'><rect x='1' y='1' width='318' height='178' fill='#f7f9fc' stroke='#9aa7b8'/><text x='160' y='17' font-size='11' font-weight='bold' text-anchor='middle' fill='#1d3f61' font-family='sans-serif'>DESIGN BRIEF: Eastside Garden Path Marker</text><text x='160' y='30' font-size='8' text-anchor='middle' fill='#444' font-family='sans-serif'>Battery light that turns on at dusk · Lincoln MS Makers Club</text><rect x='8' y='40' width='148' height='96' fill='#e9f6ec' stroke='#1f9d55'/><text x='82' y='53' font-size='8.5' font-weight='bold' text-anchor='middle' fill='#17703d' font-family='sans-serif'>CRITERIA (score 1-5 x weight)</text><text x='14' y='72' font-size='8' fill='#222' font-family='sans-serif'>Seen from the gate, 10 m (x3)</text><text x='14' y='92' font-size='8' fill='#222' font-family='sans-serif'>Battery life (x2)</text><text x='14' y='112' font-size='8' fill='#222' font-family='sans-serif'>Easy for the club to build (x1)</text><rect x='164' y='40' width='148' height='96' fill='#fdeeee' stroke='#c0392b'/><text x='238' y='53' font-size='8.5' font-weight='bold' text-anchor='middle' fill='#a0291d' font-family='sans-serif'>CONSTRAINTS (pass / fail)</text><text x='170' y='70' font-size='8' fill='#222' font-family='sans-serif'>C1 Cost $8 or less per marker</text><text x='170' y='86' font-size='8' fill='#222' font-family='sans-serif'>C2 4.5 V AA pack only, no wall power</text><text x='170' y='102' font-size='8' fill='#222' font-family='sans-serif'>C3 No exposed wires or contacts</text><text x='170' y='118' font-size='8' fill='#222' font-family='sans-serif'>C4 Shield: no light above level</text><rect x='8' y='144' width='304' height='28' fill='#fff7e0' stroke='#d4a017'/><text x='160' y='156' font-size='8' text-anchor='middle' fill='#5a4300' font-family='sans-serif'>Affected: night walkers, neighbors on Pine St,</text><text x='160' y='167' font-size='8' text-anchor='middle' fill='#5a4300' font-family='sans-serif'>kids who play at the garden, night insects</text></svg>`;
 
@@ -1124,7 +1124,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const stemEngineering68Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const stemEngineering68Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-07T00:00:00Z",

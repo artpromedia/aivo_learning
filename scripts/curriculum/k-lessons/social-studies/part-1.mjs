@@ -1220,7 +1220,7 @@ export const lessons = {
   "c3.k2.d2.civ.12": {
     materials: "four public-place boards (library, school bus, playground, street crossing) and rule cards with pictures (quiet voices, stay seated, wait your turn at the slide, wait for the walk signal)",
     teach:
-      "Different public places have different rules, because different things keep people safe and happy there. Look at the library board. In the library, people use quiet voices so everyone can read. The quiet-voices card goes on the library board. On the school bus, people stay seated so nobody falls when the bus turns. The stay-seated card goes on the bus board. On the playground, people wait their turn at the slide so nobody crashes. At the street crossing, people wait for the walk signal before stepping off the curb. To follow a rule, people do something you can see: at the crossing, they stand still on the curb and watch the signal until it says walk.",
+      "Different public places have different rules, because different things keep people safe and happy there. Look at the library board. In the library, people use quiet voices so everyone can read. The quiet-voices card goes on the library board. On the school bus, people stay seated so nobody falls when the bus turns. The stay-seated card goes on the bus board. On the playground, people wait their turn at the slide so nobody crashes. At the street crossing, people wait for the walk signal before stepping off the curb. To follow a rule, people do something you can see: at the crossing, they wait on the curb and watch or listen for the signal until it says walk.",
     guided: {
       prompt: "Here is the rule card that shows a finger over lips for quiet voices. Which public place board does this rule belong on?",
       choices: ["The playground board", "The library board", "The street crossing board"],
@@ -1243,11 +1243,11 @@ export const lessons = {
     },
     check: {
       prompt: "At the street crossing, the signal shows a red hand. What do people do to follow the wait-for-the-walk-signal rule?",
-      choices: ["Run across before the cars come", "Stand still on the curb until the signal changes to walk", "Close their eyes and step off"],
+      choices: ["Run across before the cars come", "Wait on the curb until the signal changes to walk", "Close their eyes and step off"],
       correct: 1,
     },
     reteach:
-      "Let's visit each place with our bodies. We are in the library. Put a finger over your lips and whisper hello. That is how people follow the quiet-voices rule. Now we are on the bus. Sit down, back against the chair, hands in your lap. That is stay seated. Now we are at the slide. Stand behind me in line and wait. That is wait your turn. Now we are at the crossing. Stop at the curb, look at the signal, wait for the walking person to light up. Each place has its own move. Now you show me the move for the bus.",
+      "Let's visit each place with our bodies. We are in the library. Put a finger over your lips and whisper hello. That is how people follow the quiet-voices rule. Now we are on the bus. Sit down on the seat and stay there while the bus moves. That is stay seated. Now we are at the slide. Stand behind me in line and wait. That is wait your turn. Now we are at the crossing. Stop at the curb, look at the signal, wait for the walking person to light up. Each place has its own move. Now you show me the move for the bus.",
     transfer: {
       setting: "at the grocery store",
       prompt: "At the grocery store there is a rule: walk next to your grown-up and keep the cart in the aisle. Which picture shows someone following that rule?",
@@ -1256,7 +1256,7 @@ export const lessons = {
     },
     show: {
       prompt: "Sort the four rule cards onto the library, bus, playground and crossing boards. Then show me or tell me what people do to follow the rule at the street crossing. Which answer shows the skill?",
-      choices: ["Each rule on its place board, then showing standing still at the curb watching the signal", "All four rules on the library board, then showing running across", "Rules on the wrong boards, then shrugging"],
+      choices: ["Each rule on its place board, then showing waiting at the curb, watching or listening for the signal", "All four rules on the library board, then showing running across", "Rules on the wrong boards, then shrugging"],
       correct: 0,
       rubric: {
         what: "sorted rule cards to the public place where each applies and showed or told what people do to follow one rule in a public place",

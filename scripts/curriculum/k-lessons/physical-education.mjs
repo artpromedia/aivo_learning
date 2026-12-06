@@ -544,34 +544,34 @@ export const lessons = {
   "aivo.physical-education.k.stop-start-signal": {
     materials: "the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones",
     teach:
-      "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again.",
+      "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means stop right where you are, in your own space: your feet or wheels stay on your spot. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I stop on my spot with space all around me. When I see green or hear the tambourine, I move again.",
     guided: {
       prompt: "I hold up the red stop card while you are moving around the cones. What do your body and your wheels do?",
-      choices: ["Keep moving to the next cone", "Freeze still in your own space", "Turn around and move the other way"],
+      choices: ["Keep moving to the next cone", "Stop in your own space", "Turn around and move the other way"],
       correct: 1,
-      hint: "Red means stop. Still as a statue, with space around you.",
+      hint: "Red means stop. Stay on your spot, with space around you.",
     },
     practice: {
       prompt: "The tambourine shakes, and that is our go sound. Which picture shows the matching move?",
-      choices: ["Moving your way around the cones with space from friends", "Frozen still on your spot", "Sitting down to rest by the wall"],
+      choices: ["Moving your way around the cones with space from friends", "Stopped on your spot", "Sitting down to rest by the wall"],
       correct: 0,
     },
     sort: {
       prompt: "Match each go or stop cue to what our bodies do when we see or hear it.",
       pairs: [
         ["Green go card", "Move your way around the cones"],
-        ["Red stop card", "Freeze in your own space"],
+        ["Red stop card", "Stop in your own space"],
         ["Tambourine shake", "Move your way around the cones"],
-        ["Drum boom", "Freeze in your own space"],
+        ["Drum boom", "Stop in your own space"],
       ],
     },
     check: {
       prompt: "Kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss?",
-      choices: ["Nothing, because cones are for bumping", "The red card means freeze before you reach the cone", "The red card means spin in a circle"],
+      choices: ["Nothing, because cones are for bumping", "The red card means stop before you reach the cone", "The red card means spin in a circle"],
       correct: 1,
     },
     reteach:
-      "Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red.",
+      "Let's practice with just our hands first, sitting on our spots. Green card: drum your hands on your knees. Red card: the drumming stops. Again. Green, drum. Red, stop. Now one step or one push: green, take one step or one push. Red, stop on your spot. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and stop on red.",
     transfer: {
       setting: "in the hallway",
       prompt: "In the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do?",
@@ -580,13 +580,13 @@ export const lessons = {
     },
     show: {
       prompt: "Play two rounds of go and stop with the cards or the sounds. Which picture shows the stop done well?",
-      choices: ["Stopped still with space around you, no cone or friend touched", "Stopped by grabbing a friend's arm", "Stopped with one foot on top of a cone"],
+      choices: ["Stopped on your spot with space around you, no cone or friend touched", "Stopped by grabbing a friend's arm", "Stopped with one foot on top of a cone"],
       correct: 0,
       rubric: {
         what: "matched two agreed cues to starting and stopping their way of moving without bumping a marker or person",
         notYet: "Keeps moving after the stop cue, starts before the go cue, or bumps a cone or a friend.",
         partly: "Stops and starts on cue when the adult says the word along with the card or sound.",
-        yes: "Starts on go and freezes on stop from the card or sound alone, clear of cones and people.",
+        yes: "Starts on go and stops in their own space on stop, from the card or sound alone, clear of cones and people.",
       },
     },
   },
@@ -738,7 +738,7 @@ export const lessons = {
   "aivo.physical-education.k.wait-for-turn": {
     materials: "a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags",
     teach:
-      "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone.",
+      "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot, on my feet, my seat or my wheels, and I watch the card. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone.",
     guided: {
       prompt: "The turn card shows Priya's photo and you are on your waiting spot. What do you do?",
       choices: ["Stay on your spot until your photo shows", "Go take a turn with Priya", "Move to the front of the line"],

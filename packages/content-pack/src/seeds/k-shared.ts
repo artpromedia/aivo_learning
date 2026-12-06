@@ -18,7 +18,7 @@
  *   - the pack-level adaptation story is the same five statements for every
  *     subject, parameterised by the routine and its materials.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, ContentPack, Rubric } from "../types.js";
 
 export { labeledCards, sceneBoard, sequenceStrip } from "./prek-shared.js";
@@ -117,7 +117,7 @@ export function kLevelAdaptations(routine: string, materials: string): NonNullab
 }
 
 export function sealKLessonPack(draft: Omit<ContentPack, "review">, standards: string[], releaseNotes: string): ContentPack {
-  return sealAuthoredPack(draft, {
+  return sealSeedPack(draft, {
     reviewerId: "curriculum-review@aivolearning.com",
     reviewerName: "AIVO Curriculum Review Board",
     reviewedAt: K_LESSONS_DATE,

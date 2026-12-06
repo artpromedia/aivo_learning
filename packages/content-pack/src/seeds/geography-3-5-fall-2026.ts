@@ -2,7 +2,7 @@
  * Atlas Grades 3–5 geography candidate. The curriculum owner's review
  * of the pull request is the review of record for this AI-authored pack.
  */
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type {
   Activity, Asset, ContentPack, DifficultyLevel, Rubric, RubricCriterion,
 } from "../types.js";
@@ -568,7 +568,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const geography35Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const geography35Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: "2026-11-06T00:00:00Z",

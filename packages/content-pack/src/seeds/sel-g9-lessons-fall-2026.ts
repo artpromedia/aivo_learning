@@ -108,7 +108,7 @@ const activities: Activity[] = [
     stimulus: "Debate Prep Conflict Log (Ninth-Grade Civic Seminar)\n• Setting: Two days before a mock town hall, Camille and Derek disagreed over whether to trim citations to fit the speaking slot.\n• Signals Camille noticed: Derek stopped talking, crossed his arms, and closed his laptop.\n• Signals Camille missed in the moment: Her own speaking volume rose, she cut across Derek's sentence twice, and she slid his printed note cards aside without asking.\n• Replay Question: Separating what you observed, what you did, and what you missed reveals what you can change next time.",
     prompt: "Classify each conflict-replay entry as an external signal noticed, an overlooked personal contribution, or an unproven mind-reading assumption.",
     choices: [
-      { id: "aivo-social-9-analyze-own-conflict-role-pair-1", label: "Partner stopped making eye contact and gave one-word replies", value: "External signal noticed", correct: true },
+      { id: "aivo-social-9-analyze-own-conflict-role-pair-1", label: "Partner stopped talking and closed their laptop", value: "External signal noticed", correct: true },
       { id: "aivo-social-9-analyze-own-conflict-role-pair-2", label: "Talking over a teammate's pause while they typed on an AAC tablet", value: "Overlooked personal contribution", correct: true },
       { id: "aivo-social-9-analyze-own-conflict-role-pair-3", label: "Assuming a classmate delayed replying on purpose to make you look bad", value: "Unproven assumption", correct: true },
       { id: "aivo-social-9-analyze-own-conflict-role-pair-4", label: "Raising your voice and shifting the shared poster out of a partner's reach", value: "Overlooked personal contribution", correct: true },

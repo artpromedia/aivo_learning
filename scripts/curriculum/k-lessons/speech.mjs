@@ -378,7 +378,7 @@ export const lessons = {
       correct: 0,
     },
     reteach:
-      "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture.",
+      "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now let your hands rest. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture.",
     transfer: {
       setting: "in the gym",
       prompt: "In the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice?",
@@ -645,7 +645,7 @@ export const lessons = {
   "ccss.ela.k.sl.1a": {
     materials: "the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card",
     teach:
-      "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready.",
+      "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: we let them finish, and our ready cards stay down. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready.",
     guided: {
       prompt: "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do?",
       choices: ["Start talking about the mitten too", "Leave room and listen until the friend's turn is finished", "Leave the circle"],
@@ -671,7 +671,7 @@ export const lessons = {
       correct: 1,
     },
     reteach:
-      "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn.",
+      "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: leave room for my turn and keep your ready card down, in the way that works for your body. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn.",
     transfer: {
       setting: "at music time",
       prompt: "At music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do?",

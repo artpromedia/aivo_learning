@@ -865,7 +865,7 @@ const activities: Activity[] = [
     skillId: S_aivoPhysicalEducation4PassToEveryone, type: "multiple_choice", phase: "formative_check", difficulty: "core",
     assetRefs: ["board-aivo-physical-education-4-pass-to-everyone","rubric-cards"],
     prompt: "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action?",
-    choices: remChoices(["I dribbled coast to coast by myself every time so nobody else had to work","I checked who had not had a turn yet, moved into eye contact with Sam, and sent a gentle bounce pass","I told everyone to pass only to me because I played last year"], 1),
+    choices: remChoices(["I dribbled coast to coast by myself every time so nobody else had to work","I checked who had not had a turn yet, signaled to Sam, and sent a gentle bounce pass","I told everyone to pass only to me because I played last year"], 1),
     evidenceClaim: { demand: "recognition", note: "Digital movement-strategy and safety check for Grade 4 Create chances for more teammates to join. Physical motor performance mastery requires live observation by an authorized PE educator with seated or adapted options honored." },
   }, [
     "After a game, Coach Lin asks Noah to name the exact action he used to bring more teammates into the round. Which explanation identifies a concrete inclusive action? Work one step at a time with read-aloud audio and the worked anchor visible.",

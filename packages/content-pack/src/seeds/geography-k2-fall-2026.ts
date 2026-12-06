@@ -17,7 +17,7 @@
  * PRE_SYMBOLIC claim carries an authored variant.
  */
 import type { ContentPack } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 const WORLD_MAP_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 145'><rect x='0' y='0' width='260' height='145' fill='#7fb3e6'/><path d='M18 22 q22 -14 46 -4 q14 6 6 18 q-10 14 -30 10 q-22 -4 -22 -24 z' fill='#e07b7b'/><path d='M52 62 q14 -4 18 10 q4 16 -6 30 q-8 10 -14 -4 q-6 -20 2 -36 z' fill='#f2c14e'/><path d='M112 26 q8 -10 20 -6 q8 4 2 12 q-10 10 -22 2 z' fill='#b58ad6'/><path d='M112 52 q16 -8 28 4 q8 10 2 24 q-6 16 -18 10 q-16 -8 -12 -38 z' fill='#3f9d4f'/><path d='M148 14 q34 -10 62 6 q18 12 8 28 q-12 18 -40 12 q-32 -6 -34 -30 q0 -10 4 -16 z' fill='#c96f4a'/><path d='M204 88 q14 -6 22 4 q6 8 -2 14 q-12 8 -22 0 q-8 -8 2 -18 z' fill='#e2a3c7'/><rect x='16' y='128' width='228' height='12' rx='6' fill='#f4f4f4'/></svg>`;
 const DESERT_SVG = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 100'><rect x='0' y='0' width='160' height='100' fill='#fdeecb'/><circle cx='132' cy='22' r='13' fill='#f2c14e'/><path d='M0 78 q40 -22 80 0 q40 22 80 0 L160 100 L0 100 z' fill='#e8c17a'/><path d='M0 92 q50 -14 100 0 q30 8 60 0 L160 100 L0 100 z' fill='#d9a95f'/><rect x='38' y='48' width='8' height='34' rx='4' fill='#3f9d4f'/><rect x='26' y='52' width='7' height='14' rx='3.5' fill='#3f9d4f'/><rect x='26' y='60' width='14' height='7' rx='3.5' fill='#3f9d4f'/><rect x='50' y='44' width='7' height='14' rx='3.5' fill='#3f9d4f'/><rect x='43' y='52' width='14' height='7' rx='3.5' fill='#3f9d4f'/></svg>`;
@@ -803,7 +803,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const geographyK2Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const geographyK2Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-07-01T00:00:00Z",

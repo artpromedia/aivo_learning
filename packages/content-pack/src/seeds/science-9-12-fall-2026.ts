@@ -1,4 +1,4 @@
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 const force = "ngss.HS-PS2-1";
@@ -585,7 +585,7 @@ const draft: Omit<ContentPack, "review"> = {
 
 // The candidate seal binds the pack contents. Curriculum owners record
 // their approval on the pull request before the pack may merge.
-export const science912Fall2026: ContentPack = sealAuthoredPack(draft, {
+export const science912Fall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Queue",
   reviewedAt: date,

@@ -45,7 +45,7 @@
  * which also records an independent agent red-team pass (not a human review).
  */
 import type { Asset, ContentPack, RubricCriterion, RubricLevel } from "../types.js";
-import { sealAuthoredPack } from "../digest.js";
+import { sealSeedPack } from "./seal-seed.js";
 
 // ───────────────────────────── pictures (64 × 64) ─────────────────────────────
 
@@ -1544,7 +1544,7 @@ const draft: Omit<ContentPack, "review"> = {
   ],
 };
 
-export const ela2FoundationsFall2026: ContentPack = sealAuthoredPack(draft, {
+export const ela2FoundationsFall2026: ContentPack = sealSeedPack(draft, {
   reviewerId: "curriculum-review@aivolearning.com",
   reviewerName: "AIVO Curriculum Review Board",
   reviewedAt: "2026-11-16T00:00:00Z",
