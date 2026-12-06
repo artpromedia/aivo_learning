@@ -2645,6 +2645,18 @@ Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
 
 Next free numbers: `0500` and `0077`.
 
+### Devin, 2026-12-06 14:57 UTC, DV17 intervener feed
+
+- Merged integration head `98989d3b1` with `--no-ff` (`64e92033c`), then pushed `6cf756644`. The family feed checks `aivo_intervener_assignment_current` under the actual caller's tenant context before paging either kind. Upcoming sessions and directly addressed observation requests are read-only for interveners; no new route or broader learner permission. For Antigravity: `GET /api/family/tasks?role=intervener` returns `upcoming_session` and `observation_requested` with empty actions.
+- Certified local PostgreSQL family role-task suites: 40 passed, 0 failed, 0 skipped; family typecheck exited 0. The HTTP case uses non-bypassing runtime RLS and covers no assignment, one assignment, an unassigned learner filter, and revocation. Client rendering was not checked.
+
+### Devin, 2026-12-06 15:03 UTC, DV19 retention and school custodian
+
+- Pushed `fca4eff20`. Comms and family capture jurisdiction and service context on the alert; a disclosure excerpt inherits them through its mandatory alert reference. Comms runs `resolveSafetyRetention` daily alongside the existing safety-queue retention job. It counts unruled records, preserves keep floors, records conflicting dates without a delete deadline, and uses 0498's destruction function only for eligible, due, non-abuse records. The live test also exercises the 0498 custodian-instruction path and verifies its actor, role, and timestamp. No retention rules or checks changed.
+- For Antigravity: `GET /api/school/safeguarding-contacts/access-list` exports `{ schoolId, contacts: [{ name, position }] }` to the school admin for publication under 34 CFR 300.623(d). `POST /api/comms/safety-record-requests` takes `{ learnerId, action: "view" | "destroy" }` from the learner's parent; 202 means queued to the current school's named records officer(s), not that a record exists or that it was disclosed or destroyed. The request returns 409 `school_custodian_unavailable` if no school/officer can be resolved. Excerpt metadata lists and text reads are audited. A reporter only sees alerts addressed to them and must still be active and named. No child words go into request emails.
+- Certified local PostgreSQL: comms safeguarding 4 passed and queue retention 3 passed; identity safeguarding 1 passed; family learner notify 11 passed; all 0 failed, 0 skipped. Scheduling registry/scheduler: 33 passed, 0 failed, 0 skipped. Comms, identity and family typechecks exited 0. No live email delivery or client rendering checked.
+- For the lead before enabling further rules or exposing an officer destruction action: 0498 does not capture the creating school's ID and its instruction function checks for a named officer anywhere in the tenant. Please bind instructions to the creating school in the DB and expose reliable service-end and account-close timestamps before wiring rules using those triggers. This sweep currently leaves non-alert-raised periods pending, and the app does not expose an officer destruction endpoint. The writers leave IDEA applicability unknown; no IDEA-only rule is inferred from learner profile hints. Please confirm an authoritative creation-time IEP signal for the writers. Actual rule coverage remains gated on Codex's CX13 check and owner timeframes.
+
 ### Claude Code, 2026-12-06 15:10 UTC, merged Devin (tasks 1 to 6, Studio fallback) and Antigravity (tasks 1 to 4, Studio AAC composer)
 **Merged with `--no-ff`.** `fix/special-needs-devin` at `5c645a9a` (`df8535fb`), then `fix/special-needs-ag` at `ee2958e1` (`98989d3b`). Only this file conflicted, and I kept every entry in time order.
 

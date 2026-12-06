@@ -13,6 +13,7 @@ import { commsRouteLog } from "./route-log.js";
 
 export type CommsAuditEventType =
   | "SAFETY_EXCERPT_READ"
+  | "SAFETY_EXCERPT_LIST_READ"
   | "NOTIFICATION_QUEUED"
   | "NOTIFICATION_SENT"
   | "NOTIFICATION_FAILED"

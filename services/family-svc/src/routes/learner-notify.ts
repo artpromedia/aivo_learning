@@ -37,12 +37,13 @@ import {
   learnerAdultAlerts,
   learners,
   parentNotifications,
+  schools,
   schoolSafeguardingContacts,
   spedTeamMemberships,
   users,
   withTenantContext,
 } from "@aivo/db";
-import { adultAlertIssues, type AdultAlert, type AdultAlertUrgency as ContractAlertUrgency } from "@aivo/aivo-intelligence-contracts";
+import { adultAlertIssues, normalizeJurisdiction, schoolJurisdiction, type AdultAlert, type AdultAlertUrgency as ContractAlertUrgency } from "@aivo/aivo-intelligence-contracts";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { authenticateRequest, isUuid, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -423,6 +424,22 @@ export async function recordAdultAlert(
   }
   try {
     return await withTenantContext(db, a.tenantId, async (tx: any) => {
+      const [learner] = await tx.select({
+        schoolId: learners.schoolId, country: learners.country, region: learners.region,
+      }).from(learners).where(and(eq(learners.id, a.learnerId), eq(learners.tenantId, a.tenantId)));
+      if (!learner) return null;
+      const enrolled: Array<{ id: string }> = !learner.schoolId && a.context === "school_session"
+        ? await tx.selectDistinct({ id: classrooms.schoolId }).from(classroomEnrollments)
+          .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+          .where(and(eq(classroomEnrollments.learnerId, a.learnerId), eq(classrooms.tenantId, a.tenantId), isNull(classroomEnrollments.removedAt)))
+          .limit(2)
+        : [];
+      const schoolId = learner.schoolId ?? (enrolled.length === 1 ? enrolled[0]?.id : null);
+      const serviceContext = schoolId || a.context === "school_session" ? "school" : a.context === "home" ? "family" : null;
+      const [school] = schoolId ? await tx.select({ state: schools.state }).from(schools)
+        .where(and(eq(schools.id, schoolId), eq(schools.tenantId, a.tenantId))) : [];
+      const jurisdiction = serviceContext === "school" ? schoolJurisdiction(school?.state)
+        : serviceContext === "family" ? normalizeJurisdiction(learner) : null;
       const [row] = await tx
         .insert(learnerAdultAlerts)
         .values({
@@ -434,6 +451,8 @@ export async function recordAdultAlert(
           context: a.context,
           safetyCategory: null,
           sourceService: "family-svc",
+          serviceContext,
+          jurisdiction,
         })
         .onConflictDoNothing({ target: [learnerAdultAlerts.tenantId, learnerAdultAlerts.learnerId, learnerAdultAlerts.requestKey] })
         .returning({ id: learnerAdultAlerts.id });
