@@ -25,7 +25,7 @@ import type {
 } from "./types.js";
 import type { UpdateGuard } from "./recommendation-store.js";
 
-function rowToRecommendation(
+export function rowToRecommendation(
   row: typeof profileRecommendationsV2.$inferSelect,
 ): ProfileRecommendation {
   return {

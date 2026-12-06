@@ -174,6 +174,7 @@ const DECIDED_STATUSES: ReadonlySet<RecommendationStatus> = new Set([
   "DECLINED",
   "APPLYING",
   "APPLIED",
+  "FAILED",
 ]);
 
 type DecisionAction = "accept" | "amend" | "decline";
@@ -188,7 +189,7 @@ function isSameDecision(
   if (!rec.decidedBy || rec.decidedBy !== actor.actorId) return false;
   if (action === "decline") return rec.status === "DECLINED";
   const amended = rec.amendedValue !== undefined && rec.amendedValue !== null;
-  const applying: RecommendationStatus[] = ["APPLYING", "APPLIED"];
+  const applying: RecommendationStatus[] = ["APPLYING", "APPLIED", "FAILED"];
   if (action === "accept") {
     return !amended && (rec.status === "APPROVED" || applying.includes(rec.status));
   }
@@ -881,9 +882,11 @@ export function registerRecommendationRoutes(
       correlationId: request.enterpriseContext?.correlationId,
     });
     if (outcome.ok) {
-      recommendation.status = "APPLIED";
-      recommendation.appliedAt = new Date().toISOString();
       recommendation.appliedReceipt = outcome.receipt;
+      if (!outcome.receipt.details?.brainEffect) {
+        recommendation.status = "APPLIED";
+        recommendation.appliedAt = new Date().toISOString();
+      }
       return { kind: "final" };
     }
     if (outcome.reason === "stale_base_profile_version") {
@@ -1066,6 +1069,7 @@ export function registerRecommendationRoutes(
       const outcome = await applyDecision(request, recommendation, actor, "APPROVED", fromStatus);
       if (answerApplyOutcome(reply, outcome, recommendation, actor, "accept", "APPROVED")) return;
       await finalizeDecision(request, recommendation, actor, "approved", {
+        persist: !recommendation.appliedReceipt?.details?.brainEffect || !db,
         context: sanitizedContext,
       });
       return { recommendation, result: { status: recommendation.status } };
@@ -1163,6 +1167,7 @@ export function registerRecommendationRoutes(
         return;
       }
       await finalizeDecision(request, recommendation, actor, "amended", {
+        persist: !recommendation.appliedReceipt?.details?.brainEffect || !db,
         variation: validatedVariation,
         context: sanitizedContext,
       });
@@ -1194,7 +1199,7 @@ export function registerRecommendationRoutes(
           currentStatus: recommendation.status,
           incomingAction: "decline",
         });
-        if (conflict.outcome === "record_post_approval_decline") {
+        if (conflict.outcome === "record_post_approval_decline" || recommendation.status === "APPLYING") {
           const recordedAt = new Date().toISOString();
           const followUp: RecordedApproverFollowUp = {
             actorId: actor.actorId,

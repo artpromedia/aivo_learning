@@ -243,7 +243,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     const winner = r1.statusCode === 200 ? r1 : r2;
     const loser = r1.statusCode === 409 ? r1 : r2;
     expect((winner.json() as { recommendation: { status: string } }).recommendation.status).toBe(
-      "APPLIED",
+      "APPLYING",
     );
     const conflict = loser.json() as { error: string; status: string; decidedBy?: string };
     expect(conflict.error).toBe("already_decided");
@@ -259,7 +259,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(revisionsAfter).toBe(revisionsBefore + 1);
 
     const row = await store.get(rec.id);
-    expect(row?.status).toBe("APPLIED");
+    expect(row?.status).toBe("APPLYING");
     expect(row?.appliedReceipt).toBeTruthy();
   });
 
@@ -281,7 +281,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(replay.statusCode).toBe(200);
     const body = replay.json() as { alreadyDecided?: boolean; recommendation: { status: string } };
     expect(body.alreadyDecided).toBe(true);
-    expect(body.recommendation.status).toBe("APPLIED");
+    expect(body.recommendation.status).toBe("APPLYING");
   });
 
   it("stale base profile version answers 409 stale_recommendation and leaves the row PENDING", async () => {
@@ -550,7 +550,7 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     });
     expect(teacher.statusCode).toBe(200);
     expect((teacher.json() as { recommendation: { status: string } }).recommendation.status).toBe(
-      "APPLIED",
+      "APPLYING",
     );
   });
 

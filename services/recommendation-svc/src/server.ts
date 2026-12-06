@@ -222,9 +222,8 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           }) => {
             // CC-08: owner commands (brain-svc inbox) are authenticated
             // internal HTTP calls with response inspection — 5xx/network
-            // retry, an owner refusal (422) dead-letters AND is written back
-            // onto the recommendation's receipt (never a green receipt for
-            // an effect that did not land). See brain-command-delivery.ts.
+            // retry; an owner refusal (422) also retries on the bounded
+            // schedule and marks the recommendation failed immediately.
             if (row.audience === "brain-svc") {
               return deliverBrainCommandRow(row, {
                 db,

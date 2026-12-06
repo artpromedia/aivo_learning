@@ -18,6 +18,7 @@
  * Requires DATABASE_URL (CI Postgres job); skipped otherwise.
  */
 import { randomUUID } from "node:crypto";
+import { recordBrainEffectVerdict } from "../services/brain-command-delivery.js";
 import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
@@ -240,8 +241,12 @@ describeDb("Main Brain closed loop (Postgres)", () => {
     expect(accepted.statusCode).toBe(200);
     const decided = (accepted.json() as { recommendation: { status: string; appliedReceipt: unknown } })
       .recommendation;
-    expect(decided.status).toBe("APPLIED");
+    expect(decided.status).toBe("APPLYING");
     expect(decided.appliedReceipt).toBeTruthy();
+    expect(await recordBrainEffectVerdict(db, recId, {
+      status: "applied",
+      commandKey: `brain-cmd:recommendation-effect:${recId}`,
+    })).toMatchObject({ status: "APPLIED" });
 
     // Durable consequences: subject band raised, governed profile v2, outbox.
     const [learnerRow] = await db.select().from(learners).where(eq(learners.id, learnerId));

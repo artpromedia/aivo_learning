@@ -17,6 +17,7 @@
  * Requires DATABASE_URL; skipped otherwise.
  */
 import { randomUUID } from "node:crypto";
+import { recordBrainEffectVerdict } from "../services/brain-command-delivery.js";
 import { desc, eq, inArray } from "drizzle-orm";
 import Fastify from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -252,7 +253,11 @@ describeDb("downward delivery proposal (Postgres)", () => {
       payload: {},
     });
     expect(accepted.statusCode).toBe(200);
-    expect(accepted.json().recommendation.status).toBe("APPLIED");
+    expect(accepted.json().recommendation.status).toBe("APPLYING");
+    expect(await recordBrainEffectVerdict(db, rec.id, {
+      status: "applied",
+      commandKey: `brain-cmd:recommendation-effect:${rec.id}`,
+    })).toMatchObject({ status: "APPLIED" });
 
     // ONLY the math delivery band moved, one band down.
     const [learnerRow] = await db.select().from(learners).where(eq(learners.id, learnerId));

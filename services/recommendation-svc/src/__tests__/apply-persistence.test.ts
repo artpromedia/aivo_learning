@@ -148,7 +148,7 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
     expect(outcome.receipt.rowsTouched).toContain("learners.curriculum_alignment");
     expect(outcome.receipt.rowsTouched).toContain("brain_state_commands");
     expect(outcome.receipt.rowsTouched).not.toContain("brain_states");
-    expect(outcome.receipt.outboxEventIds.length).toBeGreaterThanOrEqual(3);
+    expect(outcome.receipt.outboxEventIds).toHaveLength(2);
 
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
     expect((learner.curriculumAlignment as Record<string, unknown>).delivery_level).toBe("3");
@@ -198,7 +198,7 @@ describeDb("persistAppliedRecommendation (Postgres)", () => {
       .select()
       .from(adaptiveEventOutbox)
       .where(eq(adaptiveEventOutbox.learnerId, learnerId));
-    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(true);
+    expect(outbox.some((o) => o.eventType === "recommendation.applied")).toBe(false);
     expect(outbox.some((o) => o.eventType === "profile.version.created")).toBe(true);
   });
 
