@@ -21,6 +21,7 @@ from .routes.homework_solution import router as homework_solution_router
 from .routes.iep_agent import router as iep_agent_router
 from .routes.lesson_overview import router as lesson_overview_router
 from .routes.lesson_overview_verification import router as lesson_overview_verification_router
+from .routes.lesson_video_shots import router as lesson_video_shots_router
 from .routes.monitor_evaluate import router as monitor_evaluate_router
 from .routes.multimodal import router as multimodal_router
 from .routes.planning_assistant import router as planning_assistant_router
@@ -244,5 +245,6 @@ app.include_router(discovery_studio_router)
 app.include_router(redteam_review_router)
 app.include_router(lesson_overview_router)
 app.include_router(lesson_overview_verification_router)
+app.include_router(lesson_video_shots_router)
 app.include_router(multimodal_router)
 app.include_router(monitor_evaluate_router)

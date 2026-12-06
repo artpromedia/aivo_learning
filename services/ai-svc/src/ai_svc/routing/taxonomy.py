@@ -25,6 +25,7 @@ TASK_TYPES: tuple[str, ...] = (
     "curriculum_question",
     "practice_generation",
     "lesson_overview_extension",
+    "lesson_overview_shot_list",
     "complex_stem",
     "multi_step_reasoning",
     "visual_homework",
@@ -69,6 +70,7 @@ BACKGROUND_CAPACITY_TASKS: frozenset[str] = frozenset(
     {
         "practice_generation",
         "lesson_overview_extension",
+        "lesson_overview_shot_list",
         "assessment_generation",
         "learning_path_decision",
         "iep_adaptation",

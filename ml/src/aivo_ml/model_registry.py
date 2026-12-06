@@ -85,6 +85,7 @@ CAPABILITIES: tuple[str, ...] = (
     "curriculum_question",
     "practice_generation",
     "lesson_overview_extension",
+    "lesson_overview_shot_list",
     "complex_stem",
     "multi_step_reasoning",
     "visual_homework",

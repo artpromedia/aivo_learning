@@ -110,7 +110,8 @@
     "translation",
     "curriculum_question",
     "practice_generation",
-    "lesson_overview_extension"
+    "lesson_overview_extension",
+    "lesson_overview_shot_list"
   ],
   "approvedDeploymentEnvironments": [],
   "plannedDeploymentEnvironments": [

@@ -7,13 +7,15 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterable
-from typing import Any, TypeVar
+from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
 from ..contracts.lesson_overview import (
     GeneratedOverviewExtension,
+    LessonScriptMode,
     OverviewContent,
+    OverviewLevel,
     OverviewProvenance,
     OverviewRequest,
     Verification,
@@ -41,6 +43,20 @@ WRITER_PROMPT = (
 )
 
 T = TypeVar("T", bound=BaseModel)
+
+
+class OverviewRoutingScope(Protocol):
+    @property
+    def tenant_id(self) -> str: ...
+
+    @property
+    def locale(self) -> str: ...
+
+    @property
+    def lesson_script_mode(self) -> LessonScriptMode: ...
+
+    @property
+    def level(self) -> OverviewLevel: ...
 
 
 class OverviewUnavailable(RuntimeError):
@@ -118,7 +134,7 @@ def overview_prose_safe(content: OverviewContent) -> bool:
 
 
 async def generate_overview_json(
-    req: OverviewRequest,
+    req: OverviewRoutingScope,
     *,
     prompt: str,
     quoted_data: dict[str, Any],
@@ -132,6 +148,15 @@ async def generate_overview_json(
         # This shared-cell request has no learner identity or equivalent
         # consent capability. Never substitute an owned writer for the bridge.
         raise OverviewUnavailable("overview_bridge_consent_unavailable")
+    response_schema = schema.model_json_schema()
+
+    def validate_response(raw: str) -> tuple[Any, list[str]]:
+        try:
+            message = schema.model_validate_json(raw)
+        except ValidationError:
+            return None, ["overview_output_invalid"]
+        return message.model_dump(exclude_unset=True), []
+
     try:
         result = await generate_completion(
             system_prompt=prompt,
@@ -140,7 +165,7 @@ async def generate_overview_json(
             max_tokens=3000,
             tenant_id=req.tenant_id,
             model_chain=[model],
-            response_format=schema.model_json_schema(),
+            response_format=response_schema,
             prompt_version=prompt_version,
             routing=RoutingContext(
                 signals=RoutingSignals(
@@ -151,6 +176,10 @@ async def generate_overview_json(
                     locale=req.locale,
                 ),
                 delivery_level=req.level.reading_level,
+                use_family_contract=False,
+                response_schema=response_schema,
+                response_validator=validate_response,
+                single_generation=True,
             ),
             hosted_allowed=False,
         )
