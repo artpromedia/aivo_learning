@@ -50,6 +50,7 @@ from aivo_ml.acquisition.candidate_registry import (
     load_registry,
     load_snapshot_document,
 )
+from aivo_ml.acquisition.video_layout import VIDEO_ARTIFACTS, video_layout_for_record
 from aivo_ml.corpus.sft_corpus.example_contract import AIVO_MODEL_FAMILY
 
 REGISTRY_SCHEMA_VERSION = "aivo.model-registry/1"
@@ -61,7 +62,14 @@ POOLS: tuple[str, ...] = ("default-tutoring", "advanced-reasoning")
 PRECISIONS: tuple[str, ...] = ("bf16", "fp8")
 
 #: Closed modality vocabulary.
-MODALITIES: tuple[str, ...] = ("text", "image", "document")
+MODALITIES: tuple[str, ...] = ("text", "image", "document", "video")
+
+VIDEO_VARIANTS = {
+    "i2v-a14b": "wan-video",
+    "t2v-a14b": "wan-video-t2v",
+    "ti2v-5b": "wan-video-ti2v",
+    "longcat-video": "longcat-video",
+}
 
 #: Closed capability vocabulary — the router's task types (services/ai-svc
 #: ``routing/taxonomy.py`` is the twin; parity is test-pinned there).
@@ -76,6 +84,7 @@ CAPABILITIES: tuple[str, ...] = (
     "translation",
     "curriculum_question",
     "practice_generation",
+    "lesson_overview_extension",
     "complex_stem",
     "multi_step_reasoning",
     "visual_homework",
@@ -254,6 +263,10 @@ def validate_record(
     if record.get("schemaVersion") != REGISTRY_SCHEMA_VERSION:
         issues.append(f"schemaVersion:{record.get('schemaVersion')!r}")
     model_id = str(record.get("modelId") or "")
+    if model_id == "aivo-video" or (
+        isinstance(record.get("modalities"), list) and "video" in record["modalities"]
+    ):
+        return [*issues, *_video_record_issues(record, candidates, approvals_root)]
     if model_id not in AIVO_MODEL_FAMILY:
         issues.append(f"modelId-not-in-family:{model_id!r}")
     if record.get("pool") not in POOLS:
@@ -435,6 +448,96 @@ def validate_record(
     return issues
 
 
+def _video_record_issues(
+    record: Mapping[str, Any],
+    candidates: Mapping[str, Mapping[str, Any]],
+    approvals_root: Path | None,
+) -> list[str]:
+    issues: list[str] = []
+    if record.get("modelId") != "aivo-video" or record.get("modalities") != ["video"]:
+        issues.append("video-model-identity-mismatch")
+    if record.get("identityKind") != "approved_stock":
+        issues.append("video-model-identity-kind-invalid")
+    if any(field in record for field in ("pool", "contextWindow", "rollbackModel")):
+        issues.append("video-model-text-only-fields")
+    if record.get("healthStatus") != FILE_HEALTH_STATUS:
+        issues.append("healthStatus:asserted: live health is derived by the gateway")
+    if not record.get("displayName"):
+        issues.append("displayName:missing")
+    licence = record.get("license")
+    if not isinstance(licence, Mapping) or (
+        licence.get("reviewed") is not False
+        and not _every_variant_reviewed(record, candidates, approvals_root)
+    ):
+        issues.append("license.reviewed:asserted-without-a-signed-legal-rung")
+    variants = record.get("variants")
+    if not isinstance(variants, list) or not variants:
+        issues.append("variants:missing")
+        variants = []
+    declared: set[str] = set()
+    for variant in variants:
+        if not isinstance(variant, Mapping):
+            issues.append("video-variant:not-an-object")
+            continue
+        name = str(variant.get("variant") or "")
+        if name in declared:
+            issues.append(f"video-variant:duplicate:{name}")
+        declared.add(name)
+        expected_slug = VIDEO_VARIANTS.get(name)
+        if expected_slug is None or variant.get("candidateSlug") != expected_slug:
+            issues.append(f"video-variant:unknown-identity:{name}")
+            continue
+        candidate = candidates.get(expected_slug)
+        layout = video_layout_for_record(candidate)
+        if layout is None or variant.get("modelRef") != f"hf:{VIDEO_ARTIFACTS[expected_slug].repo}":
+            issues.append(f"video-variant:unregistered-candidate:{name}")
+            continue
+        revision = variant.get("revision")
+        if revision is not None and (
+            not isinstance(revision, str)
+            or not _HEX40_RE.fullmatch(revision)
+            or revision != (candidate or {}).get("revision")
+        ):
+            issues.append(f"video-variant:revision-not-pinned:{name}")
+        snapshot = load_snapshot_document(expected_slug, approvals_root)
+        for digest_key in ("weightsDigest", "artifactDigest"):
+            digest = variant.get(digest_key)
+            if digest is None:
+                continue
+            if (
+                revision is None
+                or not _DIGEST_RE.fullmatch(str(digest))
+                or not snapshot
+                or (
+                    snapshot.get("weightsDigest") != digest
+                    or snapshot.get("immutableRevision") != revision
+                )
+            ):
+                issues.append(f"video-variant:{digest_key}-not-backed-by-acquired-snapshot:{name}")
+        if variant.get("readinessStatus") != derive_readiness(
+            expected_slug, candidates, approvals_root
+        ):
+            issues.append(f"video-variant:readinessStatus-asserted:{name}")
+    if record.get("servingVariant") not in declared:
+        issues.append("servingVariant-not-a-declared-variant")
+    if record.get("readinessStatus") != derive_record_readiness(record, candidates, approvals_root):
+        issues.append("readinessStatus-asserted")
+    approved_envs = record.get("approvedDeploymentEnvironments")
+    if not isinstance(approved_envs, list) or any(
+        env not in DEPLOYMENT_ENVIRONMENTS for env in approved_envs
+    ):
+        issues.append("approvedDeploymentEnvironments:invalid")
+    elif approved_envs and not _serving_variant_approved(record, candidates, approvals_root):
+        issues.append(
+            "approvedDeploymentEnvironments:asserted-before-the-serving-variant-is-approved"
+        )
+    return issues
+
+
+def _variant_key(record: Mapping[str, Any], variant: Mapping[str, Any]) -> Any:
+    return variant.get("variant" if record.get("modelId") == "aivo-video" else "precision")
+
+
 def _every_variant_reviewed(
     record: Mapping[str, Any],
     candidates: Mapping[str, Mapping[str, Any]],
@@ -475,7 +578,7 @@ def _serving_variant_approved(
     approvals_root: Path | None,
 ) -> bool:
     for variant in record.get("variants") or []:
-        if isinstance(variant, Mapping) and variant.get("precision") == record.get(
+        if isinstance(variant, Mapping) and _variant_key(record, variant) == record.get(
             "servingVariant"
         ):
             state = derive_readiness(
@@ -494,7 +597,7 @@ def derive_record_readiness(
     if candidates is None:
         candidates, _ = load_registry()
     for variant in record.get("variants") or []:
-        if isinstance(variant, Mapping) and variant.get("precision") == record.get(
+        if isinstance(variant, Mapping) and _variant_key(record, variant) == record.get(
             "servingVariant"
         ):
             return derive_readiness(
@@ -519,10 +622,11 @@ def validate_model_registry(
     cross: list[str] = [*load_issues, *(f"candidates:{p}" for p in candidate_issues)]
     pools: dict[str, str] = {}
     for model_id, record in records.items():
-        pool = str(record.get("pool"))
-        if pool in pools:
-            cross.append(f"pool-served-twice:{pool}:{pools[pool]}~{model_id}")
-        pools[pool] = model_id
+        pool = record.get("pool")
+        if isinstance(pool, str):
+            if pool in pools:
+                cross.append(f"pool-served-twice:{pool}:{pools[pool]}~{model_id}")
+            pools[pool] = model_id
         rollback = record.get("rollbackModel")
         if rollback in records and records[rollback].get("rollbackModel") == model_id:
             cross.append(f"rollback-cycle:{model_id}<->{rollback}")

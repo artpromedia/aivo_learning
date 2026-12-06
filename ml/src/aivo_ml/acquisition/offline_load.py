@@ -40,7 +40,7 @@ from pathlib import Path
 from typing import Any
 
 OFFLINE_OUTCOMES: tuple[str, ...] = ("PASS", "FAIL", "BLOCKED_REAL_ENV")
-OFFLINE_LOADERS: tuple[str, ...] = ("transformers", "structural")
+OFFLINE_LOADERS: tuple[str, ...] = ("transformers", "structural", "diffusers")
 
 #: Shared prologue: socket stubbed FIRST, offline env, then a PROBE that
 #: proves the stub is active — a harness whose probe does not raise is a
@@ -250,6 +250,91 @@ print(json.dumps(result))
 )
 
 
+_VIDEO_HARNESS = (
+    _PROLOGUE
+    + r"""
+from pathlib import Path
+sys.path.insert(0, sys.argv[3])
+from aivo_ml.acquisition.cache import MANIFEST_FILENAME
+from aivo_ml.acquisition.inspection import load_json_guarded
+from aivo_ml.acquisition.video_layout import VIDEO_ARTIFACTS
+from aivo_ml.acquisition.weights_validation import WeightsLimits, validate_video_snapshot
+
+result["loader"] = "diffusers"
+try:
+    directory = Path(snapshot_dir)
+    manifest, issues = load_json_guarded(directory / MANIFEST_FILENAME, 4 * 1024 * 1024)
+    if issues or not isinstance(manifest, dict):
+        raise ValueError("missing or unsafe video acquisition manifest")
+    slug = manifest.get("videoArtifact")
+    layout = VIDEO_ARTIFACTS.get(slug) if isinstance(slug, str) else None
+    if layout is None:
+        raise ValueError("unrecognized video artifact in acquisition manifest")
+    # The reviewed A14B layouts exceed the legacy 64 GiB text quota.
+    # Header verification applies a finite ceiling without reading the payload.
+    configs, weights, issues = validate_video_snapshot(
+        directory, layout, WeightsLimits.from_policy(max_total_bytes=150 * 1024**3),
+        headers_only=True,
+    )
+    if issues:
+        raise ValueError("; ".join(issues)[:1000])
+    result["details"] = {
+        "artifact": slug,
+        "kind": layout.kind,
+        "pipelineClass": layout.pipeline_class,
+        "configs": configs,
+        "safetensorsHeaders": len(weights),
+    }
+    result["steps"].extend(("component-configs:loaded", "safetensors-headers:validated"))
+    if sys.argv[2] != "1":
+        result["outcome"] = "PASS"
+    elif layout.pipeline_class is None:
+        result["outcome"] = "BLOCKED_REAL_ENV"
+        result["error"] = (
+            "the adapter must load with its signed base snapshot"
+            if layout.adapter_path
+            else "a reviewed stock LongCat pipeline is unavailable"
+        )
+    else:
+        try:
+            import torch
+        except ImportError:
+            torch = None
+        if torch is None or not torch.cuda.is_available():
+            result["outcome"] = "BLOCKED_REAL_ENV"
+            result["error"] = "CUDA unavailable for full video weights load"
+        else:
+            try:
+                import diffusers
+            except ImportError:
+                result["outcome"] = "BLOCKED_REAL_ENV"
+                result["error"] = "reviewed Diffusers runtime unavailable"
+            else:
+                pipeline_type = getattr(diffusers, layout.pipeline_class)
+                pipeline = pipeline_type.from_pretrained(
+                    str(directory), local_files_only=True, use_safetensors=True,
+                    trust_remote_code=False, torch_dtype=torch.bfloat16,
+                )
+                # The two A14B experts do not fit together on one 80 GB
+                # GPU. Exercise GPU load of each weighted component in
+                # sequence. Full inference is the separate worker self-check.
+                for component in layout.weight_stems():
+                    module = getattr(pipeline, component)
+                    module.to("cuda")
+                    torch.cuda.synchronize()
+                    module.to("cpu")
+                    torch.cuda.empty_cache()
+                    result["steps"].append("cuda-loaded:" + component)
+                result["outcome"] = "PASS"
+                result["versions"] = {"torch": str(torch.__version__), "diffusers": diffusers.__version__}
+except Exception as exc:
+    result["outcome"] = "FAIL"
+    result["error"] = type(exc).__name__ + ": " + str(exc)[:1000]
+print(json.dumps(result))
+"""
+)
+
+
 @dataclass(frozen=True)
 class OfflineLoadResult:
     outcome: str
@@ -311,6 +396,30 @@ def _run_harness(
     )
 
 
+def _is_video_snapshot(snapshot_dir: Path) -> bool:
+    if (snapshot_dir / "model_index.json").is_file():
+        return True
+    manifest = snapshot_dir / "acquisition_manifest.json"
+    if manifest.is_symlink() or not manifest.is_file() or manifest.stat().st_size > 4 * 1024**2:
+        return False
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(payload, dict) and "videoArtifact" in payload
+
+
+def _verify_video_offline(
+    snapshot_dir: Path, load_weights: bool, timeout_seconds: float
+) -> OfflineLoadResult:
+    return _run_harness(
+        _VIDEO_HARNESS,
+        [str(snapshot_dir), "1" if load_weights else "0", str(Path(__file__).resolve().parents[2])],
+        timeout_seconds,
+        "diffusers",
+    )
+
+
 def verify_offline_load(
     snapshot_dir: Path,
     load_weights: bool = False,
@@ -319,6 +428,8 @@ def verify_offline_load(
     """Verify the snapshot loads offline through transformers. Never raises
     on load failure — the outcome carries the truth. A harness crash is a
     FAIL; a missing transformers/torch is BLOCKED_REAL_ENV, never PASS."""
+    if _is_video_snapshot(snapshot_dir):
+        return _verify_video_offline(snapshot_dir, load_weights, timeout_seconds)
     return _run_harness(
         _HARNESS, [str(snapshot_dir), "1" if load_weights else "0"], timeout_seconds, "transformers"
     )
@@ -333,6 +444,8 @@ def verify_offline_load_structural(
     PASS proves config / tokenizer / every indexed tensor / manifest load
     from local bytes only. It is a HARNESS PROOF on the snapshot's bytes,
     not a substitute for the transformers load of a real candidate."""
+    if _is_video_snapshot(snapshot_dir):
+        return _verify_video_offline(snapshot_dir, False, timeout_seconds)
     return _run_harness(_STRUCTURAL_HARNESS, [str(snapshot_dir)], timeout_seconds, "structural")
 
 
@@ -365,10 +478,9 @@ def verify_offline_load_full(
         "outcome": outcome,
         "snapshotDir": redacted_snapshot_dir(snapshot_dir),
         "structural": structural.to_dict(),
-        "transformers": with_transformers.to_dict(),
+        with_transformers.loader: with_transformers.to_dict(),
         "note": (
             "structural PASS proves the bytes load with sockets disabled and no code executed; "
-            "the transformers load of a REAL candidate must run on the Pod (BLOCKED_REAL_ENV where "
-            "transformers is absent)"
+            "the full model load must run on a compatible Pod; missing runtime or GPU is BLOCKED_REAL_ENV"
         ),
     }

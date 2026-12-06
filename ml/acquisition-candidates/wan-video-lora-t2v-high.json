@@ -1,0 +1,17 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "wan-video-lora-t2v-high",
+  "modelRef": "hf:lightx2v/Wan2.2-Lightning",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "wan-video-lora-t2v-high",
+  "artifactKind": "video_lora",
+  "adapterPath": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/high_noise_model.safetensors",
+  "baseCandidate": "wan-video-t2v",
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "servingIntent": {
+    "familyId": "aivo-video"
+  }
+}

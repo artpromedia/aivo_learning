@@ -1,0 +1,17 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "wan-video",
+  "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Wan2.2-I2V-A14B-Diffusers",
+  "artifactKind": "diffusers_video",
+  "adapterPath": null,
+  "baseCandidate": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "servingIntent": {
+    "familyId": "aivo-video"
+  }
+}

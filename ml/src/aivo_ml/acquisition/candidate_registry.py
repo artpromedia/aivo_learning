@@ -48,6 +48,7 @@ from aivo_ml.acquisition.approvals import (
     verify_ladder,
 )
 from aivo_ml.acquisition.policy import BASE_MODEL_PROVIDERS, AcquisitionPolicy
+from aivo_ml.acquisition.video_layout import VIDEO_ARTIFACTS, video_layout_for_record
 from aivo_ml.receipts import SigningKeyring
 
 REGISTRY_SPEC_VERSION = 2
@@ -294,8 +295,22 @@ def resolve_registry_record(
             f"modelRef-differs-from-registry-record:{model_ref}!={primary.get('modelRef')}"
         )
     distinct = {s for _, s, _ in matches}
-    if len(distinct) > 1 and not any(
-        r.get("approvalState") == REJECTED_STATE for _, _, r in matches
+    selected = video_layout_for_record(primary)
+    exact_adapter = (
+        slug == primary.get("candidateSlug")
+        and selected is not None
+        and selected.kind == "video_lora"
+        and all(
+            (layout := video_layout_for_record(record)) is not None
+            and layout.kind == "video_lora"
+            and layout.repo == selected.repo
+            for _, _, record in matches
+        )
+    )
+    if (
+        len(distinct) > 1
+        and not exact_adapter
+        and not any(r.get("approvalState") == REJECTED_STATE for _, _, r in matches)
     ):
         issues.append(
             "candidate-identity-ambiguous:" + ",".join(sorted(distinct)) + ": the slug and the "
@@ -541,6 +556,8 @@ def validate_candidate_record(record: Any, filename: str | None = None) -> list[
         issues.append(f"modelRef:invalid:{model_ref!r}: expected hf:<org>/<name>")
     if record.get("provider") not in BASE_MODEL_PROVIDERS:
         issues.append(f"provider-not-allowlisted:{record.get('provider')!r}")
+    if slug in VIDEO_ARTIFACTS or record.get("artifactKind") is not None:
+        return [*issues, *_validate_video_candidate(record, slug)]
     issues.extend(AcquisitionPolicy().check_revision(record.get("revision")))
     provenance = record.get("revisionProvenance")
     if not isinstance(provenance, Mapping):
@@ -637,6 +654,60 @@ def validate_candidate_record(record: Any, filename: str | None = None) -> list[
     return issues
 
 
+def _validate_video_candidate(record: Mapping[str, Any], slug: str) -> list[str]:
+    layout = video_layout_for_record(record)
+    if layout is None:
+        return [f"unreviewed-video-artifact-identity:{slug}"]
+    issues: list[str] = []
+    if record.get("artifactKind") != layout.kind:
+        issues.append(f"video-artifact-kind-mismatch:{slug}")
+    if (
+        record.get("adapterPath") != layout.adapter_path
+        or record.get("baseCandidate") != layout.base_slug
+    ):
+        issues.append(f"video-adapter-layout-mismatch:{slug}")
+    if not isinstance(record.get("displayName"), str) or not record["displayName"].strip():
+        issues.append("displayName:missing")
+    if (
+        record.get("approvalState") not in REGISTRY_STATES
+        or record.get("metadataVerified") is not False
+    ):
+        issues.append("video-candidate-metadata-or-approval-asserted")
+    if record.get("licenseIdentifier") != "unverified":
+        issues.append("licenseIdentifier:asserted")
+    if any(
+        record.get(key) is not None
+        for key in (
+            "weightsDigest",
+            "licenseTextDigest",
+            "snapshotId",
+            "capturedFromSnapshot",
+            "trainingStage",
+            "qloraTargetModules",
+            "pairedCandidate",
+        )
+    ):
+        issues.append("video-candidate-asserts-snapshot-or-training-state")
+    if record.get("revision") is not None:
+        issues.extend(AcquisitionPolicy().check_revision(record.get("revision")))
+        if as_mapping(record.get("revisionProvenance")).get("resolvedFrom") != (
+            f"https://huggingface.co/api/models/{layout.repo}"
+        ):
+            issues.append("video-candidate-revision-provenance-missing")
+        recheck = record.get("upstreamRecheck")
+        issues.extend(validate_upstream_recheck_block(recheck, record))
+        if (
+            not isinstance(recheck, Mapping)
+            or recheck.get("weightFilesDigestPinned") is not True
+            or recheck.get("weightsDownloaded") is not False
+            or recheck.get("status") != "PASS"
+        ):
+            issues.append("video-candidate-metadata-recheck-required")
+    elif record.get("revisionProvenance") is not None or record.get("upstreamRecheck") is not None:
+        issues.append("video-candidate-unpinned-with-revision-evidence")
+    return issues
+
+
 def validate_registry(root: Path | None = None) -> dict[str, Any]:
     """Every record plus cross-record rules. ``valid`` is True only when
     nothing at all is wrong."""
@@ -645,9 +716,13 @@ def validate_registry(root: Path | None = None) -> dict[str, Any]:
     for slug, record in records.items():
         per_record[slug] = validate_candidate_record(record, f"{slug}.json")
     cross: list[str] = list(load_issues)
-    seen_refs: dict[tuple[str, str], str] = {}
+    seen_refs: dict[tuple[str, str, str | None], str] = {}
     for slug, record in records.items():
-        key = (str(record.get("modelRef")), str(record.get("revision")))
+        layout = video_layout_for_record(record)
+        adapter = layout.adapter_path if layout is not None else None
+        key = (str(record.get("modelRef")), str(record.get("revision")), adapter)
+        if layout is not None and layout.base_slug and layout.base_slug not in records:
+            cross.append(f"{slug}:video-adapter-base-candidate-missing:{layout.base_slug}")
         if key in seen_refs:
             cross.append(f"duplicate-modelRef-revision:{slug}~{seen_refs[key]}")
         seen_refs[key] = slug
@@ -722,6 +797,8 @@ def _admission(
     else:
         record_issues = validate_candidate_record(record)
         issues.extend(f"registry-record:{p}" for p in record_issues)
+        if purpose == "training" and video_layout_for_record(record) is not None:
+            issues.append("inference-only-video-artifact")
         if record.get("approvalState") == REJECTED_STATE:
             issues.append(
                 f"candidate-rejected-in-registry:{slug}: a rejected candidate is refused "

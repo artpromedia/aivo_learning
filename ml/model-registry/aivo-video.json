@@ -1,0 +1,63 @@
+{
+  "schemaVersion": "aivo.model-registry/1",
+  "modelId": "aivo-video",
+  "displayName": "AIVO Video",
+  "identityKind": "approved_stock",
+  "modalities": [
+    "video"
+  ],
+  "license": {
+    "reviewed": false,
+    "licenseTextDigest": null,
+    "upstreamDeclared": [
+      "apache-2.0",
+      "mit"
+    ]
+  },
+  "servingVariant": "i2v-a14b",
+  "variants": [
+    {
+      "variant": "i2v-a14b",
+      "candidateSlug": "wan-video",
+      "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "revision": null,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "readinessStatus": "metadata_unverified"
+    },
+    {
+      "variant": "t2v-a14b",
+      "candidateSlug": "wan-video-t2v",
+      "modelRef": "hf:Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "revision": null,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "readinessStatus": "metadata_unverified"
+    },
+    {
+      "variant": "ti2v-5b",
+      "candidateSlug": "wan-video-ti2v",
+      "modelRef": "hf:Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "revision": null,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "readinessStatus": "metadata_unverified"
+    },
+    {
+      "variant": "longcat-video",
+      "candidateSlug": "longcat-video",
+      "modelRef": "hf:meituan-longcat/LongCat-Video",
+      "revision": null,
+      "weightsDigest": null,
+      "artifactDigest": null,
+      "readinessStatus": "metadata_unverified"
+    }
+  ],
+  "approvedDeploymentEnvironments": [],
+  "plannedDeploymentEnvironments": [
+    "staging",
+    "production"
+  ],
+  "healthStatus": "unknown",
+  "readinessStatus": "metadata_unverified"
+}

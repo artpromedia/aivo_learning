@@ -1,0 +1,17 @@
+{
+  "specVersion": 2,
+  "candidateSlug": "wan-video-ti2v",
+  "modelRef": "hf:Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+  "provider": "huggingface",
+  "revision": null,
+  "displayName": "Wan2.2-TI2V-5B-Diffusers",
+  "artifactKind": "diffusers_video",
+  "adapterPath": null,
+  "baseCandidate": null,
+  "licenseIdentifier": "unverified",
+  "approvalState": "metadata_unverified",
+  "metadataVerified": false,
+  "servingIntent": {
+    "familyId": "aivo-video"
+  }
+}
