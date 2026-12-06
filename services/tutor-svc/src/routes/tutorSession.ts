@@ -613,6 +613,13 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
               authoringInProgress: true,
             });
           }
+          if (err.code === "not_adapted_at_level") {
+            return reply.code(409).send({
+              error: err.message,
+              code: err.code,
+              unavailable: err.details?.unavailable,
+            });
+          }
           return reply.code(400).send({ error: err.message, code: err.code });
         }
         const message = err instanceof Error ? err.message : String(err);

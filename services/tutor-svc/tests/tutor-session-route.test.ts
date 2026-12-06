@@ -238,6 +238,37 @@ describe("tutor-svc generic plan route", () => {
     assert.equal(plan.functioningLevel, "NON_VERBAL");
   });
 
+  it("POST /api/tutors/:key/plan answers 409 with unavailable when only templated variants claim the level", async () => {
+    const base = makePack("actfl.nl.com.greet");
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutors/lingua/plan",
+      headers: ROUTE_TENANT,
+      payload: {
+        learnerId: "l1",
+        consentRecordId: "c1",
+        functioningLevel: "NON_VERBAL",
+        contentPack: {
+          ...base,
+          subject: "world_languages",
+          gradeBand: "6",
+          skillGraphRefs: ["actfl-world-languages-novice-low"],
+          activities: base.activities.map((a) => ({
+            ...a,
+            adaptations: {
+              functioningLevels: ["NON_VERBAL"],
+              variants: { NON_VERBAL: { prompt: "Tap.", responseMode: "tap", supports: [] } },
+            },
+          })),
+        },
+      },
+    });
+    assert.equal(res.statusCode, 409, res.body);
+    const body = res.json() as { code: string; unavailable?: unknown[] };
+    assert.equal(body.code, "not_adapted_at_level");
+    assert.ok(Array.isArray(body.unavailable) && body.unavailable.length > 0);
+  });
+
   it("POST /api/tutors/:key/plan 404s on unknown tutor", async () => {
     const res = await app.inject({
       method: "POST",
