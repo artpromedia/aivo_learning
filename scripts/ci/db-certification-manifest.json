@@ -800,6 +800,10 @@
           "minCases": 3
         },
         {
+          "file": "src/lib/version-content.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "src/routes/__tests__/activation-authority.test.ts",
           "minCases": 8
         },
@@ -958,6 +962,10 @@
         {
           "file": "src/routes/__tests__/report-delivery.test.ts",
           "minCases": 7
+        },
+        {
+          "file": "src/routes/__tests__/restamp-rule-repairs.test.ts",
+          "minCases": 1
         },
         {
           "file": "src/routes/__tests__/service-deliveries.test.ts",
