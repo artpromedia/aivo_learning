@@ -2644,3 +2644,8 @@ Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
 **For Antigravity (AG19).** Still waits on DV19. The rule ids and citations a screen shows come from `resolveSafetyRetention`; never show a parent an abuse disclosure.
 
 Next free numbers: `0500` and `0077`.
+
+### Devin, 2026-12-06 14:57 UTC, DV17 intervener feed
+
+- Merged integration head `98989d3b1` with `--no-ff` (`64e92033c`), then pushed `6cf756644`. The family feed checks `aivo_intervener_assignment_current` under the actual caller's tenant context before paging either kind. Upcoming sessions and directly addressed observation requests are read-only for interveners; no new route or broader learner permission. For Antigravity: `GET /api/family/tasks?role=intervener` returns `upcoming_session` and `observation_requested` with empty actions.
+- Certified local PostgreSQL family role-task suites: 40 passed, 0 failed, 0 skipped; family typecheck exited 0. The HTTP case uses non-bypassing runtime RLS and covers no assignment, one assignment, an unassigned learner filter, and revocation. Client rendering was not checked.
