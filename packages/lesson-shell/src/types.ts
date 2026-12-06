@@ -18,7 +18,7 @@ import type { TutorKey } from "@aivo/billing-entitlements";
 import { sceneSpecSchema } from "@aivo/content-pack/scene-spec";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import type { ClientSceneSpec } from "@aivo/content-pack/scene-client";
-import type { LessonExplainerDescriptor } from "@aivo/lesson-media";
+import type { ExplainerUnavailableReason, LessonExplainerDescriptor } from "@aivo/lesson-media";
 import type { LessonSupportsWire } from "./support-wire.js";
 import type { BankedResponseReceipt } from "./banked-domain-response.js";
 import type { TeachingCursor, TeachingShellLedger, TeachingStepAssistance, TeachingVariantSelection } from "./teaching-runtime.js";
@@ -1669,6 +1669,7 @@ export interface PrepareLessonResponse {
    * mastery, stars and confidence are structurally unreachable from it.
    */
   explainer?: LessonExplainerDescriptor;
+  explainerUnavailableReason?: ExplainerUnavailableReason;
   /**
    * Server-authoritative agentic capability discovery (Phase 9; ADR 0003
    * §Coach). Populated by the prepare backend from tutor-svc's availability

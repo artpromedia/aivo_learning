@@ -1187,6 +1187,9 @@ importers:
 
   packages/lesson-studio:
     dependencies:
+      '@aivo/lesson-media':
+        specifier: workspace:*
+        version: link:../lesson-media
       '@aivo/lesson-shell':
         specifier: workspace:*
         version: link:../lesson-shell

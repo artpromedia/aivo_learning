@@ -52,6 +52,7 @@ import {
   SUPPORTED_EXPLAINER_LOCALES,
   type ExplainerAdultRollup,
   type ExplainerLedger,
+  type ExplainerLessonSource,
   type ExplainerMode,
   type ExplainerProfile,
   type ExplainerScript,
@@ -67,7 +68,7 @@ import {
   type TenantOverrides,
 } from "@aivo/feature-flags";
 import { createLogger } from "@aivo/observability";
-import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
+import type { RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import {
   recordExplainerServe,
   recordExplainerComposeFailure,
@@ -309,12 +310,13 @@ export interface EnsureExplainerArgs {
   /** Owning learner, required for history events and serve receipts. */
   learnerId: string;
   lessonSessionId: string;
-  lesson: Lesson;
+  lesson: ExplainerLessonSource;
   lessonTemplateId: string;
   lessonVersion: number;
   /** sha256:<hex> of the served lesson content, the freshness binding. */
   lessonContentHash: string;
   overviewLevel?: OverviewLevelInput | null;
+  contentScope?: string;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
   locale: string;
@@ -483,6 +485,7 @@ export async function ensureExplainerForSession(
     accessibility: args.accessibility,
   });
   const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile, args.overviewLevel));
+  const contentScope = args.contentScope ?? "global";
 
   // Generation strategy (ADR 0017 Decision 5): profile_cell shares one asset
   // per (content × safe profile) cell across learners. session_unique
@@ -498,7 +501,8 @@ export async function ensureExplainerForSession(
       locale: profile.locale,
       tutorSlug: profile.tutorSlug,
       overviewLevel: args.overviewLevel,
-    }) + (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
+    }) + (contentScope === "global" ? "" : `|scope:${contentScope}`) +
+      (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
   );
 
   let [asset] = await db
@@ -541,6 +545,7 @@ export async function ensureExplainerForSession(
         skillCode: script.skillCode,
         locale: profile.locale,
         generationStrategy: strategy,
+        contentScope,
         status: "active",
         storyboard: script,
         durationMs: script.totalDurationMs,
@@ -714,7 +719,8 @@ export async function getExplainerForSession(
     .select()
     .from(lessonExplainerAssets)
     .where(eq(lessonExplainerAssets.id, assignment.assetId));
-  if (!asset) return null;
+  if (!asset || asset.lessonContentHash !== assignment.lessonContentHash ||
+      (asset.contentScope !== "global" && asset.contentScope !== `tenant:${assignment.tenantId}`)) return null;
   return descriptorFrom({ asset, ledger: ledgerOf(assignment), visualsFirst: args.visualsFirst });
 }
 

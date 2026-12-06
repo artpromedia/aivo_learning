@@ -289,10 +289,13 @@ test("CC2/P21/P24: a 240-second sectioned overview renders inside the scaled dea
   assert.equal(r.body.status, "ready");
   assert.equal(r.body.explainer.firstOffer, "preview");
   assert.equal(r.body.explainer.firstOfferReason, "overview_render_pending");
-  assert.equal(r.body.explainer.overview.status, "ready", "the overview storyboard is already available");
+  assert.equal(r.body.explainer.overview.status, "ready", "the overview is ready on request");
+  assert.equal(r.body.explainer.overview.requiresRequest, true);
+  assert.equal(r.body.explainer.overview.script, undefined);
   const sessionId = r.body.sessionId;
   const shell = await sessionShell(sessionId);
   assert.equal(shell.templateId, "nova.comparing-fractions.v1", "fixture expects the comparing-fractions lesson");
+  assert.ok(!shell.state.adaptive?.exposedItemIds.includes("n5"), "the offer alone exposes no keyed item");
 
   const x = await call(fam, "POST", `/api/learning/lesson-shell/${sessionId}/explainer/expanded`, { purpose: "preview" });
   assert.equal(x.status, 200, JSON.stringify(x.body).slice(0, 400));
@@ -607,16 +610,19 @@ test("P12/P27: a changed support plan detaches the session's explanation; a late
       .where(and(eq(lessonSessionExplanationRequests.assetId, reteachAsset), notInArray(lessonSessionExplanationRequests.lessonSessionId, [sessionId, r2.body.sessionId])));
 
     const detach = (sid: string) => db.transaction((tx: any) => jobs.cancelSessionRenderJobs(tx, { lessonSessionId: sid, keepProfileFingerprint: null, reason: "support_plan_changed" }));
-    assert.equal(await detach(sessionId), 1);
-    const [req] = await db
+    assert.equal(await detach(sessionId), 2);
+    const requests = await db
       .select()
       .from(lessonSessionExplanationRequests)
-      .where(and(eq(lessonSessionExplanationRequests.lessonSessionId, sessionId), eq(lessonSessionExplanationRequests.purpose, "reteach")));
-    assert.equal(req.status, "unavailable");
-    assert.equal(req.reasonCode, "support_plan_changed");
+      .where(eq(lessonSessionExplanationRequests.lessonSessionId, sessionId));
+    assert.deepEqual(requests.map((request: { purpose: string }) => request.purpose).sort(), ["preview", "reteach"]);
+    for (const request of requests) {
+      assert.equal(request.status, "unavailable");
+      assert.equal(request.reasonCode, "support_plan_changed");
+    }
     let [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, reteachAsset));
     assert.equal(job.status, "queued", "another session still wants the shared render");
-    assert.equal(await detach(r2.body.sessionId), 1);
+    assert.equal(await detach(r2.body.sessionId), 2);
     [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, reteachAsset));
     assert.equal(job.status, "cancelled", "nobody wants it any more: the unfinished render is cancelled");
     const g = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer/expanded?purpose=reteach&focusStepId=n6`);

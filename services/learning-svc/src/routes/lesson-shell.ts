@@ -513,7 +513,6 @@ import {
 } from "../services/lesson-script-generator.js";
 import { recordAuthoredFallback, recordContentVariantRefusal, recordLessonServe, recordLessonServingRefusal, recordParticipationAdvisory } from "../lib/metrics.js";
 import {
-  ensureExplainerForSession,
   explainerAdultRollupForSession,
   getExplainerForSession,
   lessonExplainersEnabledForTenant,
@@ -524,7 +523,7 @@ import {
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
-import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
+import { resolveServedShellOverviewCell, resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
 import { learnerEnrolledCourses } from "../services/course-enrollment.js";
 import {
   explainerEventRequestSchema,
@@ -532,12 +531,16 @@ import {
   type LessonExplainerDescriptor,
 } from "@aivo/lesson-media";
 import {
-  ensureExpandedExplanation,
   getExpandedExplanation,
   recordExpandedExplanationEvent,
   renderInfoFor,
 } from "../services/lesson-explanations.js";
-import { lessonExplainerOffer } from "../services/lesson-explainer-offer.js";
+import {
+  generatedExplainerLanguageUnsupported,
+  lessonExplainerOffer,
+  prepareSessionExplainerOffer,
+  type PreparedExplainerOffer,
+} from "../services/lesson-explainer-offer.js";
 import { readExplainerPresentationPreference } from "../services/explainer-presentation.js";
 import {
   LESSON_GENERATION_PAUSED_CODE,
@@ -674,6 +677,8 @@ export interface ShellSessionData {
     mode: "lesson" | "homework";
     templateId: string;
     lessonVersion: number;
+    /** Locale of the lesson content this session actually served. */
+    contentLocale?: string;
     composer: { name: string; version: string };
     selectionRationale: string;
     /**
@@ -1078,7 +1083,7 @@ async function readWelcomeExplainer(
   })) };
   const preference = await readExplainerPresentationPreference(db, input).catch(() => undefined);
   try {
-    const overview = await getExpandedExplanation(db, { ...input, purpose: "preview", focusStepId: null });
+    const overview = await getExpandedExplanation(db, { ...input, purpose: "preview", focusStepId: null, offerOnly: true });
     return lessonExplainerOffer(readyPreview, overview, { ...input, preference });
   } catch (err) {
     learningRouteLog.logger.warn({ event: "lesson_overview.fetch_failed", err }, "overview unavailable on read");
@@ -3336,16 +3341,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // Resumed sessions keep their explainer reachable (watch-again /
         // I'm-stuck support) but the client never re-offers a settled gate —
         // the server ledger inside the descriptor carries that state.
-        let resumedExplainer: LessonExplainerDescriptor | null = null;
+        let resumedOffer: PreparedExplainerOffer = {};
         if (await lessonExplainersEnabledForTenant(db, tenantId)) {
           try {
-            resumedExplainer = await readWelcomeExplainer(db, {
-              lessonSessionId: row.id,
-              tenantId,
-              learnerId,
-              visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
-              pacingSupport: resumed.adaptation.pacing === "slow" || Boolean(resumed.renderProfile?.chunking),
-            });
+            const generated = row.contentSource === "generated" || row.contentSource === "generated_reviewed";
+            const locale = resumed.contentLocale ?? (generated ? (await resolveServedShellOverviewCell(db, row))?.locale : undefined);
+            if (generated && generatedExplainerLanguageUnsupported(locale)) {
+              resumedOffer = { explainerUnavailableReason: "language_unsupported" };
+            } else {
+              const explainer = await readWelcomeExplainer(db, {
+                lessonSessionId: row.id,
+                tenantId,
+                learnerId,
+                visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
+                pacingSupport: resumed.adaptation.pacing === "slow" || Boolean(resumed.renderProfile?.chunking),
+              });
+              if (explainer) resumedOffer = { explainer };
+            }
           } catch (err) {
             learningRouteLog.logger.warn({ event: "lesson_explainer.resume_fetch_failed", err }, "explainer fetch failed on resume (non-fatal)");
           }
@@ -3377,7 +3389,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : { serving: true, quarantined: false },
           // The session comes back the way the learner left it (D1).
           ...(resumed.state.responseMethod ? { responseMethod: resumed.state.responseMethod } : {}),
-          ...(resumedExplainer ? { explainer: resumedExplainer } : {}),
+          ...resumedOffer,
           // R5: the CURRENT governing revision is reconciled before new
           // scored work; a changed revision is reported with the required
           // accommodations now in force (saved work is kept).
@@ -4344,6 +4356,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
 
+      const lessonHistoryFor = (skillId: string | undefined, enrolledBand: string) =>
+        readLessonLearnerHistory(db, {
+          tenantId,
+          learnerId,
+          subject: identity.subject,
+          enrolledBand,
+          fallbackMastery: reserveAssumeMastered.length === 0
+            ? generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId })
+            : undefined,
+        });
+
       // ---- BX03 item 7: open-topic serve --------------------------------
       // Any subject the learner presents gets a lesson: generated on demand
       // through the SAME generator and per-request gates, served as
@@ -4363,17 +4386,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .where(
             and(
               eq(lessonSessions.learnerId, learnerId),
-      const lessonHistoryFor = (skillId: string | undefined, enrolledBand: string) =>
-        readLessonLearnerHistory(db, {
-          tenantId,
-          learnerId,
-          subject: identity.subject,
-          enrolledBand,
-          fallbackMastery: reserveAssumeMastered.length === 0
-            ? generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId })
-            : undefined,
-        });
-
               gte(lessonSessions.startedAt, midnightUtc),
               sql`${lessonSessions.sessionData} -> 'lessonShell' -> 'openTopic' IS NOT NULL`,
             ),
@@ -4387,6 +4399,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
         const slug = openTopicSlug(openTopicText);
+        const openHistory = await lessonHistoryFor(undefined, adaptivePlan.targets.gradeTarget);
         const openCell = {
           tutorSlug,
           subject: identity.subject,
@@ -4406,7 +4419,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           instructionContract: null,
           pinnedSources: [],
           readingDemand: adaptivePlan.accessPlan.readingDemand,
-        const openHistory = await lessonHistoryFor(undefined, adaptivePlan.targets.gradeTarget);
+          learnerHistory: openHistory,
+          masteryTrend: openHistory?.masteryTrend,
           brainContext: {
             learner_id: learnerId,
             tenant_id: tenantId,
@@ -4426,8 +4440,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learningRouteLog.logger.warn(
             // Never the slug: it is the learner's typed topic, lowercased.
             { event: "open_topic_unavailable", learnerId, tutorSlug, reason },
-          learnerHistory: openHistory,
-          masteryTrend: openHistory?.masteryTrend,
             "open-topic lesson could not be generated",
           );
           return reply.code(503).send({
@@ -4780,6 +4792,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             cellDecision.readinessV2.inventory === "certified"
           ) {
             const nextSkill = adaptivePlan.skill;
+            const learnerHistory = await lessonHistoryFor(nextSkill.skillId, adaptivePlan.targets.gradeTarget);
             const emptyCell = {
               tutorSlug,
               subject: identity.subject,
@@ -4799,7 +4812,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               brainContext: {
                 learner_id: learnerId,
                 tenant_id: tenantId,
-            const learnerHistory = await lessonHistoryFor(nextSkill.skillId, adaptivePlan.targets.gradeTarget);
                 access_plan: adaptivePlan.accessPlan,
               },
               learnerHistory,
@@ -6441,6 +6453,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         mode,
         templateId: composed.templateId,
         lessonVersion: composed.lessonVersion,
+        contentLocale: servedContentLocale,
         composer: composed.composer,
         selectionRationale: selection.context.rationale,
         instructionContractDigest: instructionContract?.digest ?? null,
@@ -7054,30 +7067,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
     }
 
-    // ---- Personalized Lesson Explainer (ADR 0017): best-effort, additive.
-    // Composed from the EXACT served lesson + the learner-safe render
-    // profile; any failure attaches nothing and the lesson serves as
-    // before. Never a step, never blocking, never mastery-coupled.
-    let explainer: LessonExplainerDescriptor | null = null;
+    // Compose against the exact served lesson. An unavailable explainer never
+    // changes whether the learner may start the lesson.
+    let preparedExplainer: PreparedExplainerOffer = {};
     if (await lessonExplainersEnabledForTenant(db, tenantId)) {
       try {
-        // Composition-relevant accessibility pref (design §19): audioFirst
-        // selects the described-narration variant. Stored canonical profile,
-        // best-effort read — absent row means the standard variant.
-        // A REQUIRED audio-description support selects it too (read above).
-        const audioDescriptionPreferred = describedVariant;
-        // GL-A2-4: the explainer's freshness contract is an EXACT SHA-256
-        // binding. Without a real content hash there is nothing truthful to
-        // bind an asset to, so the session gets no preview — the former
-        // `unhashed:<templateId>` sentinel could bind one composed variant's
-        // storyboard to every future variant of the template.
         if (!contentHash) {
           learningRouteLog.logger.warn(
             { event: "lesson_explainer.no_content_hash", templateId: composed.templateId },
             "lesson served without a content hash; explainer skipped (exact binding required)",
           );
         } else {
-          const previewInput = {
+          preparedExplainer = await prepareSessionExplainerOffer(db, {
             tenantId,
             learnerId,
             lessonSessionId: session.id,
@@ -7086,60 +7087,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonVersion: composed.lessonVersion,
             lessonContentHash: contentHash,
             overviewLevel: await resolveServedShellOverviewLevel(db, provenance),
+            generatedLesson: provenance.contentSource === "generated",
+            contentScope: instructionContract?.sources.authorizationScope === "tenant" ? `tenant:${tenantId}` : "global",
             renderProfile: servedRenderProfile,
             pacing: adaptation.pacing,
-            // Storyboard composition is English-only; passing the SERVED
-            // locale keeps the asset row's locale column truthful about the
-            // language of the narration it stores.
             locale: servedContentLocale,
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
-            accessibility: { audioDescriptionPreferred },
+            accessibility: { audioDescriptionPreferred: describedVariant },
+            pacingSupport: adaptation.pacing === "slow" || Boolean(servedRenderProfile.chunking),
+            preference: await readExplainerPresentationPreference(db, {
+              lessonSessionId: session.id, tenantId, learnerId,
+            }).catch(() => undefined),
             log: learningRouteLog.logger,
-          };
-          explainer = await ensureExplainerForSession(db, previewInput);
-          // Video mode: request the shared render (async; the lesson never
-          // waits) and report its honest state beside the storyboard.
-          if (explainer?.status === "ready") {
-            const preview = { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: session.id, assetId: explainer.explainerId, tenantId, request: true })) };
-            let overview: ExpandedExplainerDescriptor | null = null;
-            try {
-              if (/^en(?:-|$)/i.test(servedContentLocale)) {
-                const scope = instructionContract?.sources.authorizationScope;
-                overview = await ensureExpandedExplanation(db, {
-                  ...previewInput,
-                  purpose: "preview",
-                  focusStepId: null,
-                  alreadyExposedStepIds: [],
-                  contentScope: scope === "tenant" ? `tenant:${tenantId}` : "global",
-                  audioDescriptionPreferred,
-                });
-                if (!(await applyExpandedExplanationExposure(db, session.id, overview))) overview = null;
-              }
-            } catch (err) {
-              learningRouteLog.logger.warn({ event: "lesson_overview.prepare_failed", err }, "overview unavailable on prepare");
-              overview = null;
-            }
-            explainer = lessonExplainerOffer(preview, overview, {
-              pacingSupport: adaptation.pacing === "slow" || Boolean(servedRenderProfile.chunking),
-              preference: await readExplainerPresentationPreference(db, {
-                lessonSessionId: session.id, tenantId, learnerId,
-              }).catch(() => undefined),
-            });
-          }
+          });
         }
       } catch (err) {
-        learningRouteLog.logger.warn({ event: "lesson_explainer.ensure_failed", err }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
+        learningRouteLog.logger.warn({ event: "lesson_explainer.ensure_failed", err }, "lesson served without an explainer");
       }
     }
 
     // The readiness verdict was taken with the explainer PLANNED; when the
     // descriptor did not attach (compose failure, retired cell) the media
     // supports are re-judged on what was actually served.
-    if (Boolean(explainer) !== explainerPlanned) {
+    if (Boolean(preparedExplainer.explainer) !== explainerPlanned) {
       supportReadiness = reevaluateReadiness({
         supports: taskSupports.supports,
         renderProfile: servedRenderProfile,
-        explainerServed: Boolean(explainer),
+        explainerServed: Boolean(preparedExplainer.explainer),
         describedVariant,
         clientCapabilities,
         adultAttestations,
@@ -7295,7 +7269,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // not an authored lesson.
       servedStage: servedStageKind(mode),
       ...(provenance.fallbackReason ? { fallbackReason: provenance.fallbackReason } : {}),
-      ...(explainer ? { explainer } : {}),
+      ...preparedExplainer,
       // Child-Profile Adaptive Teaching pack: qualification label (adult /
       // operator data), the governing-profile outcome, the concept request
       // with its code-renderable diagrams, and the adaptive plan version.
@@ -8722,14 +8696,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         await answerFaultPoint("after_verdict_event");
 
-        // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
-        // support ladder: `scaffold_applied · auto hint`), logged distinctly from
-        // the solve-together scaffold above.
-        if (outcome.result === "incorrect" && outcome.revealHint) {
-          // scored-lesson/v1: when the wrong answer named a misconception the
-          // reply was written for it; the id is recorded with the scaffold so
-          // adult surfaces and the next plan can read what the answer showed.
-          const misconceptionId = (outcome as { misconceptionId?: string }).misconceptionId;
         const observedMisconception = subjectCheck?.misconceptionCode ??
           ("misconceptionId" in outcome ? outcome.misconceptionId : null);
         if (outcome.result === "incorrect" && observedMisconception && !practice &&
@@ -8748,6 +8714,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
         }
 
+        // Miss #1: the ladder auto-reveals hint 1 — that IS a scaffold (design §3
+        // support ladder: `scaffold_applied · auto hint`), logged distinctly from
+        // the solve-together scaffold above.
+        if (outcome.result === "incorrect" && outcome.revealHint) {
+          // scored-lesson/v1: when the wrong answer named a misconception the
+          // reply was written for it; the id is recorded with the scaffold so
+          // adult surfaces and the next plan can read what the answer showed.
+          const misconceptionId = (outcome as { misconceptionId?: string }).misconceptionId;
           await recordShellEventStrict(tx, {
             ...scope,
             eventType: "scaffold_applied", stepId: step.id, clientEventId: `${attemptKey}${ATTEMPT_EVENT_SUFFIXES.scaffold}`,
@@ -9798,6 +9772,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { explainer: null };
     const shellData = shellOf(row);
     try {
+      if (shellData && (row.contentSource === "generated" || row.contentSource === "generated_reviewed")) {
+        const locale = shellData.contentLocale ?? (await resolveServedShellOverviewCell(db, row))?.locale;
+        if (generatedExplainerLanguageUnsupported(locale)) {
+          return { explainer: null, explainerUnavailableReason: "language_unsupported" };
+        }
+      }
       const explainer = await readWelcomeExplainer(db, {
         lessonSessionId: sessionId,
         tenantId: access.tenantId,

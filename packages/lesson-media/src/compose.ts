@@ -210,6 +210,7 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
     lesson.steps.find((s) => s.kind === "guided" && (s.choices ?? []).some((c) => c.correct)) ??
     lesson.steps.find((s) => s.kind === "mcq" && (s.choices ?? []).some((c) => c.correct));
   const codeStep = lesson.steps.find((s) => s.kind === "order" && s.runLine && s.visual === undefined);
+  const demonstration = lesson.steps.find((s) => s.kind === "demonstration");
 
   const drafts: SceneDraft[] = [];
 
@@ -361,6 +362,18 @@ export function composeExplainerScript(input: ComposeExplainerInput): ExplainerS
       motionLevel: "standard",
       accessibilityDescription: `Code blocks light up one at a time, in the order they run.`,
       lessonFactRefs: [ref],
+    });
+  } else if (demonstration) {
+    // Studio demonstrations are already-served material without an attached task or key.
+    drafts.push({
+      id: "sc-worked",
+      kind: "worked_example",
+      label: "Look at an example",
+      texts: [demonstration.prompt, ...(demonstration.chunks ?? [])],
+      onScreenText: [],
+      motionLevel: "gentle",
+      accessibilityDescription: "The tutor reads an example from the lesson material.",
+      lessonFactRefs: [`steps[${lesson.steps.indexOf(demonstration)}]`],
     });
   } else {
     throw new ExplainerComposeError(

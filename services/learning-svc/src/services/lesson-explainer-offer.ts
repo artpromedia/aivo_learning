@@ -2,8 +2,59 @@ import type { ExplainerPresentationPreference } from "@aivo/aivo-intelligence-co
 import type {
   ExpandedExplainerDescriptor,
   ExplainerOfferFallbackReason,
+  ExplainerUnavailableReason,
   LessonExplainerDescriptor,
 } from "@aivo/lesson-media";
+import { ensureExpandedExplanation, expandedExplanationOffer, renderInfoFor } from "./lesson-explanations.js";
+import { ensureExplainerForSession, type EnsureExplainerArgs } from "./lesson-explainer.js";
+
+export function generatedExplainerLanguageUnsupported(locale: string | null | undefined): boolean {
+  return !/^en(?:-[a-z0-9]{2,8})*$/i.test(locale?.trim() ?? "");
+}
+
+export interface PreparedExplainerOffer {
+  explainer?: LessonExplainerDescriptor;
+  explainerUnavailableReason?: ExplainerUnavailableReason;
+}
+
+/** The preview and full overview use the same session ledgers on both lesson surfaces. */
+export async function prepareSessionExplainerOffer(
+  db: any,
+  input: EnsureExplainerArgs & {
+    generatedLesson: boolean;
+    pacingSupport: boolean;
+    preference?: ExplainerPresentationPreference;
+  },
+): Promise<PreparedExplainerOffer> {
+  if (input.generatedLesson && generatedExplainerLanguageUnsupported(input.locale)) {
+    return { explainerUnavailableReason: "language_unsupported" };
+  }
+  const descriptor = await ensureExplainerForSession(db, input);
+  if (!descriptor) return {};
+  if (descriptor.status !== "ready") return { explainer: descriptor };
+
+  const preview = { ...descriptor, ...(await renderInfoFor(db, {
+    lessonSessionId: input.lessonSessionId,
+    assetId: descriptor.explainerId,
+    tenantId: input.tenantId,
+    request: true,
+  })) };
+  let overview: ExpandedExplainerDescriptor | null = null;
+  try {
+    const candidate = await ensureExpandedExplanation(db, {
+      ...input,
+      purpose: "preview",
+      focusStepId: null,
+      alreadyExposedStepIds: [],
+      contentScope: input.contentScope ?? "global",
+      audioDescriptionPreferred: Boolean(input.accessibility?.audioDescriptionPreferred),
+    });
+    overview = expandedExplanationOffer(candidate);
+  } catch (err) {
+    input.log.warn({ event: "lesson_overview.prepare_failed", err }, "overview unavailable on prepare");
+  }
+  return { explainer: lessonExplainerOffer(preview, overview, input) };
+}
 
 export function lessonExplainerOffer(
   preview: LessonExplainerDescriptor,

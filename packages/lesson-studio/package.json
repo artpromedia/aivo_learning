@@ -33,6 +33,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/lesson-media": "workspace:*",
     "@aivo/lesson-shell": "workspace:*",
     "zod": "^3.25.76"
   },

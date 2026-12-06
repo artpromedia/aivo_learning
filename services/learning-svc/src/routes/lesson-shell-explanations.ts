@@ -19,7 +19,7 @@
  *     content of another tenant are refused. No raw storage URL ever leaves.
  */
 import type { FastifyInstance } from "fastify";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, or, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   learnerAccessibilityPrefs,
@@ -36,7 +36,8 @@ import { requireLearnerRelationshipAccess } from "../lib/learning-experience.js"
 import { READ_RELS } from "../services/projects/access.js";
 import { lessonExplainersEnabledForTenant } from "../services/lesson-explainer.js";
 import { ensureExpandedExplanation, getExpandedExplanation } from "../services/lesson-explanations.js";
-import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
+import { resolveServedShellOverviewCell } from "../services/lesson-overview-level.js";
+import { generatedExplainerLanguageUnsupported } from "../services/lesson-explainer-offer.js";
 import { defaultExplainerMediaStorage } from "../services/explainer-media-storage.js";
 import { requiredKeysOf } from "../services/support-delivery.js";
 import { applyExpandedExplanationExposure, shellOf } from "./lesson-shell.js";
@@ -97,6 +98,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { expanded: null, reason: "feature_off" };
     if (!row.contentHash) return { expanded: null, reason: "no_content_hash" };
+    const cell = await resolveServedShellOverviewCell(db, row);
+    const locale = shell.contentLocale ?? cell?.locale;
+    if ((row.contentSource === "generated" || row.contentSource === "generated_reviewed") && generatedExplainerLanguageUnsupported(locale)) {
+      return { expanded: null, reason: "language_unsupported" };
+    }
     if (focusStepId && !shell.lesson.steps.some((s) => s.id === focusStepId)) {
       return reply.code(404).send({ error: "unknown_step", code: "unknown_step", stepId: focusStepId });
     }
@@ -130,7 +136,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
       lessonTemplateId: shell.templateId,
       lessonVersion: shell.lessonVersion,
       lessonContentHash: row.contentHash,
-      overviewLevel: await resolveServedShellOverviewLevel(db, row),
+      overviewLevel: cell?.level,
+      locale,
       renderProfile: shell.renderProfile,
       pacing: shell.adaptation.pacing,
       tutor: { slug: shell.tutorSlug, name: getTutorShell(shell.tutorSlug)?.name ?? shell.tutorSlug, emoji: getTutorShell(shell.tutorSlug)?.emoji ?? "" },
@@ -174,6 +181,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (!access) return;
     // Discovery release: no lesson explainer before discovery is complete.
     if (await holdUntilDiscoveryReleased(db, reply, access.tenantId, row.learnerId)) return;
+    const shell = shellOf(row);
+    if (shell && (row.contentSource === "generated" || row.contentSource === "generated_reviewed")) {
+      const locale = shell.contentLocale ?? (await resolveServedShellOverviewCell(db, row))?.locale;
+      if (generatedExplainerLanguageUnsupported(locale)) return { expanded: null, reason: "language_unsupported" };
+    }
     const expanded = await getExpandedExplanation(db, { lessonSessionId: sessionId, tenantId: access.tenantId, purpose, focusStepId: q.focusStepId ?? null });
     return { expanded };
   });
@@ -225,7 +237,12 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
             and(
               eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
               eq(lessonSessionExplanationRequests.assetId, rendition.assetId),
+              eq(lessonSessionExplanationRequests.tenantId, access.tenantId),
               eq(lessonSessionExplanationRequests.status, "ready"),
+              or(
+                isNotNull(lessonSessionExplanationRequests.exposureAppliedAt),
+                sql`jsonb_array_length(${lessonSessionExplanationRequests.narratedStepIds}) = 0`,
+              ),
             ),
           )
           .limit(1);

@@ -31,11 +31,12 @@ import {
   explainerProfileClass,
   EXPANDED_EXPLAINER_SCHEMA_VERSION,
   type ExpandedExplainerDescriptor,
+  type ExpandedLessonSource,
   type ExplainerRenderInfo,
   type ExplainerRendition,
   type ExplanationPurpose,
 } from "@aivo/lesson-media";
-import { explanationExtensionFor, type Lesson, type RenderProfile } from "@aivo/lesson-shell";
+import { explanationExtensionFor, type RenderProfile } from "@aivo/lesson-shell";
 import { explanationExtensionPayload } from "./content-review/registry.js";
 import { effectiveReviewStatus } from "./content-review/status.js";
 import { stableDigest } from "../lib/learning-experience.js";
@@ -187,7 +188,7 @@ export interface EnsureExpandedArgs {
   tenantId: string;
   learnerId: string;
   lessonSessionId: string;
-  lesson: Lesson;
+  lesson: ExpandedLessonSource;
   lessonTemplateId: string;
   lessonVersion: number;
   lessonContentHash: string;
@@ -475,9 +476,21 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
 }
 
 /** Read the session's current request for a purpose (resume / poll for render). */
+export function expandedExplanationOffer(
+  descriptor: ExpandedExplainerDescriptor,
+): ExpandedExplainerDescriptor {
+  if (!descriptor.narratedStepIds?.length) return descriptor;
+  const { script: _script, transcript: _transcript, keyIdeas: _keyIdeas, media: _media,
+    narratedStepIds: _narratedStepIds, sections: _sections, ...offer } = descriptor;
+  return { ...offer, requiresRequest: true };
+}
+
 export async function getExpandedExplanation(
   db: any,
-  args: { lessonSessionId: string; tenantId: string; purpose: ExplanationPurpose; focusStepId: string | null; env?: EnvSource },
+  args: {
+    lessonSessionId: string; tenantId: string; purpose: ExplanationPurpose;
+    focusStepId: string | null; env?: EnvSource; offerOnly?: boolean;
+  },
 ): Promise<ExpandedExplainerDescriptor | null> {
   const [row] = await db
     .select()
@@ -510,7 +523,8 @@ export async function getExpandedExplanation(
     return { ...base, lessonTemplateId: asset?.lessonTemplateId ?? "", lessonVersion: asset?.lessonVersion ?? 0, status: "unavailable", reasonCode: "asset_retired" };
   }
   const script = parsed.data;
-  if (script.narratedStepIds.length > 0 && !row.exposureAppliedAt) {
+  const needsExposure = script.narratedStepIds.length > 0 && !row.exposureAppliedAt;
+  if (needsExposure && !args.offerOnly) {
     return { ...base, lessonTemplateId: asset.lessonTemplateId, lessonVersion: asset.lessonVersion, status: "unavailable", reasonCode: "exposure_pending" };
   }
   const media = await renderInfoFor(db, { lessonSessionId: args.lessonSessionId, assetId: asset.id, tenantId: args.tenantId, request: false, env: args.env });
@@ -532,7 +546,7 @@ export async function getExpandedExplanation(
       }
     }
   }
-  return {
+  const descriptor: ExpandedExplainerDescriptor = {
     ...base,
     lessonTemplateId: asset.lessonTemplateId,
     lessonVersion: asset.lessonVersion,
@@ -548,6 +562,7 @@ export async function getExpandedExplanation(
     narratedStepIds: script.narratedStepIds,
     ...media,
   };
+  return needsExposure ? expandedExplanationOffer(descriptor) : descriptor;
 }
 
 const LEDGER_TYPES: Record<string, "played" | "progress" | "completed" | "skipped" | "replayed"> = {

@@ -3354,6 +3354,13 @@
       "when": 1795564800042,
       "tag": "0479_explainer_ahead_of_time_origin",
       "breakpoints": true
+    },
+    {
+      "idx": 479,
+      "version": "7",
+      "when": 1795564800043,
+      "tag": "0480_offline_explainer_asset_kind",
+      "breakpoints": true
     }
   ]
 }

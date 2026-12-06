@@ -637,6 +637,7 @@ export interface StudioSessionData {
     generationId: string;
     /** The immutable generation winner's served level. Absent on older sessions. */
     overviewLevel?: OverviewLevelInput;
+    contentLocale?: string;
     stepOccurrences: string[];
     cursor: { stepIndex: number; complete: boolean };
     /** Per step occurrence: the learner-work/v1 ledger of the step (revision, digests, receipts, attempts). */
@@ -682,6 +683,7 @@ function studioProvenanceOf(ctx: StudioGenerationContext, candidate: StoredGener
     planAssets: resolved.plan.assets ?? {},
     profileRevision: resolved.plan.request.profileRevision,
     learnerContextFingerprint: resolved.server.learnerContextFingerprint,
+    contentLocale: studioLocaleCode(resolved.context.language),
     ...(overviewLevel ? { overviewLevel } : {}),
     ...(ctx.classGrounding ? { classGrounding: studioClassGroundingProvenance(ctx.classGrounding) } : {}),
   };
@@ -751,7 +753,8 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
   // CC4 (I1): the curriculum objective the assignment was made for, so the
   // teacher's objective coverage counts the Studio lesson (null: not a curriculum objective).
   const curriculum = await studioCurriculumColumns(tx, { tenantId: current.tenantId, learnerId: current.learnerId, objective });
-  const overviewLevel = readStoredOverviewLevel((winner.provenance as { overviewLevel?: unknown } | null)?.overviewLevel);
+  const provenance = winner.provenance as { overviewLevel?: unknown; contentLocale?: string } | null;
+  const overviewLevel = readStoredOverviewLevel(provenance?.overviewLevel);
   const sessionData: StudioSessionData = {
     format: LESSON_STUDIO_FORMAT,
     studio: {
@@ -759,6 +762,7 @@ async function bindAssignmentToGeneration(tx: any, ctx: StudioGenerationContext,
       assignmentRowId: current.id,
       generationId: winner.generationId,
       ...(overviewLevel ? { overviewLevel } : {}),
+      ...(provenance?.contentLocale ? { contentLocale: provenance.contentLocale } : {}),
       stepOccurrences: ctx.resolved.plan.stepOccurrences.slice(0, record.lesson.steps.length),
       cursor: { stepIndex: 0, complete: false },
       steps: {},
@@ -859,6 +863,7 @@ export interface StudioGenerationResult {
   evidence: StudioEvidenceCeiling[];
   lessonSessionId: string | null;
   overviewLevel: OverviewLevelInput | null;
+  contentLocale: string | null;
   published: boolean;
   calls: StudioAiCall[];
 }
@@ -900,13 +905,14 @@ export function createLessonStudioGenerationService() {
     const stored = row?.record as StoredGeneratedLesson;
     const evidence = ((row?.provenance as { evidence?: StudioEvidenceCeiling[] } | null)?.evidence ??
       stepEvidenceCeilings(input.assignment.plan as StudioPlanRecord, compiled.steps.map((s) => s.studio.tool))) as StudioEvidenceCeiling[];
-    const overviewLevel = readStoredOverviewLevel((row?.provenance as { overviewLevel?: unknown } | null)?.overviewLevel);
+    const provenance = row?.provenance as { overviewLevel?: unknown; contentLocale?: string } | null;
+    const overviewLevel = readStoredOverviewLevel(provenance?.overviewLevel);
     let lessonSessionId = ctx.lessonSessionId;
     if (!lessonSessionId || !ctx.published) {
       const [current] = await input.db.select({ lessonSessionId: lessonStudioAssignments.lessonSessionId }).from(lessonStudioAssignments).where(eq(lessonStudioAssignments.id, input.assignment.id)).limit(1);
       lessonSessionId = current?.lessonSessionId ?? lessonSessionId;
     }
-    return { compiled, stored, evidence, lessonSessionId, overviewLevel, published: ctx.published, calls: ctx.calls };
+    return { compiled, stored, evidence, lessonSessionId, overviewLevel, contentLocale: provenance?.contentLocale ?? null, published: ctx.published, calls: ctx.calls };
   }
 
   return { run };

@@ -406,6 +406,8 @@ export type ExplainerOfferFallbackReason =
   | "pacing_support"
   | "presentation_preference";
 
+export type ExplainerUnavailableReason = "language_unsupported";
+
 export interface LessonExplainerDescriptor {
   schemaVersion: ExplainerSchemaVersion;
   /** Opaque asset id — never enumerable, never a storage reference. */
@@ -476,6 +478,7 @@ export interface ExplainerScriptShape {
   tutorName: string;
   tutorEmoji: string;
   locale: string;
+  narrationPace?: "early_reader";
   targetDurationMs: number;
   totalDurationMs: number;
   scenes: ExplainerSceneShape[];
@@ -601,6 +604,8 @@ export interface ExpandedExplainerDescriptor {
   purpose: "preview" | "recap" | "reteach";
   /** ready | not_applicable (honest: too little reviewed content, never padded) | unavailable. */
   status: "ready" | "not_applicable" | "unavailable";
+  /** POST the expanded request before playing a preview that contains keyed examples. */
+  requiresRequest?: true;
   reasonCode?: string;
   /** Present when ready. Opaque asset id (events reference it). */
   explainerId?: string;

@@ -312,6 +312,34 @@ test("both explainer cells use the served generation's bands and share across le
   assert.equal(await resolveServedShellOverviewLevel(db, { contentSource: "authored_fallback", generatedScriptId: earlyGeneration.id }), null);
 });
 
+test("a non-English generated lesson cannot replay an English storyboard", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  const fam = await seedFamily();
+  const launch = await prepare(fam);
+  assert.equal(launch.status, 200);
+  assert.equal(launch.body.explainer.script.locale, "en");
+  const { lessonSessions } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const sessionId = launch.body.sessionId;
+  const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
+  // Reproduce a stored session whose served content locale differs from an
+  // English explainer previously attached by the legacy locale clamp.
+  await db.update(lessonSessions).set({
+    contentSource: "generated",
+    sessionData: { ...row.sessionData, lessonShell: { ...row.sessionData.lessonShell, contentLocale: "es" } },
+  }).where(eq(lessonSessions.id, sessionId));
+  const refetch = await getExplainer(fam, sessionId);
+  assert.deepEqual(refetch.body, { explainer: null, explainerUnavailableReason: "language_unsupported" });
+  const expanded = await app.inject({
+    method: "POST",
+    url: `/api/learning/lesson-shell/${sessionId}/explainer/expanded`,
+    headers: { authorization: `Bearer ${fam.parentToken}` },
+    payload: { purpose: "preview" },
+  });
+  assert.equal(expanded.statusCode, 200);
+  assert.deepEqual(expanded.json(), { expanded: null, reason: "language_unsupported" });
+});
+
 test("events are idempotent; skip and completion persist server-side; replay never regresses", { skip: SKIP }, async () => {
   process.env[FLAG] = "true";
   const fam = await seedFamily();

@@ -48,6 +48,7 @@ import { learningRouteLog } from "../lib/route-log.js";
 import { recordLessonServingRefusal } from "../lib/metrics.js";
 import { lessonServingDecision } from "../services/lesson-script-mode.js";
 import { lessonSequenceDocument } from "../services/generated-studio-wire.js";
+import { prepareStudioExplainer } from "../services/lesson-studio-explainer.js";
 import { readDiscoveryRelease, type DiscoveryRelease } from "../services/discovery-release.js";
 import type { StoredGeneratedLesson } from "../services/generated-studio-v1/index.js";
 import {
@@ -754,7 +755,20 @@ export function registerLessonStudioRoutes(app: FastifyInstance, db: any): void 
         outcome: reopen ? "reopened" : result.published ? "published" : "joined",
       },
     });
-    return reply.send(lessonSequenceDocumentSchema.parse(document));
+    try {
+      const explainer = await prepareStudioExplainer(db, {
+        tenantId: who.tenantId,
+        learnerId: who.learnerId,
+        tutorSlug: assignment.tutorSlug as TutorKey,
+        generation: result,
+        resolved: runPlan,
+        log: learningRouteLog.logger,
+      });
+      return reply.send(lessonSequenceDocumentSchema.parse({ ...document, ...explainer }));
+    } catch (err) {
+      learningRouteLog.logger.warn({ event: "lesson_studio.explainer_unavailable", err }, "Studio lesson served without an explainer");
+      return reply.send(lessonSequenceDocumentSchema.parse(document));
+    }
   });
 
   registerLessonStudioWorkRoutes(app, db);

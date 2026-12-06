@@ -1733,7 +1733,7 @@
         {
           "file": "tests/lesson-explainer.test.ts",
           "shard": 3,
-          "minCases": 13
+          "minCases": 14
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",
@@ -1883,7 +1883,7 @@
         {
           "file": "tests/ls3-studio-generation.integration.test.ts",
           "shard": 1,
-          "minCases": 13
+          "minCases": 14
         },
         {
           "file": "tests/ls3-studio-journey.integration.test.ts",
