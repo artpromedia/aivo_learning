@@ -4,6 +4,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["aacSyncState", "aac_sync_state", ["learner_id"], "review_required"],
   ["aacVocabulary", "aac_vocabulary", ["learner_id"], "review_required"],
   [
+    "aacVocabularyLocaleRepairs",
+    "aac_vocabulary_locale_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "accessBarrierEvents",
     "access_barrier_events",
     ["learner_id"],
@@ -349,6 +355,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ],
   ["deletionRequests", "deletion_requests", ["learner_id"], "review_required"],
   [
+    "disabilityCategoryRepairs",
+    "disability_category_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "districtAdminInvites",
     "district_admin_invites",
     ["learner_id"],
@@ -582,6 +594,18 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "learnerAdaptiveProfiles",
     "learner_adaptive_profiles",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerAdultAlertRecipients",
+    "learner_adult_alert_recipients",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "learnerAdultAlerts",
+    "learner_adult_alerts",
     ["learner_id"],
     "review_required",
   ],
@@ -1104,6 +1128,20 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Safeguarding (0477, DB-08): disclosure excerpts and the log of who read
+  // them. Retention is counsel's decision (D14).
+  [
+    "safetyDisclosureExcerptReads",
+    "safety_disclosure_excerpt_reads",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "safetyDisclosureExcerpts",
+    "safety_disclosure_excerpts",
+    ["learner_id"],
+    "review_required",
+  ],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
   // School support team (0429): family-svc's staff memberships, their notes
   // (scoped to the membership) and the membership audit trail. No family-svc
@@ -1200,6 +1238,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   [
     "spedLifecycleTransitions",
     "sped_lifecycle_transitions",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "spedMeasurementPlanRuleRepairs",
+    "sped_measurement_plan_rule_repairs",
     ["learner_id"],
     "review_required",
   ],

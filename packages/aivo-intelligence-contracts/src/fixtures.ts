@@ -1604,6 +1604,14 @@ export const curriculumSourceFallbackSignalMetadataFixture = {
   schoolEnrolled: false,
 } as const;
 
+import {
+  adultAlertFixture,
+  learnerPresentationFixture,
+  learnerSupportProfileFixture,
+  supportContextFixture,
+  trialRecordFixture,
+} from "./learner-support-fixtures.js";
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -1679,4 +1687,14 @@ export const CONTRACT_FIXTURES = {
   ObjectiveCoverageLearning: objectiveCoverageLearningFixture,
   ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataFixture,
   CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataFixture,
+  LearnerSupportProfile: learnerSupportProfileFixture,
+  LearnerPresentation: learnerPresentationFixture,
+  SupportContext: supportContextFixture,
+  TrialRecord: trialRecordFixture,
+  AdultAlert: adultAlertFixture,
 } as const;
+
+export * from "./learner-support-fixtures.js";
+export * from "./learner-support-parity.js";
+export * from "./learner-safety-fixtures.js";
+export * from "./learner-safety-lexicon-file.js";

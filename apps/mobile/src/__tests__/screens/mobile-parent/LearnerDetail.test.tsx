@@ -10,7 +10,7 @@ const mockNavigate = jest.fn();
 const mockListLearners = jest.fn();
 const mockSetLearnerPin = jest.fn();
 const mockRememberFamily = jest.fn(async () => {});
-let mockRole: "parent" | "teacher" = "parent";
+let mockRole: "parent" | "teacher" | "therapist" = "parent";
 let mockDetail = { kind: "learner", id: "learner-1", title: "Maya R." };
 jest.mock("@mobile/shared", () => ({
   ...jest.requireActual("@mobile/shared"),
@@ -181,6 +181,21 @@ test("E2E-02: a teacher's homework tab does not show the parent's Homework Helpe
   render(<LearnerDetail />);
   fireEvent.press(screen.getByTestId("learner-detail-tab-homework"));
   expect(screen.queryByTestId("learner-detail-helper-status")).toBeNull();
+});
+
+test.each([
+  ["parent", true],
+  ["therapist", true],
+  ["teacher", false],
+] as const)("RT-04: a %s sees (%s) the learner's recent Feelings check-ins on the overview", (role, shown) => {
+  mockRole = role;
+  mockUseData.mockImplementation((_load, _deps, initial) => ({
+    status: "success", reload,
+    data: initial === undefined ? { id: "learner-1", firstName: "Maya", lastName: "R.", status: "active" } : initial,
+  }));
+  render(<LearnerDetail />);
+  if (shown) expect(screen.getByTestId("learner-detail-feelings")).toBeTruthy();
+  else expect(screen.queryByTestId("learner-detail-feelings")).toBeNull();
 });
 
 test("RT-26: a parent can set or reset the learner's PIN from LearnerDetail with entry v2 off, and the picker memory refreshes", async () => {

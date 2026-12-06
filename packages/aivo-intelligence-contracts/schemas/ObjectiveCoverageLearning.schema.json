@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.7.0/ObjectiveCoverageLearning.schema.json",
-  "contractVersion": "1.7.0",
+  "$id": "https://contracts.aivolearning.com/1.8.0/ObjectiveCoverageLearning.schema.json",
+  "contractVersion": "1.8.0",
   "$ref": "#/definitions/ObjectiveCoverageLearning",
   "definitions": {
     "ObjectiveCoverageLearning": {

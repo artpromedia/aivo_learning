@@ -198,3 +198,14 @@ export * from "./district-launch.js";
 
 export * from "./recovery-phone.js";
 export * from "./community-facilitator.js";
+
+// Special-needs fix (CC9): adult alerts and who was told (DB-07, 0476).
+export * from "./learner-adult-alerts.js";
+// Special-needs fix (CC9): safeguarding contacts, disclosure excerpts and their read log (DB-08, 0477).
+export * from "./safeguarding.js";
+// Special-needs fix (CC9): backup of draft plans moved to canonical decision rules (DB-01, 0478).
+export * from "./sped-measurement-plan-rule-repairs.js";
+// Special-needs fix (CC9): backup of English core AAC rows removed from non-English boards (DB-02, 0479).
+export * from "./aac-vocabulary-locale-repairs.js";
+// Special-needs fix (CC9): backup of disability categories respelled to the federal-baseline name (DB-15, 0480).
+export * from "./disability-category-repairs.js";

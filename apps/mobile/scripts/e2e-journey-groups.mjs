@@ -213,6 +213,13 @@ export const JOURNEY_GROUPS = {
       "deeplink-learner-quiz-cold",
       "deeplink-learner-quiz-cold-scheme",
       "deeplink-learner-quiz-warm",
+      // RT-13 (unscheduled, written not run): submits quiz.assigned_unsubmitted,
+      // a learner.alpha.progress write, so it belongs after the quiz link checks
+      // above, which need the quiz unsubmitted.
+      "learner-quiz-take-submit",
+      // RT-04 (unscheduled, written not run): one append-only Feelings check-in
+      // as learner alpha; no fixture domain resets or reads it.
+      "learner-special-needs-feelings",
       "deeplink-stage-homework-mode",
       "offline-resume",
       "persona-s8-reserve",

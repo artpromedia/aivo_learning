@@ -16,6 +16,28 @@
 /**
  * Semantic version of the frozen contract set. Additive changes bump minor.
  *
+ * 1.8.0 (additive, learner support — docs/release/special-needs-fix/
+ * COORDINATION.md, "Contracts"): LearnerSupportProfile (the multi-axis
+ * profile that replaces the functioning ladder at runtime, decision D1),
+ * THE rules `presentationFor`, `academicTargetFor` and `subjectsAndTutorsFor`,
+ * the `support_context` generation block (SupportContext), TrialRecord,
+ * AdultAlert, the closed vocabularies they use (communication modes, access
+ * inputs, regulation triggers and supports, early communication stages,
+ * content topics, reported categories, support tokens), and the learner
+ * safety categories. `DomainPlacement` and the access-plan response modes
+ * move here as their one definition; @aivo/pedagogy re-exports them
+ * unchanged. The learner safety screen is learner-safety-route/2 (CC12): a
+ * category on every routed result, one English and Spanish lexicon with
+ * word boundaries shared with the Python copy through
+ * fixtures/learner-safety-lexicon.json, replies that never claim an adult
+ * was told, and crisis resources only from verified rows. Its result gains
+ * fields and its replies change; the version 1 pattern and reply stay
+ * exported, deprecated, until their last callers move. AdultAlert's reasons
+ * include `need_help` and `pin_help`, which the learner surface already sent,
+ * and its recipients include the school `counselor`, whom D14 tells about
+ * suicide and self-harm in a school context.
+ * Every 1.7.0 shape is unchanged.
+ *
  * 1.7.0 (additive, BK-F3 placement areas — docs/assessment/four-area-discovery/
  * bk-f3-discovery-areas-design.md): family-learning-profile/2.1 = 2.0 plus
  * `placementAreas` (one row per reported subject: the five Discovery subjects
@@ -42,7 +64,7 @@
  * additions (instructional targets, holiday plans, curriculum authority,
  * brain state commands) that shipped on main first.
  */
-export const CONTRACT_VERSION = "1.7.0" as const;
+export const CONTRACT_VERSION = "1.8.0" as const;
 
 /** Stable identifier used in manifests, receipts, and event envelopes. */
 export const CONTRACT_ID = "aivo-intelligence-contracts" as const;

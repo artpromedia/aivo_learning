@@ -1,0 +1,784 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.8.0/LearnerSupportProfile.schema.json",
+  "contractVersion": "1.8.0",
+  "$ref": "#/definitions/LearnerSupportProfile",
+  "definitions": {
+    "LearnerSupportProfile": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "learnerId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "communication": {
+          "type": "object",
+          "properties": {
+            "expressive": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "speech",
+                  "speech_limited",
+                  "aac_symbols",
+                  "aac_text",
+                  "sign",
+                  "tactile",
+                  "typing",
+                  "gesture",
+                  "pre_intentional"
+                ]
+              },
+              "minItems": 1
+            },
+            "primary": {
+              "type": "string",
+              "enum": [
+                "speech",
+                "speech_limited",
+                "aac_symbols",
+                "aac_text",
+                "sign",
+                "tactile",
+                "typing",
+                "gesture",
+                "pre_intentional"
+              ]
+            },
+            "aac": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "system": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "symbolSet": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "gridSize": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "exclusiveMinimum": 0
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "vocabularyRef": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "system",
+                    "symbolSet",
+                    "gridSize",
+                    "vocabularyRef"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signLanguage": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "receptive": {
+              "type": "string",
+              "enum": [
+                "age_typical",
+                "needs_visual_support",
+                "needs_simplified_language",
+                "unknown"
+              ]
+            },
+            "communicationLocale": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "speechOptional": {
+              "type": "boolean"
+            },
+            "speechIntelligibilitySupport": {
+              "type": "boolean"
+            },
+            "fluencySupport": {
+              "type": "boolean"
+            },
+            "vocalTics": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "expressive",
+            "primary",
+            "aac",
+            "signLanguage",
+            "receptive",
+            "communicationLocale",
+            "speechOptional",
+            "speechIntelligibilitySupport",
+            "fluencySupport",
+            "vocalTics"
+          ],
+          "additionalProperties": false
+        },
+        "access": {
+          "type": "object",
+          "properties": {
+            "inputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "touch",
+                  "mouse",
+                  "keyboard",
+                  "switch_1",
+                  "switch_2",
+                  "eye_gaze",
+                  "head_pointer",
+                  "partner_assisted"
+                ]
+              },
+              "minItems": 1
+            },
+            "primary": {
+              "type": "string",
+              "enum": [
+                "touch",
+                "mouse",
+                "keyboard",
+                "switch_1",
+                "switch_2",
+                "eye_gaze",
+                "head_pointer",
+                "partner_assisted"
+              ]
+            },
+            "scanDelayMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "dwellMs": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "minTargetPx": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "confirmBeforeSubmit": {
+              "type": "boolean"
+            },
+            "oneHanded": {
+              "type": "boolean"
+            },
+            "reviewAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "inputs",
+            "primary",
+            "scanDelayMs",
+            "dwellMs",
+            "minTargetPx",
+            "confirmBeforeSubmit",
+            "oneHanded",
+            "reviewAt"
+          ],
+          "additionalProperties": false
+        },
+        "sensory": {
+          "type": "object",
+          "properties": {
+            "vision": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "low_vision",
+                "blind",
+                "cortical_visual_impairment",
+                "unknown"
+              ]
+            },
+            "hearing": {
+              "type": "string",
+              "enum": [
+                "typical",
+                "hard_of_hearing",
+                "deaf",
+                "unknown"
+              ]
+            },
+            "sensitivities": {
+              "type": "object",
+              "properties": {
+                "visual": {
+                  "type": "string",
+                  "enum": [
+                    "typical",
+                    "hyper",
+                    "hypo",
+                    "mixed",
+                    "unknown"
+                  ]
+                },
+                "auditory": {
+                  "type": "string",
+                  "enum": [
+                    "typical",
+                    "hyper",
+                    "hypo",
+                    "mixed",
+                    "unknown"
+                  ]
+                },
+                "tactile": {
+                  "type": "string",
+                  "enum": [
+                    "typical",
+                    "hyper",
+                    "hypo",
+                    "mixed",
+                    "unknown"
+                  ]
+                },
+                "vestibular": {
+                  "type": "string",
+                  "enum": [
+                    "typical",
+                    "hyper",
+                    "hypo",
+                    "mixed",
+                    "unknown"
+                  ]
+                },
+                "proprioceptive": {
+                  "type": "string",
+                  "enum": [
+                    "typical",
+                    "hyper",
+                    "hypo",
+                    "mixed",
+                    "unknown"
+                  ]
+                }
+              },
+              "required": [
+                "visual",
+                "auditory",
+                "tactile",
+                "vestibular",
+                "proprioceptive"
+              ],
+              "additionalProperties": false
+            },
+            "photosensitive": {
+              "type": "boolean"
+            },
+            "lowStimulation": {
+              "type": "boolean"
+            },
+            "tactileOutput": {
+              "type": "boolean"
+            },
+            "readAloudRate": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "vision",
+            "hearing",
+            "sensitivities",
+            "photosensitive",
+            "lowStimulation",
+            "tactileOutput",
+            "readAloudRate"
+          ],
+          "additionalProperties": false
+        },
+        "regulation": {
+          "type": "object",
+          "properties": {
+            "triggers": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "loud_sound",
+                  "bright_light",
+                  "crowded_screen",
+                  "time_pressure",
+                  "unexpected_change",
+                  "errors",
+                  "waiting",
+                  "transitions",
+                  "direct_demands"
+                ]
+              }
+            },
+            "supports": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "movement_break",
+                  "calm_space",
+                  "visual_timer",
+                  "first_then",
+                  "choice_of_task",
+                  "music",
+                  "adult_check_in"
+                ]
+              }
+            },
+            "breakPreference": {
+              "type": "string",
+              "enum": [
+                "movement",
+                "calm",
+                "choice"
+              ]
+            },
+            "sessionMinutes": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "adult_report",
+                    "observed",
+                    "default"
+                  ]
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "demandStyle": {
+              "type": "string",
+              "enum": [
+                "direct",
+                "declarative"
+              ]
+            }
+          },
+          "required": [
+            "triggers",
+            "supports",
+            "breakPreference",
+            "sessionMinutes",
+            "demandStyle"
+          ],
+          "additionalProperties": false
+        },
+        "energy": {
+          "type": "object",
+          "properties": {
+            "fatigueSensitive": {
+              "type": "boolean"
+            },
+            "returnToLearn": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "maxMinutes": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "until": {
+                      "$ref": "#/definitions/LearnerSupportProfile/properties/access/properties/reviewAt/anyOf/0"
+                    }
+                  },
+                  "required": [
+                    "maxMinutes",
+                    "until"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "fatigueSensitive",
+            "returnToLearn"
+          ],
+          "additionalProperties": false
+        },
+        "healthSafety": {
+          "type": "object",
+          "properties": {
+            "seizurePlanOnFile": {
+              "type": "boolean"
+            },
+            "checkWhenUnresponsive": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "seizurePlanOnFile",
+            "checkWhenUnresponsive"
+          ],
+          "additionalProperties": false
+        },
+        "earlyLearning": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "type": "string",
+                  "enum": [
+                    "pre_intentional",
+                    "intentional",
+                    "unconventional",
+                    "conventional",
+                    "concrete_symbols",
+                    "abstract_symbols",
+                    "language"
+                  ]
+                },
+                "assessedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "observational_baseline",
+                    "team_report"
+                  ]
+                }
+              },
+              "required": [
+                "stage",
+                "assessedAt",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "academic": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "targetGrade": {
+                "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+              },
+              "currentInstructionalLevel": {
+                "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+              },
+              "currentIndependentLevel": {
+                "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+              },
+              "currentSupportedLevel": {
+                "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+              },
+              "confidence": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidenceSources": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "lastUpdatedAt": {
+                "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+              }
+            },
+            "required": [
+              "targetGrade",
+              "currentInstructionalLevel",
+              "currentIndependentLevel",
+              "currentSupportedLevel",
+              "confidence",
+              "evidenceSources",
+              "lastUpdatedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "contentExclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "topic": {
+                "type": "string",
+                "enum": [
+                  "food_and_eating",
+                  "body_and_weight",
+                  "death_and_grief",
+                  "suicide_and_self_harm",
+                  "abuse_and_personal_safety",
+                  "family_structure",
+                  "romance",
+                  "violence"
+                ]
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "parent",
+                  "iep_team",
+                  "504_team"
+                ]
+              }
+            },
+            "required": [
+              "topic",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "parentAccommodations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read_aloud",
+              "extended_time",
+              "captions",
+              "audio_description",
+              "large_text",
+              "high_contrast",
+              "reduced_motion",
+              "chunking",
+              "simplified_language",
+              "visual_supports",
+              "reduced_choices",
+              "breaks",
+              "switch_access",
+              "aac",
+              "keyboard_input",
+              "speech_to_text",
+              "scribe",
+              "alternative_response",
+              "calculator",
+              "manipulatives",
+              "graphic_organizer",
+              "dyslexia_font",
+              "low_stimulation",
+              "visual_timer",
+              "movement_breaks",
+              "confirm_before_submit",
+              "speech_optional",
+              "fluency_support",
+              "speech_intelligibility_support",
+              "first_then",
+              "transition_warnings",
+              "visual_schedule",
+              "declarative_language",
+              "literal_language",
+              "haptic_cues",
+              "cvi_presentation",
+              "screen_reader"
+            ]
+          }
+        },
+        "reportedContext": {
+          "type": "object",
+          "properties": {
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "autism",
+                  "deaf_blindness",
+                  "deafness",
+                  "emotional_disturbance",
+                  "hearing_impairment",
+                  "intellectual_disability",
+                  "multiple_disabilities",
+                  "orthopedic_impairment",
+                  "other_health_impairment",
+                  "specific_learning_disability",
+                  "speech_or_language_impairment",
+                  "traumatic_brain_injury",
+                  "visual_impairment",
+                  "developmental_delay",
+                  "adhd",
+                  "anxiety",
+                  "epilepsy_or_photosensitivity",
+                  "gifted_or_twice_exceptional"
+                ]
+              }
+            }
+          },
+          "required": [
+            "categories"
+          ],
+          "additionalProperties": false
+        },
+        "provenance": {
+          "type": "object",
+          "properties": {
+            "communication": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+                },
+                "recordedAt": {
+                  "$ref": "#/definitions/LearnerSupportProfile/properties/earlyLearning/anyOf/0/properties/assessedAt"
+                },
+                "recordedByRole": {
+                  "$ref": "#/definitions/LearnerSupportProfile/properties/learnerId"
+                }
+              },
+              "required": [
+                "source",
+                "recordedAt",
+                "recordedByRole"
+              ],
+              "additionalProperties": false
+            },
+            "access": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "sensory": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "regulation": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "energy": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "healthSafety": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "earlyLearning": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "academic": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            },
+            "contentExclusions": {
+              "$ref": "#/definitions/LearnerSupportProfile/properties/provenance/properties/communication"
+            }
+          },
+          "required": [
+            "communication",
+            "access",
+            "sensory",
+            "regulation",
+            "energy",
+            "healthSafety",
+            "earlyLearning",
+            "academic",
+            "contentExclusions"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "version",
+        "learnerId",
+        "communication",
+        "access",
+        "sensory",
+        "regulation",
+        "energy",
+        "healthSafety",
+        "earlyLearning",
+        "academic",
+        "contentExclusions",
+        "parentAccommodations",
+        "reportedContext",
+        "provenance"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
