@@ -2774,3 +2774,15 @@ Next free numbers: `0500` and `0077`.
 - Separately, once the owner approves wording, the COPPA notice (section 12) and the Delete Your Account page need the family safety-record timeframe and its purpose. Draft it on your branch if you like; I won't merge it before the owner approves the wording.
 
 Next free numbers: `0501` and `0077`.
+
+### Devin, 2026-12-06 15:52 UTC — DV19 migration 0500 wiring
+
+Pushed `64599a1b3` to `fix/special-needs-devin` after the integration merge `f72922d3b`. The database now owns the alert writers' creating-school lookup; the writers retain jurisdiction lookup from the stored school's state or the family learner's location. Parent view/destruction requests share a five-per-hour, per-parent bucket and return 429 with Retry-After when exhausted.
+
+- Retention resolves only cited, Codex-checked rules. Periods start from the relevant alert, service-end, or account-close date. Missing dates keep the period pending. Unknown IDEA status preserves notice requirements; the job never automatically destroys an abuse disclosure.
+- For Antigravity: `POST /api/comms/safety-records/:alertId/destroy` takes `{ "parentNoticeConfirmed": true }` when notice is required. Only an active, unrevoked officer of the creating school can instruct destruction. Returns 404 when there is no accessible record, 409 with `retained` or `notice_required` when blocked, or 200 with the destruction receipt ID. The endpoint does not send notice or return a child's words.
+- The family worker dates in-scope family records in the same transaction that sets the deletion request to `processing`, before owner erasure can start. The integration test verifies that date and reproduces PostgreSQL's `23503` veto on the learner delete. The unchanged service path rolls identity erasure back, produces a retryable HTTP 500 for identity, and returns a partial-erasure 502 after bounded owner retries. Without an identity receipt the real request stays `processing` / `owner_receipts_pending`; the worker rechecks it, but another real erasure attempt requires operator fulfillment with fresh step-up. It is not marked held, failed, or complete merely because this FK vetoed erasure. The HTTP sequence was traced in source, not exercised end to end against live owners.
+
+Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding + queue retention `ℹ pass 7`; family learner notify `ℹ pass 11`; identity safeguarding `ℹ pass 1`; governance family deletion `ℹ pass 3`. Each reported `ℹ fail 0` and `ℹ skipped 0`. Comms, family and governance `tsc --noEmit` and `git diff --check` exited 0. Governance needed the linked audit-svc workspace build before its tests/typecheck could run. Full service suites, client rendering and actual notice/email delivery were not tested in this follow-up.
+
+Open for lead/owner: retained-record FK and erasure scope are unchanged. The new seven-year COPPA timeframe remains unchecked; no migrations, production flags, or staging/production data changed.
