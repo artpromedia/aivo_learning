@@ -24,6 +24,7 @@ MAX_INPUT_BYTES = 5 * 1024 * 1024
 MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 MAX_OUTPUT_BYTES = 8 * 1024 * 1024
 _DIGEST = re.compile(r"^sha256:[a-f0-9]{64}$")
+_SPEECH_LANGUAGE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}")
 
 
 def owned_media_binding_issues(
@@ -220,7 +221,14 @@ async def invoke_owned_media(
         if modality == "speech":
             if not (data.startswith(b"RIFF") and data[8:12] == b"WAVE"):
                 raise _refuse(modality, "owned_media_audio_format_invalid")
-            media = MediaOutput(audio_bytes=data, mime_type="audio/wav")
+            language = output.get("language")
+            if (
+                not isinstance(language, str)
+                or not _SPEECH_LANGUAGE.fullmatch(language)
+                or language.lower().split("-")[0] in {"und", "mul", "zxx"}
+            ):
+                raise _refuse(modality, "owned_media_speech_language_unverified")
+            media = MediaOutput(audio_bytes=data, language=language, mime_type="audio/wav")
         else:
             safety = output.get("imageSafety", {})
             expected = os.environ.get("AIVO_IMAGE_SAFETY_CHECKER_DIGEST", "")

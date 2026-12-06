@@ -84,11 +84,14 @@ async def _synthesize_speech(
             status_code=503,
             detail={"code": "owned_tts_empty_audio"},
         )
+    language = result.output.language
+    if not language:
+        raise HTTPException(status_code=503, detail={"code": "owned_tts_language_unverified"})
     return {
         "audioBase64": base64.b64encode(audio_bytes).decode("ascii"),
         "mimeType": result.output.mime_type or "audio/wav",
         "engine": "aivo-tts",
         "voice": voice,
-        "language": locale,
+        "language": language,
         "provider": "owned_tts",
     }

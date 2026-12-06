@@ -97,18 +97,9 @@ class MediaWorker:
                 local_files_only=True,
             )
         elif model_id == "aivo-tts":
-            from transformers import SpeechT5ForTextToSpeech, SpeechT5HifiGan, SpeechT5Processor
-
-            processor = SpeechT5Processor.from_pretrained(
-                str(self.root / "model"), local_files_only=True
-            )
-            model = SpeechT5ForTextToSpeech.from_pretrained(
-                str(self.root / "model"), local_files_only=True, use_safetensors=True
-            ).eval()
-            vocoder = SpeechT5HifiGan.from_pretrained(
-                str(self.root / "vocoder"), local_files_only=True, use_safetensors=True
-            ).eval()
-            self.backend = processor, model, vocoder
+            # The selected Ming checkpoint requires a separate custom inference
+            # package. Keep the slot unavailable until that offline adapter is reviewed.
+            raise ValueError("media_tts_offline_runtime_unavailable")
         else:
             import torch
             from diffusers import StableDiffusionPipeline
@@ -125,7 +116,7 @@ class MediaWorker:
 
     def invoke(self, body: dict, deadline: float | None = None) -> dict:
         model = self.manifest["modelId"]
-        if self.backend is None:
+        if self.backend is None or model == "aivo-tts":
             raise RuntimeError("media_worker_not_ready")
         if body.get("task") != TASKS[model]:
             raise ValueError("media_task_mismatch")
@@ -139,8 +130,6 @@ class MediaWorker:
                 raise TimeoutError("media_deadline_exceeded")
             if model == "aivo-asr":
                 output = self.transcribe(body, locale)
-            elif model == "aivo-tts":
-                output = self.speak(body)
             else:
                 output = self.image(body, deadline)
             if deadline is not None and time.monotonic() >= deadline:
@@ -184,48 +173,6 @@ class MediaWorker:
         if len(text) > 16000:
             raise ValueError("media_transcript_too_large")
         return {"text": text, "durationSeconds": info.duration}
-
-    def speak(self, body: dict) -> dict:
-        import numpy as np
-        import soundfile as sf
-        import torch
-
-        processor, model, vocoder = self.backend
-        text = body.get("prompt")
-        if not isinstance(text, str) or not text.strip() or len(text) > 1000:
-            raise ValueError("media_speech_text_invalid")
-        voices = self.manifest.get("voices", {})
-        file = voices.get(body.get("voice"))
-        if not file or file not in self.manifest["files"]:
-            raise ValueError("media_voice_not_qualified")
-        embeddings = np.load(self.root / file, allow_pickle=False)
-        if embeddings.shape != (1, 512) or not np.isfinite(embeddings).all():
-            raise ValueError("media_speaker_embedding_invalid")
-        inputs = processor(text=text, return_tensors="pt")
-        if inputs["input_ids"].shape[-1] > 400:
-            raise ValueError("media_speech_tokens_exceeded")
-        with torch.inference_mode():
-            wave = (
-                model.generate_speech(
-                    inputs["input_ids"], torch.from_numpy(embeddings).float(), vocoder=vocoder
-                )
-                .cpu()
-                .numpy()
-            )
-        if len(wave) > MAX_AUDIO_SECONDS * 16000:
-            raise ValueError("media_speech_duration_exceeded")
-        buffer = io.BytesIO()
-        if body.get("slowTalk") is True:
-            import librosa
-
-            wave = librosa.effects.time_stretch(wave, rate=0.8)
-        if len(wave) > MAX_AUDIO_SECONDS * 16000:
-            raise ValueError("media_speech_duration_exceeded")
-        sf.write(buffer, wave, 16000, format="WAV", subtype="PCM_16")
-        return {
-            "audioBase64": base64.b64encode(buffer.getvalue()).decode(),
-            "mimeType": "audio/wav",
-        }
 
     def image(self, body: dict, deadline: float | None = None) -> dict:
         if self.backend.safety_checker is None or self.backend.feature_extractor is None:
@@ -284,7 +231,11 @@ def build_app(worker: MediaWorker, runtime_token: str) -> FastAPI:
         authorized(request)
         if worker.backend is None:
             raise HTTPException(503, "media_worker_not_ready")
-        return {"status": "ok", **worker.identity()}
+        return {
+            "status": "ok",
+            **worker.identity(),
+            "supportedLocales": worker.manifest["supportedLocales"],
+        }
 
     @app.post("/invoke")
     async def invoke(request: Request):
