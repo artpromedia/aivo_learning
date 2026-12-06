@@ -7308,6 +7308,20 @@
         "cancelled": "La demande a été retirée.",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "Demandes relatives aux dossiers scolaires",
+        "body": "Si votre enfant utilise AIVO via une école, celle-ci est dépositaire des dossiers éducatifs et de sécurité. Envoyez une demande au responsable des dossiers scolaires pour consulter ou détruire les dossiers.",
+        "chooseLearner": "Choisir un élève",
+        "requestView": "Demander à consulter les dossiers scolaires",
+        "requestDestroy": "Demander la destruction des dossiers scolaires",
+        "sending": "Envoi de la demande…",
+        "queuedViewTitle": "Demande de consultation transmise au responsable des dossiers",
+        "queuedDestroyTitle": "Demande de destruction transmise au responsable des dossiers",
+        "queuedNeutralNote": "Le responsable des dossiers examinera cette demande en tant que dépositaire. L’envoi d’une demande ne confirme l’existence d’aucun dossier.",
+        "custodianUnavailable": "Aucun responsable des dossiers scolaires n’est désigné dans AIVO pour cet élève. Veuillez contacter directement l’école.",
+        "error": "Impossible d’envoyer la demande à l’école. Réessayez ou contactez directement l’établissement.",
+        "rateLimited": "Trop de demandes de dossiers scolaires ont été envoyées récemment. Veuillez patienter avant de réessayer."
       }
     },
     "recommendations": {
@@ -19644,7 +19658,8 @@
       "continuity": "Continuité",
       "complianceHub": "Conformité",
       "wholeLearnerContent": "Contenu santé et SEL",
-      "facilitators": "Animateurs"
+      "facilitators": "Animateurs",
+      "safeguardingAccess": "Liste d’accès protection"
     },
     "overview": {
       "activeLearners": "Apprenants actifs",
@@ -21786,6 +21801,40 @@
         "dpia_required": "Votre région exige une analyse d'impact relative à la protection des données au dossier.",
         "version_conflict": "Quelqu'un a modifié la politique entre-temps. Rechargez et réessayez."
       }
+    },
+    "safeguardingAccess": {
+      "title": "Liste d’accès de protection",
+      "lede": "Noms et fonctions actuels du personnel scolaire autorisé à consulter les dossiers de protection contenant des données personnelles.",
+      "downloadCsv": "Télécharger le CSV",
+      "printList": "Imprimer la liste",
+      "citationHeading": "Liste d’accès pour consultation publique",
+      "citationBody": "Tenue à la disposition du public pour le personnel autorisé à accéder aux dossiers éducatifs et de protection conformément à",
+      "tableLabel": "Personnel de protection autorisé",
+      "colName": "Nom",
+      "colPosition": "Fonction",
+      "emptyTitle": "Aucun contact de protection actif",
+      "emptyBody": "Aucun membre actif du personnel n’est actuellement désigné comme contact de protection pour cet établissement.",
+      "positions": {
+        "designated_reporter": "Référent signalement",
+        "counselor": "Conseiller scolaire",
+        "school_nurse": "Infirmier scolaire",
+        "records_officer": "Responsable des dossiers"
+      }
+    },
+    "custodianDestroy": {
+      "title": "Instruction de destruction par le responsable des dossiers",
+      "body": "Seul un responsable des dossiers actif et non révoqué de l’école ayant créé le dossier de sécurité peut ordonner sa destruction. Cette action n’envoie pas d’avis aux parents et n’affiche pas les propos de l’enfant.",
+      "alertIdLabel": "Identifiant d’alerte du dossier de sécurité",
+      "alertIdPlaceholder": "Saisir l’UUID de l’alerte",
+      "noticeCheckbox": "Je confirme que l’avis aux parents a été donné lorsque requis par 34 CFR 300.624",
+      "submit": "Ordonner la destruction",
+      "submitting": "Envoi de l’instruction de destruction…",
+      "destroyedTitle": "Dossier de sécurité détruit sur instruction du dépositaire",
+      "receiptId": "Identifiant du reçu de destruction : {id}",
+      "noticeRequired": "Destruction bloquée : l’avis aux parents doit être confirmé avant la destruction de ce dossier (34 CFR 300.624).",
+      "retained": "Destruction bloquée : ce dossier est encore dans sa période légale de conservation, sans règle applicable ou en attente de son événement déclencheur.",
+      "notFoundOrDenied": "Aucun dossier de sécurité accessible n’a été trouvé pour votre mandat de responsable des dossiers scolaires.",
+      "error": "Impossible d’exécuter l’instruction de destruction. Veuillez réessayer."
     }
   },
   "mobile": {
@@ -29073,7 +29122,20 @@
     "ftcVal": "Conforme",
     "guardrailsSub": "Chaque couche est appliquée avant qu'un seul jeton ne parvienne à un apprenant. Touchez pour configurer.",
     "guardrailsTitle": "Garde-fous de l'IA destinée aux enfants",
-    "retention": "Immuable, infalsifiable, conservé 7 ans. Chaque accès au dossier d'un enfant est journalisé conformément à la FERPA.",
+    "retention": {
+      "unruledTitle": "Conservé : aucune règle pour ce lieu pour l’instant",
+      "unruledBody": "Lisible uniquement par les contacts de protection désignés. Jamais supprimé automatiquement.",
+      "ruledTitle": "Règle de conservation",
+      "retainUntil": "Conserver jusqu’au {date}",
+      "deleteDue": "Destruction prévue avant le {date}",
+      "custodianDecides": "Le dépositaire décide de la destruction — jamais supprimé automatiquement",
+      "pendingEventDate": "Le délai de conservation démarre lorsque l’événement déclencheur survient",
+      "custodianLabel": "Dépositaire : {custodian}",
+      "custodians": {
+        "records_officer": "Responsable des dossiers scolaires",
+        "safety_moderator": "Modérateur sécurité AIVO"
+      }
+    },
     "review": {
       "clear": "Effacer",
       "crisis": "Crise",

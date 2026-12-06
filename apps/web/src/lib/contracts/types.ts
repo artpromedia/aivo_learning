@@ -2147,6 +2147,18 @@ export interface SafetyBacklog {
   /** Unacknowledged past their escalation deadline. */
   overdue: number;
 }
+/** D14 / CC17 / AG19: optional retention metadata supplied on adult safeguarding records. */
+export interface SafetyReviewRetentionWire {
+  alertId?: string | null;
+  jurisdiction?: string | null;
+  serviceContext?: "school" | "family" | null;
+  servedUnderIdea?: boolean | null;
+  learnerAge?: number | null;
+  safetyCategory?: "suicide" | "self_harm" | "abuse_disclosure" | "distress" | null;
+  retentionRuleId?: string | null;
+  retainUntil?: string | null;
+  deleteDueAt?: string | null;
+}
 /** A human-in-the-loop safety review (flagged content → clear / escalate). */
 export interface SafetyReview {
   id: ID; learner: string; severity: "crisis" | "escalation"; reason: string;
@@ -2158,6 +2170,8 @@ export interface SafetyReview {
   deliveryEvidence: SafetyDeliveryEvidence;
   /** At least one intent is unacknowledged past its escalation deadline. */
   overdue: boolean;
+  /** D14 / AG19: retention law metadata for this safety record (when supplied by server). */
+  retention?: SafetyReviewRetentionWire;
 }
 export interface TrustSafetyData {
   ai: { kpis: EnterpriseKpi[]; guardrails: Guardrail[] };

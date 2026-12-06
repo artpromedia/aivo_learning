@@ -8,6 +8,7 @@ import { ChevronLeft, Trash2 } from "lucide-react";
 import { AccountDeletionSection } from "@/components/account/AccountDeletionSection";
 
 import { LearnerDeletionSection } from "@/components/parent/privacy/LearnerDeletionSection";
+import { SchoolRecordsRequestSection } from "@/components/parent/privacy/SchoolRecordsRequestSection";
 
 export default function PrivacyDeletePage() {
   const t = useTranslations("parent.privacy");
@@ -25,6 +26,7 @@ export default function PrivacyDeletePage() {
       <div className="mt-5 max-w-[880px]">
         <AccountDeletionSection />
         <LearnerDeletionSection />
+        <SchoolRecordsRequestSection />
       </div>
     </div></ParentPageSurface>
   );

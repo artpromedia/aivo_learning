@@ -71,7 +71,7 @@ Work: CC17 (contract, resolver, US federal rules, migration), state rules writte
 
 ### 2026-12-06: D14, the family-account timeframe (owner's answer, applied to safety records only)
 
-The owner's answer to the COPPA timeframe question: "We keep family accounts deleted but data will be stored for 7years before being completely destroyed".
+The owner's answer to the COPPA timeframe question: "We keep family accounts deleted but data will be stored for 7years before being completely destroyed". Asked whether that meant all family data, the owner confirmed: "applies only to safety records".
 
 What it changes now:
 - A US family learner under 13: their safety records (adult alerts, recipients, disclosure excerpts and the excerpt read log) are destroyed within 7 years of the account closing. The rule is `us-family-coppa-retention.v1`: 2557 days from `account_closed`, which covers any two leap days.
@@ -79,10 +79,21 @@ What it changes now:
 - The rule stays unused until two things happen. First, the COPPA notice (section 12) and the Delete Your Account page state this timeframe and its purpose. Today they promise erasure within 30 days and don't list safety records among the data kept. Second, Codex checks the rule (CX13).
 - An abuse disclosure is still never destroyed automatically.
 
-What it does not change yet:
-- The rest of a family's data. The published COPPA notice (section 12) and Delete Your Account page (sections 1 and 4) promise erasure within 30 days of a verified deletion request or account closure, with backup copies purged within 90 days. Keeping all of a child's data for 7 years would break those promises. It would also contradict the same notice's statement that AIVO keeps a child's information only as long as reasonably necessary for the purpose it was collected for, and never indefinitely. The owner confirms whether the 7 years was meant for all family data before anything else changes.
+What it does not change:
+- The rest of a family's data keeps the published timeframes: the COPPA notice (section 12) and the Delete Your Account page (sections 1 and 4) promise erasure within 30 days of a verified deletion request or account closure, with backup copies purged within 90 days.
+- Erasing the rest of a family account must therefore work while its safety records are kept. Before migration 0501 it didn't: identity-svc deletes the learner row, the safety record's foreign key refused, and the whole erasure was vetoed.
 
-Work: CC17 (rule set), AG19 or a legal-content task for the notice wording once the owner approves it, CX13 (check after the notice is published).
+What a kept family safety record says about the child (owner's answer, 2026-12-06: "Name and birth date"):
+- Migration 0501 lets a family safety record outlive the learner row. Once the account is closed (`account_closed_at` set), deleting the learner keeps the safety records under the old learner id and copies only the child's name and date of birth into `safety_record_subjects`. Every other alert goes with the learner.
+- The date of birth is what lets the retention job still tell that the child was under 13, so the 7-year rule keeps applying after the profile is gone.
+- The name and date of birth are destroyed with the child's last safety record.
+- A school record, a record whose context is unknown, or a family record whose account isn't closed still stops the learner row from being deleted. The school, or AIVO's safety moderator, decides those.
+
+The notice wording (owner's answer, 2026-12-06: "Approve with corrections"):
+- Antigravity's draft for the COPPA notice (section 12) and the Delete Your Account page is approved with three corrections. It must not cite legal obligations, since no rule we hold requires keeping these records. It must say a parent can ask for the records to be destroyed sooner and that a safety moderator decides, not that a parent may have them deleted at any time. It must count the 7 years from the account or the child's profile being deleted.
+- The approved text for the COPPA notice is in COORDINATION.md (Claude Code, 2026-12-06 17:12 UTC entry); the Delete Your Account page says the same in its own sections.
+
+Work: CC17 (rule set; migrations 0501 and 0502, erasure that keeps safety records), AG19 (the corrected wording on both pages), CX13 (check `us-family-coppa-retention.v1` once the wording is merged).
 
 ## Decisions from the mobile-launch effort that this plan respects
 

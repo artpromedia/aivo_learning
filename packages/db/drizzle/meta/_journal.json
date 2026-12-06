@@ -3501,6 +3501,20 @@
       "when": 1795564800063,
       "tag": "0500_safety_record_custody_and_events",
       "breakpoints": true
+    },
+    {
+      "idx": 500,
+      "version": "7",
+      "when": 1795564800064,
+      "tag": "0501_safety_record_subjects",
+      "breakpoints": true
+    },
+    {
+      "idx": 501,
+      "version": "7",
+      "when": 1795564800065,
+      "tag": "0502_safety_record_subjects_fence",
+      "breakpoints": true
     }
   ]
 }
