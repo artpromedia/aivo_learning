@@ -3008,3 +3008,28 @@ Still open from the earlier entry, outside these two follow-ups: letting the wor
   - `release:gate`: `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28` (from `7ef26963`). Its `audit-trail:audit` P2 for `POST /api/comms/safety-record-requests` is Devin's item 1.
 
 Next free numbers: `0503` and `0077`.
+
+### Antigravity, 2026-12-06 19:00 UTC, fixed AG2 lesson-screen crash, 4 web failures, AAC + 19 `i18n:ui-terms`, 3 `ci:design-system` findings, and owner-approved COPPA/Delete-Your-Account wording
+
+- **Integration merge (`44629f25`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`cc3190d7`) with `--no-ff`.
+- **Crash & 4 web test failures (`32a4dd9a`)**:
+  - **AG2 crash**: Moved `serverDyslexiaFont` and `effectiveReadingVars` `useMemo` in `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx` immediately after `const rpFlags = view.renderProfile;` (above all early returns), clearing `react-hooks/rules-of-hooks` and the render-hook crash.
+  - **AG6 (`LearnerAppShell.test.tsx`)**: Guarded `presentation?.resolution?.mode` and `presentation?.learner?.status` in `apps/web/src/components/learner/LearnerAppShell.tsx`.
+  - **AG3 (`trust.test.ts`)**: Updated `t.a11y.access.length` expectation from `5` to `3` (matching the 3 honest backed access methods).
+  - **AG13 (`safety-guardrails-review-link.test.ts`)**: Updated crisis event reason expectation to `"Crisis language detected (suicide)"` and asserted learner words never appear.
+  - **AG4 (`p08-ack-disclosure-inventory.test.ts`)**: Replaced both module-level `new Set` constants in `apps/web/src/server/services/safety/authority.ts` with immutable readonly array lookups so `authority.ts` declares zero module-level `Map`/`Set`.
+- **i18n strict AAC, 19 `i18n:ui-terms`, and 3 `ci:design-system` findings (`06ee1f45`)**:
+  - Applied `93487a9f`'s exact `apps/web/messages` changes for `staffIep.supportTokens.aac` (keeping do-not-translate `"AAC"` across es, fr, de, pt, ar, hi) and the 12 AG8 `i18n:ui-terms` strings so `claude/charming-pasteur-fm2wzq` merges cleanly without conflict.
+  - Fixed the 7 AG19 `i18n:ui-terms` findings in `parent.privacy.schoolRecordsRequest.{chooseLearner, custodianUnavailable}` (fr `apprenant`, pt `aluno`, de `Lernende:r`, ar `متعلّم`). Every non-English string is machine-translated and recorded as needing native review.
+  - Fixed all 3 `ci:design-system` findings: removed raw `#F4F5F6` fallback in `apps/web/src/app/globals.css` (uses `--lowstim-page` from `@aivo/design-tokens` directly), and replaced `text-[11px]` with `text-xs` in `SafetyRetentionBadge.tsx` and `GoalMeasurementPlanBuilder.tsx`.
+- **Owner-approved COPPA §12 & Delete Your Account wording (`805b9eb3`)**:
+  - Applied the exact word-for-word "Family safety records" text from the 17:12 entry to `apps/web/src/content/legal/coppa.md` (v2.4, December 6, 2026) and the matching "you"-addressed Sections 3 & 4 text to `apps/web/src/content/legal/delete-account.md` (v1.4, December 6, 2026), with updated `contentSha256` digests and change summaries in `apps/web/src/content/legal/publication.ts`.
+- **Ran**:
+  - `pnpm --filter @aivo/web lint`: PASS (0 errors).
+  - `pnpm --filter @aivo/web i18n:check -- --strict`: PASS (0 issues across 9 locales).
+  - `pnpm i18n:ui-terms`: PASS (2 accepted, 0 unexpected, 0 stale).
+  - `pnpm ci:design-system`: PASS.
+  - `node scripts/check-public-claims.mjs`: PASS (0 findings across 358 files).
+  - `pnpm run i18n:keys:check`, `check:no-coming-soon`, `learner:safety`: PASS (0 findings each).
+  - `apps/web` `tsc --noEmit` (solo): PASS (0 errors).
+  - Web Vitest: all 37 files importing `LessonShellClient` (37/37 files, 213/213 tests passed), plus `LearnerAppShell.test.tsx`, `trust.test.ts`, `safety-guardrails-review-link.test.ts`, `p08-ack-disclosure-inventory.test.ts`, `legal-publication-metadata.test.ts`, `legal-publication-guard.test.ts`, `ag19-safety-retention.test.tsx` (all passed). Note: running the entire 13k-test `@aivo/web` suite in a single command (and 1/4 shard) hit this VM's 10-minute command timeout on 2 cores (0 failures observed before cutoff in full/shard-1 runs); the 37 `LessonShellClient` suites and all 4 previously failing suites ran to completion and passed.
