@@ -10,6 +10,7 @@ import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { setCommsOpsPager } from "./lib/ops-pager.js";
 import { runSafetyQueueRetentionOnce } from "./lib/safety-queue-retention.js";
+import { runSafetyRecordRetentionOnce } from "./lib/safety-record-retention.js";
 import {
   assertBootEnv,
   assertServiceProductionEnv,
@@ -289,7 +290,16 @@ async function start() {
     lock,
     ledger,
     log: logger,
-    run: () => runSafetyQueueRetentionOnce(db),
+    run: async () => {
+      const queue = await runSafetyQueueRetentionOnce(db);
+      const stats = await runSafetyRecordRetentionOnce(db);
+      logger.info({ ...stats }, "Safety record retention sweep");
+      return {
+        ...queue,
+        status: stats.conflicts || stats.privacyFenced ? "partial" : queue.status,
+        sent: (queue.sent ?? 0) + stats.destroyed,
+      };
+    },
   });
 
   startSafeCron({ jobName: "comms.push-dispatch", periodMs: 30_000, lock, ledger, log: logger, run: () => drainPushDeliveries(db) });
@@ -329,4 +339,3 @@ if (isMain) {
     process.exit(1);
   });
 }
-

@@ -9,7 +9,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { appendAudit, auditEvents, schoolSafeguardingContacts, schools, users, withTenantContext } from "@aivo/db";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
 
-const ROLES = ["designated_reporter", "counselor", "school_nurse"] as const;
+const ROLES = ["designated_reporter", "counselor", "school_nurse", "records_officer"] as const;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_STAFF = new Set(["LEARNER", "PARENT"]);
 
@@ -45,6 +45,24 @@ async function schoolInScope(db: any, req: any, reply: any): Promise<string | nu
 
 export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+
+  app.get("/api/school/safeguarding-contacts/access-list", { preHandler: requireSchoolAdmin }, async (req: any, reply) => {
+    const schoolId = await schoolInScope(db, req, reply);
+    if (!schoolId) return;
+    const contacts = await withTenantContext(db, req.tenantId, (tx) => tx
+      .select({ name: users.name, position: schoolSafeguardingContacts.role })
+      .from(schoolSafeguardingContacts)
+      .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, req.tenantId)))
+      .where(and(
+        eq(schoolSafeguardingContacts.tenantId, req.tenantId),
+        eq(schoolSafeguardingContacts.schoolId, schoolId),
+        isNull(schoolSafeguardingContacts.revokedAt),
+        isNull(users.deactivatedAt),
+      ))
+      .orderBy(users.name, schoolSafeguardingContacts.role));
+    await auditContact(db, req, "SAFEGUARDING_ACCESS_LIST_READ", schoolId, { schoolId });
+    return reply.header("cache-control", "no-store").send({ schoolId, contacts });
+  });
 
   app.get("/api/school/safeguarding-contacts", { preHandler: requireSchoolAdmin }, async (req: any, reply) => {
     const schoolId = await schoolInScope(db, req, reply);
