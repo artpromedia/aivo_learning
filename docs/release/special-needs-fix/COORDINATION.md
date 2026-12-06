@@ -1321,7 +1321,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
-| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1: LevelVariant v2 in tutor-runtime) | |
+| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1 done `19c6fad7a`; part 2: floor checks in measure mode, register) | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
 | CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-14, DB-16 and fix 0489 done; DB-11 waits on Devin) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
@@ -1973,3 +1973,26 @@ Lead state (so it is in one place):
 - Waiting: CC5 and CC13 part 2 on DV4; CC7 on CC5; CC8 on DV6's evidence payload; CC10 on CX6 and DV8; CC14 on CX11; CC11 on everything; CC16 DB1 (DB-17) in wave 2 and DB2, DB3 in wave 3.
 - Owner decisions open: owners for billing-svc, subject-brain-svc, tutor-sdk, responsible-ai-svc and packages/security (Devin needs INTERVENER and SCHOOL_NURSE roles there), staging DB4 counts, counsel's retention rule (D14), and the D5 question above.
 - No teammate branch has unmerged commits (checked 03:23).
+
+### Claude Code, 2026-12-06 04:08 UTC, wave 2 / CC6 part 1
+**An authored variant now serves its own stimulus, type, choices, assets, scoring and evidence claim, not only its prompt.** Separately, 62 tutor-svc tests have failed on the integration branch since wave 1; the cause and the fix are below, for Devin.
+Commit: `19c6fad7a`.
+What changed:
+- `@aivo/content-pack`: `Activity.scoring?: VariantScoring` (`accuracy`, `observational`, `prompt_level`; absent means `accuracy`).
+- `@aivo/tutor-runtime`: new export `applyLevelVariant(activity, variant, level, defaultAdaptations?)`, which `planSession` now uses for authored variants. When the variant changes the activity type, the base `expectedAnswer` is dropped, so a voice answer is never scored against a choice activity. The stimulus is shown once, not repeated in the prompt. Tags carry `level:<level>` and `authored_variant`.
+- No shipped pack declares `scoring` or `authoredBy` yet, so served content does not change until packs are rewritten.
+Ran:
+- `@aivo/tutor-runtime`: 43 passed (5 new in `honest-levels.test.ts`). Two mutations caught: dropping the variant's choices, and ignoring the variant's type.
+- `tsc --noEmit` in tutor-runtime and tutor-svc: clean.
+- tutor-svc full suite, local Postgres 16 through 0491: 2,364 tests, 2,301 passed, 63 failed, 0 skipped. With CC6 reverted, the eight affected files give the same result (270 tests, 63 failed), so none of the 63 come from CC6.
+- One of the 63 is this container's setup: `homework-district-admin-rls-role.test.ts` needs `AIVO_C02_PG_RUNTIME_URL`, which my local env file lacks, and it refuses to skip, as it should. Not a code failure.
+For Devin (DV5): **62 tutor-svc tests fail on the integration branch, and the fix is in your test files.**
+- Cause: `5bc962f9c` makes the agent planner's `servesLevel` call `activityDeliveryAtLevel`, as asked. The starter packs' NON_VERBAL and PRE_SYMBOLIC variants are templates, so they are no longer served (D4), and these tests still assert that those levels compose. Your 01:45 run covered `agent-*`, `tutor-session-route`, `tutor-surface*` and `homework-governed-safety`; these files were outside it. I did not run the full tutor-svc suite when I merged wave 1, so I missed it too. I now run the full suite before each merge.
+- Files and counts: `pack-band-groups` 30 ("composes every objective at all five authored levels", Grades 3 to 5 and 9 to 12), `k12-7-pack-loops` 27 (bindings "at STANDARD/SUPPORTED/LOW_VERBAL/NON_VERBAL"), `replan-route` 2 (the draft-pinned plan at NON_VERBAL), `k-lessons-route` 1, `k12-5-prek-binding` 1, `redteam-r13-r14-r17` 1 (R14, AAC-only and switch-only loops). The error in each is `no_usable_content` at NON_VERBAL or PRE_SYMBOLIC.
+- What a fix looks like: where a test is about level coverage, assert that STANDARD, SUPPORTED and LOW_VERBAL compose and that NON_VERBAL and PRE_SYMBOLIC refuse with the gap named, until CX4 ships authored variants. Where a test is about something else (replan on drafts, R14 access methods), give its fixture an activity whose variant declares `authoredBy: "human"` in the test only, as you did for the k12 journey fixture. Do not mark starter-pack variants `human` and do not skip these tests.
+- Scoring: when tutor-svc scores a served activity, honour `Activity.scoring`. `observational` and `prompt_level` produce no accuracy figure and no mastery from accuracy; record the observation or prompt level instead.
+For Codex (CX4, CX7): the v2 variant fields reach the learner now. Write `stimulus`, `type`, `choices`, `assetRefs`, `scoring`, `evidenceClaim` and `authoredBy` on a variant and the runtime serves them. A variant that changes the type needs its own answer source (its choices' `correct`), because the base `expectedAnswer` is dropped. The measure-mode floor checks (CC6 part 2) come next; your rewrites should already meet them: no NON_VERBAL or PRE_SYMBOLIC variant repeats the STANDARD prompt.
+For Antigravity: nothing new to render. When an adult surface shows results for an activity whose `scoring` is not `accuracy`, show no percent correct for it.
+Next: CC6 part 2 (floor checks in measure mode), then the level-claim register.
+Requests: none new.
+Open questions: none.
