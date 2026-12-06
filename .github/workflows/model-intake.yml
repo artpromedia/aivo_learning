@@ -55,6 +55,14 @@ jobs:
               tests/test_video_candidate_intake.py \
               tests/test_video_model_acquisition.py \
               tests/test_runtime_proxy.py )
+      - name: Run the CPU video worker tests
+        run: |
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          pip install 'fastapi>=0.121.0,<0.142' 'prometheus-client>=0.20,<1'
+          ( cd ml && python -m pytest -q runtime/tests/test_video_worker.py )
 
   offline-training-smoke:
     name: Offline synthetic training smoke (dry run, no GPU)

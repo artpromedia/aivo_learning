@@ -47,6 +47,9 @@ def _vllm_quantization(precision: str) -> str:
 #: two failure domains.
 POOLS: tuple[str, ...] = ("default-tutoring", "advanced-reasoning")
 POOL_GPU_CLASS: tuple[str, ...] = ("a100-pcie-80gb", "a100-sxm-80gb")
+# Diffusion has no text context window or vLLM token budget. Keep this
+# distinct from the two registry-derived text pools validated below.
+VIDEO_POOL = "video-clip-reserve"
 MIN_REPLICAS = 2
 MIN_FAILURE_DOMAINS = 2
 #: Inline image ceiling per request for a multimodal pool (the gateway's
