@@ -971,7 +971,7 @@
     "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
     "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
-    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Rows cascade from learner_adult_alerts; a safety alert's recipients are removed only with it (0498). user_id is set null when the adult's account is deleted.",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. For family records the owner set the timeframe on 2026-12-06: destroyed within 7 years of the account closing (us-family-coppa-retention.v1, unchecked until the notices state it). Rows cascade from learner_adult_alerts; a safety alert's recipients are removed only with it (0498). user_id is set null when the adult's account is deleted.",
     "spot": true
   },
   "learnerAdultAlerts": {
@@ -982,7 +982,7 @@
     "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
     "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
-    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Only safety_concern alerts are kept: other alerts are erased with the learner (identity-svc deleteLearnerCascade). Since 0498 a safety_concern alert is removed only through aivo_destroy_safety_alert(), which records the destruction in safety_record_destructions (no learner id); a direct DELETE is refused. The foreign key to learners has no ON DELETE action.",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. For family records the owner set the timeframe on 2026-12-06: destroyed within 7 years of the account closing (us-family-coppa-retention.v1, unchecked until the notices state it). Only safety_concern alerts are kept: other alerts are erased with the learner (identity-svc deleteLearnerCascade). Since 0498 a safety_concern alert is removed only through aivo_destroy_safety_alert(), which records the destruction in safety_record_destructions (no learner id); a direct DELETE is refused. Since 0501 learner_id has no foreign key: deleting a learner is refused while they have a safety record that is not a family record with account_closed_at set; otherwise their other alerts go with them, their safety records stay, and the child's name and date of birth are kept in safety_record_subjects.",
     "spot": true
   },
   "learnerAffiliationHistory": {
@@ -1733,7 +1733,7 @@
     "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
     "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
-    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. For family records the owner set the timeframe on 2026-12-06: destroyed within 7 years of the account closing (us-family-coppa-retention.v1, unchecked until the notices state it). Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
     "spot": true
   },
   "safetyDisclosureExcerpts": {
@@ -1744,7 +1744,7 @@
     "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
     "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
-    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. For family records the owner set the timeframe on 2026-12-06: destroyed within 7 years of the account closing (us-family-coppa-retention.v1, unchecked until the notices state it). The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
     "spot": true
   },
   "schoolCalendars": {
@@ -2744,6 +2744,17 @@
     "action": "export+erase",
     "group": "CC-3D special education",
     "note": "DB-19 (0495). The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV7) writes these rows.",
+    "spot": true
+  },
+  "safetyRecordSubjects": {
+    "pd": "yes",
+    "kind": "safeguarding: the name and date of birth of a child whose family account was deleted while a safety record about them is kept",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "retain with a stated legal basis",
+    "group": "CC-3H accountability records",
+    "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
+    "note": "0501. Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md); the owner chose on 2026-12-06 to keep the child's name and date of birth with a kept family safety record. Written only by the trigger that runs when a learner is deleted; removed by aivo_destroy_safety_alert() with the learner's last safety record. The runtime roles may only read it; a row is never edited. No privacy-erasure fence: it is written during erasure.",
     "spot": true
   }
 }

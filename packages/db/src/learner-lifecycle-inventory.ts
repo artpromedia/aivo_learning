@@ -1173,6 +1173,9 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // 0501 (CC17): the child a kept family safety record is about, once the
+  // learner row is gone. Kept and destroyed with the records (D14).
+  ["safetyRecordSubjects", "safety_record_subjects", ["learner_id"], "review_required"],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
   // School support team (0429): family-svc's staff memberships, their notes
   // (scoped to the membership) and the membership audit trail. No family-svc

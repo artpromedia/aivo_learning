@@ -20,7 +20,13 @@
  *     may move;
  *   - a `safety_concern` alert, and its recipients, are removed only through
  *     `aivo_destroy_safety_alert` (0498), which records the destruction in
- *     `safetyRecordDestructions`.
+ *     `safetyRecordDestructions`;
+ *   - `learnerId` has no foreign key (0501): a trigger checks on insert that
+ *     the learner exists in the tenant. Deleting a learner is refused while
+ *     they have a safety record that is not a family record with
+ *     `accountClosedAt` set; otherwise their other alerts go with them, their
+ *     safety records stay under the old learner id, and the child's name and
+ *     date of birth are kept in `safetyRecordSubjects`.
  *
  * Both tables use FORCE ROW LEVEL SECURITY on `app.tenant_id` and the
  * privacy-erasure fence. Write them inside `withTenantContext`.
@@ -38,7 +44,6 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
-import { learners } from "./learners.js";
 import { schools } from "./schools.js";
 import { users } from "./users.js";
 
@@ -49,9 +54,8 @@ export const learnerAdultAlerts = pgTable(
     tenantId: uuid("tenant_id")
       .notNull()
       .references(() => tenants.id),
-    learnerId: uuid("learner_id")
-      .notNull()
-      .references(() => learners.id),
+    /** No foreign key (0501): a family's safety record outlives the learner row. */
+    learnerId: uuid("learner_id").notNull(),
     /** The caller's idempotency key; unique per learner. */
     requestKey: varchar("request_key", { length: 160 }).notNull(),
     /** An AdultAlertReason. */

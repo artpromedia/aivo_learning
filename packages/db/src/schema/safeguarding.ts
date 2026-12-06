@@ -28,7 +28,7 @@
  * privacy-erasure fence; CHECK constraints and triggers are in the migration.
  */
 import { sql } from "drizzle-orm";
-import { foreignKey, index, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { date, foreignKey, index, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 import { schools } from "./schools.js";
@@ -148,7 +148,31 @@ export const safetyRecordDestructions = pgTable(
   (t) => [uniqueIndex("safety_record_destructions_alert_uidx").on(t.tenantId, t.alertId)],
 );
 
+/**
+ * The child a kept family safety record is about, once their learner row is
+ * gone (CC17, migration 0501; D14 as amended 2026-12-06: the owner chose to
+ * keep the child's name and date of birth). Written only by the trigger that
+ * runs when a learner is deleted, and removed by `aivo_destroy_safety_alert`
+ * with the learner's last safety record. The runtime roles may only read it;
+ * a row is never edited. FORCE ROW LEVEL SECURITY on `app.tenant_id`.
+ */
+export const safetyRecordSubjects = pgTable(
+  "safety_record_subjects",
+  {
+    tenantId: uuid("tenant_id")
+      .notNull()
+      .references(() => tenants.id),
+    /** The deleted learner's id, as the kept alerts still carry it; no foreign key. */
+    learnerId: uuid("learner_id").notNull(),
+    name: varchar("name", { length: 255 }).notNull(),
+    dateOfBirth: date("date_of_birth", { mode: "string" }),
+    keptAt: timestamp("kept_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [primaryKey({ name: "safety_record_subjects_pkey", columns: [t.tenantId, t.learnerId] })],
+);
+
 export type SchoolSafeguardingContactRow = typeof schoolSafeguardingContacts.$inferSelect;
 export type SafetyDisclosureExcerptRow = typeof safetyDisclosureExcerpts.$inferSelect;
 export type SafetyDisclosureExcerptReadRow = typeof safetyDisclosureExcerptReads.$inferSelect;
 export type SafetyRecordDestructionRow = typeof safetyRecordDestructions.$inferSelect;
+export type SafetyRecordSubjectRow = typeof safetyRecordSubjects.$inferSelect;

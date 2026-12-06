@@ -235,6 +235,7 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
       { rel: "learner_adult_alert_recipients", tgname: "learner_adult_alert_recipients_safety_delete_guard" },
       { rel: "learner_adult_alerts", tgname: "aivo_privacy_erasure_fence" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_immutable" },
+      { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_learner_exists" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_place" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_safety_delete_guard" },
     ]);
@@ -412,7 +413,7 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
     ).rejects.toBe(ROLLBACK);
   });
 
-  it("does not delete a learner's alerts with the learner, and drops recipients with their alert", async () => {
+  it("refuses to delete a learner with an open safety record (0501), and drops recipients with their alert", async () => {
     await expect(
       sql.begin(async (tx) => {
         const id = await alert(tx, { reason: "safety_concern", safetyCategory: "suicide" });
