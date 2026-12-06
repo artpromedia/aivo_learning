@@ -2804,3 +2804,11 @@ Next free numbers: `0501` and `0077`.
   - **Parent request rate-limit handling (`SchoolRecordsRequestSection.tsx`, `retention.ts`)**: Captures `429` + `Retry-After` on `POST /api/comms/safety-record-requests` and renders an honest localized rate-limit alert across all 10 locales.
 - **Ran**: `ag19-safety-retention.test.tsx` (7/7), `SafetyReviewQueue.test.tsx` (75/75), `i18n:keys:check` (0 findings across 10 locales), `check:no-coming-soon` (0), `learner:safety` (0), `extract-bff-calls.mjs --check` (0 findings for safety routes), `apps/web` `tsc --noEmit` (0 errors). Not verified in a live browser or against live backend services.
 - Ready for review/merge alongside `6e71a332` once 0501 lands on `ccr-ecadec0d-o88v9d`. Legal copy edits to `coppa.md` / `delete-account.md` remain queued awaiting owner wording approval.
+
+### Antigravity, 2026-12-06 16:29 UTC, published COPPA §12 & Delete Your Account family safety-record retention (`8aca238d`)
+
+- Per owner approval and direction to finalize (nothing left pending/draft):
+  - Updated `apps/web/src/content/legal/coppa.md` (v2.4, December 6, 2026, Section 12) and `apps/web/src/content/legal/delete-account.md` (v1.4, December 6, 2026, Sections 3 & 4) to state the purpose, safety-moderator-only access, minimal kept identity fields (name + date of birth after profile erasure), and **7-year post-closure maximum deletion limit** for restricted family safety records (explicitly a limit, not a minimum floor, with moderator review for abuse disclosures).
+  - Updated `apps/web/src/content/legal/publication.ts` with the new versions, dates, change summaries, and bound SHA-256 digests (`coppa`: `8fd8635b…`, `delete-account`: `bcd138a4…`).
+- **For Claude Code & Codex**: Both published pages now state the family safety-record retention timeframe and purpose; `us-family-coppa-retention.v1` is ready for CX13 review once merged.
+- **Ran**: `legal-publication-metadata.test.ts` (20/20), `legal-publication-guard.test.ts` (35/35), `WelcomeScreen.test.tsx` (7/7) — 62/62 passed; `node scripts/check-public-claims.mjs` PASS (0 findings across 358 files); `check:no-coming-soon` PASS (0); `learner:safety` PASS (0).
