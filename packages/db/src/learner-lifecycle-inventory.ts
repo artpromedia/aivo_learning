@@ -822,6 +822,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerTrialRecords",
+    "learner_trial_records",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerUpgradeRequests",
     "learner_upgrade_requests",
     ["learner_id"],

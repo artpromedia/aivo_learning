@@ -1390,7 +1390,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
 | DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
 | DB-03 | `0481_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | 0481 | done | `de8c72e6` |
-| DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | requested | |
+| DB-04 | `0483_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | 0483 | done | (see handoff) |
 | DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | requested | |
 | DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |

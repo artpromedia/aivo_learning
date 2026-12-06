@@ -211,3 +211,5 @@ export * from "./aac-vocabulary-locale-repairs.js";
 export * from "./disability-category-repairs.js";
 // Special-needs fix (CC9): evidence behind the stored support profile (DB-03, 0481).
 export * from "./learner-support-evidence.js";
+// Special-needs fix (CC9): trial-by-trial records with a database-computed evidence kind (DB-04, 0483).
+export * from "./learner-trial-records.js";

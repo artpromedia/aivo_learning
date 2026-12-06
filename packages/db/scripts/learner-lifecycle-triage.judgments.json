@@ -1333,6 +1333,17 @@
     "note": "Token hash must stay out of the export.",
     "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
   },
+  "learnerTrialRecords": {
+    "pd": "yes",
+    "kind": "trial-by-trial learning data: prompt level, response, latency, setting and who recorded it, often against an IEP goal",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-04 (0483). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, like sped_goal_observations, so a learner with trials cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
   "learnerUpgradeRequests": {
     "pd": "yes",
     "kind": "billing: an adult's upgrade request about the child",
