@@ -43,6 +43,12 @@ export const userRoleEnum = pgEnum("user_role", [
   // row could actually HOLD the role — caught by the release-certification
   // identity matrix (Prompt 6). Added by migration 0237.
   "SECURITY",
+  // Special-needs school staff (owner decision 2026-12-06; migration 0497).
+  // Least privilege: @aivo/security bundles no permission with either role.
+  // A deafblind learner's one-to-one intervener.
+  "INTERVENER",
+  // A school nurse, who receives health-check requests.
+  "SCHOOL_NURSE",
 ]);
 
 export const tenantTypeEnum = pgEnum("tenant_type", [
