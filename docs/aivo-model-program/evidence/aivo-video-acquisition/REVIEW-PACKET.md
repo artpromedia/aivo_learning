@@ -38,6 +38,10 @@ The worker verifies each snapshot's ladder with `keyring_from_env()`. That keyri
 3. **Block until ES256 verifier-only support lands.**
 
 Record the choice in the security rationale or as a separate signed note.
+The operator reports that both reviewers approved option 1, but their signed
+exception decisions and any required policy-owner authorization are still
+pending. See the [exception draft](DV8-KEY-EXCEPTION-DRAFT.md); it is not
+authorization to launch.
 
 ## Evidence for the legal reviewer
 
