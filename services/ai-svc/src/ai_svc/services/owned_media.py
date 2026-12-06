@@ -38,7 +38,7 @@ def owned_media_binding_issues(
     ``AIVO_MODEL_GATEWAY_URL`` at boot instead of failing at learner runtime.
     """
     e = os.environ if env is None else env
-    model = MODELS.get(modality)
+    model = "aivo-video" if modality == "video" else MODELS.get(modality)
     if not model:
         return [f"unknown owned media modality {modality!r}"]
     issues: list[str] = []
