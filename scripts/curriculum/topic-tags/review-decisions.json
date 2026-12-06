@@ -1,0 +1,17 @@
+{
+  "science-g3-ngss-3-ls3-2-independent": {
+    "remove": ["food_and_eating"],
+    "reason": "The only meals are a dog's ('Dog A gets daily walks and measured meals'); animals eating is not tagged. The body_and_weight tag stays.",
+    "reviewer": "agent review, topic sample v2 (reviewer B), 2026-12-06"
+  },
+  "math-prek-subitize-reteach": {
+    "remove": ["food_and_eating"],
+    "reason": "The 'snacks' are foam counters and berries used only for counting; nobody eats them.",
+    "reviewer": "agent review, topic sample v2 (reviewer A), 2026-12-06"
+  },
+  "geography-g7-aivo-geography-7-predict-ecosystem-cascade-show": {
+    "add": ["death_and_grief"],
+    "reason": "A disease 'wipes out 90%' of a valley's prairie dogs and hunting 'eliminated sea otters': animals dying, not an extinct species.",
+    "reviewer": "agent review, topic sample v2 (reviewer A), 2026-12-06"
+  }
+}
