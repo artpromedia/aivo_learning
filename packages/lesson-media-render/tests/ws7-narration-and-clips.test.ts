@@ -177,6 +177,17 @@ describe("WS7 §2 multi-language NarrationProvider (owned TTS + libflite fallbac
     expect(new LibfliteLocalFallbackProvider().supportsLanguage("es")).toBe(false);
   });
 
+  it("keeps explicit child-safety refusals when ai-svc replies with a 503", async () => {
+    const provider = new OwnedTtsNarrationProvider({
+      baseUrl: "http://ai-svc.invalid",
+      fetchImpl: async () => Response.json({
+        detail: { code: "owned_tts_unavailable", reason: "owned_media_safety_denied_or_unknown" },
+      }, { status: 503 }),
+    });
+    await expect(renderNarrationCaptionsAndTranscript(buildEnglishScript(), { narrationProvider: provider }))
+      .rejects.toThrow("owned_media_safety_denied_or_unknown");
+  });
+
   it("renders valid WebVTT captions and transcript JSON for both English and Spanish scripts", async () => {
     const provider = makeStubMultiLangProvider();
 

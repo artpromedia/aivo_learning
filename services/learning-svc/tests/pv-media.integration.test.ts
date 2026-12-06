@@ -191,7 +191,7 @@ after(async () => {
   }
 });
 
-test("P22/P23/P28: a quick explainer renders through the worker and is delivered by the ranged, authorized media route", { skip: SKIP || NO_FFMPEG }, async () => {
+test("CC1/P22/P23/P28: a held owned voice falls back locally and the quick explainer is delivered by the ranged, authorized media route", { skip: SKIP || NO_FFMPEG }, async () => {
   const fam = await seedFamily();
   const r = await prepare(fam);
   assert.equal(r.body.status, "ready", JSON.stringify(r.body).slice(0, 400));
@@ -207,8 +207,23 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
 
   try {
     await isolateQueue([ex.explainerId]);
-    const outcomes = await drain();
-    assert.ok(outcomes.includes("ready"), `worker outcomes: ${outcomes.join(",")}`);
+    const { createWavBuffer, OwnedTtsNarrationProvider } = await import("@aivo/lesson-media-render");
+    let ownedCueRequests = 0;
+    const narrationProvider = new OwnedTtsNarrationProvider({
+      baseUrl: "http://ai-svc.invalid",
+      fetchImpl: async () => {
+        ownedCueRequests++;
+        if (ownedCueRequests === 1) {
+          return Response.json({ audioBase64: createWavBuffer(45_000).toString("base64"), language: "en" });
+        }
+        return Response.json(
+          { detail: { code: "owned_tts_unavailable", reason: "owned_media_model_unconfigured" } },
+          { status: 503 },
+        );
+      },
+    });
+    assert.equal(await workOnce({ renderOptions: { narrationProvider } }), "ready");
+    assert.equal(ownedCueRequests, 2, "all remaining cues use the local voice");
     const g = await call(fam, "GET", `/api/learning/lesson-shell/${r.body.sessionId}/explainer`);
     const media = g.body.explainer.media as Array<any>;
     assert.equal(g.body.explainer.render.status, "ready");
@@ -241,7 +256,10 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
     assert.equal(full.raw.length, mp4.bytes);
     const vtt = await call(fam, "GET", media.find((m) => m.kind === "captions").endpoint);
     assert.match(String(vtt.headers["content-type"]), /^text\/vtt/);
-    assert.ok(vtt.raw.toString("utf8").startsWith("WEBVTT"));
+    const captions = vtt.raw.toString("utf8");
+    assert.ok(captions.startsWith("WEBVTT"));
+    const firstCueEnd = captions.match(/^00:00:00\.000 --> (\d{2}:\d{2}:\d{2}\.\d{3})$/m)?.[1];
+    assert.ok(firstCueEnd && firstCueEnd < "00:00:45.000", "the earlier owned cue was synthesized again locally");
 
     // Another family's adult cannot read this learner's session media.
     const other = await seedFamily();
@@ -249,8 +267,13 @@ test("P22/P23/P28: a quick explainer renders through the worker and is delivered
     assert.ok([403, 404].includes(denied.status), `got ${denied.status}`);
     // The other family's own session (same shared cell) cannot borrow this session's endpoint either.
     // Storage keys are opaque: no learner, tenant or session identity.
-    const { lessonExplainerRenditions } = await import("@aivo/db");
+    const { lessonExplainerRenditions, lessonExplainerRenderJobs } = await import("@aivo/db");
     const { eq } = await import("drizzle-orm");
+    const [job] = await db.select().from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.assetId, ex.explainerId));
+    assert.equal(job.qcReport.passed, true);
+    assert.equal(job.qcReport.narrationProvider, "local-fallback");
+    assert.equal(job.qcReport.narrationFallbackReason, "owned_media_model_unconfigured");
+    assert.equal(job.qcReport.narration.engine, "libflite");
     const rows = await db.select().from(lessonExplainerRenditions).where(eq(lessonExplainerRenditions.assetId, ex.explainerId));
     for (const row of rows) for (const id of [fam.learnerId, fam.tenantId, r.body.sessionId]) assert.equal(row.storageKey.includes(id), false);
 

@@ -10,8 +10,8 @@
  *   captions     WebVTT timed to the ACTUAL narration audio
  *   transcript   JSON: per-scene narration + visual description, actual times
  *
- * Narration is synthesized cue by cue with the approved speech engine
- * (FFmpeg's libflite, voice `slt`, English only) and every cue's real audio
+ * Narration is synthesized cue by cue with the selected speech engine
+ * and every cue's real audio
  * duration is MEASURED; the scene and caption timeline is built from those
  * measurements, so captions are aligned to the audio that exists, not to a
  * planned estimate. The planned storyboard duration stays the intended
@@ -36,7 +36,9 @@ import {
   parseWavDurationMs,
   PLATFORM_NARRATION_LANGUAGES,
   resolveDefaultNarrationProvider,
+  withNarrationFallback,
   type NarrationEngineDescriptor,
+  type NarrationFallbackReason,
   type NarrationProvider,
 } from "./narration-provider.js";
 import { composeSlideshowWithApprovedClips, type ClipCompositionPlan } from "./generated-clips.js";
@@ -119,8 +121,9 @@ export interface RenderOptions {
   keepWorkDir?: boolean;
   /**
    * Narration provider override. Defaults to OwnedTtsNarrationProvider when
-   * `AIVO_OWNED_TTS_URL` is configured, or LibfliteLocalFallbackProvider (`en`)
-   * for local dev.
+   * `AIVO_OWNED_TTS_URL` is configured. If owned TTS is unavailable, all cues
+   * are synthesized locally, using libflite for English and espeak-ng for
+   * the other supported languages.
    */
   narrationProvider?: NarrationProvider;
   /** Target explainer render mode. Defaults to `deterministic_video`. */
@@ -213,9 +216,18 @@ export async function renderNarrationCaptionsAndTranscript(
   script: RenderableScript,
   options: RenderOptions = {},
 ): Promise<NarrationCaptionsResult> {
-  const ffmpeg = options.ffmpegPath ?? "ffmpeg";
+  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, options);
+  return withNarrationFallback(provider, { ...options, espeakPath: process.env.AIVO_ESPEAK_NG_PATH }, (narration) =>
+    renderNarrationCaptionsAndTranscriptOnce(script, options, narration),
+  );
+}
+
+async function renderNarrationCaptionsAndTranscriptOnce(
+  script: RenderableScript,
+  options: RenderOptions,
+  provider: NarrationProvider,
+): Promise<NarrationCaptionsResult> {
   const ffprobe = options.ffprobePath ?? "ffprobe";
-  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, { ffmpegPath: ffmpeg });
   const lang = normalizeLanguageCode(script.locale);
 
   if (!provider.supportsLanguage(script.locale)) {
@@ -230,9 +242,9 @@ export async function renderNarrationCaptionsAndTranscript(
 
   const work = await mkdtemp(path.join(tmpdir(), "aivo-narr-"));
   const outDir = options.outDir ?? (await mkdtemp(path.join(tmpdir(), "aivo-narr-out-")));
-  await mkdir(outDir, { recursive: true });
 
   try {
+    await mkdir(outDir, { recursive: true });
     const scenes: TimelineScene[] = [];
     let cursor = 0;
     let engine = provider.describeEngine(script.locale);
@@ -293,6 +305,9 @@ export async function renderNarrationCaptionsAndTranscript(
       transcriptPath,
       outDir,
     };
+  } catch (error) {
+    if (!options.outDir) await rm(outDir, { recursive: true, force: true });
+    throw error;
   } finally {
     if (!options.keepWorkDir) await rm(work, { recursive: true, force: true });
   }
@@ -300,9 +315,21 @@ export async function renderNarrationCaptionsAndTranscript(
 
 export async function renderExplainerVideo(script: RenderableScript, options: RenderOptions = {}): Promise<RenderResult> {
   const t0 = Date.now();
+  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, options);
+  return withNarrationFallback(provider, { ...options, espeakPath: process.env.AIVO_ESPEAK_NG_PATH }, (narration, reason) =>
+    renderExplainerVideoOnce(script, options, narration, t0, reason),
+  );
+}
+
+async function renderExplainerVideoOnce(
+  script: RenderableScript,
+  options: RenderOptions,
+  provider: NarrationProvider,
+  t0: number,
+  narrationFallbackReason?: NarrationFallbackReason,
+): Promise<RenderResult> {
   const ffmpeg = options.ffmpegPath ?? "ffmpeg";
   const ffprobe = options.ffprobePath ?? "ffprobe";
-  const provider = options.narrationProvider ?? resolveDefaultNarrationProvider(process.env, { ffmpegPath: ffmpeg });
   const lang = normalizeLanguageCode(script.locale);
 
   if (!provider.supportsLanguage(script.locale)) {
@@ -316,14 +343,15 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
   if (script.scenes.length === 0) throw new RenderRefusal("empty_script", "script has no scenes");
 
   const work = await mkdtemp(path.join(tmpdir(), "aivo-render-"));
-  if (/[:'\\\s]/.test(work)) throw new Error("render work dir must not contain filter-special characters");
   const outDir = options.outDir ?? (await mkdtemp(path.join(tmpdir(), "aivo-render-out-")));
-  await mkdir(outDir, { recursive: true });
-  const versionRun = await runProcess(ffmpeg, ["-hide_banner", "-version"], { timeoutMs: 10_000, signal: options.signal });
-  const ffmpegVersion = versionRun.stdout.split("\n")[0]?.trim() ?? "unknown";
   const isoLang = iso639_2Language(lang);
 
   try {
+    if (/[:'\\\s]/.test(work)) throw new Error("render work dir must not contain filter-special characters");
+    await mkdir(outDir, { recursive: true });
+    const versionRun = await runProcess(ffmpeg, ["-hide_banner", "-version"], { timeoutMs: 10_000, signal: options.signal });
+    const ffmpegVersion = versionRun.stdout.split("\n")[0]?.trim() ?? "unknown";
+
     // ---- 1. Narration: synthesize + measure every cue ----------------------
     const tNarr = Date.now();
     const gapFile = path.join(work, "gap.wav");
@@ -545,6 +573,8 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       ffprobe,
       script,
       timeline,
+      narrationProvider: provider.id,
+      narrationFallbackReason,
       narrationWav,
       artifacts,
       layoutFindings,
@@ -563,6 +593,9 @@ export async function renderExplainerVideo(script: RenderableScript, options: Re
       outDir,
       clipComposition,
     };
+  } catch (error) {
+    if (!options.outDir) await rm(outDir, { recursive: true, force: true });
+    throw error;
   } finally {
     if (!options.keepWorkDir) await rm(work, { recursive: true, force: true });
   }
