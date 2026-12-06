@@ -29784,6 +29784,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "home": {
@@ -29882,6 +29886,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "routines": {
@@ -29946,6 +29954,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "classroom": {
@@ -30000,6 +30012,10 @@
             "REG-01": {
               "label": "Soutiens efficaces",
               "stem": "Quels soutiens aident vraiment {name} à se calmer et à se reconcentrer ?"
+            },
+            "REG-04": {
+              "label": "Déclencheurs de frustration",
+              "stem": "Qu’est-ce qui a tendance à frustrer {name} ?"
             }
           },
           "service": {
@@ -30167,7 +30183,12 @@
         "social_studies": "Sciences sociales",
         "arts": "Arts",
         "world_languages": "Langues",
-        "physical_education": "Éducation physique"
+        "physical_education": "Éducation physique",
+        "loud_sounds": "Sons forts",
+        "waiting": "Attendre",
+        "changes_in_routine": "Changements de routine",
+        "too_many_choices": "Trop de choix",
+        "being_rushed": "Être pressé"
       },
       "settings": {
         "home": "Maison",

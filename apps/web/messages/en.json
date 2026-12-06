@@ -29858,6 +29858,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "home": {
@@ -29956,6 +29960,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "routines": {
@@ -30020,6 +30028,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "classroom": {
@@ -30074,6 +30086,10 @@
             "REG-01": {
               "label": "Effective supports",
               "stem": "Which supports actually help {name} settle and re-focus?"
+            },
+            "REG-04": {
+              "label": "Frustration triggers",
+              "stem": "What tends to frustrate {name}?"
             }
           },
           "service": {
@@ -30241,7 +30257,12 @@
         "social_studies": "Social studies",
         "arts": "Arts",
         "world_languages": "World languages",
-        "physical_education": "Physical education"
+        "physical_education": "Physical education",
+        "loud_sounds": "Loud sounds",
+        "waiting": "Waiting",
+        "changes_in_routine": "Changes in routine",
+        "too_many_choices": "Too many choices",
+        "being_rushed": "Being rushed"
       },
       "settings": {
         "home": "Home",

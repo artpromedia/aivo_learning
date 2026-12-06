@@ -29838,6 +29838,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "home": {
@@ -29936,6 +29940,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "routines": {
@@ -30000,6 +30008,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "classroom": {
@@ -30054,6 +30066,10 @@
             "REG-01": {
               "label": "Apoyos eficaces",
               "stem": "¿Qué apoyos ayudan de verdad a {name} a calmarse y reenfocarse?"
+            },
+            "REG-04": {
+              "label": "Desencadenantes de frustración",
+              "stem": "¿Qué suele frustrar a {name}?"
             }
           },
           "service": {
@@ -30221,7 +30237,12 @@
         "social_studies": "Estudios sociales",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educación física"
+        "physical_education": "Educación física",
+        "loud_sounds": "Sonidos fuertes",
+        "waiting": "Esperar",
+        "changes_in_routine": "Cambios en la rutina",
+        "too_many_choices": "Demasiadas opciones",
+        "being_rushed": "Que le apuren"
       },
       "settings": {
         "home": "Casa",

@@ -29784,6 +29784,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "home": {
@@ -29882,6 +29886,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "routines": {
@@ -29946,6 +29954,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "classroom": {
@@ -30000,6 +30012,10 @@
             "REG-01": {
               "label": "有效的支持",
               "stem": "哪些支持真正能帮助{name}平静下来并重新专注？"
+            },
+            "REG-04": {
+              "label": "挫败触发因素",
+              "stem": "哪些情况容易让{name}感到挫败？"
             }
           },
           "service": {
@@ -30167,7 +30183,12 @@
         "social_studies": "社会研究",
         "arts": "艺术",
         "world_languages": "外语",
-        "physical_education": "体育"
+        "physical_education": "体育",
+        "loud_sounds": "很大的声音",
+        "waiting": "等待",
+        "changes_in_routine": "日程变化",
+        "too_many_choices": "选择太多",
+        "being_rushed": "被催促"
       },
       "settings": {
         "home": "家里",

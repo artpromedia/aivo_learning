@@ -29784,6 +29784,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "home": {
@@ -29882,6 +29886,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "routines": {
@@ -29946,6 +29954,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "classroom": {
@@ -30000,6 +30012,10 @@
             "REG-01": {
               "label": "Apoios eficazes",
               "stem": "Quais apoios realmente ajudam {name} a se acalmar e voltar a se concentrar?"
+            },
+            "REG-04": {
+              "label": "Gatilhos de frustração",
+              "stem": "O que costuma frustrar {name}?"
             }
           },
           "service": {
@@ -30167,7 +30183,12 @@
         "social_studies": "Estudos sociais",
         "arts": "Artes",
         "world_languages": "Idiomas",
-        "physical_education": "Educação física"
+        "physical_education": "Educação física",
+        "loud_sounds": "Sons altos",
+        "waiting": "Esperar",
+        "changes_in_routine": "Mudanças na rotina",
+        "too_many_choices": "Muitas opções",
+        "being_rushed": "Ser apressado"
       },
       "settings": {
         "home": "Casa",

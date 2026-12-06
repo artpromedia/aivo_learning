@@ -29784,6 +29784,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "home": {
@@ -29882,6 +29886,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "routines": {
@@ -29946,6 +29954,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "classroom": {
@@ -30000,6 +30012,10 @@
             "REG-01": {
               "label": "Wirksame Unterstützung",
               "stem": "Welche Unterstützung hilft {name} wirklich, zur Ruhe zu kommen und sich neu zu fokussieren?"
+            },
+            "REG-04": {
+              "label": "Frustrationsauslöser",
+              "stem": "Was frustriert {name} meistens?"
             }
           },
           "service": {
@@ -30167,7 +30183,12 @@
         "social_studies": "Sachkunde",
         "arts": "Kunst",
         "world_languages": "Fremdsprachen",
-        "physical_education": "Sport"
+        "physical_education": "Sport",
+        "loud_sounds": "Laute Geräusche",
+        "waiting": "Warten",
+        "changes_in_routine": "Änderungen im Ablauf",
+        "too_many_choices": "Zu viele Auswahlmöglichkeiten",
+        "being_rushed": "Gehetzt werden"
       },
       "settings": {
         "home": "Zuhause",
