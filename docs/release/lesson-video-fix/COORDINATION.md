@@ -114,32 +114,32 @@ Production readiness requires deployed, self-checked workers and a production sh
 | CC0 | Codex | 0 | contracts, board | — | done | 859f2ceda | Fixture registration followed in `ddcd5be71`. |
 | CC1 | Codex | 1 | RG1 | CC0 | done | 9d96a9f5c | Owned 503 recovered locally and passed render QC. |
 | CC2 | Codex | 1 | RG3, RG5 | CC0 | done | 9db26e659 | 240 s overview, timeout retry and worker metrics passed on PG16. |
-| CC3 | Codex | 1 | MW3 (truth, durable store) | CC0 | done | bac0603a2 | Durable gated cache and atomic tenant budget. Generated clip mode serves the slideshow until CC12. |
+| CC3 | Codex | 1 | MW3 (truth, durable store) | CC0 | done | bac0603a2 | Durable gated cache and atomic tenant budget. Held video serves the slideshow. |
 | CC4 | Codex | 1 | LV1, S4 remainder | CC0 | done | 7f68de7f2 | Live level parity and stale offline row rejection passed on PG16. |
 | CC5 | Codex | 1 | MW2 (family alias), MW4 (plan), MW8 | CC0; VD4 for "planned" | done | e4b631817 | Media family and 0477. Video and TTS inference plan in `db24ad300`. |
-| CC6 | Codex | 2 | EX1 | VD1 | todo | — | — |
-| CC7 | Codex | 2 | EX4 | VD3 | todo | — | — |
-| CC8 | Codex | 2 | EX2 | VD2, CX3, CX4 | todo | — | — |
-| CC9 | Codex | 2 | EX5, EX8 | CC6 | todo | — | — |
-| CC10 | Codex | 2 | RG2 | CC2 | todo | — | — |
-| CC11 | Codex | 2 | LL4 | VD6 | todo | — | — |
-| CC12 | Codex | 3 | MW3, MW6 (render side) | VD5, CX7, CX8, CX9 | todo | — | — |
+| CC6 | Codex | 2 | EX1 | VD1 | done | 1fefd2d5c | Welcome offer, readiness fallback and shared client selector. Keyed overview metadata in CC9. |
+| CC7 | Codex | 2 | EX4 | VD3 | done | 278f0a994 | Exact lesson cell bands and early-reader pace. |
+| CC8 | Codex | 2 | EX2 | VD2, CX3, CX4 | done | 3a6b639f2 | Migration 0478. Verified extensions serve behind the default-off flag. |
+| CC9 | Codex | 2 | EX5, EX8 | CC6 | done | 678fef96f | Studio offer, signed offline storyboard and typed unsupported language. Migration 0480. |
+| CC10 | Codex | 2 | RG2 | CC2 | done | d469b90fc | Neutral prewarm at publication, promotion, completion and cron. Migration 0479 in `99e8f0b1f`. |
+| CC11 | Codex | 2 | LL4 | VD6 | done | eed1ac402 | Early stops and slower choices change presentation only. |
+| CC12 | Codex | 3 | MW3, MW6 (render side) | VD5, CX7, CX8, CX9 | done | 370bbf612 | Ahead-of-time review, gating, splicing and signing. Seventeen tests passed with a mocked video provider. |
 | CC13 | Codex | 3 | bindings: staging, then production `shadow` | DV6, DV7, signed ladder | blocked | — | Acquisition, worker evidence, signed ladder and rollback choice |
-| CC14 | Codex | 3 | prior L2, L3; LL1, LL2 | D5 | todo | — | — |
+| CC14 | Codex | 3 | prior L2, L3; LL1, LL2 | D5 | done | 997c9beae | Misconception lifecycle, bounded learner history and serving/cache pins. |
 | CC15 | Codex | 3 | EX3, LL3 | VD8, owner sign-off | blocked | — | Production evidence and value-change approvals |
-| CC16 | Codex | 3 | EX10, LL5, MW8 (docs) | all | todo | — | — |
+| CC16 | Codex | 3 | EX10, LL5, MW8 (docs) | all | done | 4f83240e0 | Updated explainer, planning and serving docs. |
 | CC17 | Codex | 4 | production go-live of generated clips | every go-live gate | blocked | — | Signed go-live gates and written go |
 | CX1 | Codex | 1 | MW4 (acquisition code) | CC0, VD4 | done | 4f1af6974 | Quarantine acquisition code and metadata-only recheck verified. |
 | CX2 | Codex | 1 | MW2 (gateway alias) | CC5 | done | d87b270b4 | Python binding and corpus parity. Unbound models remain unavailable. |
-| CX3 | Codex | 2 | MW1 (overview writer) | VD2 | todo | — | — |
-| CX4 | Codex | 2 | MW1 (overview verifier) | CX3 | todo | — | — |
-| CX5 | Codex | 2 | RG4 | VD7 | todo | — | — |
-| CX6 | Codex | 2 | MW2, MW7 (video worker runtime) | CX1 | todo | — | — |
-| CX7 | Codex | 3 | MW2, MW7 (gateway video jobs) | CX2, CX6 | todo | — | — |
-| CX8 | Codex | 3 | MW1 (shot list and review) | VD5 | todo | — | — |
-| CX9 | Codex | 3 | MW3, MW6 (clip gates) | VD5 | todo | — | — |
-| CX10 | Codex | 2 | MW6 (video eval and red-team) | CC0 | todo | — | — |
-| CX11 | Codex | 3 | LL2 | D5 | todo | — | — |
+| CX3 | Codex | 2 | MW1 (overview writer) | VD2 | done | e5036d253 | Owned writer route and strict lesson-cell transport. Hosted bridge authorization pending. |
+| CX4 | Codex | 2 | MW1 (overview verifier) | CX3 | done | 6eb23c43d | Owned verifier and rejecting verdicts. Hosted bridge authorization pending. |
+| CX5 | Codex | 2 | RG4 | VD7 | blocked | cc70e2ae2 | Actual locale verification is implemented. Ming needs a reviewed offline adapter and acquisition spec. |
+| CX6 | Codex | 2 | MW2, MW7 (video worker runtime) | CX1 | done | c6aa4bf5d | CPU fake-worker verification passes. Real GPU self-check pending DV7/DV8. |
+| CX7 | Codex | 3 | MW2, MW7 (gateway video jobs) | CX2, CX6 | done | ba0f65778 | Async shot jobs and private quarantine. Live runtime affinity and artifact pins pending. |
+| CX8 | Codex | 3 | MW1 (shot list and review) | VD5 | done | fe5e556f6 | Closed shot proposal, review and prompt validation. Hosted bridge authorization pending. |
+| CX9 | Codex | 3 | MW3, MW6 (clip gates) | VD5 | done | 62c2daf3e | Frame gates and WS9 review. Real detector provisioning and identity-free hosted vision pending. |
+| CX10 | Codex | 2 | MW6 (video eval and red-team) | CC0 | done | a59c36e10 | 394 synthetic cases exercised. DV8 weights and human eval signature pending. |
+| CX11 | Codex | 3 | LL2 | D5 | done | d30bc62db | Studio renders the shared curriculum and learner-history prompt. |
 | CX12 | Codex | 3 | scorecard and fail-closed serving ceiling for `aivo-video` | CX10, DV8 | blocked | — | Production scorecard waits for DV8 |
 | DV1 | Devin | 1 | PD1 | VD9 for the numbers | blocked | — | VD9 |
 | DV2 | Devin | 1 | PD2 | CC0 | todo | — | — |
@@ -159,7 +159,7 @@ Production readiness requires deployed, self-checked workers and a production sh
 
 ## Migrations
 
-The next free number at kickoff is `0476`. The lead reserves `0476` for the clip store and budget ledger (CC3) and `0477` for the binding family (CC5).
+The next free number at kickoff is `0476`. The lead reserves `0476` for the clip store and budget ledger (CC3), `0477` for the binding family (CC5), `0478` for overview extensions (CC8), `0479` for ahead-of-time job origin (CC12) and `0480` for offline storyboard assets (CC9).
 
 ## Acquisition ledger
 
@@ -168,9 +168,68 @@ Devin records artifacts here as they are acquired. Record a 40-character source 
 | Artifact | Repository | Revision | Snapshot ID | Weights digest | License digest | Ladder rung | Staging binding and stage | Production binding and stage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
+The ledger has no qualified artifacts and there is no `aivo-video` staging or production binding. The production binding has no stage yet. `aivo-tts` remains held pending a reviewed Ming runtime and its own signed ladder.
+
 ## Handoff log
 
 - 2026-12-05 — Codex took the Claude Code lead assignment alongside the Codex assignment. The owner accepted VD1, VD2, VD3, VD5, VD6, VD7, VD8 and D5 in the chat. The release plan records VD4. VD9, the rollback choice and the human approvals are pending.
 - Phase 0 — Shared contracts, closed shot vocabularies and TypeScript/Python JSON Schemas. The package build, schema generation and 22 contract fixture checks passed. This commit is the starting point for Devin and Antigravity. DV6 also requires CX1 and approved GPU spend.
 - Wave 1 — CC1 and CC2 passed the full local PostgreSQL 16 media suite (10 cases). A 240 s overview encoded in 26 s and passed QC. The timeout test verified the durable requeue, terminal failure on the second timeout and Prometheus metrics. CC3 passed six real-Postgres cases. CC4 passed 19 DB cases across level parity, stale reserve and placement deferral. The 0476 and 0477 upgrade, rollback and reapply matched both reference schemas. CX2 passed 92 Python gateway and binding contract cases plus 64 corpus cases.
 - CX1 pushed at `4f1af6974`. DV6 can proceed once GPU spend is approved. 280 ML cases and six gateway registry cases passed. Metadata-only recheck verified all eight candidate layouts. The revisions remain unpinned in this commit. No weights or signed approvals are in the ledger. The LongCat acquisition path supports quarantine inspection. Full loading requires a reviewed compatible runtime. The Wan TI2V-5B upstream listing has no compatible reviewed four-step adapter. The I2V and T2V A14B downloads each require a higher acquisition byte cap than the default. Use a 150 GiB cap where the measured metadata size fits, and use 110 GiB for LongCat. Each LightX2V high/low adapter needs its verified base recorded before acquisition.
+- Wave 1 draft [PR #553](https://github.com/artpromedia/aivo_learning/pull/553) includes the 60-case Postgres binding harness update and the model-intake regression fix for the inference-only candidates (`aaebc2f74`). The exact 274-case model-intake list passed locally and the rerun completed successfully in [GitHub Actions](https://github.com/artpromedia/aivo_learning/actions/runs/47599007843). Devin and Antigravity Wave 1 branches have not been handed off yet.
+- Later-wave work is committed locally on the integration checkout while Wave 1 is in review. The server offers the existing short preview at the descriptor root and the full version under `overview`. Use `firstOffer` and `presentationPace`. If `overview.requiresRequest` is true, call the normal expanded POST before playback. The welcome response contains only offer metadata in this case, so reaching the welcome step cannot expose keyed lesson answers. Early-reader storyboards can carry `narrationPace: early_reader`. Studio prepares expose the same descriptor and session ID. The existing signed offline downloader can verify and cache storyboard bytes. Client playback and seeking remain Antigravity tasks.
+- CX3/CX4 passed 93 Python tests. The overview writer and verifier accept identity-free lesson cells. The current hosted bridge requires a learner reference for consent and has no identity-free authorization transport. Production bridge overview writing, shot review and vision review fail closed. Owned inference follows the existing governed route. The default-off extension flag is independent of those release decisions.
+- CC8 and CC11 passed 15 strict PG16 tests including concurrent cell reuse, verified 180–300 s composition, rejection of modified copy and presentation-only engagement. CC9 passed 44 strict PG16 cases across Studio, reserve, signed offline assets and unsupported-language replay. CC10 passed its strict PG16 lookahead regression with the reserve off and no extra learner session.
+- CC14 verified four strict PG16 cases, including Ana’s bounded prompt and misconception lifecycle, and 22 adjacent integration cases. Subject-brain lifecycle tests passed 39 cases and CX11 passed 264 Python cases. Initial cache hit rate is expected to decline because existing cells split by up to nine mastery band and trend combinations plus bounded misconception codes. Matching cells remain shared. Measure the live hit rate after rollout.
+- CX5 response language is verified from model data. Ming's publisher configuration requires a separate custom inference package and the reviewed stock offline runtime cannot load it. The local voice remains available. Kokoro requires the pending legal review.
+- CX6 passed 12 offline runtime/media tests. CX7 passed 41 gateway tests including Postgres-backed regressions, and 30 AI cases. CX8 passed 137 AI cases and 51 ML checks. CX9 passed 41 AI cases and Tesseract rejected all four planted glyph clips. CX10 passed 10 runner tests and all 394 fake-pipeline cases. Those are synthetic results. DV8 still needs the exact real weights, adapters and sampler measurements.
+- CC12 passed 17 targeted tests with no skips. The five PG16 integration cases use real FFmpeg, a mocked video provider and a signing CLI fixture. Decoded pixels show motion in the approved shot, resumption of the slideshow within that scene, and a static rejected scene. Both renditions passed checksum and manifest receipt checks. A separate synthetic MP4 smoke test used the pinned C2PA CLI and a test certificate, and rejected an unknown trust anchor. Local kill-switch coverage confirms mixed mode falls back and skips video calls.
+- Final checks passed for 1,133 intelligence contract, 73 lesson media, 35 renderer, 42 lesson eval, and 23 combined PG16 media and WS7 tests. Learning-service typecheck, JSON Schema parity, 185 required learning DB suites in the CI certification manifest, four video-candidate records, 18 acquisition records, 20 model-program truth tests, serving manifest checks, and six doc-hygiene self-tests passed. Migrations 0476–0480 passed upgrade, rollback and reapply on PG16 with zero schema differences or unexpected data loss. The local staging and production environment checks lacked deployment configuration and credentials. Environment readiness is unverified.
+- The production ledger contains no acquired snapshots or bindings. The six go-live gates remain pending. The current gateway kill switch rejects both traffic and internal evaluation invocations when it holds `aivo-video`. Production shadow measurement needs an authorized isolated evaluation configuration. Learner traffic stays gated by the signed ceiling, pilot admission and release approval.
+
+## Persona evidence
+
+| Persona | Verified locally | Pending |
+| --- | --- | --- |
+| Maya | The grade-1 reading cell drives level, composition, and early-reader pace. A verified extension can produce a 180–300 s overview. Two early stops affect presentation choice without producing mastery evidence. | On-device playback, captions, and seeking; parent push, email, approval, and the resulting grade-2 cell; cooldown. |
+| Leo | Studio and Lesson Shell share the served-level resolver. The fake clip pipeline splices a passing shot and leaves a rejected scene static. Tesseract rejected all four planted text controls. The shot test rejects incorrect motion. | Staging run on qualified Wan weights and web seek through the BFF. |
+| Ana | The next Shell or Studio generation request can include a declining trend and at most two approved misconception codes. A repeated answer records a single lifecycle evidence point. | Downgrade suggestion, reminder and expiry delivery, unblocking, cooldown, and the full parent journey. |
+| Render check | The PG16 media suite produced a 239,977 ms overview with local narration, QC, a scaled timeout and provider attribution. The forced-timeout case persisted one retry. | Staging render and storage self-check. |
+| Production readiness | Holding `aivo-video` locally bypasses clip generation and serves the slideshow. | Real GPU checks and digests, shadow binding and measurement, canary and client label, and the timed live rollback drill. |
+
+## Codex implementation and tests
+
+The counts are from the indicated suite or verification group. Some groups cover several tasks.
+
+| Task | Implementation | Verification |
+| --- | --- | --- |
+| CC0 | [Overview, shot and clip contracts](../../../packages/aivo-intelligence-contracts/src/lesson-video-schema.ts#L330) | [Contract and wire parity](../../../packages/aivo-intelligence-contracts/src/lesson-video.test.ts#L44), 22 focused cases and 1,133 package tests. |
+| CC1 | [Local retry for failed owned narration](../../../packages/lesson-media-render/src/narration-provider.ts#L492) | [Owned 503, playable local-voice video and QC](../../../services/learning-svc/tests/pv-media.integration.test.ts#L184), in the 23-case PG16 media and WS7 run. |
+| CC2 | [Duration-scaled deadline](../../../services/learning-svc/src/services/explainer-render-jobs.ts#L79) | [Four-minute render](../../../services/learning-svc/tests/pv-media.integration.test.ts#L286) and [durable retry and metrics](../../../services/learning-svc/tests/pv-media.integration.test.ts#L412), in the same 23-case run. |
+| CC3 | [Durable clip and budget operations](../../../packages/db/src/generated-clips.ts#L33) | [Clip reuse and tenant scope](../../../services/learning-svc/tests/generated-clip-persistence.test.ts#L71) and [concurrent budget cap](../../../services/learning-svc/tests/generated-clip-persistence.test.ts#L109), six PG16 cases. |
+| CC4 | [Shared served-level resolver](../../../services/learning-svc/src/services/served-lesson-level.ts#L30) | [Shell and Studio level parity](../../../services/learning-svc/tests/lesson-video-served-level.integration.test.ts#L118) and [stale offline response](../../../services/learning-svc/tests/lesson-video-served-level.integration.test.ts#L164), 19 PG16 and 11 unit cases. |
+| CC5 | [Media binding families](../../../packages/aivo-intelligence-contracts/src/model-plane.ts#L29) | [Database golden binding cases](../../../packages/db/src/__tests__/binding-invariants.db.test.ts#L330), 60 PG16 cases. |
+| CC6 | [Shared offer and preview fallback](../../../services/learning-svc/src/services/lesson-explainer-offer.ts#L59) | [Pending and ready playback plus keyed disclosure](../../../services/learning-svc/tests/pv-media.integration.test.ts#L286), in the 23-case PG16 media and WS7 run. |
+| CC7 | [Cell-level input](../../../services/learning-svc/src/services/lesson-overview-level.ts#L6) | [Same-band reuse and cache split by level](../../../services/learning-svc/tests/lesson-explainer.test.ts#L239) and [measured pace](../../../packages/lesson-media-render/tests/render.test.ts), in the 15-case PG16 and 35-case renderer runs. |
+| CC8 | [Verified extension persistence](../../../services/learning-svc/src/services/lesson-overview-extensions.ts#L122) | [Verified 180–300 s composition and rejection](../../../services/learning-svc/tests/generated-overview-extensions.integration.test.ts#L72), in the 15-case PG16 run. |
+| CC9 | [Studio offer](../../../services/learning-svc/src/services/lesson-studio-explainer.ts#L64) | [Studio session descriptor](../../../services/learning-svc/tests/ls3-studio-generation.integration.test.ts#L142) and [signed storyboard download](../../../services/learning-svc/tests/lx-e4-offline-packages.integration.test.ts#L609), in the 44-case PG16 run. |
+| CC10 | [Neutral overview prewarming](../../../services/learning-svc/src/services/lesson-overview-prewarm.ts#L45) | [Completion lookahead with reserve off and no extra session](../../../services/learning-svc/tests/pv-media.integration.test.ts#L475), one focused PG16 case and the 23-case media and WS7 run. |
+| CC11 | [Presentation preference from engagement](../../../services/learning-svc/src/services/explainer-presentation.ts#L14) | [Two previous sessions adjust presentation alone](../../../services/learning-svc/tests/lesson-explainer.test.ts#L199), in the 15-case PG16 run. |
+| CC12 | [Gated clip preparation](../../../services/learning-svc/src/services/lesson-video-clips.ts#L220) | [Decoded motion, static rejected scene and both manifests](../../../services/learning-svc/tests/lesson-video-clips.integration.test.ts#L354), 17 targeted cases including five PG16 acceptance cases. |
+| CC13 | Existing [deployment registration route](../../../services/model-serving-svc/src/model_serving_svc/routes/deployments.py#L224) | Binding and live self-check pending qualified artifacts, signed ladder, worker evidence and the rollback decision. |
+| CC14 | [Bounded learner history](../../../services/learning-svc/src/services/lesson-learner-history.ts#L94) | [Ana, Studio lifecycle and D5 cache](../../../services/learning-svc/tests/lesson-video-learner-history.integration.test.ts#L103), four PG16 cases, 22 adjacent cases and 39 subject-brain lifecycle cases. |
+| CC15 | [Documented rollout flags](../../personalized-lesson-explainer.md#flags-modes-kill-switch) | Pilot and mastery value changes wait for production approval and environment evidence. |
+| CC16 | [ADR level and cache decision](../../adr/0017-personalized-lesson-explainer.md#L115) and [explainer documentation](../../personalized-lesson-explainer.md#L13) | Six doc-hygiene self-tests passed. |
+| CC17 | [Production go-live gates](#go-live-gates) | All six gates are pending. No canary or live rollout performed. |
+| CX1 | [Safe video layout intake](../../../ml/src/aivo_ml/acquisition/video_layout.py#L252) | [Snapshot layout, safe weights and LoRA base checks](../../../ml/tests/test_video_model_acquisition.py#L190), 280 focused ML cases and metadata-only verification. |
+| CX2 | [Python binding family](../../../services/model-serving-svc/src/model_serving_svc/contracts.py#L59) | [Unbound alias refuses invocation](../../../services/model-serving-svc/tests/test_gateway.py#L367), in 92 Python and 64 binding corpus cases. |
+| CX3 | [Owned overview writer](../../../services/ai-svc/src/ai_svc/services/lesson_overview.py#L207) | [Quotes untrusted text and refuses covered items](../../../services/ai-svc/tests/test_lesson_overview.py#L84), in 93 Python cases. |
+| CX4 | [Owned overview verifier](../../../services/ai-svc/src/ai_svc/services/lesson_overview_verification.py#L76) | [Failed checks and fail-closed verification](../../../services/ai-svc/tests/test_lesson_overview_verification.py#L95), in the same 93-case group. |
+| CX5 | [Reviewed-runtime admission](../../../ml/runtime/media_worker.py#L100) | [Ming hold](../../../ml/runtime/tests/test_media_worker.py#L74) and [speech response language](../../../services/ai-svc/tests/test_speech_tts_contract.py#L103), three media-worker and 62 AI cases. Actual Ming inference remains blocked. |
+| CX6 | [Offline video worker](../../../ml/runtime/video_worker.py#L132) | [Worker runtime and fake inference](../../../ml/runtime/tests/test_video_worker.py#L294), 12 cases. |
+| CX7 | [Async gateway job admission](../../../services/model-serving-svc/src/model_serving_svc/routes/video_jobs.py#L201) | [Gateway submit, poll and validation](../../../services/model-serving-svc/tests/test_video_jobs.py#L84), 41 gateway and 30 AI cases. |
+| CX8 | [Closed-vocabulary shot and review handling](../../../services/ai-svc/src/ai_svc/services/lesson_video_shots.py#L199) | [Shot and review refusal tests](../../../services/ai-svc/tests/test_lesson_video_shots.py#L90), 137 AI and 51 ML cases. |
+| CX9 | [Four sampled-frame gate routes](../../../services/ai-svc/src/ai_svc/routes/video_clip_gates.py#L40) | [Pinned detectors](../../../services/ai-svc/tests/test_lesson_video_clip_gates.py#L118) and [owned Reasoner review](../../../services/ai-svc/tests/test_lesson_video_clip_gates.py#L246), 41 AI cases and four real OCR controls. |
+| CX10 | [Video evaluation runner](../../../ml/evals/lesson_video/score.py#L232) | [Unsigned suite tests](../../../ml/tests/test_lesson_video_eval.py#L47), 10 runner cases and 394 fake-pipeline cases. |
+| CX11 | [Shared curriculum and history prompt](../../../services/ai-svc/src/ai_svc/services/prompt_builder.py#L1223) | [Studio history and curriculum](../../../services/ai-svc/tests/test_lesson_studio_v1.py#L1840), in 264 Python cases. |
+| CX12 | Existing [serving ceiling lookup](../../../services/model-serving-svc/src/model_serving_svc/serving_ceiling.py#L142) | The video traffic path requires a signed ceiling. The all-family default and the acquired-weight scorecard are pending DV8. |
