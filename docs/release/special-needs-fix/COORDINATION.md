@@ -1298,7 +1298,7 @@ Two paths the table does not name, settled in Phase 0: `packages/content-pack/sr
 
 ## Decisions
 
-All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The owner amended D4, D5 and D13 on 2026-12-06 (05:01 entry).
+All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The owner amended D4, D5 and D13 on 2026-12-06 (05:01 entry), and D14 on retention the same day (13:33 entry).
 
 | ID | Status | Summary |
 | --- | --- | --- |
@@ -1315,7 +1315,7 @@ All seventeen decisions are accepted (`DECISIONS.md` has the full answers). The 
 | D11 | accepted 2026-12-05 | Expire accessibility-at-support; align README and A11Y.md; drop WIDA from labels |
 | D12 | accepted 2026-12-05 | Existing brains get parent-approved amendment proposals; no silent rewrite |
 | D13 | amended 2026-12-06 | AAC core vocabulary in English and Spanish first, from published openly licensed lists, agent-checked, sampled after release by a bilingual SLP; never English stored under another language |
-| D14 | accepted 2026-12-05 | One always-on crisis lexicon; abuse disclosures go to the school's designated reporter, never the parent by default; AIVO contacts no outside agency |
+| D14 | amended 2026-12-06 | One always-on crisis lexicon; abuse disclosures go to the school's designated reporter, never the parent by default; AIVO contacts no outside agency; retention, readers and deletion of safety records follow the cited law where the child is served, not counsel |
 | D15 | accepted 2026-12-05 | Health information is functional flags only |
 | D16 | accepted 2026-12-05 | Parents and IEP or 504 teams can withhold topics from a closed vocabulary; academic demand unchanged |
 | D17 | accepted 2026-12-05 | Owners for homework, speech-eval, data-governance, integration services (Devin), lesson media (Codex), tutor-surface-protocol and i18n-contract (lead), web database (Antigravity, lead reviews) |
@@ -1343,6 +1343,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
+| CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | todo | |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1355,6 +1356,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex | 2 | CC17 | todo | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -1373,6 +1375,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -1391,6 +1394,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | todo | |
 
 ## Migrations
 
@@ -1519,7 +1523,8 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | Crisis lexicon and routing fixtures, English and Spanish (CC12): `packages/aivo-intelligence-contracts/src/learner-safety.ts` (`LEARNER_SAFETY_LEXICON`) and `src/learner-safety-fixtures.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
 | Safety replies, English and Spanish (CC12): `LEARNER_SAFETY_REPLIES` in `learner-safety.ts` | Claude Code | School mental-health clinician; bilingual reviewer for the Spanish | unassigned | not started |
 | Crisis resource table by country and language (CC12, D14): `CRISIS_RESOURCES` in `learner-safety.ts`, empty until a row is verified | Claude Code | Person who verifies each number and link | unassigned | not started |
-| Safety routing and disclosure retention (D14) | Devin | Counsel | unassigned | not started |
+| Safety routing (D14) | Devin | Counsel | unassigned | not started |
+| Safety-record retention by place (D14 as amended 2026-12-06): `SAFETY_RECORD_RETENTION` (CC17) | Claude Code | No person: each rule cites the law and Codex checks it against the cited text (CX13) | not applicable | not started |
 | AAC symbol set licence (D2) | Devin | Counsel | unassigned | not started |
 | Spanish AAC core vocabulary (DV3) | Devin | Bilingual speech-language pathologist | unassigned | prepared, flagged off (`packages/aac-bridge/src/vocabulary/coreWords.ts`) |
 | Rewritten NON_VERBAL and PRE_SYMBOLIC variants (CX4) | Codex | Special educator | unassigned | not started |
@@ -1542,7 +1547,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 13:20 UTC): `0498` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 13:33 UTC): `0499` (`0498` reserved for CC17) in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2359,3 +2364,27 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
 **For Antigravity.** `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` refuses both roles at sign-in, which is safe for now. Map them when their homes land (AG16, wave 3), and never to a broader role.
 
 Next free numbers: `0498` and `0077`.
+
+### Claude Code, 2026-12-06 13:33 UTC, D14 amended: safety-record retention follows the law where the child is served
+**Owner decision.** Retention "should follow the guidance for where the child is, for instance in the US we have the IDEA act and state by state regulation so that we dont leave it subjective to counsel." `DECISIONS.md` has the amendment in full. In short:
+- How long an adult alert, its recipients, a disclosure excerpt and the excerpt read log are kept, who may read them and when they are deleted come from a rule table keyed by where the child is served. For a school learner that is the school's state; for a family learner, the learner's country and region. Counsel still confirms routing for each launch state, but no longer sets retention.
+- Every rule cites its provision (section and official URL). A rule without a citation is refused. Claude Code writes the rules from the official text, and Codex checks each one against that text (amended D5).
+- In school contexts the school is the custodian and AIVO holds the records as a school official under the school's direct control (FERPA 34 CFR 99.31(a)(1)(i)(B)).
+- The US federal floor for IDEA learners: 34 CFR 300.623(d) (public list of the names and positions of employees with access), 300.624 (parents told when the records are no longer needed, destruction at their request, permanent-record exception) and 300.611(a) (destruction means removing identifiers). Each state adds its schedule.
+- Family accounts in the US: COPPA 16 CFR 312.10 (2025 amendment): never indefinite, with a written and published timeframe that the owner sets.
+- Where the place has no checked rule: keep the record, readable by the named safeguarding contacts only, never delete it automatically, and report it. An abuse disclosure is never destroyed automatically; the school's records officer instructs it. A parent's request to see or destroy a record goes to the school.
+
+**New tasks.**
+- CC17 (Claude Code), reserves `0498`:
+  - `SAFETY_RECORD_RETENTION` in `@aivo/aivo-intelligence-contracts`: rule type with citations and the writer and checker runs; `resolveSafetyRetention`; normalising the school's free-text `state` and the learner's `country` and `region` to ISO 3166-2; the US federal rules; the fail-closed default.
+  - Migration `0498` adds `jurisdiction`, `service_context`, `retention_rule_id` and `retain_until` to the safety tables.
+  - Then the state rules, in batches, starting with the states the owner names.
+- CX13 (Codex): check each state batch against its cited text before it is used.
+- DV19 (Devin): writers record the place and context; a retention job applies only checked rules; the 300.623(d) access list export; custodian instructions and parent requests go to the school.
+- AG19 (Antigravity): adult screens show why a record is kept and until when (rule and citation), the access list, and the custodian's actions. A parent never sees an abuse disclosure.
+
+**Owner decisions now open.**
+- The deletion timeframe for family accounts, which COPPA requires and the law leaves to the operator.
+- Which states come first for the state rules.
+
+Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
