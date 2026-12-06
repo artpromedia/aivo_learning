@@ -1,0 +1,101 @@
+# Personalized Lesson Explainer native video (AG2 / EX6; ADR 0017):
+# sign in → open a tutor lesson → verify no autoplay on offer → tap Watch
+# preview → verify native video player mounts with accessible controls and
+# captions on by default → toggle captions / speed / skip → verify the lesson
+# is STILL startable.
+#
+# Requires AIVO_FEATURE_LESSON_EXPLAINERS=true and a ready encoded rendition
+# (deterministic_video) on the environment under test; tag-filtered so
+# always-on suites remain unchanged when the flag is dark.
+appId: com.aivo.mobile
+name: lesson-explainer-video
+tags:
+  - learner
+  - explainer
+  - flag-gated
+---
+- runFlow:
+    file: ../helpers/learner-sign-in.yaml
+    env:
+      LEARNER_NAME: ${MAESTRO_LEARNER_NAME}
+      PIN_D1: ${MAESTRO_LEARNER_PIN_D1}
+      PIN_D2: ${MAESTRO_LEARNER_PIN_D2}
+      PIN_D3: ${MAESTRO_LEARNER_PIN_D3}
+      PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
+- tapOn:
+    id: "nav-tab-tutors"
+- extendedWaitUntil:
+    visible: "All tutors"
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
+- scrollUntilVisible:
+    element:
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
+- runFlow:
+    file: ../helpers/assert-lesson-tutor-unlocked.yaml
+- tapOn:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+- extendedWaitUntil:
+    visible:
+      id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
+    timeout: 20000
+- assertVisible: "What we can do together"
+- scrollUntilVisible:
+    element:
+      id: "tutor-preview-start"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "tutor-preview-start"
+# Offer appears with Start lesson always enabled and zero autoplay audio.
+- extendedWaitUntil:
+    visible: "A quick look before we start"
+    timeout: 30000
+- assertVisible: "Watch preview"
+- assertVisible: "Skip for now"
+- assertVisible: "Start lesson"
+# Start playback only from the explicit learner tap.
+- tapOn: "Watch preview"
+- extendedWaitUntil:
+    visible:
+      id: "explainer-playing-surface"
+    timeout: 15000
+# Native video controls (48 dp, ScanTarget) when a ready rendition is served.
+- runFlow:
+    when:
+      visible:
+        id: "explainer-encoded-video"
+    commands:
+      - assertVisible:
+          id: "explainer-video-play-toggle"
+      - assertVisible:
+          id: "explainer-video-replay10"
+      - assertVisible:
+          id: "explainer-video-captions-toggle"
+      - assertVisible:
+          id: "explainer-video-speed"
+      - tapOn:
+          id: "explainer-video-speed"
+      - tapOn:
+          id: "explainer-video-captions-toggle"
+      - tapOn:
+          id: "explainer-video-captions-toggle"
+# Persistent skip works in one tap in both video and storyboard modes.
+- tapOn:
+    id: "explainer-skip-persistent"
+- assertVisible: "Preview available anytime"
+- assertVisible: "Open preview"
+# ADR 0017 invariant: the lesson still starts after skipping.
+- tapOn: "Start lesson"
+- extendedWaitUntil:
+    visible: "Step .*"
+    timeout: 30000

@@ -438,3 +438,177 @@ test("reduced motion is a cut, not a collapse: reveals stay keyed to the same be
     late.unmount();
   }
 });
+
+/* ------------------------------------------------------------------------- */
+/* AG2 / EX6: native expo-video playback, WebVTT captions, ±5 s seek,        */
+/* error fallback, and offline fallback to storyboard                        */
+/* ------------------------------------------------------------------------- */
+
+const READY_MEDIA: LessonExplainerDescriptor["media"] = [
+  {
+    kind: "mp4",
+    renditionId: "11111111-1111-4111-8111-111111111111",
+    endpoint:
+      "/api/learning/lesson-shell/22222222-2222-4222-8222-222222222222/explainer/media/11111111-1111-4111-8111-111111111111",
+    bytes: 204800,
+    checksum: "sha256:abc",
+    contentType: "video/mp4",
+    durationMs: 95_000,
+    language: "en",
+  },
+  {
+    kind: "captions",
+    renditionId: "33333333-3333-4333-8333-333333333333",
+    endpoint:
+      "/api/learning/lesson-shell/22222222-2222-4222-8222-222222222222/explainer/media/33333333-3333-4333-8333-333333333333",
+    bytes: 512,
+    checksum: "sha256:def",
+    contentType: "text/vtt",
+    language: "en",
+  },
+];
+
+const SAMPLE_VTT = [
+  "WEBVTT",
+  "",
+  "1",
+  "00:00:00.000 --> 00:00:06.000",
+  "Server VTT caption one.",
+  "",
+  "2",
+  "00:00:06.000 --> 00:00:14.000",
+  "Server VTT caption two.",
+  "",
+].join("\n");
+
+test("AG2: ready video rendition plays via expo-video with WebVTT captions on by default, ±5 s seek, and no autoplay on offer", async () => {
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  const origFetch = global.fetch;
+  global.fetch = jest.fn(async () => ({ ok: true, text: async () => SAMPLE_VTT })) as unknown as typeof fetch;
+
+  try {
+    const h = handlers();
+    const readyDesc = buildDescriptor({
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: READY_MEDIA,
+    });
+
+    // Offer state: video player is NOT mounted and nothing autoplays.
+    const offerView = render(
+      <ExplainerCardNative explainer={readyDesc} view="offer" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    expect(speak).not.toHaveBeenCalled();
+    offerView.unmount();
+
+    // Playing state (entered after Watch tap): mounts native expo-video with WebVTT captions on.
+    const view = render(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(screen.getByTestId("explainer-encoded-video")).toBeTruthy();
+    expect(screen.getByTestId("explainer-native-video-view")).toBeTruthy();
+    expect(speak).not.toHaveBeenCalled();
+
+    // Flush WebVTT fetch.
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(screen.getByText(/Server VTT caption one\./)).toBeTruthy();
+
+    // Adjustable seek bar steps by ±5 s.
+    const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+      currentTime: number;
+      pause: jest.Mock;
+      __emit: (event: string, payload?: unknown) => void;
+    };
+    const seekBar = screen.getByTestId("explainer-video-seek");
+    act(() => {
+      fireEvent(seekBar, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    });
+    expect(player.currentTime).toBe(5);
+    act(() => {
+      fireEvent(seekBar, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    });
+    expect(player.currentTime).toBe(10);
+    expect(screen.getByText(/Server VTT caption two\./)).toBeTruthy();
+
+    act(() => {
+      fireEvent(seekBar, "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
+    });
+    expect(player.currentTime).toBe(5);
+
+    // Captions toggle turns captions off and logs event.
+    fireEvent.press(screen.getByTestId("explainer-video-captions-toggle"));
+    expect(screen.queryByTestId("explainer-video-captions")).toBeNull();
+    expect(h.onEvent).toHaveBeenCalledWith("explainer_caption_toggled", { on: false, sizePct: 100 });
+
+    // Persistent skip reports real playhead bucket (5s -> bucket 5) and pauses video.
+    fireEvent.press(screen.getByTestId("explainer-skip-persistent"));
+    expect(player.pause).toHaveBeenCalled();
+    expect(h.onSkip).toHaveBeenCalledWith("playing", 5);
+
+    view.unmount();
+  } finally {
+    global.fetch = origFetch;
+  }
+});
+
+test("AG2: native video error falls back immediately to storyboard player", () => {
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  const h = handlers();
+  const readyDesc = buildDescriptor({
+    render: { status: "ready", pending: false, narration: "synthetic_voice" },
+    playbackMode: "encoded_video",
+    media: READY_MEDIA,
+  });
+
+  render(
+    <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  expect(screen.getByTestId("explainer-encoded-video")).toBeTruthy();
+
+  const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+    __emit: (event: string, payload?: unknown) => void;
+  };
+  act(() => {
+    player.__emit("statusChange", { status: "error", error: { message: "decode failed" } });
+  });
+
+  expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+  expect(h.onEvent).toHaveBeenCalledWith("explainer_fallback_used", {
+    fallbackKind: "storyboard_client_tts",
+    cause: "video_error",
+  });
+  expect(screen.getByText(/Scene 1 of/)).toBeTruthy();
+});
+
+test("AG2: offline device skips remote video and falls back to storyboard player", () => {
+  const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+
+  try {
+    const h = handlers();
+    const readyDesc = buildDescriptor({
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: READY_MEDIA,
+    });
+
+    render(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+    expect(useVideoPlayer).not.toHaveBeenCalled();
+    expect(h.onEvent).toHaveBeenCalledWith("explainer_fallback_used", {
+      fallbackKind: "storyboard_client_tts",
+      cause: "offline",
+    });
+    expect(screen.getByText(/Scene 1 of/)).toBeTruthy();
+  } finally {
+    useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+  }
+});
+

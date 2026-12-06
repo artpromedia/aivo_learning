@@ -2,7 +2,14 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { readFileSync } from "fs";
 import path from "path";
 
-jest.mock("@/lib/api/profile-visibility", () => ({ requestExpandedExplanation: jest.fn() }));
+jest.mock("@/lib/api/profile-visibility", () => ({
+  requestExpandedExplanation: jest.fn(),
+  getExpandedExplanation: jest.fn(),
+  explainerMediaHref: (endpoint: string | undefined) =>
+    endpoint && /^\/api\/learning\/lesson-shell\/[A-Za-z0-9-]+\/explainer\/media\/[A-Za-z0-9-]+$/.test(endpoint)
+      ? `https://app.test/api/bff/learning${endpoint}`
+      : null,
+}));
 import { requestExpandedExplanation } from "@/lib/api/profile-visibility";
 import {
   AccessBarrierNoticeNative,
@@ -12,6 +19,10 @@ import {
 
 const FX = path.resolve(__dirname, "../../../../../docs/adaptive-learning/fixtures/profile-visibility-recap");
 const fx = (name: string) => JSON.parse(readFileSync(path.join(FX, `${name}.json`), "utf8"));
+
+afterEach(() => {
+  jest.clearAllMocks();
+});
 
 describe("native required supports (server fixtures)", () => {
   it("shows the server label and reports presented", () => {
@@ -40,7 +51,7 @@ describe("native required supports (server fixtures)", () => {
     expect(screen.queryByText(/incorrect|wrong/i)).toBeNull();
   });
 
-  it("the longer explanation is optional and reads text-first from the server descriptor", async () => {
+  it("the longer explanation is optional and reads text-first when no ready video exists", async () => {
     (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: fx("explainer.expanded.preview-ready") });
     render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
     expect(screen.getByTestId("expanded-offer")).toBeTruthy();
@@ -49,5 +60,75 @@ describe("native required supports (server fixtures)", () => {
     });
     expect(screen.getByTestId("expanded-explanation")).toBeTruthy();
     expect(requestExpandedExplanation).toHaveBeenCalledWith("sess", { purpose: "preview" });
+  });
+
+  it("AG2: expanded overview plays ready video via expo-video (no autoplay), seeks by section, and falls back on error or offline", async () => {
+    const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+    const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+    const base = fx("explainer.expanded.preview-ready");
+    const readyVideoDesc = {
+      ...base,
+      durationSec: 210,
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: [
+        {
+          kind: "mp4",
+          renditionId: "11111111-1111-4111-8111-111111111111",
+          endpoint: "/api/learning/lesson-shell/sess/explainer/media/11111111-1111-4111-8111-111111111111",
+          durationMs: 210_000,
+        },
+        {
+          kind: "captions",
+          renditionId: "33333333-3333-4333-8333-333333333333",
+          endpoint: "/api/learning/lesson-shell/sess/explainer/media/33333333-3333-4333-8333-333333333333",
+          language: "en",
+        },
+      ],
+    };
+
+    (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: readyVideoDesc });
+    const view = render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+    await act(async () => {
+      fireEvent.press(screen.getByRole("button"));
+    });
+
+    expect(screen.getByTestId("expanded-video")).toBeTruthy();
+    const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+      play: jest.Mock;
+      currentTime: number;
+      __emit: (event: string, payload?: unknown) => void;
+    };
+    // Zero autoplay audio when opening the expanded overview.
+    expect(player.play).not.toHaveBeenCalled();
+
+    // Tapping a later section seeks the video to that section's startMs.
+    if (base.sections?.length > 1) {
+      fireEvent.press(screen.getByText(base.sections[1].title));
+      expect(player.currentTime).toBe(base.sections[1].startMs / 1000);
+    }
+
+    // Playback error falls back immediately to sections + transcript text.
+    act(() => {
+      player.__emit("statusChange", { status: "error", error: { message: "network drop" } });
+    });
+    expect(screen.queryByTestId("expanded-video")).toBeNull();
+    expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
+    view.unmount();
+
+    // Offline falls back to text/sections without mounting expo-video.
+    useVideoPlayer.mockClear();
+    useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+    try {
+      render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+      await act(async () => {
+        fireEvent.press(screen.getByRole("button"));
+      });
+      expect(screen.queryByTestId("expanded-video")).toBeNull();
+      expect(useVideoPlayer).not.toHaveBeenCalled();
+      expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
+    } finally {
+      useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+    }
   });
 });

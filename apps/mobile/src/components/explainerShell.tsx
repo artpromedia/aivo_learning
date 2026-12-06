@@ -1,20 +1,22 @@
 /**
  * Personalized Lesson Explainer, native renderer (ADR 0017; design
- * §8–§9 phone/tablet, §14 states, §22 approved copy).
+ * §8–§9 phone/tablet, §14 states, §22 approved copy; AG2 / EX6).
  *
  * Same behavioural contract as the web ExplainerCard, on the canonical
  * runtime: the server owns the storyboard + ledger (via the shared
  * useLessonSession slice); this file only renders one honest presentation
- * per state. Narration is expo-speech through @mobile/speak (the platform
- * TTS path, no media dependency, no autoplay: audio starts only from the
- * Watch tap). Captions default on. "Start lesson" stays OUTSIDE the card
- * (the WelcomeCard actions below it), so the lesson is always one action
- * away in every state. Switch scanning reaches every control via
- * ScanTarget; the seek surface is a platform-adjustable element
- * (increment/decrement seeks ±5s).
+ * per state. When a ready encoded MP4 rendition is present and the device
+ * is online, ExplainerVideoPlayerNative plays it via `expo-video` with
+ * WebVTT captions on by default and the same 48 dp ScanTarget / switch-access
+ * controls. Whenever the rendition is absent, fails, or the device is offline,
+ * ExplainerPlayerNative plays the timed storyboard with expo-speech through
+ * @mobile/speak. No autoplay audio: playback starts only from the Watch tap.
+ * "Start lesson" stays OUTSIDE the card (the WelcomeCard actions below it),
+ * so the lesson is always one action away in every state.
  */
 import * as React from "react";
 import { AccessibilityInfo, View, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { useNetworkState } from "expo-network";
 import { Text } from "./ApprovedType";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import {
@@ -26,11 +28,14 @@ import {
   type ExplainerScene,
   type ExplainerScript,
 } from "@aivo/lesson-media";
+import { explainerMediaHref } from "@/lib/api/profile-visibility";
 import { C, colorWithAlpha, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
+import { pickCaptionsRendition, pickPlayableVideoRendition } from "@mobile/lib/webvtt";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
+import { ExplainerVideoPlayerNative } from "./ExplainerVideoPlayerNative";
 
 const SPEEDS = [0.75, 1, 1.25, 1.5] as const;
 
@@ -52,7 +57,16 @@ export interface ExplainerCardNativeProps {
 export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   const { explainer, view, tutor, onBegin, onSkip, onReplay, onEvent } = props;
   const t = useTranslations("learner.lesson.explainer");
+  const { isConnected, isInternetReachable } = useNetworkState();
+  const isOffline = isConnected === false || isInternetReachable === false;
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
+  const [videoFailed, setVideoFailed] = React.useState(false);
+  const offlineFallbackLoggedRef = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    setVideoFailed(false);
+    offlineFallbackLoggedRef.current = null;
+  }, [explainer.explainerId]);
 
   const shownRef = React.useRef(false);
   React.useEffect(() => {
@@ -61,6 +75,25 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
       onEvent("explainer_shown", { status: explainer.status });
     }
   }, [view, explainer.status, onEvent]);
+
+  const readyVideoCandidate =
+    explainer.render?.status === "ready" &&
+    explainer.playbackMode !== "storyboard_client_tts" &&
+    !explainer.fallbackReason
+      ? pickPlayableVideoRendition(explainer.media)
+      : null;
+
+  React.useEffect(() => {
+    if (
+      view === "playing" &&
+      isOffline &&
+      readyVideoCandidate &&
+      offlineFallbackLoggedRef.current !== explainer.explainerId
+    ) {
+      offlineFallbackLoggedRef.current = explainer.explainerId;
+      onEvent("explainer_fallback_used", { fallbackKind: "storyboard_client_tts", cause: "offline" });
+    }
+  }, [view, isOffline, readyVideoCandidate, explainer.explainerId, onEvent]);
 
   if (view === "hidden") return null;
   const script = explainer.script;
@@ -117,9 +150,34 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   // moved there, not duplicated here, so it is visible in every player state
   // and reports the state it was actually pressed in.
   if (view === "playing") {
+    const readyVideo = !isOffline && !videoFailed ? readyVideoCandidate : null;
+    const videoUrl = readyVideo ? explainerMediaHref(readyVideo.endpoint) : null;
+    const captionsRendition = readyVideo ? pickCaptionsRendition(explainer.media) : null;
+    const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
+
     return (
-      <View style={[s.card, { backgroundColor: tutor.tint, borderColor: tutor.border }]}>
-        <ExplainerPlayerNative {...props} script={script} />
+      <View
+        testID="explainer-playing-surface"
+        style={[s.card, { backgroundColor: tutor.tint, borderColor: tutor.border }]}
+      >
+        {videoUrl ? (
+          <ExplainerVideoPlayerNativeWrapper
+            {...props}
+            script={script}
+            videoUrl={videoUrl}
+            captionsUrl={captionsUrl}
+            durationMs={readyVideo?.durationMs ?? script.totalDurationMs}
+            onVideoError={() => {
+              setVideoFailed(true);
+              onEvent("explainer_fallback_used", {
+                fallbackKind: "storyboard_client_tts",
+                cause: "video_error",
+              });
+            }}
+          />
+        ) : (
+          <ExplainerPlayerNative {...props} script={script} />
+        )}
       </View>
     );
   }
@@ -224,6 +282,65 @@ function useOsReducedMotion(): boolean {
     };
   }, []);
   return reduced;
+}
+
+function ExplainerVideoPlayerNativeWrapper({
+  script,
+  tutor,
+  largeText,
+  reducedMotion: reducedMotionPref,
+  tablet,
+  videoUrl,
+  captionsUrl,
+  durationMs,
+  onComplete,
+  onSkip,
+  onEvent,
+  onVideoError,
+}: ExplainerCardNativeProps & {
+  script: ExplainerScript;
+  videoUrl: string;
+  captionsUrl: string | null;
+  durationMs: number;
+  onVideoError: () => void;
+}) {
+  const t = useTranslations("learner.lesson.explainer");
+  const reducedMotion = useOsReducedMotion() || reducedMotionPref;
+  const fallbackCues = React.useMemo(
+    () => globalCues(script).map((c) => ({ startMs: c.startMs, endMs: c.endMs, text: c.text })),
+    [script],
+  );
+  const chapters = React.useMemo(() => {
+    let offset = 0;
+    return script.scenes.map((entry) => {
+      const startMs = offset;
+      offset += entry.durationMs;
+      return { id: entry.id, label: entry.label, startMs };
+    });
+  }, [script]);
+
+  return (
+    <ExplainerVideoPlayerNative
+      videoUrl={videoUrl}
+      captionsUrl={captionsUrl}
+      durationMs={durationMs}
+      accentColor={tutor.color}
+      accentTint={tutor.tint}
+      accentBorder={tutor.border}
+      a11yPlayerLabel={t("a11yPlayer", { tutor: tutor.name })}
+      largeText={largeText}
+      reducedMotion={reducedMotion}
+      tablet={tablet}
+      autoStart
+      fallbackCues={fallbackCues}
+      chapters={chapters}
+      transcript={script.transcript}
+      onComplete={onComplete}
+      onSkip={onSkip}
+      onEvent={onEvent}
+      onError={onVideoError}
+    />
+  );
 }
 
 function ExplainerPlayerNative({

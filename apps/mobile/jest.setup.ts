@@ -77,3 +77,60 @@ jest.mock(
   }),
   { virtual: true },
 );
+
+// Default online network state for components that check expo-network (tests
+// exercising offline fallback override this mock locally).
+jest.mock("expo-network", () => ({
+  useNetworkState: jest.fn(() => ({ isConnected: true, isInternetReachable: true })),
+  getNetworkStateAsync: jest.fn(async () => ({ isConnected: true, isInternetReachable: true })),
+}));
+
+// Default expo-video mock for RNTL component tests (AG2 / EX6); video tests
+// override or inspect player calls directly.
+jest.mock("expo-video", () => {
+  const React = require("react");
+  const { View } = require("react-native");
+  const useVideoPlayer = jest.fn((_source: unknown, setup?: (player: Record<string, unknown>) => void) => {
+    const ref = React.useRef(null) as { current: Record<string, unknown> | null };
+    if (!ref.current) {
+      const listeners = new Map<string, Set<(payload?: unknown) => void>>();
+      const player: Record<string, unknown> = {
+        playing: false,
+        currentTime: 0,
+        duration: 90,
+        playbackRate: 1,
+        timeUpdateEventInterval: 0,
+        loop: false,
+        muted: false,
+        status: "readyToPlay",
+        play: jest.fn(() => {
+          player.playing = true;
+        }),
+        pause: jest.fn(() => {
+          player.playing = false;
+        }),
+        seekBy: jest.fn((delta: number) => {
+          player.currentTime = Math.max(0, Number(player.currentTime) + delta);
+        }),
+        replay: jest.fn(() => {
+          player.currentTime = 0;
+        }),
+        addListener: jest.fn((event: string, cb: (payload?: unknown) => void) => {
+          if (!listeners.has(event)) listeners.set(event, new Set());
+          listeners.get(event)!.add(cb);
+          return { remove: () => listeners.get(event)?.delete(cb) };
+        }),
+        __emit: (event: string, payload?: unknown) => {
+          for (const cb of listeners.get(event) ?? []) cb(payload);
+        },
+      };
+      setup?.(player);
+      ref.current = player;
+    }
+    return ref.current;
+  });
+  const VideoView = (props: Record<string, unknown>) =>
+    React.createElement(View, { testID: props.testID ?? "expo-video-view", style: props.style });
+  return { useVideoPlayer, VideoView };
+});
+

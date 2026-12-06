@@ -203,6 +203,7 @@ export const JOURNEY_GROUPS = {
       "learner-lesson-complete-recovery",
       "learner-lesson-lock",
       "lesson-explainer-preview",
+      "lesson-explainer-video",
       "deeplink-homework-assignment",
       "deeplink-homework-assignment-scheme",
       // CC-1 (E2E-02) variants of homework-open-session-start: the typed one
