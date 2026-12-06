@@ -476,3 +476,38 @@ test(
     }
   },
 );
+
+test(
+  "notify (D7): a named school nurse hears feel_sick and unresponsive at school, not a break request",
+  { skip: SKIP },
+  async () => {
+    const { app, db, staffDeliveries } = await bootstrapRoutingDb();
+    try {
+      const { schoolSafeguardingContacts, users } = await import("@aivo/db");
+      const s = await seedSchoolLearner(db, { withParent: true, withTeacher: true, withCaseManager: false });
+      const [nurse] = await db
+        .insert(users)
+        .values({ tenantId: s.learner.tenantId, name: "Nurse Joy", role: "TEACHER", email: `nurse-${Date.now()}@test.local`, schoolId: s.schoolAdmin.schoolId } as any)
+        .returning();
+      await db.insert(schoolSafeguardingContacts).values({
+        tenantId: s.learner.tenantId,
+        schoolId: s.schoolAdmin.schoolId,
+        userId: nurse.id,
+        role: "school_nurse",
+        namedBy: s.schoolAdmin.id,
+      });
+      const sick = await app.inject({ method: "POST", url: "/api/family/notify", headers: s.headers, payload: { learnerId: s.learner.id, reason: "feel_sick" } });
+      assert.equal(sick.statusCode, 201, sick.payload);
+      assert.ok((sick.json() as any).deliveredTo.some((d: any) => d.role === "school_nurse"));
+      assert.ok(staffDeliveries.some((d) => d.userId === nurse.id && d.role === "school_nurse"));
+      const before = staffDeliveries.length;
+      const brk = await app.inject({ method: "POST", url: "/api/family/notify", headers: s.headers, payload: { learnerId: s.learner.id, reason: "break" } });
+      assert.equal(brk.statusCode, 201, brk.payload);
+      assert.ok(!(brk.json() as any).deliveredTo.some((d: any) => d.role === "school_nurse"));
+      assert.ok(staffDeliveries.slice(before).every((d) => d.userId !== nurse.id));
+    } finally {
+      await app.close();
+    }
+  },
+);
+

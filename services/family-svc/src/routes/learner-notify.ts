@@ -37,6 +37,7 @@ import {
   learnerAdultAlerts,
   learners,
   parentNotifications,
+  schoolSafeguardingContacts,
   spedTeamMemberships,
   users,
   withTenantContext,
@@ -64,7 +65,10 @@ export type LearnerNotifyReason = (typeof LEARNER_NOTIFY_REASONS)[number];
 /** The inbox urgency the parent and staff inboxes sort on. */
 export type AdultAlertUrgency = "high" | "normal" | "low";
 /** Recipient roles, in the shared AdultAlert contract's names. */
-export type AdultRecipientRole = "parent" | "supervising_teacher" | "case_manager" | "school_contact";
+export type AdultRecipientRole = "parent" | "supervising_teacher" | "case_manager" | "school_contact" | "school_nurse";
+
+/** Reasons a named school nurse also hears at school (D7). */
+const NURSE_REASONS: ReadonlySet<string> = new Set(["unresponsive", "feel_sick"]);
 
 /** Inbox urgency to the contract's alert urgency; never below the reason's default (CC0). */
 export function contractUrgency(urgency: AdultAlertUrgency): ContractAlertUrgency {
@@ -158,6 +162,7 @@ export const deliverStaffAlertViaComms: StaffAlertDeliverer = async (d) => {
 export async function resolveAdultRecipients(
   db: any,
   learner: { id: string; tenantId: string; parentId: string | null },
+  reason?: string,
 ): Promise<{ schoolEnrolled: boolean; recipients: AdultRecipient[] }> {
   const recipients: AdultRecipient[] = [];
   const seen = new Set<string>();
@@ -202,6 +207,22 @@ export async function resolveAdultRecipients(
       ),
     );
   for (const cm of caseManagers) add(cm.personId, "case_manager", cm.name);
+
+  if (reason && NURSE_REASONS.has(reason)) {
+    const nurses: Array<{ userId: string; name: string | null }> = await db
+      .select({ userId: schoolSafeguardingContacts.userId, name: users.name })
+      .from(schoolSafeguardingContacts)
+      .leftJoin(users, eq(users.id, schoolSafeguardingContacts.userId))
+      .where(
+        and(
+          eq(schoolSafeguardingContacts.tenantId, learner.tenantId),
+          inArray(schoolSafeguardingContacts.schoolId, [...new Set(rooms.map((r) => r.schoolId))]),
+          eq(schoolSafeguardingContacts.role, "school_nurse"),
+          isNull(schoolSafeguardingContacts.revokedAt),
+        ),
+      );
+    for (const n of nurses) add(n.userId, "school_nurse", n.name);
+  }
 
   if (recipients.length === 0) {
     const schoolIds = [...new Set(rooms.map((r) => r.schoolId))];
@@ -259,7 +280,7 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       id: learnerId,
       tenantId: learnerRow.tenantId,
       parentId,
-    });
+    }, reason);
     // A learner outside school with no adult on file: nobody would ever see
     // this. Say so rather than a 201 the surface would render as "an adult is
     // coming". A school-enrolled learner never gets this answer.
