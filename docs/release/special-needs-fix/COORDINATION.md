@@ -1291,7 +1291,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | Task | Findings | Owner | Wave | Depends on | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
 | CC0 | contracts, board | Claude Code | 0 | - | done | `f6b495a2` |
-| CC1 | CT4 | Claude Code | 1 | CC0, D4 | todo | |
+| CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | the CC1 commit (SHA with the next board update) |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | todo | |
@@ -1391,6 +1391,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | 2026-12-05 22:08 | `fbbe8401` | `354d4797` | `5a301891` (merge commit; the pack update follows it) | Claude Code (planning session) |
 | 2026-12-05 22:24 | `fbbe8401` | `afa6bde8` | `63913c98` (merge commit) | Claude Code (lead, Phase 0) |
 | 2026-12-05 22:51 | `fbbe8401` | `22aab2f1` | `be1abb57` (merge commit; the Phase 0 commit follows it) | Claude Code (lead, Phase 0) |
+| 2026-12-06 00:14 | `fbbe8401` | `4941b5cc` | no merge: both already contained. At 23:31 UTC another session fast-forwarded `claude/charming-pasteur-fm2wzq` from `22aab2f1` to this branch's `4941b5cc`, so the mobile-launch branch now carries Phase 0 and CC12. No push from the lead. | Claude Code (lead, CC1) |
 
 What the two Phase 0 syncs brought in (`354d4797..22aab2f1`, seven commits, 32 files, no migration):
 
@@ -1502,3 +1503,27 @@ For Antigravity (AG13):
 For Codex (CX9): pin Speech Buddy's lexicon to `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`. Load the patterns and replies from it rather than copying them. Your test should run its `routing`, `nonRouting` and `v1Distress` fixtures and its normalisation vectors through the Python screen. The file's `matching` field states the category and language rule.
 Requests: none.
 Open questions: for the owner, the three CC12 rows under "Specialist sign-off" need a named school mental-health clinician, a bilingual reviewer for the Spanish, and a person to verify crisis resources. Until a resource row is verified the screen shows no number, by design.
+
+### Claude Code, 2026-12-06 00:25 UTC, wave 1 / CC1
+**No transform invents an answer any more, and the planner serves only authored variants at NON_VERBAL and PRE_SYMBOLIC (D4).** Read this before you serve, score or count an activity at a non-speaking level.
+Commits: the CC1 commit, `fix(special-needs): honest level transforms and an authored-only planner below LOW_VERBAL (CC1)`, adds this entry; its SHA goes in the CC1 row with the next board update.
+What changed:
+- `@aivo/level-transforms`: a transform returns the activity or the `unavailable_at_level` marker (`{ kind, activityId, skillId, level, reason }`, reasons `requires_speech`, `requires_dragging`, `requires_matching`, `needs_authored_variant`). NON_VERBAL no longer recasts drag-and-drop, matching and voice as "Yes"/"No" with "Yes" correct; they are unavailable. A scored choice keeps its first correct and first wrong choice in authored order. LOW_VERBAL keeps every label as authored (no 17-character cut) and marks a scored voice item unavailable instead of turning it into a one-button tap that marked the second accepted answer wrong. PRE_SYMBOLIC never shows a content-free "▶": it serves only a single labelled target or an activity that asks for no answer, scored observationally, and marks everything else `needs_authored_variant`.
+- `@aivo/tutor-runtime`: `activityDeliveryAtLevel(activity, level)` is the rule. An activity with no `functioningLevels` serves STANDARD and SUPPORTED only. At NON_VERBAL and PRE_SYMBOLIC a variant whose `variantAuthorship` is `template` (including an undeclared `authoredBy`) is not served. The planner draws as before, moves past anything it cannot serve, tries the skill's other activities, and lists a skill with nothing servable in the new `SessionPlan.unavailable` (`{ skillId, functioningLevel, code: "not_adapted_at_level", activities: [{ activityId, reason }], message }`). An empty plan throws `TutorPolicyError` `not_adapted_at_level` with `details.unavailable` when the pack claims the level, and `no_activities_for_level` as before when it does not.
+What this does to coverage today: no variant declares `authoredBy`. Across the 342 seed packs, 35,834 NON_VERBAL and 35,248 PRE_SYMBOLIC variants now read as templates, and so do all NON_VERBAL and PRE_SYMBOLIC variants in tutor-svc's 14 starter packs. Until variants declare `human` or `generated_reviewed`, `planSession` serves nothing at those two levels and answers `not_adapted_at_level`. That is D4's accepted drop. LOW_VERBAL is unaffected in current data: every LOW_VERBAL claim has a variant, and templates stay allowed there.
+Ran:
+- `pnpm --filter @aivo/level-transforms test`: 50 passed. The test that pinned "Yes" as correct is gone; in its place, across a 127-item corpus and all five levels: no transform marks a choice correct that the author did not, a scored item keeps a wrong choice or is not served, no constant strategy (always "Yes", first, second or last) scores 100%, and no served item shows "Yes", "No" or "▶" unless authored.
+- `pnpm --filter @aivo/tutor-runtime test`: 3 files, 38 passed (`honest-levels.test.ts` is new, 13 tests; one test added to `tutor-runtime.test.ts`).
+- `tsc` for both packages, their tests included: clean. `tsc --noEmit` in `services/tutor-svc`: clean.
+- tutor-svc, full suite, real Postgres 16 (`AIVO_REQUIRE_DB_CERTIFICATION=1`, every migration applied, the disposable `app_runtime` login provisioned with `scripts/ci/db-certification.mjs provision-runtime-role --disposable-cluster`): 2,362 tests, 2,360 passed, 2 failed, 0 skipped. Before CC1, on the same database: 2,359 tests, 2,356 passed, 3 failed. Both failures after CC1 are in Devin's test files and are expected: `tests/homework-governed-safety.test.ts` (CC12, see that entry) and `tests/tutor-session-route.test.ts` "negotiates unsupported functioning levels" (CC1, see "For Devin"). The run before CC1 also failed `tests/homework-district-admin-rls-role.test.ts`, only because the runtime login was not provisioned (it passes now), and `tests/ix03-contract-answer-withholding.test.ts` on the stale homework safety fixture; the after run had the CC12 follow-up fix for that fixture in the working tree, and it lands in the next commit.
+Relied on: `variantAuthorship` from Phase 0.
+For Devin (DV5):
+- **One more tutor-svc test fails on this branch, and the fix is in your file.** `tests/tutor-session-route.test.ts:214` plans a PRE_SYMBOLIC learner for lingua with `makePack`, whose activities declare no levels. They no longer serve NON_VERBAL, so the route answers 400 `no_activities_for_level`. Give the first activity in `makePack` (`a1`, the one-choice tap) `adaptations: { functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] }`; with that change the file passes, 13 of 13 (checked on a copy, not committed). Do not make undeclared activities serve again.
+- tutor-svc answers `not_adapted_at_level` with the generic 400 today (`routes/tutorSession.ts:616`, `routes/tutorSurface.ts:293`). Please answer it like the coverage gate, 409 with `code` and `unavailable: err.details?.unavailable`, so the adult surface can say what is missing. It is not a client error.
+- The agent planner chooses activities itself: `servesLevel` (`src/agent/planner.ts:141`) still serves template variants at NON_VERBAL and PRE_SYMBOLIC. Call `activityDeliveryAtLevel` from `@aivo/tutor-runtime` there instead of keeping a second copy of the rule.
+- The starter packs' NON_VERBAL and PRE_SYMBOLIC variants declare no `authoredBy`, so they are not served. Declare `human` only where you know a person wrote the variant; otherwise leave them for review (D5). Do not mark them to make a test pass.
+- `PlanResponse` now carries `unavailable` (it extends `SessionPlan`).
+For Antigravity: when a plan or a 409 carries `unavailable`, show its `message` on the adult surface (teacher, parent, therapist). Never show it, or a level name, to the learner.
+For Codex (CX4): the runtime serves a NON_VERBAL or PRE_SYMBOLIC variant only when it declares `authoredBy: "human"` or `"generated_reviewed"`. A variant you do not rewrite stays `template` and is not served.
+Requests: none.
+Open questions: none.

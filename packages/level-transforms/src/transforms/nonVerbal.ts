@@ -1,57 +1,47 @@
 import type { Activity } from "@aivo/content-pack";
+import { unavailableAtLevel, type LevelTransformResult } from "../types.js";
 
 /**
- * LOW_VERBAL → NON_VERBAL: switch-scannable, no expressive-speech needed.
- * The activity is rendered as a binary or 2-cell `tap` so a single switch
- * cycles between options and a second activation selects.
+ * LOW_VERBAL → NON_VERBAL: switch access, no expressive speech. A single
+ * switch steps through at most two cells and a second activation selects.
  *
- *   - `tap` / `multiple_choice` choices clamped to 2 (correct + 1 distractor).
- *   - `voice` was already rewritten by the LOW_VERBAL transform; if any
- *     `voice` slips through here we degrade to a `tap` "yes/no".
- *   - `drag_drop` becomes `tap` ("does it go here?" yes/no).
- *   - Adaptations: reducedMotion ON; max 2 on-screen choices.
+ *   - `voice` is unavailable (`requires_speech`), scored or free-form.
+ *   - `drag_drop` is unavailable (`requires_dragging`) and `match` is
+ *     unavailable (`requires_matching`). Before CC1 all three were recast
+ *     as "Yes"/"No" with "Yes" correct whatever the content, so a learner
+ *     who always tapped "Yes" scored 100% (audit CT4).
+ *   - A scored `tap` or `multiple_choice` with more than two choices keeps
+ *     its first correct choice and its first wrong choice, in the order the
+ *     author wrote them, so the position of the correct answer comes from
+ *     the content and not from this transform.
+ *   - A choice item with no correct choice, or no wrong one, keeps every
+ *     authored choice: there is no answer key to narrow honestly.
+ *   - Adaptations: reduced motion on, at most two cells on screen.
  */
-export function transformToNonVerbal(a: Activity): Activity {
-  let next: Activity = { ...a };
+export function transformToNonVerbal(a: Activity): LevelTransformResult {
+  if (a.type === "voice") return unavailableAtLevel(a, "NON_VERBAL", "requires_speech");
+  if (a.type === "drag_drop") return unavailableAtLevel(a, "NON_VERBAL", "requires_dragging");
+  if (a.type === "match") return unavailableAtLevel(a, "NON_VERBAL", "requires_matching");
 
-  if (a.type === "drag_drop" || a.type === "match" || a.type === "voice") {
-    next = {
-      ...next,
-      type: "tap",
-      // Recast as a yes/no probe over the original prompt.
-      choices: [
-        { id: "yes", label: "Yes", correct: true },
-        { id: "no", label: "No", correct: false },
-      ],
-      expectedAnswer: undefined,
-    };
-  } else if (
-    (a.type === "tap" || a.type === "multiple_choice") &&
-    a.choices &&
-    a.choices.length > 2
-  ) {
-    const correct = a.choices.find((c) => c.correct);
-    const distractor = a.choices.find((c) => !c.correct);
-    if (correct && distractor) {
-      next = { ...next, choices: [correct, distractor] };
-    }
+  let choices = a.choices;
+  if ((a.type === "tap" || a.type === "multiple_choice") && a.choices && a.choices.length > 2) {
+    const correct = a.choices.find((c) => c.correct === true);
+    const wrong = a.choices.find((c) => c.correct !== true);
+    if (correct && wrong) choices = a.choices.filter((c) => c === correct || c === wrong);
   }
 
-  next = {
-    ...next,
+  return {
+    ...a,
+    ...(choices !== a.choices ? { choices } : {}),
     adaptations: {
-      ...(next.adaptations ?? {}),
+      ...(a.adaptations ?? {}),
       maxOnScreenChoices: 2,
       forceSubtitles: true,
       reducedMotion: true,
-      extraThinkingTimeMs: Math.max(next.adaptations?.extraThinkingTimeMs ?? 0, 8_000),
+      extraThinkingTimeMs: Math.max(a.adaptations?.extraThinkingTimeMs ?? 0, 8_000),
     },
-    tags: dedupe([
-      ...(next.tags ?? []).filter((t) => t !== "level:low_verbal"),
-      "level:non_verbal",
-    ]),
+    tags: dedupe([...(a.tags ?? []).filter((t) => t !== "level:low_verbal"), "level:non_verbal"]),
   };
-  return next;
 }
 
 function dedupe(xs: string[]): string[] {

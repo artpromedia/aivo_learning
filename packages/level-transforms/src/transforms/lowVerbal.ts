@@ -1,69 +1,37 @@
 import type { Activity } from "@aivo/content-pack";
+import { unavailableAtLevel, type LevelTransformResult } from "../types.js";
 
 /**
- * SUPPORTED → LOW_VERBAL: replace prose-heavy interactions with picture
- * choices and reduce text density. Speech-input activities (`voice`) are
- * rewritten as `tap` over the same expected answer set so a learner who
- * cannot reliably produce expressive speech can still respond.
+ * SUPPORTED → LOW_VERBAL: the same task with subtitles and extra thinking
+ * time.
  *
- *   - `voice` → `tap` over the variants in `expectedAnswer` (split on `|`).
- *     The first variant becomes the only correct choice.
- *   - `multiple_choice` keeps its choices but drops verbose distractors —
- *     anything > 18 characters is shortened with an ellipsis.
- *   - `narration` is preserved (it's already non-interactive).
- *   - On-screen choices clamped to ≤ 2.
+ *   - A scored `voice` item is unavailable at this level (`requires_speech`).
+ *     Before CC1 it became a `tap` whose first accepted answer was the only
+ *     correct choice and whose second accepted answer was marked wrong; an
+ *     item with one accepted answer became a single always-correct button.
+ *     A free-form (unscored) voice turn is kept: nothing is scored, and the
+ *     learner may answer by any means the surface accepts.
+ *   - Choice labels are kept as authored. Before CC1 labels over 18
+ *     characters were cut to 17 plus an ellipsis, which could make two
+ *     distractors identical or unreadable.
+ *   - `maxOnScreenChoices` is lowered to 2 as a presentation hint; the
+ *     choices themselves are not removed here.
  */
-export function transformToLowVerbal(a: Activity): Activity {
-  let next: Activity = { ...a };
-
-  if (a.type === "voice" && a.expectedAnswer) {
-    const variants = a.expectedAnswer
-      .split("|")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (variants.length > 0) {
-      const correct = variants[0];
-      const distractors = variants.slice(1, 2); // keep at most one alt as a wrong choice (we still mark only `correct` as correct)
-      next = {
-        ...next,
-        type: "tap",
-        choices: [
-          { id: "c-correct", label: correct, correct: true },
-          ...distractors.map((d, i) => ({
-            id: `c-${i}`,
-            label: d,
-            correct: false,
-          })),
-        ],
-        expectedAnswer: undefined,
-      };
-    }
-  } else if (a.choices && a.choices.length > 0) {
-    next = {
-      ...next,
-      choices: a.choices.map((c) => ({
-        ...c,
-        label: shortenLabel(c.label),
-      })),
-    };
+export function transformToLowVerbal(a: Activity): LevelTransformResult {
+  if (a.type === "voice" && a.freeForm !== true) {
+    return unavailableAtLevel(a, "LOW_VERBAL", "requires_speech");
   }
 
-  next = {
-    ...next,
+  return {
+    ...a,
     adaptations: {
-      ...(next.adaptations ?? {}),
-      maxOnScreenChoices: Math.min(next.adaptations?.maxOnScreenChoices ?? 2, 2),
+      ...(a.adaptations ?? {}),
+      maxOnScreenChoices: Math.min(a.adaptations?.maxOnScreenChoices ?? 2, 2),
       forceSubtitles: true,
-      extraThinkingTimeMs: Math.max(next.adaptations?.extraThinkingTimeMs ?? 0, 6_000),
+      extraThinkingTimeMs: Math.max(a.adaptations?.extraThinkingTimeMs ?? 0, 6_000),
     },
-    tags: dedupe([...(next.tags ?? []).filter((t) => t !== "level:supported"), "level:low_verbal"]),
+    tags: dedupe([...(a.tags ?? []).filter((t) => t !== "level:supported"), "level:low_verbal"]),
   };
-  return next;
-}
-
-function shortenLabel(label: string): string {
-  if (label.length <= 18) return label;
-  return label.slice(0, 17) + "…";
 }
 
 function dedupe(xs: string[]): string[] {
