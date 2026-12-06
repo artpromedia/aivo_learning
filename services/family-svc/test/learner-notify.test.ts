@@ -195,7 +195,7 @@ test(
       assert.ok(body.requestId);
       assert.equal(body.accepted, true, "acceptance is explicit, never inferred");
       assert.equal(body.reason, "get_my_adult");
-      assert.equal(body.urgency, "high");
+      assert.equal(body.urgency, "immediate");
 
       const rows = await db
         .select()
@@ -218,7 +218,7 @@ test(
         payload: { learnerId: learner.id, reason: "need_help" },
       });
       assert.equal(help.statusCode, 201, help.payload);
-      assert.equal(help.json().urgency, "normal");
+      assert.equal(help.json().urgency, "soon");
 
       const all = await db
         .select()
@@ -349,11 +349,23 @@ test(
       });
       assert.equal(res.statusCode, 201, res.payload);
       const body = res.json() as { deliveredTo: Array<{ role: string; name: string | null }>; urgency: string };
-      assert.deepEqual(body.deliveredTo.map((d) => d.role).sort(), ["case_manager", "parent", "teacher"]);
+      assert.deepEqual(body.deliveredTo.map((d) => d.role).sort(), ["case_manager", "parent", "supervising_teacher"]);
       assert.ok(body.deliveredTo.some((d) => d.name === "Ms Rivera"));
       assert.deepEqual(staffDeliveries.map((d) => d.userId).sort(), [s.caseManager.id, s.teacher.id].sort());
       // The school admin is a fallback only, never paged when someone closer was told.
       assert.ok(!staffDeliveries.some((d) => d.userId === s.schoolAdmin.id));
+      // DB-07: the alert and every adult it was meant for are on file, in contract names.
+      const { eq } = await import("drizzle-orm");
+      const { learnerAdultAlerts, learnerAdultAlertRecipients } = await import("@aivo/db");
+      const alerts = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.learnerId, s.learner.id));
+      assert.equal(alerts.length, 1);
+      assert.equal(alerts[0].id, (body as any).alertId);
+      assert.deepEqual(
+        { reason: alerts[0].reason, urgency: alerts[0].urgency, context: alerts[0].context, source: alerts[0].sourceService },
+        { reason: "get_my_adult", urgency: "immediate", context: "school_session", source: "family-svc" },
+      );
+      const told = await db.select().from(learnerAdultAlertRecipients).where(eq(learnerAdultAlertRecipients.alertId, alerts[0].id));
+      assert.deepEqual(told.map((r: any) => `${r.role}:${r.status}`).sort(), ["case_manager:sent", "parent:sent", "supervising_teacher:sent"]);
     } finally {
       await app.close();
     }
@@ -374,7 +386,7 @@ test(
         payload: { learnerId: s.learner.id, reason: "get_my_adult" },
       });
       assert.equal(res.statusCode, 201, res.payload);
-      assert.deepEqual((res.json() as any).deliveredTo.map((d: any) => d.role), ["teacher"]);
+      assert.deepEqual((res.json() as any).deliveredTo.map((d: any) => d.role), ["supervising_teacher"]);
       assert.equal(staffDeliveries[0]?.userId, s.teacher.id);
     } finally {
       await app.close();
@@ -437,13 +449,13 @@ test(
     try {
       const s = await seedSchoolLearner(db, { withParent: true, withTeacher: false, withCaseManager: false, enrolled: false });
       const expected: Record<string, string> = {
-        break: "low",
-        too_hard: "low",
-        too_loud: "low",
-        quiet: "low",
-        i_feel_bad: "normal",
-        feel_sick: "high",
-        get_my_adult: "high",
+        break: "soon",
+        too_hard: "soon",
+        too_loud: "soon",
+        quiet: "soon",
+        i_feel_bad: "soon",
+        feel_sick: "immediate",
+        get_my_adult: "immediate",
       };
       for (const [reason, urgency] of Object.entries(expected)) {
         const res = await app.inject({

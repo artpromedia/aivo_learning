@@ -30,7 +30,18 @@
  */
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { classroomEnrollments, classrooms, learners, parentNotifications, spedTeamMemberships, users } from "@aivo/db";
+import {
+  classroomEnrollments,
+  classrooms,
+  learnerAdultAlertRecipients,
+  learnerAdultAlerts,
+  learners,
+  parentNotifications,
+  spedTeamMemberships,
+  users,
+  withTenantContext,
+} from "@aivo/db";
+import { adultAlertIssues, type AdultAlert, type AdultAlertUrgency as ContractAlertUrgency } from "@aivo/aivo-intelligence-contracts";
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { authenticateRequest, isUuid, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
@@ -50,8 +61,15 @@ export const LEARNER_NOTIFY_REASONS = [
   "quiet",
 ] as const;
 export type LearnerNotifyReason = (typeof LEARNER_NOTIFY_REASONS)[number];
+/** The inbox urgency the parent and staff inboxes sort on. */
 export type AdultAlertUrgency = "high" | "normal" | "low";
-export type AdultRecipientRole = "parent" | "teacher" | "case_manager" | "school_contact";
+/** Recipient roles, in the shared AdultAlert contract's names. */
+export type AdultRecipientRole = "parent" | "supervising_teacher" | "case_manager" | "school_contact";
+
+/** Inbox urgency to the contract's alert urgency; never below the reason's default (CC0). */
+export function contractUrgency(urgency: AdultAlertUrgency): ContractAlertUrgency {
+  return urgency === "high" ? "immediate" : "soon";
+}
 
 /**
  * Closed mapping from reason to the inbox row. The type strings are what the
@@ -169,7 +187,7 @@ export async function resolveAdultRecipients(
   }
   if (!schoolEnrolled) return { schoolEnrolled, recipients };
 
-  for (const room of rooms) add(room.teacherId, "teacher", room.teacherName);
+  for (const room of rooms) add(room.teacherId, "supervising_teacher", room.teacherName);
 
   const caseManagers: Array<{ personId: string; name: string | null }> = await db
     .select({ personId: spedTeamMemberships.personId, name: users.name })
@@ -252,6 +270,19 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
     const spec = NOTIFICATION_BY_REASON[reason as LearnerNotifyReason];
     const who = learnerRow.name && learnerRow.name.length > 0 ? learnerRow.name : "Your learner";
     const requestKey = crypto.randomUUID();
+    const alertUrgency = contractUrgency(spec.urgency);
+    const alertContext = schoolEnrolled ? "school_session" : "home";
+    // The durable record (DB-07) is written before anyone is told, so a
+    // delivery that fails is still on file. A write failure never stops the
+    // learner's call from going out.
+    const alertId = await recordAdultAlert(db, {
+      tenantId: learnerRow.tenantId,
+      learnerId,
+      requestKey,
+      reason,
+      urgency: alertUrgency,
+      context: alertContext,
+    });
     const delivered: Array<{ id: string; recipient: AdultRecipient }> = [];
     let parentCreatedAt: Date | string | null = null;
 
@@ -289,6 +320,15 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       if (id) delivered.push({ id, recipient });
     }
 
+    const deliveredIds = new Map(delivered.map((d) => [d.recipient.userId, d.id]));
+    if (alertId) {
+      await recordAlertRecipients(
+        db,
+        { tenantId: learnerRow.tenantId, learnerId, alertId },
+        recipients.map((r) => ({ recipient: r, deliveryRef: deliveredIds.get(r.userId) ?? null })),
+      );
+    }
+
     // Fail loud. The learner surface queues on a non-2xx and keeps showing
     // "will send", which is true; a fabricated success would not be.
     if (delivered.length === 0) {
@@ -302,7 +342,7 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
     }
 
     const requestId = delivered.find((d) => d.recipient.role === "parent")?.id ?? delivered[0]!.id;
-    const deliveredTo = delivered.map((d) => ({ role: d.recipient.role, name: d.recipient.name }));
+    const deliveredTo = delivered.map((d) => ({ role: d.recipient.role, name: d.recipient.name, status: "sent" as const }));
 
     await emitFamilyAudit({
       db,
@@ -314,7 +354,8 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       actor: { userId: claims.sub, role: claims.role },
       details: {
         reason,
-        urgency: spec.urgency,
+        urgency: alertUrgency,
+        alertId,
         notificationType: spec.type,
         schoolEnrolled,
         deliveredRoles: deliveredTo.map((d) => d.role),
@@ -327,11 +368,98 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance, options:
       requestId,
       // Explicit acceptance flag: at least one adult's inbox has it.
       accepted: true,
+      alertId,
       reason,
-      urgency: spec.urgency,
+      urgency: alertUrgency,
+      context: alertContext,
       deliveredTo,
       createdAt:
         createdAt instanceof Date ? createdAt.toISOString() : typeof createdAt === "string" ? createdAt : new Date().toISOString(),
     });
   });
+}
+
+/**
+ * Writes the alert head (DB-07), idempotent on its request key. Checked
+ * against the shared contract first; returns the alert id, or null when it
+ * could not be stored.
+ */
+export async function recordAdultAlert(
+  db: any,
+  a: { tenantId: string; learnerId: string; requestKey: string; reason: string; urgency: ContractAlertUrgency; context: AdultAlert["context"] },
+): Promise<string | null> {
+  const issues = adultAlertIssues({
+    learnerId: a.learnerId,
+    reason: a.reason as AdultAlert["reason"],
+    urgency: a.urgency,
+    context: a.context,
+    safetyCategory: null,
+    deliveredTo: [],
+  });
+  if (issues.length > 0) {
+    familyRouteLog.logger.error({ issues }, "adult alert refused by the AdultAlert contract");
+    return null;
+  }
+  try {
+    return await withTenantContext(db, a.tenantId, async (tx: any) => {
+      const [row] = await tx
+        .insert(learnerAdultAlerts)
+        .values({
+          tenantId: a.tenantId,
+          learnerId: a.learnerId,
+          requestKey: a.requestKey,
+          reason: a.reason,
+          urgency: a.urgency,
+          context: a.context,
+          safetyCategory: null,
+          sourceService: "family-svc",
+        })
+        .onConflictDoNothing({ target: [learnerAdultAlerts.tenantId, learnerAdultAlerts.learnerId, learnerAdultAlerts.requestKey] })
+        .returning({ id: learnerAdultAlerts.id });
+      if (row) return row.id as string;
+      const [existing] = await tx
+        .select({ id: learnerAdultAlerts.id })
+        .from(learnerAdultAlerts)
+        .where(
+          and(
+            eq(learnerAdultAlerts.tenantId, a.tenantId),
+            eq(learnerAdultAlerts.learnerId, a.learnerId),
+            eq(learnerAdultAlerts.requestKey, a.requestKey),
+          ),
+        );
+      return (existing?.id as string | undefined) ?? null;
+    });
+  } catch (err: any) {
+    familyRouteLog.logger.error({ err: err?.message }, "adult alert record not written");
+    return null;
+  }
+}
+
+/** One row per adult the alert was meant for: `sent` with its delivery id, or `failed`. */
+export async function recordAlertRecipients(
+  db: any,
+  scope: { tenantId: string; learnerId: string; alertId: string },
+  rows: Array<{ recipient: AdultRecipient; deliveryRef: string | null }>,
+): Promise<void> {
+  if (rows.length === 0) return;
+  try {
+    await withTenantContext(db, scope.tenantId, async (tx: any) => {
+      await tx
+        .insert(learnerAdultAlertRecipients)
+        .values(
+          rows.map((r) => ({
+            tenantId: scope.tenantId,
+            learnerId: scope.learnerId,
+            alertId: scope.alertId,
+            role: r.recipient.role,
+            userId: r.recipient.userId,
+            status: r.deliveryRef ? "sent" : "failed",
+            deliveryRef: r.deliveryRef,
+          })),
+        )
+        .onConflictDoNothing();
+    });
+  } catch (err: any) {
+    familyRouteLog.logger.error({ err: err?.message }, "adult alert recipients not written");
+  }
 }
