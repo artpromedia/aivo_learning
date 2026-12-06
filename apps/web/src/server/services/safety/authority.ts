@@ -202,7 +202,7 @@ export async function forwardSafetyFlagToCommsSvc(
       ? "hard"
       : "soft";
   try {
-    const url = buildUpstreamUrl(base, ["api", "comms", "internal", "speech-buddy-safety"]);
+    const url = buildUpstreamUrl(base, ["api", "comms", "internal", "speech-buddy-safety"], "");
     const res = await globalThis.fetch(url, {
       method: "POST",
       headers: {
@@ -270,7 +270,7 @@ export async function dispatchAdultAlertViaFamilySvc(input: {
   else return { dispatched: false, requestId: null, deliveredTo: [], error: "no credentials configured" };
 
   try {
-    const url = buildUpstreamUrl(base, ["api", "family", "notify"]);
+    const url = buildUpstreamUrl(base, ["api", "family", "notify"], "");
     const res = await globalThis.fetch(url, {
       method: "POST",
       headers,

@@ -20,7 +20,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { describe, it, expect, afterEach, vi } from "vitest";
-import { standardRenderProfile } from "@aivo/lesson-shell/server";
+import { getTutorShell, standardRenderProfile } from "@aivo/lesson-shell/server";
 import { ACCESSIBILITY_DEFAULTS } from "@aivo/accessibility-contract";
 import {
   WEB_DYSLEXIA_FONT_STACK,
@@ -133,6 +133,8 @@ describe("AG2 — StepVisualView passage renders Atkinson Hyperlegible when enab
       root!.render(
         <StepVisualView
           visual={{ type: "passage", sentences: ["The fox jumped over the log."] }}
+          tutor={getTutorShell("sage")!}
+          revealClues={false}
           largeText={false}
           dyslexiaDefault={true}
         />,

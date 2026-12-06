@@ -1274,9 +1274,9 @@ export function RecentFeelingsCard({ learnerId }: { learnerId: string }) {
             marginBottom: 12,
             padding: 12,
             borderRadius: 10,
-            backgroundColor: C.warnBg,
+            backgroundColor: C.warnWash,
             borderWidth: 1,
-            borderColor: C.warn,
+            borderColor: C.warnBorderSand,
           }}
         >
           <Text style={{ fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink }}>
