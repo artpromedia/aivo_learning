@@ -8,6 +8,7 @@
  * byte-stable so contract compatibility tests are deterministic.
  */
 
+import { LESSON_VIDEO_CONTRACT_FIXTURES } from "./lesson-video-fixtures.js";
 import type {
   AccessBarrierEvent,
   AssessmentEvidence,
@@ -1679,4 +1680,5 @@ export const CONTRACT_FIXTURES = {
   ObjectiveCoverageLearning: objectiveCoverageLearningFixture,
   ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataFixture,
   CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataFixture,
+  ...LESSON_VIDEO_CONTRACT_FIXTURES,
 } as const;
