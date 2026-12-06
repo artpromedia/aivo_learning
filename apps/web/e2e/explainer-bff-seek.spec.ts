@@ -124,30 +124,29 @@ test("loads a three-minute fixture MP4 through the BFF, seeks to 2:30, and plays
   const upstreamUrl = `http://127.0.0.1:${upstreamAddr.port}`;
 
   let webProc: ChildProcess | null = null;
-  let webOrigin = process.env.E2E_BASE_URL ?? "";
   let webStderr = "";
 
   try {
-    if (!webOrigin) {
-      const webPort = await getFreePort();
-      webOrigin = `http://127.0.0.1:${webPort}`;
-      const webDir = path.resolve(__dirname, "..");
-      const nextBin = path.resolve(webDir, "node_modules/.bin/next");
-      webProc = spawn(nextBin, ["dev", "--hostname", "127.0.0.1", "--port", String(webPort)], {
-        cwd: webDir,
-        detached: true,
-        env: {
-          ...process.env,
-          LEARNING_SVC_URL: upstreamUrl,
-          NEXT_TELEMETRY_DISABLED: "1",
-        },
-        stdio: ["ignore", "pipe", "pipe"],
-      });
-      webProc.stderr?.on("data", (chunk) => {
-        webStderr += String(chunk);
-      });
-      await waitForHttpReady(`${webOrigin}${BFF_MEDIA_PATH}`, 110_000);
-    }
+    // Always start a dedicated Next.js origin wired to the local 3-minute fixture
+    // upstream; never let an ambient E2E_BASE_URL bypass the fixture.
+    const webPort = await getFreePort();
+    const webOrigin = `http://127.0.0.1:${webPort}`;
+    const webDir = path.resolve(__dirname, "..");
+    const nextBin = path.resolve(webDir, "node_modules/.bin/next");
+    webProc = spawn(nextBin, ["dev", "--hostname", "127.0.0.1", "--port", String(webPort)], {
+      cwd: webDir,
+      detached: true,
+      env: {
+        ...process.env,
+        LEARNING_SVC_URL: upstreamUrl,
+        NEXT_TELEMETRY_DISABLED: "1",
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    webProc.stderr?.on("data", (chunk) => {
+      webStderr += String(chunk);
+    });
+    await waitForHttpReady(`${webOrigin}${BFF_MEDIA_PATH}`, 110_000);
 
     const bffMediaResponses: Array<{
       status: number;
@@ -196,6 +195,11 @@ test("loads a three-minute fixture MP4 through the BFF, seeks to 2:30, and plays
     });
     expect(duration).toBeGreaterThanOrEqual(179);
 
+    // Capture baseline request counts BEFORE seeking to 2:30 so we prove the
+    // seek itself triggers a new byte-range 206 request through the BFF.
+    const rangesBeforeSeek = upstreamRanges.length;
+    const responsesBeforeSeek = bffMediaResponses.length;
+
     const seekResult = await page.evaluate(async () => {
       const video = document.getElementById("explainer") as HTMLVideoElement;
       const seeked = new Promise<void>((resolve, reject) => {
@@ -220,6 +224,13 @@ test("loads a three-minute fixture MP4 through the BFF, seeks to 2:30, and plays
     expect(seekResult.ended).toBe(false);
     expect(seekResult.currentTime).toBeGreaterThan(150.2);
 
+    // Prove a new byte-range request arrived AFTER the seek to 2:30.
+    const postSeekUpstreamRanges = upstreamRanges.slice(rangesBeforeSeek);
+    expect(postSeekUpstreamRanges.length).toBeGreaterThanOrEqual(1);
+    const postSeekPartials = bffMediaResponses.slice(responsesBeforeSeek).filter((r) => r.status === 206);
+    expect(postSeekPartials.length).toBeGreaterThanOrEqual(1);
+    expect(postSeekPartials.some((r) => r.contentRange && !r.contentRange.startsWith("bytes 0-"))).toBe(true);
+
     const partials = bffMediaResponses.filter((r) => r.status === 206);
     expect(partials.length).toBeGreaterThanOrEqual(2);
     for (const r of partials) {
@@ -228,9 +239,6 @@ test("loads a three-minute fixture MP4 through the BFF, seeks to 2:30, and plays
       expect(Number(r.contentLength)).toBeGreaterThan(0);
       expect(r.contentType).toBe("video/mp4");
     }
-    // At least one 206 response must come from a non-zero offset (the seek to 2:30).
-    expect(partials.some((r) => r.contentRange && !r.contentRange.startsWith("bytes 0-"))).toBe(true);
-    expect(upstreamRanges.length).toBeGreaterThanOrEqual(2);
   } catch (err) {
     if (webStderr) {
       console.error("Next.js stderr:\n", webStderr.slice(-2000));
