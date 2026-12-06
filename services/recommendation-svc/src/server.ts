@@ -31,7 +31,7 @@ import { retryFailedNotificationDeliveriesOnce } from "./services/notification-r
 import { sendPlacementConsentRemindersOnce } from "./services/placement-consent-reminders.js";
 import { sweepProgressionRecommendations } from "./services/progression-sweep.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
-import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
+import { deliverBrainCommandRow, finalizeDeadLetteredBrainCommands } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
 import { recommendationRouteLog } from "./lib/route-log.js";
 
@@ -268,8 +268,9 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             }
           },
         });
+        const finalized = await finalizeDeadLetteredBrainCommands(db, recommendationRouteLog.logger);
         return {
-          status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
+          status: stats.deadLettered > 0 || finalized > 0 ? ("partial" as const) : ("ok" as const),
           sent: stats.delivered,
           failed: stats.retried + stats.deadLettered,
         };

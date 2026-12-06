@@ -21,6 +21,8 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import {
   adaptiveEventOutbox,
   createDb,
+  drainAdaptiveOutboxOnce,
+  enqueueAdaptiveEvent,
   learners,
   notificationTasks,
   profileRecommendationsV2,
@@ -30,10 +32,12 @@ import {
 } from "@aivo/db";
 import {
   deliverBrainCommandRow,
+  finalizeDeadLetteredBrainCommands,
   parseOwnerRejection,
   recommendationIdOf,
   type BrainCommandRow,
 } from "../services/brain-command-delivery.js";
+import { retryFailedNotificationDeliveriesOnce } from "../services/notification-retry.js";
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const describeDb = DATABASE_URL ? describe : describe.skip;
@@ -300,6 +304,31 @@ describeDb("deliverBrainCommandRow (Postgres receipt write-back)", () => {
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.retryable).toBe(true);
     expect(await brainEffectOf(id)).toMatchObject({ status: "pending" });
+  });
+
+  it("finalizes an exhausted transport failure and sends exactly one failed notice", async () => {
+    const id = await appliedRecommendation();
+    const command = row(id, tenantId);
+    await enqueueAdaptiveEvent(db, {
+      ...command, learnerId, sourceService: "recommendation-svc",
+      aggregateType: "brain.recommendation_effect.apply", aggregateId: id, maxAttempts: 1,
+    });
+    stubFetch(503, { error: "unavailable" });
+    expect(await drainAdaptiveOutboxOnce(db, {
+      sourceService: "recommendation-svc",
+      idempotencyKeys: [command.idempotencyKey],
+      deliver: (row) => deliverBrainCommandRow(row, { db, log, baseUrl: "http://brain.test.invalid" }),
+    })).toMatchObject({ deadLettered: 1 });
+    expect(await finalizeDeadLetteredBrainCommands(db, log)).toBeGreaterThanOrEqual(1);
+    const [recommendation] = await db.select().from(profileRecommendationsV2).where(eq(profileRecommendationsV2.id, id));
+    expect(recommendation).toMatchObject({ status: "FAILED", declineReason: "brain_command_delivery_exhausted" });
+    expect(await brainEffectOf(id)).toMatchObject({ status: "delivery_exhausted" });
+    await finalizeDeadLetteredBrainCommands(db, log);
+    const calls = stubFetch(200, {});
+    expect(await retryFailedNotificationDeliveriesOnce(db, log, { tenantId })).toMatchObject({ delivered: 1 });
+    expect(calls).toHaveLength(1);
+    expect(await db.select().from(notificationTasks).where(eq(notificationTasks.recommendationId, id)))
+      .toMatchObject([{ kind: "recommendation_failed", status: "delivered" }]);
   });
 
   it("BRAIN_SVC_URL unset → retryable, nothing called, receipt untouched", async () => {

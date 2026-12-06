@@ -846,7 +846,7 @@ export function registerRecommendationRoutes(
         decidedRole: recommendation.decidedRole,
         decidedAt: recommendation.decidedAt,
       },
-      { expectStatusIn: [fromStatus] },
+      { expectStatusIn: [fromStatus], requireBeforeDeadline: true },
     );
     if (!claimed) {
       return { kind: "conflict", current: await store.get(recommendation.id) };
@@ -940,7 +940,7 @@ export function registerRecommendationRoutes(
       context?: SanitizedApproverContext;
     } = {},
   ): Promise<void> {
-    if (opts.persist !== false) {
+    if (opts.persist !== false && recommendation.status !== "APPLYING") {
       await store.update(recommendation.id, {
         status: recommendation.status,
         amendedValue: recommendation.amendedValue,
@@ -1006,6 +1006,10 @@ export function registerRecommendationRoutes(
       const current = outcome.current;
       if (!current) {
         void reply.code(404).send({ error: "Not found" });
+        return true;
+      }
+      if (current.status === "EXPIRED" || isPastRecommendationDeadline(current)) {
+        void reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
         return true;
       }
       if (!answerDecidedState(reply, current, actor, action, target, amendedValue)) {
@@ -1272,11 +1276,14 @@ export function registerRecommendationRoutes(
           updatedAt: now,
           ...(cooldownUntil ? { cooldownUntil } : {}),
         },
-        { expectStatusIn: [fromStatus] },
+        { expectStatusIn: [fromStatus], requireBeforeDeadline: true },
       );
       if (!declined) {
         const current = await store.get(recommendation.id);
         if (!current) return reply.code(404).send({ error: "Not found" });
+        if (current.status === "EXPIRED" || isPastRecommendationDeadline(current)) {
+          return reply.code(409).send({ error: "recommendation_expired", status: "EXPIRED" });
+        }
         if (!answerDecidedState(reply, current, actor, "decline", "DECLINED")) {
           void reply.code(409).send({ error: "already_decided", status: current.status });
         }

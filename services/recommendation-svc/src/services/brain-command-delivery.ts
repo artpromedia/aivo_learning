@@ -8,7 +8,8 @@
  *
  *   - 2xx (applied / duplicate / superseded) → the recommendation's
  *     receipt `details.brainEffect` flips from `pending` to `applied`
- *     (with the owner's appliedStateSeq / commandId);
+ *     (with the owner's appliedStateSeq / commandId), only when the owner
+ *     confirms the effect applied;
  *   - 422 (rejected — closed reasonCode) → `details.brainEffect` flips to
  *     `refused` with the reason, an error is logged, and the row is
  *     retried on the bounded outbox schedule so it shows in /internal/outbox-backlog
@@ -18,12 +19,12 @@
  *   - BRAIN_SVC_URL unset → retryable `brain_svc_url_unconfigured` (visible,
  *     never lost).
  */
-import { eq } from "drizzle-orm";
-import { profileRecommendationsV2, type OutboxDeliveryResult } from "@aivo/db";
+import { and, eq, sql } from "drizzle-orm";
+import { adaptiveEventOutbox, profileRecommendationsV2, type Database, type OutboxDeliveryResult } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
-import { publishAppliedRecommendationEvents } from "./apply-persistence.js";
+import { finalizeConfirmedPlacement, publishAppliedRecommendationEvents } from "./apply-persistence.js";
 import { rowToRecommendation } from "./drizzle-recommendation-store.js";
-import { notifyDecisionOutcome } from "./recommendation-notifier.js";
+import { notifyDecisionOutcome, queueFailedRecommendationNotice } from "./recommendation-notifier.js";
 import type { AppliedReceipt, ProfileRecommendation } from "./types.js";
 
 const SERVICE_NAME = "recommendation-svc";
@@ -40,7 +41,7 @@ export interface BrainCommandRow {
 }
 
 export interface BrainEffectReceiptState {
-  status: "pending" | "applied" | "refused";
+  status: "pending" | "applied" | "refused" | "delivery_exhausted";
   commandKey: string;
   effects?: unknown;
   /** Owner verdict for applied commands (applied | duplicate | superseded). */
@@ -102,6 +103,7 @@ export async function recordBrainEffectVerdict(
   recommendationId: string,
   verdict: Omit<BrainEffectReceiptState, "commandKey" | "effects"> & { commandKey: string },
   correlationId?: string,
+  exhaustionLog?: LogLike,
 ): Promise<ProfileRecommendation | null> {
   return db.transaction(async (tx: DbLike) => {
     const [row] = await tx.select().from(profileRecommendationsV2)
@@ -113,25 +115,62 @@ export async function recordBrainEffectVerdict(
     if (!receipt || previous?.commandKey !== verdict.commandKey || previous.status === "applied") {
       return null;
     }
+    if (verdict.status === "delivery_exhausted" && (row.status !== "APPLYING" || previous.status !== "pending")) return null;
     const now = new Date();
     const next: BrainEffectReceiptState = {
       ...previous, ...verdict, adjudicatedAt: now.toISOString(),
     };
     receipt.details = { ...receipt.details, brainEffect: next };
     const applied = verdict.status === "applied";
-    if (applied) await publishAppliedRecommendationEvents(tx, recommendation, receipt, correlationId);
+    if (applied) {
+      await finalizeConfirmedPlacement(tx, recommendation, receipt, correlationId);
+      await publishAppliedRecommendationEvents(tx, recommendation, receipt, correlationId);
+    }
     const [updated] = await tx.update(profileRecommendationsV2)
       .set({
         status: applied ? "APPLIED" : "FAILED",
         appliedAt: applied ? now : null,
-        declineReason: applied ? null : `owner_rejected:${verdict.reasonCode ?? "unknown"}`,
+        declineReason: applied ? null : verdict.status === "delivery_exhausted"
+          ? "brain_command_delivery_exhausted" : `owner_rejected:${verdict.reasonCode ?? "unknown"}`,
         appliedReceipt: receipt,
         updatedAt: now,
       })
       .where(eq(profileRecommendationsV2.id, recommendationId))
       .returning();
+    if (exhaustionLog) await queueFailedRecommendationNotice(tx, exhaustionLog, rowToRecommendation(updated));
     return updated.status === row.status ? null : rowToRecommendation(updated);
   });
+}
+
+export async function finalizeDeadLetteredBrainCommands(db: Database, log: LogLike): Promise<number> {
+  const r = profileRecommendationsV2;
+  const outbox = adaptiveEventOutbox;
+  const rows = await db.select({
+    id: r.id, key: outbox.idempotencyKey, error: outbox.lastError,
+  }).from(r).innerJoin(outbox, and(
+    eq(outbox.tenantId, r.tenantId),
+    eq(outbox.learnerId, r.learnerId),
+    eq(outbox.idempotencyKey, sql`${r.appliedReceipt} -> 'details' -> 'brainEffect' ->> 'commandKey'`),
+  )).where(and(
+    eq(r.status, "APPLYING"), eq(outbox.sourceService, SERVICE_NAME),
+    eq(outbox.eventType, "owner.command"), eq(outbox.audience, "brain-svc"),
+    eq(outbox.status, "dead_letter"),
+  )).limit(100);
+  let finalized = 0;
+  for (const row of rows) {
+    try {
+      const updated = await recordBrainEffectVerdict(db, row.id, {
+        status: "delivery_exhausted",
+        commandKey: row.key,
+        detail: row.error,
+        reasonCode: "delivery_exhausted",
+      }, undefined, log);
+      if (updated) finalized++;
+    } catch (err) {
+      log.warn({ err, recommendationId: row.id }, "could not finalize a dead-lettered brain command");
+    }
+  }
+  return finalized;
 }
 
 export interface DeliverBrainCommandDeps {

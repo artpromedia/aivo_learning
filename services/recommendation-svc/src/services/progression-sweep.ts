@@ -1,10 +1,10 @@
 import { and, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { profileRecommendationsV2 as recommendations, type Database } from "@aivo/db";
 import { rowToRecommendation } from "./drizzle-recommendation-store.js";
-import { CANDIDATE_POLICY_VERSION, DOWNWARD_DELIVERY_POLICY_VERSION } from "./progression-candidates.js";
-import { notifyDecisionOutcome, notifyProgressionReminder } from "./recommendation-notifier.js";
+import { notifyProgressionReminder, queueExpiredRecommendationNotice } from "./recommendation-notifier.js";
 import {
   DAY_MS, PROGRESSION_EXPIRY_DAYS, PROGRESSION_REMINDER_DAYS, PROGRESSION_UNANSWERED_STATUSES,
+  PROGRESSION_POLICY_VERSIONS,
   progressionReminderDay,
 } from "./progression-timing.js";
 
@@ -17,7 +17,7 @@ export async function sweepProgressionRecommendations(
 ) {
   const scope = and(
     eq(recommendations.type, "delivery_level_change"),
-    inArray(recommendations.policyVersion, [CANDIDATE_POLICY_VERSION, DOWNWARD_DELIVERY_POLICY_VERSION]),
+    inArray(recommendations.policyVersion, PROGRESSION_POLICY_VERSIONS),
     inArray(recommendations.status, PROGRESSION_UNANSWERED_STATUSES),
     tenantId ? eq(recommendations.tenantId, tenantId) : undefined,
   );
@@ -33,15 +33,18 @@ export async function sweepProgressionRecommendations(
   for (const row of due) {
     try {
       if (row.expiresAt && row.expiresAt <= now) {
-        const [expired] = await db.update(recommendations).set({ status: "EXPIRED", updatedAt: now })
-          .where(and(
-            eq(recommendations.id, row.id),
-            inArray(recommendations.status, PROGRESSION_UNANSWERED_STATUSES),
-            lte(recommendations.expiresAt, now),
-          )).returning();
-        if (!expired) continue;
-        await notifyDecisionOutcome(db, log, rowToRecommendation(expired), "expired");
-        result.expired++;
+        const expired = await db.transaction(async (tx) => {
+          const [closed] = await tx.update(recommendations).set({ status: "EXPIRED", updatedAt: now })
+            .where(and(
+              eq(recommendations.id, row.id),
+              inArray(recommendations.status, PROGRESSION_UNANSWERED_STATUSES),
+              lte(recommendations.expiresAt, now),
+            )).returning();
+          if (!closed) return false;
+          await queueExpiredRecommendationNotice(tx, log, rowToRecommendation(closed));
+          return true;
+        });
+        if (expired) result.expired++;
       } else {
         const day = progressionReminderDay(row.createdAt, now);
         if (!day) continue;

@@ -263,6 +263,20 @@ describeDb("decision concurrency + audience projections (Postgres)", () => {
     expect(row?.appliedReceipt).toBeTruthy();
   });
 
+  it("refuses to claim a legacy progression row after the deadline passed since the read", async () => {
+    const rec = await store.create(baseRec("delivery_level_change", { subjectKey: "math", to: "5" }, {
+      policyVersion: "candidate-policy-v2",
+      expiresAt: null,
+    }));
+    expect((await store.get(rec.id))?.status).toBe("PENDING");
+    await db.update(profileRecommendationsV2).set({ createdAt: new Date(Date.now() - 14 * 86_400_000) })
+      .where(eq(profileRecommendationsV2.id, rec.id));
+    await expect(store.update(rec.id, { status: "APPLYING" }, {
+      expectStatusIn: ["PENDING"], requireBeforeDeadline: true,
+    })).resolves.toBeNull();
+    expect((await store.get(rec.id))?.status).toBe("PENDING");
+  });
+
   it("a replay of the SAME decision by the same actor is idempotent (200 alreadyDecided)", async () => {
     const rec = await store.create(baseRec("accommodation_add", "extra_breaks"));
     const first = await app.inject({

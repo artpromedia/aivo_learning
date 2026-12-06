@@ -21,7 +21,7 @@ import {
   users,
   type Database,
 } from "@aivo/db";
-import { persistAppliedRecommendation } from "../services/apply-persistence.js";
+import { finalizeConfirmedPlacement, persistAppliedRecommendation } from "../services/apply-persistence.js";
 import type { ProfileRecommendation } from "../services/types.js";
 
 const log = { info: vi.fn(), warn: vi.fn() };
@@ -108,11 +108,14 @@ describeDb("D-05: approving a v2 placement clears its consent hold (Postgres)", 
       delivery_level_shadow: "4",
       delivery_level_v2_pending_consent: true,
     });
-    const outcome = await persistAppliedRecommendation(db, log, v2Consent(id, tenantId, { to: "4" }), {
+    const rec = v2Consent(id, tenantId, { to: "4" });
+    const outcome = await persistAppliedRecommendation(db, log, rec, {
       actorId: parentId,
       actorRole: "parent",
     });
     expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, rec, outcome.receipt));
     const alignment = await alignmentOf(id);
     expect(alignment.delivery_level).toBe("4");
     expect(alignment.delivery_policy_version).toBe("delivery-policy/2");
@@ -129,14 +132,20 @@ describeDb("D-05: approving a v2 placement clears its consent hold (Postgres)", 
     });
     const actor = { actorId: parentId, actorRole: "parent" };
 
-    const math = await persistAppliedRecommendation(db, log, v2Consent(id, tenantId, { to: "4", subjectKey: "math" }), actor);
+    const mathRec = v2Consent(id, tenantId, { to: "4", subjectKey: "math" });
+    const math = await persistAppliedRecommendation(db, log, mathRec, actor);
     expect(math.ok).toBe(true);
+    if (!math.ok) throw new Error(math.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, mathRec, math.receipt));
     let alignment = await alignmentOf(id);
     expect((alignment.delivery_levels as Record<string, unknown>).math).toBe("4");
     expect(alignment.delivery_levels_v2_pending_consent, "ela is still held").toBe(true);
 
-    const ela = await persistAppliedRecommendation(db, log, v2Consent(id, tenantId, { to: "5", subjectKey: "ela" }), actor);
+    const elaRec = v2Consent(id, tenantId, { to: "5", subjectKey: "ela" });
+    const ela = await persistAppliedRecommendation(db, log, elaRec, actor);
     expect(ela.ok).toBe(true);
+    if (!ela.ok) throw new Error(ela.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, elaRec, ela.receipt));
     alignment = await alignmentOf(id);
     expect(alignment).not.toHaveProperty("delivery_levels_v2_pending_consent");
     expect(alignment.delivery_levels_source_by_subject).toMatchObject({
@@ -154,6 +163,8 @@ describeDb("D-05: approving a v2 placement clears its consent hold (Postgres)", 
     const r = { ...v2Consent(id, tenantId, { to: "4" }), policyVersion: null, proposedValue: { to: "4" } } as ProfileRecommendation;
     const outcome = await persistAppliedRecommendation(db, log, r, { actorId: parentId, actorRole: "parent" });
     expect(outcome.ok).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, r, outcome.receipt));
     expect((await alignmentOf(id)).delivery_level_v2_pending_consent).toBe(true);
   });
 });

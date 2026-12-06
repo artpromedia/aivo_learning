@@ -7,7 +7,7 @@
  * a recommendation must never exist outside its learner's tenant.
  */
 
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Database } from "@aivo/db";
 import {
   RECOMMENDATION_V2_OPEN_STATUSES,
@@ -24,6 +24,7 @@ import type {
   RequiredRecipient,
 } from "./types.js";
 import type { UpdateGuard } from "./recommendation-store.js";
+import { DAY_MS, PROGRESSION_EXPIRY_DAYS, PROGRESSION_POLICY_VERSIONS, PROGRESSION_UNANSWERED_STATUSES } from "./progression-timing.js";
 
 export function rowToRecommendation(
   row: typeof profileRecommendationsV2.$inferSelect,
@@ -174,13 +175,17 @@ export class DrizzleRecommendationStore {
     patch: Partial<ProfileRecommendation>,
     guard?: UpdateGuard,
   ): Promise<ProfileRecommendation | undefined | null> {
-    const where = guard?.expectStatusIn
-      ? and(
-          eq(profileRecommendationsV2.id, id),
-          inArray(profileRecommendationsV2.status, guard.expectStatusIn),
-        )
-      : eq(profileRecommendationsV2.id, id);
-    const [row] = await this.db
+    const r = profileRecommendationsV2;
+    const where = and(
+      eq(r.id, id),
+      guard?.expectStatusIn ? inArray(r.status, guard.expectStatusIn) : undefined,
+      guard?.requireBeforeDeadline ? sql`(NOT (${inArray(r.status, PROGRESSION_UNANSWERED_STATUSES)}) OR
+        COALESCE(${r.expiresAt},
+          CASE WHEN ${r.type} = 'delivery_level_change' AND ${inArray(r.policyVersion, PROGRESSION_POLICY_VERSIONS)}
+          THEN ${r.createdAt} + ${PROGRESSION_EXPIRY_DAYS * DAY_MS} * interval '1 millisecond' END,
+          'infinity'::timestamp) > (clock_timestamp() AT TIME ZONE 'UTC'))` : undefined,
+    );
+    const write = (db: Pick<Database, "update">) => db
       .update(profileRecommendationsV2)
       .set({
         status: patch.status,
@@ -198,8 +203,14 @@ export class DrizzleRecommendationStore {
       })
       .where(where)
       .returning();
+    const [row] = guard?.requireBeforeDeadline
+      ? await this.db.transaction(async (tx) => {
+          await tx.select({ id: r.id }).from(r).where(eq(r.id, id)).for("update");
+          return write(tx);
+        })
+      : await write(this.db);
     if (row) return rowToRecommendation(row);
-    return guard?.expectStatusIn ? null : undefined;
+    return guard?.expectStatusIn || guard?.requireBeforeDeadline ? null : undefined;
   }
 
   async listByLearner(learnerId: string): Promise<ProfileRecommendation[]> {

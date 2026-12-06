@@ -6,8 +6,8 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
-import { adaptiveEventOutbox, brainStates, createDb, learners, tenants, users, type Database } from "@aivo/db";
-import { persistAppliedRecommendation } from "../services/apply-persistence.js";
+import { adaptiveEventOutbox, brainStates, createDb, learnerAdaptiveProfiles, learners, tenants, users, type Database } from "@aivo/db";
+import { finalizeConfirmedPlacement, persistAppliedRecommendation } from "../services/apply-persistence.js";
 import { buildPlacementProbeConsentCandidate } from "../services/progression-candidates.js";
 
 const log = { info: vi.fn(), warn: vi.fn() };
@@ -45,6 +45,7 @@ describeDb("persistAppliedRecommendation — placement probe consent (Postgres)"
   afterAll(async () => {
     await db.delete(adaptiveEventOutbox).where(eq(adaptiveEventOutbox.learnerId, learnerId));
     await db.delete(brainStates).where(eq(brainStates.learnerId, learnerId));
+    await db.delete(learnerAdaptiveProfiles).where(eq(learnerAdaptiveProfiles.learnerId, learnerId));
     await db.delete(learners).where(eq(learners.id, learnerId));
     await db.delete(users).where(eq(users.id, parentId));
     await db.delete(tenants).where(eq(tenants.id, tenantId));
@@ -63,6 +64,8 @@ describeDb("persistAppliedRecommendation — placement probe consent (Postgres)"
     rec.status = "APPROVED";
     const outcome = await persistAppliedRecommendation(db, log, rec, { actorId: parentId, actorRole: "parent" });
     expect(outcome.ok, JSON.stringify(outcome)).toBe(true);
+    if (!outcome.ok) throw new Error(outcome.reason);
+    await db.transaction((tx) => finalizeConfirmedPlacement(tx, rec, outcome.receipt));
 
     const [row] = await db.select({ a: learners.curriculumAlignment }).from(learners).where(eq(learners.id, learnerId));
     const a = row!.a as Record<string, any>;

@@ -14,9 +14,10 @@
  * (notification-retry.ts) but NEVER erases it. Nothing here is
  * fire-and-forget without a durable record.
  */
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   caseloadAssignments,
+  learnerAccessGrants,
   learnerCaregivers,
   learnerParents,
   learnerTeachers,
@@ -59,7 +60,7 @@ export async function resolveCareTeamRecipients(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const [learner] = await db
-    .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
+    .select({ id: learners.id, name: learners.name, parentId: learners.parentId, tenantId: learners.tenantId })
     .from(learners)
     .where(eq(learners.id, learnerId));
   if (!learner) return { learnerName: null, recipients: [] };
@@ -114,6 +115,27 @@ export async function resolveCareTeamRecipients(
       ),
     );
   for (const c of caseloads) add(c.userId, "therapist");
+
+  const grants = await db.select({
+    userId: learnerAccessGrants.userId,
+    relationship: learnerAccessGrants.relationship,
+  }).from(learnerAccessGrants).where(and(
+    eq(learnerAccessGrants.learnerId, learnerId),
+    eq(learnerAccessGrants.tenantId, learner.tenantId),
+    eq(learnerAccessGrants.status, "ACCEPTED"),
+    lte(learnerAccessGrants.effectiveAt, sql`now()`),
+    or(isNull(learnerAccessGrants.expiresAt), gt(learnerAccessGrants.expiresAt, sql`now()`)),
+  ));
+  for (const grant of grants) {
+    switch (grant.relationship) {
+      case "guardian": add(grant.userId, "parent"); break;
+      case "caregiver": add(grant.userId, "caregiver"); break;
+      case "district_teacher":
+      case "parent_invited_teacher": add(grant.userId, "teacher"); break;
+      case "district_therapist":
+      case "parent_invited_therapist": add(grant.userId, "therapist"); break;
+    }
+  }
 
   const recipients = [...byUser.values()];
   // Emails for channel delivery (parents only get email today).
@@ -188,7 +210,7 @@ async function createTasksAndDeliver(
    *  task becomes `profile_change` → the brain-profile change summary). */
   overrideFor?: (recipient: CareTeamRecipient) => { kind?: string; path?: string } | undefined,
   notice?: RecommendationNoticeKind,
-  options: { dedupeStage?: number; include?: (recipient: CareTeamRecipient) => boolean } = {},
+  options: { dedupeStage?: number; include?: (recipient: CareTeamRecipient) => boolean; queueOnly?: boolean } = {},
 ): Promise<number> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -239,11 +261,13 @@ async function createTasksAndDeliver(
         findingId: rec.findingId ?? null,
         priority: rec.severity === "critical" ? "high" : "normal",
         dedupeKey: idempotencyKey,
+        ...(options.queueOnly ? { deliverAfter: new Date() } : {}),
       })
       .onConflictDoNothing()
       .returning({ id: notificationTasks.id });
     if (!task) continue; // deduped — already recorded
     created++;
+    if (options.queueOnly) continue;
 
     const isParent = recipient.role === "parent";
     if (isParent || (isLevelChange && notice && (recipient.role === "teacher" || recipient.role === "caregiver"))) {
@@ -356,7 +380,7 @@ export async function notifyDecisionOutcome(
   dbLike: DbLike,
   log: LogLike,
   rec: ProfileRecommendation,
-  action: "approved" | "amended" | "declined" | "expired",
+  action: "approved" | "amended" | "declined",
 ): Promise<void> {
   try {
     const kind: RecommendationNoticeKind | null =
@@ -364,9 +388,7 @@ export async function notifyDecisionOutcome(
         ? "recommendation_applied"
         : rec.status === "FAILED"
           ? "recommendation_failed"
-          : rec.status === "EXPIRED"
-            ? "recommendation_expired"
-            : action === "declined"
+          : action === "declined"
             ? "recommendation_declined"
             : null;
     if (!kind) return;
@@ -375,7 +397,6 @@ export async function notifyDecisionOutcome(
       recommendation_applied: ["Learning change applied", `We applied ${change}.`],
       recommendation_failed: ["Learning change could not be applied", `We could not apply ${change}.`],
       recommendation_declined: ["Learning change declined", `You or another approver declined ${change}.`],
-      recommendation_expired: ["Learning suggestion expired", `The suggestion for ${change} expired without a decision.`],
     };
     const [title, message] = copy[kind];
     // Doc-04 rung 3: an APPLIED governed-profile change the PARENT did not
@@ -408,7 +429,6 @@ export async function notifyDecisionOutcome(
             }
           : undefined,
       kind,
-      kind === "recommendation_expired" ? { include: (recipient) => recipient.role === "parent" } : undefined,
     );
   } catch (err) {
     log.warn(
@@ -436,6 +456,24 @@ export async function notifyProgressionReminder(
     undefined,
     "recommendation_reminder",
     { dedupeStage: day, include: (recipient) => recipient.role !== "teacher" || Boolean(rec.schoolId) },
+  );
+}
+
+export async function queueExpiredRecommendationNotice(db: DbLike, log: LogLike, rec: ProfileRecommendation) {
+  return createTasksAndDeliver(
+    db, log, rec, "recommendation_expired", "Learning suggestion expired",
+    () => `The suggestion for ${describeLevelChange(rec)} expired without a decision.`,
+    undefined, "recommendation_expired",
+    { queueOnly: true, include: (recipient) => recipient.role === "parent" },
+  );
+}
+
+export async function queueFailedRecommendationNotice(db: DbLike, log: LogLike, rec: ProfileRecommendation) {
+  const change = rec.type === "delivery_level_change" ? describeLevelChange(rec) : "the learning plan change";
+  return createTasksAndDeliver(
+    db, log, rec, "recommendation_failed", "Learning change could not be applied",
+    () => `We could not apply ${change}.`, undefined, "recommendation_failed",
+    { queueOnly: true },
   );
 }
 

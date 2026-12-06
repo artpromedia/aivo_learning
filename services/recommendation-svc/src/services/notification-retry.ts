@@ -30,8 +30,8 @@
  *
  * Pending reminders stop when their decision is no longer pending.
  */
-import { and, asc, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
-import { learners, notificationTasks, profileRecommendationsV2, users } from "@aivo/db";
+import { and, asc, eq, gt, inArray, isNotNull, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { learners, notificationTasks, profileRecommendationsV2, resolveLearnerAccess, users } from "@aivo/db";
 import { callInternalService } from "@aivo/security";
 
 const COMMS_SVC_URL = process.env.COMMS_SVC_URL ?? "http://localhost:3007";
@@ -189,9 +189,7 @@ function isUniqueViolation(err: unknown): boolean {
 }
 
 /**
- * One retry pass over failed parent deliveries that are due. Safe to run
- * concurrently with the in-line notifier (it only touches `failed` rows)
- * and guarded per row (attempts compare-and-set) against a second sweeper.
+ * Deliver queued outcomes and retry failed notices that are due.
  */
 export async function retryFailedNotificationDeliveriesOnce(
   dbLike: unknown,
@@ -224,6 +222,7 @@ export async function retryFailedNotificationDeliveriesOnce(
       recommendationType: profileRecommendationsV2.type,
       dedupeKey: notificationTasks.dedupeKey,
       attempts: notificationTasks.attempts,
+      status: notificationTasks.status,
     })
     .from(notificationTasks)
     .innerJoin(
@@ -232,7 +231,14 @@ export async function retryFailedNotificationDeliveriesOnce(
     )
     .where(
       and(
-        eq(notificationTasks.status, "failed"),
+        or(
+          and(eq(notificationTasks.status, "failed"), or(
+            gt(notificationTasks.createdAt, new Date(now.getTime() - NOTIFY_RETRY_WINDOW_MS)),
+            inArray(notificationTasks.kind, ["recommendation_expired", "recommendation_failed"]),
+          )),
+          and(eq(notificationTasks.status, "pending"), isNotNull(notificationTasks.deliverAfter),
+            inArray(notificationTasks.kind, ["recommendation_expired", "recommendation_failed"])),
+        ),
         or(
           eq(notificationTasks.audienceRole, "parent"),
           and(
@@ -243,7 +249,6 @@ export async function retryFailedNotificationDeliveriesOnce(
         inArray(notificationTasks.kind, [...RETRYABLE_NOTIFY_KINDS]),
         lt(notificationTasks.attempts, NOTIFY_RETRY_MAX_ATTEMPTS),
         or(isNull(notificationTasks.deliverAfter), lte(notificationTasks.deliverAfter, now)),
-        gt(notificationTasks.createdAt, new Date(now.getTime() - NOTIFY_RETRY_WINDOW_MS)),
         or(
           and(
             inArray(notificationTasks.kind, ["recommendation_ready_for_review", "recommendation_reminder"]),
@@ -280,10 +285,25 @@ export async function retryFailedNotificationDeliveriesOnce(
     recommendationType: string;
     dedupeKey: string | null;
     attempts: number;
+    status: string;
   }>) {
     if (!task.audienceUserId || !task.learnerId) continue;
     try {
       const isParent = task.audienceRole === "parent";
+      const casGuard = and(
+        eq(notificationTasks.id, task.id),
+        eq(notificationTasks.status, task.status),
+        eq(notificationTasks.attempts, task.attempts),
+      );
+      const access = await resolveLearnerAccess(db, {
+        actorId: task.audienceUserId, actorRole: task.audienceRole,
+        actorTenantId: task.tenantId, learnerId: task.learnerId,
+      });
+      if (!access.allow || !access.relationships.some((role) => role === (isParent ? "guardian" : task.audienceRole))) {
+        await db.update(notificationTasks).set({ status: "suppressed", lastError: "learner_access_revoked", updatedAt: now })
+          .where(casGuard);
+        continue;
+      }
       const isLevelChange = task.recommendationType === "delivery_level_change";
       const template = retryNoticeKind(task.kind, isLevelChange);
       const [parent] = isParent ? await db
@@ -317,11 +337,6 @@ export async function retryFailedNotificationDeliveriesOnce(
         title: task.title,
       });
       const attempt = task.attempts + 1;
-      const casGuard = and(
-        eq(notificationTasks.id, task.id),
-        eq(notificationTasks.status, "failed"),
-        eq(notificationTasks.attempts, task.attempts),
-      );
       try {
         await db
           .update(notificationTasks)

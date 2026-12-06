@@ -45,7 +45,7 @@ import {
 import { buildEvidenceFromSignals, type LearnerSignal } from "./recommendation-evidence-builder.js";
 import type { SubjectSessionEvidence } from "./lesson-evidence-window.js";
 import { hasSufficientEvidence } from "./recommendation-policy.js";
-import { DAY_MS, progressionExpiresAt } from "./progression-timing.js";
+import { CANDIDATE_POLICY_VERSION, DAY_MS, DOWNWARD_DELIVERY_POLICY_VERSION, progressionExpiresAt } from "./progression-timing.js";
 import type { GenerateCandidatesInput } from "./recommendation-generator.js";
 import {
   dedupKeyFor,
@@ -81,7 +81,7 @@ export function classifyEvidenceSufficiency(
 }
 
 /** Policy version stamped on generated candidates (threshold registry). */
-export const CANDIDATE_POLICY_VERSION = "candidate-policy-v2";
+export { CANDIDATE_POLICY_VERSION, DOWNWARD_DELIVERY_POLICY_VERSION };
 
 export const UPWARD_MIN_SKILLS = 3;
 export const UPWARD_MIN_SCORE = 0.65;
@@ -148,7 +148,6 @@ export const REBASELINE_STALL_DELTA = 0.05;
  * @aivo/aivo-intelligence-contracts POLICY_VERSION_REGISTRY, stamped on
  * every row this rule creates) and record the approver.
  */
-export const DOWNWARD_DELIVERY_POLICY_VERSION = "downward-delivery-policy/1" as const;
 
 export interface DownwardDeliveryPolicy {
   version: typeof DOWNWARD_DELIVERY_POLICY_VERSION;

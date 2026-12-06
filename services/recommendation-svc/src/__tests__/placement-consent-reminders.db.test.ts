@@ -39,7 +39,7 @@ import {
 import { DELIVERY_POLICY_VERSION } from "@aivo/scoring";
 import { registerRecommendationRoutes } from "../routes/recommendations.js";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
-import { notifyRetryBackoffMs } from "../services/notification-retry.js";
+import { notifyRetryBackoffMs, retryFailedNotificationDeliveriesOnce } from "../services/notification-retry.js";
 import {
   PLACEMENT_ESCALATION_KIND,
   PLACEMENT_REMINDER_STAGES,
@@ -309,8 +309,25 @@ describeDb("placement consent reminders (Postgres, real routes)", () => {
     expect(await sweep(3)).toMatchObject({ reminded: 2, expired: 0 });
     expect(await sweep(3)).toMatchObject({ reminded: 0 });
     expect(await sweep(7)).toMatchObject({ reminded: 2, expired: 0 });
+    const brokenInsert = new Proxy(db, {
+      get(target, key, receiver) {
+        if (key !== "transaction") return Reflect.get(target, key, receiver);
+        return (fn: (tx: unknown) => unknown) => db.transaction((tx) => fn(new Proxy(tx, {
+          get(target, key, receiver) {
+            if (key === "insert") return () => { throw new Error("notice insert failed"); };
+            return Reflect.get(target, key, receiver);
+          },
+        })) as Promise<unknown>);
+      },
+    });
+    expect(await sweepProgressionRecommendations(brokenInsert, log, { tenantId: fam.tenantId, now: now(14) }))
+      .toMatchObject({ expired: 0, failed: 1 });
+    expect(await store.get(rec.id)).toMatchObject({ status: "PENDING" });
     expect(await sweep(14)).toMatchObject({ reminded: 0, expired: 1 });
     expect(await sweep(14)).toMatchObject({ reminded: 0, expired: 0 });
+    expect(commsCalls).toHaveLength(4);
+    expect(await retryFailedNotificationDeliveriesOnce(db, log, { tenantId: fam.tenantId }))
+      .toMatchObject({ delivered: 1 });
     expect(await store.get(fam.recId)).toMatchObject({ status: "PENDING", expiresAt: null });
     const expired = (await store.get(rec.id))!;
     expect(expired.status).toBe("EXPIRED");
