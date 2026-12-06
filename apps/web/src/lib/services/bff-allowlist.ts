@@ -1219,7 +1219,7 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
   },
   {
     file: "apps/mobile/src/screens/TeacherTeachReview.tsx",
-    expr: "approve(item.approveVia!)",
+    expr: "approveClassroomNextTeaching(approveVia)",
     covers: ["POST learning /api/learning/assignments"],
     note: "Reaches the same approveClassroomRecommendation() guard (POST /api/learning/assignments only).",
   },
