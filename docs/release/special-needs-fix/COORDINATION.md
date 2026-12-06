@@ -2786,3 +2786,9 @@ Pushed `64599a1b3` to `fix/special-needs-devin` after the integration merge `f72
 Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding + queue retention `ℹ pass 7`; family learner notify `ℹ pass 11`; identity safeguarding `ℹ pass 1`; governance family deletion `ℹ pass 3`. Each reported `ℹ fail 0` and `ℹ skipped 0`. Comms, family and governance `tsc --noEmit` and `git diff --check` exited 0. Governance needed the linked audit-svc workspace build before its tests/typecheck could run. Full service suites, client rendering and actual notice/email delivery were not tested in this follow-up.
 
 Open for lead/owner: retained-record FK and erasure scope are unchanged. The new seven-year COPPA timeframe remains unchecked; no migrations, production flags, or staging/production data changed.
+
+### Devin, 2026-12-06 16:16 UTC — DV19 home alert custody
+
+Pushed `ebf5b2df8` to `fix/special-needs-devin`. The fetched integration head `bd4208791` was already merged. Comms and family alert writers now check for an active same-tenant class enrollment before filing an at-home alert as family context. Migration 0500 still selects the creating school. With active enrollments at multiple schools and no direct school, the record stays school-context with no creating school or jurisdiction; it does not fall back to family. This does not change notification routing, existing records, or retention policy. No migration or flag changed.
+
+Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding `ℹ pass 5`; family learner notify `ℹ pass 12`; both `ℹ fail 0`, `ℹ skipped 0`. The comms regression ran under the runtime role and covered single-school, ambiguous, and removed enrollments. Both service typechecks and `git diff --check` exited 0. Full service suites were not rerun.
