@@ -4,11 +4,12 @@
  * recorded it and where. The database derives the evidence kind: an adult
  * observation is observational, a prompted response is prompt-level, and only
  * an independent learner response counts toward accuracy. Trials are never
- * edited; a correction is a new row naming the one it corrects.
+ * edited; a correction is a new row naming the one it corrects. The table has
+ * FORCE ROW LEVEL SECURITY, so every query runs inside `withTenantContext`.
  */
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
-import { learnerTrialRecords, type Database } from "@aivo/db";
+import { learnerTrialRecords, withTenantContext, type Database } from "@aivo/db";
 import { PROMPT_LEVELS, TRIAL_RESPONSES, TRIAL_SETTINGS, TRIAL_SOURCES } from "@aivo/aivo-intelligence-contracts";
 import { authenticate } from "../lib/auth.js";
 import { authorizeIepAction } from "../lib/iep-actions.js";
@@ -73,7 +74,7 @@ export function registerTrialRoutes(app: FastifyInstance, db: Database): void {
       const now = new Date();
       let rows;
       try {
-        rows = await db
+        rows = await withTenantContext(db, tenantId, (tx) => tx
           .insert(learnerTrialRecords)
           .values(
             trials.map((t) => ({
@@ -98,7 +99,7 @@ export function registerTrialRoutes(app: FastifyInstance, db: Database): void {
               correctsId: t.correctsId ?? null,
             })),
           )
-          .returning({ id: learnerTrialRecords.id, evidenceKind: learnerTrialRecords.evidenceKind, trialIndex: learnerTrialRecords.trialIndex });
+          .returning({ id: learnerTrialRecords.id, evidenceKind: learnerTrialRecords.evidenceKind, trialIndex: learnerTrialRecords.trialIndex }));
       } catch (err) {
         const code = (err as { code?: string; cause?: { code?: string } }).code ?? (err as { cause?: { code?: string } }).cause?.code;
         if (code === "23505") return reply.status(409).send({ error: "trial_already_recorded", detail: "A trial with this session and index, or a correction of this trial, already exists." });
@@ -133,7 +134,9 @@ export function registerTrialRoutes(app: FastifyInstance, db: Database): void {
       const conds = [eq(learnerTrialRecords.tenantId, access.learner.tenantId), eq(learnerTrialRecords.learnerId, learnerId)];
       if (q.goalId) conds.push(eq(learnerTrialRecords.goalId, q.goalId));
       if (q.objectiveId) conds.push(eq(learnerTrialRecords.objectiveId, q.objectiveId));
-      const rows = await db.select().from(learnerTrialRecords).where(and(...conds)).orderBy(desc(learnerTrialRecords.recordedAt)).limit(q.limit ?? 200);
+      const rows = await withTenantContext(db, access.learner.tenantId, (tx) =>
+        tx.select().from(learnerTrialRecords).where(and(...conds)).orderBy(desc(learnerTrialRecords.recordedAt)).limit(q.limit ?? 200),
+      );
       await emitIepAudit({ db, request: req, eventType: "IEP_TRIALS_READ", tenantId: access.learner.tenantId, learnerId, details: { count: rows.length } });
       reply.header("cache-control", "private, no-store");
       return { trials: rows };

@@ -8,7 +8,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { CONTENT_TOPICS } from "@aivo/aivo-intelligence-contracts";
-import { enqueueAdaptiveEvent, learnerWholeLearnerExclusions, learners } from "@aivo/db";
+import { enqueueAdaptiveEvent, learnerWholeLearnerExclusions, learners, withTenantContext } from "@aivo/db";
 import { EVENTS, subjectFor, supportEventPayloadIssues, type LearnerContentExclusionChanged } from "@aivo/events";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { authenticateRequest, isUuid } from "../auth.js";
@@ -48,10 +48,10 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     if (!claims) return;
     const ok = await gate(request, reply, claims);
     if (!ok) return;
-    const rows = await db
+    const rows = await withTenantContext(db, ok.learner.tenantId, (tx: any) => tx
       .select({ topic: learnerWholeLearnerExclusions.topic, source: learnerWholeLearnerExclusions.source, setAt: learnerWholeLearnerExclusions.setAt })
       .from(learnerWholeLearnerExclusions)
-      .where(and(eq(learnerWholeLearnerExclusions.learnerId, ok.learner.id), isNull(learnerWholeLearnerExclusions.clearedAt), inArray(learnerWholeLearnerExclusions.topic, [...TOPICS])));
+      .where(and(eq(learnerWholeLearnerExclusions.learnerId, ok.learner.id), isNull(learnerWholeLearnerExclusions.clearedAt), inArray(learnerWholeLearnerExclusions.topic, [...TOPICS]))));
     reply.header("cache-control", "private, no-store");
     return { exclusions: rows };
   });
@@ -63,7 +63,7 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     if (!TOPICS.has(topic)) return reply.code(400).send({ error: "unknown_topic", topics: [...TOPICS] });
     const { claims, learner } = ok;
     const now = new Date();
-    const result = await db.transaction(async (tx: any) => {
+    const result = await withTenantContext(db, learner.tenantId, async (tx: any) => {
       const open = and(eq(learnerWholeLearnerExclusions.learnerId, learner.id), eq(learnerWholeLearnerExclusions.topic, topic), isNull(learnerWholeLearnerExclusions.clearedAt));
       const [existing] = await tx.select().from(learnerWholeLearnerExclusions).where(open).limit(1);
       if (kind === "set") {

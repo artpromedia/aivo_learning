@@ -6,7 +6,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq, isNull } from "drizzle-orm";
-import { schoolSafeguardingContacts, schools, users } from "@aivo/db";
+import { schoolSafeguardingContacts, schools, users, withTenantContext } from "@aivo/db";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
 
 const ROLES = ["designated_reporter", "counselor", "school_nurse"] as const;
@@ -36,7 +36,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
   app.get("/api/school/safeguarding-contacts", { preHandler: requireSchoolAdmin }, async (req: any, reply) => {
     const schoolId = await schoolInScope(db, req, reply);
     if (!schoolId) return;
-    const rows = await db
+    const rows = await withTenantContext(db, req.tenantId, (tx: any) => tx
       .select({
         id: schoolSafeguardingContacts.id,
         userId: schoolSafeguardingContacts.userId,
@@ -53,7 +53,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
           eq(schoolSafeguardingContacts.schoolId, schoolId),
           isNull(schoolSafeguardingContacts.revokedAt),
         ),
-      );
+      ));
     return { schoolId, contacts: rows };
   });
 
@@ -71,23 +71,26 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
     if (!person || person.deactivatedAt || NOT_STAFF.has(String(person.role))) {
       return reply.status(422).send({ error: "Only active staff of this district can be named", code: "not_eligible_staff" });
     }
-    const [existing] = await db
+    const named = await withTenantContext(db, req.tenantId, async (tx: any) => {
+    const [existing] = await tx
       .select({ id: schoolSafeguardingContacts.id })
       .from(schoolSafeguardingContacts)
       .where(
         and(
           eq(schoolSafeguardingContacts.schoolId, schoolId),
-          eq(schoolSafeguardingContacts.userId, body.userId),
+          eq(schoolSafeguardingContacts.userId, body.userId!),
           eq(schoolSafeguardingContacts.role, body.role!),
           isNull(schoolSafeguardingContacts.revokedAt),
         ),
       );
-    if (existing) return reply.status(200).send({ id: existing.id, alreadyNamed: true });
-    const [row] = await db
+    if (existing) return { id: existing.id as string, alreadyNamed: true };
+    const [row] = await tx
       .insert(schoolSafeguardingContacts)
       .values({ tenantId: req.tenantId, schoolId, userId: body.userId, role: body.role!, namedBy: req.user.sub })
       .returning({ id: schoolSafeguardingContacts.id });
-    return reply.status(201).send({ id: row.id, alreadyNamed: false });
+    return { id: row.id as string, alreadyNamed: false };
+    });
+    return reply.status(named.alreadyNamed ? 200 : 201).send(named);
   });
 
   app.delete("/api/school/safeguarding-contacts/:contactId", { preHandler: requireSchoolAdmin }, async (req: any, reply) => {
@@ -95,7 +98,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
     if (!schoolId) return;
     const { contactId } = req.params as { contactId: string };
     if (!UUID_RE.test(contactId)) return reply.status(404).send({ error: "Contact not found", code: "contact_not_found" });
-    const [row] = await db
+    const [row] = await withTenantContext<Array<{ id: string }>>(db, req.tenantId, (tx: any) => tx
       .update(schoolSafeguardingContacts)
       .set({ revokedAt: new Date(), revokedBy: req.user.sub })
       .where(
@@ -106,7 +109,7 @@ export async function registerSafeguardingContactRoutes(app: FastifyInstance) {
           isNull(schoolSafeguardingContacts.revokedAt),
         ),
       )
-      .returning({ id: schoolSafeguardingContacts.id });
+      .returning({ id: schoolSafeguardingContacts.id }));
     if (!row) return reply.status(404).send({ error: "Contact not found", code: "contact_not_found" });
     return { id: row.id, revoked: true };
   });

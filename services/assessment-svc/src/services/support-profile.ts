@@ -22,7 +22,7 @@ import {
   type SupportProvenanceSection,
 } from "@aivo/aivo-intelligence-contracts";
 import { learnerSupportProfileSchema } from "@aivo/aivo-intelligence-contracts/schema";
-import { enqueueAdaptiveEvent, learnerSupportEvidence, learners } from "@aivo/db";
+import { enqueueAdaptiveEvent, learnerSupportEvidence, learners, withTenantContext } from "@aivo/db";
 import { EVENTS, subjectFor, type LearnerSupportProfileUpdated } from "@aivo/events";
 import { eq, sql } from "drizzle-orm";
 
@@ -260,7 +260,7 @@ export async function recordIntakeSupportProfile(
   },
 ): Promise<{ version: number | null; changedSections: string[] }> {
   const now = input.now ?? new Date();
-  return db.transaction(async (tx: any) => {
+  return withTenantContext(db, input.tenantId, async (tx: any) => {
     const [row] = await tx
       .select({ profile: learners.supportProfile, version: learners.supportProfileVersion })
       .from(learners)
