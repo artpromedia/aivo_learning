@@ -123,6 +123,16 @@ export async function applyHomeworkMastery(db: Db, event: AivoEvent): Promise<vo
         },
       });
     }
+    if (applied.length > 0) {
+      const { clearReadingMasteryRecheckOnMeasuredEvidence } = await import("../special-needs/recheck");
+      await clearReadingMasteryRecheckOnMeasuredEvidence(db, {
+        tenantId,
+        learnerId,
+        subject: p.subject,
+        source: SOURCE,
+        eventId: event.id,
+      });
+    }
   }
 
   // Award participation/session XP on the spine (engagement/gamification consumes XP_EARNED).

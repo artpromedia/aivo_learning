@@ -14,6 +14,8 @@
           "type": "string",
           "enum": [
             "get_my_adult",
+            "need_help",
+            "pin_help",
             "break",
             "too_hard",
             "too_loud",
@@ -71,6 +73,7 @@
                   "co_learning_adult",
                   "school_contact",
                   "designated_reporter",
+                  "counselor",
                   "school_nurse",
                   "safety_moderator"
                 ]

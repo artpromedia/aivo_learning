@@ -63,6 +63,8 @@ const SOURCES = [
       "SUPPORT_TOKENS",
       "SUPPORT_PROVENANCE_SECTIONS",
       "SupportSectionProvenance",
+      "SUPPORT_EVIDENCE_SOURCES",
+      "HEALTH_SAFETY_FIELDS",
       "LearnerSupportProfile",
     ],
   },

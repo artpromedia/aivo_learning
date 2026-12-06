@@ -30,12 +30,18 @@
  *    PROCESS CACHE).
  */
 import { and, eq, inArray, sql } from "drizzle-orm";
+import type { LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import { appendAudit } from "../../core/audit";
 import { subscribeDurable } from "../../events/durable";
 import { EVENTS } from "../../events/types";
-import { listCurrentResponsibleAdults, type ResponsibleAdult } from "./authority";
+import {
+  forwardSafetyFlagToCommsSvc,
+  listCurrentResponsibleAdults,
+  parseSafetyCategory,
+  type ResponsibleAdult,
+} from "./authority";
 import { isServiceSafetyEvent, recordServiceSafetyEscalation, recordServiceSafetyEvent } from "./service-safety-route";
 
 export type { ResponsibleAdult } from "./authority";
@@ -47,7 +53,8 @@ const ESCALATION_MINUTES = 30;
  * The recipient notice page (app/safety/notice/[reviewId]): gated on the
  * recipient's own session, it shows only their own rows for this review —
  * the learner's name, next steps, the lifelines and an acknowledge action —
- * never the crisis text. Guardians and counselors both open it.
+ * never the crisis text. Guardians and counselors both open it (for
+ * abuse_disclosure, guardians are withheld per D14).
  */
 export function detailLinkFor(reviewId: string): string {
   const base = (process.env.APP_BASE_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
@@ -59,22 +66,26 @@ export function detailLinkFor(reviewId: string): string {
  * guardians (learners.guardianIds) plus the counselors assigned through a
  * live IEP service line — never an archived/superseded line, never a revoked
  * team relationship, never the whole tenant's therapist roster.
- * The canonical guardian roster is requested for this call (authority.ts,
- * NO PROCESS CACHE); `guardianRoster` is a canonical roster the caller
- * already decided on and replaces the fetch altogether. `guardianSource`
- * says which one applied.
+ * D14: when `safetyCategory === "abuse_disclosure"`, guardians are withheld
+ * by default so a disclosure naming a family member never goes to that family.
  */
 export async function resolveResponsibleAdults(
   db: Db,
   tenantId: string,
   learnerId: string,
-  opts: { guardianRoster?: readonly string[] } = {},
-): Promise<{ recipients: ResponsibleAdult[]; learnerName: string; guardianSource: "canonical" | "mirror" | "mirror_fallback" }> {
-  const { learner, recipients, guardianSource } = await listCurrentResponsibleAdults(db, tenantId, learnerId, {
+  opts: { guardianRoster?: readonly string[]; safetyCategory?: LearnerSafetyCategory } = {},
+): Promise<{
+  recipients: ResponsibleAdult[];
+  learnerName: string;
+  guardianSource: "canonical" | "mirror" | "mirror_fallback";
+  guardianWithheld?: boolean;
+}> {
+  const { learner, recipients, guardianSource, guardianWithheld } = await listCurrentResponsibleAdults(db, tenantId, learnerId, {
     ...(opts.guardianRoster ? { guardianRoster: opts.guardianRoster } : {}),
+    ...(opts.safetyCategory ? { safetyCategory: opts.safetyCategory } : {}),
   });
   const learnerName = learner ? `${learner.firstName} ${learner.lastName}`.trim() : learnerId;
-  return { recipients, learnerName, guardianSource };
+  return { recipients, learnerName, guardianSource, ...(guardianWithheld ? { guardianWithheld } : {}) };
 }
 
 export interface CrisisNotifyInput {
@@ -84,6 +95,10 @@ export interface CrisisNotifyInput {
   reviewId?: string;
   /** Unique source-event key — makes the delivery intent idempotent. */
   eventKey?: string;
+  /** Closed safety category from screenLearnerMessage (D14). */
+  safetyCategory?: LearnerSafetyCategory;
+  /** Session context for comms-svc routing (DV13). */
+  context?: "school" | "home" | "unknown";
 }
 
 /**
@@ -127,27 +142,19 @@ export interface EnqueueSafetyIntentsInput extends CrisisNotifyInput {
 
 /**
  * Record one delivery intent per CURRENT responsible adult
- * (services/safety/authority.ts) for a crisis. Used by the notifier on
- * SAFETY_CRISIS_DETECTED and by the drainer when a suppression means the
- * case's recipients must be recomputed. Never creates a duplicate case: the
- * (tenant, dedupe key) unique index makes one intent per adult per review.
- *
- * The recipient set is decided on a guardian roster FETCHED FOR THIS CALL
- * (C09 fix round 6; since P08 no roster is ever remembered — authority.ts,
- * NO PROCESS CACHE) or handed in by a caller that just decided on it
- * (`guardianRoster`, round 7), so a recompute can never decide on a roster
- * older than the one the drainer's send gate just acted on (family-svc
- * serves concurrent requests in its own order) — which would exclude the
- * adult it just suppressed and enqueue nobody. Enqueues are rare (one per
- * crisis event, one per suppression); the round trip is the price of
- * deciding on the truth.
- * `guardianSource` is written to the audit so a recompute that HAD to fall
- * back to the web mirror (family-svc unreadable on its own read) is visible
- * as such, never mistaken for a canonical answer.
+ * (services/safety/authority.ts) for a crisis. Enforces D14:
+ *  - `abuse_disclosure` never creates a guardian intent by default;
+ *  - when `COMMS_SVC_URL` is configured, forwards the category-only flag to
+ *    Devin's D14 routing endpoint (`POST /api/comms/internal/speech-buddy-safety`)
+ *    so school counselors, designated reporters and the on-call safety
+ *    moderator are routed without ever leaking the child's words;
+ *  - notification subject and body contain ZERO child words.
  */
 export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsInput): Promise<s.SafetyNotificationRow[]> {
+  const safetyCategory = input.safetyCategory ?? parseSafetyCategory(input.reason);
   const current = await resolveResponsibleAdults(db, input.tenantId, input.learnerId, {
     ...(input.guardianRoster ? { guardianRoster: input.guardianRoster } : {}),
+    ...(safetyCategory ? { safetyCategory } : {}),
   });
   const excluded = new Set(input.excludeRecipientIds ?? []);
   const recipients = current.recipients.filter((r) => !excluded.has(r.id));
@@ -155,18 +162,49 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
   const reviewId = input.reviewId ?? "";
   const eventKey = input.eventKey ?? reviewId;
 
+  // Forward to Devin's comms-svc D14 route when configured (never on a drainer
+  // recompute, which only refreshes local intents). Never sends child words or
+  // guardian addresses.
+  const commsForward =
+    safetyCategory && !input.replacingNotificationId
+      ? await forwardSafetyFlagToCommsSvc({
+          tenantId: input.tenantId,
+          learnerId: input.learnerId,
+          category: safetyCategory,
+          correlationId: reviewId || eventKey || `${input.tenantId}:${input.learnerId}`,
+          context: input.context ?? "unknown",
+        })
+      : { forwarded: false };
+
   // Minimal, non-clinical content + authenticated link. No raw crisis text.
   // Without a review there is no page that can show anything, so the link is
   // omitted rather than pointed somewhere empty.
-  const subject = `Safety check-in needed for ${learnerName}`;
-  const body = reviewId
-    ? `A safety review is open for a learner in your care. Please check in with them now and open the ` +
-      `secure link for details and next steps: ${detailLinkFor(reviewId)}`
-    : `A safety review is open for a learner in your care. Please check in with them now.`;
+  const isAbuse = safetyCategory === "abuse_disclosure";
+  const subject = isAbuse
+    ? `Safeguarding review needed for ${learnerName}`
+    : `Safety check-in needed for ${learnerName}`;
+  const body = isAbuse
+    ? reviewId
+      ? `A safeguarding review is open for a learner. Please review the secure link inside AIVO for details and next steps: ${detailLinkFor(reviewId)}`
+      : `A safeguarding review is open for a learner. Please open AIVO to review details and next steps.`
+    : reviewId
+      ? `A safety review is open for a learner in your care. Please check in with them now and open the ` +
+        `secure link for details and next steps: ${detailLinkFor(reviewId)}`
+      : `A safety review is open for a learner in your care. Please check in with them now.`;
+
+  // Persist category in the internal reason field (never emailed) so downstream
+  // authority re-checks and drainer recomputes preserve D14 abuse-disclosure
+  // guardian withholding without needing a schema migration.
+  const storedReason =
+    safetyCategory && !parseSafetyCategory(input.reason)
+      ? `${input.reason} (${safetyCategory})`
+      : input.reason;
 
   if (recipients.length === 0) {
-    // No valid recipient is itself an escalation-worthy operational state,
-    // recorded honestly (not a silent success).
+    // No valid local recipient is itself an escalation-worthy operational state,
+    // recorded honestly (not a silent success). For abuse_disclosure, guardians
+    // were intentionally withheld per D14 and comms-svc routes to the safety
+    // moderator / designated reporter when configured.
     await appendAudit(db, {
       tenantId: input.tenantId,
       actorId: input.actorId,
@@ -176,9 +214,12 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       subjectId: input.learnerId,
       outcome: "Blocked",
       details: {
-        reason: input.reason,
+        reason: storedReason,
         reviewId,
         guardianSource: current.guardianSource,
+        ...(safetyCategory ? { safetyCategory } : {}),
+        ...(current.guardianWithheld ? { guardianWithheld: true } : {}),
+        ...(commsForward.forwarded ? { commsForwarded: true } : {}),
         ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
         ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
       },
@@ -208,7 +249,7 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
         channel,
         subject,
         body,
-        reason: input.reason, // internal record only — never emailed
+        reason: storedReason, // internal record only — never emailed
         status: "queued",
         attempts: 0,
         // Due immediately, whatever clock the drainer's pass is on (NULL sorts
@@ -225,20 +266,6 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       created.push(row);
       continue;
     }
-    // Replay. A queued/claimed/accepted/delivered/acknowledged intent for this
-    // adult already exists and is left alone. A row in a terminal state is
-    // the case a replay must act on:
-    //  - `failed`: the operator re-escalating after a channel outage gets a
-    //    REAL retry — status back to queued, the attempt budget reset, due
-    //    immediately. The failure history stays in the audit chain.
-    //  - `suppressed`: the adult lost authority earlier and holds it again
-    //    now (they are in the CURRENT recipient set) — the intent is revived.
-    // Either way this is a NEW logical send: the send epoch advances and the
-    // provider idempotency key is re-derived at the next claim, so a provider
-    // that cached the old key's rejection does not swallow the retry. A
-    // conditional update (not read-then-write) so two concurrent replays
-    // cannot both claim the requeue, and a version bump so no stale worker
-    // can finalize over it.
     const [retried] = await db
       .update(s.safetyNotifications)
       .set({
@@ -294,6 +321,9 @@ export async function enqueueSafetyIntents(db: Db, input: EnqueueSafetyIntentsIn
       requeued: requeued.length,
       replayed,
       guardianSource: current.guardianSource,
+      ...(safetyCategory ? { safetyCategory } : {}),
+      ...(current.guardianWithheld ? { guardianWithheld: true } : {}),
+      ...(commsForward.forwarded ? { commsForwarded: true } : {}),
       ...(input.replacingNotificationId ? { replacing: input.replacingNotificationId } : {}),
       ...(excluded.size > 0 ? { excluded: excluded.size } : {}),
     },
@@ -308,26 +338,32 @@ let registered = false;
  * per review, per event when no review is linked), and a transient failure is
  * retried then dead-lettered rather than silently lost. Enqueue only —
  * delivery is the drainer's job.
- *
- * A frame a BACKEND SERVICE published on the spine (learning-svc's P8
- * whole-learner route — see service-safety-route.ts, "the spine bridge")
- * carries no web review: the case is opened here first, on the same claim
- * transaction as the intents, so it is keyed on a real review like a
- * tutor-chat escalation and a redelivery of the event id reopens nothing.
  */
 export function registerSafetyNotifier(): void {
   if (registered) return;
   registered = true;
   subscribeDurable(EVENTS.SAFETY_CRISIS_DETECTED, "safety-notifier", async (db, event) => {
-    const payload = (event.payload ?? {}) as { reason?: string; reviewId?: string };
+    const payload = (event.payload ?? {}) as {
+      reason?: string;
+      reviewId?: string;
+      safetyCategory?: unknown;
+      context?: unknown;
+    };
     const reason = String(payload.reason ?? "crisis language detected");
     const bridged = isServiceSafetyEvent(event) ? await recordServiceSafetyEvent(db, event) : null;
+    const safetyCategory = bridged?.payload.safetyCategory ?? parseSafetyCategory(payload.safetyCategory) ?? parseSafetyCategory(reason);
+    const context =
+      payload.context === "school" || payload.context === "home" || payload.context === "unknown"
+        ? payload.context
+        : undefined;
     const rows = await notifyCrisis(db, {
       tenantId: event.tenantId,
       learnerId: event.subjectId,
       reason,
       reviewId: bridged?.reviewId ?? payload.reviewId,
       eventKey: event.id,
+      ...(safetyCategory ? { safetyCategory } : {}),
+      ...(context ? { context } : {}),
     });
     if (bridged) await recordServiceSafetyEscalation(db, event, bridged, { recorded: rows.length });
   });

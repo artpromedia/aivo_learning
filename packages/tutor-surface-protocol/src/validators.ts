@@ -153,7 +153,17 @@ function validateProfile(
 ): void {
   if (!profile) return;
   const speechRequired = SPEECH_REQUIRED_COMMANDS.has(command.commandType);
-  if (
+  if (speechRequired && typeof profile.speechRequired === "boolean") {
+    // CC13 (SL4, D1): the learner's support profile decides, not the
+    // functioning ladder.
+    if (!profile.speechRequired) {
+      issues.push({
+        code: "speech_required_when_speech_optional",
+        message: "Speech-required command is not permitted: this learner answers without speaking or speech is optional for them.",
+        path: "commandType",
+      });
+    }
+  } else if (
     speechRequired &&
     profile.functioningLevel === "NON_VERBAL" &&
     profile.speechAvailable !== true

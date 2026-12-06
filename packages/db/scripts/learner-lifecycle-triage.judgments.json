@@ -20,6 +20,16 @@
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Written by family-svc.",
     "spot": true
   },
+  "aacVocabularyLocaleRepairs": {
+    "pd": "yes",
+    "kind": "assistive technology: backup of the learner's removed core AAC words, positions and colours",
+    "derived": "yes",
+    "owner": "integration-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "DB-02 (0479). A repair backup written by the migration: the foreign key to learners is ON DELETE CASCADE, as on aac_vocabulary, and integration-svc's governance handler, which erases aac_vocabulary, does not yet erase it. Can be dropped once the repaired boards are confirmed.",
+    "spot": true
+  },
   "accessInvitations": {
     "pd": "yes",
     "kind": "adult contact (recipient email and phone), relationship to the child, invitation token hashes",
@@ -565,6 +575,17 @@
     "decision": "How long is the record of a deletion request kept as proof that it was handled, and which learner fields may it keep?",
     "note": "No tenant_id column. account_deletion_requests, the newer table, is already marked data-governance-svc/deletion-receipt."
   },
+  "disabilityCategoryRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a learner's disability category values before a spelling repair",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-15 (0480). A repair backup holding the previous category values of iep_evaluations, iep_profiles, iep_records and sped_iep_plans rows; the foreign key to learners is ON DELETE CASCADE. Can be dropped once the repair is confirmed.",
+    "spot": true
+  },
   "districtAdminInvites": {
     "pd": "yes",
     "kind": "adult contact (staff invite email and name); learner_id is an optional link",
@@ -744,6 +765,16 @@
     "action": "export+erase",
     "group": "CC-3G family collaboration and settings",
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
+  },
+  "homeSchoolDailySheets": {
+    "pd": "yes",
+    "kind": "daily home-school communication about the learner's day, written by school and home adults; can quote the learner",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "note": "DB-13 (0487). The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV11) writes these rows.",
+    "spot": true
   },
   "homeworkHelperUsageEvents": {
     "pd": "yes",
@@ -931,6 +962,28 @@
     "group": "CC-3B learner model",
     "handler": "erase only, and only for a family-tenant deletion request (refuses school-managed learners): services/brain-svc/src/brain_svc/routes/governance.py. No export.",
     "note": "Written by assessment-svc and recommendation-svc, erased by brain-svc."
+  },
+  "learnerAdultAlertRecipients": {
+    "pd": "yes",
+    "kind": "safeguarding: which adults an alert went to and its delivery status",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Rows cascade from learner_adult_alerts; user_id is set null when the adult's account is deleted.",
+    "spot": true
+  },
+  "learnerAdultAlerts": {
+    "pd": "yes",
+    "kind": "safeguarding: alerts raised for the learner (reason code, urgency, safety category; no free text)",
+    "derived": "no",
+    "owner": "family-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-07 (0476). Written by family-svc and comms-svc. The foreign key to learners has no ON DELETE action, so a learner with alerts cannot be deleted until an owner handles them (D14 leaves safety retention to counsel).",
+    "spot": true
   },
   "learnerAffiliationHistory": {
     "pd": "yes",
@@ -1250,6 +1303,16 @@
     "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column.",
     "spot": true
   },
+  "learnerSupportEvidence": {
+    "pd": "yes",
+    "kind": "support-profile evidence: who said what about the learner's communication, access, sensory, regulation, energy, two health flags and academic placement",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "DB-03 (0481). Append-only. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. The profile itself is learners.support_profile and goes with the learner row. No export handler exists yet; assessment-svc (DV4) writes these rows and the profile.",
+    "spot": true
+  },
   "learnerTeachers": {
     "pd": "yes",
     "kind": "adult contact (teacher email), role, classroom, permissions, invitation token hash",
@@ -1279,6 +1342,17 @@
     "group": "CC-3A family access and invitations",
     "note": "Token hash must stay out of the export.",
     "handler": "Also deleted at once, with no export, receipt, waiting period or legal-hold check, by the direct routes DELETE /api/auth/account and DELETE /api/auth/learner/:learnerId: services/identity-svc/src/routes/auth.ts (deleteLearnerCascade, deleteUserCascade)."
+  },
+  "learnerTrialRecords": {
+    "pd": "yes",
+    "kind": "trial-by-trial learning data: prompt level, response, latency, setting and who recorded it, often against an IEP goal",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-04 (0483). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, like sped_goal_observations, so a learner with trials cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
   },
   "learnerUpgradeRequests": {
     "pd": "yes",
@@ -1640,6 +1714,28 @@
     "action": "export+erase",
     "group": "CC-3G family collaboration and settings"
   },
+  "safetyDisclosureExcerptReads": {
+    "pd": "yes",
+    "kind": "safeguarding: who read a disclosure excerpt, in which role, and when",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
+    "spot": true
+  },
+  "safetyDisclosureExcerpts": {
+    "pd": "yes",
+    "kind": "safeguarding: the child's own words around a safety flag (free text)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
+    "spot": true
+  },
   "schoolCalendars": {
     "pd": "yes",
     "kind": "calendar; only rows with scope_type LEARNER carry a learner id",
@@ -1731,6 +1827,16 @@
     "group": "CC-3B learner model",
     "handler": "erase only, and only for a family-tenant deletion request: services/mastery-svc/src/mastery_svc/routes/governance.py. No export."
   },
+  "spedAccommodationUnmapped": {
+    "pd": "yes",
+    "kind": "accommodation wording from a learner's IEP, 504 plan or parent that no mapping rule covers, and who it is listed to",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "note": "DB-10 (0491). Derived from plan or parent text. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV7) writes these rows.",
+    "spot": true
+  },
   "spedAccommodations": {
     "pd": "yes",
     "kind": "special education: accommodations with description and evidence",
@@ -1796,6 +1902,50 @@
     "action": "decision needed",
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedBehaviorEvents": {
+    "pd": "yes",
+    "kind": "special education: ABC records (antecedent, behavior, consequence, setting, time, recorder)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorIncidents": {
+    "pd": "yes",
+    "kind": "special education: incident records about the learner entered by staff",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorPlans": {
+    "pd": "yes",
+    "kind": "special education: the team's behavior plan (target and replacement behaviors, antecedent strategies, reinforcement, crisis plan reference)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Never edited; a change is a new plan and the old one is retired. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedBehaviorSessions": {
+    "pd": "yes",
+    "kind": "special education: frequency, duration and interval recording of a target behavior",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
+    "note": "DB-06 (0490). Append-only; corrections are new rows. The foreign key to learners has no ON DELETE action, so a learner with these rows cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
   },
   "spedBehaviorSupports": {
     "pd": "yes",
@@ -1927,6 +2077,16 @@
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?",
     "note": "No retention_class column on this table."
+  },
+  "spedMeasurementPlanRuleRepairs": {
+    "pd": "yes",
+    "kind": "special education: backup of a draft plan's previous decision rule, params and editor",
+    "derived": "yes",
+    "owner": "iep-svc",
+    "action": "erase only",
+    "group": "CC-3D special education",
+    "note": "DB-01 (0478). A repair backup, not a record of its own: rows cascade with the measurement plan, and can be dropped once every listed draft is re-stamped or signed.",
+    "spot": true
   },
   "spedMeasurementPlans": {
     "pd": "yes",
@@ -2109,6 +2269,28 @@
     "action": "decision needed",
     "group": "CC-3D special education",
     "decision": "For special-education records, who may order deletion (the parent, or only the school or district), is there a minimum retention period, and what may a parent export in the meantime?"
+  },
+  "spedTaskAnalyses": {
+    "pd": "yes",
+    "kind": "special education: the IEP team's task analysis for one learner (title, chaining, plan and goal)",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-05 (0488). The foreign key to learners has no ON DELETE action, like learner_trial_records, so a learner with task analyses cannot be deleted until an owner handles them. No export or erase handler exists yet.",
+    "spot": true
+  },
+  "spedTaskAnalysisSteps": {
+    "pd": "yes",
+    "kind": "special education: the ordered steps of a learner's task analysis, with mastery criteria",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "decision needed",
+    "group": "CC-3D special education",
+    "decision": "Are IEP progress-monitoring records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-05 (0488). Steps go with their task analysis (ON DELETE CASCADE), except a step that a trial names, which is never deleted. No export or erase handler exists yet.",
+    "spot": true
   },
   "spedTasks": {
     "pd": "yes",

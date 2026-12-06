@@ -78,6 +78,15 @@ const dmSans = localFont({
   variable: "--font-dm-sans",
   display: "swap",
 });
+const atkinsonHyperlegible = localFont({
+  src: [
+    { path: "./fonts/atkinson-hyperlegible-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/atkinson-hyperlegible-700.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-atkinson-hyperlegible",
+  display: "swap",
+  preload: false,
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
@@ -117,7 +126,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       dir={dirForLocale(locale)}
       data-workspace-theme={resolveWorkspaceTheme()}
       suppressHydrationWarning
-      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable} ${manrope.variable} ${dmSans.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable} ${manrope.variable} ${dmSans.variable} ${atkinsonHyperlegible.variable}`}
     >
       <body>
         {/* Apply the saved sensory mode before paint to avoid a flash (see src/lib/sensory.ts). */}

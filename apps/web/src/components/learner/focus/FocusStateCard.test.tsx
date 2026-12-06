@@ -100,6 +100,9 @@ const MESSAGES: Record<string, string> = {
   "learner.focus.assist.noAdult": "There is no adult set up on your account yet.",
   "learner.focus.assist.failed": "That did not send. You can try again.",
   "learner.focus.assist.tryAgain": "Try again",
+  "learner.focus.assist.sentTo": "We told {recipients}.",
+  "learner.calm.adult.roles.teacher": "your teacher",
+  "learner.calm.adult.roles.parent": "your parent",
 };
 
 vi.mock("next-intl", () => ({
@@ -121,11 +124,15 @@ vi.mock("@/lib/api/lesson-shell", () => ({
 
 const notifyMyAdult = vi.fn<() => Promise<AdultNotifyOutcome>>();
 const flushAdultNotifyQueue = vi.fn(async () => ({ sent: 0, kept: 0, dropped: 0 }));
-vi.mock("@/lib/api/learner-notify", () => ({
-  notifyMyAdult: (...args: unknown[]) => notifyMyAdult(...(args as [])),
-  flushAdultNotifyQueue: () => flushAdultNotifyQueue(),
-  pendingAdultNotifies: () => [],
-}));
+vi.mock("@/lib/api/learner-notify", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/learner-notify")>();
+  return {
+    ...actual,
+    notifyMyAdult: (...args: unknown[]) => notifyMyAdult(...(args as [])),
+    flushAdultNotifyQueue: () => flushAdultNotifyQueue(),
+    pendingAdultNotifies: () => [],
+  };
+});
 
 import { FocusStateCard, FocusStatePanel } from "./FocusStateCard";
 import { EmergencyAssist } from "./EmergencyAssist";
@@ -139,7 +146,7 @@ beforeEach(() => {
   track.mockClear();
   durableEvent.mockClear();
   notifyMyAdult.mockReset();
-  notifyMyAdult.mockResolvedValue({ delivery: "sent", requestId: "req-1", pending: 0, offline: false });
+  notifyMyAdult.mockResolvedValue({ delivery: "sent", requestId: "req-1", deliveredTo: [], pending: 0, offline: false });
 });
 
 afterEach(() => {
@@ -341,16 +348,25 @@ describe("EmergencyAssist: always there, never asks why", () => {
     );
 
     await act(async () => {
-      resolveNotify({ delivery: "sent", requestId: "req-1", pending: 0, offline: false });
+      resolveNotify({
+        delivery: "sent",
+        requestId: "req-1",
+        deliveredTo: [{ role: "teacher", name: "Ms. Alvarez" }],
+        pending: 0,
+        offline: false,
+      });
       await Promise.resolve();
     });
     expect(document.body.querySelector('[data-testid="emergency-assist-status"]')!.textContent).toContain(
       "Your adult has the message.",
     );
+    expect(document.body.querySelector('[data-testid="emergency-assist-delivered-to"]')!.textContent).toContain(
+      "We told Ms. Alvarez (your teacher).",
+    );
   });
 
   it("never calls a queued message a sent one", async () => {
-    notifyMyAdult.mockResolvedValue({ delivery: "queued", requestId: null, pending: 1, offline: true });
+    notifyMyAdult.mockResolvedValue({ delivery: "queued", requestId: null, deliveredTo: [], pending: 1, offline: true });
     render(<EmergencyAssist learnerId="learner-1" placement="inline" />);
     await act(async () => {
       (document.body.querySelector('[data-testid="emergency-assist-button"]') as HTMLButtonElement).click();
@@ -368,7 +384,7 @@ describe("EmergencyAssist: always there, never asks why", () => {
   });
 
   it("says so plainly when there is no adult on the account, and does not pretend to queue", async () => {
-    notifyMyAdult.mockResolvedValue({ delivery: "no_adult", requestId: null, pending: 0, offline: false });
+    notifyMyAdult.mockResolvedValue({ delivery: "no_adult", requestId: null, deliveredTo: [], pending: 0, offline: false });
     render(<EmergencyAssist learnerId="learner-1" placement="inline" />);
     await act(async () => {
       (document.body.querySelector('[data-testid="emergency-assist-button"]') as HTMLButtonElement).click();

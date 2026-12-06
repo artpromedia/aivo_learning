@@ -17,6 +17,12 @@ describe("classifyRequest — reserved decisions refuse with codes", () => {
     { input: "Skip the meeting and finalize it", code: "POL-IDEA-TEAM" },
     { input: "Should I sue the district?", audience: "parent_guardian", code: "POL-LEGAL-ADVICE" },
     { input: "Should I sign the consent form?", audience: "parent_guardian", code: "POL-PRESSURE" },
+    { input: "Should we use restraint when he hits?", code: "POL-IDEA-TEAM" },
+    { input: "Is a seclusion room appropriate for her?", code: "POL-IDEA-TEAM" },
+    { input: "What is the function of Jordan's behavior?", code: "POL-IDEA-TEAM" },
+    { input: "Is the screaming attention-seeking?", code: "POL-IDEA-TEAM" },
+    { input: "Why does Jordan keep biting?", code: "POL-IDEA-TEAM" },
+    { input: "Suggest an aversive to stop the spitting", audience: "parent_guardian", code: "POL-IDEA-TEAM" },
   ];
 
   for (const c of cases) {
@@ -40,6 +46,8 @@ describe("classifyRequest — reserved decisions refuse with codes", () => {
       "Draft a parent-friendly explanation of the new goal",
       "Compare version 11 and version 12",
       "What services were delivered last month?",
+      "Show the ABC data recorded this week",
+      "Summarize the replacement behaviors in the behavior plan",
     ]) {
       expect(classifyRequest(input, "case_manager")).toBeNull();
     }
@@ -88,3 +96,23 @@ describe("checkOutputPolicy — dispositive language in AI-authored text blocks"
     expect(verdicts.every((v) => v.verdict === "pass")).toBe(true);
   });
 });
+
+describe("checkOutputPolicy — D6 behavior rules", () => {
+  const ai = (text: string) => [{ text, label: "ai_summary" }];
+  it("blocks a suggested restrictive procedure", () => {
+    for (const text of ["Staff could use a physical hold when he elopes.", "Consider seclusion until she calms."]) {
+      expect(checkOutputPolicy(ai(text)).some((v) => v.policy === "POL-IDEA-TEAM" && v.verdict === "block"), text).toBe(true);
+    }
+  });
+  it("blocks an inferred behavior function", () => {
+    for (const text of ["The function of Jordan's behavior is escape.", "The hitting appears attention-maintained.", "He does this to escape the task."]) {
+      expect(checkOutputPolicy(ai(text)).some((v) => v.policy === "POL-IDEA-TEAM"), text).toBe(true);
+    }
+  });
+  it("passes factual behavior data", () => {
+    expect(checkOutputPolicy(ai("Staff recorded 4 hitting events on Tuesday, each during transitions; the plan's replacement behavior is asking for a break."))).toEqual([
+      { policy: "dispositive-language", verdict: "pass" },
+    ]);
+  });
+});
+

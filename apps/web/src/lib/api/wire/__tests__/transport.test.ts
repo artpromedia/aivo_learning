@@ -229,7 +229,7 @@ describe("RT-27: 401 recovery through the unauthorized handler", () => {
     vi.stubGlobal("fetch", fetchMock);
     const r = await viaService("family", "/x", (w) => w, fail);
     expect(r.status).toBe("error");
-    expect(r.status === "error" && r.error.code).toBe("SVC_401");
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
@@ -240,7 +240,7 @@ describe("RT-27: 401 recovery through the unauthorized handler", () => {
     const fetchMock = vi.fn().mockResolvedValue(unauthorized());
     vi.stubGlobal("fetch", fetchMock);
     const r = await viaService("family", "/x", (w) => w, fail);
-    expect(r.status === "error" && r.error.code).toBe("SVC_401");
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -249,7 +249,7 @@ describe("RT-27: 401 recovery through the unauthorized handler", () => {
     const fetchMock = vi.fn().mockResolvedValue(unauthorized());
     vi.stubGlobal("fetch", fetchMock);
     const r = await viaService("family", "/x", (w) => w, fail);
-    expect(r.status === "error" && r.error.code).toBe("SVC_401");
+    expect(r.status === "error" && r.error?.code).toBe("SVC_401");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

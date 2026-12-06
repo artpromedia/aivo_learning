@@ -22,6 +22,7 @@ import { bootEnvContract } from "./boot-env.js";
 import { registerCommsErasure } from "./routes/governance.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerNotificationRoutes } from "./routes/notifications.js";
+import { registerSafetyExcerptRoutes } from "./routes/safety-excerpts.js";
 import {
   registerNotificationTaskRoutes,
   runTaskEscalationSweep,
@@ -142,6 +143,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerHealthRoutes(app, db);
   registerCommsErasure(app, db);
   registerNotificationRoutes(app, db);
+  registerSafetyExcerptRoutes(app, db);
   registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);
   registerBaselineReadinessNotificationRoutes(app, db);

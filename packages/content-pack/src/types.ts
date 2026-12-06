@@ -409,6 +409,15 @@ export interface Activity {
    */
   topics?: ContentTopic[];
   /**
+   * How a response to this activity is scored (LevelVariant v2 modes).
+   * Absent: `accuracy`. Speech, SEL, executive-function and life-skills
+   * activities whose answers have no right/wrong key use `observational` or
+   * `prompt_level`, so no accuracy figure is produced for them. When an
+   * authored level variant is served, tutor-runtime sets this from the
+   * variant's `scoring` (falling back to the activity's own).
+   */
+  scoring?: VariantScoring;
+  /**
    * task-support@v1: the demand this activity actually elicits. REQUIRED by
    * the validator when an independent-phase activity supplies its own
    * answer (an ordered sentence or an accepted answer printed in the

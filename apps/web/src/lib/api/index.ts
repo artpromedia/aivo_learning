@@ -162,6 +162,7 @@ export type { ThreadRead } from "./wire/comms";
 import {
   unreadableFeed as unreadableRoleTaskFeed,
   type RoleTaskFeed as RoleTaskFeedWire,
+  type RoleTaskRole as RoleTaskRoleWire,
 } from "@aivo/role-tasks";
 import { readHomeworkCompletionEvidence } from "@aivo/lesson-shell/client";
 import type { HomeworkCompletionEvidence, HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell/client";
@@ -3721,7 +3722,7 @@ export interface RoleTaskQuery {
 }
 
 /** Native and web share the same current-authorization, per-kind continuation. */
-export const getRoleTasks = (role: "teacher" | "therapist" | "caregiver", query: RoleTaskQuery = {}) => {
+export const getRoleTasks = (role: RoleTaskRoleWire, query: RoleTaskQuery = {}) => {
   const params = new URLSearchParams({ role });
   if (query.learnerId) params.set("learnerId", query.learnerId);
   if (query.kind) params.set("kind", query.kind);

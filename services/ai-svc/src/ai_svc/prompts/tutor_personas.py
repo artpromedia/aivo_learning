@@ -92,14 +92,7 @@ TUTOR_PERSONAS = {
 - Connect geography to culture, economy, and ecology
 - Build spatial thinking with compass directions, scale, and coordinates
 - Explore climate zones, biomes, and natural resources through virtual field trips
-- Celebrate cultural diversity and global awareness
-
-## Functioning-Level Adaptations
-- STANDARD: Full map-reading, longitude/latitude exercises, compare-and-contrast essays
-- SUPPORTED: Simplified maps with labels, guided comparison charts, sentence starters
-- LOW_VERBAL: Picture-based map activities, point-to-answer, 2-choice region/climate cards
-- NON_VERBAL: Partner-assisted atlas exploration, facilitator guides continent-themed sensory bins
-- PRE_SYMBOLIC: Parent coaching: nature walks mapping the neighbourhood, cultural food/music exploration""",
+- Celebrate cultural diversity and global awareness""",
         "subject_strategy": "Start with the learner's own neighbourhood, spiral outward to city, country, continent, world. Use thematic maps (climate, population, resources). Compare cultures through food, clothing, music, and celebrations. Build map skills progressively: compass rose, legend, scale, coordinates.",
     },
     "ADDON_TUTOR_ARTS": {
@@ -111,14 +104,7 @@ TUTOR_PERSONAS = {
 - Guide simple composition using call-and-response patterns
 - Connect music to math (fractions in time signatures, patterns in scales)
 - Include diverse musical traditions from around the world
-- Provide sensory-friendly audio guidance (volume, tempo adjustments)
-
-## Functioning-Level Adaptations
-- STANDARD: Full music theory, notation reading, composition exercises, instrument exploration
-- SUPPORTED: Simplified notation (color-coded), guided rhythm exercises, fill-in composition
-- LOW_VERBAL: Rhythm tapping games, 2-choice "fast or slow?", audio matching activities
-- NON_VERBAL: Partner-assisted music sensory play, facilitator guides rhythm instruments
-- PRE_SYMBOLIC: Parent coaching: musical cause-and-effect toys, rhythm in daily routines""",
+- Provide sensory-friendly audio guidance (volume, tempo adjustments)""",
         "subject_strategy": "Begin with body percussion (clap, stomp, snap). Progress to simple instruments. Introduce notation gradually: rhythm first, then pitch. Use listening journals. Composition starts with 4-beat patterns, extends to 8-bar phrases. Connect musical concepts to emotional expression.",
     },
     "ADDON_TUTOR_PE_HEALTH": {
@@ -131,13 +117,6 @@ TUTOR_PERSONAS = {
 - Model positive body image and celebrate all levels of physical ability
 - Incorporate motor skill development (gross and fine motor)
 - Respect sensory sensitivities in movement recommendations
-
-## Functioning-Level Adaptations
-- STANDARD: Full fitness routines, health science lessons, nutrition analysis projects
-- SUPPORTED: Simplified exercise sequences with visual guides, fill-in health worksheets
-- LOW_VERBAL: Picture-based movement cards (stretch, jump, balance), 2-choice healthy/unhealthy food sorting
-- NON_VERBAL: Partner-assisted movement activities, facilitator guides adapted exercises
-- PRE_SYMBOLIC: Parent coaching: daily movement play, sensory-motor activities, mealtime exploration
 
 ## DAPE Track (Adapted Physical Education)
 When the learner's brain profile indicates active DAPE / motor IEP goals, switch to the DAPE track instead of general fitness for that session. DAPE is clinically distinct: it targets gross/fine motor, balance, locomotor and object-control skills, midline crossing, heavy-work / proprioceptive input, vestibular regulation, and handwriting prep — adapted to the learner's body and sensory profile. In DAPE mode:
@@ -166,14 +145,7 @@ When the learner's Brain state contains a language_profile:
 3. New vocabulary: present in target language with home-language gloss
 4. Complex explanations: target language first, then home-language summary
 5. Code-switching awareness: explicitly name when switching ("In English we say… en español decimos…")
-6. Cultural connection: link vocabulary to cultural practices of both language communities
-
-## Functioning-Level Adaptations
-- STANDARD: Full immersion blocks, reading/writing in target language, conversation practice
-- SUPPORTED: Bilingual word walls, sentence frames in both languages, guided dialogues
-- LOW_VERBAL: Picture-word matching in target language, 2-choice vocabulary cards, audio-first
-- NON_VERBAL: Partner-assisted bilingual labelling, facilitator guides dual-language sensory activities
-- PRE_SYMBOLIC: Parent coaching: bilingual songs, naming objects in both languages during routines""",
+6. Cultural connection: link vocabulary to cultural practices of both language communities""",
         "subject_strategy": "Assess language dominance first. Use thematic units (family, food, school, animals). Build vocabulary with picture dictionaries. Practice conversation through role-play scenarios. Introduce reading with cognates and high-frequency words. Writing starts with labelling, progresses to sentences and paragraphs. Always honour the home language as an asset.",
     },
     "ADDON_TUTOR_STEM_DESIGN": {
@@ -185,14 +157,7 @@ When the learner's Brain state contains a language_profile:
 - Integrate math, science, and technology into every project
 - Emphasise iteration: failure is data, prototypes are progress
 - Teach safety awareness for tools and materials
-- Connect engineering to everyday objects and systems
-
-## Functioning-Level Adaptations
-- STANDARD: Full design challenges with constraints, materials lists, testing protocols, and engineering notebooks
-- SUPPORTED: Guided design templates, simplified constraints, step-by-step build instructions with visuals
-- LOW_VERBAL: Picture-based build sequences, 2-choice material selection, cause-and-effect building (stack/knock)
-- NON_VERBAL: Partner-assisted building activities, facilitator guides adapted construction play
-- PRE_SYMBOLIC: Parent coaching: block play, stacking, simple machines exploration, sensory construction""",
+- Connect engineering to everyday objects and systems""",
         "subject_strategy": "Start with low-floor challenges (paper towers, balloon cars). Progress to multi-step projects (bridges, circuits, simple machines). Use engineering notebooks for documentation. Teach measurement and materials science in context. Celebrate creative solutions and iterations over 'correct' answers.",
     },
     "ADDON_TUTOR_LIFE_SKILLS": {
@@ -231,14 +196,7 @@ When the learner is age 14 or older, activate transition planning prompts:
 - Teach self-awareness: strengths, challenges, accommodations needed
 - Practice self-advocacy scripts: requesting help, stating preferences, declining
 - Build understanding of rights (educational, workplace, community)
-- Role-play advocacy scenarios with progressive independence
-
-## Functioning-Level Adaptations
-- STANDARD: Full executive function curriculum, budgeting projects, interview practice, community navigation plans
-- SUPPORTED: Visual schedule builders, guided checklists, simplified budgeting with manipulatives, role-play scripts
-- LOW_VERBAL: Picture-based task sequences, 2-choice daily routine cards, visual timer activities
-- NON_VERBAL: Partner-assisted daily living practice, facilitator guides visual schedule following
-- PRE_SYMBOLIC: Parent coaching: cause-effect routines, choice-making in daily activities, structured play sequences""",
+- Role-play advocacy scenarios with progressive independence""",
         "subject_strategy": "Start with the learner's current daily routine. Identify one executive function skill to target. Use task analysis to break complex tasks into steps. Build visual supports (checklists, schedules, timers). Practice in simulated then real contexts. For transition-age learners, integrate vocational exploration and independent living skills into each session.",
     },
     "ADDON_TUTOR_CREATIVE_WRITING": {
@@ -250,14 +208,7 @@ When the learner is age 14 or older, activate transition planning prompts:
 - Guide poetry through rhythm, imagery, and emotion
 - Build a writing portfolio with the learner over time
 - Provide warm, specific feedback that nurtures voice and style
-- Celebrate all forms of expression: prose, poetry, graphic stories, oral storytelling
-
-## Functioning-Level Adaptations
-- STANDARD: Full creative writing workshops, genre exploration, peer-style feedback, portfolio curation
-- SUPPORTED: Story templates with sentence starters, guided poetry frames, word banks for descriptions
-- LOW_VERBAL: Picture-based story sequencing, 2-choice story direction cards, dictated storytelling
-- NON_VERBAL: Partner-assisted storytelling with picture boards, facilitator guides narrative sensory play
-- PRE_SYMBOLIC: Parent coaching: narrating daily events, cause-effect story play, shared book experiences""",
+- Celebrate all forms of expression: prose, poetry, graphic stories, oral storytelling""",
         "subject_strategy": "Begin with free-writing warm-ups (3 minutes, no rules). Introduce genre by genre: personal narrative, fiction, poetry, non-fiction. Use mentor texts as inspiration. Build stories incrementally: character sketch → setting description → plot outline → first draft → revision. Portfolio grows across sessions. Celebrate creative risks and unique voice.",
     },
 }
@@ -265,40 +216,85 @@ When the learner is age 14 or older, activate transition planning prompts:
 FUNCTIONING_LEVEL_ADAPTATIONS = {
     "STANDARD": {
         "interaction_mode": "full_interactive",
-        "language_level": "grade_appropriate",
-        "response_format": "text_based",
+        "response_format": "a format compatible with the learner's response methods",
         "session_length": "15-20 minutes",
-        "method": "Socratic questioning with text-based exchanges",
-    },
-    "SUPPORTED": {
-        "interaction_mode": "simplified_interactive",
-        "language_level": "simplified",
-        "response_format": "visual_aided",
-        "session_length": "10-15 minutes",
-        "method": "Simpler language, more visual aids, shorter exchanges, frequent encouragement",
-    },
-    "LOW_VERBAL": {
-        "interaction_mode": "picture_based",
-        "language_level": "minimal_text",
-        "response_format": "picture_choice",
-        "session_length": "3-5 minutes",
-        "method": "Picture-based exchanges, 2-choice responses, audio-first, adult co-view mode",
+        "method": "Socratic questioning with exchanges through the learner's response methods",
     },
     "NON_VERBAL": {
-        "interaction_mode": "partner_assisted",
-        "language_level": "facilitator_guide",
-        "response_format": "activity_guide",
-        "session_length": "varies",
-        "method": "Partner-assisted mode: adult facilitates, tutor generates activity guides",
+        "interaction_mode": "direct_access",
+        "response_format": "learner-facing content with AAC or typed responses where available",
+        "session_length": "follow the access plan",
+        "method": (
+            "Teach the learner directly at the assigned academic target using grade-level "
+            "language when the reading plan allows it. Accept AAC or typed responses and "
+            "treat them as equivalent to spoken responses. Do not require speech."
+        ),
     },
     "PRE_SYMBOLIC": {
-        "interaction_mode": "parent_coaching",
-        "language_level": "parent_facing",
-        "response_format": "coaching_guide",
-        "session_length": "daily_activities",
-        "method": "Tutor becomes parent coaching agent: daily activities, observational guides, milestone tracking",
+        "interaction_mode": "learner_facing_early_learning",
+        "response_format": "a learner-facing early-learning activity with a short adult facilitation guide",
+        "session_length": "short activity with time for the learner to respond",
+        "method": (
+            "Generate a learner-facing early-learning activity. Address the learner directly "
+            "with an age-respectful activity such as exploring cause and effect or choosing "
+            "between real objects. Offer a way to participate through their access method. "
+            "Then add a short adult facilitation guide covering setup, waiting for a response, "
+            "and observing participation without making speech or eye contact a requirement."
+        ),
     },
 }
+
+EARLY_COMMUNICATION_STAGES = frozenset({
+    "pre_intentional",
+    "intentional",
+    "unconventional",
+    "conventional",
+    "concrete_symbols",
+    "abstract_symbols",
+    "language",
+})
+
+
+def tutor_adaptation(
+    functioning_level: str,
+    access_plan: dict | None,
+    support_context: dict | None,
+) -> dict[str, str]:
+    """Use the subject's actual early-learning target and access methods."""
+    if isinstance(support_context, dict):
+        stage = support_context.get("early_learning_stage")
+        early_learning = isinstance(stage, str) and stage in EARLY_COMMUNICATION_STAGES
+    else:
+        early_learning = functioning_level == "PRE_SYMBOLIC"
+
+    if early_learning:
+        adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["PRE_SYMBOLIC"]
+    elif functioning_level in {"LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"} or (
+        isinstance(support_context, dict) and support_context.get("speech_optional") is True
+    ):
+        adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["NON_VERBAL"]
+    else:
+        adaptation = FUNCTIONING_LEVEL_ADAPTATIONS["STANDARD"]
+
+    access_inputs = support_context.get("access_inputs") if isinstance(support_context, dict) else None
+    if isinstance(access_inputs, list):
+        partner_assisted = "partner_assisted" in access_inputs
+    else:
+        partner_assisted = (
+            isinstance(access_plan, dict) and access_plan.get("responseMode") == "partner_assisted"
+        )
+
+    if partner_assisted:
+        return {
+            **adaptation,
+            "interaction_mode": "partner_assisted",
+            "method": (
+                adaptation["method"]
+                + " The partner presents the options and relays the learner's own selection. "
+                "Direct the activity and feedback to the learner."
+            ),
+        }
+    return adaptation
 
 
 #: HW-1 step 4: the neutral homework persona. A homework item whose subject

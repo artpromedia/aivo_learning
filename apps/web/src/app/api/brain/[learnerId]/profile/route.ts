@@ -5,6 +5,7 @@ import { getDb } from "@/server/db/client";
 import { brainStates, learnerAssessments } from "@/server/db/schema";
 import { assertCanReadLearner } from "@/server/core/scope";
 import { deriveBrainProfile } from "@/server/services/brain/derive-profile";
+import { getReadingMasteryRecheck } from "@/server/services/special-needs/recheck";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +62,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
           }
         : null,
     });
-    return ok(profile);
+    const readingMasteryRecheck =
+      auth.actor.role === "learner"
+        ? undefined
+        : await getReadingMasteryRecheck(db, auth.actor.tenantId, learnerId);
+    return ok(
+      readingMasteryRecheck?.status === "pending"
+        ? { ...profile, readingMasteryRecheck }
+        : profile,
+    );
   });
 }

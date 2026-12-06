@@ -57,6 +57,18 @@ export interface SurfaceProtocolProfile {
   functioningLevel?: LearnerFunctioningLevel;
   accommodations?: string[];
   speechAvailable?: boolean;
+  /**
+   * Special-needs CC13 (audit SL4, decision D1): `presentationFor(profile)
+   * .speechRequired` from @aivo/aivo-intelligence-contracts. True only when
+   * the learner's primary communication mode is speech and speech has not
+   * been made optional. When a caller sets it, it alone decides whether a
+   * speech-required command may be sent: `false` refuses one for any learner
+   * (a child with selective mutism who can speak included), `true` allows
+   * one whatever the functioning level. When absent, the older rule applies
+   * (refused for NON_VERBAL without `speechAvailable`) until every caller
+   * passes it.
+   */
+  speechRequired?: boolean;
   maxResponseTokenBudget?: number;
 }
 

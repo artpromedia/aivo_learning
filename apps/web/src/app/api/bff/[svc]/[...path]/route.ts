@@ -25,7 +25,7 @@ import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
 import { mintServiceToken, verifyServiceToken } from "@/lib/services/auth";
 import { childDataGateLearnerId } from "@/lib/services/childDataGates";
 import { learnerMessageGate, learnerMessageOf } from "@/lib/services/learnerSafetyGates";
-import { CHAT_SAFETY_REPLY, screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
+import { screenLearnerMessage, type LearnerSafetyCategory } from "@aivo/aivo-intelligence-contracts";
 import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
@@ -245,16 +245,30 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     init.body = await req.arrayBuffer();
   }
 
-  // Learner safety route (Profile Visibility & Recap §1): the service chats
-  // answer safety language with the shared deterministic safe line; the
-  // durable adult notification is owned here. Screened locally too, so the
-  // safe line still reaches the learner when the service cannot.
+  // Learner safety route (Profile Visibility & Recap §1, D14 / AG13): the
+  // service chats answer safety language with the shared deterministic safe
+  // line; the durable adult notification is owned here. Screened locally too,
+  // so the category- and language-appropriate safe line still reaches the
+  // learner when the service cannot.
   const safetyGate = req.method === "POST" ? learnerMessageGate(svc, segments) : null;
   const learnerMessage = safetyGate ? learnerMessageOf(init.body as ArrayBuffer | undefined) : null;
-  const safetyScreened = learnerMessage !== null && screenLearnerMessage(learnerMessage).route === "safety_route";
+  const requestLocale = req.headers.get("accept-language")?.split(",")[0]?.trim() || undefined;
+  const safetyResult = learnerMessage !== null ? screenLearnerMessage(learnerMessage, { locale: requestLocale }) : null;
+  const safetyScreened = safetyResult?.route === "safety_route";
   const serveSafetyLine = async () => {
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null);
-    return NextResponse.json({ response: CHAT_SAFETY_REPLY, safetyRoute: true }, { status: 200 });
+    const routed = safetyResult as Extract<NonNullable<typeof safetyResult>, { route: "safety_route" }>;
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, null, routed.category, routed.lexiconEntryId);
+    return NextResponse.json(
+      {
+        response: routed.reply,
+        safetyRoute: true,
+        safetyCategory: routed.category,
+        language: routed.language,
+        resources: routed.resources,
+        safetyVersion: routed.version,
+      },
+      { status: 200 },
+    );
   };
 
   let upstream: Response;
@@ -279,7 +293,8 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   const body = await upstream.arrayBuffer();
   if (safetyScreened && upstream.ok) {
     // The service served the safe line (or, on an older build, replied anyway):
-    // either way the learner used safety language — escalate it.
+    // either way the learner used safety language — escalate it with its category.
+    const routed = safetyResult as Extract<NonNullable<typeof safetyResult>, { route: "safety_route" }>;
     let learnerId: string | null = null;
     try {
       const json = JSON.parse(Buffer.from(body).toString("utf8")) as { learnerId?: unknown };
@@ -287,7 +302,7 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     } catch {
       learnerId = null;
     }
-    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
+    await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId, routed.category, routed.lexiconEntryId);
   }
   // O36: an invitation this user just accepted can add a learner to their
   // family roster. Forget this instance's guardian-sync throttle for them so
@@ -314,13 +329,26 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
 }
 
 /** Record the escalation through the web safety owner; never fails the learner's reply. */
-async function escalateSafetyRoute(channel: "homework_helper" | "tutor_chat", message: string, learnerId: string | null): Promise<void> {
+async function escalateSafetyRoute(
+  channel: "homework_helper" | "tutor_chat",
+  message: string,
+  learnerId: string | null,
+  safetyCategory?: LearnerSafetyCategory,
+  lexiconEntryId?: string,
+): Promise<void> {
   try {
     const { getActor } = await import("@/server/core/http");
     const actor = await getActor();
     if (!actor) return;
     const { recordServiceSafetyRoute } = await import("@/server/services/safety/service-safety-route");
-    await recordServiceSafetyRoute({ actor, learnerId, message, channel });
+    await recordServiceSafetyRoute({
+      actor,
+      learnerId,
+      message,
+      channel,
+      ...(safetyCategory ? { safetyCategory } : {}),
+      ...(lexiconEntryId ? { lexiconEntryId } : {}),
+    });
   } catch (err) {
     console.error(JSON.stringify({ level: "error", msg: "bff_safety_route_escalation_error", channel, err: String(err) }));
   }

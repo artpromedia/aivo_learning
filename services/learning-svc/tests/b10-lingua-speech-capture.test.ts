@@ -9,7 +9,11 @@
  *     speech_verification_unavailable (retryable) — and nothing commits;
  *   - a verified `accepted` attempt is scored from the RECORDED transcript
  *     against the step's expected utterance with the declared tolerance:
- *     match → correct (+mastery), miss → incorrect (hint), with
+ *     match → correct (+mastery); a FIRST miss → inconclusive
+ *     `retry_offered` (special-needs CC13, audit SL2: no verdict, the learner
+ *     stays on the item, may say it again or answer without speaking; the
+ *     same attempt resubmitted gets the same retry); a later, different miss
+ *     → incorrect (hint); all with
  *     `speechEvidence { responseMode: "speech", acousticEvidence: true }`;
  *   - a recorded low-confidence / poor-audio attempt → inconclusive: result
  *     accepted, zero mastery, validity inconclusive — never incorrect;
@@ -195,7 +199,7 @@ test("B10: a verified speech receipt scores the RECORDED transcript — match �
   assert.deepEqual(outcome.response.speechReceipt, { attemptId: attempt.attemptId, digest: attempt.receipt.digest });
 });
 
-test("B10: a recorded miss → incorrect with hint; low confidence / poor audio → inconclusive (never a miss, never a credit)", { skip: SKIP }, async () => {
+test("B10 + CC13: a first recorded miss is a retry, never a verdict; a later different miss → incorrect with hint; low confidence / poor audio → inconclusive", { skip: SKIP }, async () => {
   const fam = await seedFamily();
   const sessionId = await lessonSession(fam);
 
@@ -203,19 +207,66 @@ test("B10: a recorded miss → incorrect with hint; low confidence / poor audio 
   const wrong = recordAttempt({ learnerId: fam.learnerId, sessionId, stepId: miss.id, status: "accepted", transcript: "adiós" });
   const r1 = await answer(fam, sessionId, miss, { speech: { attemptId: wrong.attemptId, digest: wrong.receipt.digest } });
   assert.equal(r1.status, 200, JSON.stringify(r1.body));
-  assert.equal(r1.body.result, "incorrect");
+  // CC13 (SL2): the first try below tolerance is never scored incorrect.
+  assert.equal(r1.body.result, "accepted");
   assert.equal(r1.body.masteryDelta, 0);
-  assert.equal(r1.body.revealHint, "Hola sounds like OH-la.");
-  assert.equal(r1.body.speechEvidence.status, "scored");
-  assert.equal(r1.body.speechEvidence.coverage, 0);
-  assert.equal(r1.body.validity, "valid");
+  assert.equal(r1.body.advance, false, "the learner stays on the same item");
+  assert.equal(r1.body.revealHint, null);
+  assert.equal(r1.body.validity, "inconclusive");
+  assert.equal(r1.body.reasonCode, "retry_offered");
+  assert.equal(r1.body.countsTowardMastery, false);
+  assert.equal(r1.body.speechEvidence.status, "inconclusive");
+  assert.equal(r1.body.speechEvidence.reason, "retry_offered");
+  assert.equal(r1.body.responseInterpretation.reason, "retry_offered");
+  assert.ok(r1.body.responseInterpretation.offeredResponseMethods.includes("tap"));
+  assert.ok(r1.body.responseInterpretation.offeredResponseMethods.includes("aac"));
+  assert.ok(!r1.body.responseInterpretation.offeredResponseMethods.includes("voice"));
+  {
+    const [row] = await db.select().from(dbmod.lessonSessions).where(orm.eq(dbmod.lessonSessions.id, sessionId));
+    const state = (row.sessionData as any).lessonShell.state;
+    assert.equal(state.speechRetries?.[miss.id], wrong.attemptId);
+    assert.ok(!state.outcomes.some((o: any) => o.stepId === miss.id), "a retry writes no step outcome");
+  }
+
+  // The same attempt resubmitted (a new client event) gets the same retry.
+  const again = await answer(fam, sessionId, miss, { speech: { attemptId: wrong.attemptId, digest: wrong.receipt.digest } });
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal(again.body.result, "accepted");
+  assert.equal(again.body.reasonCode, "retry_offered");
+
+  // A second, different attempt below tolerance is scored.
+  const wrong2 = recordAttempt({ learnerId: fam.learnerId, sessionId, stepId: miss.id, status: "accepted", transcript: "adiós" });
+  const r2 = await answer(fam, sessionId, miss, { speech: { attemptId: wrong2.attemptId, digest: wrong2.receipt.digest } });
+  assert.equal(r2.status, 200, JSON.stringify(r2.body));
+  assert.equal(r2.body.result, "incorrect");
+  assert.equal(r2.body.masteryDelta, 0);
+  assert.equal(r2.body.revealHint, "Hola sounds like OH-la.");
+  assert.equal(r2.body.speechEvidence.status, "scored");
+  assert.equal(r2.body.speechEvidence.coverage, 0);
+  assert.equal(r2.body.validity, "valid");
 
   // Partial coverage below tolerance: "hola" alone covers 1 of 2 tokens (0.5 < 0.6).
   const partialStep = await injectStep(sessionId);
   const partial = recordAttempt({ learnerId: fam.learnerId, sessionId, stepId: partialStep.id, status: "accepted", transcript: "hola" });
   const rp = await answer(fam, sessionId, partialStep, { speech: { attemptId: partial.attemptId, digest: partial.receipt.digest } });
-  assert.equal(rp.body.result, "incorrect");
-  assert.equal(rp.body.speechEvidence.coverage, 0.5);
+  assert.equal(rp.body.result, "accepted", "first try: retry");
+  assert.equal(rp.body.reasonCode, "retry_offered");
+  const partialAgain = recordAttempt({ learnerId: fam.learnerId, sessionId, stepId: partialStep.id, status: "accepted", transcript: "hola" });
+  const rp2 = await answer(fam, sessionId, partialStep, { speech: { attemptId: partialAgain.attemptId, digest: partialAgain.receipt.digest } });
+  assert.equal(rp2.body.result, "incorrect");
+  assert.equal(rp2.body.speechEvidence.coverage, 0.5);
+
+  // After a retry, the learner may answer the same item without speaking:
+  // a typed answer is recorded, never a miss.
+  const tapStep = await injectStep(sessionId);
+  const tapMiss = recordAttempt({ learnerId: fam.learnerId, sessionId, stepId: tapStep.id, status: "accepted", transcript: "adiós" });
+  const rt1 = await answer(fam, sessionId, tapStep, { speech: { attemptId: tapMiss.attemptId, digest: tapMiss.receipt.digest } });
+  assert.equal(rt1.body.reasonCode, "retry_offered");
+  const typed = await answer(fam, sessionId, tapStep, { inputMode: "type", response: { text: "hola lingua" } });
+  assert.equal(typed.status, 200, JSON.stringify(typed.body));
+  assert.notEqual(typed.body.result, "incorrect");
+  assert.equal(typed.body.masteryDelta, 0);
+  assert.equal(typed.body.speechEvidence.responseMode, "typed_fallback");
 
   // A lower declared tolerance accepts the same partial utterance.
   const lenient = await injectStep(sessionId, { speechTolerance: 0.5 });

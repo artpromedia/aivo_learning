@@ -198,3 +198,28 @@ export * from "./district-launch.js";
 
 export * from "./recovery-phone.js";
 export * from "./community-facilitator.js";
+
+// Special-needs fix (CC9): adult alerts and who was told (DB-07, 0476).
+export * from "./learner-adult-alerts.js";
+// Special-needs fix (CC9): safeguarding contacts, disclosure excerpts and their read log (DB-08, 0477).
+export * from "./safeguarding.js";
+// Special-needs fix (CC9): backup of draft plans moved to canonical decision rules (DB-01, 0478).
+export * from "./sped-measurement-plan-rule-repairs.js";
+// Special-needs fix (CC9): backup of English core AAC rows removed from non-English boards (DB-02, 0479).
+export * from "./aac-vocabulary-locale-repairs.js";
+// Special-needs fix (CC9): backup of disability categories respelled to the federal-baseline name (DB-15, 0480).
+export * from "./disability-category-repairs.js";
+// Special-needs fix (CC9): evidence behind the stored support profile (DB-03, 0481).
+export * from "./learner-support-evidence.js";
+// Special-needs fix (CC9): trial-by-trial records with a database-computed evidence kind (DB-04, 0483).
+export * from "./learner-trial-records.js";
+// Special-needs fix (CC9): signed data-collection templates per provider discipline (DB-12, 0486).
+export * from "./discipline-data-templates.js";
+// Special-needs fix (CC9): daily home-school communication sheets (DB-13, 0487).
+export * from "./home-school-daily-sheets.js";
+// Special-needs fix (CC9): task analyses and their steps for the IEP team (DB-05, 0488).
+export * from "./sped-task-analyses.js";
+// Special-needs fix (CC9): behavior plans, ABC events, behavior sessions and incidents (DB-06, 0490).
+export * from "./sped-behavior-records.js";
+// Special-needs fix (CC9): signed accommodation-to-token rules and unmapped items (DB-10, 0491).
+export * from "./accommodation-token-mappings.js";

@@ -290,7 +290,28 @@ function isNativeClient(req: { headers: Record<string, string | string[] | undef
   return typeof value === "string" && value.trim().toLowerCase() === "native";
 }
 
-async function deleteLearnerCascade(db: any, learnerId: string) {
+/**
+ * D14: a learner's safety_concern adult alerts (and any restricted disclosure
+ * excerpt attached to them) are safeguarding records. Until counsel sets their
+ * retention, deleting the learner is refused rather than erasing them.
+ */
+export async function learnersWithSafetyRecords(db: any, learnerIds: string[]): Promise<string[]> {
+  const ids = learnerIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  if (ids.length === 0) return [];
+  const rows = await db.execute(
+    sql`select distinct learner_id from learner_adult_alerts
+        where reason = 'safety_concern' and learner_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
+  );
+  return ((rows as any).rows ?? rows).map((r: any) => String(r.learner_id));
+}
+
+const SAFETY_RECORD_RETAINED = {
+  error: "safety_record_retained",
+  detail:
+    "This learner has a safeguarding record that must be kept. Contact the school's designated safeguarding lead or support to arrange deletion.",
+};
+
+export async function deleteLearnerCascade(db: any, learnerId: string) {
   const dependentTables = [
     "assessment_attempts",
     "avatar_inventory",
@@ -337,6 +358,11 @@ async function deleteLearnerCascade(db: any, learnerId: string) {
   for (const t of dependentTables) {
     await db.execute(sql.raw(`DELETE FROM "${t}" WHERE learner_id = '${learnerId}'`));
   }
+  // Non-safety adult alerts ("I need a break") go with the learner; their
+  // recipients cascade. Callers refuse first when a safety record exists.
+  await db.execute(
+    sql`DELETE FROM learner_adult_alerts WHERE learner_id = ${learnerId}::uuid AND reason <> 'safety_concern'`,
+  );
   await db.execute(sql.raw(`DELETE FROM "learners" WHERE id = '${learnerId}'`));
 }
 
@@ -4393,6 +4419,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .select()
         .from(learners)
         .where(eq(learners.parentId, payload.sub));
+      if ((await learnersWithSafetyRecords(db, userLearners.map((l: any) => l.id))).length > 0) {
+        return reply.status(409).send(SAFETY_RECORD_RETAINED);
+      }
       for (const l of userLearners) {
         await deleteLearnerCascade(db, l.id);
         if (l.userId) {
@@ -4445,6 +4474,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (learner.parentId !== payload.sub)
         return reply.status(403).send({ error: "You can only delete your own learners" });
 
+      if ((await learnersWithSafetyRecords(db, [learnerId])).length > 0) {
+        return reply.status(409).send(SAFETY_RECORD_RETAINED);
+      }
       try {
         await deleteLearnerCascade(db, learnerId);
         if (learner.userId) {

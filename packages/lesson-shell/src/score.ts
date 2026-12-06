@@ -39,7 +39,7 @@ import {
   type SceneResponse,
 } from "@aivo/content-pack/scene-answer";
 import { checkSubjectResponse } from "@aivo/scoring";
-import type { Choice, Step, SubjectCheckReceipt } from "./types.js";
+import type { Choice, ResponseMethod, Step, SubjectCheckReceipt } from "./types.js";
 import type { TutorShellDefinition } from "./registry.js";
 
 export interface RawAnswer {
@@ -108,6 +108,12 @@ export type ResponseInterpretation =
    * `inconclusive` names why no verdict was reachable (low confidence, poor
    * audio, evaluation unavailable, no expected utterance) and is never a
    * miss; `recorded` is the typed fallback — never acoustic evidence.
+   *
+   * Special-needs CC13 (audit SL2): a first speech attempt below the step's
+   * tolerance is `inconclusive` with reason `retry_offered`, never
+   * `incorrect`. The learner stays on the item and may say it again or
+   * answer it without speaking (`offeredResponseMethods`); only that second
+   * answer is scored.
    */
   | {
       version: "speech-interpretation/v2";
@@ -121,9 +127,12 @@ export type ResponseInterpretation =
         | "poor_audio"
         | "evaluation_unavailable"
         | "no_expected_utterance"
-        | "typed_fallback";
+        | "typed_fallback"
+        | "retry_offered";
       coverage: number | null;
       tolerance: number | null;
+      /** `retry_offered` only: the ways the learner may answer the same item without speaking. */
+      offeredResponseMethods?: ResponseMethod[];
       /**
        * teaching-runtime/v1 on a typed fallback: how the response was
        * captured ("I said it" tap = `tap_attestation`, the learner's word,

@@ -71,6 +71,8 @@ export interface TeamBrainSummary {
     regulationSupports?: string;
     sensoryPattern?: string;
   };
+  /** WEB-DB-02 (CS2 / AG1): reading needs a re-check after legacy special-needs mastery writes. */
+  readingMasteryRecheck?: import("../contracts/types").ReadingMasteryRecheck | null;
 }
 
 /**

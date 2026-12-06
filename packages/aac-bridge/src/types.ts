@@ -39,7 +39,8 @@ export interface AACSessionConfig {
 export interface SymbolItem {
   id: string;
   label: string;
-  imageUrl: string;
+  /** Absent when no symbol set is configured: show the label. */
+  imageUrl?: string;
   /** Pre-recorded TTS audio URL for the symbol label. */
   audioUrl?: string;
   boardId: string;

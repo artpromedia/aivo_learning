@@ -228,7 +228,17 @@
           "type": "object",
           "properties": {
             "kind": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "consecutive_vs_aimline",
+                "trend_vs_aimline",
+                "mastery_criterion",
+                "gas_scale",
+                "three_consecutive_below_aimline",
+                "three_consecutive_above_aimline",
+                "four_point_trend",
+                "custom"
+              ]
             },
             "params": {
               "type": "object",

@@ -1,9 +1,8 @@
 """Unit tests for the pure adaptation-profile-v1 derivation (no DB).
 
-The module mirrors packages/lesson-shell/src/adaptation.ts — the deterministic
-in-engine fallback — so these tests pin the shared contract: accommodation →
-flag mapping, functioning-level floors, mastery/theta banding, pacing rules,
-the learner-safe authored strings, and the specs/03 §4 leak audit.
+These tests pin the Python route's accommodation mapping, remaining legacy
+accessibility defaults, mastery and theta banding, pacing, and learner-safe
+strings. CC5 updates the TypeScript fallback's legacy presentation rules.
 
 Run with: pytest services/brain-svc/tests/test_adaptation_profile.py -v
 """
@@ -109,17 +108,18 @@ def test_supported_level_floor_sets_core_supports():
     assert profile["preferredScaffolds"] == ["visual_first", "worked_example"]
 
 
-def test_heavy_support_levels_add_full_floor_and_slow_pacing():
+def test_legacy_accessibility_defaults_preserve_copy_choices_and_pacing():
     for level in ("LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"):
         profile = derive(brain={"functioning_level_profile": {"level": level}})
         rp = profile["renderProfile"]
         for key in (
             "chunking", "visualsFirst", "breakReminders",
-            "readAloudAuto", "reducedChoices", "largeText",
-            "simplifiedCopy", "confidenceGoal",
+            "readAloudAuto", "largeText", "confidenceGoal",
         ):
             assert rp[key] is True, f"{level}: {key}"
-        assert profile["pacing"] == "slow", level
+        assert rp["reducedChoices"] is False, level
+        assert rp["simplifiedCopy"] is False, level
+        assert profile["pacing"] == "moderate", level
 
 
 def test_lowercase_level_is_normalized():
@@ -257,13 +257,12 @@ def test_subject_family_keys():
 
 # ── Pacing rules ─────────────────────────────────────────────────────────────
 
-def test_pacing_rules():
-    # Heavy support level → slow, even when mastery would band above grade.
+def test_pacing_follows_mastery_and_frustration():
     heavy = derive(brain={
         "functioning_level_profile": {"level": "NON_VERBAL"},
         "mastery_levels": {"math": 0.95},
     })
-    assert heavy["pacing"] == "slow"
+    assert heavy["pacing"] == "fast"
     # Low frustration tolerance → slow + break reminders + confidence goal.
     low_frustration = derive(baseline={"frustration_tolerance": "low"})
     assert low_frustration["pacing"] == "slow"
@@ -278,8 +277,13 @@ def test_pacing_rules():
 # ── Learner-safe strings ─────────────────────────────────────────────────────
 
 def test_support_chip_names_and_five_chip_cap():
-    profile = derive(brain={"functioning_level_profile": {"level": "LOW_VERBAL"}})
-    # 7 flags are on; the cap keeps the first five chips in registry order.
+    profile = derive(brain={
+        "functioning_level_profile": {"level": "LOW_VERBAL"},
+        "active_accommodations": ["reduced_choices", "simplified_language"],
+    })
+    assert profile["renderProfile"]["reducedChoices"] is True
+    assert profile["renderProfile"]["simplifiedCopy"] is True
+    # The cap keeps the first five chips in registry order.
     assert profile["renderProfile"]["supports"] == [
         "Read aloud", "Smaller steps", "Fewer choices", "Bigger words", "Picture supports",
     ]

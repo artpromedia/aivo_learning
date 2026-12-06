@@ -42,6 +42,7 @@ const HARD_ERROR_CODES = new Set([
   "unsupported_command_type",
   "unsafe_markup",
   "speech_required_for_non_verbal",
+  "speech_required_when_speech_optional",
   "long_text_for_low_verbal",
   "duplicate_command_id",
 ]);

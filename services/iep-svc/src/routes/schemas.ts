@@ -920,11 +920,27 @@ export const createIepNoticeSchema = {
       planId: uuidString,
       meetingId: uuidString,
       language: { type: "string" },
-      translation: { type: "string", enum: ["not_required", "pending", "machine_translated", "human_reviewed"] },
+      translation: { type: "string", enum: ["not_required", "pending", "machine_translated", "human_reviewed", "not_feasible"] },
+      translationNotFeasibleReason: { type: "string", minLength: 1, maxLength: 2000 },
       linkedRecommendationId: uuidString,
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const setIepParentNoticeLanguageSchema = {
+  tags: ["Notices"],
+  operationId: "setIepParentNoticeLanguage",
+  summary: "Record (or clear) the language the parent receives notices in for this plan (34 CFR 300.503(c))",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["planId"], additionalProperties: true, properties: { planId: uuidString } },
+  body: {
+    type: "object",
+    required: ["language"],
+    additionalProperties: false,
+    properties: { language: { type: ["string", "null"], minLength: 2, maxLength: 30, pattern: "^[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*$" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const listIepLearnerNoticesSchema = {

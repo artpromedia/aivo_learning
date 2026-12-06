@@ -49,12 +49,16 @@ jest.mock("@/lib/learner-analytics", () => {
 });
 
 const mockNotify = jest.fn();
-jest.mock("@/lib/api/learner-notify", () => ({
-  notifyMyAdult: (input: unknown) => mockNotify(input),
-  flushAdultNotifyQueue: jest.fn(async () => ({ sent: 0, kept: 0, dropped: 0 })),
-  pendingAdultNotifies: jest.fn(() => []),
-  deviceOffline: jest.fn(() => false),
-}));
+jest.mock("@/lib/api/learner-notify", () => {
+  const actual = jest.requireActual("@/lib/api/learner-notify");
+  return {
+    ...actual,
+    notifyMyAdult: (input: unknown) => mockNotify(input),
+    flushAdultNotifyQueue: jest.fn(async () => ({ sent: 0, kept: 0, dropped: 0 })),
+    pendingAdultNotifies: jest.fn(() => []),
+    deviceOffline: jest.fn(() => false),
+  };
+});
 
 import {
   FocusDegradedBanner,

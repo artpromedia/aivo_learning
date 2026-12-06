@@ -387,3 +387,55 @@ describe("IEP-04 / IEP-05 / IEP-10 regression invariants", () => {
     ).toBe(true);
   });
 });
+
+describe("legacy decision-rule names on signed plans (DV2 / TM1)", () => {
+  const weekly = (values: number[]) =>
+    values.map((v, i) => obs(`2026-11-${String(2 + i * 7).padStart(2, "0")}T15:00:00Z`, v, { id: `obs-legacy-${i}` }));
+
+  it.each(["three_consecutive_below_aimline", "three_consecutive_above_aimline"])(
+    "%s reads as consecutive_vs_aimline with consecutive 3",
+    (legacy) => {
+      const observations = weekly([20, 21, 22, 23]);
+      const legacyResult = computeGoalProgress({
+        plan: plan({ decisionRule: { kind: legacy, params: {} } }),
+        observations,
+        asOf: "2026-11-30T00:00:00Z",
+      });
+      const canonical = computeGoalProgress({
+        plan: plan({ decisionRule: { kind: "consecutive_vs_aimline", params: { consecutive: 3 } } }),
+        observations,
+        asOf: "2026-11-30T00:00:00Z",
+      });
+      expect(legacyResult.status).toBe(canonical.status);
+      expect(legacyResult.status).not.toBe("measurement_plan_invalid");
+      expect(legacyResult.status).not.toBe("insufficient_data");
+      expect(legacyResult.decisionTrace.fired).toContain("rule:consecutive_vs_aimline");
+      expect(legacyResult.decisionTrace.rule).toBe("consecutive_vs_aimline");
+      expect(legacyResult.decisionTrace.fired[0]).toBe(`legacy-decision-rule-alias:${legacy}`);
+    },
+  );
+
+  it("keeps the team's own params over the alias default", () => {
+    const r = computeGoalProgress({
+      plan: plan({ decisionRule: { kind: "three_consecutive_below_aimline", params: { consecutive: 5 } } }),
+      observations: weekly([20, 21, 22, 23]),
+      asOf: "2026-11-30T00:00:00Z",
+    });
+    expect(r.decisionTrace.fired).toContain("window-incomplete");
+  });
+
+  it.each(["four_point_trend", "custom"])("%s asks the case manager to choose a canonical rule", (legacy) => {
+    const r = computeGoalProgress({
+      plan: plan({ decisionRule: { kind: legacy, params: {} } }),
+      observations: weekly([20, 21, 22, 23]),
+      asOf: "2026-11-30T00:00:00Z",
+    });
+    expect(r.status).toBe("measurement_plan_invalid");
+    expect(r.decisionRuleChoiceRequired).toEqual({
+      legacyKind: legacy,
+      options: ["consecutive_vs_aimline", "trend_vs_aimline", "mastery_criterion", "gas_scale"],
+    });
+    expect(r.sufficiency).toContain("case manager");
+    expect(r.sufficiency).toContain(legacy);
+  });
+});

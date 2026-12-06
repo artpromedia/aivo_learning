@@ -2,9 +2,12 @@
 
 Run with: pytest services/ai-svc/tests/test_prompt_builder.py -v
 """
+import json
+from pathlib import Path
+
 import pytest
 
-from ai_svc.prompts.tutor_personas import TUTOR_PERSONAS
+from ai_svc.prompts.tutor_personas import EARLY_COMMUNICATION_STAGES, TUTOR_PERSONAS
 from ai_svc.services.prompt_builder import (
     _build_sensory_instructions,
     _locale_from_language_profile,
@@ -26,27 +29,107 @@ class TestFunctioningLevelAdaptations:
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "STANDARD")
         assert "15-20" in prompt
 
-    def test_supported_uses_simpler_language(self):
+    def test_supported_does_not_imply_simpler_language(self):
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "SUPPORTED")
-        assert "Simpler language" in prompt or "simplified" in prompt.lower()
+        assert "Socratic" in prompt
+        assert "Simpler language" not in prompt
 
-    def test_low_verbal_picture_based(self):
+    def test_low_verbal_does_not_imply_picture_only_choices(self):
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "LOW_VERBAL")
-        assert "Picture" in prompt or "picture" in prompt
-        assert "2-choice" in prompt or "picture_choice" in prompt
+        assert "Accept AAC or typed responses" in prompt
+        assert "2-choice" not in prompt
 
-    def test_non_verbal_partner_assisted(self):
+    def test_non_verbal_uses_direct_access_by_default(self):
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "NON_VERBAL")
-        assert "Partner-assisted" in prompt or "partner_assisted" in prompt.lower() or "facilitator" in prompt.lower()
+        assert "Interaction Mode: direct_access" in prompt
+        assert "partner_assisted" not in prompt
 
-    def test_pre_symbolic_parent_coaching(self):
+    def test_legacy_pre_symbolic_generates_learner_activity_and_adult_guide(self):
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "PRE_SYMBOLIC")
-        assert "parent" in prompt.lower() and "coaching" in prompt.lower()
+        assert "learner-facing early-learning activity" in prompt
+        assert "short adult facilitation guide" in prompt
 
     def test_unknown_functioning_level_falls_back_to_standard(self):
         prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", {}, "UNKNOWN_LEVEL")
         # Should not crash and should default to STANDARD style
         assert "STANDARD" not in prompt or "Socratic" in prompt or "15-20" in prompt
+
+
+@pytest.fixture
+def learner_support_parity():
+    parity_path = (
+        Path(__file__).resolve().parents[3]
+        / "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
+    )
+    return json.loads(parity_path.read_text())
+
+
+@pytest.fixture
+def support_contexts(learner_support_parity):
+    return {
+        case["name"]: case["expected"]["supportContext"]
+        for case in learner_support_parity["cases"]
+    }
+
+
+def test_early_communication_stages_match_shared_fixture(learner_support_parity):
+    assert EARLY_COMMUNICATION_STAGES == set(
+        learner_support_parity["vocabularies"]["earlyCommunicationStages"]
+    )
+
+
+@pytest.mark.parametrize("functioning_level", ["NON_VERBAL", "PRE_SYMBOLIC"])
+def test_grade_level_aac_learner_stays_on_grade_level(support_contexts, functioning_level):
+    context = {
+        "support_context": support_contexts["maya/math"],
+        "access_plan": {
+            "readingDemand": "K",
+            "choiceCount": 2,
+            "responseMode": "partner_assisted",
+        },
+    }
+    tutor_prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, functioning_level)
+    lesson_prompt, _ = build_content_generation_prompt(
+        "Math", "Comparing numbers", "4", "4", functioning_level, context
+    )
+    for prompt in (tutor_prompt, lesson_prompt):
+        assert "grade-appropriate stems" in prompt
+        assert "Accept AAC or typed responses" in prompt
+        assert "more than 6 choices" in prompt
+        assert "more than 2 choices" not in prompt
+        assert "'K' reading band" not in prompt
+        assert "partner_assisted" not in prompt
+        assert "short adult facilitation guide" not in prompt
+
+
+def test_partner_assistance_requires_explicit_access(support_contexts):
+    context = {"support_context": support_contexts["ben/math"]}
+    prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "NON_VERBAL")
+    assert "Interaction Mode: partner_assisted" in prompt
+    assert "relays the learner's own selection" in prompt
+
+
+def test_older_early_learner_gets_direct_activity_and_adult_guide(support_contexts):
+    context = {"support_context": support_contexts["tomi/math"]}
+    tutor_prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "STANDARD")
+    lesson_prompt, _ = build_content_generation_prompt(
+        "Math", "Cause and effect", "9", "9", "STANDARD", context
+    )
+    for prompt in (tutor_prompt, lesson_prompt):
+        assert "learner-facing early-learning activity" in prompt
+        assert "age-respectful activity" in prompt
+        assert "short adult facilitation guide" in prompt
+        assert "without requiring reading" in prompt
+
+
+@pytest.mark.parametrize("invalid_stage", ["invented-stage", 2, ["intentional"]])
+def test_invalid_stage_cannot_replace_grade_level_instruction(support_contexts, invalid_stage):
+    context = {"support_context": {
+        **support_contexts["maya/math"], "early_learning_stage": invalid_stage,
+    }}
+    prompt = build_tutor_system_prompt("ADDON_TUTOR_MATH", context, "PRE_SYMBOLIC")
+    assert "grade-appropriate stems" in prompt
+    assert "learner-facing early-learning activity" not in prompt
 
 
 # ---------------------------------------------------------------------------

@@ -349,8 +349,9 @@ export type ReportedCategory = (typeof REPORTED_CATEGORIES)[number];
  * (D8) and a parent's accommodations for a learner with no school plan (TM9)
  * both arrive as these tokens.
  *
- * The first 21 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
- * order. The rest were added in this round; each is honoured by the task
+ * The first 23 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
+ * order (`dyslexia_font` and `low_stimulation` joined the catalogue with
+ * CC2). The rest were added in this round; each is honoured by the task
  * named beside it, and until that task lands the support plan reports the
  * token as unmapped rather than guessing.
  */
@@ -417,6 +418,24 @@ export interface SupportSectionProvenance {
   recordedAt: string;
   recordedByRole: string;
 }
+
+/**
+ * Where one stored piece of support-profile evidence came from
+ * (`learner_support_evidence.source`, DB-03). Each evidence row names one
+ * profile section (`SUPPORT_PROVENANCE_SECTIONS`) and one field; rows are
+ * appended and never edited, so a later row for the same field is the
+ * newer statement.
+ */
+export const SUPPORT_EVIDENCE_SOURCES = ["intake", "baseline", "care_team", "session", "iep"] as const;
+export type SupportEvidenceSource = (typeof SUPPORT_EVIDENCE_SOURCES)[number];
+
+/**
+ * The only health fields the profile and its evidence may hold (D15): two
+ * yes/no flags. No medication, dose, diagnosis or medical note is stored;
+ * the database refuses any other `healthSafety` field.
+ */
+export const HEALTH_SAFETY_FIELDS = ["seizurePlanOnFile", "checkWhenUnresponsive"] as const;
+export type HealthSafetyField = (typeof HEALTH_SAFETY_FIELDS)[number];
 
 /**
  * The multi-axis learner support profile (D1). It replaces the five-level
@@ -955,6 +974,8 @@ export function trialEvidenceKind(trial: Pick<TrialRecord, "source" | "promptLev
 
 export const ADULT_ALERT_REASONS = [
   "get_my_adult",
+  "need_help",
+  "pin_help",
   "break",
   "too_hard",
   "too_loud",
@@ -980,6 +1001,7 @@ export const ADULT_ALERT_RECIPIENT_ROLES = [
   "co_learning_adult",
   "school_contact",
   "designated_reporter",
+  "counselor",
   "school_nurse",
   "safety_moderator",
 ] as const;
@@ -1008,9 +1030,14 @@ export interface AdultAlert {
 /**
  * Default urgency by reason (D7). "Too loud", "break" and "quiet" rank below
  * "Get my adult". The server may raise an urgency; it never lowers one.
+ * `need_help` (the learner's help button) and `pin_help` (a learner locked
+ * out at the sign-in PIN) are the two reasons the learner surface sent
+ * before this contract existed.
  */
 export const ADULT_ALERT_DEFAULT_URGENCY: Readonly<Record<AdultAlertReason, AdultAlertUrgency>> = {
   get_my_adult: "immediate",
+  need_help: "soon",
+  pin_help: "immediate",
   break: "soon",
   too_hard: "soon",
   too_loud: "soon",

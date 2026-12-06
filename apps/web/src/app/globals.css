@@ -64,6 +64,23 @@
   box-shadow: none;
 }
 
+/* AG2 (CS1): learner reading accommodations (Atkinson Hyperlegible, looser
+   letter spacing and line height) apply across every learner content surface
+   (lesson shell, stage, Studio, homework, Calm) and override tight heading
+   tracking when active. */
+[data-learner-reading-surface] {
+  font-family: var(--learner-font-family, inherit);
+  letter-spacing: var(--learner-letter-spacing, normal);
+  line-height: var(--learner-line-height, inherit);
+}
+
+[data-learner-reading-surface="dyslexia"],
+[data-learner-reading-surface="dyslexia"] :is(h1, h2, h3, h4, h5, p, li, label, button, input, textarea, .font-heading, .font-body, .font-display) {
+  font-family: var(--learner-font-family, var(--font-atkinson-hyperlegible), "Atkinson Hyperlegible", system-ui, sans-serif);
+  letter-spacing: var(--learner-letter-spacing, 0.03em);
+  line-height: var(--learner-line-height, 1.7);
+}
+
 :root[data-workspace-theme="warm"] .action-primary:hover:not(:disabled) {
   background-color: var(--action-hover);
   box-shadow: none;

@@ -11,11 +11,14 @@ wins over the aggregate delivery_level (B6), the reading demand is carried, the
 class objective is preserved, and the adaptation records content-free provenance.
 """
 
+import json
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from ai_svc.vision.homework_adapter import adapt_homework
+from ai_svc.routes.homework import AdaptRequest, adapt_homework_route
+from ai_svc.vision.homework_adapter import _SUPPORT_COMMUNICATION_MODES, adapt_homework
 
 _PROBLEMS = [{"number": 1, "problem_text": "What is 3/4 + 1/8?"}]
 
@@ -96,6 +99,78 @@ async def test_missing_alignment_key_never_defaults_to_a_grade():
     prompt = await _run_and_capture_prompt(None)
     assert "THIRD" not in prompt
     assert "not specified" in prompt
+
+
+def test_homework_communication_modes_match_shared_contract():
+    fixture = Path(__file__).resolve().parents[3] / (
+        "packages/aivo-intelligence-contracts/fixtures/learner-support-parity.json"
+    )
+    vocabularies = json.loads(fixture.read_text(encoding="utf-8"))["vocabularies"]
+    assert _SUPPORT_COMMUNICATION_MODES == set(vocabularies["communicationModes"])
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("support_context", "brain_context", "expected"),
+    [
+        (
+            {"communication_modes": ["aac_symbols", "typing", "aac_symbols"]},
+            {"access_settings": {"communication_mode": "verbal"}},
+            "aac_symbols, typing",
+        ),
+        (
+            None,
+            {
+                "support_context": {"communication_modes": ["sign"]},
+                "disability_signals": {"communication_mode": "verbal"},
+            },
+            "sign",
+        ),
+        (
+            None,
+            {
+                "disability_signals": {
+                    "communication_mode": "non_verbal",
+                    "communication_needs": "aac_device",
+                },
+            },
+            "non_verbal",
+        ),
+        (
+            {"communication_modes": ["Untrusted learner text", "unsupported_code"]},
+            {"disability_signals": {"communication_mode": "unrecognized", "communication_needs": "aac_device"}},
+            "aac_device",
+        ),
+        (
+            None,
+            {
+                "access_settings": {"communication_mode": "limited_verbal"},
+                "disability_signals": {"communication_mode": "non_verbal"},
+            },
+            "limited_verbal",
+        ),
+    ],
+)
+async def test_homework_adapt_passes_communication_modes_to_the_prompt(
+    support_context, brain_context, expected
+):
+    with patch(
+        "ai_svc.vision.homework_adapter.generate_completion",
+        new=AsyncMock(return_value=_LLM_RESPONSE),
+    ) as mock_gen:
+        await adapt_homework_route(
+            AdaptRequest(
+                extracted_problems=_PROBLEMS,
+                tenant_id="tenant-hw-test",
+                brain_context=brain_context,
+                support_context=support_context,
+            )
+        )
+
+    prompt = mock_gen.call_args.kwargs["user_prompt"]
+    assert f"Communication Mode: {expected}\n" in prompt
+    assert "Untrusted learner text" not in prompt
+    assert "unsupported_code" not in prompt
 
 
 # --------------------------------------------------------------------------- #

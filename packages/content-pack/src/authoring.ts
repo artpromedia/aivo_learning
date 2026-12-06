@@ -60,9 +60,22 @@ export {
   meetsAuthoredPackFloor,
   validateAuthoredPackFloor,
   verifyAssetChecksums,
+  LEVEL_CLAIM_CHECK_MODE,
+  LEVEL_CLAIM_LEVELS,
+  LEVEL_CLAIM_LIMITS,
+  MIN_COMPARED_STANDARD_WORDS,
+  isDecodingEncodingOrWritingSkill,
+  measureLevelClaims,
+  normaliseClaimText,
   type AssetByteResolver,
   type AuthoredPackFloorOptions,
   type FunctioningLevelName,
+  type LevelClaimCount,
+  type LevelClaimFinding,
+  type LevelClaimFindingCode,
+  type LevelClaimLevel,
+  type LevelClaimLimits,
+  type LevelClaimMeasure,
 } from "./validate-floor.js";
 
 export {

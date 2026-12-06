@@ -227,6 +227,10 @@ export const learnerTherapists = pgTable("learner_therapists", {
     .references(() => users.id)
     .notNull(),
   specialty: varchar("specialty", { length: 100 }),
+  // DB-12 (0486): slp | ot | pt | bcba | school_psychologist | tvi | tdhh |
+  // counselor (CHECK in the migration). Null until an adult confirms it;
+  // never guessed from `specialty`.
+  discipline: varchar("discipline", { length: 40 }),
   credentials: varchar("credentials", { length: 255 }),
   status: varchar("status", { length: 20 }).default("PENDING").notNull(),
   permissions: jsonb("permissions").default([

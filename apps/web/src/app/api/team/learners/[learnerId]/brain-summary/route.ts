@@ -7,6 +7,7 @@ import { assertCanReadLearner } from "@/server/core/scope";
 import { appendAudit } from "@/server/core/audit";
 import { isTeachReadyBrain, newestBrainState } from "@/server/services/brain/governing";
 import { deriveBrainProfile } from "@/server/services/brain/derive-profile";
+import { getReadingMasteryRecheck } from "@/server/services/special-needs/recheck";
 import {
   classifySupport,
   learnerLabel,
@@ -161,6 +162,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
     );
     const communicationSupports = profile.supports.filter((sup) => classifySupport(sup) === "communication");
 
+    const readingMasteryRecheck = await getReadingMasteryRecheck(db, auth.actor.tenantId, learnerId);
+    const pendingRecheck = readingMasteryRecheck?.status === "pending" ? readingMasteryRecheck : undefined;
+
     const summary: TeamBrainSummary = {
       learnerId,
       role,
@@ -183,6 +187,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ learner
             },
           }
         : {}),
+      ...(pendingRecheck ? { readingMasteryRecheck: pendingRecheck } : {}),
     };
 
     await appendAudit(db, {

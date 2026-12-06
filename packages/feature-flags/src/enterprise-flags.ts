@@ -189,6 +189,12 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // general, the feelings check-ins) additionally needs the district's
   // approval in district_settings.feature_overrides.
   wholeLearnerHealthSel: "AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL",
+  // Special-needs fix (DV3; decisions D5, D13): family-svc serves an AAC
+  // core word set in a language no bilingual speech-language pathologist
+  // has reviewed. Default OFF: the learner gets the English set, labelled
+  // English, and the parent is told. Stays off until the named bilingual
+  // SLP signs the set.
+  aacUnreviewedCoreVocabulary: "AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY",
 } as const;
 
 export type EnterpriseFlagKey = keyof typeof ENTERPRISE_FLAG_ENV_VARS;
@@ -458,6 +464,11 @@ export function resolveEnterpriseFlags(
     crossDomainSupport: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.crossDomainSupport, true),
     parentHomeschoolCurriculum: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.parentHomeschoolCurriculum, false),
     wholeLearnerHealthSel: readBooleanFromSource(source, ENTERPRISE_FLAG_ENV_VARS.wholeLearnerHealthSel, false),
+    aacUnreviewedCoreVocabulary: readBooleanFromSource(
+      source,
+      ENTERPRISE_FLAG_ENV_VARS.aacUnreviewedCoreVocabulary,
+      false,
+    ),
     iepCanonicalCutover: readBooleanFromSource(
       source,
       ENTERPRISE_FLAG_ENV_VARS.iepCanonicalCutover,
@@ -1192,6 +1203,16 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     label: "P8 whole-learner health & SEL content (release gate)",
     description:
       "learning-svc lesson-shell serve + answer gate for the P8 Harmony (HAR-*) and Vigor (VIG-*) families. OFF (default): no health/SEL task is serialized to any client for any tenant, whatever the district's approval says — a stored step is served as a neutral placeholder and an answer to it is recorded neutrally (never scored, work kept). ON: the families serve; the sensitive subset (VIG-LIT sensitivity != general, the feelings check-ins) still requires the district's approval in district_settings.feature_overrides.wholeLearnerSensitiveContent — content-asserted payload.districtApproved is never trusted. Flip only after the health/SEL content is signed off.",
+    surface: "ux",
+    riskBand: "high",
+    defaultValue: false,
+  },
+  aacUnreviewedCoreVocabulary: {
+    key: "aacUnreviewedCoreVocabulary",
+    envVar: ENTERPRISE_FLAG_ENV_VARS.aacUnreviewedCoreVocabulary,
+    label: "AAC core words in an unreviewed language (D13 sign-off gate)",
+    description:
+      "family-svc AAC symbol board (DV3). OFF (default): a learner whose board language has a core word set no bilingual speech-language pathologist has reviewed gets the English core set, stored and labelled as English, and the parent is told the board is in English. ON: that learner is served the unreviewed set, marked unreviewed. Leave OFF in staging and production until the bilingual SLP named under D5 signs the set; this flag never marks a set reviewed. AIVO_KILL_AAC_UNREVIEWED_CORE_VOCABULARY turns it off everywhere.",
     surface: "ux",
     riskBand: "high",
     defaultValue: false,

@@ -5,6 +5,7 @@ export type StudioCommunicationSymbol = { id: string; label: string; imageUrl?: 
 const coreGlyphs: Record<string, string> = {
   i: "🙋", you: "🫵", want: "🤲", go: "➡️", more: "➕", stop: "🛑", help: "🆘", like: "❤️",
   yes: "👍", no: "👎", all_done: "🏁", play: "▶️", it: "☝️", that: "👉", what: "❓", feel: "💭",
+  hurt: "🤕", bathroom: "🚻", sick: "🤢", scared: "😨", break: "⏸️", too_loud: "🔇",
 };
 
 /** Preserve the learner's established board order. Append missing core and activity-specific words. */

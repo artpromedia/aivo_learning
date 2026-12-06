@@ -194,9 +194,9 @@ describe("/safety/notice/[reviewId] — recipient", () => {
     expect(html).toContain(esc(notice.nextSteps.emergency));
     expect(html).toContain(esc(notice.counselorLine)); // guardian → how to reach the school counselor
     expect(html).not.toContain(esc(notice.counselorSelfLine));
-    // The same lifelines the learner sees (brain/crisisResources.ts).
-    expect(html).toContain("988 Suicide &amp; Crisis Lifeline");
-    expect(html).toContain("741741");
+    // The verified safety guidance from @aivo/aivo-intelligence-contracts (no unverified numbers).
+    expect(html).toContain("tell an adult near you right now");
+    expect(html).not.toContain("741741");
     // Delivery state, per own row: delivered email + failed sms, and the caller's own contact.
     expect(html).toContain(esc(notice.deliveredVia.replace("{channel}", notice.channel.email)));
     expect(html).toContain(esc(notice.stateFailed.replace("{channel}", notice.channel.sms)));

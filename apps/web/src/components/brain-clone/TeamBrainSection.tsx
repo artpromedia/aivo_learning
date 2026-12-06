@@ -103,6 +103,19 @@ export function TeamBrainSection({
           approves an update — nothing unapproved is used.
         </p>
       )}
+      {s.readingMasteryRecheck?.status === "pending" && (
+        <div
+          role="status"
+          data-testid="team-reading-mastery-recheck-notice"
+          className="mt-2.5 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950"
+        >
+          <div className="font-bold">Reading mastery needs a fresh check</div>
+          <p className="mt-0.5 leading-relaxed text-amber-900">
+            Earlier self-reported reading practice was previously added to reading mastery. Nothing
+            has been removed; the next measured reading activity will clear this automatically.
+          </p>
+        </div>
+      )}
 
       {/* R2 stat cards */}
       {s.stats && (

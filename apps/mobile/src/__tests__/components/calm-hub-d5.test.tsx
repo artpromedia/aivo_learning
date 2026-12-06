@@ -67,11 +67,15 @@ jest.mock("@/lib/learner-analytics", () => {
 });
 
 const mockNotify = jest.fn();
-jest.mock("@/lib/api/learner-notify", () => ({
-  notifyMyAdult: (input: unknown) => mockNotify(input),
-  flushAdultNotifyQueue: jest.fn(async () => ({ sent: 0, kept: 0, dropped: 0 })),
-  pendingAdultNotifies: jest.fn(() => []),
-}));
+jest.mock("@/lib/api/learner-notify", () => {
+  const actual = jest.requireActual("@/lib/api/learner-notify");
+  return {
+    ...actual,
+    notifyMyAdult: (input: unknown) => mockNotify(input),
+    flushAdultNotifyQueue: jest.fn(async () => ({ sent: 0, kept: 0, dropped: 0 })),
+    pendingAdultNotifies: jest.fn(() => []),
+  };
+});
 
 import { Calm } from "@mobile/screens/Calm";
 import { _resetPresentationResolutionState } from "@mobile/presentationResolution";
@@ -224,7 +228,13 @@ test("get my adult: a non-2xx answer is queued, in those words, never 'sent'", a
 });
 
 test("I-need board (3f): eight >=84px cells with words; the red adult cell sends once, immediately, no second gate", async () => {
-  mockNotify.mockResolvedValue({ delivery: "sent", requestId: "n-9", pending: 0, offline: false });
+  mockNotify.mockResolvedValue({
+    delivery: "sent",
+    requestId: "n-9",
+    deliveredTo: [{ role: "teacher", name: "Ms. Alvarez" }],
+    pending: 0,
+    offline: false,
+  });
   mockIntent = { query: { tool: "aac_need" } };
   render(<Calm />);
   await waitFor(() => expect(screen.getByTestId("calm-aac-board")).toBeTruthy(), WAIT);
@@ -244,10 +254,34 @@ test("I-need board (3f): eight >=84px cells with words; the red adult cell sends
   await waitFor(() => expect(mockNotify).toHaveBeenCalledTimes(1), WAIT);
   expect(mockNotify).toHaveBeenCalledWith({ learnerId: "l-1", reason: "get_my_adult" });
   await waitFor(() => expect(screen.getByText("Your adult has the message.")).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("get-my-adult-delivered-to").props.children).toContain(
+    "We told Ms. Alvarez (your teacher).",
+  );
+
+  // AG4: a_break, quiet, and feel_bad send their AdultAlert reasons and show who was told.
+  for (const [needId, reason] of [
+    ["a_break", "break"],
+    ["quiet", "quiet"],
+    ["feel_bad", "i_feel_bad"],
+  ] as const) {
+    fireEvent.press(screen.getByTestId(`calm-need-${needId}`));
+    await waitFor(
+      () => expect(mockNotify).toHaveBeenCalledWith({ learnerId: "l-1", reason }),
+      WAIT,
+    );
+    await waitFor(
+      () =>
+        expect(screen.getByTestId("calm-aac-alert-status").props.children).toContain(
+          "We told Ms. Alvarez (your teacher).",
+        ),
+      WAIT,
+    );
+  }
 
   // A non-adult cell only speaks to the room and claims nothing was sent.
+  const callsBeforeWater = mockNotify.mock.calls.length;
   fireEvent.press(screen.getByTestId("calm-need-water"));
-  expect(mockNotify).toHaveBeenCalledTimes(1);
+  expect(mockNotify).toHaveBeenCalledTimes(callsBeforeWater);
   expect(screen.getByTestId("calm-aac-chosen")).toBeTruthy();
 });
 

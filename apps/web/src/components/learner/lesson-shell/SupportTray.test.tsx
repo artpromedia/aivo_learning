@@ -349,3 +349,36 @@ describe("task-support@v1 readAloud: not_permitted", () => {
     expect(host!.querySelector('[data-testid="lesson-support-read-aloud"]')).not.toBeNull();
   });
 });
+
+describe("AG4 lesson support quick alerts (too_hard / too_loud)", () => {
+  it("sends too_hard and too_loud and shows who was told in plain words", async () => {
+    const onAdultAlert = vi.fn(async (reason: "too_hard" | "too_loud") => ({
+      delivery: "sent" as const,
+      requestId: `req-${reason}`,
+      deliveredTo: [{ role: "teacher" as const, name: "Ms. Alvarez" }],
+      pending: 0,
+      offline: false,
+    }));
+    render({ learnerId: "l-1", onAdultAlert });
+
+    const tooHard = host.querySelector<HTMLButtonElement>('[data-testid="support-alert-too_hard"]')!;
+    const tooLoud = host.querySelector<HTMLButtonElement>('[data-testid="support-alert-too_loud"]')!;
+    expect(tooHard).toBeTruthy();
+    expect(tooLoud).toBeTruthy();
+
+    await act(async () => {
+      tooHard.click();
+      await Promise.resolve();
+    });
+    expect(onAdultAlert).toHaveBeenCalledWith("too_hard");
+    expect(host.querySelector('[data-testid="support-alert-status"]')?.textContent).toContain(
+      "We told Ms. Alvarez (your teacher).",
+    );
+
+    await act(async () => {
+      tooLoud.click();
+      await Promise.resolve();
+    });
+    expect(onAdultAlert).toHaveBeenCalledWith("too_loud");
+  });
+});

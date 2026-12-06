@@ -2699,7 +2699,10 @@ export const learnerNotifySchema = {
     additionalProperties: true,
     properties: {
       learnerId: { type: "string" },
-      reason: { type: "string", enum: ["get_my_adult", "need_help", "pin_help"] },
+      reason: {
+        type: "string",
+        enum: ["get_my_adult", "need_help", "pin_help", "unresponsive", "feel_sick", "break", "too_hard", "too_loud", "i_feel_bad", "quiet"],
+      },
     },
   },
   response: {
@@ -2712,6 +2715,18 @@ export const learnerNotifySchema = {
         accepted: { type: "boolean" },
         reason: { type: "string" },
         urgency: { type: "string" },
+        deliveredTo: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["role"],
+            additionalProperties: false,
+            properties: {
+              role: { type: "string", enum: ["parent", "teacher", "case_manager", "school_contact"] },
+              name: { type: ["string", "null"] },
+            },
+          },
+        },
         createdAt: { type: ["string", "null"] },
       },
     },

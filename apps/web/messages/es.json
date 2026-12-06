@@ -2957,7 +2957,12 @@
           "feelBad": "Me siento mal",
           "getMyAdult": "Llamar a mi adulto",
           "imOkay": "Ya estoy bien"
-        }
+        },
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "adult": {
         "title": "Llamar a mi adulto",
@@ -2975,7 +2980,20 @@
         "failed": "Esto no se envió.",
         "failedSub": "Toca intentar de nuevo, o avisa a una persona adulta cerca de ti.",
         "pending": "{count, plural, one {# mensaje está esperando para enviarse.} other {# mensajes están esperando para enviarse.}}",
-        "alwaysWorks": "Este botón siempre funciona, con o sin conexión."
+        "alwaysWorks": "Este botón siempre funciona, con o sin conexión.",
+        "sentTo": "Avisamos a {recipients}.",
+        "roles": {
+          "parent": "tu familia",
+          "teacher": "tu docente",
+          "supervising_teacher": "tu docente",
+          "case_manager": "tu coordinador",
+          "co_learning_adult": "tu adulto acompañante",
+          "school_contact": "tu escuela",
+          "school_nurse": "enfermería escolar",
+          "designated_reporter": "un adulto de seguridad escolar",
+          "safety_moderator": "el equipo de seguridad",
+          "counselor": "el consejero escolar"
+        }
       }
     },
     "rewards": {
@@ -4098,7 +4116,14 @@
         "anotherWayUnavailable": "Todavía no hay otra forma lista para este paso. Puedes probar una pista o preguntar a {tutor}.",
         "hintUnavailable": "Ya viste todas las pistas para este paso. Puedes preguntar a {tutor} o descansar un rato.",
         "failed": "Eso no se pudo enviar. Inténtalo de nuevo.",
-        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado."
+        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado.",
+        "tooHard": "Esto es muy difícil",
+        "tooLoud": "Hay demasiado ruido",
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "presym": {
         "hearIt": "Escúchalo",
@@ -5600,7 +5625,8 @@
         "queuedNotSeen": "Todavía no se ha enviado. Nadie lo ha visto.",
         "noAdult": "Todavía no hay un adulto configurado en tu cuenta.",
         "failed": "Eso no se envió. Puedes intentarlo de nuevo.",
-        "tryAgain": "Intentar de nuevo"
+        "tryAgain": "Intentar de nuevo",
+        "sentTo": "Avisamos a {recipients}."
       }
     },
     "classwork": {
@@ -6966,7 +6992,9 @@
         "wellEmpty": "Todavía estamos aprendiendo qué funciona mejor para {name}. Los aspectos destacados aparecerán aquí después de algunas sesiones.",
         "tutorMemoriesLink": "Ver lo que recuerdan los tutores",
         "title": "Resumen del aprendizaje de {name}",
-        "purpose": "Una vista de los avances registrados, los objetivos y las preferencias de aprendizaje."
+        "purpose": "Una vista de los avances registrados, los objetivos y las preferencias de aprendizaje.",
+        "readingRecheckTitle": "El dominio de lectura necesita una nueva comprobación",
+        "readingRecheckBody": "Prácticas de lectura autoinformadas anteriores se sumaron al dominio de lectura. No se ha eliminado nada; la próxima actividad de lectura medida actualizará esto automáticamente."
       },
       "progress": {
         "empty": "Aún no hay datos de progreso",
@@ -23516,7 +23544,9 @@
         "sessionsNoTotal": "{done} sesiones trabajadas · próxima revisión {review}",
         "sessionsNoTotalNoReview": "{done} sesiones trabajadas · sin fecha de revisión registrada",
         "feelingsTitle": "Sentimientos recientes",
-        "feelingsEmpty": "Sin registros de sentimientos en los últimos 14 días."
+        "feelingsEmpty": "Sin registros de sentimientos en los últimos 14 días.",
+        "readingRecheckTitle": "El dominio de lectura necesita una nueva comprobación",
+        "readingRecheckBody": "Prácticas de lectura autoinformadas anteriores se sumaron al dominio de lectura. No se ha eliminado nada; la próxima actividad de lectura medida actualizará esto automáticamente."
       },
       "brainCloneWatch": {
         "confHigh": "Confianza alta",

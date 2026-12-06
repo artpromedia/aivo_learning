@@ -137,6 +137,8 @@ describe("resolveEnterpriseFlags", () => {
       parentHomeschoolCurriculum: false,
       // P8 health/SEL release gate: OFF until the content is signed off.
       wholeLearnerHealthSel: false,
+      // DV3 unreviewed AAC core languages: OFF until the bilingual SLP signs (D5, D13).
+      aacUnreviewedCoreVocabulary: false,
     });
   });
 

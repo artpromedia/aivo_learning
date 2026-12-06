@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
+process.env.AAC_SYMBOL_BASE_URL ??= "https://symbols.example.test/mulberry";
 
 async function ctx() {
   const { createDb, learners, aacVocabulary } = await import("@aivo/db");
@@ -146,4 +147,44 @@ test("buildSymbolBoard includes fringe words layered on core", { skip: SKIP }, a
       /* ignore */
     }
   }
+});
+
+test("a Spanish request is served the English board labelled as English until the Spanish set is reviewed (AT1)", { skip: SKIP }, async () => {
+  const { db, aacVocabulary, buildSymbolBoard } = await ctx();
+  const { eq } = await import("drizzle-orm");
+  const ids = await seedLearner(db);
+  try {
+    delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
+    const board = await buildSymbolBoard(db, ids.learner.id, "es");
+    assert.equal(board.locale, "en");
+    assert.deepEqual(
+      { served: board.language.locale, fallback: board.language.fallbackToEnglish, requested: board.language.requestedLocale },
+      { served: "en", fallback: true, requested: "es" },
+    );
+    const rows = await db.select().from(aacVocabulary).where(eq(aacVocabulary.learnerId, ids.learner.id));
+    assert.ok(rows.every((r: any) => r.locale === "en"), "English labels are never stored under es");
+    for (const key of ["hurt", "bathroom", "sick", "scared", "break", "too_loud", "all_done"]) {
+      assert.ok(board.items.some((i) => i.id === key), `safety word ${key} on the board`);
+    }
+
+    process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY = "true";
+    const es = await buildSymbolBoard(db, ids.learner.id, "es-US");
+    assert.equal(es.locale, "es");
+    assert.equal(es.language.reviewStatus, "pending_bilingual_slp_review");
+    assert.ok(es.items.some((i) => i.label === "quiero"));
+  } finally {
+    delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
+    await cleanupLearner(db, ids);
+    try {
+      await (db as any).$client?.end?.({ timeout: 2 });
+    } catch {
+      /* ignore */
+    }
+  }
+});
+
+test("the board follows the communication language, not the instruction language (SL5)", async () => {
+  const { aacBoardLocale } = await import("../src/routes/language-profile.js");
+  assert.equal(aacBoardLocale({ communication: "es", preferred: "en", primary: "en" }), "es");
+  assert.equal(aacBoardLocale({ communication: null, preferred: "en", primary: "es" }), "en");
 });

@@ -41,8 +41,7 @@ import { readFamilyDefaultLocale } from "../lib/learner-instruction-locale.js";
 import { applyCascade, previewCascade, undoCascade } from "../lib/language-cascade.js";
 import { encryptSecret, decryptSecret } from "@aivo/security";
 import { CoughDropSync } from "@aivo/aac-bridge";
-import type { SymbolBoard } from "@aivo/aac-bridge";
-import { buildSymbolBoard } from "../lib/aac-board.js";
+import { buildSymbolBoard, type LearnerSymbolBoard } from "../lib/aac-board.js";
 import {
   languageProfileByLearnerIdSchema,
   getLanguageProfileByLearnerIdSchema,
@@ -50,6 +49,21 @@ import {
   getLanguageProfileByLearnerIdCoughdropSyncStatusSchema,
 } from "./schemas.js";
 import { familyRouteLog } from "../lib/route-log.js";
+
+/** The AAC board locale: the learner's communication axis, inheriting the instruction language. */
+export function aacBoardLocale(
+  profile: { communication?: string | null; preferred?: string | null; primary?: string | null } | undefined,
+): string {
+  const resolved = new EffectiveLanguageResolver({
+    learner: {
+      communicationLocale: (profile?.communication ?? null) as never,
+      instructionalLocale: (profile?.preferred || profile?.primary || null) as never,
+      assessmentLocale: null,
+      curriculumLocale: null,
+    },
+  }).forLearnerCommunication();
+  return String(resolved.locale).slice(0, 16);
+}
 
 export async function registerLanguageProfileRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -763,15 +777,18 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       // language profile; defaults to English when none is set.
       const [profile] = await db
         .select({
+          communication: languageProfiles.communicationLanguage,
           preferred: languageProfiles.preferredInstructionLanguage,
           primary: languageProfiles.primaryLanguage,
         })
         .from(languageProfiles)
         .where(eq(languageProfiles.learnerId, learnerId))
         .limit(1);
-      const locale = (profile?.preferred || profile?.primary || "en").slice(0, 16);
+      // The board follows the child's communication language, not the
+      // instruction language (SL5).
+      const locale = aacBoardLocale(profile);
 
-      let board: SymbolBoard;
+      let board: LearnerSymbolBoard;
       try {
         board = await buildSymbolBoard(db, learnerId, locale);
       } catch (err) {
@@ -816,7 +833,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
           });
         }
 
-        return { status: "ok", syncStatus: syncResult.status, boardId: syncResult.boardId };
+        return { status: "ok", syncStatus: syncResult.status, boardId: syncResult.boardId, boardLanguage: board.language };
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : "Sync failed";
         return reply.status(502).send({ error: "CoughDrop sync failed", detail: msg });
