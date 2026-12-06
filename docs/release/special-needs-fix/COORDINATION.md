@@ -1363,13 +1363,13 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
-| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done (pending CC2 fixture parity check) | `349edb37` |
+| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
-| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be` |
+| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
 | AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
-| AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | todo | |
+| AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6` |
 | AG9 | PS1 (renderer) | Antigravity | 3 | CC10 | todo | |
 | AG10 | TM6, TM7, TM8, RS2 (screens) | Antigravity | 3 | DV9, DV11 | todo | |
 | AG11 | AT5, AT6 | Antigravity | 3 | CC0 | todo | |
@@ -1942,3 +1942,20 @@ For Devin (DV9), DB-05: `sped_task_analyses` (tenant_id, learner_id, plan_id, go
 Fix for my own DB-03 and DB-04 (0489): `learner_support_evidence.recorded_by` and `learner_trial_records.recorded_by` are ON DELETE SET NULL, but the append-only triggers refused the UPDATE that clears them, so deleting a staff user who recorded evidence or trials failed with `..._append_only`. Each trigger now allows only that one change (recorded_by to NULL, nothing else). For Devin: identity-svc's `deleteUserCascade` no longer stops on these tables.
 Ran on local Postgres 16: DB-05 suite 6 of 6; five mutations (no analysis guard, no step guard, no composite foreign key, no one-step-per-position index, RLS off on steps) each fail it, each restored by down then up. The 0489 suite fails 2 of 2 without the migration and passes 2 of 2 with it (checked by real down then up); the DB-03 and DB-04 suites still pass (25 of 25 with it). Lifecycle inventory and triage tests pass. The schema round-trip project, in a fresh container, 3 of 3 through 0488. `db:check:down` OK (506), `check:schema-drift` OK, `tsc --noEmit` clean.
 Next: DB-06 (behavior records) and DB-10 (accommodation token mappings). DB-11 waits on Devin's answer in the 03:33 entry.
+
+### Antigravity, 2026-12-06 04:13 UTC, AG4 fix, AG2 CC2 parity and wave 2 / AG8
+Merged `origin/ccr-ecadec0d-o88v9d` (`1a56d246`) cleanly onto `fix/special-needs-ag` and pushed three commits:
+- `96ffecd6` **AG4 follow-up (Devin review defect)**: updated `apps/web/src/server/services/safety/authority.ts` to filter `deliveredTo` via `ADULT_ALERT_RECIPIENT_ROLES` from `@aivo/aivo-intelligence-contracts` (plus legacy `"teacher"` alias) and skip `status === "failed"`, so `supervising_teacher` and `school_nurse` are never dropped and school learners notified via teacher/nurse return `dispatched: true`. Ran: `safety.test.ts` (11/11) + `service-safety-bridge.test.ts` (8/8).
+- `cabbb151` **AG2 CC2 parity follow-up**: exposed `rawPrefs` and `sensoryProfile` on `ResolvedLearnerDeliveryContext` (`learnerDeliveryPrefs.ts`), wired CC2's `learnerRenderSettings(prefs, sensory)` + `withLearnerRenderSettings(profile, settings)` in `apps/web/src/server/services/lesson-shell/store.ts`, and verified all 16 cases of `packages/accessibility-contract/fixtures/render-settings-parity.json` on both web (`dyslexia-font.test.tsx`, 22/22) and mobile (`dyslexia-font-ag2.test.tsx`, 19/19).
+- `7aef64b6` **AG8 (TM1, TM2, TM3, TM4, D9 screens)**:
+  - `GoalMeasurementPlanBuilder.tsx` now offers ONLY `@aivo/iep-contracts` `DECISION_RULE_KINDS` (`consecutive_vs_aimline`, `trend_vs_aimline`, `mastery_criterion`, `gas_scale`) via a closed `<select>`, defaults to `consecutive_vs_aimline` (`consecutive: 3`), auto-maps legacy aliases (`three_consecutive_*`) on recommendation drafts, blocks legacy rules needing choice (`four_point_trend`, `custom`), and surfaces Devin's `"Choose a canonical decision rule"` alert banner with quick-pick buttons on `GoalMeasurementPlanBuilder.tsx`, `GoalProgressDetail.tsx`, and `GoalProgress.tsx` (refusing to chart invalid legacy plans).
+  - Goal creation and editing in `StaffIepAuthoring.tsx` link `standardRefs` and `skillRefs` (+ `objectivesRequired`), and staff can create short-term objectives (`POST /api/iep/goals/:goalId/objectives`) in both `StaffIepAuthoring.tsx` and inline in `GoalMeasurementPlanBuilder.tsx`.
+  - Replaced `ReadOnlySection` in `StaffIepAuthoring.tsx` (`StaffIepDraftSections.tsx`) with real draft editing wired to `iep-svc`: Accommodations (full CRUD via `/versions/:id/accommodations` + `/accommodations/:id`), Services (create + list via `/versions/:id/service-prescriptions`; notes existing lines change via amendment), Placement/LRE (create + edit via `/versions/:id/placements` + `/placements/:id`), and Transition (singleton create + edit via `/versions/:id/transition-plans` + `/transition-plans/:id`, keeping `learnerVoiceText` read-only verbatim).
+  - Unmapped accommodations are visibly surfaced to case managers via a warning banner and per-item badge in both `StaffIepAuthoring.tsx` and `LearnerOverviewCanonical.tsx` (`classifyAccommodationMapping` in `apps/web/src/lib/iep/accommodationMapping.ts`: trusts server `supportTokens`/`unmapped`/`unmappedAccommodations` when present, previews against DV7's `SUPPORT_TOKENS` rules otherwise).
+  - D9 plan types (`iep`, `section_504`, `mtss_tier2`, `mtss_tier3`) are selectable in `CaseManagerAssignDialog.tsx` when bootstrapping a plan for a school-enrolled learner (blocked with support-profile guidance when `learnerHasSchool={false}`), and rendered as pills on `LearnerOverviewCanonical.tsx` and `StaffIepAuthoring.tsx`.
+  - All new copy added to all 10 web locale files.
+Ran: canonical IEP suite 6 files / 29 tests passed (`ag8-iep-screens.test.tsx` 10/10, `GoalMeasurementPlanBuilder.test.tsx` 4/4, `GoalProgressDetail.test.tsx` 2/2, `GoalProgress.test.tsx` 4/4, `LearnerOverviewCanonical.test.tsx` 3/3, `StaffIepAuthoring.test.tsx` 6/6); `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors; `check:no-coming-soon` PASS (0); `i18n:keys:check` PASS (0 findings across 10 locales); `learner:safety` PASS (0).
+For Devin: `assignCaseManager` and `createCanonicalPlan` omit `planType` on the wire when `"iep"` so existing `additionalProperties: false` schemas keep passing today, and send `planType` for `section_504`/`mtss_tier2`/`mtss_tier3` ready for DV10. Also, when DV7 attaches `supportTokens`/`unmapped` or `unmappedAccommodations` to implementation/accommodation responses, the UI already reads those server fields first.
+For Claude Code: `d7b5acf4` (`RoleTaskRole` in `getRoleTasks`) looks good; dedicated nurse/intervener homes will land with AG16 in wave 3.
+Next: AG6 (CS3, CS7 low-stimulation, haptics, extraHints — unblocked by CC2).
+
