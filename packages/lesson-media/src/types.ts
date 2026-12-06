@@ -398,6 +398,14 @@ export interface TranscriptBlock {
  * (the ready stage renders byte-identical to a build without the feature).
  * The server owns every field; clients never mutate a descriptor.
  */
+export type ExplainerOfferFallbackReason =
+  | "overview_not_applicable"
+  | "overview_unavailable"
+  | "overview_render_pending"
+  | "overview_render_unavailable"
+  | "pacing_support"
+  | "presentation_preference";
+
 export interface LessonExplainerDescriptor {
   schemaVersion: ExplainerSchemaVersion;
   /** Opaque asset id — never enumerable, never a storage reference. */
@@ -442,6 +450,11 @@ export interface LessonExplainerDescriptor {
   /** Effective playback mode (e.g. storyboard_client_tts after render timeout). */
   playbackMode?: ExplainerPlaybackMode;
   staleReason?: "lesson_updated" | "profile_updated";
+  /** The existing descriptor is the short preview. The full overview is additive. */
+  overview?: ExpandedExplainerDescriptor;
+  firstOffer?: "overview" | "preview";
+  firstOfferReason?: ExplainerOfferFallbackReason;
+  presentationPace?: "standard" | "slower";
 }
 
 /**

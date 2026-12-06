@@ -287,6 +287,9 @@ test("CC2/P21/P24: a 240-second sectioned overview renders inside the scaled dea
   const fam = await seedFamily();
   const r = await prepare(fam);
   assert.equal(r.body.status, "ready");
+  assert.equal(r.body.explainer.firstOffer, "preview");
+  assert.equal(r.body.explainer.firstOfferReason, "overview_render_pending");
+  assert.equal(r.body.explainer.overview.status, "ready", "the overview storyboard is already available");
   const sessionId = r.body.sessionId;
   const shell = await sessionShell(sessionId);
   assert.equal(shell.templateId, "nova.comparing-fractions.v1", "fixture expects the comparing-fractions lesson");
@@ -363,6 +366,9 @@ test("CC2/P21/P24: a 240-second sectioned overview renders inside the scaled dea
     assert.equal(await workOnce({ jobTimeoutMs: 50, renderOptions: { narrationProvider } }), "ready");
     const g = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer/expanded?purpose=preview`);
     assert.equal(g.body.expanded.render.status, "ready");
+    const offer = await call(fam, "GET", `/api/learning/lesson-shell/${sessionId}/explainer`);
+    assert.equal(offer.body.explainer.firstOffer, "overview");
+    assert.equal(offer.body.explainer.overview.explainerId, ex.explainerId);
     assert.equal(g.body.expanded.durationSec, 240);
     const mp4 = g.body.expanded.media.find((m: any) => m.kind === "mp4");
     assert.ok(Math.abs(mp4.durationMs - durationMs) <= 400, `encoded ${mp4.durationMs}ms`);

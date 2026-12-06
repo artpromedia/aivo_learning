@@ -39,7 +39,7 @@ import { ensureExpandedExplanation, getExpandedExplanation } from "../services/l
 import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
 import { defaultExplainerMediaStorage } from "../services/explainer-media-storage.js";
 import { requiredKeysOf } from "../services/support-delivery.js";
-import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
+import { applyExpandedExplanationExposure, shellOf } from "./lesson-shell.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
@@ -146,25 +146,8 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     // item it narrates is guided practice from now on (P24), durable across
     // resume, replay and devices — skipping the video cannot undo it.
     const narrated = expanded.status === "ready" ? expanded.narratedStepIds ?? [] : [];
-    if (narrated.length > 0) {
-      await withLockedShell(db, sessionId, async (tx, locked, current) => {
-        if (!locked || !current) return;
-        const ledger = current.state.adaptive ?? { planVersion: 0, exposedItemIds: [], items: {}, reteachesInSession: 0, lastAction: null };
-        const exposed = [...new Set([...ledger.exposedItemIds, ...narrated])];
-        if (exposed.length !== ledger.exposedItemIds.length) {
-          await saveShell(tx, sessionId, locked, { ...current, state: { ...current.state, adaptive: { ...ledger, exposedItemIds: exposed } } });
-        }
-        await tx
-          .update(lessonSessionExplanationRequests)
-          .set({ exposureAppliedAt: new Date() })
-          .where(
-            and(
-              eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
-              eq(lessonSessionExplanationRequests.purpose, purpose),
-              eq(lessonSessionExplanationRequests.focusStepId, focusStepId ?? ""),
-            ),
-          );
-      });
+    if (!(await applyExpandedExplanationExposure(db, sessionId, expanded, focusStepId))) {
+      return reply.code(409).send({ error: "explanation_changed", code: "explanation_changed" });
     }
     await emitLessonAudit({
       db, request, eventType: "LESSON_EXPLANATION_REQUESTED", tenantId: access.tenantId, learnerId: row.learnerId, sessionId,

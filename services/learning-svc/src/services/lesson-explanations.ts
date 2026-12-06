@@ -19,7 +19,7 @@
  */
 import { createHash } from "node:crypto";
 import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { lessonExplainerAssets, lessonSessionExplanationRequests } from "@aivo/db";
 import {
   canonicalCacheKeyInput,
@@ -223,6 +223,8 @@ async function upsertRequest(
   values: { format: string; status: string; reasonCode: string | null; assetId: string | null; narratedStepIds: string[] },
 ) {
   const focus = args.focusStepId ?? "";
+  const bindingChanged = sql`${lessonSessionExplanationRequests.assetId} IS DISTINCT FROM excluded.asset_id
+    OR ${lessonSessionExplanationRequests.lessonContentHash} IS DISTINCT FROM excluded.lesson_content_hash`;
   await db
     .insert(lessonSessionExplanationRequests)
     .values({
@@ -248,6 +250,11 @@ async function upsertRequest(
         assetId: values.assetId,
         lessonContentHash: args.lessonContentHash,
         narratedStepIds: values.narratedStepIds,
+        playbackState: sql`CASE WHEN ${bindingChanged} THEN 'not_started' ELSE ${lessonSessionExplanationRequests.playbackState} END`,
+        progressMs: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.progressMs} END`,
+        completedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.completedAt} END`,
+        skippedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.skippedAt} END`,
+        exposureAppliedAt: sql`CASE WHEN ${bindingChanged} THEN NULL ELSE ${lessonSessionExplanationRequests.exposureAppliedAt} END`,
         updatedAt: new Date(),
       },
     });
@@ -257,6 +264,7 @@ async function upsertRequest(
     .where(
       and(
         eq(lessonSessionExplanationRequests.lessonSessionId, args.lessonSessionId),
+        eq(lessonSessionExplanationRequests.tenantId, args.tenantId),
         eq(lessonSessionExplanationRequests.purpose, args.purpose),
         eq(lessonSessionExplanationRequests.focusStepId, focus),
       ),
@@ -415,6 +423,7 @@ export async function getExpandedExplanation(
     .where(
       and(
         eq(lessonSessionExplanationRequests.lessonSessionId, args.lessonSessionId),
+        eq(lessonSessionExplanationRequests.tenantId, args.tenantId),
         eq(lessonSessionExplanationRequests.purpose, args.purpose),
         eq(lessonSessionExplanationRequests.focusStepId, args.focusStepId ?? ""),
       ),
@@ -434,10 +443,14 @@ export async function getExpandedExplanation(
   }
   const [asset] = await db.select().from(lessonExplainerAssets).where(eq(lessonExplainerAssets.id, row.assetId));
   const parsed = asset && asset.status === "active" ? expandedExplainerScriptSchema.safeParse(asset.storyboard) : null;
-  if (!asset || !parsed?.success) {
+  if (!asset || !parsed?.success || asset.lessonContentHash !== row.lessonContentHash
+      || (asset.contentScope !== "global" && asset.contentScope !== `tenant:${args.tenantId}`)) {
     return { ...base, lessonTemplateId: asset?.lessonTemplateId ?? "", lessonVersion: asset?.lessonVersion ?? 0, status: "unavailable", reasonCode: "asset_retired" };
   }
   const script = parsed.data;
+  if (script.narratedStepIds.length > 0 && !row.exposureAppliedAt) {
+    return { ...base, lessonTemplateId: asset.lessonTemplateId, lessonVersion: asset.lessonVersion, status: "unavailable", reasonCode: "exposure_pending" };
+  }
   const media = await renderInfoFor(db, { lessonSessionId: args.lessonSessionId, assetId: asset.id, tenantId: args.tenantId, request: false, env: args.env });
   let extensionReview: "reviewed" | "draft_pending_review" | null = null;
   if (asset.extensionId) {

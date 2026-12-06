@@ -68,6 +68,7 @@ import {
   lessonSessionSummaries,
   lessonShellPlanRevisions,
   lessonSessionExplainers,
+  lessonSessionExplanationRequests,
   lessonPreparationRequests,
   idempotencyKeys,
   adaptiveMasteryEvidence,
@@ -524,8 +525,18 @@ import {
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
 import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
 import { learnerEnrolledCourses } from "../services/course-enrollment.js";
-import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
-import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
+import {
+  explainerEventRequestSchema,
+  type ExpandedExplainerDescriptor,
+  type LessonExplainerDescriptor,
+} from "@aivo/lesson-media";
+import {
+  ensureExpandedExplanation,
+  getExpandedExplanation,
+  recordExpandedExplanationEvent,
+  renderInfoFor,
+} from "../services/lesson-explanations.js";
+import { lessonExplainerOffer } from "../services/lesson-explainer-offer.js";
 import {
   LESSON_GENERATION_PAUSED_CODE,
   LESSON_GENERATION_PAUSED_REASON,
@@ -985,6 +996,7 @@ interface LockedSessionRow {
   learnerId: string;
   status: string;
   sessionData: unknown;
+  contentHash?: string | null;
   /** The serve's provenance, incl. `languageContext` (read by K-T3 answer locale). */
   qualityGateResult?: unknown;
 }
@@ -1012,6 +1024,62 @@ export async function withLockedShell<T>(
     const [locked] = await tx.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId)).for("update");
     return fn(tx, (locked as LockedSessionRow | undefined) ?? null, locked ? shellOf(locked) : null);
   });
+}
+
+/** Record worked-example exposure before returning the bound script. */
+export async function applyExpandedExplanationExposure(
+  db: any,
+  sessionId: string,
+  expanded: ExpandedExplainerDescriptor,
+  focusStepId: string | null = null,
+): Promise<boolean> {
+  const narrated = expanded.narratedStepIds ?? [];
+  if (expanded.status !== "ready" || narrated.length === 0) return true;
+  return withLockedShell(db, sessionId, async (tx, locked, current) => {
+    if (!locked || !current || locked.contentHash !== expanded.contentHash || !expanded.explainerId) return false;
+    const stamped = await tx
+      .update(lessonSessionExplanationRequests)
+      .set({ exposureAppliedAt: new Date() })
+      .where(and(
+        eq(lessonSessionExplanationRequests.lessonSessionId, sessionId),
+        eq(lessonSessionExplanationRequests.purpose, expanded.purpose),
+        eq(lessonSessionExplanationRequests.focusStepId, focusStepId ?? ""),
+        eq(lessonSessionExplanationRequests.assetId, expanded.explainerId),
+        eq(lessonSessionExplanationRequests.lessonContentHash, expanded.contentHash),
+      ))
+      .returning({ id: lessonSessionExplanationRequests.id });
+    if (stamped.length === 0) return false;
+
+    const ledger = current.state.adaptive ?? { planVersion: 0, exposedItemIds: [], items: {}, reteachesInSession: 0, lastAction: null };
+    const exposedItemIds = [...new Set([...ledger.exposedItemIds, ...narrated])];
+    if (exposedItemIds.length !== ledger.exposedItemIds.length) {
+      await saveShell(tx, sessionId, locked, { ...current, state: { ...current.state, adaptive: { ...ledger, exposedItemIds } } });
+    }
+    return true;
+  });
+}
+
+async function readWelcomeExplainer(
+  db: any,
+  input: {
+    lessonSessionId: string;
+    tenantId: string;
+    visualsFirst: boolean;
+    pacingSupport: boolean;
+  },
+): Promise<LessonExplainerDescriptor | null> {
+  const preview = await getExplainerForSession(db, input);
+  if (preview?.status !== "ready") return preview;
+  const readyPreview = { ...preview, ...(await renderInfoFor(db, {
+    lessonSessionId: input.lessonSessionId, assetId: preview.explainerId, tenantId: input.tenantId, request: false,
+  })) };
+  try {
+    const overview = await getExpandedExplanation(db, { ...input, purpose: "preview", focusStepId: null });
+    return lessonExplainerOffer(readyPreview, overview, input);
+  } catch (err) {
+    learningRouteLog.logger.warn({ event: "lesson_overview.fetch_failed", err }, "overview unavailable on read");
+    return lessonExplainerOffer(readyPreview, null, input);
+  }
 }
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -3267,13 +3335,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         let resumedExplainer: LessonExplainerDescriptor | null = null;
         if (await lessonExplainersEnabledForTenant(db, tenantId)) {
           try {
-            resumedExplainer = await getExplainerForSession(db, {
+            resumedExplainer = await readWelcomeExplainer(db, {
               lessonSessionId: row.id,
+              tenantId,
               visualsFirst: Boolean(resumed.renderProfile?.visualsFirst),
+              pacingSupport: resumed.adaptation.pacing === "slow" || Boolean(resumed.renderProfile?.chunking),
             });
-            if (resumedExplainer?.status === "ready") {
-              resumedExplainer = { ...resumedExplainer, ...(await renderInfoFor(db, { lessonSessionId: row.id, assetId: resumedExplainer.explainerId, tenantId, request: false })) };
-            }
           } catch (err) {
             learningRouteLog.logger.warn({ event: "lesson_explainer.resume_fetch_failed", err }, "explainer fetch failed on resume (non-fatal)");
           }
@@ -6989,7 +7056,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "lesson served without a content hash; explainer skipped (exact binding required)",
           );
         } else {
-          explainer = await ensureExplainerForSession(db, {
+          const previewInput = {
             tenantId,
             learnerId,
             lessonSessionId: session.id,
@@ -7007,11 +7074,33 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
             accessibility: { audioDescriptionPreferred },
             log: learningRouteLog.logger,
-          });
+          };
+          explainer = await ensureExplainerForSession(db, previewInput);
           // Video mode: request the shared render (async; the lesson never
           // waits) and report its honest state beside the storyboard.
           if (explainer?.status === "ready") {
-            explainer = { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: session.id, assetId: explainer.explainerId, tenantId, request: true })) };
+            const preview = { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: session.id, assetId: explainer.explainerId, tenantId, request: true })) };
+            let overview: ExpandedExplainerDescriptor | null = null;
+            try {
+              if (/^en(?:-|$)/i.test(servedContentLocale)) {
+                const scope = instructionContract?.sources.authorizationScope;
+                overview = await ensureExpandedExplanation(db, {
+                  ...previewInput,
+                  purpose: "preview",
+                  focusStepId: null,
+                  alreadyExposedStepIds: [],
+                  contentScope: scope === "tenant" ? `tenant:${tenantId}` : "global",
+                  audioDescriptionPreferred,
+                });
+                if (!(await applyExpandedExplanationExposure(db, session.id, overview))) overview = null;
+              }
+            } catch (err) {
+              learningRouteLog.logger.warn({ event: "lesson_overview.prepare_failed", err }, "overview unavailable on prepare");
+              overview = null;
+            }
+            explainer = lessonExplainerOffer(preview, overview, {
+              pacingSupport: adaptation.pacing === "slow" || Boolean(servedRenderProfile.chunking),
+            });
           }
         }
       } catch (err) {
@@ -9667,14 +9756,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!(await lessonExplainersEnabledForTenant(db, access.tenantId))) return { explainer: null };
     const shellData = shellOf(row);
     try {
-      const explainer = await getExplainerForSession(db, {
+      const explainer = await readWelcomeExplainer(db, {
         lessonSessionId: sessionId,
+        tenantId: access.tenantId,
         visualsFirst: Boolean(shellData?.renderProfile?.visualsFirst),
+        pacingSupport: shellData?.adaptation.pacing === "slow" || Boolean(shellData?.renderProfile?.chunking),
       });
-      // Encoded media (video mode): current render state; never a fabricated rendition.
-      if (explainer?.status === "ready") {
-        return { explainer: { ...explainer, ...(await renderInfoFor(db, { lessonSessionId: sessionId, assetId: explainer.explainerId, tenantId: access.tenantId, request: false })) } };
-      }
       return { explainer };
     } catch (err) {
       learningRouteLog.logger.warn({ event: "lesson_explainer.fetch_failed", err }, "explainer fetch failed (non-fatal)");
