@@ -144,6 +144,8 @@ export interface MasteryMovement {
   deliveryBand?: string;
   before: number;
   after: number;
+  /** Confidence of the recorded per-skill evidence, when available. */
+  confidence?: number;
   /**
    * GEN-ED Curriculum Alignment (ADR 0013): the PUBLISHED curriculum this
    * evidence was earned against, when the session was curriculum-synced.
@@ -190,6 +192,7 @@ export function buildMasterySignals(movements: MasteryMovement[]): Array<{
         ...(m.skillGradeBand ? { skillGradeBand: m.skillGradeBand } : {}),
         before: m.before,
         after: m.after,
+        ...masteryConfidenceMetadata(m.confidence),
         levelBefore: masteryLevelFromScore(m.before, gradeCtx),
         levelAfter: masteryLevelFromScore(m.after, gradeCtx),
         ...(m.curriculumVersionId ? { curriculumVersionId: m.curriculumVersionId } : {}),
@@ -216,8 +219,16 @@ export interface MasterySnapshot {
   skillId: string;
   /** Current mastery score 0..1. */
   score: number;
+  /** Confidence attached to the completed session that supplied this score. */
+  confidence?: number;
   /** WS1.4: Grade band of the snapshot skill (from the skill graph). */
   skillGradeBand?: string;
+}
+
+function masteryConfidenceMetadata(confidence: number | undefined): { confidence?: number } {
+  return typeof confidence === "number" && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1
+    ? { confidence }
+    : {};
 }
 
 export function buildSnapshotSignals(
@@ -248,6 +259,7 @@ export function buildSnapshotSignals(
         ...(s.skillGradeBand ? { skillGradeBand: s.skillGradeBand } : {}),
         before: s.score,
         after: s.score,
+        ...masteryConfidenceMetadata(s.confidence),
         levelBefore: masteryLevelFromScore(s.score, gradeCtx),
         levelAfter: masteryLevelFromScore(s.score, gradeCtx),
       },

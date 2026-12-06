@@ -88,7 +88,7 @@ AIVO_DV6_REVISION="$(jq -er '.revision' "$AIVO_DV6_CANDIDATE")"
 AIVO_DV6_RESULT="$AIVO_DV6_PRIVATE_DIR/${AIVO_DV6_SLUG}.acquire.json"
 (
   set -euo pipefail
-  set -o noclobbe
+  set -o noclobber
   python3 ml/scripts/acquire_base_model.py acquire \
     --candidate "$AIVO_DV6_CANDIDATE" --revision "$AIVO_DV6_REVISION" \
     --cache-root "$AIVO_DV6_CACHE_ROOT" --approvals-dir "$AIVO_DV6_APPROVALS_DIR" \
@@ -113,7 +113,7 @@ Capture the publisher LICENSE and NOTICE where they exist. The Wan and LightX2V 
 
 ## DV7 and DV8 — Provision and qualify
 
-The local review branch now includes a [video provisioning review template](../../../infra/runpod/templates/README.md), a separate video Dockerfile and a [hidden-input acquisition session script](../../../infra/runpod/scripts/video_acquire_session.py). These are preparation only: the reviewed CUDA lock, signed image, CPU fetch lane, verification-key exposure design and real GPU qualification remain blocked. No paid resources or production bindings have been created. Use the template's `runtimeKind: video` path rather than the text release-target compiler.
+The local review branch includes a [video provisioning review template](../../../infra/runpod/templates/README.md), a separate video Dockerfile and a [hidden-input acquisition session script](../../../infra/runpod/scripts/video_acquire_session.py). These are preparation only: a signed image, CPU fetch lane and real GPU qualification remain pending. No production bindings have been created. Use the template's `runtimeKind: video` path rather than the text release-target compiler.
 
 Local preparation verification on `fix/lesson-video-runpod-provisioning`, based on source tag `lesson-video-runpod-dev-2026-12-06` at `6c646e210d0add6aafbb0054952e45c622ab7e49`: all eight live metadata rechecks passed (374,821,082,562 declared bytes); 454 focused runtime, provider, storage, identity and funded-operation tests passed, with one FFmpeg-dependent case skipped. Python lint and five changed modules' type checks passed. The text compiler retains five type errors also reproduced on pristine source; no new compiler type errors were introduced. The default text release gate passed and unresolved video templates explicitly refused verification. The image has not been built or GPU-qualified. The resident supervisor and existing-model regional volume were checked read-only; no resources were created, stopped or deleted.
 

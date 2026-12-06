@@ -21,8 +21,8 @@
  * Transfer trials are not emitted for Studio: they score a cross-domain
  * bridge planned at Shell prepare, and a Studio session has no such plan.
  */
-import { and, desc, eq, ne } from "drizzle-orm";
-import { learnerProfiles, learners, lessonSessions, lessonSessionSummaries } from "@aivo/db";
+import { and, desc, eq, inArray, ne } from "drizzle-orm";
+import { adaptiveMasteryEvidence, learnerProfiles, learners, lessonSessions, lessonSessionSummaries } from "@aivo/db";
 import { getTutorShell, sessionSummarySchema } from "@aivo/lesson-shell";
 import { deriveCompletionId } from "@aivo/tutor-surface-protocol";
 import { alignmentWithGovernedPlacements } from "./adaptive-lesson-planner.js";
@@ -33,6 +33,7 @@ import {
   emitLessonCompletedEvent,
   emitMasteryObservations,
   emitMasterySignals,
+  profileRecommendationsV2Enabled,
   type LessonCompletedEventPayload,
   type MasteryMovement,
   type MasterySnapshot,
@@ -51,6 +52,56 @@ interface LogLike {
 interface LearnerFacts {
   gradeLevel?: string | null;
   curriculumAlignment?: unknown;
+}
+
+function evidenceKey(sessionId: string, skillId: string): string {
+  return `${sessionId}:${skillId}`;
+}
+
+async function recommendationEvidenceConfidence(
+  db: DbLike,
+  scope: { tenantId: string; learnerId: string; subjectKey?: string },
+  sessionIds: string[],
+): Promise<Map<string, number | undefined>> {
+  const confidence = new Map<string, number | undefined>();
+  if (!scope.subjectKey || sessionIds.length === 0) return confidence;
+
+  const table = adaptiveMasteryEvidence;
+  const rows = await db.select({
+    sessionId: table.lessonSessionId, skillId: table.skillId, confidence: table.confidence,
+    attempted: table.attempted, correct: table.correct, hintsUsed: table.hintsUsed,
+    supportLevel: table.supportLevel, outcome: table.outcome,
+  }).from(table).where(and(
+    eq(table.tenantId, scope.tenantId), eq(table.learnerId, scope.learnerId),
+    eq(table.subjectKey, scope.subjectKey), inArray(table.lessonSessionId, sessionIds),
+  )).orderBy(desc(table.createdAt), desc(table.id));
+
+  for (const row of rows) {
+    const key = evidenceKey(row.sessionId, row.skillId);
+    if (confidence.has(key)) continue;
+    // The newest evidence wins, including a supported or otherwise
+    // ineligible result. Scaffolding above rung 1 and hints do not qualify.
+    const independent = row.supportLevel <= 1 && row.hintsUsed === 0 && row.attempted > 0 && row.correct > 0 &&
+      (row.outcome === "mastered_independent" || row.outcome === "emerging" || row.outcome === "prerequisite_gap");
+    confidence.set(key, independent ? row.confidence : undefined);
+  }
+  return confidence;
+}
+
+/** Enqueue the lesson's signals after its scored evidence is durable in the same transaction. */
+export async function emitCompletionMasterySignals(
+  input: Parameters<typeof emitMasterySignals>[0] & { sessionId: string },
+): Promise<void> {
+  if (!profileRecommendationsV2Enabled() || input.movements.length === 0) return;
+  const confidence = await recommendationEvidenceConfidence(input.db, {
+    tenantId: input.tenantId, learnerId: input.learnerId, subjectKey: input.movements[0]?.subjectKey,
+  }, [input.sessionId]);
+  await emitMasterySignals({
+    ...input,
+    movements: input.movements.map((movement) => ({
+      ...movement, confidence: confidence.get(evidenceKey(input.sessionId, movement.skillId)),
+    })),
+  });
 }
 
 /* --------------------------- Shared derivation ---------------------------- */
@@ -95,16 +146,17 @@ export async function deriveRecommendationSignalContext(
   // WS5 (R07): snapshots carry each skill's CURRENT evidence (the
   // canonical per-skill state's latest observation), never its
   // best-ever score — a credible regression lowers the snapshot.
-  const pastSessions = await db
-    .select({ masteryAfter: lessonSessions.masteryAfter, completedAt: lessonSessions.completedAt })
+  const pastSessions: Array<{ id: string; masteryAfter: unknown; completedAt: Date | null }> = await db
+    .select({ id: lessonSessions.id, masteryAfter: lessonSessions.masteryAfter, completedAt: lessonSessions.completedAt })
     .from(lessonSessions)
     .where(and(
+      eq(lessonSessions.tenantId, input.tenantId),
       eq(lessonSessions.learnerId, input.learnerId),
       eq(lessonSessions.tutorSku, input.tutorSku),
       eq(lessonSessions.status, "COMPLETED"),
       ...(input.excludeSessionId ? [ne(lessonSessions.id, input.excludeSessionId)] : []),
     ))
-    .orderBy(desc(lessonSessions.completedAt))
+    .orderBy(desc(lessonSessions.completedAt), desc(lessonSessions.id))
     .limit(25);
   const pastEvidence = deriveSkillEvidenceState(
     pastSessions as Array<{ masteryAfter: unknown; completedAt: Date | string | null }>,
@@ -130,18 +182,30 @@ export async function deriveRecommendationSignalContext(
     const band = subjectGraphBandById.get(sm.skillId);
     if (band) sm.skillGradeBand = band;
   }
-  const snapshots = [...snapshotScoresFrom(pastEvidence).entries()]
+  const peers = [...snapshotScoresFrom(pastEvidence).entries()]
     .filter(
       ([skill, score]) =>
         subjectGraphIds.has(skill) && !input.sessionSkills.has(skill) && score / 100 >= 0.65,
     )
-    .map(([skillId, score]) => ({
+    .map(([skillId, score]) => {
+      const latestAt = pastEvidence.get(skillId)?.latestAt;
+      const scoreSession = pastSessions.find(({ completedAt, masteryAfter }) => {
+        const observed = (masteryAfter as Record<string, unknown> | null)?.[skillId];
+        return completedAt?.toISOString() === latestAt && typeof observed === "number" && Number.isFinite(observed);
+      });
+      return { skillId, score, sessionId: scoreSession?.id };
+    });
+  const peerConfidence = await recommendationEvidenceConfidence(db, input,
+    [...new Set(peers.flatMap(({ sessionId }) => sessionId ? [sessionId] : []))],
+  );
+  const snapshots = peers.map(({ skillId, score, sessionId }) => ({
       skillId,
       score: Math.min(1, score / 100),
+      ...(sessionId ? { confidence: peerConfidence.get(evidenceKey(sessionId, skillId)) } : {}),
       ...(subjectGraphBandById.has(skillId)
         ? { skillGradeBand: subjectGraphBandById.get(skillId) }
         : {}),
-    }));
+  }));
 
   const rawAlignmentNow = (input.learner?.curriculumAlignment ?? {}) as Record<string, unknown>;
   // WS1.5: Read the SAME governed placement overlay the planner uses
@@ -473,7 +537,7 @@ export async function applyStudioCompletionEffects(
   }
 
   if (graphEvidence && wants("signals") && input.context) {
-    await emitMasterySignals({
+    await emitCompletionMasterySignals({
       db: tx,
       tenantId: session.tenantId,
       learnerId: session.learnerId,

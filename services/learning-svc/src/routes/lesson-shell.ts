@@ -346,7 +346,6 @@ import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitte
 import {
   deliverLessonCompletedNow,
   emitLessonCompletedEvent,
-  emitMasterySignals,
   emitMasteryObservations,
   type LessonCompletedEventPayload,
   type MasteryMovement,
@@ -490,7 +489,7 @@ import {
   generationCurrentMastery,
   masteredSkillIdsFrom,
 } from "../services/skill-evidence-state.js";
-import { deriveRecommendationSignalContext, rewardBandsFor } from "../services/lesson-completion-effects.js";
+import { deriveRecommendationSignalContext, emitCompletionMasterySignals, rewardBandsFor } from "../services/lesson-completion-effects.js";
 import { loadBaselinePrerequisiteEvidence } from "../services/baseline-skill-evidence.js";
 import { PROGRESSION_POLICY } from "@aivo/pedagogy";
 import {
@@ -10704,30 +10703,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
         learningRouteLog.logger.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length, practiceOnly: evidenceKeying.practiceOnly }, "mastery/progress persisted from lesson session");
 
-        // Durable evidence hops (ADR 0011): both emitters enqueue
-        // transactional-outbox rows in THIS tx — the drain worker delivers
-        // with service auth + response inspection + bounded retry. An
-        // enqueue failure aborts the claim, so a retry re-runs everything
-        // instead of silently losing the signals.
-        at("mastery_signals");
-        // BX01: practice_only sessions emit no level movement signals — the
-        // graph-keyed movements above are the signal; nothing here invents
-        // one from a display code. B11: nor does a session with no
-        // INDEPENDENT evidence — the subject-movement fallback below is
-        // reached only when at least one independent outcome exists
-        // (completion-reconciler expectedOutboxKeys mirrors this gate).
-        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0) await emitMasterySignals({
-          db: tx,
-          tenantId: row.tenantId,
-          learnerId: row.learnerId,
-          sessionId,
-          movements:
-            signalMovements.length > 0
-              ? signalMovements
-              : movements.map((m) => ({ ...m, subjectKey })),
-          snapshots,
-          currentProfile: rampCurrentProfile,
-        });
         at("mastery_observations");
         // B11: observations need GRADED steps (guided ones ride as
         // `supported`); with none, the emitter would degrade to one
@@ -10916,6 +10891,23 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           at("plan_closure");
           await completeAdaptiveLessonPlan(tx, { lessonSessionId: sessionId, scaffoldEnd: endRung });
         }
+
+        // Capture the scored evidence from this completion before enqueuing
+        // its recommendation signals. A rollback keeps both writes together.
+        // Practice-only or wholly guided work supplies no level evidence.
+        at("mastery_signals");
+        if (!suppressAcademicSettlement && !evidenceKeying.practiceOnly && independent.length > 0) await emitCompletionMasterySignals({
+          db: tx,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          sessionId,
+          movements:
+            signalMovements.length > 0
+              ? signalMovements
+              : movements.map((m) => ({ ...m, subjectKey })),
+          snapshots,
+          currentProfile: rampCurrentProfile,
+        });
 
         // BX02 item 5: a completed placement probe writes the subject's
         // starting band (coarse, source-labelled placement_probe; see
