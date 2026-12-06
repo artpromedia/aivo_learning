@@ -767,3 +767,39 @@ describe("renderPedagogyContext", () => {
     assert.ok(block!.includes("Session objective:"));
   });
 });
+
+describe("Activity.scoring on outcomes (CC6, DV5)", () => {
+  it("an observational activity yields no accuracy figure and no mastery from accuracy", () => {
+    const plan = makePlan();
+    const pack = objectiveFixturePack();
+    const seg = plan.segments.find((s) => s.phase === "independent_practice")!;
+    const ref = seg.activityRefs[0]!;
+    const observational: ContentPack = {
+      ...pack,
+      activities: pack.activities.map((a) => (a.id === ref ? { ...a, scoring: "observational" as const } : a)),
+    };
+    const input = {
+      plan,
+      sessionId: SESSION,
+      observations: [
+        {
+          segmentId: seg.segmentId,
+          origin: "deterministic_scorer" as const,
+          receiptId: "r-obs",
+          isCorrect: true,
+          observationDigest: "d",
+          observedAt: "2026-09-01T12:30:00Z",
+          linkage: { linkStatus: "verified" as const, unverifiedReasons: [], activityRef: ref, supportRecord: "server_recorded" as const, answerExposed: false },
+        },
+      ],
+      misconceptions: [],
+      supportsUsed: [],
+      now: NOW,
+    };
+    const observed = composeOutcomeRecord({ ...input, contentPack: observational });
+    assert.equal(observed.masteryEvidence.length, 0, "no mastery evidence from an observational activity");
+    assert.ok(observed.supportedContextObservations.some((o) => o.signalSources.includes("scoring:observational")));
+    const scored = composeOutcomeRecord({ ...input, contentPack: pack });
+    assert.equal(scored.masteryEvidence.length, 1, "an accuracy-scored activity still records mastery evidence");
+  });
+});
