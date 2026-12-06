@@ -57,6 +57,10 @@ export {
   AAC_SAFETY_SYMBOL_KEYS,
   CORE_GRID_COLS,
   CORE_VOCABULARY_REVIEW,
+  CORE_VOCABULARY_AGENT_REVIEW,
+  CORE_SAFETY_LABELS_SIGNED,
+  coreVocabularyFindings,
+  coreVocabularyServable,
   coreWordsForLocale,
   resolveCoreVocabulary,
   resolveSymbolUrl,
@@ -64,7 +68,7 @@ export {
   type CoreVocabularyOptions,
   type ResolvedCoreVocabulary,
 } from "./vocabulary/coreWords.js";
-export type { CoreWord } from "./vocabulary/coreWords.js";
+export type { CoreWord, CoreVocabularyReviewStatus, CoreVocabularyAgentReview } from "./vocabulary/coreWords.js";
 
 // Eye-gaze pipeline (§9.3)
 export { CalibrationState, GazeTargetMapper, DwellClickController } from "./eye-gaze/pipeline.js";

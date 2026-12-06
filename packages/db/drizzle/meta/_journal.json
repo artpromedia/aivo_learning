@@ -3424,6 +3424,48 @@
       "when": 1795564800052,
       "tag": "0489_append_only_recorder_erasure",
       "breakpoints": true
+    },
+    {
+      "idx": 489,
+      "version": "7",
+      "when": 1795564800053,
+      "tag": "0490_sped_behavior_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 490,
+      "version": "7",
+      "when": 1795564800054,
+      "tag": "0491_accommodation_token_mappings",
+      "breakpoints": true
+    },
+    {
+      "idx": 491,
+      "version": "7",
+      "when": 1795564800055,
+      "tag": "0492_intervention_plan_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 492,
+      "version": "7",
+      "when": 1795564800056,
+      "tag": "0493_learner_self_determination_checkins",
+      "breakpoints": true
+    },
+    {
+      "idx": 493,
+      "version": "7",
+      "when": 1795564800057,
+      "tag": "0494_agent_review_batches",
+      "breakpoints": true
+    },
+    {
+      "idx": 494,
+      "version": "7",
+      "when": 1795564800058,
+      "tag": "0495_sped_accommodation_confirmations",
+      "breakpoints": true
     }
   ]
 }

@@ -52,7 +52,7 @@ export {
   variantAuthorship,
   variantScoring,
 } from "./types.js";
-export type { ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
+export type { AgentReview, ContentTopic, VariantAuthorship, VariantScoring } from "./types.js";
 
 export { validateContentPack, isContentPackValid } from "./validate.js";
 
@@ -71,9 +71,30 @@ export {
   meetsAuthoredPackFloor,
   validateAuthoredPackFloor,
   verifyAssetChecksums,
+  AGENT_BATCH_MAX_UNFIT,
+  AGENT_BATCH_SAMPLE_SIZE,
+  COUNTED_AUTHORSHIPS,
+  WITHDRAWN_AGENT_BATCHES,
+  agentReviewIssue,
+  levelVariantFindings,
+  LEVEL_CLAIM_CHECK_MODE,
+  LEVEL_CLAIM_LEVELS,
+  LEVEL_CLAIM_LIMITS,
+  MIN_COMPARED_STANDARD_WORDS,
+  isDecodingEncodingOrWritingSkill,
+  measureLevelClaims,
+  normaliseClaimText,
   type AssetByteResolver,
   type AuthoredPackFloorOptions,
   type FunctioningLevelName,
+  type LevelClaimCount,
+  type LevelClaimFinding,
+  type LevelClaimFindingCode,
+  type LevelClaimLevel,
+  type LevelClaimLimits,
+  type LevelClaimMeasure,
+  type CountedAuthorship,
+  type LevelVariantCheckOptions,
 } from "./validate-floor.js";
 
 export {

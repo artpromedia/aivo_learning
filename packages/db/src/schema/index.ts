@@ -219,3 +219,11 @@ export * from "./discipline-data-templates.js";
 export * from "./home-school-daily-sheets.js";
 // Special-needs fix (CC9): task analyses and their steps for the IEP team (DB-05, 0488).
 export * from "./sped-task-analyses.js";
+// Special-needs fix (CC9): behavior plans, ABC events, behavior sessions and incidents (DB-06, 0490).
+export * from "./sped-behavior-records.js";
+// Special-needs fix (CC9): signed accommodation-to-token rules and unmapped items (DB-10, 0491).
+export * from "./accommodation-token-mappings.js";
+// Special-needs fix (CC9): agent review batches under amended D5 (DB-19, DB-22, 0494).
+export * from "./agent-review-batches.js";
+// Special-needs fix (CC9): a learner's self-determination check-ins (DB-20, 0493).
+export * from "./learner-self-determination-checkins.js";

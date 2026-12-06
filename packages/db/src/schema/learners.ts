@@ -61,6 +61,10 @@ export const learners = pgTable("learners", {
   supportProfileVersion: integer("support_profile_version"),
   supportProfileUpdatedAt: timestamp("support_profile_updated_at", { withTimezone: true }),
   supportProfileUpdatedBy: uuid("support_profile_updated_by").references(() => users.id, { onDelete: "set null" }),
+  // DB-10 (0491): a parent's accommodations for a learner with no school plan
+  // (D9, TM9), after the same token mapping as IEP and 504 plans. A JSON
+  // array when set.
+  parentAccommodations: jsonb("parent_accommodations"),
   communicationMode: varchar("communication_mode", { length: 50 }),
   diagnoses: jsonb("diagnoses").default([]),
   reportedIepStatus: varchar("reported_iep_status", { length: 24 }),

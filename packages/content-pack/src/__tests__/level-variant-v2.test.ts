@@ -68,7 +68,7 @@ const v2Variant: LevelVariant = {
 describe("LevelVariant v2", () => {
   it("declares the closed vocabularies", () => {
     expect([...VARIANT_SCORING_MODES]).toEqual(["accuracy", "observational", "prompt_level"]);
-    expect([...VARIANT_AUTHORSHIPS]).toEqual(["human", "generated_reviewed", "template"]);
+    expect([...VARIANT_AUTHORSHIPS]).toEqual(["human", "generated_reviewed", "agent_checked", "template"]);
     expect([...TEMPLATE_BY_DEFAULT_LEVELS]).toEqual(["NON_VERBAL", "PRE_SYMBOLIC"]);
   });
 

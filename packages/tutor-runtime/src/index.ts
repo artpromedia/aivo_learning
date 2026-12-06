@@ -16,8 +16,8 @@
  * NOT call out to LLMs, network, or storage. The host service is
  * responsible for wiring those in.
  */
-import type { Activity, ContentPack } from "@aivo/content-pack";
-import { variantAuthorship } from "@aivo/content-pack";
+import type { Activity, AdaptationProfile, ContentPack, LevelVariant, VariantScoring } from "@aivo/content-pack";
+import { levelVariantFindings, variantAuthorship } from "@aivo/content-pack";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { assertValidTutorDefinition, getCoverageStatus } from "@aivo/tutor-sdk";
 import type { GradeBand } from "@aivo/skill-graphs";
@@ -120,7 +120,11 @@ export const UNDECLARED_ACTIVITY_LEVELS: readonly TutorFunctioningLevel[] = ["ST
  *   needs_authored_variant
  *                       the generic transform returned `unavailable_at_level`
  */
-export type ActivityUnavailableReason = "level_not_declared" | "template_variant" | UnadaptableReason;
+export type ActivityUnavailableReason =
+  | "level_not_declared"
+  | "template_variant"
+  | "agent_variant_fails_checks"
+  | UnadaptableReason;
 
 /** Whether, and how, an activity can be served at a level. */
 export type ActivityDelivery =
@@ -164,17 +168,33 @@ export class TutorPolicyError extends Error {
  *   2. An authored variant for the level is served, except a template
  *      variant at NON_VERBAL or PRE_SYMBOLIC. An undeclared `authoredBy` at
  *      those levels reads as `template` (`variantAuthorship`).
- *   3. With no variant, the generic transform decides; its
+ *   3. At NON_VERBAL and PRE_SYMBOLIC an `agent_checked` variant (written
+ *      and reviewed by agents, no person) is served only when it passes the
+ *      floor's level checks (`levelVariantFindings`), its review record
+ *      included (D4 as amended 2026-12-06). Pass `packSubject` so the
+ *      writing-pack rule applies.
+ *   4. With no variant, the generic transform decides; its
  *      `unavailable_at_level` marker means the activity is not served.
  */
-export function activityDeliveryAtLevel(activity: Activity, level: TutorFunctioningLevel): ActivityDelivery {
+export function activityDeliveryAtLevel(
+  activity: Activity,
+  level: TutorFunctioningLevel,
+  packSubject?: string,
+): ActivityDelivery {
   const declared = activity.adaptations?.functioningLevels;
   const claims = declared === undefined ? UNDECLARED_ACTIVITY_LEVELS.includes(level) : declared.includes(level);
   if (!claims) return { status: "unavailable", reason: "level_not_declared" };
   const variant = activity.adaptations?.variants?.[level];
   if (variant) {
-    if (AUTHORED_ONLY_LEVELS.includes(level) && variantAuthorship(level, variant) === "template") {
-      return { status: "unavailable", reason: "template_variant" };
+    if (AUTHORED_ONLY_LEVELS.includes(level)) {
+      const authorship = variantAuthorship(level, variant);
+      if (authorship === "template") return { status: "unavailable", reason: "template_variant" };
+      if (
+        authorship === "agent_checked" &&
+        levelVariantFindings(activity, level as "NON_VERBAL" | "PRE_SYMBOLIC", packSubject).length > 0
+      ) {
+        return { status: "unavailable", reason: "agent_variant_fails_checks" };
+      }
     }
     return { status: "served", via: "authored_variant" };
   }
@@ -186,6 +206,10 @@ export function activityDeliveryAtLevel(activity: Activity, level: TutorFunction
 const UNAVAILABLE_REASON_TEXT: Record<ActivityUnavailableReason, readonly [one: string, many: string]> = {
   level_not_declared: ["is not written for this level", "are not written for this level"],
   template_variant: ["has only a templated version", "have only a templated version"],
+  agent_variant_fails_checks: [
+    "has an agent-written version that fails the level checks",
+    "have agent-written versions that fail the level checks",
+  ],
   requires_speech: ["needs a spoken answer", "need a spoken answer"],
   requires_dragging: ["needs dragging", "need dragging"],
   requires_matching: ["needs matching pairs", "need matching pairs"],
@@ -232,6 +256,108 @@ export function checkPolicy(def: TutorDefinition, pre: SessionPreconditions): vo
   if (!def.functioningLevels.includes("STANDARD")) {
     // Defensive — but harmless. Authors should always include STANDARD.
   }
+}
+
+/**
+ * Subjects whose responses have no automatic answer checker beyond a keyed
+ * choice (audit CT6): speech, SEL, executive function and life skills.
+ */
+export const OBSERVATIONAL_BY_DEFAULT_SUBJECTS: readonly string[] = Object.freeze([
+  "speech",
+  "sel",
+  "executive_function",
+  "life_skills",
+]);
+
+/** Activity types that ask for no response, so nothing is scored. */
+const NO_RESPONSE_TYPES: ReadonlySet<Activity["type"]> = new Set(["narration", "video", "audio"]);
+/** Constructed responses: a person, not a key, judges them. */
+const CONSTRUCTED_RESPONSE_TYPES: ReadonlySet<Activity["type"]> = new Set(["voice", "draw"]);
+
+/**
+ * How a served activity is scored (CC6, CT6). Authored `scoring` wins. An
+ * activity the PRE_SYMBOLIC transform served (`score:observational`) is
+ * observational. In speech, SEL, executive function and life skills, a
+ * response no key can check (a voice or drawing response, or a choice,
+ * drag or match item with no correct choice) is observational: an adult
+ * records what they saw, and no accuracy figure is produced. A keyed choice
+ * item keeps accuracy. `prompt_level` is never inferred; it needs an adult
+ * recording the prompt level, so only an author sets it. `undefined` means
+ * nothing to add: accuracy when there is a response, nothing to score when
+ * there is none.
+ */
+export function servedScoring(activity: Activity, subject: string): VariantScoring | undefined {
+  if (activity.scoring) return activity.scoring;
+  if (activity.tags?.includes("score:observational")) return "observational";
+  if (NO_RESPONSE_TYPES.has(activity.type)) return undefined;
+  if (!OBSERVATIONAL_BY_DEFAULT_SUBJECTS.includes(subject)) return undefined;
+  const keyed = (activity.choices ?? []).some((c) => c.correct === true);
+  if (keyed && !CONSTRUCTED_RESPONSE_TYPES.has(activity.type)) return undefined;
+  return "observational";
+}
+
+/**
+ * The activity as served from its authored variant for `level` (LevelVariant
+ * v2, CC6; audit CT2). The variant's own fields replace the base activity's
+ * instead of riding on it:
+ *   - `type`, `choices`, `assetRefs`, `stimulus` and `evidenceClaim` come
+ *     from the variant when it sets them, so a NON_VERBAL variant is no
+ *     longer the grade-level choice list with a new sentence on top;
+ *   - `scoring` comes from the variant, else the activity's own; absent
+ *     means `accuracy`. Scorers must not produce an accuracy figure for an
+ *     `observational` or `prompt_level` activity;
+ *   - when the variant changes the type, the base `expectedAnswer` (a voice
+ *     answer key) is dropped: it keyed a different task;
+ *   - the stimulus is kept in front of the prompt unless the prompt already
+ *     carries it (stimulus preservation).
+ * A variant that sets none of the v2 fields is served as before: the base
+ * activity with the variant's prompt.
+ */
+export function applyLevelVariant(
+  activity: Activity,
+  variant: LevelVariant,
+  level: TutorFunctioningLevel,
+  defaultAdaptations?: AdaptationProfile,
+): Activity {
+  const stimulus = variant.stimulus ?? activity.stimulus;
+  const trimmed = stimulus?.trim() ?? "";
+  const stimulusPrefix = trimmed.length > 0 && !variant.prompt.includes(trimmed) ? `${trimmed}\n\n` : "";
+  const type = variant.type ?? activity.type;
+  const { expectedAnswer: _baseAnswer, ...withoutAnswer } = activity;
+  const base: Activity = type === activity.type ? activity : { ...withoutAnswer, type };
+  const scoring = variant.scoring ?? activity.scoring;
+  const evidenceClaim = variant.evidenceClaim ?? activity.evidenceClaim;
+  return {
+    ...base,
+    ...(stimulus ? { stimulus } : {}),
+    prompt: `${stimulusPrefix}${variant.prompt}`,
+    ...(variant.choices ? { choices: variant.choices.map((c) => ({ ...c })) } : {}),
+    ...(variant.assetRefs ? { assetRefs: [...variant.assetRefs] } : {}),
+    ...(scoring ? { scoring } : {}),
+    ...(evidenceClaim ? { evidenceClaim } : {}),
+    adaptations: {
+      ...(defaultAdaptations ?? {}),
+      ...(activity.adaptations ?? {}),
+    },
+    tags: Array.from(
+      new Set([
+        ...(activity.tags ?? []).filter((t) => !t.startsWith("level:")),
+        `level:${level.toLowerCase()}`,
+        "authored_variant",
+        ...authorshipTags(level, variant),
+      ]),
+    ),
+  };
+}
+
+/**
+ * The served activity says how its variant was written and checked, so an
+ * adult surface can label it (`authorship:agent_checked` means no person
+ * reviewed it). No tag when the authorship is not declared at that level.
+ */
+function authorshipTags(level: TutorFunctioningLevel, variant: LevelVariant): string[] {
+  const authorship = variantAuthorship(level, variant);
+  return authorship ? [`authorship:${authorship}`] : [];
 }
 
 /**
@@ -300,7 +426,7 @@ export function planSession(
   const deliveryOf = (a: Activity): ActivityDelivery => {
     let d = deliveries.get(a);
     if (!d) {
-      d = activityDeliveryAtLevel(a, level);
+      d = activityDeliveryAtLevel(a, level, String(pack.subject));
       deliveries.set(a, d);
     }
     return d;
@@ -408,28 +534,7 @@ export function planSession(
         : undefined;
     let adapted: Activity;
     if (authoredVariant) {
-      const stimulusPrefix =
-        pick.stimulus &&
-        pick.stimulus.trim().length > 0 &&
-        !authoredVariant.prompt.includes(pick.stimulus.trim())
-          ? `${pick.stimulus.trim()}\n\n`
-          : "";
-      const variantApplied: Activity = {
-        ...pick,
-        ...(pick.stimulus ? { stimulus: pick.stimulus } : {}),
-        prompt: `${stimulusPrefix}${authoredVariant.prompt}`,
-        adaptations: {
-          ...(pack.defaultAdaptations ?? {}),
-          ...(pick.adaptations ?? {}),
-        },
-        tags: Array.from(
-          new Set([
-            ...(pick.tags ?? []).filter((t) => !t.startsWith("level:")),
-            `level:${ctx.functioningLevel.toLowerCase()}`,
-            "authored_variant",
-          ]),
-        ),
-      };
+      const variantApplied = applyLevelVariant(pick, authoredVariant, ctx.functioningLevel, pack.defaultAdaptations);
       adapted = theme ? applyInterestTheme(variantApplied, theme, rng) : variantApplied;
     } else {
       const themed = theme ? applyInterestTheme(pick, theme, rng) : pick;
@@ -444,7 +549,8 @@ export function planSession(
       }
       adapted = transformed;
     }
-    activities.push(adapted);
+    const scoring = servedScoring(adapted, String(pack.subject));
+    activities.push(scoring && adapted.scoring !== scoring ? { ...adapted, scoring } : adapted);
     rationale.push(sc);
   }
 

@@ -2,7 +2,10 @@
  * Discipline data templates (DB-12, migration 0486; audit TM5, DB3).
  *
  * The data-collection template for one provider discipline, shared by every
- * tenant. D5: unpublished until a named person signs. The migration holds,
+ * tenant. D5 as amended (0494): unpublished until a named person signs or a
+ * separate agent run reviews it (`agent*` columns, batch in
+ * `agentReviewBatches`); a withdrawn batch's templates are retired and are
+ * never published again. The migration holds,
  * in CHECK constraints and a trigger not declared here:
  *   - `discipline` is a provider discipline (slp, ot, pt, bcba,
  *     school_psychologist, tvi, tdhh, counselor);
@@ -15,8 +18,9 @@
  * Serve only rows with `publishedAt` set and `retiredAt` null.
  */
 import { sql } from "drizzle-orm";
-import { integer, jsonb, pgTable, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
+import { index, integer, jsonb, pgTable, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import { users } from "./users.js";
+import { agentReviewBatches } from "./agent-review-batches.js";
 
 export const disciplineDataTemplates = pgTable(
   "discipline_data_templates",
@@ -32,12 +36,22 @@ export const disciplineDataTemplates = pgTable(
     reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     retiredAt: timestamp("retired_at", { withTimezone: true }),
+    /**
+     * Agent review (0494, D5 as amended): the agent run that wrote the row,
+     * the separate run that reviewed it, when, and its batch. All four set
+     * together, or none. Never a person's sign-off: keep `reviewedBy` for that.
+     */
+    agentWriter: varchar("agent_writer", { length: 120 }),
+    agentReviewer: varchar("agent_reviewer", { length: 120 }),
+    agentReviewedAt: timestamp("agent_reviewed_at", { withTimezone: true }),
+    agentBatch: varchar("agent_batch", { length: 120 }).references(() => agentReviewBatches.batch),
   },
   (t) => [
     uniqueIndex("discipline_data_templates_version_uidx").on(t.discipline, t.version),
     uniqueIndex("discipline_data_templates_live_uidx")
       .on(t.discipline)
       .where(sql`${t.publishedAt} IS NOT NULL AND ${t.retiredAt} IS NULL`),
+    index("discipline_data_templates_agent_batch_idx").on(t.agentBatch).where(sql`${t.agentBatch} IS NOT NULL`),
   ],
 );
 

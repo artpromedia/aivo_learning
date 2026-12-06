@@ -210,6 +210,25 @@ export interface LevelVariant {
    * toward a level claim (CC6 enforces this in the floor).
    */
   authoredBy?: VariantAuthorship;
+  /**
+   * Required with `authoredBy: "agent_checked"`: which agent run wrote the
+   * variant, which separate agent run reviewed it, when, and the batch it
+   * shipped in (for the after-release sample audit). Agent and job names
+   * only; never a person's name or contact.
+   */
+  agentReview?: AgentReview;
+}
+
+/** The record an `agent_checked` variant carries (D4 as amended 2026-12-06). */
+export interface AgentReview {
+  /** The agent run that wrote the variant (agent, model or job id). */
+  writer: string;
+  /** The separate agent run that reviewed it; never the writer. */
+  reviewer: string;
+  /** ISO 8601 date-time of the review. */
+  reviewedAt: string;
+  /** The batch the variant shipped in; the sample audit works per batch. */
+  batch: string;
 }
 
 /** How a response to a variant is scored (LevelVariant v2). */
@@ -220,12 +239,16 @@ export type VariantScoring = (typeof VARIANT_SCORING_MODES)[number];
  * Who wrote a variant (LevelVariant v2).
  *   human               written by a person for this level
  *   generated_reviewed  produced by a generator and reviewed by a person
+ *   agent_checked       written by an agent for this level, passed the
+ *                       floor's level checks and a review by a separate
+ *                       agent (`agentReview`); no person reviewed it
+ *                       (D4 as amended 2026-12-06)
  *   template            produced by a generator from the STANDARD activity,
  *                       not reviewed for this level
- * The value says how the text was made. It never says a specialist approved
- * it: that is the sign-off table's job (D5).
+ * The value says how the text was made and checked. It never says a
+ * specialist approved it.
  */
-export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "template"] as const;
+export const VARIANT_AUTHORSHIPS = ["human", "generated_reviewed", "agent_checked", "template"] as const;
 export type VariantAuthorship = (typeof VARIANT_AUTHORSHIPS)[number];
 
 /** Levels at which an undeclared `authoredBy` is read as `template`. */
@@ -408,6 +431,15 @@ export interface Activity {
    * closed vocabulary and a policy input.
    */
   topics?: ContentTopic[];
+  /**
+   * How a response to this activity is scored (LevelVariant v2 modes).
+   * Absent: `accuracy`. Speech, SEL, executive-function and life-skills
+   * activities whose answers have no right/wrong key use `observational` or
+   * `prompt_level`, so no accuracy figure is produced for them. When an
+   * authored level variant is served, tutor-runtime sets this from the
+   * variant's `scoring` (falling back to the activity's own).
+   */
+  scoring?: VariantScoring;
   /**
    * task-support@v1: the demand this activity actually elicits. REQUIRED by
    * the validator when an independent-phase activity supplies its own
