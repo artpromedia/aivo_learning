@@ -207,6 +207,9 @@ async function createTasksAndDeliver(
     const recipientKind = override?.kind ?? kind;
     const recipientPath =
       override?.path ?? recommendationDeepLinkPath(recipient.role, rec.learnerId, rec.id);
+    const message = body(recipient);
+    const idempotencyKey = `${recipientKind}:${rec.id}:${recipient.userId}`;
+    const isLevelChange = rec.type === "delivery_level_change";
     // 1. Durable task of record (deduped per recipient × recommendation × kind).
     const [task] = await db
       .insert(notificationTasks)
@@ -218,7 +221,7 @@ async function createTasksAndDeliver(
         audienceRole: recipient.role,
         kind: recipientKind,
         title,
-        body: body(recipient),
+        body: message,
         deepLink: {
           learnerId: rec.learnerId,
           recommendationId: rec.id,
@@ -227,27 +230,24 @@ async function createTasksAndDeliver(
         recommendationId: rec.id,
         findingId: rec.findingId ?? null,
         priority: rec.severity === "critical" ? "high" : "normal",
-        dedupeKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
+        dedupeKey: idempotencyKey,
       })
       .onConflictDoNothing()
       .returning({ id: notificationTasks.id });
     if (!task) continue; // deduped — already recorded
 
-    // 2. Channel delivery for parents via comms-svc (email + in-app with
-    //    its own 24h digest suppression). Failure marks the task failed with
-    //    a backoff — the durable row stays for the bounded retry sweep
-    //    (notification-retry.ts).
-    if (recipient.role === "parent") {
-      const idempotencyKey = `${recipientKind}:${rec.id}:${recipient.userId}`;
+    const isParent = recipient.role === "parent";
+    if (isParent || (isLevelChange && notice && (recipient.role === "teacher" || recipient.role === "caregiver"))) {
       const result = notice ? await deliverRecommendationNotice({
         tenantId: rec.tenantId,
         idempotencyKey,
         userId: recipient.userId,
-        email: recipient.email ?? null,
+        email: isParent ? recipient.email ?? null : null,
         learnerId: rec.learnerId,
         template: notice,
-        body: body(recipient),
+        body: message,
         link: recipientPath,
+        push: isLevelChange && isParent,
       }) : await deliverParentRecommendationNotice({
         tenantId: rec.tenantId,
         idempotencyKey,
@@ -295,18 +295,23 @@ export async function notifyCareTeamOfPending(
 ): Promise<void> {
   for (const rec of input.recommendations) {
     try {
+      const isLevelChange = rec.type === "delivery_level_change";
       await createTasksAndDeliver(
         dbLike,
         log,
         rec,
         "recommendation_ready_for_review",
-        rec.title,
+        isLevelChange ? "Review a learning change" : rec.title,
         (recipient) =>
-          recipient.role === "teacher"
+          isLevelChange
+            ? `Please review ${describeLevelChange(rec)}.`
+            : recipient.role === "teacher"
             ? (rec.teacherSummary ?? rec.parentSummary)
             : recipient.role === "therapist"
               ? (rec.therapistSummary ?? rec.parentSummary)
               : rec.parentSummary,
+        undefined,
+        isLevelChange ? "recommendation_pending" : undefined,
       );
     } catch (err) {
       log.warn(

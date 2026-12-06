@@ -126,7 +126,9 @@ function rendererFor(templateId: string): ((data: TemplateData) => Rendered) | n
     case "iep_update":
       return renderIEPUpdate;
     case "recommendation_pending":
-      return renderRecommendationPending;
+      return (data) => typeof data.levelChange === "string"
+        ? renderRecommendationNotice("Review a learning change", { body: data.levelChange })
+        : renderRecommendationPending(data);
     case "recommendation_applied":
       return (data) => renderRecommendationNotice("Learning change applied", data);
     case "recommendation_declined":

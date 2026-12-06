@@ -28,9 +28,7 @@
  * answered `suppressed` — never a second in-app row or email. Every retry
  * also carries the original attempt's idempotency key.
  *
- * Scope: only `recommendation_ready_for_review` parent tasks are retried —
- * the pending-review announcement is what comms' recommendation-pending
- * route exists for, and "no longer pending" ends its relevance.
+ * Pending reminders stop when their decision is no longer pending.
  */
 import { and, asc, eq, gt, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import { learners, notificationTasks, profileRecommendationsV2, users } from "@aivo/db";
@@ -49,7 +47,11 @@ const BACKOFF_MS = [5 * 60_000, 15 * 60_000, 60 * 60_000, 4 * 60 * 60_000];
  */
 export const NOTIFY_RETRY_WINDOW_MS = 20 * 60 * 60_000;
 /** Kinds whose failed parent delivery the sweep retries. */
-export const RETRYABLE_NOTIFY_KINDS = ["recommendation_ready_for_review"] as const;
+export const RETRYABLE_NOTIFY_KINDS = [
+  "recommendation_ready_for_review", "recommendation_applied", "profile_change",
+  "recommendation_declined", "recommendation_failed", "recommendation_expired",
+  "recommendation_reminder",
+] as const;
 /** Recommendation states in which the pending notice is still relevant. */
 const AWAITING_REVIEW_STATUSES = ["PENDING", "READY_FOR_REVIEW"];
 
@@ -79,7 +81,21 @@ export interface ParentNoticeInput {
 
 export type RecommendationNoticeKind =
   | "recommendation_applied" | "recommendation_declined" | "recommendation_failed"
-  | "recommendation_expired" | "recommendation_reminder";
+  | "recommendation_expired" | "recommendation_reminder" | "recommendation_pending";
+
+function retryNoticeKind(kind: string, isLevelChange: boolean): RecommendationNoticeKind | null {
+  switch (kind) {
+    case "recommendation_ready_for_review": return isLevelChange ? "recommendation_pending" : null;
+    case "profile_change": return "recommendation_applied";
+    case "recommendation_applied":
+    case "recommendation_declined":
+    case "recommendation_failed":
+    case "recommendation_expired":
+    case "recommendation_reminder":
+      return kind;
+    default: return null;
+  }
+}
 
 export async function deliverRecommendationNotice(
   input: Pick<ParentNoticeInput, "tenantId" | "idempotencyKey" | "learnerId"> & {
@@ -88,6 +104,7 @@ export async function deliverRecommendationNotice(
     template: RecommendationNoticeKind;
     body: string;
     link: string;
+    push: boolean;
   },
 ): Promise<{ ok: true } | { ok: false; error: string; status: number | null }> {
   const { tenantId, idempotencyKey, ...body } = input;
@@ -198,9 +215,13 @@ export async function retryFailedNotificationDeliveriesOnce(
       tenantId: notificationTasks.tenantId,
       learnerId: notificationTasks.learnerId,
       audienceUserId: notificationTasks.audienceUserId,
+      audienceRole: notificationTasks.audienceRole,
       kind: notificationTasks.kind,
       title: notificationTasks.title,
+      body: notificationTasks.body,
+      deepLink: notificationTasks.deepLink,
       recommendationId: notificationTasks.recommendationId,
+      recommendationType: profileRecommendationsV2.type,
       dedupeKey: notificationTasks.dedupeKey,
       attempts: notificationTasks.attempts,
     })
@@ -212,13 +233,25 @@ export async function retryFailedNotificationDeliveriesOnce(
     .where(
       and(
         eq(notificationTasks.status, "failed"),
-        eq(notificationTasks.audienceRole, "parent"),
+        or(
+          eq(notificationTasks.audienceRole, "parent"),
+          and(
+            eq(profileRecommendationsV2.type, "delivery_level_change"),
+            inArray(notificationTasks.audienceRole, ["teacher", "caregiver"]),
+          ),
+        ),
         inArray(notificationTasks.kind, [...RETRYABLE_NOTIFY_KINDS]),
         lt(notificationTasks.attempts, NOTIFY_RETRY_MAX_ATTEMPTS),
         or(isNull(notificationTasks.deliverAfter), lte(notificationTasks.deliverAfter, now)),
         gt(notificationTasks.createdAt, new Date(now.getTime() - NOTIFY_RETRY_WINDOW_MS)),
-        inArray(profileRecommendationsV2.status, AWAITING_REVIEW_STATUSES),
-        or(isNull(profileRecommendationsV2.expiresAt), gt(profileRecommendationsV2.expiresAt, now)),
+        or(
+          and(
+            inArray(notificationTasks.kind, ["recommendation_ready_for_review", "recommendation_reminder"]),
+            inArray(profileRecommendationsV2.status, AWAITING_REVIEW_STATUSES),
+            or(isNull(profileRecommendationsV2.expiresAt), gt(profileRecommendationsV2.expiresAt, now)),
+          ),
+          inArray(notificationTasks.kind, ["recommendation_applied", "profile_change", "recommendation_declined", "recommendation_failed", "recommendation_expired"]),
+        ),
         // A live sibling task for the same recipient × recommendation × kind
         // already covers this notice.
         sql`NOT EXISTS (
@@ -238,27 +271,45 @@ export async function retryFailedNotificationDeliveriesOnce(
     tenantId: string;
     learnerId: string | null;
     audienceUserId: string | null;
+    audienceRole: string;
     kind: string;
     title: string;
+    body: string;
+    deepLink: { path?: string };
     recommendationId: string;
+    recommendationType: string;
     dedupeKey: string | null;
     attempts: number;
   }>) {
     if (!task.audienceUserId || !task.learnerId) continue;
     try {
-      const [parent] = await db
+      const isParent = task.audienceRole === "parent";
+      const isLevelChange = task.recommendationType === "delivery_level_change";
+      const template = retryNoticeKind(task.kind, isLevelChange);
+      const [parent] = isParent ? await db
         .select({ email: users.email })
         .from(users)
-        .where(eq(users.id, task.audienceUserId));
-      const [learner] = await db
+        .where(eq(users.id, task.audienceUserId)) : [];
+      const [learner] = template ? [] : await db
         .select({ name: learners.name })
         .from(learners)
         .where(eq(learners.id, task.learnerId));
       result.attempted += 1;
-      const outcome = await deliverParentRecommendationNotice({
+      const idempotencyKey =
+        task.dedupeKey ?? `${task.kind}:${task.recommendationId}:${task.audienceUserId}`;
+      const outcome = template && task.deepLink.path ? await deliverRecommendationNotice({
         tenantId: task.tenantId,
-        idempotencyKey:
-          task.dedupeKey ?? `${task.kind}:${task.recommendationId}:${task.audienceUserId}`,
+        idempotencyKey,
+        userId: task.audienceUserId,
+        email: parent?.email ?? null,
+        learnerId: task.learnerId,
+        template,
+        body: task.body,
+        link: task.deepLink.path,
+        push: isLevelChange && isParent,
+      }) : template || !isParent ? { ok: false as const, error: "missing_notice_link" } : await deliverParentRecommendationNotice({
+        tenantId: task.tenantId,
+        idempotencyKey,
         parentId: task.audienceUserId,
         parentEmail: parent?.email ?? null,
         learnerId: task.learnerId,

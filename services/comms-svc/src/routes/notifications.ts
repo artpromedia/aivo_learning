@@ -1425,11 +1425,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     if (caller?.kind !== "service" || caller.serviceName !== "recommendation-svc") {
       return reply.code(401).send({ error: "Unauthorized" });
     }
-    const { userId, email, learnerId, template, body, link, eventKey } =
+    const { userId, email, learnerId, template, body, link, eventKey, push } =
       (request.body ?? {}) as Record<string, unknown>;
     const types = [
       "recommendation_applied", "recommendation_declined", "recommendation_failed",
-      "recommendation_expired", "recommendation_reminder",
+      "recommendation_expired", "recommendation_reminder", "recommendation_pending",
     ];
     const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
     if (
@@ -1438,14 +1438,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       typeof template !== "string" || !types.includes(template) ||
       typeof body !== "string" || body.length === 0 || body.length > 500 ||
       typeof link !== "string" || !/^\/(?:parent|teacher|caregiver|therapist)\/[\w/?=&.-]+$/.test(link) ||
-      typeof eventKey !== "string" || !/^[\w:.-]{1,200}$/.test(eventKey)
+      typeof eventKey !== "string" || !/^[\w:.-]{1,200}$/.test(eventKey) ||
+      (push !== undefined && typeof push !== "boolean")
     ) {
       return reply.code(400).send({ error: "Invalid recommendation notice" });
     }
-    const rendered = renderTemplate(template, { body });
+    const rendered = renderTemplate(template, { body, levelChange: body });
     const { inserted } = await insertParentInAppNotificationOnce(db, {
       parentId: userId, learnerId, category: "recommendations", template,
-      title: rendered.subject, body: rendered.text, link, eventKey, push: false,
+      title: rendered.subject, body: rendered.text, link, eventKey, push: push === true,
     });
     if (!inserted) return { status: "suppressed", reason: "duplicate_notice" };
     let emailStatus = "skipped";
