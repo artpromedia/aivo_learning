@@ -1402,7 +1402,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
 | DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | requested | |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
-| DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | (see handoff) |
+| DB-16 | `0482_brain_seed_templates_vnext` | LM1 | CX1 | 0482 | done | `dfd4aa8f` |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
@@ -1879,6 +1879,21 @@ Ran on local Postgres 16: the new suite 14 of 14 (two mutations, a NULL-unsafe s
 For Devin: the first round-trip run stopped at `0468_district_staff_roles` down, because 16 users left behind by `services/family-svc/test/learner-notify.test.ts`, `services/comms-svc/tests/safeguarding-contacts-db.test.ts` and `services/identity-svc/tests/safeguarding-contacts.test.ts` (tenants named `d14-…`, `d7-…`, `SG …`) still held `COUNSELOR` or `CASE_MANAGER`. On a database shared by those suites and the `@aivo/db` round trip, that fails CI. Please delete what those tests insert in their `after` hooks. I fixed only my local copy.
 The `learner.support_profile.updated` event is already in the Contracts block. Lifecycle inventory: `learner_support_evidence` is `review_required`, owner assessment-svc, export and erase handlers still to write.
 Next: DB-16 for Codex, then DB-04 to DB-14 for Devin.
+
+### Claude Code, 2026-12-06 03:07 UTC, wave 2 / CC9 (DB-16)
+Commit: `dfd4aa8f`, migration `0482_brain_seed_templates_vnext` (down file included).
+What it adds, for Codex (CX1): one master brain seed per legacy level, all five identical: domains math, ela, science, history and coding at 0.0; tutors nova, sage, spark, chrono, pixel, echo and harmony; no accommodations; an empty functional curriculum; no prior override. Each is at version max(2, highest + 1) for its level, so `load_master_template` and `stage_discovery_brain` (both take the highest version) use it for every new brain from the moment the migration runs, before any brain-svc code change. Tutors a plan does not entitle are yours to filter at runtime; the seed does not.
+The discriminator you asked for is `brain_seed_templates.seed_generation`:
+- `legacy_level`: every row that existed before 0482 (retired, content unchanged, kept for lineage);
+- `support_profile_v1`: the new rows and any later neutral seed;
+- NULL: rows written by code that does not set the column (the Discovery test fixtures).
+For D12, a brain was built from a legacy seed when its `functioning_level_profile->>'master_brain_version'` is null (the in-code fallback) or lower than `SELECT min(version) FROM brain_seed_templates WHERE functioning_level = <its level> AND seed_generation = 'support_profile_v1'`; a Discovery brain when `discovery_brain_versions.seed_id` points at a `legacy_level` row.
+What the database refuses: a `support_profile_v1` row that drops a domain or one of the seven tutors, or carries accommodations, a curriculum focus or priors (adding a domain or tutor is allowed); a new `legacy_level` row; any other row at or above a level's neutral version; any in-place edit.
+For Codex, two consequences:
+- `propagate_upgrade` as written now fails: its INSERT sets no `seed_generation` and lands above the neutral version. In CX1, write `seed_generation = 'support_profile_v1'` with content that passes the check. `seed_master_brain` writes nothing once rows exist, which is now always.
+- `tests/test_p4_high_support_brain_realdb.py` fails twice on a migrated database: `tests/fixtures/p4_high_support_persona.json` expects the old NON_VERBAL seed (tutors echo, harmony, compass; accommodations switch_scanning, aac_integration, visual_supports, partner_assisted). That expectation is the LM1 harm; please update the persona with CX1. learning-svc's `e2e10-p4-first-lesson` test reads the same fixture and still passes.
+Ran on local Postgres 16: the new suite 8 of 8 (two mutations, a guard without the not-neutral rule and a check without the tutor, accommodation, focus and prior rules, fail it); down then up through `db:migrate:down` and `db:migrate`; the `@aivo/db` `db` project serially 52 files, 488 passed (the one skip is the no-database placeholder); `db:check:down` and `check:schema-drift` OK; brain-svc 1123 passed, 2 failed (the P4 pair above), and `test_family_erasure.py` passed with `AIVO_DELETION_TEST_DB` set; learning-svc Discovery suites 40 of 40; tutor-svc Discovery-fixture suites 59 of 59; admin-svc `tsc` clean.
+Next: Devin's DB-04 to DB-14.
 
 ### Devin, 2026-12-06 03:30 UTC, parts that need no new migration
 Commits:
