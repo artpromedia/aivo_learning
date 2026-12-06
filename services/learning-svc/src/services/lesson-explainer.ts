@@ -47,6 +47,7 @@ import {
   EXPLAINER_COMPOSER_VERSION,
   EXPLAINER_MODES,
   EXPLAINER_SCHEMA_VERSION,
+  IMPLEMENTED_EXPLAINER_MODES,
   SUPPORTED_EXPLAINER_LOCALES,
   type ExplainerAdultRollup,
   type ExplainerLedger,
@@ -64,6 +65,7 @@ import {
   type TenantFlagResolver,
   type TenantOverrides,
 } from "@aivo/feature-flags";
+import { createLogger } from "@aivo/observability";
 import type { Lesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import {
   recordExplainerServe,
@@ -78,8 +80,22 @@ export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
 
 type EnvSource = Record<string, string | undefined>;
 
+const modeLogger = createLogger("learning-svc:lesson-explainer");
+let loggedGeneratedClipModeFallback = false;
+
 export function lessonExplainerMode(env: EnvSource = process.env): ExplainerMode {
   const raw = String(env[LESSON_EXPLAINER_MODE_ENV] ?? "").trim().toLowerCase();
+  if (raw === "deterministic_plus_generated_clips" && !IMPLEMENTED_EXPLAINER_MODES.includes(raw)) {
+    if (!loggedGeneratedClipModeFallback) {
+      loggedGeneratedClipModeFallback = true;
+      modeLogger.warn({
+        requestedMode: raw,
+        effectiveMode: "deterministic_video",
+        reason: "generated_clip_pipeline_unavailable",
+      }, "Explainer mode fell back to deterministic video");
+    }
+    return "deterministic_video";
+  }
   if ((EXPLAINER_MODES as readonly string[]).includes(raw)) return raw as ExplainerMode;
   // Unset/invalid: the enterprise flag decides between off and the baseline.
   return "storyboard_only";

@@ -1581,6 +1581,11 @@
           "minCases": 3
         },
         {
+          "file": "tests/generated-clip-persistence.test.ts",
+          "shard": 2,
+          "minCases": 6
+        },
+        {
           "file": "tests/generated-lessons-resilience.test.ts",
           "shard": 1,
           "minCases": 3

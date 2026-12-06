@@ -371,18 +371,11 @@ export const EXPLAINER_MODES = [
 ] as const;
 export type ExplainerMode = (typeof EXPLAINER_MODES)[number];
 
-/**
- * Modes actually implemented. `deterministic_video` renders narrated slideshow
- * video via the render worker; `deterministic_plus_generated_clips` inserts
- * gate-verified, WS9-reviewed short clips (5–10 s) into matching scenes while
- * keeping the deterministic slideshow as the spine and falling back cleanly to
- * slideshow-only when budget caps or gates reject clips.
- */
+/** Modes the lesson service and render worker can currently serve. */
 export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = [
   "off",
   "storyboard_only",
   "deterministic_video",
-  "deterministic_plus_generated_clips",
 ];
 
 // ---------------------------------------------------------------------------

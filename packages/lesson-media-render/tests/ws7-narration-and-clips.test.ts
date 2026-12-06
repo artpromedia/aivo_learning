@@ -15,15 +15,14 @@ import {
   renderExplainerVideo,
   renderNarrationCaptionsAndTranscript,
   RenderRefusal,
-  ReserveGeneratedClipStore,
   resolveDefaultNarrationProvider,
-  TenantVideoBudgetTracker,
   validateGeneratedClipSpec,
   type GeneratedClipGateHooks,
   type NarrationProvider,
   type RenderableScript,
   type SampledClipFrame,
 } from "../src/index.js";
+import { ReserveGeneratedClipStore, TenantVideoBudgetTracker } from "./fixtures/generated-clip-test-doubles.js";
 
 function makeStubMultiLangProvider(languages: readonly string[] = PLATFORM_NARRATION_LANGUAGES): NarrationProvider {
   return {

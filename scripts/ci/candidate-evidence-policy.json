@@ -685,6 +685,7 @@
                 "tests/g4-objective-packs-and-isolation.integration.test.ts": 3,
                 "tests/g7-scratch-pad-handwriting-recourse.integration.test.ts": 2,
                 "tests/gate-fallback-to-authored.integration.test.ts": 3,
+                "tests/generated-clip-persistence.test.ts": 6,
                 "tests/generated-lessons-resilience.test.ts": 3,
                 "tests/generation-current-mastery.integration.test.ts": 1,
                 "tests/golden-path-adaptive.test.ts": 1,
