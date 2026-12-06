@@ -766,6 +766,16 @@
     "group": "CC-3G family collaboration and settings",
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them."
   },
+  "homeSchoolDailySheets": {
+    "pd": "yes",
+    "kind": "daily home-school communication about the learner's day, written by school and home adults; can quote the learner",
+    "derived": "no",
+    "owner": "iep-svc",
+    "action": "export+erase",
+    "group": "CC-3D special education",
+    "note": "DB-13 (0487). The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. No export or erase handler exists yet; iep-svc (DV11) writes these rows.",
+    "spot": true
+  },
   "homeworkHelperUsageEvents": {
     "pd": "yes",
     "kind": "Homework Helper usage meter deltas",

@@ -213,3 +213,7 @@ export * from "./disability-category-repairs.js";
 export * from "./learner-support-evidence.js";
 // Special-needs fix (CC9): trial-by-trial records with a database-computed evidence kind (DB-04, 0483).
 export * from "./learner-trial-records.js";
+// Special-needs fix (CC9): signed data-collection templates per provider discipline (DB-12, 0486).
+export * from "./discipline-data-templates.js";
+// Special-needs fix (CC9): daily home-school communication sheets (DB-13, 0487).
+export * from "./home-school-daily-sheets.js";

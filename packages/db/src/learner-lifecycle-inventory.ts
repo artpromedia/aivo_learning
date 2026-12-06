@@ -492,6 +492,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "homeSchoolDailySheets",
+    "home_school_daily_sheets",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "homeworkArtifacts",
     "homework_artifacts",
     ["learner_id"],
