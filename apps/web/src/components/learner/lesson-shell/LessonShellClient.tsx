@@ -40,6 +40,7 @@ import { VoiceUnavailableNotice } from "./VoiceUnavailableNotice";
 import { speechTargetOf } from "@/lib/speech-target";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import { readingPrefCssVars, readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
 import {
   lessonShellPresentation,
   type LearnerPresentationMode,
@@ -1702,15 +1703,28 @@ export function LessonShellClient({
               />
   ) : null;
 
+  const serverDyslexiaFont = Boolean((rpFlags as { dyslexiaFont?: boolean } | null)?.dyslexiaFont);
+  const effectiveReadingVars = React.useMemo(() => {
+    if (!serverDyslexiaFont || readingVars["--learner-font-family"]) return readingVars;
+    return {
+      ...readingPrefCssVars({
+        largeText: Boolean(a11yProfile?.largeText || rpFlags?.largeText),
+        dyslexiaFriendlyFont: true,
+      }),
+      ...readingVars,
+    };
+  }, [serverDyslexiaFont, readingVars, a11yProfile?.largeText, rpFlags?.largeText]);
+
   return (
     <ShellStateRoot uiState={uiState} access={access}>
     <div
       data-stage-interest={effectiveTeachingInterest ?? "plain"}
+      data-learner-reading-surface={effectiveReadingVars["--learner-font-family"] ? "dyslexia" : "default"}
       className={cn("min-h-screen", reducedMotion && "shell-reduced-motion")}
       style={{
-        ...readingVars,
+        ...readingSurfaceStyle(effectiveReadingVars),
         background: rpFlags?.highContrast ? "#FFFFFF" : "var(--canvas)",
-      }}
+      } as React.CSSProperties}
     >
       {stageEnabled ? <StageFrame authority={view}
         minimumTarget={shellPresentation.vars.hitTarget}

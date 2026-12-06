@@ -1186,6 +1186,8 @@ export default function App() {
     AivoLabel: require("./assets/family-editorial/AivoLabel.ttf"),
     AivoButton: require("./assets/family-editorial/AivoButton.ttf"),
     AivoEyebrow: require("./assets/family-editorial/AivoEyebrow.ttf"),
+    AtkinsonHyperlegible_400Regular: require("./assets/fonts/AtkinsonHyperlegible_400Regular.ttf"),
+    AtkinsonHyperlegible_700Bold: require("./assets/fonts/AtkinsonHyperlegible_700Bold.ttf"),
     Fredoka_600SemiBold, Fredoka_700Bold,
     Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
     Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold,

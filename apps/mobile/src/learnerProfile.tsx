@@ -11,6 +11,7 @@ import { SUPPORT_LEVEL_BY_PROFILE, SUPPORT_PROFILE_BY_LEVEL } from "@/components
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
+import { LearnerReadingProvider } from "@mobile/components/ApprovedType";
 
 interface LearnerProfileState {
   tierId: TierId;
@@ -30,6 +31,11 @@ interface LearnerProfileState {
   /** Audio-first mode for low/non-verbal learners (speech + prominent listen affordances). */
   audioFirst: boolean;
   setAudioFirst: (v: boolean) => void;
+  /** Dyslexia-friendly face (Atkinson Hyperlegible) from the canonical accessibility contract (AG2). */
+  dyslexiaFriendlyFont: boolean;
+  setDyslexiaFriendlyFont: (v: boolean) => void;
+  /** Large text preference from the canonical accessibility contract. */
+  largeText: boolean;
   /** Scan/dwell interval from the canonical contract (clamped, ms). */
   scanDelayMs: number;
   setScanDelayMs: (ms: number) => void;
@@ -125,6 +131,8 @@ export function LearnerProfileProvider({
     React.useState<LearnerPresentationMode>("safe_unknown");
   const [scanning, setScanningState] = React.useState(false);
   const [audioFirst, setAudioFirstState] = React.useState(false);
+  const [dyslexiaFriendlyFont, setDyslexiaFriendlyFontState] = React.useState(false);
+  const [largeText, setLargeTextState] = React.useState(false);
   const [scanDelayMs, setScanDelayState] = React.useState<number>(ACCESSIBILITY_DEFAULTS.aacScanDelayMs);
   const [systemReduceMotion, setSystemReduceMotion] = React.useState(false);
 
@@ -150,6 +158,8 @@ export function LearnerProfileProvider({
       if (!alive || !prefs) return;
       if (typeof prefs.aacEnabled === "boolean") setScanningState(prefs.aacEnabled);
       if (typeof prefs.audioFirst === "boolean") setAudioFirstState(prefs.audioFirst);
+      if (typeof prefs.dyslexiaFriendlyFont === "boolean") setDyslexiaFriendlyFontState(prefs.dyslexiaFriendlyFont);
+      if (typeof prefs.largeText === "boolean") setLargeTextState(prefs.largeText);
       if (typeof prefs.aacScanDelayMs === "number") setScanDelayState(clampScanDelayMs(prefs.aacScanDelayMs));
     });
     if (!userChoseTierRef.current && !userGradeBand && typeof api?.getLearner === "function") {
@@ -188,6 +198,10 @@ export function LearnerProfileProvider({
     setAudioFirstState(v);
     if (learnerId) pushPrefs(learnerId, { audioFirst: v });
   }, [learnerId]);
+  const setDyslexiaFriendlyFont = React.useCallback((v: boolean) => {
+    setDyslexiaFriendlyFontState(v);
+    if (learnerId) pushPrefs(learnerId, { dyslexiaFriendlyFont: v });
+  }, [learnerId]);
   const setScanDelayMs = React.useCallback((ms: number) => {
     const clamped = clampScanDelayMs(ms);
     setScanDelayState(clamped);
@@ -197,7 +211,9 @@ export function LearnerProfileProvider({
   const value = React.useMemo<LearnerProfileState>(
     () => ({
       tierId, setTierId, level, setLevel, presentationMode, setPresentationMode,
-      scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs,
+      scanning, setScanning, audioFirst, setAudioFirst,
+      dyslexiaFriendlyFont, setDyslexiaFriendlyFont, largeText,
+      scanDelayMs, setScanDelayMs,
       theme: TIERS[tierId],
       // D0: a11y follows the RESOLVED mode. A known profile keeps today's
       // exact level-derived settings; an unknown one sits on the safe floor.
@@ -205,9 +221,15 @@ export function LearnerProfileProvider({
         ? a11yFor(SUPPORT_LEVEL_BY_PROFILE[presentationMode], systemReduceMotion)
         : safeUnknownA11y(level, systemReduceMotion),
     }),
-    [tierId, setTierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, scanDelayMs, setScanDelayMs, systemReduceMotion],
+    [tierId, setTierId, level, setLevel, presentationMode, setPresentationMode, scanning, setScanning, audioFirst, setAudioFirst, dyslexiaFriendlyFont, setDyslexiaFriendlyFont, largeText, scanDelayMs, setScanDelayMs, systemReduceMotion],
   );
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      <LearnerReadingProvider dyslexiaFriendlyFont={dyslexiaFriendlyFont} largeText={largeText}>
+        {children}
+      </LearnerReadingProvider>
+    </Ctx.Provider>
+  );
 }
 
 /**
@@ -223,6 +245,7 @@ export function useLearnerProfile(): LearnerProfileState {
     tierId: "early", setTierId: () => {}, level: 1, setLevel: () => {},
     presentationMode: "safe_unknown", setPresentationMode: () => {},
     scanning: false, setScanning: () => {}, audioFirst: false, setAudioFirst: () => {},
+    dyslexiaFriendlyFont: false, setDyslexiaFriendlyFont: () => {}, largeText: false,
     scanDelayMs: ACCESSIBILITY_DEFAULTS.aacScanDelayMs, setScanDelayMs: () => {},
     theme: TIERS.early, a11y: safeUnknownA11y(1, false),
   };

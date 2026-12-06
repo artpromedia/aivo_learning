@@ -33,7 +33,8 @@ import type { LessonSessionActions, LessonSessionView, StepPhase, StuckSupport }
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
+import { C, DYSLEXIA_FONT, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
+import { useLearnerProfile } from "@mobile/learnerProfile";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { speechTargetOf } from "@/lib/speech-target";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
@@ -1514,11 +1515,18 @@ function BarsVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual
  */
 function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["visual"]>, { type: "passage" }> }) {
   const t = useTranslations("learner.lesson");
+  const { dyslexiaFriendlyFont, setDyslexiaFriendlyFont } = useLearnerProfile();
   const [highlight, setHighlight] = React.useState(true);
-  const [dyslexia, setDyslexia] = React.useState(false);
+  const [dyslexiaOverride, setDyslexiaOverride] = React.useState<boolean | null>(null);
+  const dyslexia = dyslexiaOverride ?? dyslexiaFriendlyFont;
   const [openTerm, setOpenTerm] = React.useState<string | null>(null);
   const narrated = new Set(visual.narrated ?? []);
   const fullText = visual.sentences.join(" ");
+  const toggleDyslexia = () => {
+    const next = !dyslexia;
+    setDyslexiaOverride(next);
+    setDyslexiaFriendlyFont(next);
+  };
   const togglePill = (on: boolean, label: string, onPress: () => void) => (
     <ScanTarget onActivate={onPress} label={label} radius={RADIUS.pill}>
       <Pressable
@@ -1535,14 +1543,14 @@ function PassageVisualNative({ visual }: { visual: Extract<NonNullable<Step["vis
     <View style={{ gap: 8, marginBottom: 10 }}>
       <View style={s.chipRow}>
         {togglePill(highlight, t("visual.highlightWords"), () => setHighlight((v) => !v))}
-        {togglePill(dyslexia, t("visual.dyslexiaFriendly"), () => setDyslexia((v) => !v))}
+        {togglePill(dyslexia, t("visual.dyslexiaFriendly"), toggleDyslexia)}
         <ScanTarget onActivate={() => speak(fullText)} label={t("visual.readAlong")} radius={RADIUS.pill}>
           <Pressable onPress={() => speak(fullText)} accessibilityRole="button" style={s.visualToggle}>
             <Text style={s.visualToggleText}>▶ {t("visual.readAlong")}</Text>
           </Pressable>
         </ScanTarget>
       </View>
-      <Text accessibilityLabel={t("visual.passageAria")} style={[s.passageBody, dyslexia && s.passageBodyDyslexia]}>
+      <Text accessibilityLabel={t("visual.passageAria")} testID="passage-body" style={[s.passageBody, dyslexia && s.passageBodyDyslexia]}>
         {visual.sentences.map((sentence, i) => (
           <Text key={i} style={highlight && narrated.has(i) ? s.hotWord : undefined}>
             {sentence}{i < visual.sentences.length - 1 ? " " : ""}
@@ -2343,7 +2351,7 @@ const s = StyleSheet.create({
   visualToggleText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft },
   visualToggleTextOn: { color: C.sessionSavedFg },
   passageBody: { fontSize: 15.5, lineHeight: 26, fontWeight: "600", color: C.ink, fontFamily: FONT.body, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingVertical: 12 },
-  passageBodyDyslexia: { fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
+  passageBodyDyslexia: { fontFamily: DYSLEXIA_FONT.regular, fontSize: 17, lineHeight: 34, letterSpacing: 0.5 },
   termChip: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.successBorder, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
   termChipText: { fontSize: 12.5, fontWeight: "800", color: C.sessionSavedFg },
   termGloss: { fontSize: 13, fontWeight: "700", color: C.muted, fontFamily: FONT.body },

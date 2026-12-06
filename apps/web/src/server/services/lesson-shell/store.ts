@@ -798,20 +798,10 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
     gradeLevel,
   });
   const p = deliveryContext.profile;
-  const mergedRenderProfile: RenderProfile = {
-    ...baseAdaptation.renderProfile,
-    readAloudAuto: baseAdaptation.renderProfile.readAloudAuto || p.readAloud || p.audioFirst,
-    chunking: baseAdaptation.renderProfile.chunking || p.shorterSteps,
-    largeText: baseAdaptation.renderProfile.largeText || p.largeText,
-    visualsFirst: baseAdaptation.renderProfile.visualsFirst || p.visualSupports,
-    breakReminders: baseAdaptation.renderProfile.breakReminders || p.breakReminders,
-    extraWaitTime: baseAdaptation.renderProfile.extraWaitTime || p.extraWaitTime,
-    reducedMotion: baseAdaptation.renderProfile.reducedMotion || p.reducedMotion,
-    highContrast: baseAdaptation.renderProfile.highContrast || p.highContrast,
-    switchScan:
-      baseAdaptation.renderProfile.switchScan ||
-      (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
-  };
+  const mergedRenderProfile = mergeLearnerDeliveryPrefsIntoRenderProfile(
+    baseAdaptation.renderProfile,
+    p,
+  );
   const adaptation: TutorAdaptationProfile = {
     ...baseAdaptation,
     pacing: p.extraWaitTime || p.shorterSteps ? "slow" : baseAdaptation.pacing,
@@ -1367,5 +1357,91 @@ export async function resolveConfirmedLocalHomeworkIntake(
     kind: "confirmed",
     taskText: objectiveText,
     tutorSlug: typeof payload.tutorSlug === "string" ? payload.tutorSlug : row.tutorSlug || null,
+  };
+}
+
+/**
+ * AG2 (CS1): canonical learner-selected support tokens derived from
+ * `@aivo/accessibility-contract`, matching learning-svc's CC2 token mapping.
+ * Crucially, `dyslexiaFriendlyFont` maps to `"dyslexia_font"` (never `"large_text"`).
+ */
+export function learnerSupportTokensFromPrefs(
+  prefs: Record<string, unknown> | null | undefined,
+): string[] {
+  if (!prefs || typeof prefs !== "object") return [];
+  const tokens: string[] = [];
+  const add = (flag: string, token: string) => {
+    if (prefs[flag] === true && !tokens.includes(token)) tokens.push(token);
+  };
+  add("readAloud", "read_aloud");
+  add("captionsAlwaysOn", "captions");
+  add("largeText", "large_text");
+  add("dyslexiaFriendlyFont", "dyslexia_font");
+  add("highContrast", "high_contrast");
+  add("reducedMotion", "reduced_motion");
+  add("quietCelebration", "reduced_motion");
+  add("visualSupports", "visual_supports");
+  add("audioFirst", "audio_description");
+  add("shorterSteps", "chunking");
+  add("breakReminders", "breaks");
+  add("extraWaitTime", "extended_time");
+  add("keyboardOptimized", "keyboard_input");
+  add("aacEnabled", "aac");
+  if (
+    prefs.aacEnabled === true &&
+    (prefs.aacInputMethod === "switch_1" || prefs.aacInputMethod === "switch_2") &&
+    !tokens.includes("switch_access")
+  ) {
+    tokens.push("switch_access");
+  }
+  return tokens;
+}
+
+export type WebRenderProfile = RenderProfile & {
+  /** True when the learner or adult enabled the dyslexia-friendly face (Atkinson Hyperlegible). */
+  dyslexiaFont?: boolean;
+};
+
+/**
+ * Merge learner/adult delivery preferences into a RenderProfile without
+ * conflating `dyslexiaFriendlyFont` into `largeText` (AG2 / CS1).
+ */
+export function mergeLearnerDeliveryPrefsIntoRenderProfile(
+  base: RenderProfile,
+  p: {
+    readAloud: boolean;
+    audioFirst: boolean;
+    shorterSteps: boolean;
+    largeText: boolean;
+    dyslexiaFriendlyFont: boolean;
+    visualSupports: boolean;
+    breakReminders: boolean;
+    extraWaitTime: boolean;
+    reducedMotion: boolean;
+    highContrast: boolean;
+    aacEnabled: boolean;
+    aacInputMethod: string;
+  },
+): WebRenderProfile {
+  const dyslexiaFont = Boolean((base as WebRenderProfile).dyslexiaFont || p.dyslexiaFriendlyFont);
+  const supports = [...base.supports];
+  if (dyslexiaFont && !supports.includes("Dyslexia-friendly font")) {
+    supports.push("Dyslexia-friendly font");
+  }
+  return {
+    ...base,
+    readAloudAuto: base.readAloudAuto || p.readAloud || p.audioFirst,
+    chunking: base.chunking || p.shorterSteps,
+    largeText: base.largeText || p.largeText,
+    visualsFirst: base.visualsFirst || p.visualSupports,
+    breakReminders: base.breakReminders || p.breakReminders,
+    extraWaitTime: base.extraWaitTime || p.extraWaitTime,
+    reducedMotion: base.reducedMotion || p.reducedMotion,
+    highContrast: base.highContrast || p.highContrast,
+    switchScan:
+      base.switchScan ||
+      (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
+    ...(dyslexiaFont ? { dyslexiaFont: true } : {}),
+    supports,
   };
 }

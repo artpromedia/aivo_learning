@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { ChevronLeft } from "lucide-react";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
+import { readingSurfaceStyle } from "@/lib/a11y/accessibility-profile";
 import {
   LEARNER_SURFACE_IDS,
   learnerDurationBucket,
@@ -92,6 +94,7 @@ export interface RegulationHubProps {
 export function RegulationHub({ learnerId, from, returnHref, initialTool }: RegulationHubProps) {
   const t = useTranslations("learner.calm");
   const presentation = useLearnerPresentation(learnerId);
+  const readingVars = useLearnerReadingPrefs(learnerId);
   const [tool, setTool] = React.useState<RegulationToolId | null>(
     isRegulationToolId(initialTool) ? initialTool : null,
   );
@@ -166,8 +169,10 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
     <main
       data-lowstim={lowStim ? "on" : "off"}
       data-testid="regulation-hub"
+      data-learner-reading-surface={readingVars["--learner-font-family"] ? "dyslexia" : "default"}
       aria-labelledby="calm-hub-title"
       className="relative isolate mx-auto max-w-[960px] px-5 pb-16 pt-2 sm:px-8"
+      style={readingSurfaceStyle(readingVars) as React.CSSProperties}
     >
       {/* The page ground. Teal-50 is board 3b's default; low-stimulation swaps
           it for the --lowstim-page token and stills the decorative motion. */}
