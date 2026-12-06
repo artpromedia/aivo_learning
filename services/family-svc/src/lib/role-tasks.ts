@@ -25,6 +25,8 @@ import { asc, and, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, notIn
 import {
   homeworkAssignments,
   homeworkStatusEnum,
+  learnerAdultAlerts,
+  learnerAdultAlertRecipients,
   learnerTeachers,
   learnerTherapists,
   learners,
@@ -587,7 +589,35 @@ function taskRequestProducer(kind: "observation_requested" | "iep_input_requeste
   };
 }
 
+const healthCheckRequested: Producer = async (ctx) => {
+  const alert = learnerAdultAlerts;
+  const recipient = learnerAdultAlertRecipients;
+  const rows = await runScoped(ctx.db, {
+    sub: ctx.viewerUserId, tenantId: ctx.tenantId, role: "SCHOOL_NURSE",
+  }, (tx) => tx.select({ id: alert.id, learnerId: alert.learnerId, raisedAt: alert.raisedAt })
+    .from(recipient)
+    .innerJoin(alert, and(eq(alert.id, recipient.alertId), eq(alert.tenantId, recipient.tenantId),
+      eq(alert.learnerId, recipient.learnerId)))
+    .where(and(
+      eq(recipient.tenantId, ctx.tenantId), eq(recipient.userId, ctx.viewerUserId),
+      eq(recipient.role, "school_nurse"), eq(alert.context, "school_session"),
+      inArray(alert.reason, ["feel_sick", "unresponsive"]),
+      ctx.learnerId ? eq(alert.learnerId, ctx.learnerId) : undefined,
+      taskAfter(ctx, alert.id, alert.raisedAt, true),
+    ))
+    .orderBy(desc(taskSortTime(alert.raisedAt)), desc(alert.id)).limit(ctx.pageSize + 1));
+  type Alert = { id: string; learnerId: string; raisedAt: Date };
+  return taskPage(ctx, rows as Alert[], (row) => ({
+    id: `health_check_requested:${row.id}`, kind: "health_check_requested",
+    learnerId: row.learnerId, learnerName: null,
+    subjectId: row.id, subjectType: "learner_adult_alert", dueAt: null,
+    observedAt: row.raisedAt.toISOString(), source: "learner_adult_alert_recipients",
+    labelKey: "health_check_requested", actions: [],
+  }), (row) => ({ id: row.id, at: row.raisedAt.toISOString() }));
+};
+
 const PRODUCERS: Partial<Record<RoleTaskRole, Partial<Record<RoleTaskKind, Producer>>>> = {
+  school_nurse: { health_check_requested: healthCheckRequested },
   teacher: {
     grading_due: gradingDue,
     access_exception: accessException("teacher"),
@@ -655,7 +685,7 @@ export async function buildRoleTaskFeed(input: BuildFeedInput): Promise<RoleTask
   });
   const after = input.cursor ? decodeTaskCursor(input.cursor, cursorScopeFor(input.kind!), input.kind).after : undefined;
   if (after && input.kind !== "access_exception" && input.kind !== "goal_review_due" && !after.at) throw new RoleTaskInputError("invalid_task_cursor");
-  if (input.learnerId) {
+  if (input.learnerId && input.role !== "school_nurse" && input.role !== "intervener") {
     const policies = input.role === "caregiver"
       ? [CAREGIVER_ASSIGNMENTS_READ, SESSIONS_READ, OBSERVATION_REQUEST_RECEIVE]
       : input.role === "therapist"

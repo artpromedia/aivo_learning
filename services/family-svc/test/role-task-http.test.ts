@@ -3,6 +3,64 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
+test("special-needs feeds expose only designated school health alerts", { skip: dbSuiteSkip() }, async () => {
+  const Fastify = (await import("fastify")).default;
+  const { provisionTestDatabase, tenants, users, learners, learnerAdultAlerts, learnerAdultAlertRecipients } = await import("@aivo/db");
+  const { initKeys, signJWT } = await import("@aivo/security");
+  const { registerTherapistRoutes } = await import("../src/routes/therapist.js");
+  await initKeys();
+  const { db, teardown } = await provisionTestDatabase();
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerTherapistRoutes(app);
+  const tenantId = randomUUID(), nurse = randomUUID(), otherNurse = randomUUID(), intervener = randomUUID(), parentId = randomUUID();
+  const learnerId = randomUUID(), otherLearner = randomUUID(), learnerUserId = randomUUID(), otherLearnerUserId = randomUUID();
+  try {
+    await db.insert(tenants).values({ id: tenantId, name: "Special needs tasks", slug: `tasks-${tenantId}` });
+    await db.insert(users).values([
+      { id: nurse, tenantId, name: "Nurse", role: "SCHOOL_NURSE" },
+      { id: otherNurse, tenantId, name: "Other nurse", role: "SCHOOL_NURSE" },
+      { id: intervener, tenantId, name: "Intervener", role: "INTERVENER" },
+      { id: parentId, tenantId, name: "Parent", role: "PARENT" },
+      { id: learnerUserId, tenantId, name: "Learner", role: "LEARNER" },
+      { id: otherLearnerUserId, tenantId, name: "Other learner", role: "LEARNER" },
+    ]);
+    await db.insert(learners).values([
+      { id: learnerId, tenantId, userId: learnerUserId, parentId, name: "Learner" },
+      { id: otherLearner, tenantId, userId: otherLearnerUserId, parentId, name: "Other learner" },
+    ]);
+    const designated = randomUUID(), unrelated = randomUUID(), wrongRole = randomUUID(), wrongReason = randomUUID();
+    await db.insert(learnerAdultAlerts).values([
+      { id: designated, learnerId, reason: "feel_sick" },
+      { id: unrelated, learnerId: otherLearner, reason: "unresponsive" },
+      { id: wrongRole, learnerId, reason: "unresponsive" },
+      { id: wrongReason, learnerId, reason: "too_loud" },
+    ].map((alert) => ({ ...alert, tenantId, requestKey: alert.id, context: "school_session", urgency: "soon", sourceService: "family-svc" })));
+    const get = async (sub: string, role: string, query = "") => app.inject({
+      method: "GET", url: `/api/family/tasks?${query}`,
+      headers: { authorization: `Bearer ${await signJWT({ sub, tenantId, role }, "5m")}` },
+    });
+    for (const [sub, role] of [[nurse, "SCHOOL_NURSE"], [intervener, "INTERVENER"]]) {
+      const response = await get(sub, role);
+      assert.equal(response.statusCode, 200, response.body);
+      assert.deepEqual(response.json().tasks, []);
+    }
+    await db.insert(learnerAdultAlertRecipients).values([
+      { alertId: designated, learnerId, userId: nurse, role: "school_nurse" },
+      { alertId: unrelated, learnerId: otherLearner, userId: otherNurse, role: "school_nurse" },
+      { alertId: wrongRole, learnerId, userId: nurse, role: "school_contact" },
+      { alertId: wrongReason, learnerId, userId: nurse, role: "school_nurse" },
+    ].map((recipient) => ({ ...recipient, tenantId, status: "sent" })));
+    const response = await get(nurse, "SCHOOL_NURSE", "role=school_nurse&kind=health_check_requested");
+    assert.equal(response.statusCode, 200, response.body);
+    assert.deepEqual(response.json().tasks.map((task: any) => [task.subjectId, task.learnerId]), [[designated, learnerId]]);
+    assert.equal(response.json().coverage[0].verdict, "available");
+    assert.deepEqual((await get(nurse, "SCHOOL_NURSE", `learnerId=${otherLearner}`)).json().tasks, []);
+    assert.equal((await get(intervener, "INTERVENER", "role=school_nurse")).statusCode, 403);
+    assert.deepEqual((await get(intervener, "INTERVENER")).json().tasks, []);
+  } finally { await app.close(); await teardown(); }
+});
+
 test("task HTTP query, scope, serialization and continuation use current authenticated identity", { skip: dbSuiteSkip() }, async () => {
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase, createDb, closeDb, tenants, users, learners, learnerTeachers, teacherQuizzes, quizSubmissions } = await import("@aivo/db");

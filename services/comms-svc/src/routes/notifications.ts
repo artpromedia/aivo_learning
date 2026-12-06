@@ -2296,7 +2296,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { to, name, schoolName, inviteUrl } = request.body as any;
+      const { to, name, schoolName, inviteUrl, role } = request.body as any;
       if (!to || !inviteUrl) {
         return reply.code(400).send({ error: "to and inviteUrl required" });
       }
@@ -2313,6 +2313,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         name: name || "there",
         schoolName: schoolName || "your school",
         inviteUrl,
+        role,
       });
       try {
         const result = await sendEmail({
@@ -3639,4 +3640,3 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
   });
 }
-

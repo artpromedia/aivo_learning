@@ -1347,19 +1347,21 @@ function renderTeacherInvite(data: TemplateData) {
   const name = (data.name as string) || "there";
   const schoolName = (data.schoolName as string) || "your school";
   const inviteUrl = ctaUrl("teacher_invite", data.inviteUrl);
+  const staffRole = data.role === "INTERVENER" ? "an intervener" : data.role === "SCHOOL_NURSE" ? "a school nurse" : null;
+  const subject = staffRole ? `You're invited to join ${schoolName} on AIVO Learning` : `You're invited to teach at ${schoolName} on AIVO Learning`;
   const html = simpleArchetype({
-    subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
-    heading: "You've been invited to teach on AIVO Learning",
-    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME} as a teacher.`,
-    bodyHtml: `<div style="text-align:center;">You'll be able to manage your classes, lesson plans, and learners.</div>`,
+    subject,
+    heading: staffRole ? "You've been invited to join AIVO Learning" : "You've been invited to teach on AIVO Learning",
+    subheading: `Hi ${esc(name)} — you've been invited to join <b style="color:#0F172A;">${esc(schoolName)}</b> on ${BRAND_NAME} as ${staffRole ?? "a teacher"}.`,
+    bodyHtml: staffRole ? "" : `<div style="text-align:center;">You'll be able to manage your classes, lesson plans, and learners.</div>`,
     cta: inviteUrl ? { href: esc(inviteUrl), label: "Accept invitation" } : undefined,
     notice: { html: "This invitation expires in 72 hours. After accepting, you'll set a password. If you weren't expecting this, you can safely ignore this email." },
     noticeAfterCta: true,
   });
   return {
-    subject: `You're invited to teach at ${schoolName} on AIVO Learning`,
+    subject,
     html,
-    text: `You've been invited to join ${schoolName} on AIVO Learning as a teacher.${inviteUrl ? ` Accept your invitation here: ${inviteUrl}` : ""}\n\nThis link expires in 72 hours.`,
+    text: `You've been invited to join ${schoolName} on AIVO Learning as ${staffRole ?? "a teacher"}.${inviteUrl ? ` Accept your invitation here: ${inviteUrl}` : ""}\n\nThis link expires in 72 hours.`,
   };
 }
 
