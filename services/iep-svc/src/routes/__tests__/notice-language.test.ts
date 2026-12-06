@@ -21,6 +21,12 @@ describe("notice translation gate", () => {
   it.each(["machine_translated", "human_reviewed"])("a Spanish notice with translation %s may be issued", (translation) => {
     expect(noticeTranslationIssue("es", translation)).toBeNull();
   });
+
+  it("a not-feasible translation passes only with the team's recorded reason (DB-15)", () => {
+    expect(noticeTranslationIssue("so", "not_feasible", "No qualified Somali translator; oral interpretation arranged.")).toBeNull();
+    expect(noticeTranslationIssue("so", "not_feasible", "  ")).toBe("notice-translation-missing:so:not_feasible");
+    expect(noticeTranslationIssue("so", "not_feasible")).toBe("notice-translation-missing:so:not_feasible");
+  });
 });
 
 describe("progress report headings", () => {

@@ -12,7 +12,7 @@
 import { and, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { IepPriorWrittenNotice } from "@aivo/iep-contracts";
-import { isTenantContextId, spedMeetings, spedNoticeFamilyReceipts, withTenantContext, spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
+import { isTenantContextId, spedIepPlans, spedMeetings, spedNoticeFamilyReceipts, withTenantContext, spedNotices, spedPriorWrittenNotices, spedProgressReports, type Database, type SpedPriorWrittenNoticeRow } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
@@ -27,6 +27,7 @@ import {
   acknowledgeFamilyNoticeSchema,
   countersignIepPwnSchema,
   createIepNoticeSchema,
+  setIepParentNoticeLanguageSchema,
   createIepPwnSchema,
   getIepPwnByNoticeSchema,
   deliverIepNoticeSchema,
@@ -105,13 +106,32 @@ export function isEnglish(language: string | null | undefined): boolean {
  * it in their native language (EL1). Until the team can record why a
  * translation is not feasible (DB-15), issuance waits for the translation.
  */
-export function noticeTranslationIssue(language: string | null | undefined, translation: string | null | undefined): string | null {
+export function noticeTranslationIssue(
+  language: string | null | undefined,
+  translation: string | null | undefined,
+  notFeasibleReason?: string | null,
+): string | null {
   if (isEnglish(language)) return null;
   if (translation === "machine_translated" || translation === "human_reviewed") return null;
+  if (translation === "not_feasible" && notFeasibleReason?.trim()) return null;
   return `notice-translation-missing:${(language ?? "").trim().toLowerCase()}:${translation ?? "none"}`;
 }
 
-async function recordedParentLanguage(db: Database, tenantId: string, learnerId: string): Promise<string | null> {
+async function recordedParentLanguage(db: Database, tenantId: string, learnerId: string, planId?: string): Promise<string | null> {
+  const [plan] = await db
+    .select({ language: spedIepPlans.parentNoticeLanguage })
+    .from(spedIepPlans)
+    .where(
+      and(
+        eq(spedIepPlans.tenantId, tenantId),
+        eq(spedIepPlans.learnerId, learnerId),
+        planId ? eq(spedIepPlans.id, planId) : isNotNull(spedIepPlans.parentNoticeLanguage),
+      ),
+    )
+    .orderBy(desc(spedIepPlans.updatedAt))
+    .limit(1);
+  const planLanguage = plan?.language?.trim();
+  if (planLanguage) return planLanguage;
   const [meeting] = await db
     .select({ parentLanguage: spedMeetings.parentLanguage })
     .from(spedMeetings)
@@ -135,6 +155,7 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
         meetingId?: string;
         language?: string;
         translation?: string;
+        translationNotFeasibleReason?: string;
         linkedRecommendationId?: string;
       };
       const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: learnerId });
@@ -143,9 +164,16 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
       // Notice goes in the parent's language (34 CFR 300.503(c)): the caller's
-      // choice, else the parent language the team recorded on the plan's
-      // latest meeting, else English.
-      const noticeLanguage = body.language ?? (await recordedParentLanguage(db, learner.tenantId, learner.id)) ?? "en";
+      // choice, else the plan's recorded parent notice language, else the
+      // latest meeting's parent language, else English.
+      const noticeLanguage = body.language ?? (await recordedParentLanguage(db, learner.tenantId, learner.id, body.planId)) ?? "en";
+      const notFeasibleReason = body.translationNotFeasibleReason?.trim() || null;
+      if ((body.translation === "not_feasible") !== (notFeasibleReason !== null)) {
+        return reply.status(400).send({
+          error: "A not-feasible translation needs the team's written reason, and a reason is only recorded with not_feasible.",
+          code: "translation_not_feasible_reason",
+        });
+      }
 
       const [row] = await db
         .insert(spedNotices)
@@ -163,6 +191,9 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
           linkedRecommendationId: body.linkedRecommendationId,
           language: noticeLanguage,
           translation: body.translation ?? (isEnglish(noticeLanguage) ? "not_required" : "pending"),
+          ...(notFeasibleReason
+            ? { translationNotFeasibleReason: notFeasibleReason, translationNotFeasibleRecordedBy: claims.sub, translationNotFeasibleRecordedAt: new Date() }
+            : {}),
           deliveryState: "draft",
           createdBy: claims.sub,
         })
@@ -170,6 +201,40 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
 
       await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_CREATED", tenantId: learner.tenantId, learnerId: learner.id, resourceId: row!.id, resourceType: "sped_notice", details: { noticeType: body.noticeType } });
       return reply.status(201).send(row);
+    },
+  );
+
+  app.put(
+    "/api/iep/plans/:planId/parent-notice-language",
+    { schema: setIepParentNoticeLanguageSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { planId } = req.params as { planId: string };
+      const { language } = req.body as { language: string | null };
+      const [plan] = await db
+        .select({ id: spedIepPlans.id, tenantId: spedIepPlans.tenantId, learnerId: spedIepPlans.learnerId })
+        .from(spedIepPlans)
+        .where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
+      if (!plan) return reply.status(404).send({ error: "Not found" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: plan.learnerId });
+      if (!access) return;
+      const value = language?.trim() || null;
+      const [row] = await db
+        .update(spedIepPlans)
+        .set({
+          parentNoticeLanguage: value,
+          parentNoticeLanguageRecordedBy: value ? claims.sub : null,
+          parentNoticeLanguageRecordedAt: value ? new Date() : null,
+        })
+        .where(eq(spedIepPlans.id, plan.id))
+        .returning({
+          id: spedIepPlans.id,
+          parentNoticeLanguage: spedIepPlans.parentNoticeLanguage,
+          parentNoticeLanguageRecordedBy: spedIepPlans.parentNoticeLanguageRecordedBy,
+          parentNoticeLanguageRecordedAt: spedIepPlans.parentNoticeLanguageRecordedAt,
+        });
+      await emitIepAudit({ db, request: req, eventType: "IEP_PARENT_NOTICE_LANGUAGE_SET", tenantId: plan.tenantId, learnerId: plan.learnerId, resourceId: plan.id, resourceType: "sped_iep_plan", details: { language: value } });
+      return reply.send(row);
     },
   );
 
@@ -419,7 +484,7 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (notice.deliveryState !== "draft") {
         return reply.status(409).send({ error: `Notice already ${notice.deliveryState}.`, code: "already_issued" });
       }
-      const translationIssue = noticeTranslationIssue(notice.language, notice.translation);
+      const translationIssue = noticeTranslationIssue(notice.language, notice.translation, notice.translationNotFeasibleReason);
       if (translationIssue) {
         await emitIepAudit({ db, request: req, eventType: "IEP_NOTICE_ISSUANCE_BLOCKED", tenantId: notice.tenantId, learnerId: notice.learnerId, resourceId: id, details: { issues: [translationIssue] } });
         return reply.status(409).send({

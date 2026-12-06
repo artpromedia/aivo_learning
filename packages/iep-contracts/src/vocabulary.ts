@@ -474,6 +474,8 @@ export const TRANSLATION_STATES = [
   "pending",
   "machine_translated",
   "human_reviewed",
+  /** The team recorded why translation is clearly not feasible (34 CFR 300.503(c)); needs a reason, recorder and time (DB-15). */
+  "not_feasible",
 ] as const;
 export type TranslationState = (typeof TRANSLATION_STATES)[number];
 
