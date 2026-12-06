@@ -21,7 +21,10 @@ shape; every artifact `$id` moved to `/1.8.0/`.
   - THE rules `presentationFor`, `academicTargetFor`, `subjectsAndTutorsFor`,
     `speechRequiredFor`, `supportContextFor`, `trialEvidenceKind`,
     `adultAlertIssues`;
-  - `TrialRecord`, `AdultAlert`, and the closed vocabularies they use;
+  - `TrialRecord`, `AdultAlert` (its reasons include `need_help` and
+    `pin_help`, which the learner surface already sent, and its recipient
+    roles include the school `counselor`), and the closed vocabularies they
+    use;
   - the learner safety screen, now `learner-safety-route/2` (CC12): a
     category on every routed result, one English and Spanish lexicon with
     word boundaries, replies that never claim an adult was told, and crisis

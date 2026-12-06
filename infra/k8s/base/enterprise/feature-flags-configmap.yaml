@@ -206,6 +206,11 @@ data:
   AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "false"
   AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "false"
   AIVO_FEATURE_LEARNER_VOICE: "false"
+  # Special-needs fix (DV3; D5, D13): family-svc serves an AAC core word set
+  # in a language no bilingual speech-language pathologist has reviewed.
+  # OFF until the named bilingual SLP signs the set; OFF serves the English
+  # set, labelled English, and tells the parent.
+  AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY: "false"
   # task-support@v1 binding (learning-svc prepare). Dark by default; enable
   # only after the approved items for a scope pass the coverage matrix
   # (docs/learning-experience/task-support-handoff.md §Operator procedure).
