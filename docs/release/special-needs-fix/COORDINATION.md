@@ -2405,3 +2405,8 @@ Next free numbers: `0499` and `0077` (`0498` reserved for CC17).
 
 - `b310db8b2` on `fix/special-needs-devin`: `GET /api/family/discipline-templates/:discipline` adds `reviewedAt`, `reviewedBy`, `agentReviewedAt`, and `agentBatch` using the existing 0494 columns. For Antigravity: use agent fields for “Agent-checked”; agent-only rows return null personal-review fields. A named reviewer does not establish a specialist role.
 - `pnpm --filter @aivo/family-svc exec tsx --test test/provider-disciplines.test.ts` on local PostgreSQL: 1 passed, 0 failed, 0 skipped; exercises both review paths. UI not visually verified.
+
+### Devin, 2026-12-06 13:48 UTC, DV6 objective link writes
+
+- `67c2c629a` on `fix/special-needs-devin` adds optional `skillRefs: { skillGraphId, skillId }[]` and `standardRefs: { framework, code, description? }[]` to `POST /api/iep/goals/:goalId/objectives` and the objective contract. The goal and objective contract share the element validators. These fields are echoed on create/read, default to empty, and persist in 0496. Existing amendment copying preserves them, and the prior signed-hash rule still omits empty links. No additional migration.
+- Certified PostgreSQL Vitest objective-links, version-content and amendment-continuity: 3 files, 9 tests passed. `pnpm --filter @aivo/iep-contracts test`: 4 files, 134 tests passed. iep-contracts build and iep-svc `tsc --noEmit` exited 0.
