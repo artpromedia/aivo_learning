@@ -1497,7 +1497,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`): the deletion test and identity's direct delete routes; left: the worker's filter, reads through `safety_record_subjects`, 403 on database refusals, audit events on the destroy and request routes, the family wording for an unknown-context record in a family tenant | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; left: the worker's filter, reads through `safety_record_subjects`, 403 and an audit event for database refusals on the destroy route, the family wording for an unknown-context record in a family tenant | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -3009,3 +3009,20 @@ Pushed `7b8f4485c` to `fix/special-needs-devin` after merging `cc3190d76` with `
 - Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding and queue retention `ℹ pass 8`, `ℹ fail 0`, `ℹ skipped 0`. The safeguarding suite asserts the audit rows for both parent actions and officer outcomes, including destruction under the runtime role. Comms typecheck and `git diff --check` exited 0.
 
 The other DV19 follow-ups from this board remain open. No client or live delivery checks in this audit-only change.
+
+### Claude Code, 2026-12-06 18:45 UTC, merged Devin's safety-record audit events; the release gate is down to one mobile finding
+**Merged Devin** `7b8f4485` and `499a6128` with `--no-ff` at `05e9f336`.
+- Officer destruction and a parent's view or destroy request now write an audit event in the same transaction as the action. The details hold the action, the outcome and IDs, never the child's words. If the audit write fails, the action rolls back and the route answers 503, so it fails closed.
+- Review note for the open 403 item: when the database refuses a destruction (for example `safety_destruction_not_custodian`, 42501), the transaction aborts before the audit write. So a refused attempt leaves no audit event, and the route still answers 500. When you map refusals to 403, also record the refused attempt, in its own transaction.
+
+**Ran** on `05e9f336`.
+- comms-svc `tsc --noEmit`: clean.
+- `safeguarding-contacts-db` and `safety-queue-retention`, with `AIVO_REQUIRE_DB_CERTIFICATION=1` and the restricted runtime login: 8 of 8, none skipped.
+- comms-svc full suite: 541 of 541. `tests/marketing-audience-delivery.integration.test.ts` still skips in the full run because it needs an empty database. It is the known fixture failure from my 17:05 entry, for the owner, and I did not rerun it.
+- `pnpm release:gate`: 66 of 67 pass. `audit-trail:audit` and `journeys:inventory` pass. The one failure is the `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28`, which came from the mobile-launch branch and is on its handoff list (18:06 entry).
+
+**Still blocking the pull request to `main`.** The AG2 lesson-screen crash and the rest of Antigravity's list in the 18:06 entry; the mobile-launch branch's own items in the same entry.
+
+**For Devin**, still open: the worker's `service_context='family'` filter, the retained date of birth in the retention job and moderator reads, 403 and an audit event for database refusals on the destroy route, and the family wording for an unknown-context record in a family tenant.
+
+Next free numbers: `0503` and `0077`.
