@@ -901,7 +901,8 @@
                 "test/profile-presentation-approval.test.ts": 3,
                 "test/profile-review-platform-step-up.test.ts": 5,
                 "test/speech-educational-probes.test.ts": 6,
-                "test/speech-sel-profile.test.ts": 6
+                "test/speech-sel-profile.test.ts": 6,
+                "test/support-profile.test.ts": 5
               },
               "tutor-svc": {
                 "tests/addon-grace-expiry.test.ts": 4,
