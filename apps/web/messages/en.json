@@ -4762,6 +4762,19 @@
           "substance_use": "Alcohol, tobacco and drugs",
           "personal_safety_abuse_prevention": "Personal safety"
         }
+      },
+      "schoolRecordsRequest": {
+        "title": "School-held records requests",
+        "body": "If your child uses AIVO through a school, the school is the custodian of education and safety records. Send a request directly to the school records officer to review or destroy school-held records.",
+        "chooseLearner": "Select a learner",
+        "requestView": "Request to view school records",
+        "requestDestroy": "Request to destroy school records",
+        "sending": "Sending request…",
+        "queuedViewTitle": "View request sent to the school records officer",
+        "queuedDestroyTitle": "Destruction request sent to the school records officer",
+        "queuedNeutralNote": "Your school records officer will review this request as custodian. Sending a request does not confirm whether any record exists.",
+        "custodianUnavailable": "No school records officer is currently named in AIVO for this learner. Please contact the school office directly.",
+        "error": "Could not send your request to the school. Please try again or contact the school directly."
       }
     },
     "notifications": {
@@ -13159,7 +13172,8 @@
       "continuity": "Continuity requests",
       "complianceHub": "Compliance",
       "wholeLearnerContent": "Health & SEL content",
-      "facilitators": "Facilitators"
+      "facilitators": "Facilitators",
+      "safeguardingAccess": "Safeguarding access list"
     },
     "residency": {
       "title": "Data residency",
@@ -16598,6 +16612,25 @@
         "crisis_protocol_required": "Add a crisis protocol before offering check-ins.",
         "dpia_required": "Your region needs a data protection impact assessment on file.",
         "version_conflict": "Someone changed the policy meanwhile. Reload and try again."
+      }
+    },
+    "safeguardingAccess": {
+      "title": "Safeguarding access list",
+      "lede": "Current names and positions of school staff authorized to access personally identifiable safeguarding records.",
+      "downloadCsv": "Download CSV",
+      "printList": "Print list",
+      "citationHeading": "Public-inspection access list",
+      "citationBody": "Maintained for public inspection of staff authorized to access personally identifiable education and safeguarding records under",
+      "tableLabel": "Authorized safeguarding staff",
+      "colName": "Name",
+      "colPosition": "Position",
+      "emptyTitle": "No active safeguarding contacts listed",
+      "emptyBody": "No active school staff are currently named as safeguarding contacts for this campus.",
+      "positions": {
+        "designated_reporter": "Designated reporter",
+        "counselor": "School counselor",
+        "school_nurse": "School nurse",
+        "records_officer": "Records officer"
       }
     }
   },
@@ -28802,7 +28835,20 @@
     "colAction": "Action",
     "colSubject": "Subject",
     "colResult": "Result",
-    "retention": "Immutable, tamper-evident, retained 7 years. Every access to a child's record is logged for FERPA.",
+    "retention": {
+      "unruledTitle": "Kept: no rule for this place yet",
+      "unruledBody": "Readable only by named safeguarding contacts. Never deleted automatically.",
+      "ruledTitle": "Retention rule",
+      "retainUntil": "Retain until {date}",
+      "deleteDue": "Scheduled destruction by {date}",
+      "custodianDecides": "Custodian decides destruction — never deleted automatically",
+      "pendingEventDate": "Retention countdown starts when the triggering event occurs",
+      "custodianLabel": "Custodian: {custodian}",
+      "custodians": {
+        "records_officer": "School records officer",
+        "safety_moderator": "AIVO safety moderator"
+      }
+    },
     "trustCenterTitle": "Trust Center",
     "trustCenterBody": "Our SOC 2 Type II examination is in progress (report expected Q4 2026). Current security practices, the subprocessor register, and our DPA are available to districts, under NDA where applicable.",
     "trustCenterCta": "Open Trust Center",

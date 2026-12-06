@@ -7308,6 +7308,19 @@
         "cancelled": "요청이 철회되었습니다.",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "학교 보관 기록 요청",
+        "body": "자녀가 학교를 통해 AIVO를 사용하는 경우 교육 및 안전 기록의 관리 주체는 학교입니다. 학교 기록 담당자에게 기록 열람 또는 파기를 요청할 수 있습니다.",
+        "chooseLearner": "학습자 선택",
+        "requestView": "학교 기록 열람 요청",
+        "requestDestroy": "학교 기록 파기 요청",
+        "sending": "요청 전송 중…",
+        "queuedViewTitle": "열람 요청이 학교 기록 담당자에게 전달되었습니다",
+        "queuedDestroyTitle": "파기 요청이 학교 기록 담당자에게 전달되었습니다",
+        "queuedNeutralNote": "학교 기록 담당자가 관리 주체로서 요청을 검토합니다. 요청 전송은 기록의 존재 여부를 확인하지 않습니다.",
+        "custodianUnavailable": "이 학습자에 대해 AIVO에 지정된 학교 기록 담당자가 없습니다. 학교 행정실에 직접 문의해 주세요.",
+        "error": "학교로 요청을 보내지 못했습니다. 다시 시도하거나 학교에 직접 연락해 주세요."
       }
     },
     "recommendations": {
@@ -19644,7 +19657,8 @@
       "continuity": "연속성 요청",
       "complianceHub": "규정 준수",
       "wholeLearnerContent": "건강 및 SEL 콘텐츠",
-      "facilitators": "퍼실리테이터"
+      "facilitators": "퍼실리테이터",
+      "safeguardingAccess": "보호 기록 접근 목록"
     },
     "overview": {
       "activeLearners": "활성 학습자",
@@ -21785,6 +21799,25 @@
         "crisis_protocol_required": "감정 체크인을 제공하기 전에 위기 대응 프로토콜을 추가하세요.",
         "dpia_required": "해당 지역은 데이터 보호 영향 평가 보관이 필요합니다.",
         "version_conflict": "그사이 누군가 정책을 변경했습니다. 새로고침한 후 다시 시도하세요."
+      }
+    },
+    "safeguardingAccess": {
+      "title": "보호 기록 접근 목록",
+      "lede": "개인 식별이 가능한 보호 기록에 접근 권한이 있는 현재 학교 직원의 이름과 직책 목록입니다.",
+      "downloadCsv": "CSV 다운로드",
+      "printList": "목록 인쇄",
+      "citationHeading": "공개 열람용 접근 목록",
+      "citationBody": "개인 식별이 가능한 교육 및 보호 기록에 접근할 수 있는 직원의 공개 열람용 목록으로 다음 규정에 따라 관리됩니다:",
+      "tableLabel": "권한이 부여된 보호 담당 직원",
+      "colName": "이름",
+      "colPosition": "직책",
+      "emptyTitle": "등록된 활성 보호 담당자가 없습니다",
+      "emptyBody": "이 학교에 현재 보호 담당자로 지정된 활성 직원이 없습니다.",
+      "positions": {
+        "designated_reporter": "지정 신고 담당자",
+        "counselor": "학교 상담사",
+        "school_nurse": "보건교사",
+        "records_officer": "기록 담당자"
       }
     }
   },
@@ -29073,7 +29106,20 @@
     "ftcVal": "준수",
     "guardrailsSub": "모든 계층은 단 하나의 토큰이 학습자에게 도달하기 전에 적용됩니다. 탭하여 구성하세요.",
     "guardrailsTitle": "아동 대상 AI 가드레일",
-    "retention": "불변, 변조 감지 가능, 7년간 보관됩니다. 아동 기록에 대한 모든 접근은 FERPA를 위해 기록됩니다.",
+    "retention": {
+      "unruledTitle": "보관됨: 이 지역의 규칙이 아직 없습니다",
+      "unruledBody": "지정된 보호 담당자만 열람할 수 있으며 자동으로 삭제되지 않습니다.",
+      "ruledTitle": "보관 규칙",
+      "retainUntil": "{date}까지 보관",
+      "deleteDue": "{date}까지 파기 예정",
+      "custodianDecides": "관리 책임자가 파기를 결정하며 자동 삭제되지 않습니다",
+      "pendingEventDate": "보관 기간은 해당 사유가 발생한 시점부터 시작됩니다",
+      "custodianLabel": "관리 책임자: {custodian}",
+      "custodians": {
+        "records_officer": "학교 기록 담당자",
+        "safety_moderator": "AIVO 안전 관리자"
+      }
+    },
     "review": {
       "clear": "해제",
       "crisis": "위기",

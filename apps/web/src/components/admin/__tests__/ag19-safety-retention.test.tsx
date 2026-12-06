@@ -1,0 +1,230 @@
+// @vitest-environment jsdom
+import * as React from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  SAFETY_RECORD_RETENTION_RULES,
+  type SafetyRetentionRule,
+} from "@aivo/aivo-intelligence-contracts";
+import en from "../../../../messages/en.json";
+import es from "../../../../messages/es.json";
+import {
+  describeSafetyRecordRetention,
+  formatSafeguardingAccessListCsv,
+} from "@/lib/safety/retention";
+import { SafetyRetentionBadge } from "../SafetyRetentionBadge";
+import { SchoolSafeguardingAccessList } from "../SchoolSafeguardingAccessList";
+import { SchoolRecordsRequestSection } from "@/components/parent/privacy/SchoolRecordsRequestSection";
+
+const useParentLearners = vi.fn();
+vi.mock("@/components/parent/ParentLearnerContext", () => ({
+  useParentLearners: () => useParentLearners(),
+}));
+
+const CHECKED_RULES: SafetyRetentionRule[] = SAFETY_RECORD_RETENTION_RULES.map((rule) => ({
+  ...rule,
+  check: {
+    writer: "claude-code-cc17",
+    checker: "codex-cx13",
+    checkedOn: "2026-12-06",
+    batch: "test-checked",
+  },
+}));
+
+function wrap(ui: React.ReactElement, locale: "en" | "es" = "en") {
+  const messages = (locale === "es" ? es : en) as unknown as React.ComponentProps<
+    typeof NextIntlClientProvider
+  >["messages"];
+  return render(
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+  useParentLearners.mockReturnValue({
+    learners: [
+      { id: "11111111-1111-4111-8111-111111111111", firstName: "Maya", lastName: "Lin" },
+      { id: "22222222-2222-4222-8222-222222222222", firstName: "Leo", lastName: "Lin" },
+    ],
+    activeLearner: null,
+    status: "success",
+    reload: vi.fn(),
+  });
+});
+
+afterEach(() => {
+  cleanup();
+});
+
+describe("AG19 — D14 safety-record retention display", () => {
+  it("says 'Kept: no rule for this place yet' when no checked rule exists (and localizes to Spanish)", () => {
+    const enView = wrap(
+      <SafetyRetentionBadge retention={{ jurisdiction: "US-IA", serviceContext: "school" }} />,
+      "en",
+    );
+    const panel = enView.getByTestId("safety-retention-panel");
+    expect(panel.getAttribute("data-retention-status")).toBe("unruled");
+    expect(panel.textContent).toContain("Kept: no rule for this place yet");
+    expect(panel.textContent).toContain("Never deleted automatically");
+    enView.unmount();
+
+    const esView = wrap(
+      <SafetyRetentionBadge retention={{ jurisdiction: "US-IA", serviceContext: "school" }} />,
+      "es",
+    );
+    expect(esView.getByTestId("safety-retention-panel").textContent).toContain(
+      "Conservado: aún no hay regla para este lugar",
+    );
+    expect(esView.getByTestId("safety-retention-panel").textContent).not.toContain(
+      "Kept: no rule for this place yet",
+    );
+  });
+
+  it("shows rule IDs, legal citations, custodian, and retain-until date when checked rules apply (including unknown IDEA status)", () => {
+    wrap(
+      <SafetyRetentionBadge
+        retention={{
+          jurisdiction: "US-IA",
+          serviceContext: "school",
+          servedUnderIdea: null,
+          safetyCategory: "self_harm",
+          retainUntil: "2033-06-30T00:00:00Z",
+        }}
+        rules={CHECKED_RULES}
+      />,
+    );
+    const panel = screen.getByTestId("safety-retention-panel");
+    expect(panel.getAttribute("data-retention-status")).toBe("ruled");
+    expect(panel.getAttribute("data-retention-rule-ids")).toContain("us-school-ferpa-school-official.v1");
+    expect(panel.getAttribute("data-retention-rule-ids")).toContain("us-school-idea-confidentiality.v1");
+    expect(panel.textContent).toContain("34 CFR 99.31(a)(1)(i)(B)");
+    expect(panel.textContent).toContain("34 CFR 300.623(d)");
+    expect(panel.textContent).toContain("34 CFR 300.624");
+    expect(panel.textContent).toContain("School records officer");
+    expect(panel.textContent).toContain("Retain until");
+    const link = screen.getByRole("link", { name: "34 CFR 300.623(d)" });
+    expect(link.getAttribute("href")).toBe("https://www.ecfr.gov/current/title-34/section-300.623");
+  });
+
+  it("never marks abuse_disclosure for automatic destruction even under a checked family rule", () => {
+    const display = describeSafetyRecordRetention(
+      {
+        jurisdiction: "US-MN",
+        serviceContext: "family",
+        learnerAge: 9,
+        safetyCategory: "abuse_disclosure",
+      },
+      CHECKED_RULES,
+    );
+    expect(display.ruled).toBe(true);
+    expect(display.automaticDestruction).toBe(false);
+    expect(display.custodianDecides).toBe(true);
+    expect(display.custodian).toBe("safety_moderator");
+  });
+});
+
+describe("AG19 — 34 CFR 300.623(d) SchoolSafeguardingAccessList", () => {
+  it("loads active names and positions from GET /api/school/safeguarding-contacts/access-list and formats safe CSV", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          schoolId: "sch-1",
+          contacts: [
+            { name: "Dr. Elena Gomez", position: "records_officer" },
+            { name: "Sam Patel", position: "designated_reporter" },
+            { name: "Nurse Morgan", position: "school_nurse" },
+          ],
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+
+    wrap(<SchoolSafeguardingAccessList schoolId="sch-1" />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId("safeguarding-access-table")).toBeTruthy();
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/bff/identity/api/school/safeguarding-contacts/access-list?schoolId=sch-1",
+      expect.objectContaining({ method: "GET" }),
+    );
+    const table = screen.getByTestId("safeguarding-access-table");
+    expect(table.textContent).toContain("Dr. Elena Gomez");
+    expect(table.textContent).toContain("Records officer");
+    expect(table.textContent).toContain("Sam Patel");
+    expect(table.textContent).toContain("Designated reporter");
+    expect(table.textContent).toContain("Nurse Morgan");
+    expect(table.textContent).toContain("School nurse");
+
+    const csv = formatSafeguardingAccessListCsv(
+      [
+        { name: "Dr. Elena Gomez", position: "records_officer" },
+        { name: "=HYPERLINK(\"bad\")", position: "counselor" },
+      ],
+      { name: "Name", position: "Position" },
+      (p) => p,
+    );
+    expect(csv).toContain("Name,Position\r\n");
+    expect(csv).toContain("Dr. Elena Gomez,records_officer\r\n");
+    expect(csv).toContain("\"'=HYPERLINK(\"\"bad\"\")\",counselor\r\n");
+  });
+});
+
+describe("AG19 — Parent SchoolRecordsRequestSection", () => {
+  it("routes view and destroy requests to POST /api/comms/safety-record-requests with neutral confirmation and never calls safety-excerpts", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ status: "queued", custodian: "school" }), {
+          status: 202,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ error: "School custodian unavailable", code: "school_custodian_unavailable" }),
+          { status: 409, headers: { "content-type": "application/json" } },
+        ),
+      );
+
+    wrap(<SchoolRecordsRequestSection />);
+
+    const select = screen.getByLabelText("Select a learner") as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "11111111-1111-4111-8111-111111111111" } });
+
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("school-records-request-view"));
+    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      "/api/bff/comms/api/comms/safety-record-requests",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({
+          learnerId: "11111111-1111-4111-8111-111111111111",
+          action: "view",
+        }),
+      }),
+    );
+    const status = screen.getByTestId("school-records-request-status");
+    expect(status.textContent).toContain("View request sent to the school records officer");
+    expect(status.textContent).toContain("does not confirm whether any record exists");
+
+    // 409 school_custodian_unavailable on destroy request
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("school-records-request-destroy"));
+    });
+    expect(screen.getByTestId("school-records-request-unavailable").textContent).toContain(
+      "No school records officer is currently named in AIVO",
+    );
+
+    // Guardrail: parent surface NEVER calls safety-excerpts
+    for (const [url] of fetchMock.mock.calls) {
+      expect(String(url)).not.toContain("safety-excerpts");
+    }
+  });
+});

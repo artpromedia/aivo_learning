@@ -7308,6 +7308,19 @@
         "cancelled": "该请求已被撤回。",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "学校保管记录申请",
+        "body": "如果孩子通过学校使用 AIVO，学校是教育与安全记录的保管方。您可直接向学校记录管理员提交查阅或销毁学校保管记录的申请。",
+        "chooseLearner": "选择学习者",
+        "requestView": "申请查阅学校记录",
+        "requestDestroy": "申请销毁学校记录",
+        "sending": "正在发送申请…",
+        "queuedViewTitle": "查阅申请已发送至学校记录管理员",
+        "queuedDestroyTitle": "销毁申请已发送至学校记录管理员",
+        "queuedNeutralNote": "学校记录管理员将作为保管方审核该申请。提交申请不代表确认存在任何记录。",
+        "custodianUnavailable": "该学习者在 AIVO 中暂未关联已指定的学校记录管理员，请直接联系学校办公室。",
+        "error": "无法向学校发送申请，请重试或直接联系学校。"
       }
     },
     "recommendations": {
@@ -19644,7 +19657,8 @@
       "continuity": "连续性请求",
       "complianceHub": "合规",
       "wholeLearnerContent": "健康与 SEL 内容",
-      "facilitators": "协助者"
+      "facilitators": "协助者",
+      "safeguardingAccess": "保护记录访问名单"
     },
     "overview": {
       "activeLearners": "活跃学习者",
@@ -21785,6 +21799,25 @@
         "crisis_protocol_required": "提供情绪签到之前，请先添加危机处理规程。",
         "dpia_required": "您所在地区要求存档数据保护影响评估。",
         "version_conflict": "在此期间有人更改了政策。请重新加载后重试。"
+      }
+    },
+    "safeguardingAccess": {
+      "title": "保护记录访问名单",
+      "lede": "当前获授权查阅含个人身份信息保护记录的学校教职工姓名与职务名单。",
+      "downloadCsv": "下载 CSV",
+      "printList": "打印名单",
+      "citationHeading": "供公众查阅的访问名单",
+      "citationBody": "依法维护并供公众查阅的获授权访问含个人身份信息教育与保护记录的教职工名单，依据：",
+      "tableLabel": "获授权的保护人员",
+      "colName": "姓名",
+      "colPosition": "职务",
+      "emptyTitle": "暂无已指定的在职保护联系人",
+      "emptyBody": "该校区目前尚未指定任何在职教职工为保护联系人。",
+      "positions": {
+        "designated_reporter": "指定报告人",
+        "counselor": "学校辅导员",
+        "school_nurse": "校医／学校护士",
+        "records_officer": "记录管理员"
       }
     }
   },
@@ -29073,7 +29106,20 @@
     "ftcVal": "已合规",
     "guardrailsSub": "每一层都在单个令牌抵达学习者之前强制执行。点按以配置。",
     "guardrailsTitle": "面向儿童的 AI 防护措施",
-    "retention": "不可变更、防篡改、保留 7 年。每次对儿童记录的访问都会为 FERPA 记录在案。",
+    "retention": {
+      "unruledTitle": "已保留：该地区尚无适用规则",
+      "unruledBody": "仅限指定的保护联系人查阅，绝不自动删除。",
+      "ruledTitle": "保留规则",
+      "retainUntil": "保留至 {date}",
+      "deleteDue": "计划于 {date} 前销毁",
+      "custodianDecides": "由保管方决定是否销毁——绝不自动删除",
+      "pendingEventDate": "保留期限自触发事件发生时开始计算",
+      "custodianLabel": "保管方：{custodian}",
+      "custodians": {
+        "records_officer": "学校记录管理员",
+        "safety_moderator": "AIVO 安全审核员"
+      }
+    },
     "review": {
       "clear": "清除",
       "crisis": "危机",

@@ -7308,6 +7308,19 @@
         "cancelled": "O pedido foi retirado.",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "Solicitações de registros escolares",
+        "body": "Se seu filho usa a AIVO por meio de uma escola, a escola é a guardiã dos registros educacionais e de segurança. Envie uma solicitação ao responsável pelos registros escolares para consultar ou destruir registros.",
+        "chooseLearner": "Selecionar estudante",
+        "requestView": "Solicitar visualização de registros escolares",
+        "requestDestroy": "Solicitar destruição de registros escolares",
+        "sending": "Enviando solicitação…",
+        "queuedViewTitle": "Solicitação de visualização enviada à escola",
+        "queuedDestroyTitle": "Solicitação de destruição enviada à escola",
+        "queuedNeutralNote": "O responsável pelos registros escolares analisará esta solicitação. O envio não confirma a existência de nenhum registro.",
+        "custodianUnavailable": "Não há responsável por registros escolares nomeado na AIVO para este estudante. Entre em contato diretamente com a escola.",
+        "error": "Não foi possível enviar a solicitação à escola. Tente novamente ou fale diretamente com a escola."
       }
     },
     "recommendations": {
@@ -19644,7 +19657,8 @@
       "continuity": "Continuidade",
       "complianceHub": "Conformidade",
       "wholeLearnerContent": "Conteúdo de saúde e SEL",
-      "facilitators": "Facilitadores"
+      "facilitators": "Facilitadores",
+      "safeguardingAccess": "Lista de acesso de proteção"
     },
     "overview": {
       "activeLearners": "Alunos ativos",
@@ -21785,6 +21799,25 @@
         "crisis_protocol_required": "Adicione um protocolo de crise antes de oferecer os check-ins de sentimentos.",
         "dpia_required": "Sua região exige uma avaliação de impacto sobre a proteção de dados arquivada.",
         "version_conflict": "Alguém alterou a política nesse meio-tempo. Recarregue e tente novamente."
+      }
+    },
+    "safeguardingAccess": {
+      "title": "Lista de acesso de proteção",
+      "lede": "Nomes e cargos atuais da equipe escolar autorizada a acessar registros de proteção com dados pessoais.",
+      "downloadCsv": "Baixar CSV",
+      "printList": "Imprimir lista",
+      "citationHeading": "Lista de acesso para inspeção pública",
+      "citationBody": "Mantida para inspeção pública da equipe autorizada a acessar registros educacionais e de proteção com dados pessoais conforme",
+      "tableLabel": "Equipe de proteção autorizada",
+      "colName": "Nome",
+      "colPosition": "Cargo",
+      "emptyTitle": "Nenhum contato de proteção ativo listado",
+      "emptyBody": "Nenhum membro ativo da equipe escolar está nomeado como contato de proteção para esta unidade.",
+      "positions": {
+        "designated_reporter": "Relator designado",
+        "counselor": "Orientador escolar",
+        "school_nurse": "Enfermeiro escolar",
+        "records_officer": "Responsável por registros"
       }
     }
   },
@@ -29073,7 +29106,20 @@
     "ftcVal": "Em conformidade",
     "guardrailsSub": "Cada camada é aplicada antes que um único token chegue a um aluno. Toque para configurar.",
     "guardrailsTitle": "Barreiras de proteção de IA voltadas a crianças",
-    "retention": "Imutável, à prova de adulteração, retido por 7 anos. Cada acesso ao registro de uma criança é registrado para a FERPA.",
+    "retention": {
+      "unruledTitle": "Mantido: ainda não há regra para este local",
+      "unruledBody": "Legível apenas por contatos de proteção nomeados. Nunca é excluído automaticamente.",
+      "ruledTitle": "Regra de retenção",
+      "retainUntil": "Manter até {date}",
+      "deleteDue": "Destruição prevista até {date}",
+      "custodianDecides": "O responsável decide a destruição — nunca excluído automaticamente",
+      "pendingEventDate": "O prazo de retenção começa quando o evento correspondente ocorrer",
+      "custodianLabel": "Responsável: {custodian}",
+      "custodians": {
+        "records_officer": "Responsável pelos registros escolares",
+        "safety_moderator": "Moderador de segurança da AIVO"
+      }
+    },
     "review": {
       "clear": "Limpar",
       "crisis": "Crise",

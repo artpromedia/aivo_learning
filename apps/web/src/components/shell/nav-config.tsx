@@ -199,6 +199,7 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["school_admin"] },
     { key: "admin.nav.staff", href: "/admin/school/staff", icon: Users, roles: ["school_admin"] },
     { key: "admin.nav.reports", href: "/admin/school/reports", icon: FileBarChart, roles: ["school_admin", "sped_lead"] },
+    { key: "admin.nav.safeguardingAccess", href: "/admin/school/safeguarding-access", icon: ShieldCheck, roles: ["school_admin"] },
     { key: "admin.nav.notifications", href: "/admin/school/notifications", icon: Bell, roles: ["school_admin"] },
     { key: "admin.nav.learnerImport", href: "/admin/school/import", icon: Upload, roles: ["school_admin"] },
     // ★Classroom Sync, school view (ADR 0044, handoff S1–S4): course mapping +
@@ -335,7 +336,13 @@ const ADMIN_GROUP_DEFS: Readonly<
     {
       id: "insights-admin",
       labelKey: "admin.navGroups.insightsAdmin",
-      hrefs: ["/admin/school/reports", "/admin/school/notifications", "/admin/continuity", "/admin/settings"],
+      hrefs: [
+        "/admin/school/reports",
+        "/admin/school/safeguarding-access",
+        "/admin/school/notifications",
+        "/admin/continuity",
+        "/admin/settings",
+      ],
     },
   ],
   sped_lead: [

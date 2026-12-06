@@ -7308,6 +7308,19 @@
         "cancelled": "Der Antrag wurde zurückgezogen.",
         "appStore": "App Store",
         "googlePlay": "Google Play"
+      },
+      "schoolRecordsRequest": {
+        "title": "Anfragen zu Schulakten",
+        "body": "Wenn Ihr Kind AIVO über eine Schule nutzt, verwaltet die Schule die Bildungs- und Sicherheitsakten. Senden Sie eine Anfrage zur Einsicht oder Vernichtung direkt an die Aktenbeauftragten der Schule.",
+        "chooseLearner": "Lernende Person wählen",
+        "requestView": "Einsicht in Schulakten anfragen",
+        "requestDestroy": "Vernichtung von Schulakten anfragen",
+        "sending": "Anfrage wird gesendet…",
+        "queuedViewTitle": "Einsichtsanfrage an die Schulaktenstelle gesendet",
+        "queuedDestroyTitle": "Vernichtungsanfrage an die Schulaktenstelle gesendet",
+        "queuedNeutralNote": "Die Aktenbeauftragten der Schule prüfen diese Anfrage als zuständige Stelle. Das Absenden bestätigt nicht, ob eine Akte vorliegt.",
+        "custodianUnavailable": "In AIVO ist für dieses Kind derzeit keine Schulaktenstelle benannt. Bitte wenden Sie sich direkt an das Schulsekretariat.",
+        "error": "Die Anfrage konnte nicht an die Schule gesendet werden. Bitte versuchen Sie es erneut oder kontaktieren Sie die Schule direkt."
       }
     },
     "recommendations": {
@@ -19644,7 +19657,8 @@
       "continuity": "Kontinuitätsanfragen",
       "complianceHub": "Regelkonformität",
       "wholeLearnerContent": "Gesundheits- und SEL-Inhalte",
-      "facilitators": "Begleitpersonen"
+      "facilitators": "Begleitpersonen",
+      "safeguardingAccess": "Schutz-Zugriffsliste"
     },
     "overview": {
       "activeLearners": "Aktive Lernende",
@@ -21785,6 +21799,25 @@
         "crisis_protocol_required": "Fügen Sie ein Krisenprotokoll hinzu, bevor Sie Gefühls-Check-ins anbieten.",
         "dpia_required": "Ihre Region verlangt eine vorliegende Datenschutz-Folgenabschätzung.",
         "version_conflict": "Jemand hat die Richtlinie inzwischen geändert. Laden Sie neu und versuchen Sie es erneut."
+      }
+    },
+    "safeguardingAccess": {
+      "title": "Schutz-Zugriffsliste",
+      "lede": "Aktuelle Namen und Funktionen von Schulpersonal mit Zugriff auf personenbezogene Schutzakten.",
+      "downloadCsv": "CSV herunterladen",
+      "printList": "Liste drucken",
+      "citationHeading": "Öffentlich einsehbare Zugriffsliste",
+      "citationBody": "Geführt zur öffentlichen Einsichtnahme über Personal mit Zugriff auf personenbezogene Bildungs- und Schutzakten gemäß",
+      "tableLabel": "Berechtigtes Schutzpersonal",
+      "colName": "Name",
+      "colPosition": "Funktion",
+      "emptyTitle": "Keine aktiven Schutzbeauftragten eingetragen",
+      "emptyBody": "Für diese Schule ist derzeit kein aktives Personal als Schutzbeauftragte benannt.",
+      "positions": {
+        "designated_reporter": "Benannte Meldeperson",
+        "counselor": "Schulberatung",
+        "school_nurse": "Schulgesundheitsfachkraft",
+        "records_officer": "Aktenbeauftragte"
       }
     }
   },
@@ -29073,7 +29106,20 @@
     "ftcVal": "Konform",
     "guardrailsSub": "Jede Ebene wird durchgesetzt, bevor ein einziges Token einen Lernenden erreicht. Zum Konfigurieren tippen.",
     "guardrailsTitle": "Kindgerechte KI-Schutzmechanismen",
-    "retention": "Unveränderlich, manipulationssicher, 7 Jahre aufbewahrt. Jeder Zugriff auf den Datensatz eines Kindes wird für FERPA protokolliert.",
+    "retention": {
+      "unruledTitle": "Aufbewahrt: noch keine Regel für diesen Ort",
+      "unruledBody": "Nur für benannte Schutzbeauftragte lesbar. Wird niemals automatisch gelöscht.",
+      "ruledTitle": "Aufbewahrungsregel",
+      "retainUntil": "Aufbewahren bis {date}",
+      "deleteDue": "Geplante Vernichtung bis {date}",
+      "custodianDecides": "Der Verantwortliche entscheidet über die Vernichtung — keine automatische Löschung",
+      "pendingEventDate": "Die Aufbewahrungsfrist beginnt mit dem auslösenden Ereignis",
+      "custodianLabel": "Verantwortliche Stelle: {custodian}",
+      "custodians": {
+        "records_officer": "Aktenbeauftragte der Schule",
+        "safety_moderator": "AIVO-Sicherheitsmoderation"
+      }
+    },
     "review": {
       "clear": "Erledigen",
       "crisis": "Krise",
