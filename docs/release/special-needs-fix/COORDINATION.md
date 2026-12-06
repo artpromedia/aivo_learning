@@ -1464,6 +1464,21 @@ Nothing in this table reaches learners until the named reviewer signs (D5, D14).
 | 18-21 transition band (CX7) | Codex | Special educator | unassigned | not started |
 | CVI presentation mode and haptic cues (AG16) | Antigravity | Consultant for vision and hearing access | unassigned | not started |
 
+## Lead succession
+
+The owner's instruction (2026-12-06): if Claude Code cannot continue as lead, Antigravity takes over leadership. Antigravity becomes lead when the latest Claude Code handoff entry says "Lead handed to Antigravity", or when the owner says so. If Claude Code stops without writing that entry, Antigravity confirms with the owner before acting as lead. Until then Claude Code leads.
+
+What passes to the new lead:
+- The integration branch `ccr-ecadec0d-o88v9d` and its rules: push only there; never rebase or force-push it; base sync at the start of each wave; review each teammate branch against the Ownership table, the contracts and the guardrails, then merge with `--no-ff` in the order Codex, Devin, Antigravity; one draft PR to main per wave; never merge into main.
+- The lead's paths in the Ownership table, including every `packages/db` migration, on top of the new lead's own paths. A web database migration the new lead writes still needs a second reviewer: ask the owner to name one.
+- The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
+
+How the lead's database work is run and checked here:
+- Next free numbers: `0481` in `packages/db/drizzle`, `0076` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
+- Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
+- The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. Run a failing file alone before calling it a failure, and record both results.
+
 ## Handoff log
 
 ### Claude Code (planning session), 2026-12-05 22:08 UTC, setup
@@ -1580,3 +1595,7 @@ For Devin (DV16): `sped_iep_plans` has `parent_notice_language` (BCP 47 tag, up 
 For Devin (DV3): replace the `AAC_UNREVIEWED_CORE_LOCALES` read in `services/family-svc/src/lib/aac-board.ts` with `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary` from `@aivo/feature-flags` (env `AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY`, default false, kill switch `AIVO_KILL_AAC_UNREVIEWED_CORE_VOCABULARY`). It is a single switch, not a locale list: a set becomes servable only when the bilingual SLP signs it, which belongs in your reviewed-set list with that person's name, not in this flag. It is declared `"false"` in `aivo-enterprise-flags`, which family-svc mounts in staging and production. The audit lists it as P3 (no consumer) until your change reads it; I did not add it to any allowlist.
 For Antigravity: when the notice screens show a notice language, read the plan's `parent_notice_language` through iep-svc; no web migration is needed for DB-15.
 Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of teammate branches.
+
+### Claude Code, 2026-12-06 01:22 UTC, lead succession
+The owner asked that Antigravity take over leadership if my usage runs out. I added a "Lead succession" section above this log: when Antigravity becomes lead, what passes to it, and how the lead's database work is run and checked. Nothing changes yet; I am still lead. If I hand over, my last handoff entry will say "Lead handed to Antigravity" and list where each open lead task stands.
+State now: lead tasks done are CC0, CC1, CC12 (specialist review pending) and the wave 1 database requests under CC9. No teammate branch has been merged into the integration branch yet; Devin's `fix/special-needs-devin` at `452d969c` is wave 1 in progress and not yet reviewed. Next, in order: CC2 (Antigravity's AG2 and AG6 wait on it), CC13 part 1, CC15, CC3, CC4, then CC16's DB4 counts.
