@@ -2903,7 +2903,12 @@
           "feelBad": "我不舒服",
           "getMyAdult": "找我的大人",
           "imOkay": "我现在好了"
-        }
+        },
+        "alertSending": "正在通知你的大人。",
+        "alertSent": "已通知你的大人。",
+        "alertSentTo": "我们已通知{recipients}。",
+        "alertQueued": "尚未发送。如果现在需要帮助，请告诉身边的大人。",
+        "alertFailed": "发送失败。请告诉身边的大人。"
       },
       "adult": {
         "title": "找我的大人",
@@ -2921,7 +2926,20 @@
         "failed": "没发出去。",
         "failedSub": "点“再试一次”，或者告诉身边的大人。",
         "pending": "{count, plural, other {有 # 条消息在等着发出去。}}",
-        "alwaysWorks": "这个按钮永远都能用，有网没网都一样。"
+        "alwaysWorks": "这个按钮永远都能用，有网没网都一样。",
+        "sentTo": "我们已通知{recipients}。",
+        "roles": {
+          "parent": "你的家长",
+          "teacher": "你的老师",
+          "supervising_teacher": "你的老师",
+          "case_manager": "你的个案负责老师",
+          "co_learning_adult": "你的学习陪伴者",
+          "school_contact": "你的学校",
+          "school_nurse": "校医",
+          "designated_reporter": "学校安全负责人",
+          "safety_moderator": "安全团队",
+          "counselor": "学校辅导员"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "这一步还没有准备好另一种方法。你可以试试提示，或问问{tutor}。",
         "hintUnavailable": "这一步的提示已经全部用完。你可以问问{tutor}，也可以休息一下。",
         "failed": "刚才没有成功，请再试一次。",
-        "offline": "此帮助需要网络连接。你的学习内容已保存。"
+        "offline": "此帮助需要网络连接。你的学习内容已保存。",
+        "tooHard": "这个太难了",
+        "tooLoud": "这里太吵了",
+        "alertSending": "正在通知你的大人。",
+        "alertSent": "已通知你的大人。",
+        "alertSentTo": "我们已通知{recipients}。",
+        "alertQueued": "尚未发送。如果现在需要帮助，请告诉身边的大人。",
+        "alertFailed": "发送失败。请告诉身边的大人。"
       },
       "presym": {
         "hearIt": "听一听",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "还没发出去。还没有人看到它。",
         "noAdult": "你的账户还没有设置大人。",
         "failed": "没发出去。可以再试一次。",
-        "tryAgain": "再试一次"
+        "tryAgain": "再试一次",
+        "sentTo": "我们已通知{recipients}。"
       }
     },
     "classwork": {

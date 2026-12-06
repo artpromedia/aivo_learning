@@ -5,6 +5,13 @@ import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { useSpeech } from "@/lib/useSpeech";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
+import {
+  formatDeliveredToNames,
+  notifyMyAdult,
+  type AdultNotifyDelivery,
+  type AdultNotifyRecipient,
+  type LearnerNotifyReason,
+} from "@/lib/api/learner-notify";
 import { ToolPanel } from "./ToolPanel";
 import { GetMyAdult } from "./GetMyAdult";
 
@@ -18,13 +25,12 @@ import { GetMyAdult } from "./GetMyAdult";
  * What a press actually does, honestly:
  *
  *   · It shows the chosen words large on the screen, and speaks them when the
- *     device can speak. That is the point of a symbol board: it makes the ask
- *     sayable to a person who is in the room. Nothing is transmitted anywhere
- *     and no cell claims to have told anyone anything.
- *   · "Get my adult" is the one exception, and it is different on purpose.
- *     Board 3f: it messages a trusted adult right away and never depends on a
- *     setting. So it is styled apart from the other seven, and pressing it IS
- *     the ask, with the real send state rendered underneath it.
+ *     device can speak.
+ *   · "A break", "Quiet" and "I feel bad" (AG4 / RS1) also notify the learner's
+ *     adults with their closed AdultAlert reason ("break", "quiet",
+ *     "i_feel_bad"), rendering the honest delivery status and who was told.
+ *   · "Get my adult" is urgent and styled apart: pressing it messages a
+ *     trusted adult right away with full retry and offline queue status.
  *   · "I'm okay now" clears the board. It is a way to say the moment passed,
  *     not a confirmation anybody collects.
  *
@@ -42,6 +48,13 @@ const NEED_IDS = [
   "im_okay",
 ] as const;
 type NeedId = (typeof NEED_IDS)[number];
+
+/** Low/normal-urgency cells that send an AdultAlert reason (DV1 / AG4). */
+const NEED_ALERT_REASON: Partial<Record<NeedId, LearnerNotifyReason>> = {
+  a_break: "break",
+  quiet: "quiet",
+  feel_bad: "i_feel_bad",
+};
 
 const NEED_EMOJI: Record<NeedId, string> = {
   a_break: "🫧",
@@ -71,25 +84,64 @@ export interface AacNeedBoardProps {
   onDone: () => void;
 }
 
+type NeedAlertState = "idle" | "sending" | AdultNotifyDelivery;
+
 export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
   const t = useTranslations("learner.calm");
   const { speak, supported: speechSupported } = useSpeech();
   const [chosen, setChosen] = React.useState<NeedId | null>(null);
+  const [alertState, setAlertState] = React.useState<NeedAlertState>("idle");
+  const [deliveredTo, setDeliveredTo] = React.useState<AdultNotifyRecipient[]>([]);
+  const alertSeqRef = React.useRef(0);
 
   const labelFor = (id: NeedId) => t(`aac.needs.${NEED_KEY[id]}`);
 
   const choose = (id: NeedId) => {
+    alertSeqRef.current += 1;
+    const seq = alertSeqRef.current;
+
     if (id === "im_okay") {
       setChosen(null);
+      setAlertState("idle");
+      setDeliveredTo([]);
       if (speechSupported) speak(labelFor(id));
       return;
     }
     setChosen(id);
     if (speechSupported) speak(labelFor(id));
     if (id === "get_my_adult") {
+      setAlertState("idle");
+      setDeliveredTo([]);
       trackLearnerEvent("regulation_selected", { tool: "get_my_adult" });
+      return;
     }
+
+    const reason = NEED_ALERT_REASON[id];
+    if (!reason) {
+      setAlertState("idle");
+      setDeliveredTo([]);
+      return;
+    }
+
+    setAlertState("sending");
+    setDeliveredTo([]);
+    void notifyMyAdult({ learnerId, reason })
+      .then((outcome) => {
+        if (alertSeqRef.current !== seq) return;
+        setDeliveredTo(outcome.deliveredTo ?? []);
+        setAlertState(outcome.delivery);
+      })
+      .catch(() => {
+        if (alertSeqRef.current !== seq) return;
+        setDeliveredTo([]);
+        setAlertState("failed");
+      });
   };
+
+  const recipientNames =
+    deliveredTo.length > 0
+      ? formatDeliveredToNames(deliveredTo, (role) => t(`adult.roles.${role}`))
+      : "";
 
   const cellBase =
     "flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
@@ -123,8 +175,7 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
         })}
       </div>
 
-      {/* The ask, made big and said out loud. Nothing is claimed to have been
-          sent: this is the learner talking to the room. */}
+      {/* The ask, made big and said out loud. */}
       <p role="status" aria-live="polite" data-testid="aac-chosen" className="mt-5 min-h-[34px]">
         {chosen && chosen !== "get_my_adult" ? (
           <span className="font-heading text-2xl font-bold text-ink">
@@ -132,6 +183,36 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
           </span>
         ) : null}
       </p>
+
+      {chosen && chosen !== "get_my_adult" && alertState !== "idle" ? (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="aac-alert-status"
+          data-state={alertState}
+          className="mx-auto mt-2 max-w-[420px] text-center text-sm font-bold"
+        >
+          {alertState === "sending" ? (
+            <p className="text-muted">{t("aac.alertSending")}</p>
+          ) : null}
+          {alertState === "sent" ? (
+            <p className="text-emerald-700">
+              {recipientNames
+                ? t("aac.alertSentTo", { recipients: recipientNames })
+                : t("aac.alertSent")}
+            </p>
+          ) : null}
+          {alertState === "queued" ? (
+            <p className="text-amber-700">{t("aac.alertQueued")}</p>
+          ) : null}
+          {alertState === "no_adult" ? (
+            <p className="text-red-800">{t("adult.noAdult")}</p>
+          ) : null}
+          {alertState === "failed" ? (
+            <p className="text-red-800">{t("aac.alertFailed")}</p>
+          ) : null}
+        </div>
+      ) : null}
 
       {chosen === "get_my_adult" ? (
         <div className="mt-4">

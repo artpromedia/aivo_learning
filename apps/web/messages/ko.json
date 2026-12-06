@@ -2903,7 +2903,12 @@
           "feelBad": "기분이 안 좋아요",
           "getMyAdult": "내 어른 부르기",
           "imOkay": "이제 괜찮아요"
-        }
+        },
+        "alertSending": "어른에게 알리고 있어요.",
+        "alertSent": "어른에게 알렸어요.",
+        "alertSentTo": "{recipients}에게 알렸어요.",
+        "alertQueued": "아직 보내지 못했어요. 지금 도움이 필요하면 가까운 어른에게 말하세요.",
+        "alertFailed": "보내지 못했어요. 가까운 어른에게 말하세요."
       },
       "adult": {
         "title": "내 어른 부르기",
@@ -2921,7 +2926,20 @@
         "failed": "보내지 못했어요.",
         "failedSub": "다시 시도를 누르거나, 가까이 있는 어른에게 말해요.",
         "pending": "{count, plural, other {메시지 #개가 보내지기를 기다리고 있어요.}}",
-        "alwaysWorks": "이 버튼은 온라인이든 오프라인이든 언제나 돼요."
+        "alwaysWorks": "이 버튼은 온라인이든 오프라인이든 언제나 돼요.",
+        "sentTo": "{recipients}에게 알렸어요.",
+        "roles": {
+          "parent": "보호자",
+          "teacher": "선생님",
+          "supervising_teacher": "선생님",
+          "case_manager": "담당 선생님",
+          "co_learning_adult": "학습 도우미",
+          "school_contact": "학교",
+          "school_nurse": "보건 선생님",
+          "designated_reporter": "학교 안전 담당자",
+          "safety_moderator": "안전 팀",
+          "counselor": "학교 상담사"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "이 단계에는 아직 다른 풀이가 준비되지 않았어요. 힌트를 보거나 {tutor}에게 물어볼 수 있어요.",
         "hintUnavailable": "이 단계의 힌트가 모두 끝났어요. {tutor}에게 묻거나 잠시 쉬어도 돼요.",
         "failed": "요청이 처리되지 않았어요. 다시 시도해 주세요.",
-        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요."
+        "offline": "이 도움말을 보려면 인터넷 연결이 필요해요. 학습 내용은 저장되어 있어요.",
+        "tooHard": "너무 어려워요",
+        "tooLoud": "너무 시끄러워요",
+        "alertSending": "어른에게 알리고 있어요.",
+        "alertSent": "어른에게 알렸어요.",
+        "alertSentTo": "{recipients}에게 알렸어요.",
+        "alertQueued": "아직 보내지 못했어요. 지금 도움이 필요하면 가까운 어른에게 말하세요.",
+        "alertFailed": "보내지 못했어요. 가까운 어른에게 말하세요."
       },
       "presym": {
         "hearIt": "들어 보기",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "아직 보내지 못했어요. 아무도 보지 못했어요.",
         "noAdult": "아직 계정에 어른이 등록되어 있지 않아요.",
         "failed": "보내지 못했어요. 다시 해 볼 수 있어요.",
-        "tryAgain": "다시 시도"
+        "tryAgain": "다시 시도",
+        "sentTo": "{recipients}에게 알렸어요."
       }
     },
     "classwork": {

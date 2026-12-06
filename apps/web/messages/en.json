@@ -6945,7 +6945,12 @@
           "feelBad": "I feel bad",
           "getMyAdult": "Get my adult",
           "imOkay": "I'm okay now"
-        }
+        },
+        "alertSending": "Letting your adult know.",
+        "alertSent": "Your adult was told.",
+        "alertSentTo": "We told {recipients}.",
+        "alertQueued": "Not sent yet. Tell a grown-up near you if you need help now.",
+        "alertFailed": "That didn't send. Tell a grown-up near you."
       },
       "adult": {
         "title": "Get my adult",
@@ -6963,7 +6968,20 @@
         "failed": "This did not send.",
         "failedSub": "Tap try again, or tell a grown-up near you.",
         "pending": "{count, plural, one {# message is waiting to send.} other {# messages are waiting to send.}}",
-        "alwaysWorks": "This button always works, online or offline."
+        "alwaysWorks": "This button always works, online or offline.",
+        "sentTo": "We told {recipients}.",
+        "roles": {
+          "parent": "your parent",
+          "teacher": "your teacher",
+          "supervising_teacher": "your teacher",
+          "case_manager": "your case manager",
+          "co_learning_adult": "your learning helper",
+          "school_contact": "your school",
+          "school_nurse": "the school nurse",
+          "designated_reporter": "a school safety adult",
+          "safety_moderator": "the safety team",
+          "counselor": "the school counselor"
+        }
       }
     },
     "rewards": {
@@ -8126,7 +8144,14 @@
         "anotherWayUnavailable": "There isn't another way ready for this step yet. You can try a hint or ask {tutor}.",
         "hintUnavailable": "That's all the hints for this step. You can ask {tutor} or take a break.",
         "failed": "That didn't go through. Please try again.",
-        "offline": "This help needs a connection. Your work is saved."
+        "offline": "This help needs a connection. Your work is saved.",
+        "tooHard": "This is too hard",
+        "tooLoud": "It's too loud",
+        "alertSending": "Letting your adult know.",
+        "alertSent": "Your adult was told.",
+        "alertSentTo": "We told {recipients}.",
+        "alertQueued": "Not sent yet. Tell a grown-up near you if you need help now.",
+        "alertFailed": "That didn't send. Tell a grown-up near you."
       },
       "presym": {
         "hearIt": "Hear it",
@@ -9628,7 +9653,8 @@
         "queuedNotSeen": "This has not sent yet. Nobody has seen it.",
         "noAdult": "There is no adult set up on your account yet.",
         "failed": "That did not send. You can try again.",
-        "tryAgain": "Try again"
+        "tryAgain": "Try again",
+        "sentTo": "We told {recipients}."
       }
     },
     "classwork": {

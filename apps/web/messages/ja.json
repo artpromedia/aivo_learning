@@ -2903,7 +2903,12 @@
           "feelBad": "気分がよくない",
           "getMyAdult": "おとなの人をよぶ",
           "imOkay": "もう大丈夫"
-        }
+        },
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "adult": {
         "title": "おとなの人をよぶ",
@@ -2921,7 +2926,20 @@
         "failed": "これは送れなかったよ。",
         "failedSub": "「もういちどやってみる」を押すか、近くのおとなの人に伝えてね。",
         "pending": "{count, plural, other {#件のメッセージが送信を待っているよ。}}",
-        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。"
+        "alwaysWorks": "このボタンは、オンラインでもオフラインでもいつでも使えるよ。",
+        "sentTo": "{recipients}に知らせました。",
+        "roles": {
+          "parent": "ほごしゃ",
+          "teacher": "せんせい",
+          "supervising_teacher": "せんせい",
+          "case_manager": "たんとうのせんせい",
+          "co_learning_adult": "さぽーとのおとな",
+          "school_contact": "がっこう",
+          "school_nurse": "ほけんしつのせんせい",
+          "designated_reporter": "がっこうのあんぜんたんとう",
+          "safety_moderator": "あんぜんちーむ",
+          "counselor": "スクールカウンセラー"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "このステップには、まだべつのやり方がありません。ヒントをためすか、{tutor}に聞いてみましょう。",
         "hintUnavailable": "このステップのヒントはこれで全部です。{tutor}に聞くか、ひと休みしましょう。",
         "failed": "うまくいきませんでした。もう一度やってみてください。",
-        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。"
+        "offline": "このサポートにはインターネット接続が必要です。学習内容は保存されています。",
+        "tooHard": "これは難しすぎます",
+        "tooLoud": "音が大きすぎます",
+        "alertSending": "おとなに知らせています。",
+        "alertSent": "おとなに知らせました。",
+        "alertSentTo": "{recipients}に知らせました。",
+        "alertQueued": "まだ送られていません。今すぐ助けが必要なら近くのおとなに伝えてください。",
+        "alertFailed": "送れませんでした。近くのおとなに伝えてください。"
       },
       "presym": {
         "hearIt": "聞いてみる",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "まだ送れていないよ。だれも見ていないよ。",
         "noAdult": "きみのアカウントには、まだおとなの人が設定されていないよ。",
         "failed": "これは送れなかったよ。もういちどやってみてね。",
-        "tryAgain": "もういちどやってみる"
+        "tryAgain": "もういちどやってみる",
+        "sentTo": "{recipients}に知らせました。"
       }
     },
     "classwork": {

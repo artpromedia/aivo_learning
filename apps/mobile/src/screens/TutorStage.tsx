@@ -1571,6 +1571,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
   const supportSheet =
     supportOpen && inLesson && session.step ? (
       <SupportSheet
+        learnerId={learnerId}
         tutor={shellTutor}
         presentation={shellPresentation}
         revealedHints={session.revealedHints}

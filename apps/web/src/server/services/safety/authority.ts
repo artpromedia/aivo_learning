@@ -230,6 +230,78 @@ export async function forwardSafetyFlagToCommsSvc(
   }
 }
 
+export type FamilyAlertRecipientRole = "parent" | "teacher" | "case_manager" | "school_contact";
+
+export interface FamilyAlertRecipient {
+  role: FamilyAlertRecipientRole;
+  name?: string | null;
+}
+
+export interface FamilyAlertDispatchResult {
+  dispatched: boolean;
+  requestId: string | null;
+  deliveredTo: FamilyAlertRecipient[];
+  status?: number;
+  error?: string;
+}
+
+const FAMILY_ALERT_ROLES = new Set<string>(["parent", "teacher", "case_manager", "school_contact"]);
+
+/**
+ * Route an adult alert through Devin's DV1 family-svc endpoint
+ * (`POST /api/family/notify`) when `FAMILY_SVC_URL` is configured, returning
+ * the honest `deliveredTo` recipient list resolved server-side (supervising
+ * teacher, case manager, parent, or school contact fallback). Never sends
+ * free text or child words.
+ */
+export async function dispatchAdultAlertViaFamilySvc(input: {
+  learnerId: string;
+  reason: string;
+  bearerToken?: string;
+}): Promise<FamilyAlertDispatchResult> {
+  const base = serviceBaseUrl("family");
+  if (!base) return { dispatched: false, requestId: null, deliveredTo: [] };
+  const headers: Record<string, string> = {
+    "content-type": "application/json",
+    accept: "application/json",
+  };
+  if (input.bearerToken) headers.authorization = `Bearer ${input.bearerToken}`;
+  else if (process.env.INTERNAL_SERVICE_KEY) headers["x-internal-key"] = process.env.INTERNAL_SERVICE_KEY;
+  else return { dispatched: false, requestId: null, deliveredTo: [], error: "no credentials configured" };
+
+  try {
+    const url = buildUpstreamUrl(base, ["api", "family", "notify"]);
+    const res = await globalThis.fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ learnerId: input.learnerId, reason: input.reason }),
+      signal: AbortSignal.timeout(CANONICAL_ROSTER_TIMEOUT_MS),
+      cache: "no-store",
+    });
+    const body = (await res.json().catch(() => null)) as { requestId?: unknown; deliveredTo?: unknown } | null;
+    if (!res.ok) {
+      return { dispatched: false, requestId: null, deliveredTo: [], status: res.status, error: `family-svc answered ${res.status}` };
+    }
+    const requestId = typeof body?.requestId === "string" ? body.requestId : null;
+    const deliveredTo: FamilyAlertRecipient[] = Array.isArray(body?.deliveredTo)
+      ? body.deliveredTo
+          .filter((r): r is { role: string; name?: unknown } => Boolean(r && typeof r === "object" && typeof (r as { role?: unknown }).role === "string" && FAMILY_ALERT_ROLES.has((r as { role: string }).role)))
+          .map((r) => ({
+            role: r.role as FamilyAlertRecipientRole,
+            ...(typeof r.name === "string" && r.name.trim().length > 0 ? { name: r.name.trim() } : {}),
+          }))
+      : [];
+    return { dispatched: Boolean(requestId && deliveredTo.length > 0), requestId, deliveredTo, status: res.status };
+  } catch (err) {
+    return {
+      dispatched: false,
+      requestId: null,
+      deliveredTo: [],
+      error: err instanceof Error ? err.message : "family-svc unreachable",
+    };
+  }
+}
+
 export interface SafetyAuthority {
   authorized: boolean;
   /** The role the CURRENT relationship grants; null when unauthorized. */

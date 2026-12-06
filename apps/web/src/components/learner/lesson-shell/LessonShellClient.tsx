@@ -1875,6 +1875,7 @@ export function LessonShellClient({
       {/* W2 §4.7, the ONE consolidated Support control (FAB → panel/sheet). */}
       <SupportTray
         externalTriggerId={stageEnabled ? "stage-action-help" : undefined}
+        learnerId={learnerId}
         tutor={tutor}
         presentation={shellPresentation}
         open={supportOpen}

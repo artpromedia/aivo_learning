@@ -2957,7 +2957,12 @@
           "feelBad": "Me siento mal",
           "getMyAdult": "Llamar a mi adulto",
           "imOkay": "Ya estoy bien"
-        }
+        },
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "adult": {
         "title": "Llamar a mi adulto",
@@ -2975,7 +2980,20 @@
         "failed": "Esto no se envió.",
         "failedSub": "Toca intentar de nuevo, o avisa a una persona adulta cerca de ti.",
         "pending": "{count, plural, one {# mensaje está esperando para enviarse.} other {# mensajes están esperando para enviarse.}}",
-        "alwaysWorks": "Este botón siempre funciona, con o sin conexión."
+        "alwaysWorks": "Este botón siempre funciona, con o sin conexión.",
+        "sentTo": "Avisamos a {recipients}.",
+        "roles": {
+          "parent": "tu familia",
+          "teacher": "tu docente",
+          "supervising_teacher": "tu docente",
+          "case_manager": "tu coordinador",
+          "co_learning_adult": "tu adulto acompañante",
+          "school_contact": "tu escuela",
+          "school_nurse": "enfermería escolar",
+          "designated_reporter": "un adulto de seguridad escolar",
+          "safety_moderator": "el equipo de seguridad",
+          "counselor": "el consejero escolar"
+        }
       }
     },
     "rewards": {
@@ -4098,7 +4116,14 @@
         "anotherWayUnavailable": "Todavía no hay otra forma lista para este paso. Puedes probar una pista o preguntar a {tutor}.",
         "hintUnavailable": "Ya viste todas las pistas para este paso. Puedes preguntar a {tutor} o descansar un rato.",
         "failed": "Eso no se pudo enviar. Inténtalo de nuevo.",
-        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado."
+        "offline": "Esta ayuda necesita conexión. Tu trabajo está guardado.",
+        "tooHard": "Esto es muy difícil",
+        "tooLoud": "Hay demasiado ruido",
+        "alertSending": "Avisando a tu adulto.",
+        "alertSent": "Se avisó a tu adulto.",
+        "alertSentTo": "Avisamos a {recipients}.",
+        "alertQueued": "Todavía no se envió. Avisa a un adulto cercano si necesitas ayuda ahora.",
+        "alertFailed": "No se pudo enviar. Avisa a un adulto cercano."
       },
       "presym": {
         "hearIt": "Escúchalo",
@@ -5600,7 +5625,8 @@
         "queuedNotSeen": "Todavía no se ha enviado. Nadie lo ha visto.",
         "noAdult": "Todavía no hay un adulto configurado en tu cuenta.",
         "failed": "Eso no se envió. Puedes intentarlo de nuevo.",
-        "tryAgain": "Intentar de nuevo"
+        "tryAgain": "Intentar de nuevo",
+        "sentTo": "Avisamos a {recipients}."
       }
     },
     "classwork": {

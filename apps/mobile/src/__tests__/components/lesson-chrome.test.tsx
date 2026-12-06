@@ -238,6 +238,25 @@ test("the support-item Hint press reaches the same ladder seam", () => {
   expect(handlers.onHint).toHaveBeenCalledTimes(1);
 });
 
+test("AG4: SupportSheet offers too_hard and too_loud alerts and shows deliveredTo", async () => {
+  const onAdultAlert = jest.fn(async (reason: "too_hard" | "too_loud") => ({
+    delivery: "sent" as const,
+    requestId: `req-${reason}`,
+    deliveredTo: [{ role: "teacher" as const, name: "Ms. Alvarez" }],
+    pending: 0,
+    offline: false,
+  }));
+  renderSheet({ learnerId: "l-1", onAdultAlert });
+
+  fireEvent.press(screen.getByTestId("support-alert-too_hard", Q));
+  expect(onAdultAlert).toHaveBeenCalledWith("too_hard");
+  await screen.findByText("We told Ms. Alvarez (your teacher).", {}, Q);
+
+  fireEvent.press(screen.getByTestId("support-alert-too_loud", Q));
+  expect(onAdultAlert).toHaveBeenCalledWith("too_loud");
+  await screen.findByText("We told Ms. Alvarez (your teacher).", {}, Q);
+});
+
 // ---------------------------------------------------------------------------
 // Response-method sheet (board 2c)
 // ---------------------------------------------------------------------------

@@ -55,6 +55,15 @@ const MESSAGES: Record<string, string> = {
   "learner.calm.adult.button": "Message my adult",
   "learner.calm.adult.tryAgain": "Try again",
   "learner.calm.adult.sent": "Your adult has the message.",
+  "learner.calm.adult.sentTo": "We told {recipients}.",
+  "learner.calm.adult.roles.parent": "your parent",
+  "learner.calm.adult.roles.teacher": "your teacher",
+  "learner.calm.adult.roles.case_manager": "your case manager",
+  "learner.calm.aac.alertSending": "Letting your adult know.",
+  "learner.calm.aac.alertSent": "Your adult was told.",
+  "learner.calm.aac.alertSentTo": "We told {recipients}.",
+  "learner.calm.aac.alertQueued": "Not sent yet. Tell a grown-up near you if you need help now.",
+  "learner.calm.aac.alertFailed": "That didn't send. Tell a grown-up near you.",
   "learner.calm.adult.queuedOffline": "You're offline. This will send when you are back online.",
   "learner.calm.adult.queuedNotSeen": "Nobody has seen it yet.",
   "learner.calm.adult.noAdult": "There is no adult set up on your account yet.",
@@ -92,12 +101,16 @@ vi.mock("@/lib/learner-analytics", async (importOriginal) => {
 const getLearner = vi.fn<(id: string) => Promise<Result<Learner | undefined>>>();
 vi.mock("@/lib/api", () => ({ getLearner: (id: string) => getLearner(id) }));
 
-const notifyMyAdult = vi.fn<() => Promise<AdultNotifyOutcome>>();
-vi.mock("@/lib/api/learner-notify", () => ({
-  notifyMyAdult: () => notifyMyAdult(),
-  flushAdultNotifyQueue: () => Promise.resolve({ sent: 0, kept: 0, dropped: 0 }),
-  pendingAdultNotifies: () => [],
-}));
+const notifyMyAdult = vi.fn<(input: { learnerId: string; reason: string }) => Promise<AdultNotifyOutcome>>();
+vi.mock("@/lib/api/learner-notify", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/api/learner-notify")>();
+  return {
+    ...actual,
+    notifyMyAdult: (input: { learnerId: string; reason: string }) => notifyMyAdult(input),
+    flushAdultNotifyQueue: () => Promise.resolve({ sent: 0, kept: 0, dropped: 0 }),
+    pendingAdultNotifies: () => [],
+  };
+});
 
 const { RegulationHub, safeLearnerReturnHref } = await import("./RegulationHub");
 
@@ -419,6 +432,7 @@ describe("Get my adult", () => {
     notifyMyAdult.mockResolvedValue({
       delivery: "queued",
       requestId: null,
+      deliveredTo: [],
       pending: 1,
       offline: true,
     });
@@ -437,10 +451,14 @@ describe("Get my adult", () => {
     expect(button?.hasAttribute("disabled")).toBe(false);
   });
 
-  it("says an adult has the message only when the service really accepted it", async () => {
+  it("says an adult has the message only when the service really accepted it and names who was told", async () => {
     notifyMyAdult.mockResolvedValue({
       delivery: "sent",
       requestId: "req-1",
+      deliveredTo: [
+        { role: "teacher", name: "Ms. Alvarez" },
+        { role: "parent", name: "Maya" },
+      ],
       pending: 0,
       offline: false,
     });
@@ -449,12 +467,16 @@ describe("Get my adult", () => {
     await click(container.querySelector('[data-testid="get-my-adult-button"]'));
     expect(container.querySelector('[data-testid="get-my-adult-status"]')?.getAttribute("data-state")).toBe("sent");
     expect(container.textContent).toContain("Your adult has the message.");
+    expect(container.querySelector('[data-testid="get-my-adult-delivered-to"]')?.textContent).toContain(
+      "We told Ms. Alvarez (your teacher), Maya (your parent).",
+    );
   });
 
   it("surfaces no_adult_to_notify honestly instead of swallowing it", async () => {
     notifyMyAdult.mockResolvedValue({
       delivery: "no_adult",
       requestId: null,
+      deliveredTo: [],
       pending: 0,
       offline: false,
     });
@@ -494,6 +516,7 @@ describe("The \"I need…\" board (board 3f)", () => {
     notifyMyAdult.mockResolvedValue({
       delivery: "queued",
       requestId: null,
+      deliveredTo: [],
       pending: 1,
       offline: true,
     });
@@ -511,5 +534,37 @@ describe("The \"I need…\" board (board 3f)", () => {
     expect(notifyMyAdult).toHaveBeenCalledTimes(1);
     expect(container.querySelector('[data-testid="get-my-adult-status"]')?.getAttribute("data-state")).toBe("queued");
     expect(container.textContent).not.toContain("Your adult has the message.");
+  });
+
+  it("sends AdultAlert reasons for a_break, quiet, and feel_bad and displays deliveredTo (AG4)", async () => {
+    notifyMyAdult.mockResolvedValue({
+      delivery: "sent",
+      requestId: "req-need-1",
+      deliveredTo: [{ role: "teacher", name: "Ms. Alvarez" }],
+      pending: 0,
+      offline: false,
+    });
+    await render();
+    await click(container.querySelector('[data-tool="aac_need"]'));
+
+    for (const [cellId, expectedReason] of [
+      ["a_break", "break"],
+      ["quiet", "quiet"],
+      ["feel_bad", "i_feel_bad"],
+    ] as const) {
+      await click(container.querySelector(`[data-need="${cellId}"]`));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(notifyMyAdult).toHaveBeenCalledWith({ learnerId: "learner-1", reason: expectedReason });
+      expect(container.querySelector('[data-testid="aac-alert-status"]')?.textContent).toContain(
+        "We told Ms. Alvarez (your teacher).",
+      );
+    }
+
+    const callsBeforeWater = notifyMyAdult.mock.calls.length;
+    await click(container.querySelector('[data-need="water"]'));
+    expect(notifyMyAdult).toHaveBeenCalledTimes(callsBeforeWater);
+    expect(container.querySelector('[data-testid="aac-alert-status"]')).toBeNull();
   });
 });

@@ -2903,7 +2903,12 @@
           "feelBad": "Je ne me sens pas bien",
           "getMyAdult": "Appeler mon adulte",
           "imOkay": "Ça va mieux maintenant"
-        }
+        },
+        "alertSending": "Envoi du message à ton adulte.",
+        "alertSent": "Ton adulte a été prévenu.",
+        "alertSentTo": "Nous avons prévenu {recipients}.",
+        "alertQueued": "Pas encore envoyé. Préviens un adulte près de toi si tu as besoin d'aide maintenant.",
+        "alertFailed": "L'envoi a échoué. Préviens un adulte près de toi."
       },
       "adult": {
         "title": "Appeler mon adulte",
@@ -2921,7 +2926,20 @@
         "failed": "Ça ne s'est pas envoyé.",
         "failedSub": "Touche Réessayer, ou parle à un adulte près de toi.",
         "pending": "{count, plural, one {# message attend d'être envoyé.} other {# messages attendent d'être envoyés.}}",
-        "alwaysWorks": "Ce bouton fonctionne toujours, en ligne ou hors ligne."
+        "alwaysWorks": "Ce bouton fonctionne toujours, en ligne ou hors ligne.",
+        "sentTo": "Nous avons prévenu {recipients}.",
+        "roles": {
+          "parent": "ton parent",
+          "teacher": "ton enseignant",
+          "supervising_teacher": "ton enseignant",
+          "case_manager": "ton référent",
+          "co_learning_adult": "ton adulte accompagnant",
+          "school_contact": "ton école",
+          "school_nurse": "l'infirmière scolaire",
+          "designated_reporter": "un adulte sécurité de l'école",
+          "safety_moderator": "l'équipe de sécurité",
+          "counselor": "le conseiller scolaire"
+        }
       }
     },
     "rewards": {
@@ -4044,7 +4062,14 @@
         "anotherWayUnavailable": "Il n’y a pas encore d’autre méthode prête pour cette étape. Tu peux essayer un indice ou demander à {tutor}.",
         "hintUnavailable": "Tu as vu tous les indices pour cette étape. Tu peux demander à {tutor} ou faire une pause.",
         "failed": "Ça n’a pas marché. Réessaie, s’il te plaît.",
-        "offline": "Cette aide nécessite une connexion. Ton travail est enregistré."
+        "offline": "Cette aide nécessite une connexion. Ton travail est enregistré.",
+        "tooHard": "C'est trop difficile",
+        "tooLoud": "C'est trop fort",
+        "alertSending": "Envoi du message à ton adulte.",
+        "alertSent": "Ton adulte a été prévenu.",
+        "alertSentTo": "Nous avons prévenu {recipients}.",
+        "alertQueued": "Pas encore envoyé. Préviens un adulte près de toi si tu as besoin d'aide maintenant.",
+        "alertFailed": "L'envoi a échoué. Préviens un adulte près de toi."
       },
       "presym": {
         "hearIt": "Écoute",
@@ -5546,7 +5571,8 @@
         "queuedNotSeen": "Ce n'est pas encore envoyé. Personne ne l'a vu.",
         "noAdult": "Il n'y a pas encore d'adulte configuré sur ton compte.",
         "failed": "Ça ne s'est pas envoyé. Tu peux réessayer.",
-        "tryAgain": "Réessayer"
+        "tryAgain": "Réessayer",
+        "sentTo": "Nous avons prévenu {recipients}."
       }
     },
     "classwork": {
