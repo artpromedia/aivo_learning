@@ -24,10 +24,10 @@ Security signs first. The legal record only applies to a snapshot that is alread
 
 ## Evidence for the security reviewer
 
-- Every manifest holds only safetensors weights, JSON configuration, a SentencePiece tokenizer model and the model card. There are no pickle-family files (`.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`) and no Python files, so no remote-code hook exists.
-- Acquisition re-hashed every file against the signed manifest (`verify`: `verified: true`). It also loaded each snapshot with outbound network disabled (`verify-offline`: PASS). The logs are in [evidence/](evidence/).
+- The manifests list safetensors weights and metadata; the base snapshots also contain tokenizer data. No listed pickle-family files (`.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`) or Python files were present.
+- Acquisition re-hashed every file against the signed manifest (`verify`: `verified: true`). The offline check inspected configuration and safetensors headers with sockets disabled; it did not load weights on a GPU. The logs are in [evidence/](evidence/).
 - Each snapshot document is signed with the acquisition receipt key V4.
-- The weights load only through the Diffusers Wan pipeline in the video-worker image. That image carries no weights, and its supply-chain lane checks this.
+- The worker is designed to load the weights through the Diffusers Wan pipeline. The image was built locally without weights, but its supply-chain signing and GPU qualification are still pending.
 
 ### Open decision: verification-key exposure on the worker
 
