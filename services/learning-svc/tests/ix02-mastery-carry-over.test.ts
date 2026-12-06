@@ -124,7 +124,7 @@ test("IX02: the served skill's durable masteryAfter seeds its next session; fold
 
   // Outbox mastery signal for the served skill: 0–1 on BOTH sides, before =
   // the session's own start, after above it, value = after.
-  const { adaptiveEventOutbox, adaptivePolicyOutcomes } = await import("@aivo/db");
+  const { adaptiveEventOutbox, adaptiveMasteryEvidence, adaptivePolicyOutcomes } = await import("@aivo/db");
   const { and, eq } = await import("drizzle-orm");
   const outbox = await db
     .select()
@@ -139,6 +139,15 @@ test("IX02: the served skill's durable masteryAfter seeds its next session; fold
   assert.ok(Math.abs(b - start1 / 100) < 1e-9, `before is the session's start (${b} vs ${start1 / 100})`);
   assert.ok(a > b, `all-correct moves the signal up (${b} → ${a})`);
   assert.equal(mine.value, a);
+  const [durableEvidence] = await db.select().from(adaptiveMasteryEvidence).where(and(
+    eq(adaptiveMasteryEvidence.tenantId, learner.tenantId),
+    eq(adaptiveMasteryEvidence.learnerId, learner.id),
+    eq(adaptiveMasteryEvidence.lessonSessionId, first.sessionId),
+    eq(adaptiveMasteryEvidence.skillId, key1),
+    eq(adaptiveMasteryEvidence.subjectKey, "math"),
+  ));
+  assert.ok(durableEvidence && durableEvidence.correct > 0 && durableEvidence.hintsUsed === 0);
+  assert.equal(mine.metadata.confidence, durableEvidence.confidence, "the Shell outbox uses the confidence of this session's durable evidence");
 
   // Policy-outcome reward: after − before on ONE scale. The scale mix made
   // this (percent − fraction) clamp to exactly 1.0 for every completion.
