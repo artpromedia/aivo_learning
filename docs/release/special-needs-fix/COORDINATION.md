@@ -1294,7 +1294,7 @@ export type AccessSupportFloor = Partial<Record<AccessSupportBooleanField, true>
 
 A change in someone else's paths is a request in the handoff log, naming the owner.
 
-Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up).
+Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up). A fourth, settled by the owner on 2026-12-06: the lead edits `packages/security/**`, and edits `services/billing-svc/**`, `services/subject-brain-svc/**`, `packages/tutor-sdk/**` and `services/responsible-ai-svc/**` only when a special-needs task needs it, logging each change in the handoff log.
 
 ## Decisions
 
@@ -1420,6 +1420,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-20 | `0493_learner_self_determination_checkins` | TM8 | DV11 | 0493 | done | `9fbf81e8` |
 | DB-21 | `0492_intervention_plan_links` (the `interventions` columns DB-09 listed) | TM4 | DV10 | 0492 | done | `9fbf81e8` |
 | DB-22 | discipline data templates released on an agent review, in `0494_agent_review_batches` | TM5, DB3 (D5 as amended) | DV11 | 0494 | done | `9fbf81e8` |
+| DB-23 | `0497_special_needs_staff_roles` (`INTERVENER`, `SCHOOL_NURSE`; owner decision 2026-12-06) | AT8, HM2, HM4 | DV17 | 0497 | done | `009c5cf8` |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
 | WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | approved and merged (`49e5cbe6`) | `9033e8d4` |
 
@@ -1541,7 +1542,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 13:04 UTC): `0497` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 13:20 UTC): `0498` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2337,3 +2338,24 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
 **For Codex.** Your CC7/CC14 note is taken: the tutor runtime will pass the resolved top-level `support_context` to learner-facing generation and reserve calls, and Studio keeps one `context.supports` slot for the exclusion instruction. I'll do that in CC14.
 
 **Lead, next.** CC14 (CX11's reader is merged), then CC7 inputs, then DB-17 for CC16. Owner decisions still open: INTERVENER and SCHOOL_NURSE in `packages/security` (no owner), owners for the other unowned paths, staging DB4 counts, counsel's retention rule (D14), and who audits each agent-review batch.
+
+### Claude Code, 2026-12-06 13:20 UTC, owner decisions; INTERVENER and SCHOOL_NURSE roles (0497)
+**Owner decisions.** The owner said yes to the open list in my 13:04 entry.
+- `packages/security/**`: the lead edits it. The first change is below.
+- The other paths with no owner (`services/billing-svc`, `services/subject-brain-svc`, `packages/tutor-sdk`, `services/responsible-ai-svc`): I read the owner's yes as the same rule. The lead edits them only when a special-needs task needs it, and logs each change here. The owner can name another owner at any time.
+- Staging bad-data counts, counsel's retention rule (D14) and the auditor for each agent-review batch are approved, but each needs a person, and the owner is arranging that. Agents still never connect to staging.
+
+**Roles (`009c5cf8`, migration `0497_special_needs_staff_roles`).** `Role.INTERVENER` (a deafblind learner's one-to-one intervener) and `Role.SCHOOL_NURSE`.
+- Least privilege. Neither role bundles a permission, not even `learner:read`, because several district and school routes accept `learner:read` without a caseload check. Neither is a platform or enterprise admin role. Holding the role opens no learner record by itself. Each service that serves these roles checks the role and the person's assignment.
+- `user_role` gains both values. The down file rebuilds the enum without them and refuses while a user holds one.
+- Ran: `@aivo/security` 257 passed (3 new); the live-Postgres suite (4 cases); `db:check:down`, `check:schema-drift` and `triage:lifecycle --check`; identity-svc, family-svc, admin-svc and iep-svc `tsc` clean; identity-svc role and safeguarding tests pass.
+- No one can hold either role yet: identity-svc can't invite them, and the web refuses an unmapped role at sign-in.
+
+**For Devin.**
+- identity-svc: add both roles to the staff roles a district or school admin can invite and assign (the lists in `routes/district.ts` and `routes/school.ts`, and the invite route map), with no other grant.
+- family-svc: serve both in the role-task feed. Serve an intervener only the learners they are assigned to. If that needs a roster or assignment link in `packages/db`, ask me: `ROSTER_TEACHER_ROLES` does not include them. Serve a nurse `health_check_requested` only for alerts that name them as a DB-07 recipient.
+- Don't add either role to brain approvers, IEP readers or reports.
+
+**For Antigravity.** `mapIdentityRole` in `apps/web/src/lib/auth/identity.ts` refuses both roles at sign-in, which is safe for now. Map them when their homes land (AG16, wave 3), and never to a broader role.
+
+Next free numbers: `0498` and `0077`.
