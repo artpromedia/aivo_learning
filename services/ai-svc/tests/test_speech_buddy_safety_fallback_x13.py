@@ -93,6 +93,8 @@ def _raise(emitter: EventEmitter, cid: str) -> None:
             session_id="s1",
             age_band="6-9",
             learner_id_hash="h" * 32,
+            learner_id="57a77443-c628-40cd-837c-52c2d3dbf4b8",
+            tenant_id="6c7a870f-d4fe-46ed-9a8f-df445541fced",
             guardian_email="guardian@aivo-guardian-x13.org",
         )
     )
@@ -109,6 +111,8 @@ def test_undelivered_flag_is_handed_to_comms_queue_not_the_pod(_queue_dir, http)
     entry = hand_off.entries[0]
     assert entry["category"] == "self_harm" and entry["severity"] == "hard"
     assert "@" not in json.dumps(entry), "no address leaves for the queue"
+    assert "learnerId" not in entry
+    assert "tenantId" not in entry
     assert not _queue_dir.exists() or list(_queue_dir.iterdir()) == []
 
 
@@ -123,6 +127,9 @@ def test_hand_off_failure_falls_back_to_the_local_directory(_queue_dir):
     _raise(emitter, "x13-local")
     assert len(hand_off.entries) == 1
     assert sorted(p.name for p in _queue_dir.iterdir()) == ["x13-local.json"]
+    entry = json.loads((_queue_dir / "x13-local.json").read_text())
+    assert "learnerId" not in entry
+    assert "tenantId" not in entry
 
 
 def test_a_2xx_hands_nothing_off(_queue_dir):

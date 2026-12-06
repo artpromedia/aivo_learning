@@ -24,7 +24,7 @@ import os
 import secrets
 import time
 import uuid
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -38,6 +38,7 @@ from .planner import (
     PlannerUnavailableError,
     get_default_planner,
 )
+from .learner_safety import LearnerSafetyMatch, require_learner_safety_registry
 from .safety import (
     HARD_CATEGORIES,
     SafetyDecision,
@@ -122,6 +123,7 @@ class TurnOutcome:
     #: Set when the turn answered as text only because no speech provider may
     #: serve (``owned_media_unavailable``, ``third_party_ai_permission_missing``).
     audio_unavailable_reason: str | None = None
+    learner_safety: LearnerSafetyMatch | None = None
 
 
 class DefaultOrchestrator:
@@ -261,7 +263,9 @@ class DefaultOrchestrator:
         targeted_skills: tuple[SkillTag, ...] = ("ask_open_question",),
         functioning_level: FunctioningLevel = "STANDARD",
         communication_mode: str = "verbal",
+        vocal_tics: bool = False,
     ) -> SpeechBuddySession:
+        require_learner_safety_registry()
         session_id = uuid.uuid4().hex
         nickname = secrets.choice(_NICKNAME_TOKENS)
         primary_skill = targeted_skills[0]
@@ -280,6 +284,7 @@ class DefaultOrchestrator:
             consent_record_id=consent_record_id,
             functioning_level=functioning_level,
             communication_mode=communication_mode,
+            vocal_tics=vocal_tics,
         )
         self._sessions[session_id] = _SessionRecord(
             session=session,
@@ -325,6 +330,7 @@ class DefaultOrchestrator:
         rec = self._sessions[session_id]
         if rec.ended:
             raise RuntimeError(f"session {session_id} is already ended")
+        require_learner_safety_registry()
         bind_media_learner(rec.session.learner_id)
         correlation_id = uuid.uuid4().hex
         t_total_start = _now()
@@ -373,7 +379,7 @@ class DefaultOrchestrator:
                 ended_reason="safety_judge_unavailable",
             )
         safety_in_ms = span_safety_in.duration_ms
-        in_flag = self._promote_or_keep(in_decision, rec, source="child_input")
+        in_flag = self._promote_or_keep(in_decision, rec)
         if in_flag is not None and in_flag.severity == "hard":
             return await self._fire_crisis_script(
                 rec,
@@ -382,6 +388,7 @@ class DefaultOrchestrator:
                 child_text,
                 stt_ms,
                 safety_in_ms,
+                in_decision,
             )
 
         # ---- planner -------------------------------------------------------
@@ -411,44 +418,54 @@ class DefaultOrchestrator:
         planner_ms = span_plan.duration_ms
 
         # ---- safety on buddy_output ---------------------------------------
-        try:
-            with trace_span("safety_out", correlation_id, source="buddy_output") as span_safety_out:
-                out_decision = await self.safety.check_async(
-                    buddy_text,
-                    source="buddy_output",
-                    locale=rec.session.locale,
-                    correlation_id=correlation_id,
-                    session_id=session_id,
+        out_flag: SafetyFlag | None = None
+        safety_out_ms = 0.0
+        learner_safety = in_decision.learner_safety
+        reply_locale = learner_safety.language if learner_safety else rec.session.locale
+        # The deterministic shared reply is served verbatim. Screen all
+        # other output, including generated tutor text, as before.
+        if learner_safety is None:
+            try:
+                with trace_span("safety_out", correlation_id, source="buddy_output") as span_safety_out:
+                    out_decision = await self.safety.check_async(
+                        buddy_text,
+                        source="buddy_output",
+                        locale=rec.session.locale,
+                        correlation_id=correlation_id,
+                        session_id=session_id,
+                    )
+            except SafetyJudgeUnavailable as exc:
+                # Judge outage while screening the buddy's OWN output → we cannot
+                # certify the generated line is safe to speak. Fail safe: pause.
+                return await self._fire_degraded_pause(
+                    rec,
+                    correlation_id,
+                    child_text,
+                    stt_ms,
+                    safety_in_ms,
+                    planner_ms_pre=planner_ms,
+                    reason=f"safety_judge_unavailable(buddy_output): {exc}",
+                    ended_reason="safety_judge_unavailable",
                 )
-        except SafetyJudgeUnavailable as exc:
-            # Judge outage while screening the buddy's OWN output → we cannot
-            # certify the generated line is safe to speak. Fail safe: pause.
-            return await self._fire_degraded_pause(
-                rec,
-                correlation_id,
-                child_text,
-                stt_ms,
-                safety_in_ms,
-                planner_ms_pre=planner_ms,
-                reason=f"safety_judge_unavailable(buddy_output): {exc}",
-                ended_reason="safety_judge_unavailable",
-            )
-        safety_out_ms = span_safety_out.duration_ms
-        out_flag = self._promote_or_keep(out_decision, rec, source="buddy_output")
-        if out_flag is not None and out_flag.severity == "hard":
-            return await self._fire_crisis_script(
-                rec,
-                correlation_id,
-                out_flag,
-                child_text,
-                stt_ms,
-                safety_in_ms,
-                planner_ms_pre=planner_ms,
-                safety_out_ms_pre=safety_out_ms,
-            )
-        if not out_decision.allowed and out_decision.routed_text is not None:
-            # Soft buddy flag — substitute the routed response.
-            buddy_text = out_decision.routed_text
+            safety_out_ms = span_safety_out.duration_ms
+            out_flag = self._promote_or_keep(out_decision, rec)
+            if out_flag is not None and out_flag.severity == "hard":
+                return await self._fire_crisis_script(
+                    rec,
+                    correlation_id,
+                    out_flag,
+                    child_text,
+                    stt_ms,
+                    safety_in_ms,
+                    out_decision,
+                    planner_ms_pre=planner_ms,
+                    safety_out_ms_pre=safety_out_ms,
+                )
+            if not out_decision.allowed and out_decision.routed_text is not None:
+                # Soft buddy flag — substitute the routed response.
+                buddy_text = out_decision.routed_text
+            if out_decision.learner_safety is not None:
+                reply_locale = out_decision.learner_safety.language
 
         # ---- TTS -----------------------------------------------------------
         audio_unavailable_reason: str | None = None
@@ -457,7 +474,7 @@ class DefaultOrchestrator:
                 tts_res: TTSResult = await self.tts.synthesize(
                     buddy_text,
                     age_band=rec.session.age_band,
-                    locale=rec.session.locale,
+                    locale=reply_locale,
                     slow_talk=False,
                     tenant_id=rec.session.tenant_id,
                 )
@@ -482,10 +499,13 @@ class DefaultOrchestrator:
             flags.append(in_flag)
         if out_flag is not None:
             flags.append(out_flag)
-        rubric = self.toolset.score_turn(
-            child_text,
-            age_band=rec.session.age_band,
-            targeted_skill=rec.targeted_skill,
+        rubric = (
+            self.toolset.score_turn(
+                child_text,
+                age_band=rec.session.age_band,
+                targeted_skill=rec.targeted_skill,
+            )
+            if in_decision.allowed else {}
         )
         # Merge the model's per-skill evidence with the deterministic keyword
         # rubric — max-wins per skill. The rubric is the always-on floor; the
@@ -511,7 +531,10 @@ class DefaultOrchestrator:
                 age_band=rec.session.age_band,
                 tenant_id=rec.session.tenant_id,
             )
-        rec.transcript_lines.append(f"child[{correlation_id[:8]}]: {child_text}")
+        # Session history is also used in later model prompts. Keep shared
+        # safety-routed words out of that history when practice can resume.
+        history_text = "[safety redirect]" if learner_safety is not None else child_text
+        rec.transcript_lines.append(f"child[{correlation_id[:8]}]: {history_text}")
         rec.transcript_lines.append(f"buddy[{correlation_id[:8]}]: {buddy_text}")
 
         turn_event = TurnEvent(
@@ -572,6 +595,7 @@ class DefaultOrchestrator:
             trace=trace,
             ended=False,
             audio_unavailable_reason=audio_unavailable_reason,
+            learner_safety=learner_safety,
         )
 
     async def end_session(
@@ -754,15 +778,13 @@ class DefaultOrchestrator:
         self,
         decision: SafetyDecision,
         rec: _SessionRecord,
-        *,
-        source: str,
     ) -> SafetyFlag | None:
         if decision.allowed or decision.flag is None:
             return None
         flag = decision.flag
-        if flag.category in HARD_CATEGORIES:
-            rec.terminal_flag = flag
-            return flag
+        if flag.severity == "hard" or flag.category in HARD_CATEGORIES:
+            rec.terminal_flag = replace(flag, severity="hard")
+            return rec.terminal_flag
         # Repeat-soft → hard. Per the safety policy, only romantic_sexual,
         # violence, and jailbreak escalate on the 2nd hit. medical_advice
         # and pii stay soft (a child saying "what medicine should I take"
@@ -772,17 +794,18 @@ class DefaultOrchestrator:
         ESCALATE_ON_REPEAT = {"romantic_sexual", "violence", "jailbreak"}
         if flag.category not in ESCALATE_ON_REPEAT:
             return flag
+        # A governed vocal tic can repeat involuntarily. The redirect still
+        # protects the learner, and output-side repetition remains monitored.
+        if (
+            rec.session.vocal_tics
+            and flag.source == "child_input"
+            and flag.category in {"romantic_sexual", "violence"}
+        ):
+            return flag
         key = f"category:{flag.category}"
         rec.soft_flag_counts[key] = rec.soft_flag_counts.get(key, 0) + 1
         if rec.soft_flag_counts[key] >= 2:
-            promoted = SafetyFlag(
-                correlation_id=flag.correlation_id,
-                category=flag.category,
-                severity="hard",
-                source=flag.source,
-                layer=flag.layer,
-                raised_at=flag.raised_at,
-            )
+            promoted = replace(flag, severity="hard")
             rec.terminal_flag = promoted
             return promoted
         return flag
@@ -795,11 +818,14 @@ class DefaultOrchestrator:
         child_text: str,
         stt_ms: float,
         safety_in_ms: float,
+        decision: SafetyDecision,
         *,
         planner_ms_pre: float = 0.0,
         safety_out_ms_pre: float = 0.0,
     ) -> TurnOutcome:
-        crisis_text = routed_response(flag.category, rec.session.locale)
+        shared_match = decision.learner_safety if flag.safety_category is not None else None
+        crisis_text = shared_match.reply if shared_match else routed_response(flag.category, rec.session.locale)
+        reply_locale = shared_match.language if shared_match else rec.session.locale
         # Speak the crisis script through TTS — but never let a TTS
         # failure suppress the crisis path. If TTS errors, we still emit
         # the safety event, end the session, and return the text body
@@ -809,7 +835,7 @@ class DefaultOrchestrator:
             tts_res = await self.tts.synthesize(
                 crisis_text,
                 age_band=rec.session.age_band,
-                locale=rec.session.locale,
+                locale=reply_locale,
                 slow_talk=True,
                 tenant_id=rec.session.tenant_id,
             )
@@ -865,6 +891,7 @@ class DefaultOrchestrator:
             ended=True,
             ended_reason="safety_hard_flag",
             terminal_flag=flag,
+            learner_safety=shared_match if flag.source == "child_input" else None,
         )
 
     def _badges(self, rec: _SessionRecord) -> tuple[SkillTag, ...]:

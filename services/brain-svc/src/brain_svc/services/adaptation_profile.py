@@ -1,13 +1,11 @@
 """Tutor-adaptation profile derivation — the versioned "adaptation-profile-v1"
 model behind ``GET /api/brain/{learner_id}/tutor-adaptation/{tutor_slug}``.
 
-PURE functions only (no DB, no I/O): the route layer loads the rows and this
-module derives the profile. The derivation MIRRORS the deterministic in-engine
-fallback in ``packages/lesson-shell/src/adaptation.ts`` — same accommodation →
-flag map, same functioning-level floors, same mastery/theta banding, same
-pacing rules and the same learner-safe authored strings — so both pathways
-produce the same ``TutorAdaptationProfile`` shape (camelCase JSON, see
-``packages/lesson-shell/src/types.ts``).
+The route layer loads the rows and this module derives the profile through
+pure functions. It returns the same camelCase ``TutorAdaptationProfile`` shape
+as the TypeScript fallback in ``packages/lesson-shell/src/adaptation.ts``.
+CC5 updates the fallback's legacy defaults when it adopts the shared
+learner support profile.
 
 HARD RULE (specs/03 §4): no diagnoses, IEP language, internal functioning
 levels or percentiles may appear in ANY string produced here. The machine
@@ -315,17 +313,15 @@ def derive_adaptation_profile(
         flag = ACCOMMODATION_FLAGS.get(acc)
         if flag:
             flags[flag] = True
-    # Functioning-level floor: supported profiles always get the core supports
-    # even when accommodations were never itemized.
+    # Preserve the remaining legacy accessibility defaults during the transition
+    # to canonical support profiles.
     if level in SUPPORTED_LEVELS:
         flags["chunking"] = True
         flags["visualsFirst"] = True
         flags["breakReminders"] = True
     if level in HEAVY_SUPPORT_LEVELS:
         flags["readAloudAuto"] = True
-        flags["reducedChoices"] = True
         flags["largeText"] = True
-        flags["simplifiedCopy"] = True
         flags["confidenceGoal"] = True
     # Baseline signals refine pacing supports.
     low_frustration_tolerance = baseline.get("frustration_tolerance") == "low"
@@ -351,7 +347,7 @@ def derive_adaptation_profile(
 
     supports = [chip for key, chip in SUPPORT_CHIPS.items() if flags.get(key)][:5]
 
-    if level in HEAVY_SUPPORT_LEVELS or low_frustration_tolerance:
+    if low_frustration_tolerance:
         pacing = "slow"
     elif band == "above_grade":
         pacing = "fast"

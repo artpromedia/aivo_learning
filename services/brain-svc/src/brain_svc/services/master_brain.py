@@ -1,9 +1,8 @@
 """
 Central "master brain" + clone lineage + main_brain_upgrade propagation (P3).
 
-The original vision: there is ONE learner-independent master brain (shared skill-graph + KT priors +
-policy/accommodation templates), each learner brain DERIVES from a specific version of it, and when the
-master brain is upgraded the improvement is PROPOSED to each affected learner's parent — never silently
+Each learner brain derives from a specific version of the shared master brain. When the master
+brain is upgraded, the improvement is proposed to each affected learner's parent — never silently
 applied to an approved brain.
 
 This module backs that on the (previously dead) `brain_seed_templates` table, now versioned and keyed
@@ -29,25 +28,12 @@ def _utcnow() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None)
 
 
-# ── Master-brain seed content (templates + KT priors), versioned in the store ────────────────────
-# Default KT priors per functioning level — the BKT params mastery-svc cold-starts from. Lower p_init
-# / higher slip for more-supported levels. Stored in the master brain so they are versioned and
-# upgradeable rather than hard-coded in one service.
-_KT_PRIORS = {
-    "STANDARD": {"p_init": 0.20, "p_transit": 0.12, "p_slip": 0.10, "p_guess": 0.20},
-    "SUPPORTED": {"p_init": 0.16, "p_transit": 0.11, "p_slip": 0.12, "p_guess": 0.22},
-    "LOW_VERBAL": {"p_init": 0.12, "p_transit": 0.10, "p_slip": 0.14, "p_guess": 0.20},
-    "NON_VERBAL": {"p_init": 0.10, "p_transit": 0.09, "p_slip": 0.16, "p_guess": 0.20},
-    "PRE_SYMBOLIC": {"p_init": 0.08, "p_transit": 0.08, "p_slip": 0.18, "p_guess": 0.20},
-}
-
-
 def default_master_templates() -> dict[str, dict]:
-    """The seed master brain: the existing functioning-level templates + their KT priors."""
-    out: dict[str, dict] = {}
-    for level, template in SEED_TEMPLATES.items():
-        out[level] = {"template": dict(template), "kt_priors": _KT_PRIORS.get(level, _KT_PRIORS["STANDARD"])}
-    return out
+    """Build a seed row for each supported template key, with no mastery prior override."""
+    return {
+        level: {"template": dict(template), "kt_priors": {}}
+        for level, template in SEED_TEMPLATES.items()
+    }
 
 
 # ── Pure decision logic (unit-tested, no DB) ─────────────────────────────────────────────────────
@@ -130,7 +116,7 @@ def load_master_template(db: Session, functioning_level: str):
     try:
         row = db.execute(
             text(
-                "SELECT template, version, kt_priors FROM brain_seed_templates "
+                "SELECT template, version FROM brain_seed_templates "
                 "WHERE functioning_level = :fl ORDER BY version DESC LIMIT 1"
             ),
             {"fl": functioning_level},
@@ -186,7 +172,6 @@ def propagate_upgrade(
     functioning_level: str,
     new_template: dict,
     *,
-    kt_priors: dict | None = None,
     actor: str = "system",
 ) -> dict:
     """Upgrade the master brain for a functioning level and propagate:
@@ -211,7 +196,7 @@ def propagate_upgrade(
             "fl": functioning_level,
             "tpl": json.dumps(new_template),
             "ver": new_version,
-            "kt": json.dumps(kt_priors or _KT_PRIORS.get(functioning_level, {})),
+            "kt": "{}",
             "now": _utcnow(),
         },
     )

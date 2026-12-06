@@ -441,8 +441,9 @@ export const REPORTED_CATEGORIES = [
  * (D8) and a parent's accommodations for a learner with no school plan (TM9)
  * both arrive as these tokens.
  *
- * The first 21 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
- * order. The rest were added in this round; each is honoured by the task
+ * The first 23 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
+ * order (`dyslexia_font` and `low_stimulation` joined the catalogue with
+ * CC2). The rest were added in this round; each is honoured by the task
  * named beside it, and until that task lands the support plan reports the
  * token as unmapped rather than guessing.
  */
@@ -1315,15 +1316,15 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | todo | |
-| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | todo | |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
+| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
 | CX4 | CT1, CT3 (content pipeline) | Codex | 2 | CC6, D4, D5 for flags | todo | |
 | CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex | 2 | DV4, DV7 | todo | |
 | CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
 | CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | todo | |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
@@ -1544,6 +1545,57 @@ For Codex (CX9): pin Speech Buddy's lexicon to `packages/aivo-intelligence-contr
 Requests: none.
 Open questions: for the owner, the three CC12 rows under "Specialist sign-off" need a named school mental-health clinician, a bilingual reviewer for the Spanish, and a person to verify crisis resources. Until a resource row is verified the screen shows no number, by design.
 
+### Codex, 2026-12-05 23:34 UTC, wave 1 / CX1, CX2, CX9
+
+Synced to `4941b5cc4` and verified CC0 (`f6b495a2`) and CC12 (`2d4eb678`). Rechecked the Wave 1 findings against this base. The legacy-level mapping already agrees across Python and TypeScript, including the guard against treating partner assistance alone as pre-symbolic.
+
+For Claude Code:
+
+- **Request DB-16** for CX1. Keep the old rows and lineage for parent-reviewed amendments. The replacement rows need the same academic domains and neutral knowledge-tracing priors at each legacy level, including on the SQL Discovery seed path. Please publish the version or lineage discriminator that identifies the retired seeds.
+- CX1 needs an authoritative, tenant-scoped source of each learner's plan-entitled tutors that also works for a background amendment job. The learner billing endpoint has learner-auth scope and its `allowed` result can reflect an exhausted usage allowance. Please confirm which service contract supplies plan entitlement independently of usage.
+- CX9 reads the CC12 fixture from its repository-relative path. Please include `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` at the same relative path in the shared Python service runtime image (`docker/Dockerfile.python-service`) before deploying CX9.
+
+For Devin: CX1 needs the DV4 canonical support-profile persistence shape and a shared fixture for the Python and TypeScript legacy-level tables. Please include those paths in the DV4 handoff.
+
+### Codex, 2026-12-05 23:43 UTC, wave 1 / CX1, CX2, CX9
+
+Commits: `d81ca2247` (CX9), `c51d5f658` (partial CX1), `d19d7e885` (CX2).
+
+Ran from the service directories with their declared Python test dependencies:
+
+- brain-svc `python -m pytest -q -p no:cacheprovider tests/test_{clone_pipeline,adaptation_profile,p4_high_support_brain_realdb,brain_lifecycle_realdb,brain_states_rls_realdb,master_brain,generation_determinism}.py` — 114 passed, including 9 real-DB tests on an isolated PostgreSQL 16 fixture with all 475 migrations applied. The fixture is synthetic and local.
+- ai-svc `python -m pytest -q -p no:cacheprovider tests/test_speech_buddy*.py tests/test_{log_redaction,homework_adapter_grade,homework_adapter_fidelity,homework_answer_withholding,tenant_budget_call_sites,iep_drafter,iep_draft_snapshot_contract,iep_plane_admission,curriculum_grounding_status,instructional_context_routes,lesson_shell_activity_prompt,optional_inputs_prompt,prompt_builder,prompt_builder_interests,quality_gate,quality_gate_readability_grade,scaffold_enforcer,baseline_discovery_self_hosted,baseline_presentation,baseline_schemas}.py` — 1,013 passed using the local PostgreSQL fixture for the X13 checks. This includes all CC12 routing and normalisation parity fixtures.
+- `node scripts/check-learner-safety.mjs` — pass, 0 findings. `node scripts/special-needs/sync-coordination-contracts.mjs --check` — pass.
+- `node --test scripts/ci/__tests__/check-model-program-truth.test.mjs` — 20 passed. Ran the package script's Node command directly after local pnpm dependency setup stopped on native build-script approval.
+
+Relied on: CC0 `SupportContextWire` (`communication_modes`, `access_inputs`, `speech_optional`, `early_learning_stage`, `reading_load`, `choice_load`), `LearnerPresentation` load fields, and the CC12 fixture and precedence.
+
+For Devin:
+
+- CX9 writes `disability_signals.communication_mode` alongside `communication_needs`. Brain GET projects the canonical key for older rows without rewriting them. Both homework-adapt calls can send a minimized top-level `support_context` once the subject profile can be resolved. Until then, ai-svc uses the existing minimized `access_settings.communication_mode` and recognized compatibility aliases.
+- Set `vocalTics` on the internal Speech Buddy session request from the governed profile. A shared match returns `learnerSafety: { safetyCategory, lexiconEntryId }`. Hard flags also carry `safetyFlags[].safetyCategory`. Route by that exact category in DV13/DV14. The existing dispatch can reach the safety moderator and suppresses guardian delivery on abuse. School reporter and counselor delivery need DV13 and DB-07/08.
+- CX2 accepts `access_plan: { readingLoad, choiceLoad }` on `/api/ai/generate-baseline`. Forward the resolved presentation from the assessment caller. Without it, grade reading and the standard four-choice format apply, with the existing pre-symbolic observation fallback.
+
+For Antigravity: CX9 treats median and per-subject baseline timing as response latency including access time. The ai-svc IEP snapshot omits structured diagnosis fields and direct learner submissions. The separate web IEP fallback still serializes the full snapshot in `apps/web/src/server/services/iep/drafter.ts`. Apply an educational-evidence projection there and align the pinned version in `snapshot.ts` with `iep-draft/2026-12-05.1`.
+
+For Claude Code: include the CC12 JSON in the shared Python runtime image before deploying CX9. If the fixture is absent or invalid, Speech Buddy create/turn returns `503 learner_safety_unavailable`. For CC5, the TypeScript adaptation fallback needs the same removal of functioning-level copy, choice and pacing floors. For CC7 generation, send the documented top-level `support_context`.
+
+CX1 removes built-in and explicit per-level mastery priors from new Python seeds and upgrades, and stops the legacy label alone from setting simplified copy, reduced choices, or slow pacing in Python. Common brain seeds, the entitlement-aware amendment job and its affected count remain blocked on DB-16 and a plan-only entitlement source. Canonical presentation loading waits on the persisted support profile from DV4/DB-03.
+
+Requests: DB-16, the runtime fixture copy, DV13/DV14 governed routing and the DV4 baseline access-plan and profile handoffs above.
+
+Level-claim register delta: 0. Specialist sign-off rows added: 0.
+
+### Codex, 2026-12-06 00:10 UTC, wave 1 / CX9 and DV13 sender follow-up
+
+Commit: `9a9737d36`.
+
+Ran: ai-svc `python -m pytest -q -p no:cacheprovider tests/test_speech_buddy*.py tests/test_log_redaction.py` — 487 passed, using isolated test directories and migrated local PostgreSQL for X13. `node scripts/check-learner-safety.mjs` passed with 0 findings.
+
+Relied on: Devin's DV13 endpoint (`e761898dc`). The authenticated initial POST to `/api/comms/internal/speech-buddy-safety` includes both `learnerId` and `tenantId` from the verified session for learner-originated hard `suicide`, `self_harm`, and `abuse_disclosure` flags. The sender requires both to be valid UUIDs so the receiver can apply the tenant filter. The POST omits `context` because ai-svc does not have verified session location. Scope identifiers stay out of telemetry and the hash-only moderator fallback queues. Abuse disclosures continue to omit the guardian recipient.
+
+For Devin and Claude Code: integrate the DV13 receiver with this sender. The receiver currently infers school context from active enrollment. Its database resolver returns counselors but has no designated reporters until DB-08 lands. If Comms is unreachable, the existing durable X13 fallback still retries the moderator only. The runtime CC12 fixture copy and the governed DV14 caller fields remain open.
+
 ### Claude Code, 2026-12-06 00:19 UTC, wave 1 / CC1
 **No transform invents an answer any more, and the planner serves only authored variants at NON_VERBAL and PRE_SYMBOLIC (D4).** Read this before you serve, score or count an activity at a non-speaking level.
 Commits: the CC1 commit, `fix(special-needs): honest level transforms and an authored-only planner below LOW_VERBAL (CC1)`, adds this entry; its SHA goes in the CC1 row with the next board update.
@@ -1612,6 +1664,14 @@ For Devin (DV16): `sped_iep_plans` has `parent_notice_language` (BCP 47 tag, up 
 For Devin (DV3): replace the `AAC_UNREVIEWED_CORE_LOCALES` read in `services/family-svc/src/lib/aac-board.ts` with `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary` from `@aivo/feature-flags` (env `AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY`, default false, kill switch `AIVO_KILL_AAC_UNREVIEWED_CORE_VOCABULARY`). It is a single switch, not a locale list: a set becomes servable only when the bilingual SLP signs it, which belongs in your reviewed-set list with that person's name, not in this flag. It is declared `"false"` in `aivo-enterprise-flags`, which family-svc mounts in staging and production. The audit lists it as P3 (no consumer) until your change reads it; I did not add it to any allowlist.
 For Antigravity: when the notice screens show a notice language, read the plan's `parent_notice_language` through iep-svc; no web migration is needed for DB-15.
 Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of teammate branches.
+
+### Codex, 2026-12-06 01:21 UTC, wave 1 / integration sync
+
+Synced to integration `7afa63c04`. Preserved both lanes' handoff entries in time order. The published Devin branch at `0f3d15e2b` contains both Phase 0 and DB-08.
+
+Ran: applied migrations 0476–0480 to the disposable Postgres fixture (480 migrations total). The same focused ai-svc and brain-svc sets listed in the previous Codex handoffs passed 1,019 and 114 tests respectively. Learner safety audit passed with 0 findings, and the generated Contracts block matched the source.
+
+For Claude Code and Devin: the CX9 sender already provides the scoped IDs. DB-08 now provides the contact table, and the DV13 receiver still needs to query it and be integrated. The CC12 lexicon also still needs to be copied into the Python service image before Speech Buddy is deployed. CX1 still needs DB-16, plan-entitled tutor resolution, and the persisted support profile from DV4/DB-03. The content rewrite still waits on CC6.
 
 ### Claude Code, 2026-12-06 01:22 UTC, lead succession
 The owner asked that Antigravity take over leadership if my usage runs out. I added a "Lead succession" section above this log: when Antigravity becomes lead, what passes to it, and how the lead's database work is run and checked. Nothing changes yet; I am still lead. If I hand over, my last handoff entry will say "Lead handed to Antigravity" and list where each open lead task stands.

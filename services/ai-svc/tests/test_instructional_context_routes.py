@@ -105,6 +105,24 @@ def test_gate_uses_reading_band_never_12_when_context_present(monkeypatch):
     assert cap["gate_level"] != "12"
 
 
+def test_non_speaking_tutor_chat_accepts_aac_from_the_access_plan(monkeypatch):
+    client, captured = _chat_client(monkeypatch)
+    result = client.post(
+        "/api/ai/tutor/chat",
+        json={
+            "tutor_sku": "ADDON_TUTOR_MATH",
+            "learner_id": "L1",
+            "functioning_level": "NON_VERBAL",
+            "brain_context": {"access_plan": {"responseMode": "aac", "readingDemand": "7"}},
+            "messages": [],
+        },
+    )
+    assert result.status_code == 200
+    assert "Interaction Mode: direct_access" in captured["system"]
+    assert "Accept AAC or typed responses" in captured["system"]
+    assert "partner_assisted" not in captured["system"]
+
+
 def test_math_and_ela_prompts_differ(monkeypatch):
     tc, cap = _chat_client(monkeypatch)
     tc.post(

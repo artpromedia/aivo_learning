@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..audit import emit_ai_audit
 from ..internal_secret import internal_sender_secret
@@ -111,9 +111,13 @@ from ..services.routing_receipts import (
     attach_teaching_contract,
 )
 from ..services.scaffold_enforcer import (
+    BASELINE_DEFAULT_CHOICES,
+    ChoiceLoad,
+    ReadingLoad,
     build_pre_symbolic_observation_payload,
     enforce_batch as enforce_scaffold_batch,
     normalize_level as normalize_functioning_level,
+    support_context_choice_load,
 )
 from ..services.teaching_contract import (
     check_supports,
@@ -169,6 +173,7 @@ class ContentRequest(BaseModel):
     functioning_level: str = "STANDARD"
     content_type: str = "LESSON"
     brain_context: dict = {}
+    support_context: dict | None = None
     max_tokens: int = 2000
     # Live adaptive signals. learning-svc has always sent current_mastery /
     # mastery_trend; until these were declared here pydantic silently dropped
@@ -472,6 +477,17 @@ async def generate_content(req: ContentRequest):
                 detail={"error": "invalid learner_context", "problems": context_problems[:8]},
             )
 
+    prompt_context = req.brain_context
+    if req.support_context is not None:
+        prompt_context = {**prompt_context, "support_context": req.support_context}
+    gate_access_plan = scope.access_plan
+    choice_load = support_context_choice_load(prompt_context.get("support_context"))
+    if choice_load is not None:
+        # A verified teaching contract can impose an additional ceiling.
+        contract_choice_limit = (gate_access_plan or {}).get("choiceCount")
+        if scope.contract is not None and isinstance(contract_choice_limit, int):
+            choice_load = min(choice_load, contract_choice_limit)
+        gate_access_plan = {**(gate_access_plan or {}), "choiceCount": choice_load}
     try:
         system_prompt, user_prompt = build_content_generation_prompt(
             subject=req.subject,
@@ -479,7 +495,7 @@ async def generate_content(req: ContentRequest):
             grade_target=req.grade_target,
             delivery_level=gate_level,
             functioning_level=req.functioning_level,
-            brain_context=req.brain_context,
+            brain_context=prompt_context,
             content_type=req.content_type,
             attempts_on_current_topic=req.attempts_on_current_topic,
             mastery_trend=req.mastery_trend,
@@ -527,7 +543,7 @@ async def generate_content(req: ContentRequest):
     routing_ctx = dataclasses.replace(
         routing_ctx,
         accommodations=scope.accommodations or routing_ctx.accommodations,
-        access_plan=scope.access_plan or routing_ctx.access_plan,
+        access_plan=gate_access_plan or routing_ctx.access_plan,
         signals=routing_ctx.signals.model_copy(
             update={
                 "locale": response_locale,
@@ -583,7 +599,7 @@ async def generate_content(req: ContentRequest):
             functioning_level=req.functioning_level,
             sensory_profile=req.brain_context.get("sensory_profile"),
             accommodations=scope.accommodations or None,
-            access_plan=scope.access_plan,
+            access_plan=gate_access_plan,
             model_used=result.get("model"),
             learner_id=req.brain_context.get("learner_id"),
             tenant_id=req.brain_context.get("tenant_id"),
@@ -2148,9 +2164,17 @@ async def tutor_chat(req: TutorChatRequest):
     )
 
 
+class BaselineAccessPlan(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    readingLoad: ReadingLoad
+    choiceLoad: ChoiceLoad
+
+
 class BaselineRequest(BaseModel):
     parent_assessment: dict
     functioning_level: str = "STANDARD"
+    access_plan: BaselineAccessPlan | None = None
     # CC-07 follow-up: tenant for the per-tenant budget cap (service-asserted
     # under X-Internal-Auth, like IEPDraftRequest.tenant_id).
     tenant_id: str | None = None
@@ -2282,13 +2306,14 @@ def _record_grounding_status(
 async def generate_baseline(req: BaselineRequest):
     from ..services.baseline_generator import SUBJECTS
 
-    # Sprint 5 — PRE_SYMBOLIC short-circuit. The LLM is bypassed
-    # entirely; instead we return a curated observation checklist
-    # because there is no MC item this learner can meaningfully
-    # respond to. The response still conforms to BaselineResponse so
-    # the parent UI doesn't need a separate render path.
     functioning_level = normalize_functioning_level(req.functioning_level)
-    if functioning_level == "PRE_SYMBOLIC":
+    reading_load: ReadingLoad = req.access_plan.readingLoad if req.access_plan else "grade"
+    choice_load: ChoiceLoad = req.access_plan.choiceLoad if req.access_plan else BASELINE_DEFAULT_CHOICES
+    # The legacy level only selects the observation flow for callers without
+    # a resolved plan. This endpoint's multiple-choice schema requires text.
+    if reading_load == "none" or (
+        req.access_plan is None and functioning_level == "PRE_SYMBOLIC"
+    ):
         payload = build_pre_symbolic_observation_payload(
             learner_id=(req.parent_assessment or {}).get("learnerId"),
         )
@@ -2332,6 +2357,8 @@ async def generate_baseline(req: BaselineRequest):
         therapy_goals=req.therapy_goals,
         caregiver_observations=req.caregiver_observations,
         curriculum_grounding=curriculum_grounding,
+        reading_load=reading_load,
+        choice_load=choice_load,
     )
 
     # Sprint 2 — JSON-mode hint. The self-hosted plane receives it as the
@@ -2470,33 +2497,23 @@ async def generate_baseline(req: BaselineRequest):
             )
         questions_out = [q.model_dump(exclude_none=True) for q in baseline_payload.questions]
 
-    # Sprint 5 — functioning-level scaffold enforcement. Reject items
-    # whose shape contradicts the learner's level (e.g. 200-word stems
-    # for NON_VERBAL). We only enforce when ≥14 items still survive
-    # — otherwise enforcement would defeat the salvage path. The
-    # rejected items' violations are logged for ops review.
-    allowed, rejected = enforce_scaffold_batch(questions_out, functioning_level)
+    allowed, rejected = enforce_scaffold_batch(
+        questions_out, reading_load=reading_load, choice_load=choice_load
+    )
     if rejected:
         logger.info(
-            "baseline scaffold enforcement (%s): %d allowed, %d rejected",
-            functioning_level,
+            "baseline presentation enforcement: %d allowed, %d rejected",
             len(allowed),
             len(rejected),
         )
-    if len(allowed) >= 14:
-        questions_out = allowed
-    elif len(allowed) > 0:
-        # Mixed: log but ship what we have so the parent UI still gets
-        # a baseline; the safety gate / fallback path in assessment-svc
-        # handles any shortfall.
-        logger.warning(
-            "baseline scaffold left %d items — keeping (would block parent UI)",
-            len(allowed),
+    if not allowed:
+        raise HTTPException(
+            status_code=502,
+            detail="AI generated no questions within the baseline presentation limits",
         )
-        questions_out = allowed
 
     return BaselineResponse(
-        questions=questions_out,
+        questions=allowed,
         subjects=SUBJECTS,
         model=result["model"],
         prompt_tokens=result["prompt_tokens"],

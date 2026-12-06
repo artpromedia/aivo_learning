@@ -468,6 +468,7 @@ class OCRRequest(BaseModel):
 class AdaptRequest(BaseModel):
     extracted_problems: list[dict[str, Any]] = Field(default_factory=list)
     brain_context: dict[str, Any] = Field(default_factory=dict)
+    support_context: dict[str, Any] | None = None
     subject: str = "math"
     # CC-07 follow-up: explicit tenant (preferred) — falls back to
     # ``brain_context.tenant_id``; the adaptation is refused without one.
@@ -728,6 +729,7 @@ async def adapt_homework_route(body: AdaptRequest):
             subject=body.subject,
             tenant_id=body.tenant_id,
             instructional_context=body.instructional_context,
+            support_context=body.support_context,
             functioning_level=(
                 _effective_functioning_level(body.functioning_level, body.profile_state)
                 if body.functioning_level or body.profile_state

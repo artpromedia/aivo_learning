@@ -207,6 +207,18 @@ def _to_camel_case(data: dict) -> dict:
     return result
 
 
+def _serialize_brain_state(row) -> dict:
+    state = _to_camel_case(dict(row))
+    signals = state.get("disabilitySignals")
+    if isinstance(signals, dict) and not signals.get("communication_mode"):
+        legacy_mode = signals.get("communication_needs")
+        if isinstance(legacy_mode, str) and legacy_mode:
+            # Give existing brains the same read shape as new clones without
+            # changing the approved revision or its persisted evidence.
+            state["disabilitySignals"] = {**signals, "communication_mode": legacy_mode}
+    return state
+
+
 def _emit_brain_change(
     db: Session,
     *,
@@ -599,7 +611,7 @@ async def get_approved_brain_state(learner_id: str, db: Session = Depends(get_db
         auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}/approved", data_class="brain_state"
     )
 
-    return _to_camel_case(dict(result))
+    return _serialize_brain_state(result)
 
 @router.get("/{learner_id}")
 async def get_brain_state(
@@ -641,7 +653,7 @@ async def get_brain_state(
         auth, learner_id, surface="brain-svc:GET /api/brain/{learner_id}", data_class="brain_state"
     )
 
-    return _to_camel_case(dict(result))
+    return _serialize_brain_state(result)
 
 _DISTRICT_BRAIN_APPROVER_ROLES = frozenset({
     "DISTRICT_ADMIN",
@@ -1545,7 +1557,7 @@ async def get_brain_context(learner_id: str, db: Session = Depends(get_db), auth
 # ── Master brain (P3) ────────────────────────────────────────────────────────
 @router.post("/master/seed")
 async def master_seed(db: Session = Depends(get_db), auth: AuthClaims = Depends(require_auth)):
-    """Idempotently seed the central master brain (versioned templates + KT priors)."""
+    """Idempotently seed the central master brain templates."""
     if auth.role not in ("PLATFORM_ADMIN", "service"):
         raise HTTPException(status_code=403, detail="Platform master administration required")
     return {"seeded_levels": seed_master_brain(db)}
@@ -1565,9 +1577,9 @@ async def master_upgrade(
     template = body.get("template")
     if not isinstance(template, dict):
         raise HTTPException(status_code=400, detail="template (object) required")
-    return propagate_upgrade(
-        db, functioning_level, template, kt_priors=body.get("kt_priors"), actor=getattr(auth, "sub", "system")
-    )
+    if body.get("kt_priors"):
+        raise HTTPException(status_code=400, detail="Functioning-level templates do not accept mastery priors")
+    return propagate_upgrade(db, functioning_level, template, actor=getattr(auth, "sub", "system"))
 
 
 @router.post("/master/apply/{recommendation_id}")
