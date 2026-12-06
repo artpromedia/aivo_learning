@@ -252,7 +252,7 @@ def _canonical_accommodations(db: Session, learner_id: str, tenant_id: str, as_o
               ))
             ORDER BY plan_type, head DESC, activated_at DESC NULLS LAST, version_number DESC, id
         )
-        SELECT a.name, a.plan_id, a.version_id, v.plan_type
+        SELECT a.id, a.name, a.plan_id, a.version_id, v.plan_type
         FROM in_force v
         JOIN sped_accommodations a ON a.plan_id = v.plan_id AND a.version_id = v.id
         WHERE a.tenant_id = :tid AND a.learner_id = :lid
@@ -282,8 +282,9 @@ def _last_session_recheck(db: Session, learner_id: str, tenant_id: str, today: d
     last = db.execute(text("""
         SELECT max(completed_at) FROM lesson_sessions
         WHERE tenant_id = :tid AND learner_id = :lid AND status = 'COMPLETED'
-    """), {"lid": learner_id, "tid": tenant_id}).scalar()
-    if last is None or last.date() >= today:
+          AND completed_at < :today
+    """), {"lid": learner_id, "tid": tenant_id, "today": today}).scalar()
+    if last is None:
         return None
     calendar = resolve_effective_calendar(db, learner_id)
     reason = _short_recheck_reason(calendar, last.date(), today) if calendar else None
@@ -326,7 +327,8 @@ def collect_support_review_candidates(db: Session, learner_id: str, tenant_id: s
         for row in evidence:
             axis, field = row["axis"], row["field"]
             value = row["value"]
-            current = (profile.get(axis) or {}).get(field) if axis in {*_REVIEW_FIELDS, "academic"} else None
+            section = profile.get(axis)
+            current = section.get(field) if isinstance(section, dict) else None
             if axis == "academic" and row["source"] == "baseline" and isinstance(value, dict):
                 if value != current:
                     changes.append({"axis": axis, "subject": field, "evidenceId": str(row["id"])})
@@ -344,7 +346,7 @@ def collect_support_review_candidates(db: Session, learner_id: str, tenant_id: s
         "changes": changes,
         "activePlanAccommodations": [
             {
-                "name": row["name"],
+                "accommodationId": str(row["id"]),
                 "planType": row["plan_type"],
                 "planId": str(row["plan_id"]),
                 "versionId": str(row["version_id"]),

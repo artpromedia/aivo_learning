@@ -95,10 +95,10 @@ def observe(
     require_service_caller(claims, "mastery observations are internal (service token required)")
     try:
         row, duplicate = mastery_store.observe(db, req)
-    except mastery_store.ReadAloudDecodingEvidence as exc:
+    except mastery_store.UnverifiedReadAloudEvidence as exc:
         raise HTTPException(
             status_code=422,
-            detail=api_error("validation-failed", "read-aloud target cannot measure print decoding"),
+            detail=api_error("validation-failed", "read-aloud targets require a verified comprehension skill"),
         ) from exc
     except UnknownSkillId as exc:
         # Enforce mode (GL-A6-5): a new row may not be minted for a skill the

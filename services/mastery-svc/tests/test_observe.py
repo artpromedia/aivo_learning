@@ -40,7 +40,13 @@ def test_observe_creates_row_and_moves_mastery(db):
 
 
 @pytest.mark.parametrize("decoding_correct", [True, False])
-def test_print_decoding_and_read_aloud_comprehension_stay_independent(db, decoding_correct):
+def test_print_decoding_and_read_aloud_comprehension_stay_independent(db, decoding_correct, monkeypatch):
+    monkeypatch.setattr(mastery_store.config, "model_backend_for_subject", lambda _: "dkt")
+
+    def fail_on_cross_skill_checkpoint():
+        pytest.fail("Separate reading evidence cannot use the cross-skill DKT checkpoint")
+
+    monkeypatch.setattr(mastery_store.dkt.service, "is_loaded", fail_on_cross_skill_checkpoint)
     decode = "ccss.ela.1.rf.3b"
     comprehend = "ccss.ela.1.rl.1"
     scope = {"learner_id": "reading-fixture", "tenant_id": "fixture-tenant"}
@@ -54,10 +60,11 @@ def test_print_decoding_and_read_aloud_comprehension_stay_independent(db, decodi
     assert initial["comprehension"] == []
     assert len(initial["decoding"]) == 1
 
-    with pytest.raises(mastery_store.ReadAloudDecodingEvidence):
-        mastery_store.observe(db, ObserveRequest(
-            **scope, subject="reading", skill_id=decode, correct=True, modality="target_read_aloud",
-        ))
+    for unverified_skill in (decode, "reading"):
+        with pytest.raises(mastery_store.UnverifiedReadAloudEvidence):
+            mastery_store.observe(db, ObserveRequest(
+                **scope, subject="reading", skill_id=unverified_skill, correct=True, modality="target_read_aloud",
+            ))
     for _ in range(8):
         mastery_store.observe(db, ObserveRequest(
             **scope, subject="reading", skill_id=comprehend, correct=True, modality="target_read_aloud",

@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from brain_svc.services.recommendation_generator import (
     _canonical_accommodations,
+    _last_session_recheck,
     _short_recheck_reason,
     collect_support_review_candidates,
 )
@@ -94,6 +95,26 @@ def test_canonical_versions_and_subject_qualified_evidence():
             assert [(item["axis"], item.get("subject")) for item in candidates["changes"]] == [
                 ("academic", "math"), ("access", None),
             ]
+            assert {item["planType"] for item in candidates["activePlanAccommodations"]} == {"iep", "section_504"}
+            assert all("name" not in item for item in candidates["activePlanAccommodations"])
             assert collect_support_review_candidates(db, learner, str(uuid.uuid4())) is None
+
+            calendar_id = db.execute(text("""
+                INSERT INTO school_calendars (tenant_id, learner_id, scope_type, scope_id)
+                VALUES (:tid, :lid, 'LEARNER', :lid) RETURNING id
+            """), scope).scalar_one()
+            db.execute(text("""
+                INSERT INTO school_calendar_terms (calendar_id, term_number, start_date, end_date)
+                VALUES (:calendar, 1, DATE '2026-01-01', DATE '2026-06-30')
+            """), {"calendar": calendar_id})
+            db.execute(text("""
+                INSERT INTO lesson_sessions (tenant_id, learner_id, tutor_sku, subject, status, completed_at)
+                VALUES (:tid, :lid, 'math', 'math', 'COMPLETED', TIMESTAMP '2026-01-05 16:00'),
+                       (:tid, :lid, 'math', 'math', 'COMPLETED', TIMESTAMP '2026-02-06 16:00')
+            """), scope)
+            assert _last_session_recheck(db, learner, tenant, date(2026, 2, 6)) == {
+                "reason": "after_21_school_days", "lastSessionAt": "2026-01-05T16:00:00",
+            }
+            assert _last_session_recheck(db, learner, tenant, date(2026, 2, 7)) is None
     finally:
         engine.dispose()
