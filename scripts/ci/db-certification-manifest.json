@@ -234,6 +234,10 @@
           "minCases": 1
         },
         {
+          "file": "test/content-exclusions.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "test/contribution-versions.test.ts",
           "minCases": 4
         },
@@ -296,6 +300,10 @@
         {
           "file": "test/d2-highlights-handoffs.test.ts",
           "minCases": 13
+        },
+        {
+          "file": "test/daily-sheets.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/db-certification-gate.test.ts",
@@ -434,6 +442,10 @@
           "minCases": 11
         },
         {
+          "file": "test/learner-transition.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/learner-voice-states.test.ts",
           "minCases": 5
         },
@@ -492,6 +504,10 @@
         {
           "file": "test/planning-assistant.test.ts",
           "minCases": 18
+        },
+        {
+          "file": "test/provider-disciplines.test.ts",
+          "minCases": 1
         },
         {
           "file": "test/quiz-fixture-helper.test.ts",
@@ -832,6 +848,10 @@
           "minCases": 4
         },
         {
+          "file": "src/routes/__tests__/behavior.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/c06-probe-replay-identity.test.ts",
           "minCases": 6
         },
@@ -900,8 +920,16 @@
           "minCases": 15
         },
         {
+          "file": "src/routes/__tests__/content-exclusions.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/cutover-rehearsal.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/daily-sheets.test.ts",
+          "minCases": 1
         },
         {
           "file": "src/routes/__tests__/draft-authoring.test.ts",
@@ -934,6 +962,10 @@
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
           "minCases": 18
+        },
+        {
+          "file": "src/routes/__tests__/plan-type.test.ts",
+          "minCases": 2
         },
         {
           "file": "src/routes/__tests__/pre-plan-evidence.test.ts",
@@ -976,8 +1008,16 @@
           "minCases": 3
         },
         {
+          "file": "src/routes/__tests__/task-analyses.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/team.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "src/routes/__tests__/trials.test.ts",
+          "minCases": 1
         },
         {
           "file": "src/routes/__tests__/version-sections.test.ts",
@@ -2699,6 +2739,10 @@
         {
           "file": "test/speech-sel-profile.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/support-profile.test.ts",
+          "minCases": 5
         }
       ]
     },
