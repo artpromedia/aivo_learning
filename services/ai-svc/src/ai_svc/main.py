@@ -33,6 +33,7 @@ from .routes.speech_tts import router as speech_tts_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
+from .routes.video_clip_gates import router as video_clip_gates_router
 from .routes.video_clips import router as video_clips_router
 from .services.anthropic_fallback import assert_anthropic_fallback_boot_viable
 from .services.capacity_context import VerifiedCapacityContextMiddleware
@@ -238,6 +239,7 @@ app.include_router(speech_buddy_router)
 app.include_router(speech_buddy_dsar_router)
 app.include_router(speech_tts_router)
 app.include_router(video_clips_router)
+app.include_router(video_clip_gates_router)
 app.include_router(budget_admin_router)
 # ADR 0024: dual-model routing status + the human review queue (internal auth).
 app.include_router(routing_admin_router)
