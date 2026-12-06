@@ -62,11 +62,29 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [videoFailed, setVideoFailed] = React.useState(false);
   const offlineFallbackLoggedRef = React.useRef<string | null>(null);
+  // P1: preserve learner pause state and playhead across network or error
+  // switches between native video and storyboard, so audio never restarts
+  // after a learner pauses.
+  const playbackSnapshotRef = React.useRef<{ playing: boolean; playheadMs: number }>({
+    playing: true,
+    playheadMs: 0,
+  });
 
   React.useEffect(() => {
     setVideoFailed(false);
     offlineFallbackLoggedRef.current = null;
+    playbackSnapshotRef.current = { playing: true, playheadMs: 0 };
   }, [explainer.explainerId]);
+
+  React.useEffect(() => {
+    if (view !== "playing") {
+      playbackSnapshotRef.current = { playing: true, playheadMs: 0 };
+    }
+  }, [view]);
+
+  const handlePlaybackStateChange = React.useCallback((nextPlaying: boolean, nextPlayheadMs: number) => {
+    playbackSnapshotRef.current = { playing: nextPlaying, playheadMs: nextPlayheadMs };
+  }, []);
 
   const shownRef = React.useRef(false);
   React.useEffect(() => {
@@ -154,6 +172,7 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
     const videoUrl = readyVideo ? explainerMediaHref(readyVideo.endpoint) : null;
     const captionsRendition = readyVideo ? pickCaptionsRendition(explainer.media) : null;
     const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
+    const { playing: resumePlaying, playheadMs: resumePlayheadMs } = playbackSnapshotRef.current;
 
     return (
       <View
@@ -167,6 +186,9 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
             videoUrl={videoUrl}
             captionsUrl={captionsUrl}
             durationMs={readyVideo?.durationMs ?? script.totalDurationMs}
+            initialPlaying={resumePlaying}
+            initialPlayheadMs={resumePlayheadMs}
+            onPlaybackStateChange={handlePlaybackStateChange}
             onVideoError={() => {
               setVideoFailed(true);
               onEvent("explainer_fallback_used", {
@@ -176,7 +198,13 @@ export function ExplainerCardNative(props: ExplainerCardNativeProps) {
             }}
           />
         ) : (
-          <ExplainerPlayerNative {...props} script={script} />
+          <ExplainerPlayerNative
+            {...props}
+            script={script}
+            initialPlaying={resumePlaying}
+            initialPlayheadMs={resumePlayheadMs}
+            onPlaybackStateChange={handlePlaybackStateChange}
+          />
         )}
       </View>
     );
@@ -293,6 +321,9 @@ function ExplainerVideoPlayerNativeWrapper({
   videoUrl,
   captionsUrl,
   durationMs,
+  initialPlaying,
+  initialPlayheadMs,
+  onPlaybackStateChange,
   onComplete,
   onSkip,
   onEvent,
@@ -302,6 +333,9 @@ function ExplainerVideoPlayerNativeWrapper({
   videoUrl: string;
   captionsUrl: string | null;
   durationMs: number;
+  initialPlaying: boolean;
+  initialPlayheadMs: number;
+  onPlaybackStateChange: (playing: boolean, playheadMs: number) => void;
   onVideoError: () => void;
 }) {
   const t = useTranslations("learner.lesson.explainer");
@@ -331,7 +365,9 @@ function ExplainerVideoPlayerNativeWrapper({
       largeText={largeText}
       reducedMotion={reducedMotion}
       tablet={tablet}
-      autoStart
+      autoStart={initialPlaying}
+      initialPlayheadMs={initialPlayheadMs}
+      onPlaybackStateChange={onPlaybackStateChange}
       fallbackCues={fallbackCues}
       chapters={chapters}
       transcript={script.transcript}
@@ -349,22 +385,30 @@ function ExplainerPlayerNative({
   largeText,
   reducedMotion: reducedMotionPref,
   tablet,
+  initialPlaying = true,
+  initialPlayheadMs = 0,
+  onPlaybackStateChange,
   onComplete,
   onSkip,
   onEvent,
-}: ExplainerCardNativeProps & { script: ExplainerScript }) {
+}: ExplainerCardNativeProps & {
+  script: ExplainerScript;
+  initialPlaying?: boolean;
+  initialPlayheadMs?: number;
+  onPlaybackStateChange?: (playing: boolean, playheadMs: number) => void;
+}) {
   const t = useTranslations("learner.lesson.explainer");
   const { width } = useWindowDimensions();
   const reducedMotion = useOsReducedMotion() || reducedMotionPref;
-  const [playing, setPlaying] = React.useState(true);
-  const [playheadMs, setPlayheadMs] = React.useState(0);
+  const total = script.totalDurationMs;
+  const [playing, setPlaying] = React.useState(initialPlaying);
+  const [playheadMs, setPlayheadMs] = React.useState(Math.max(0, Math.min(total, initialPlayheadMs)));
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
   const cues = React.useMemo(() => globalCues(script), [script]);
-  const total = script.totalDurationMs;
   const scene = sceneAt(script, playheadMs);
   const activeCue = cueAt(cues, playheadMs);
 
@@ -372,9 +416,14 @@ function ExplainerPlayerNative({
   const lastTickRef = React.useRef<number | null>(null);
   const playingRef = React.useRef(playing);
   playingRef.current = playing;
+  const playheadMsRef = React.useRef(playheadMs);
+  playheadMsRef.current = playheadMs;
   const speedRef = React.useRef(speed);
   speedRef.current = speed;
   const doneRef = React.useRef(false);
+  const onPlaybackStateChangeRef = React.useRef(onPlaybackStateChange);
+  onPlaybackStateChangeRef.current = onPlaybackStateChange;
+
   React.useEffect(() => {
     const timer = setInterval(() => {
       if (!playingRef.current || doneRef.current) {
@@ -384,7 +433,11 @@ function ExplainerPlayerNative({
       const now = Date.now();
       const dt = lastTickRef.current == null ? 100 : Math.min(500, now - lastTickRef.current);
       lastTickRef.current = now;
-      setPlayheadMs((ms) => Math.min(total, ms + dt * speedRef.current));
+      setPlayheadMs((ms) => {
+        const nextMs = Math.min(total, ms + dt * speedRef.current);
+        onPlaybackStateChangeRef.current?.(playingRef.current, nextMs);
+        return nextMs;
+      });
     }, 100);
     return () => clearInterval(timer);
   }, [total]);
@@ -397,6 +450,7 @@ function ExplainerPlayerNative({
     setDone(true);
     setPlaying(false);
     stopSpeaking();
+    onPlaybackStateChangeRef.current?.(false, total);
     onComplete({ watchedPct: 100, speedUsed: speedRef.current, captionsOn: captionsOnRef.current });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playheadMs, total, done]);
@@ -418,6 +472,7 @@ function ExplainerPlayerNative({
     (ms: number, kind?: "replay10") => {
       const clamped = Math.max(0, Math.min(total, ms));
       setPlayheadMs(clamped);
+      onPlaybackStateChangeRef.current?.(playingRef.current, clamped);
       spokenRef.current = null;
       stopSpeaking();
       if (clamped < total && doneRef.current) {
@@ -433,12 +488,13 @@ function ExplainerPlayerNative({
     setPlaying((was) => {
       const next = !was;
       if (!next) stopSpeaking();
+      onPlaybackStateChangeRef.current?.(next, playheadMsRef.current);
       onEvent(next ? "explainer_played" : "explainer_paused", {
-        positionBucket: Math.floor(playheadMs / 5000) * 5,
+        positionBucket: Math.floor(playheadMsRef.current / 5000) * 5,
       });
       return next;
     });
-  }, [onEvent, playheadMs]);
+  }, [onEvent]);
 
   const cycleSpeed = React.useCallback(() => {
     setSpeed((current) => {

@@ -10,7 +10,7 @@ jest.mock("@/lib/api/profile-visibility", () => ({
       ? `https://app.test/api/bff/learning${endpoint}`
       : null,
 }));
-import { requestExpandedExplanation } from "@/lib/api/profile-visibility";
+import { getExpandedExplanation, requestExpandedExplanation } from "@/lib/api/profile-visibility";
 import {
   AccessBarrierNoticeNative,
   ExpandedExplanationNative,
@@ -22,6 +22,7 @@ const fx = (name: string) => JSON.parse(readFileSync(path.join(FX, `${name}.json
 
 afterEach(() => {
   jest.clearAllMocks();
+  jest.useRealTimers();
 });
 
 describe("native required supports (server fixtures)", () => {
@@ -62,11 +63,96 @@ describe("native required supports (server fixtures)", () => {
     expect(requestExpandedExplanation).toHaveBeenCalledWith("sess", { purpose: "preview" });
   });
 
-  it("AG2: expanded overview plays ready video via expo-video (no autoplay), seeks by section, and falls back on error or offline", async () => {
+  it("AG2: expanded overview plays ready video via expo-video (no autoplay), seeks by section, shows transcript caption fallback, and falls back on error or offline", async () => {
     const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
     const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+    const origFetch = global.fetch;
+    // Simulate a failing VTT fetch so transcript-backed fallbackCues must still render captions.
+    global.fetch = jest.fn(async () => ({ ok: false, text: async () => "" })) as unknown as typeof fetch;
+
+    try {
+      const base = fx("explainer.expanded.preview-ready");
+      const readyVideoDesc = {
+        ...base,
+        durationSec: 210,
+        render: { status: "ready", pending: false, narration: "synthetic_voice" },
+        playbackMode: "encoded_video",
+        media: [
+          {
+            kind: "mp4",
+            renditionId: "11111111-1111-4111-8111-111111111111",
+            endpoint: "/api/learning/lesson-shell/sess/explainer/media/11111111-1111-4111-8111-111111111111",
+            durationMs: 210_000,
+          },
+          {
+            kind: "captions",
+            renditionId: "33333333-3333-4333-8333-333333333333",
+            endpoint: "/api/learning/lesson-shell/sess/explainer/media/33333333-3333-4333-8333-333333333333",
+            language: "en",
+          },
+        ],
+      };
+
+      (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: readyVideoDesc });
+      const view = render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+      await act(async () => {
+        fireEvent.press(screen.getByRole("button"));
+      });
+
+      expect(screen.getByTestId("expanded-video")).toBeTruthy();
+      // P2: captions still render from transcript fallbackCues even when VTT fetch fails.
+      expect(screen.getByTestId("explainer-video-captions")).toBeTruthy();
+
+      const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+        play: jest.Mock;
+        currentTime: number;
+        __emit: (event: string, payload?: unknown) => void;
+      };
+      // Zero autoplay audio when opening the expanded overview.
+      expect(player.play).not.toHaveBeenCalled();
+
+      // Tapping a later section seeks the video to that section's startMs.
+      if (base.sections?.length > 1) {
+        fireEvent.press(screen.getByText(base.sections[1].title));
+        expect(player.currentTime).toBe(base.sections[1].startMs / 1000);
+      }
+
+      // Playback error falls back immediately to sections + transcript text.
+      act(() => {
+        player.__emit("statusChange", { status: "error", error: { message: "network drop" } });
+      });
+      expect(screen.queryByTestId("expanded-video")).toBeNull();
+      expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
+      view.unmount();
+
+      // Offline falls back to text/sections without mounting expo-video.
+      useVideoPlayer.mockClear();
+      useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+      try {
+        render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+        await act(async () => {
+          fireEvent.press(screen.getByRole("button"));
+        });
+        expect(screen.queryByTestId("expanded-video")).toBeNull();
+        expect(useVideoPlayer).not.toHaveBeenCalled();
+        expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
+      } finally {
+        useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+      }
+    } finally {
+      global.fetch = origFetch;
+    }
+  });
+
+  it("AG2 P2: retries a failed pending-render poll and mounts video once a subsequent poll succeeds", async () => {
+    jest.useFakeTimers();
     const base = fx("explainer.expanded.preview-ready");
-    const readyVideoDesc = {
+    const pendingDesc = {
+      ...base,
+      render: { status: "running", pending: true, narration: null },
+      media: [],
+    };
+    const readyDesc = {
       ...base,
       durationSec: 210,
       render: { status: "ready", pending: false, narration: "synthetic_voice" },
@@ -78,57 +164,36 @@ describe("native required supports (server fixtures)", () => {
           endpoint: "/api/learning/lesson-shell/sess/explainer/media/11111111-1111-4111-8111-111111111111",
           durationMs: 210_000,
         },
-        {
-          kind: "captions",
-          renditionId: "33333333-3333-4333-8333-333333333333",
-          endpoint: "/api/learning/lesson-shell/sess/explainer/media/33333333-3333-4333-8333-333333333333",
-          language: "en",
-        },
       ],
     };
 
-    (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: readyVideoDesc });
-    const view = render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
+    (requestExpandedExplanation as jest.Mock).mockResolvedValue({ status: "success", data: pendingDesc });
+    (getExpandedExplanation as jest.Mock)
+      .mockResolvedValueOnce({ status: "error", error: { code: "TRANSIENT" } })
+      .mockResolvedValueOnce({ status: "success", data: readyDesc });
+
+    render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
     await act(async () => {
       fireEvent.press(screen.getByRole("button"));
     });
-
-    expect(screen.getByTestId("expanded-video")).toBeTruthy();
-    const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
-      play: jest.Mock;
-      currentTime: number;
-      __emit: (event: string, payload?: unknown) => void;
-    };
-    // Zero autoplay audio when opening the expanded overview.
-    expect(player.play).not.toHaveBeenCalled();
-
-    // Tapping a later section seeks the video to that section's startMs.
-    if (base.sections?.length > 1) {
-      fireEvent.press(screen.getByText(base.sections[1].title));
-      expect(player.currentTime).toBe(base.sections[1].startMs / 1000);
-    }
-
-    // Playback error falls back immediately to sections + transcript text.
-    act(() => {
-      player.__emit("statusChange", { status: "error", error: { message: "network drop" } });
-    });
-    expect(screen.queryByTestId("expanded-video")).toBeNull();
     expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
-    view.unmount();
 
-    // Offline falls back to text/sections without mounting expo-video.
-    useVideoPlayer.mockClear();
-    useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
-    try {
-      render(<ExpandedExplanationNative sessionId="sess" purpose="preview" />);
-      await act(async () => {
-        fireEvent.press(screen.getByRole("button"));
-      });
-      expect(screen.queryByTestId("expanded-video")).toBeNull();
-      expect(useVideoPlayer).not.toHaveBeenCalled();
-      expect(screen.getByTestId("expanded-render-state")).toBeTruthy();
-    } finally {
-      useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
-    }
+    // First poll fails transiently; effect must schedule a retry instead of stalling.
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(getExpandedExplanation).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("expanded-video")).toBeNull();
+
+    // Second poll succeeds and mounts the native video player.
+    await act(async () => {
+      jest.advanceTimersByTime(4000);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(getExpandedExplanation).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("expanded-video")).toBeTruthy();
   });
 });

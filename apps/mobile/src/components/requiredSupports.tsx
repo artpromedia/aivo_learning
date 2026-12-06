@@ -149,11 +149,14 @@ export function ExpandedExplanationNative({
   const [showTranscript, setShowTranscript] = React.useState(false);
   const [mediaFailed, setMediaFailed] = React.useState(false);
   const [seekRequest, setSeekRequest] = React.useState<{ ms: number; seq: number } | null>(null);
+  const [pollTick, setPollTick] = React.useState(0);
   const polls = React.useRef(0);
 
   const open = async () => {
     setPhase("loading");
     setMediaFailed(false);
+    polls.current = 0;
+    setPollTick(0);
     const res = await requestExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
     if (res.status === "success" && res.data) {
       setDesc(res.data);
@@ -166,13 +169,29 @@ export function ExpandedExplanationNative({
     if (phase !== "open" || !desc?.render?.pending || isFallback || isOffline || polls.current >= EXPANDED_MAX_POLLS) {
       return;
     }
+    let cancelled = false;
     const id = setTimeout(async () => {
       polls.current += 1;
-      const res = await getExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
-      if (res.status === "success" && res.data) setDesc(res.data);
+      try {
+        const res = await getExpandedExplanation(sessionId, { purpose, ...(focusStepId ? { focusStepId } : {}) });
+        if (cancelled) return;
+        if (res.status === "success" && res.data) {
+          setDesc(res.data);
+          return;
+        }
+      } catch {
+        if (cancelled) return;
+      }
+      // Transient poll failure: schedule the next bounded retry instead of stalling.
+      if (!cancelled && polls.current < EXPANDED_MAX_POLLS) {
+        setPollTick((n) => n + 1);
+      }
     }, EXPANDED_POLL_MS);
-    return () => clearTimeout(id);
-  }, [phase, desc, isOffline, sessionId, purpose, focusStepId]);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [phase, desc, isOffline, pollTick, sessionId, purpose, focusStepId]);
 
   if (phase === "offer" || phase === "loading") {
     return (
@@ -216,6 +235,15 @@ export function ExpandedExplanationNative({
   const captionsUrl = captionsRendition ? explainerMediaHref(captionsRendition.endpoint) : null;
   const durationSec = videoRendition?.durationMs ? videoRendition.durationMs / 1000 : desc.durationSec;
   const durationMs = videoRendition?.durationMs ?? (desc.durationSec ? desc.durationSec * 1000 : 180_000);
+  // Fallback captions derived from the server transcript so captions stay visible
+  // even when the WebVTT track is absent, slow, or fails to load.
+  const fallbackCues = transcript
+    .filter((b) => Boolean(b.text?.trim()))
+    .map((b, i, arr) => ({
+      startMs: b.startMs,
+      endMs: Math.max(b.startMs + 1500, arr[i + 1]?.startMs ?? durationMs),
+      text: b.text,
+    }));
 
   return (
     <View testID="expanded-explanation" style={st.panel}>
@@ -240,6 +268,7 @@ export function ExpandedExplanationNative({
           reducedMotion={reducedMotion}
           tablet={tablet}
           autoStart={false}
+          fallbackCues={fallbackCues}
           chapters={sections.map((s) => ({ id: s.id, label: s.title, startMs: s.startMs }))}
           seekRequest={seekRequest}
           onError={() => setMediaFailed(true)}

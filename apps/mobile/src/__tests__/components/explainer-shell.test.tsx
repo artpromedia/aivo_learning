@@ -612,3 +612,81 @@ test("AG2: offline device skips remote video and falls back to storyboard player
   }
 });
 
+test("AG2 P1: pausing native video then going offline keeps storyboard paused and silent at the same position", () => {
+  const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+  useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+
+  const h = handlers();
+  const readyDesc = buildDescriptor({
+    render: { status: "ready", pending: false, narration: "synthetic_voice" },
+    playbackMode: "encoded_video",
+    media: READY_MEDIA,
+  });
+
+  const view = render(
+    <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  // Advance playhead to 10s then pause.
+  const seekBar = screen.getByTestId("explainer-video-seek");
+  act(() => {
+    fireEvent(seekBar, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    fireEvent(seekBar, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+  });
+  fireEvent.press(screen.getByTestId("explainer-video-play-toggle"));
+  expect(h.onEvent).toHaveBeenCalledWith("explainer_paused", { positionBucket: 10 });
+
+  // Network drops -> falls back to storyboard; must remain PAUSED and silent.
+  useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+  view.rerender(
+    <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+  );
+  expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+  expect(speak).not.toHaveBeenCalled();
+  expect(screen.getByText("Paused, take your time")).toBeTruthy();
+  // Skip reports paused at the preserved 10s bucket.
+  fireEvent.press(screen.getByTestId("explainer-skip-persistent"));
+  expect(h.onSkip).toHaveBeenCalledWith("paused", 10);
+
+  useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+  view.unmount();
+});
+
+test("AG2 P1: pausing offline storyboard then reconnecting keeps native video paused without restarting audio", () => {
+  const { useNetworkState } = require("expo-network") as { useNetworkState: jest.Mock };
+  const { useVideoPlayer } = require("expo-video") as { useVideoPlayer: jest.Mock };
+  useNetworkState.mockReturnValue({ isConnected: false, isInternetReachable: false });
+
+  try {
+    const h = handlers();
+    const readyDesc = buildDescriptor({
+      render: { status: "ready", pending: false, narration: "synthetic_voice" },
+      playbackMode: "encoded_video",
+      media: READY_MEDIA,
+    });
+
+    const view = render(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(screen.queryByTestId("explainer-encoded-video")).toBeNull();
+    // Pause storyboard playback.
+    fireEvent.press(screen.getAllByLabelText("Pause")[0]);
+    expect(screen.getByText("Paused, take your time")).toBeTruthy();
+
+    // Device reconnects -> switches to native video; must stay paused (player.play never called).
+    useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+    view.rerender(
+      <ExplainerCardNative explainer={readyDesc} view="playing" tutor={tutor} largeText={false} reducedMotion={false} {...h} />,
+    );
+    expect(screen.getByTestId("explainer-encoded-video")).toBeTruthy();
+    const player = useVideoPlayer.mock.results[useVideoPlayer.mock.results.length - 1].value as {
+      play: jest.Mock;
+    };
+    expect(player.play).not.toHaveBeenCalled();
+    expect(screen.getByText("Paused, take your time")).toBeTruthy();
+    view.unmount();
+  } finally {
+    useNetworkState.mockReturnValue({ isConnected: true, isInternetReachable: true });
+  }
+});
+
+

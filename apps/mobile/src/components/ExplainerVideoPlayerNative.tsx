@@ -55,6 +55,10 @@ export interface ExplainerVideoPlayerNativeProps {
    * (`autoStart={false}`) so audio never autoplays.
    */
   autoStart: boolean;
+  /** Initial playhead in ms (used when preserving position across network changes). */
+  initialPlayheadMs?: number;
+  /** Notifies the parent whenever play/pause state or playhead changes. */
+  onPlaybackStateChange?: (playing: boolean, playheadMs: number) => void;
   fallbackCues?: readonly WebVttCue[];
   chapters?: readonly ExplainerVideoChapter[];
   /** Controlled jump request (e.g., tapping a chapter chip in ExpandedExplanationNative). */
@@ -96,6 +100,8 @@ export function ExplainerVideoPlayerNative({
   reducedMotion,
   tablet,
   autoStart,
+  initialPlayheadMs = 0,
+  onPlaybackStateChange,
   fallbackCues = [],
   chapters = [],
   seekRequest,
@@ -109,8 +115,9 @@ export function ExplainerVideoPlayerNative({
   const t = useTranslations("learner.lesson.explainer");
   const { width } = useWindowDimensions();
 
+  const clampedInitialMs = Math.max(0, Math.min(Math.max(1000, durationMs), initialPlayheadMs));
   const [playing, setPlaying] = React.useState(autoStart);
-  const [playheadMs, setPlayheadMs] = React.useState(0);
+  const [playheadMs, setPlayheadMs] = React.useState(clampedInitialMs);
   const [totalMs, setTotalMs] = React.useState(Math.max(1000, durationMs));
   const [speed, setSpeed] = React.useState<number>(1);
   const [captionsOn, setCaptionsOn] = React.useState(true);
@@ -118,6 +125,12 @@ export function ExplainerVideoPlayerNative({
   const [transcriptOpen, setTranscriptOpen] = React.useState(false);
   const [done, setDone] = React.useState(false);
 
+  const playingRef = React.useRef(playing);
+  playingRef.current = playing;
+  const playheadMsRef = React.useRef(playheadMs);
+  playheadMsRef.current = playheadMs;
+  const totalMsRef = React.useRef(totalMs);
+  totalMsRef.current = totalMs;
   const speedRef = React.useRef(speed);
   speedRef.current = speed;
   const captionsOnRef = React.useRef(captionsOn);
@@ -128,6 +141,8 @@ export function ExplainerVideoPlayerNative({
   onErrorRef.current = onError;
   const onCompleteRef = React.useRef(onComplete);
   onCompleteRef.current = onComplete;
+  const onPlaybackStateChangeRef = React.useRef(onPlaybackStateChange);
+  onPlaybackStateChangeRef.current = onPlaybackStateChange;
 
   React.useEffect(() => {
     setTotalMs(Math.max(1000, durationMs));
@@ -146,6 +161,9 @@ export function ExplainerVideoPlayerNative({
     instance.loop = false;
     instance.timeUpdateEventInterval = 0.25;
     instance.playbackRate = 1;
+    if (clampedInitialMs > 0) {
+      instance.currentTime = clampedInitialMs / 1000;
+    }
     if (autoStart) {
       instance.play();
     }
@@ -164,17 +182,25 @@ export function ExplainerVideoPlayerNative({
 
   // Subscribe to native player status, time, playback state, and completion events.
   React.useEffect(() => {
+    if (player.status === "error" && !erroredRef.current) {
+      erroredRef.current = true;
+      onErrorRef.current();
+    }
     const subs = [
       player.addListener("timeUpdate", ({ currentTime }) => {
         if (typeof currentTime === "number" && Number.isFinite(currentTime)) {
-          setPlayheadMs(Math.max(0, Math.round(currentTime * 1000)));
+          const nextMs = Math.max(0, Math.round(currentTime * 1000));
+          setPlayheadMs(nextMs);
+          onPlaybackStateChangeRef.current?.(playingRef.current, nextMs);
         }
         if (typeof player.duration === "number" && Number.isFinite(player.duration) && player.duration > 0) {
           setTotalMs(Math.round(player.duration * 1000));
         }
       }),
       player.addListener("playingChange", ({ isPlaying }) => {
-        setPlaying(Boolean(isPlaying));
+        const nextPlaying = Boolean(isPlaying);
+        setPlaying(nextPlaying);
+        onPlaybackStateChangeRef.current?.(nextPlaying, playheadMsRef.current);
       }),
       player.addListener("statusChange", ({ status }) => {
         if (status === "error" && !erroredRef.current) {
@@ -187,7 +213,9 @@ export function ExplainerVideoPlayerNative({
         doneRef.current = true;
         setDone(true);
         setPlaying(false);
-        setPlayheadMs((prev) => Math.max(prev, totalMs));
+        const endMs = Math.max(playheadMsRef.current, totalMsRef.current);
+        setPlayheadMs(endMs);
+        onPlaybackStateChangeRef.current?.(false, endMs);
         onCompleteRef.current?.({
           watchedPct: 100,
           speedUsed: speedRef.current,
@@ -198,7 +226,7 @@ export function ExplainerVideoPlayerNative({
     return () => {
       for (const sub of subs) sub.remove();
     };
-  }, [player, totalMs]);
+  }, [player]);
 
   // Fetch the server's WebVTT captions track (default ON).
   React.useEffect(() => {
@@ -227,20 +255,22 @@ export function ExplainerVideoPlayerNative({
 
   const seekTo = React.useCallback(
     (ms: number, kind?: "replay10") => {
-      const clamped = Math.max(0, Math.min(totalMs, ms));
+      const clamped = Math.max(0, Math.min(totalMsRef.current, ms));
       try {
         player.currentTime = clamped / 1000;
       } catch {
         // Ignore if native player is releasing.
       }
+      playheadMsRef.current = clamped;
       setPlayheadMs(clamped);
-      if (clamped < totalMs && doneRef.current) {
+      onPlaybackStateChangeRef.current?.(playingRef.current, clamped);
+      if (clamped < totalMsRef.current && doneRef.current) {
         doneRef.current = false;
         setDone(false);
       }
       if (kind === "replay10") onEvent?.("explainer_replayed", { kind: "10s" });
     },
-    [onEvent, player, totalMs],
+    [onEvent, player],
   );
 
   // External seek trigger (e.g. tapping a section chip in ExpandedExplanationNative).
@@ -252,13 +282,16 @@ export function ExplainerVideoPlayerNative({
   const togglePlay = React.useCallback(() => {
     setPlaying((was) => {
       const next = !was;
+      let nextMs = playheadMsRef.current;
       try {
         if (next) {
           if (doneRef.current) {
             player.currentTime = 0;
             doneRef.current = false;
             setDone(false);
+            playheadMsRef.current = 0;
             setPlayheadMs(0);
+            nextMs = 0;
           }
           player.play();
         } else {
@@ -267,12 +300,14 @@ export function ExplainerVideoPlayerNative({
       } catch {
         // Ignore if player is releasing.
       }
+      playingRef.current = next;
+      onPlaybackStateChangeRef.current?.(next, nextMs);
       onEvent?.(next ? "explainer_played" : "explainer_paused", {
-        positionBucket: Math.floor(playheadMs / 5000) * 5,
+        positionBucket: Math.floor(nextMs / 5000) * 5,
       });
       return next;
     });
-  }, [onEvent, player, playheadMs]);
+  }, [onEvent, player]);
 
   const cycleSpeed = React.useCallback(() => {
     setSpeed((current) => {
@@ -301,8 +336,8 @@ export function ExplainerVideoPlayerNative({
     } catch {
       // Ignore if player is releasing.
     }
-    onSkip(playing && !done ? "playing" : "paused", Math.floor(playheadMs / 5000) * 5);
-  }, [done, onSkip, player, playheadMs, playing]);
+    onSkip(playingRef.current && !done ? "playing" : "paused", Math.floor(playheadMsRef.current / 5000) * 5);
+  }, [done, onSkip, player]);
 
   const activeCues = vttCues ?? fallbackCues;
   const activeCue = vttCueAt(activeCues, playheadMs);
@@ -379,11 +414,11 @@ export function ExplainerVideoPlayerNative({
             <Text style={s.playBtnText}>{playing ? "❚❚" : "▶"}</Text>
           </Pressable>
         </ScanTarget>
-        <ScanTarget onActivate={() => seekTo(playheadMs - 10_000, "replay10")} label={t("replay10")} radius={999}>
+        <ScanTarget onActivate={() => seekTo(playheadMsRef.current - 10_000, "replay10")} label={t("replay10")} radius={999}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t("replay10")}
-            onPress={() => seekTo(playheadMs - 10_000, "replay10")}
+            onPress={() => seekTo(playheadMsRef.current - 10_000, "replay10")}
             testID="explainer-video-replay10"
             style={s.roundBtn}
           >
@@ -403,8 +438,8 @@ export function ExplainerVideoPlayerNative({
           })}
           accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
           onAccessibilityAction={(e) => {
-            if (e.nativeEvent.actionName === "increment") seekTo(playheadMs + 5_000);
-            else if (e.nativeEvent.actionName === "decrement") seekTo(playheadMs - 5_000);
+            if (e.nativeEvent.actionName === "increment") seekTo(playheadMsRef.current + 5_000);
+            else if (e.nativeEvent.actionName === "decrement") seekTo(playheadMsRef.current - 5_000);
           }}
         >
           <View style={s.seekTrack}>
