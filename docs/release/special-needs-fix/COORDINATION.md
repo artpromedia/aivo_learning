@@ -1315,7 +1315,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
 | CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 | `d81ca2247` |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
@@ -1543,3 +1543,13 @@ CX1 removes built-in and explicit per-level mastery priors from new Python seeds
 Requests: DB-16, the runtime fixture copy, DV13/DV14 governed routing and the DV4 baseline access-plan and profile handoffs above.
 
 Level-claim register delta: 0. Specialist sign-off rows added: 0.
+
+### Codex, 2026-12-06 00:10 UTC, wave 1 / CX9 and DV13 sender follow-up
+
+Commit: `9a9737d36`.
+
+Ran: ai-svc `python -m pytest -q -p no:cacheprovider tests/test_speech_buddy*.py tests/test_log_redaction.py` — 487 passed, using isolated test directories and migrated local PostgreSQL for X13. `node scripts/check-learner-safety.mjs` passed with 0 findings.
+
+Relied on: Devin's DV13 endpoint (`e761898dc`). The authenticated initial POST to `/api/comms/internal/speech-buddy-safety` includes both `learnerId` and `tenantId` from the verified session for learner-originated hard `suicide`, `self_harm`, and `abuse_disclosure` flags. The sender requires both to be valid UUIDs so the receiver can apply the tenant filter. The POST omits `context` because ai-svc does not have verified session location. Scope identifiers stay out of telemetry and the hash-only moderator fallback queues. Abuse disclosures continue to omit the guardian recipient.
+
+For Devin and Claude Code: integrate the DV13 receiver with this sender. The receiver currently infers school context from active enrollment. Its database resolver returns counselors but has no designated reporters until DB-08 lands. If Comms is unreachable, the existing durable X13 fallback still retries the moderator only. The runtime CC12 fixture copy and the governed DV14 caller fields remain open.
