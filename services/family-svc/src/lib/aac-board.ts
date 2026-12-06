@@ -27,8 +27,9 @@ function symbolBaseUrl(): string | null {
 
 /**
  * Locales whose unreviewed core set may be served. Empty unless the
- * `aacUnreviewedCoreVocabulary` flag (default off) is on: a non-English set
- * stays off until the bilingual SLP signs it (D5, D13).
+ * `aacUnreviewedCoreVocabulary` flag (default off) is on. Without the flag a
+ * non-English set is served once a separate agent run has reviewed it and it
+ * passes the automated checks (amended D13); see `coreVocabularyServable`.
  */
 function unreviewedLocalesEnabled(): string[] {
   if (!resolveEnterpriseFlags().aacUnreviewedCoreVocabulary) return [];

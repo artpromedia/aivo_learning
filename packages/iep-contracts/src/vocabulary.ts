@@ -479,6 +479,13 @@ export const TRANSLATION_STATES = [
 ] as const;
 export type TranslationState = (typeof TRANSLATION_STATES)[number];
 
+/**
+ * DV10: the kind of support plan a `sped_iep_plans` row is (DB-09, 0484).
+ * A stored plan never changes type; a 504 plan that becomes an IEP is a new plan.
+ */
+export const PLAN_TYPES = ["iep", "section_504", "mtss_tier2", "mtss_tier3"] as const;
+export type PlanType = (typeof PLAN_TYPES)[number];
+
 /* ------------------------- Service delivery ---------------------------- */
 
 export const SERVICE_SESSION_OUTCOMES = [
@@ -579,3 +586,34 @@ export const AGENT_REASON_CODES = [
   "RC-HUMAN-DECISION-REQUIRED",
 ] as const;
 export type AgentReasonCode = (typeof AGENT_REASON_CODES)[number];
+
+/**
+ * DV11 (TM7, DB-13): topics on the daily home-school sheet. Each entry is one
+ * topic and a short free-text note; the sheet is a two-way log between the
+ * classroom and home, never a diagnosis or a behavior-function record.
+ */
+export const DAILY_SHEET_TOPICS = [
+  "communication",
+  "mood",
+  "meals",
+  "sleep",
+  "toileting",
+  "health",
+  "activities",
+  "successes",
+  "for_tomorrow",
+  "note",
+] as const;
+export type DailySheetTopic = (typeof DAILY_SHEET_TOPICS)[number];
+
+export interface DailySheetEntry {
+  topic: DailySheetTopic;
+  text: string;
+}
+
+/**
+ * DV11 (TM5, DB-12): a provider assignment's discipline. Set only when an
+ * adult confirms it; never guessed from free-text specialty.
+ */
+export const PROVIDER_DISCIPLINES = ["slp", "ot", "pt", "bcba", "school_psychologist", "tvi", "tdhh", "counselor"] as const;
+export type ProviderDiscipline = (typeof PROVIDER_DISCIPLINES)[number];

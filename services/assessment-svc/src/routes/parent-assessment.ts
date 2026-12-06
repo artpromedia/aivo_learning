@@ -11,6 +11,7 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { deriveLegacyAccessCompatLevel } from "../services/legacy-functioning-level.js";
+import { recordIntakeSupportProfile } from "../services/support-profile.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
   normalizeToCanonical,
@@ -471,6 +472,30 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
             .where(eq(learners.id, body.learnerId));
           legacyCompatApplied = true;
         }
+      }
+
+      // DV4: every submitter's answers become support-profile evidence; only
+      // the same writer the legacy fields allow (primary parent, no governing
+      // reviewed revision) changes the stored profile. Best-effort, like the
+      // synthesis below: a failure never un-succeeds the submission.
+      try {
+        await recordIntakeSupportProfile(db, {
+          learnerId: body.learnerId,
+          tenantId: learnerTenantId,
+          answers: {
+            communicationMode: body.communicationMode,
+            deviceInteraction: body.deviceInteraction,
+            responseMethod: body.responseMethod,
+            diagnoses: Array.isArray(body.diagnoses) ? body.diagnoses : undefined,
+            additionalResponses: body.additionalResponses && typeof body.additionalResponses === "object" ? body.additionalResponses : undefined,
+          },
+          sourceRef: String(assessment.id),
+          reporterRole: String(respondentRole),
+          recordedBy: submitterId ?? null,
+          applyProfile: legacyCompatApplied,
+        });
+      } catch (err) {
+        assessmentRouteLog.logger.error({ err: err instanceof Error ? err.message : String(err), learnerId: body.learnerId }, "support profile write failed");
       }
 
       // Every submitter's derived view is recorded in its own history row —

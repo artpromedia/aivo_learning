@@ -1,3 +1,4 @@
+import { PLAN_TYPES } from "@aivo/iep-contracts";
 /**
  * Per-route Fastify JSON Schema definitions for iep-svc.
  *
@@ -122,6 +123,7 @@ export const createIepPlanSchema = {
       annualReviewDue: isoDate,
       reevaluationDue: isoDate,
       compliancePackVersionId: uuidString,
+      planType: { type: "string", enum: [...PLAN_TYPES] },
     },
   },
   response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 409: errorResponse },
@@ -2534,6 +2536,24 @@ export const getIepTeacherImplementationLearnerSchema = {
  * with the committed OpenAPI document in both directions.
  */
 export const INLINE_ROUTE_OPERATION_IDS = [
+  "listTeamContentExclusions",
+  "setTeamContentExclusion",
+  "clearTeamContentExclusion",
+  "writeSchoolDailySheet",
+  "listDailySheets",
+  "createBehaviorPlan",
+  "getBehaviorPlan",
+  "recordBehaviorEvent",
+  "listBehaviorEvents",
+  "recordBehaviorSession",
+  "listBehaviorSessions",
+  "recordBehaviorIncident",
+  "listBehaviorIncidents",
+  "createTaskAnalysis",
+  "listTaskAnalyses",
+  "retireTaskAnalysis",
+  "recordLearnerTrials",
+  "listLearnerTrials",
   "getIepObservationBySourceEvent",
   "getIepProgressReportSchedule",
   "getIepProgressReportDelivery",

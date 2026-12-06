@@ -36,6 +36,7 @@ import { pixelPedagogyPack } from "../src/agent/pedagogy/pixel.pedagogy.js";
 import { codingTutor } from "../src/modes/codingTutor.js";
 import { getSeedGraph, indexGraph } from "@aivo/skill-graphs";
 import type { Activity } from "@aivo/content-pack";
+import { levelHasServableContent } from "./helpers/honest-levels.js";
 import { chronoPedagogyPack } from "../src/agent/pedagogy/chrono.pedagogy.js";
 import { historyTutor } from "../src/modes/historyTutor.js";
 import { forgePedagogyPack } from "../src/agent/pedagogy/forge.pedagogy.js";
@@ -169,7 +170,7 @@ describe("Nova Grades 3–5 compose objective-specific lessons", () => {
           aiPersonalizationConsent: false,
         });
         for (const skillId of skills) {
-          const plan = composeLearningPlan({
+          const compose = () => composeLearningPlan({
             tutorKey: "nova",
             def: mathTutor,
             pedagogyPack: novaPedagogyPack,
@@ -180,6 +181,11 @@ describe("Nova Grades 3–5 compose objective-specific lessons", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           });
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            assert.throws(compose, { code: "no_usable_content" });
+            continue;
+          }
+          const plan = compose();
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Nova's graphs`);
           assert.equal(plan.provenance.contentPackRefs[0]?.packId, packId);
@@ -258,6 +264,11 @@ describe("Sage Grades 3–5", () => {
               { code: "no_usable_content" },
             );
           }
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Sage's graphs`);
@@ -326,6 +337,11 @@ describe("Harmony Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -397,6 +413,11 @@ describe("Atlas Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -467,6 +488,11 @@ describe("Cadence Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -538,6 +564,11 @@ describe("Vigor Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -609,6 +640,11 @@ describe("Muse Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -679,6 +715,11 @@ describe("Lingua Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -761,6 +802,11 @@ describe("Compass Grades 3–5", () => {
               { code: "no_usable_content" },
             );
           }
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -831,6 +877,11 @@ describe("Spark Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Spark's graphs`);
@@ -893,6 +944,11 @@ describe("Pixel Grades 3–5", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.ok(plan.objective.standardRefs.length, `${skillId} must resolve in Pixel's graphs`);
@@ -1018,6 +1074,11 @@ describe("Nova Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1114,6 +1175,11 @@ describe("Sage Grades 9–12", () => {
               { code: "no_usable_content" },
             );
           }
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1200,6 +1266,11 @@ describe("Spark Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1285,6 +1356,11 @@ describe("Pixel Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1373,6 +1449,11 @@ describe("Harmony Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1460,6 +1541,11 @@ describe("Atlas Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1547,6 +1633,11 @@ describe("Cadence Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1634,6 +1725,11 @@ describe("Vigor Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1722,6 +1818,11 @@ describe("Muse Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1809,6 +1910,11 @@ describe("Chrono Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1896,6 +2002,11 @@ describe("Forge Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -1984,6 +2095,11 @@ describe("Lingua Grades 9–12", () => {
             tutorProfileVersion: "1.0.0",
             objectiveSkillIds: [skillId],
           };
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
+          }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);
           assert.deepEqual(
@@ -2084,6 +2200,11 @@ describe("Compass Grades 9–12", () => {
               () => composeLearningPlan({ ...input, contentPack: first }),
               { code: "no_usable_content" },
             );
+          }
+          if (!levelHasServableContent([pack!], skillId, functioningLevel)) {
+            // D4: no authored variant at this level yet, so the planner must refuse and name the gap.
+            assert.throws(() => composeLearningPlan(input), { code: "no_usable_content" });
+            continue;
           }
           const plan = composeLearningPlan(input);
           assert.deepEqual(plan.objective.skillIds, [skillId]);

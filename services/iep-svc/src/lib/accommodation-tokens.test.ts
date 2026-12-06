@@ -42,3 +42,21 @@ describe("mapAccommodations (DV7)", () => {
     expect(r.mapped.map((m) => m.token).sort()).toEqual(["first_then", "visual_schedule"]);
   });
 });
+
+describe("ACCOMMODATION_TOKEN_SEED (DB-10 seed as data)", () => {
+  it("every pattern is already normalized and every token is in SUPPORT_TOKENS", async () => {
+    const { ACCOMMODATION_TOKEN_SEED } = await import("./accommodation-token-seed.js");
+    const { normalizeAccommodationText } = await import("./accommodation-tokens.js");
+    const { SUPPORT_TOKENS } = await import("@aivo/aivo-intelligence-contracts");
+    for (const row of ACCOMMODATION_TOKEN_SEED) {
+      expect(normalizeAccommodationText(row.pattern), row.pattern).toBe(row.pattern);
+      expect(SUPPORT_TOKENS as readonly string[]).toContain(row.supportToken);
+      expect(row.match).toBe("keyword");
+    }
+  });
+
+  it("matches on word boundaries, not inside other words", () => {
+    expect(mapAccommodations(["Scribed notes provided by teacher"]).unmapped).toEqual(["Scribed notes provided by teacher"]);
+    expect(mapAccommodations(["Access to a scribe"]).mapped.map((m) => m.token)).toEqual(["scribe"]);
+  });
+});

@@ -7,6 +7,7 @@
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
+import { emitCommsAudit } from "../lib/audit.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -91,6 +92,7 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
         tx.execute(sql`select public.aivo_read_safety_disclosure_excerpt(${excerptId}::uuid, ${req.user.sub}::uuid, ${scope.role}) as excerpt`),
       );
       const row = (result.rows ?? result)[0];
+      await emitCommsAudit({ db, request: req, eventType: "SAFETY_EXCERPT_READ", tenantId: scope.tenantId, userId: req.user.sub, resourceId: excerptId, details: { readAs: scope.role } });
       reply.header("cache-control", "no-store");
       return { id: excerptId, excerpt: row?.excerpt ?? null, readAs: scope.role };
     } catch (err: any) {

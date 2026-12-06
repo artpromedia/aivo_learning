@@ -4,16 +4,29 @@
  * is recorded as a `safety_concern` adult alert (DB-07) without the child's
  * words. An abuse disclosure is never recorded as sent to a parent.
  */
-import { test } from "node:test";
+import { after, test } from "node:test";
+import { cleanupTenants } from "./cleanup-tenants.js";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 
 const SKIP = !process.env.DATABASE_URL ? "DATABASE_URL not set" : false;
+const CREATED_TENANTS: string[] = [];
+after(async () => {
+  if (SKIP || CREATED_TENANTS.length === 0) return;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  try {
+    await cleanupTenants(db, CREATED_TENANTS);
+  } finally {
+    await closeDb(db);
+  }
+});
 
 async function seed(db: any) {
   const { tenants, users, learners, schools, classrooms, classroomEnrollments, schoolSafeguardingContacts } = await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `d14-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
+  CREATED_TENANTS.push(t.id);
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}` } as any).returning();
   const mk = async (role: string, tag: string) =>
     (await db.insert(users).values({ tenantId: t.id, name: tag, role, email: `${tag}-${stamp}@test.local`, schoolId: school.id } as any).returning())[0];

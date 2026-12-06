@@ -20,6 +20,7 @@
     "@aivo/events": "workspace:*",
     "@aivo/feature-flags": "workspace:*",
     "@aivo/i18n-contract": "workspace:*",
+    "@aivo/iep-contracts": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/pedagogy": "workspace:*",
