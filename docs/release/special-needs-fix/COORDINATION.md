@@ -1339,7 +1339,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV10 | TM4 | Devin | 3 | D9, DV7 | todo | |
 | DV11 | TM5, TM7, TM8, DB3 | Devin | 3 | DV6 | todo | |
 | DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | todo | |
-| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | doing (routing, DB-08 contacts and admin route, DB-07 record done; excerpt writer pending) | e761898dc, 6cfcc4ab7, e6b6c2985 |
+| DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | done (routing, DB-08 contacts, admin route and excerpts, DB-07 record) | e761898dc, 6cfcc4ab7, e6b6c2985, d50c5391b |
 | DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | doing (part 1 key + speech optional done; chat category waits CC12) | 927276b82 |
 | DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | done | b96750467 |
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
@@ -1618,4 +1618,11 @@ Open questions: none.
 ### Devin, 2026-12-06 02:10 UTC, DB-08 safeguarding-contacts route
 Commit: `e6b6c2985` identity-svc `GET/POST /api/school/safeguarding-contacts` and `DELETE /api/school/safeguarding-contacts/:contactId` (requireSchoolAdmin; roles designated_reporter, counselor, school_nurse; active same-tenant staff only, 422 otherwise; naming twice returns the existing row; delete sets revokedAt/revokedBy). Ran: `tests/safeguarding-contacts.test.ts` 1 of 1 on real Postgres, `rbac:audit` PASS, `tsc` clean.
 For Antigravity: the school admin screen for naming these contacts can call these routes.
+Requests: none.
+
+### Devin, 2026-12-06 02:35 UTC, DB-08 disclosure excerpts
+Commit: `d50c5391b` comms-svc. The internal safety flag route accepts an optional `excerpt` (the child's words, up to 2000 characters). It is stored only in `safety_disclosure_excerpts`, attached to the flag's `safety_concern` alert, and never put in any message. New `GET /api/comms/safety-excerpts?learnerId=` lists metadata only (no words). `POST /api/comms/safety-excerpts/:excerptId/read` returns the words through `aivo_read_safety_disclosure_excerpt` (which logs the read) to a named, unrevoked designated reporter of the tenant, or to a PLATFORM_ADMIN as `safety_moderator` with `tenantId` in the body. Everyone else gets 403. Responses are `no-store`.
+Ran: `safeguarding-contacts-db.test.ts` 3 of 3 on real Postgres plus `speech-buddy-safety-routing` 8 of 8, `rbac:audit` PASS, `tsc` clean.
+For Codex: ai-svc may send `excerpt` with abuse_disclosure, suicide, self_harm and distress flags (together with `learnerId` and `tenantId`); without those ids nothing is stored.
+For Antigravity: a designated reporter's screen can list and open excerpts through these routes; show the words only after an explicit "open" action.
 Requests: none.
