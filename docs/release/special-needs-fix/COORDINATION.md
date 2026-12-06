@@ -2178,3 +2178,19 @@ Commit: `46ef926be`. The full family-svc run found two regressions from my own D
 - `db-certification-gate` now expects `aac-board.test.ts` to have one test that runs without a database, the core-vocabulary review check, so its counts are pass 1 and skip 3. The gate passes 5 of 5.
 
 The other two failures, `care-support-evidence` and `role-task-http`, need `AIVO_RLS_RUNTIME_DATABASE_URL` (the app_runtime login), which CI provisions and this container doesn't. They are environment failures, not code failures.
+
+### Devin, 2026-12-06 06:17 UTC, full verification of the Devin lane at `4f9af7ed4`
+All runs were on real Postgres in this container.
+
+| Check | Result |
+|---|---|
+| assessment-svc | 1030 of 1030 |
+| iep-svc | 669 of 669 |
+| family-svc | 1204 of 1213. The 2 RLS suites that failed pass 12 of 12 once `AIVO_RLS_RUNTIME_DATABASE_URL` points at a local `app_runtime` login. |
+| tutor-svc | 2363 of 2364. The one failure is the known child-environment leak check: this container's pyenv variables are inherited. |
+| comms, identity, homework, speech-eval, recommendation, data-governance | pass |
+| iep-contracts tests and `schemas:check` | pass |
+| prelearner, aac-bridge, adaptive-baseline, role-tasks | pass |
+| `rbac:audit`, `learner:safety`, `check-audit-trail` | 0 findings each |
+
+Prerequisites for a local run: assessment-svc needs `pnpm assessment:bank:import` and `pnpm assessment:bank:import:v2`. Without them, 43 tests fail on "reviewed v2 bank is imported".
