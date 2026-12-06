@@ -167,8 +167,16 @@ Devin records artifacts here as they are acquired. Record a 40-character source 
 
 | Artifact | Repository | Revision | Snapshot ID | Weights digest | License digest | Ladder rung | Staging binding and stage | Production binding and stage |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `wan-video` | `Wan-AI/Wan2.2-I2V-A14B-Diffusers` | `596658fd9ca6b7b71d5057529bbf319ecbc61d74` | `snap-183cf8c15f73c422` | `sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-lora-i2v-high` | `lightx2v/Wan2.2-Lightning` | `18bccf8884ec0a078eed79785eb4ef13ea16ce1e` | `snap-24dd46f266eadb23` | `sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-lora-i2v-low` | `lightx2v/Wan2.2-Lightning` | `18bccf8884ec0a078eed79785eb4ef13ea16ce1e` | `snap-799602bbb792c2dc` | `sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-t2v` | `Wan-AI/Wan2.2-T2V-A14B-Diffusers` | `5be7df9619b54f4e2667b2755bc6a756675b5cd7` | `snap-d31041695b0dee57` | `sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-lora-t2v-high` | `lightx2v/Wan2.2-Lightning` | `18bccf8884ec0a078eed79785eb4ef13ea16ce1e` | `snap-0528bc45119d11b5` | `sha256:366c9b11a3ce496a3ffeccadf64c1f5823b0681b7aef86d741ae06b090afd1d3` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-lora-t2v-low` | `lightx2v/Wan2.2-Lightning` | `18bccf8884ec0a078eed79785eb4ef13ea16ce1e` | `snap-93b0ba5128791163` | `sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `wan-video-ti2v` | `Wan-AI/Wan2.2-TI2V-5B-Diffusers` | `b8fff7315c768468a5333511427288870b2e9635` | `snap-964d247bd286da4a` | `sha256:7029754704703c2aeb0170891cb43248ec13b5c82d33f3d89055dc3609117734` | none (model-card Apache-2.0) | none (`metadata_unverified`) | none | none |
+| `longcat-video` | `meituan-longcat/LongCat-Video` | `03b55529b1d1d4045f5fbe14d65c8c6e8116b278` | `snap-2a9811c5748c2b74` | `sha256:5b6d5faf51c0392a6ed647f7844afc3023c9a49772b4fa32a397b9f7608c4622` | `sha256:e5bdb4c3123d47683e111e26f70f314478e0e981858cd71b872145d4c3d445e4` | none (`metadata_unverified`) | none | none |
 
-The ledger has no qualified artifacts and there is no `aivo-video` staging or production binding. The production binding has no stage yet. `aivo-tts` remains held pending a reviewed Ming runtime and its own signed ladder.
+DV6 acquired and verified all eight artifacts on 2026-12-06. None is qualified yet and there is no `aivo-video` staging or production binding. The production binding has no stage yet. `aivo-tts` remains held pending a reviewed Ming runtime and its own signed ladder.
 
 ## Handoff log
 
@@ -191,6 +199,7 @@ The ledger has no qualified artifacts and there is no `aivo-video` staging or pr
 - Independent checks of `7f521e6b6` passed 77 web tests, the fixture-backed Chromium seek to 2:30, 21 mobile component tests, all 1,562 mobile Node tests, web and mobile typechecking, the BFF call-site audit, mobile/web parity, the copy check and the Maestro manifest audit. Native device execution remains unverified.
 - Antigravity can start AG3, AG4 and AG6 welcome behavior against the exact local backend contract using the isolated development bundle. A parent-settings transport for the derived preference is still open. AG5 waits for DV1 and DV4. The approved VD9 decision is published at `8b984836c`.
 - Devin's branch at `438d88637` includes DV2, DV3 and Wave 2 work DV5. The complete Wave 1 handoff still needs DV1 and DV4, using the published VD9 policy.
+- 2026-12-06 — DV6 acquired all eight video artifacts onto the `aivo-snapshot-store` network volume (US-KS-2) under `/workspace/model-cache/models/huggingface/`. The fetch ran on pod `aivo-video-fetch-dv6` (RTX PRO 4500, $0.72/h) from review commit `60d21e560`, with the V4 receipt key staged from Vault and the operator's read-only HF token passed through SSH stdin. Every snapshot is signed with key version 4 and passed `verify` and `verify-offline`. The pod was terminated after the run, and the measured provider cost was about $1.13 against the $100 cap. Deviation: the pod was created with direct GraphQL rather than the funded supervisor, because the deployed supervisor release does not support `runtimeKind: video`. Its cost is recorded here against the cap. `containerDigest` reads `not-recorded:bare-host-run`, and the Wan/LightX2V license role relies on the model card. Evidence is under `docs/aivo-model-program/evidence/aivo-video-acquisition/`. DV7/DV8 remain blocked on the reviewed CUDA lock and image, H100 availability, ladder signatures and Codex's shadow bindings.
 
 ## Persona evidence
 

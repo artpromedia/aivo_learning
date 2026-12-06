@@ -1,0 +1,182 @@
+2026-12-06T14:22:02Z start wan-video declared=126202569662 avail=315214389313536 cap=161061273600
+2026-12-06T14:22:02Z FAIL wan-video rc=1
+==> /workspace/aivo-video/evidence/wan-video.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-I2V-A14B-Diffusers@596658fd9ca6b7b71d5057529bbf319ecbc61d74: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video.acquire.err <==
+2026-12-06T14:22:02Z start wan-video-lora-i2v-high declared=1226996733 avail=315214389313536 cap=68719476736
+2026-12-06T14:22:02Z FAIL wan-video-lora-i2v-high rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-high.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-high.acquire.err <==
+2026-12-06T14:22:02Z start wan-video-lora-i2v-low declared=1226996733 avail=315214389313536 cap=68719476736
+2026-12-06T14:22:02Z FAIL wan-video-lora-i2v-low rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-low.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-low.acquire.err <==
+2026-12-06T14:22:02Z start wan-video-t2v declared=126199292953 avail=315214389313536 cap=161061273600
+2026-12-06T14:22:03Z FAIL wan-video-t2v rc=1
+==> /workspace/aivo-video/evidence/wan-video-t2v.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-T2V-A14B-Diffusers@5be7df9619b54f4e2667b2755bc6a756675b5cd7: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-t2v.acquire.err <==
+2026-12-06T14:22:03Z start wan-video-lora-t2v-high declared=1226996733 avail=315214702968832 cap=68719476736
+2026-12-06T14:22:03Z FAIL wan-video-lora-t2v-high rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-high.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video-t2v"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-high.acquire.err <==
+2026-12-06T14:22:03Z start wan-video-lora-t2v-low declared=1226996733 avail=315214702968832 cap=68719476736
+2026-12-06T14:22:03Z FAIL wan-video-lora-t2v-low rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-low.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video-t2v"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-low.acquire.err <==
+2026-12-06T14:22:03Z start wan-video-ti2v declared=34201436033 avail=315214702968832 cap=68719476736
+2026-12-06T14:22:03Z FAIL wan-video-ti2v rc=1
+==> /workspace/aivo-video/evidence/wan-video-ti2v.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-TI2V-5B-Diffusers@b8fff7315c768468a5333511427288870b2e9635: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-ti2v.acquire.err <==
+2026-12-06T14:22:03Z start longcat-video declared=83309796982 avail=315214702968832 cap=118111600640
+2026-12-06T14:22:03Z FAIL longcat-video rc=1
+==> /workspace/aivo-video/evidence/longcat-video.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for meituan-longcat/LongCat-Video@03b55529b1d1d4045f5fbe14d65c8c6e8116b278: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/longcat-video.acquire.err <==
+2026-12-06T14:22:03Z ALL-DONE fail=1
+Filesystem                   Size  Used Avail Use% Mounted on
+mfs#us-ks-2.runpod.net:9421  873T  587T  287T  68% /workspace
+2026-12-06T14:22:18Z start wan-video declared=126202569662 avail=315215362719744 cap=161061273600
+2026-12-06T14:22:19Z FAIL wan-video rc=1
+==> /workspace/aivo-video/evidence/wan-video.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-I2V-A14B-Diffusers@596658fd9ca6b7b71d5057529bbf319ecbc61d74: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video.acquire.err <==
+2026-12-06T14:22:19Z start wan-video-lora-i2v-high declared=1226996733 avail=315215422095360 cap=68719476736
+2026-12-06T14:22:19Z FAIL wan-video-lora-i2v-high rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-high.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-high.acquire.err <==
+2026-12-06T14:22:19Z start wan-video-lora-i2v-low declared=1226996733 avail=315215422095360 cap=68719476736
+2026-12-06T14:22:19Z FAIL wan-video-lora-i2v-low rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-low.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-i2v-low.acquire.err <==
+2026-12-06T14:22:19Z start wan-video-t2v declared=126199292953 avail=315215422095360 cap=161061273600
+2026-12-06T14:22:19Z FAIL wan-video-t2v rc=1
+==> /workspace/aivo-video/evidence/wan-video-t2v.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-T2V-A14B-Diffusers@5be7df9619b54f4e2667b2755bc6a756675b5cd7: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-t2v.acquire.err <==
+2026-12-06T14:22:19Z start wan-video-lora-t2v-high declared=1226996733 avail=315215422095360 cap=68719476736
+2026-12-06T14:22:20Z FAIL wan-video-lora-t2v-high rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-high.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video-t2v"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-high.acquire.err <==
+2026-12-06T14:22:20Z start wan-video-lora-t2v-low declared=1226996733 avail=315215491825664 cap=68719476736
+2026-12-06T14:22:20Z FAIL wan-video-lora-t2v-low rc=1
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-low.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "video-adapter-base-snapshot-required:wan-video-t2v"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-lora-t2v-low.acquire.err <==
+2026-12-06T14:22:20Z start wan-video-ti2v declared=34201436033 avail=315215491825664 cap=68719476736
+2026-12-06T14:22:20Z FAIL wan-video-ti2v rc=1
+==> /workspace/aivo-video/evidence/wan-video-ti2v.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for Wan-AI/Wan2.2-TI2V-5B-Diffusers@b8fff7315c768468a5333511427288870b2e9635: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/wan-video-ti2v.acquire.err <==
+2026-12-06T14:22:20Z start longcat-video declared=83309796982 avail=315215491825664 cap=118111600640
+2026-12-06T14:22:20Z FAIL longcat-video rc=1
+==> /workspace/aivo-video/evidence/longcat-video.acquire.json <==
+{
+  "outcome": "failed",
+  "issues": [
+    "listing-failed:hub listing failed for meituan-longcat/LongCat-Video@03b55529b1d1d4045f5fbe14d65c8c6e8116b278: ModuleNotFoundError"
+  ]
+}
+
+==> /workspace/aivo-video/evidence/longcat-video.acquire.err <==
+2026-12-06T14:22:20Z ALL-DONE fail=1
+Filesystem                   Size  Used Avail Use% Mounted on
+mfs#us-ks-2.runpod.net:9421  873T  587T  287T  68% /workspace

@@ -1,0 +1,58 @@
+{
+  "acquiredByOperator": "Ofem Ofem",
+  "approvalState": "metadata_unverified",
+  "candidateId": "wan-video-lora-i2v-low",
+  "capturedAt": "2026-12-06T15:06:09Z",
+  "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+  "capturedByCommit": "60d21e5604e1793bdfc18392f35d7f0e5d5b7dba",
+  "configDigest": null,
+  "containerDigest": "not-recorded:bare-host-run",
+  "dependentOn": {
+    "candidateId": "wan-video",
+    "fileManifestDigest": "sha256:626b03340b6a40ce99d22e3c6df394ee925eddfb3ff6291adab72024c31d6e81",
+    "immutableRevision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+    "snapshotId": "snap-183cf8c15f73c422",
+    "weightsDigest": "sha256:0ff02f1e024ac1187ef516c9357186ecffb41ef35a059704e54a58f35e6a687c"
+  },
+  "fileManifest": [
+    {
+      "byteSize": 19309,
+      "path": "README.md",
+      "sha256": "64b4ea3438f4712e9a58c31e1cde57bb5a0bf6dee825d7a4ef63f75dbb78303c"
+    },
+    {
+      "byteSize": 1226977424,
+      "lfsOid": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+      "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/low_noise_model.safetensors",
+      "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9"
+    }
+  ],
+  "fileManifestDigest": "sha256:df785b2d8e7a6f692e1ccba29e4cbd1636552822d67fd52ee05c7f60f19a60c1",
+  "immutableRevision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+  "licenseDeclaration": {
+    "identifier": "apache-2.0",
+    "note": "No standalone LICENSE file ships in this repository. The declaration above is read from the FROZEN model card in this snapshot; legal review covers the canonical SPDX text of the declared license plus the frozen card.",
+    "source": "README.md:front-matter"
+  },
+  "licenseTextDigest": null,
+  "modelCardDigest": "sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38",
+  "modelRef": "hf:lightx2v/Wan2.2-Lightning",
+  "noticeDigest": null,
+  "policyDigest": "sha256:28128f58ea130af88b1cefe9449c92ccf817908d9bccbde992b707f37c16f558",
+  "processorDigest": null,
+  "provider": "huggingface",
+  "sbomDigest": "sha256:aeda78226e2205047a3f29afe1efd8a65f7930b463d20e2b2c6786c84e5a0485",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 4,
+    "payloadSha256": "sha256:e1700c04cbf0872205b3d0b7576b0e6e3ec7f66ae7b90a228c62b7f674eeffaa",
+    "signature": "f0fe19514542801c1a7eb6d266ebf40387bd083dbdc85abedb30cd2ad3d11b0a",
+    "signedAt": "2026-12-06T15:06:11Z",
+    "signer": "ml/src/aivo_ml/acquisition/service.py"
+  },
+  "snapshotId": "snap-799602bbb792c2dc",
+  "tokenizerDigest": null,
+  "upstreamCommit": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+  "videoArtifact": "wan-video-lora-i2v-low",
+  "weightsDigest": "sha256:611bc55fa970045ae64682de54c34b2ea0340062d32b54c1950a47b22cbdc85a"
+}
