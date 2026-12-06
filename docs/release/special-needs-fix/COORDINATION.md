@@ -1392,7 +1392,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-03 | `0481_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | 0481 | done | `de8c72e6` |
 | DB-04 | `0483_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | 0483 | done | `ff868c6f` |
 | DB-05 | `0488_sped_task_analyses` | TM6 | DV9 | 0488 | done | `743b7a15` |
-| DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |
+| DB-06 | `0490_sped_behavior_records` | RS2 | DV9 | 0490 | done | `7ad20d50` |
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
@@ -1942,3 +1942,15 @@ For Devin (DV9), DB-05: `sped_task_analyses` (tenant_id, learner_id, plan_id, go
 Fix for my own DB-03 and DB-04 (0489): `learner_support_evidence.recorded_by` and `learner_trial_records.recorded_by` are ON DELETE SET NULL, but the append-only triggers refused the UPDATE that clears them, so deleting a staff user who recorded evidence or trials failed with `..._append_only`. Each trigger now allows only that one change (recorded_by to NULL, nothing else). For Devin: identity-svc's `deleteUserCascade` no longer stops on these tables.
 Ran on local Postgres 16: DB-05 suite 6 of 6; five mutations (no analysis guard, no step guard, no composite foreign key, no one-step-per-position index, RLS off on steps) each fail it, each restored by down then up. The 0489 suite fails 2 of 2 without the migration and passes 2 of 2 with it (checked by real down then up); the DB-03 and DB-04 suites still pass (25 of 25 with it). Lifecycle inventory and triage tests pass. The schema round-trip project, in a fresh container, 3 of 3 through 0488. `db:check:down` OK (506), `check:schema-drift` OK, `tsc --noEmit` clean.
 Next: DB-06 (behavior records) and DB-10 (accommodation token mappings). DB-11 waits on Devin's answer in the 03:33 entry.
+
+### Claude Code, 2026-12-06 03:45 UTC, wave 2 / CC9 (DB-06)
+Commit: `7ad20d50`, migration `0490_sped_behavior_records` (down file included).
+For Devin (DV9) and Antigravity (AG10): four tables, all tenant-scoped with FORCE RLS and the erasure fence. None has a column for restraint, seclusion, aversives or an inferred function (the test fails if one appears).
+- `sped_behavior_plans` (plan_id, target_behaviors non-empty array, replacement_behaviors, antecedent_strategies, reinforcement as arrays, crisis_plan_ref, owned_by_team always true, created_by, retired_at). A plan is never edited: write a new one and retire the old (once). One unretired plan per learner, so retire first, then insert, in one transaction.
+- `sped_behavior_events` (ABC: antecedent, behavior, consequence, setting from `TRIAL_SETTINGS`, observed_at, target_behavior_ref, behavior_plan_id, recorder_role, recorded_by). A parent may record ABC data at home; the database does not limit who records events.
+- `sped_behavior_sessions` (kind frequency, duration or interval; target_behavior_ref; started_at, ended_at; `count` for frequency only, `duration_seconds` for duration only, `intervals` as a non-empty array for interval only).
+- `sped_behavior_incidents` (occurred_at, description, recorder_role, recorded_by). D6: the recorder must be a user of the tenant with role TEACHER, THERAPIST, SPED_LEAD, SCHOOL_ADMIN, DISTRICT_ADMIN, COUNSELOR, PARAPROFESSIONAL or CASE_MANAGER. That is the floor; which staff may enter incidents for which learner is iep-svc's check.
+- Events, sessions and incidents are append-only; a correction is a new row with `corrects_id`, for the same learner, at most once. Current records are the rows no other row corrects. A record that names a plan must name one for the same tenant and learner. Every new row must name its author; deleting that user only clears the reference (the 0489 lesson).
+- Learner foreign keys have no ON DELETE action. Lifecycle: all four `review_required`, owner iep-svc, the special-education retention decision.
+Ran on local Postgres 16: the new suite 6 of 6; eight mutations (no plan guard, no incident staff check, no event append-only trigger, no session measure check, no plan foreign key on events, no one-active-plan index, no team-owned check, RLS off on incidents) each fail it, each restored by down then up. Lifecycle tests pass; `db:check:down` OK (507), `check:schema-drift` OK, `tsc --noEmit` clean.
+Next: DB-10. DB-11 waits on Devin's answer in the 03:33 entry.
