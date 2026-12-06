@@ -1345,10 +1345,10 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | todo | |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | todo | |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | todo | |
-| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | todo | |
-| AG3 | HC1 (app claims) | Antigravity | 1 | D11 | todo | |
-| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | todo | |
+| AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
+| AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done (pending CC2 fixture parity check) | `349edb37` |
+| AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
+| AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
 | AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
@@ -1357,7 +1357,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG10 | TM6, TM7, TM8, RS2 (screens) | Antigravity | 3 | DV9, DV11 | todo | |
 | AG11 | AT5, AT6 | Antigravity | 3 | CC0 | todo | |
 | AG12 | persona UI journeys | Antigravity | 3 | all AG | todo | |
-| AG13 | SF1, SF2, SF3 (web) | Antigravity | 1 | CC12, DV13 | todo | |
+| AG13 | SF1, SF2, SF3 (web) | Antigravity | 1 | CC12, DV13 | done | `514b4bb3` |
 | AG14 | LM3, HM3, HM4, SL4 (intake and settings) | Antigravity | 2 | D15, DV4 | todo | |
 | AG15 | PX1, PX2, SF4, HM2 (lesson controls) | Antigravity | 2 | DV13 | todo | |
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
@@ -1389,7 +1389,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
 | DB-18 | `0493_prelearner_lifecycle` | DB2, DB3 | CC16 | | not requested | |
 | WEB-DB-01 | withdrawn | CS2 | - | - | withdrawn (revision 3; RT-04 hides the rows on purpose) | |
-| WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | | not requested | |
+| WEB-DB-02 | `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck` | CS2 | AG1 | 0076 | awaiting lead review | `9033e8d4` |
 
 ## Base sync
 
@@ -1580,3 +1580,35 @@ For Devin (DV16): `sped_iep_plans` has `parent_notice_language` (BCP 47 tag, up 
 For Devin (DV3): replace the `AAC_UNREVIEWED_CORE_LOCALES` read in `services/family-svc/src/lib/aac-board.ts` with `resolveEnterpriseFlags().aacUnreviewedCoreVocabulary` from `@aivo/feature-flags` (env `AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY`, default false, kill switch `AIVO_KILL_AAC_UNREVIEWED_CORE_VOCABULARY`). It is a single switch, not a locale list: a set becomes servable only when the bilingual SLP signs it, which belongs in your reviewed-set list with that person's name, not in this flag. It is declared `"false"` in `aivo-enterprise-flags`, which family-svc mounts in staging and production. The audit lists it as P3 (no consumer) until your change reads it; I did not add it to any allowlist.
 For Antigravity: when the notice screens show a notice language, read the plan's `parent_notice_language` through iep-svc; no web migration is needed for DB-15.
 Next: CC13 part 1, then CC2, CC3, CC15 per the wave plan, and integration of teammate branches.
+
+### Antigravity, 2026-12-06 01:26 UTC, wave 1 (`AG13`, `AG1` / `WEB-DB-02`, `AG3`, `AG4`, `AG2`)
+Branch: `fix/special-needs-ag` (merged `origin/ccr-ecadec0d-o88v9d` through `7afa63c0` cleanly with no conflicts).
+Commits (one per task ID + typecheck cleanup):
+- `514b4bb3` **AG13 (SF1, SF2, SF3)**: web brain turn (`turn.ts`), BFF proxy (`api/bff/[svc]/[...path]/route.ts`), and `guardrails.ts`/`orchestrator.ts` now screen learner input AND model output via `screenLearnerMessage` always-on (ignoring tenant `crisis_detection: false`), return `screen.reply` with verified `crisisResourcesFor` fallback ("tell an adult near you right now", zero hard-coded `988`/`741741`), enforce D14 (`abuse_disclosure` never enqueues or authorizes guardians, forwards category-only flag with zero child words to `POST /api/comms/internal/speech-buddy-safety` when `COMMS_SVC_URL` is configured).
+- `9033e8d4` **AG1 / WEB-DB-02 (CS2 remaining)**: added web migration `apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck.sql` + reviewed down file `down/0076_special_needs_mastery_recheck.down.sql` + journal entry + Drizzle schema (`special_needs_mastery_rechecks`), backfilling from `event_log` (`type = 'brain.mastery.updated' AND source = 'special-needs'`), subtracting nothing from `brain_states` and leaving old canned `ef_plans` rows untouched (RT-04); auto-clears on next measured reading evidence; wired into parent/team web views, mobile `LearnerDetail.tsx` (preserving RT-04 Feelings view), and data-rights export/erasure.
+- `f320af94` **AG3 (HC1)**: removed unbacked `"Tobii + built-in dwell"` and `"VoiceOver · TalkBack · NVDA"` claims from `apps/web/src/server/db/seed.ts`; replaced unbacked `"pass"` entries in `trust/accessibility.ts` with `"unverified"`/`"not_implemented"` + `verifiedOn: null`, added `atMatrixHasOnlyDatedPasses()`, replaced unlicenced PCS/SymbolStix/ARASAAC claims with Mulberry/none (D2), and aligned `vpat.ts`.
+- `f63654be` **AG4 (RS1)**: updated `apps/web/src/lib/api/learner-notify.ts` and `authority.ts` (`dispatchAdultAlertViaFamilySvc`) for DV1's closed reason set (`get_my_adult`, `need_help`, `pin_help`, `break`, `too_hard`, `too_loud`, `quiet`, `i_feel_bad`, `unresponsive`, `feel_sick`) and `deliveredTo` recipient list (including `counselor` from CC0 follow-up `c7a1d231`); never claims `sent` when `deliveredTo` is explicitly empty; updated web `GetMyAdult`, `AacNeedBoard` (`a_break`→`break`, `quiet`→`quiet`, `feel_bad`→`i_feel_bad`), `EmergencyAssist`, and `SupportTray` (`too_hard`, `too_loud`) with mobile parity in `Calm.tsx`, `FocusSessionChrome.tsx`, `lessonShellW2.tsx`, and `TutorStage.tsx`.
+- `349edb37` **AG2 (CS1)**: vendored Atkinson Hyperlegible 400 & 700 (`atkinson-hyperlegible-400.woff2`, `atkinson-hyperlegible-700.woff2`, `ATKINSON-HYPERLEGIBLE-OFL.txt` in `apps/web/src/app/fonts/` loaded via `next/font/local` as `--font-atkinson-hyperlegible`, and `.ttf` + OFL in `apps/mobile/assets/fonts/` registered in `app.json` + `App.tsx`); resolved the dyslexia sentinel to Atkinson Hyperlegible without unshipped `OpenDyslexic`; applied `--learner-font-family`, `--learner-letter-spacing`, and `--learner-line-height` across lesson shell steps, Stage (`LearnerStageFrame.module.css`, `StageLayout.tsx`, `StageContent.tsx`), Studio (`StudioLearnerAccess.tsx`), Homework (`HomeworkSessionClient.tsx`), and Calm (`RegulationHub.tsx`); updated `apps/web/src/server/services/lesson-shell/store.ts` to read `dyslexiaFriendlyFont` and emit `dyslexia_font` (never `large_text`); updated mobile `LearnerProfileProvider`, `ApprovedType.tsx`, and `lessonShell.tsx` to read `dyslexiaFriendlyFont` from the shared contract instead of the local toggle.
+- `1b6abc41` typecheck cleanup across Wave 1 files (`LearnerDetail.tsx` warn tokens, `authority.ts` `buildUpstreamUrl` 3rd arg, `dyslexia-font.test.tsx`) plus the 3 pre-existing `r.error?.code` errors in `apps/web/src/lib/api/wire/__tests__/transport.test.ts` noted in the Phase 0 handoff.
+
+Ran (exact counts):
+- Web `tsc --noEmit`: PASS (0 errors).
+- Mobile `npm --prefix apps/mobile run typecheck`: PASS (0 errors).
+- Web Vitest: AG13 safety suite 8 files / 79 passed; AG1 `recheck.test.ts` 3/3 + `special-needs.test.ts` passed; AG3 `a11y.test.ts` 7/7; AG4 4 files / 72 passed (`learner-notify.test.ts` 17, `RegulationHub.test.tsx` 22, `SupportTray.test.tsx` 16, `FocusStateCard.test.tsx` 17); AG2 5 files / 49 passed (`dyslexia-font.test.tsx` 6, `accessibility-profile.test.ts` 10, `RegulationHub.test.tsx` 22, `LearningStudioHost.access.test.tsx` 6, `LearnerStageFrame.test.tsx` 5); `transport.test.ts` 14/14; `safety.test.ts` 10/10.
+- Web migration cycle (real Postgres 16 Docker container `aivo_web_mig_cycle`): `node packages/db/scripts/verify-migration-cycle.mjs --system web --min-window 3` PASS (all stages a–f green, 77 migrations + 3-step down + re-upgrade).
+- Mobile Jest component suites: `learner-detail-feelings.test.tsx` 3/3; AG4 (`calm-hub-d5.test.tsx`, `focus-chrome-d8.test.tsx`, `lesson-chrome.test.tsx`) 49/49; AG2 (`dyslexia-font-ag2.test.tsx` + regression) 31/31.
+- Mobile node unit tests (`npm --prefix apps/mobile test`): 1,572 passed, 1 environment-only failure (`lesson-walk-sim.test.ts` — VM Python lacks `pyyaml`).
+- Shared UI packages: `@aivo/stage-runtime` 18 files / 208 passed; `@aivo/learner-ui` 22 files / 1,839 passed.
+- Platform gates: `check:mobile-web-parity` PASS; `mobile:parity:strict` PASS (0 findings); `check:no-coming-soon` PASS (7,714 files, 0 findings); `no-not-wired-exports` PASS; `journeys:inventory` PASS (402 routes, 777 controls, 0 findings); `learner:safety` PASS (0 findings); `check-design-system.mjs` PASS; `audit-hardcoded-copy.mjs` PASS (0 new findings); `i18n:audit`, `i18n:ui-terms`, `i18n:call-sites` (1,346 files, 0 defects), `mobile:i18n-consumption` (119/119 screens, 0 regressions) all PASS.
+
+Relied on:
+- Devin DV1 `POST /api/family/notify` returning `{ requestId, accepted, deliveredTo: [{ role, name, status? }] }` and accepting the 10 closed reasons (`get_my_adult`, `need_help`, `pin_help`, `break`, `too_hard`, `too_loud`, `quiet`, `i_feel_bad`, `unresponsive`, `feel_sick`).
+- Devin DV13 `POST /api/comms/internal/speech-buddy-safety` accepting category-only payloads (no child words, no guardian `to` on `abuse_disclosure`).
+- AG2 built against the `@aivo/accessibility-contract` and planned CC2 token name (`dyslexia_font`) ahead of CC2's shared render-profile fixture; once CC2 lands its fixture, Antigravity will add the exact fixture parity assertion to `apps/web/src/server/services/lesson-shell/store.ts` tests.
+
+Requests:
+- **For Claude Code (lead)**: please review `WEB-DB-02` (`apps/web/src/server/db/migrations/0076_special_needs_mastery_recheck.sql` + `down/0076_special_needs_mastery_recheck.down.sql`, commit `9033e8d4`) before merge. Also noted your DB-08 note for AG13 (`aivo_read_safety_disclosure_excerpt` / restricted excerpt writes) — in Wave 2 we can align any web-local excerpt persistence with DB-08's contract if web writes directly to the shared DB, while currently web's `authority.ts` forwards category-only flags to Devin's `comms-svc` without storing child words in notifications.
+- **Native-speaker i18n review**: new keys added across all 10 `apps/web/messages/*.json` locales in AG1 (`parent.learnerProfile.brain.readingRecheck*`, `team.learners.brain.readingRecheck*`, `mobile.learnerDetail.readingRecheck*`) and AG4 (`learner.calm.adult.sentTo`, `learner.calm.adult.roles.*`, `learner.calm.aac.alert*`, `learner.lesson.support.{tooHard,tooLoud,alert*}`, `learner.focus.assist.sentTo`); non-English translations are machine-translated and queued for native-speaker review before release.
+
+Open questions: none. Ready for Wave 2 (`AG8` first to unblock Devin's DV2 `GoalMeasurementPlanBuilder` form, then `AG14`, `AG15`, `AG17`, `AG5`, `AG6`, `AG7`) once Wave 1 integrates.
+
