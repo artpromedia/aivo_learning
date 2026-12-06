@@ -18,6 +18,9 @@ export type IepAuditEventType =
   // Plan lifecycle
   | "IEP_PLAN_CREATED"
   | "IEP_PLAN_READ"
+  // DV9 trial data
+  | "IEP_TRIALS_RECORDED"
+  | "IEP_TRIALS_READ"
   | "IEP_LIFECYCLE_TRANSITIONED"
   // Versions
   | "IEP_VERSION_CREATED"

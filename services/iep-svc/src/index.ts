@@ -1,3 +1,4 @@
+import { registerTrialRoutes } from "./routes/trials.js";
 import Fastify from "fastify";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
@@ -112,6 +113,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerHealthRoutes(app, db);
   registerFamilyIepErasure(app, db);
   registerPlansRoutes(app, db);
+  registerTrialRoutes(app, db);
   registerVersionsRoutes(app, db);
   registerGoalsRoutes(app, db);
   registerVersionSectionRoutes(app, db);

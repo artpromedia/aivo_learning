@@ -17,27 +17,25 @@ import { emitFamilyAudit } from "../lib/audit.js";
 const TOPICS = new Set<string>(CONTENT_TOPICS);
 const AUDIENCE = `jetstream:${subjectFor(EVENTS.LEARNER_CONTENT_EXCLUSION_CHANGED)}`;
 
-async function ownLearner(db: any, learnerId: string, parentId: string) {
+async function ownLearner(db: any, learnerId: string, parentId: string, tenantId: string) {
   const [row] = await db
     .select({ id: learners.id, tenantId: learners.tenantId, parentId: learners.parentId })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
-  return row && row.parentId === parentId ? row : null;
+  return row && row.parentId === parentId && row.tenantId === tenantId ? row : null;
 }
 
 export async function registerContentExclusionRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: any }).db;
 
-  const gate = async (request: any, reply: any) => {
-    const claims = await authenticateRequest(request, reply);
-    if (!claims) return null;
+  const gate = async (request: any, reply: any, claims: any) => {
     const { learnerId } = request.params as { learnerId: string };
     if (String(claims.role).toUpperCase() !== "PARENT" || !isUuid(learnerId)) {
       reply.code(403).send({ error: "FORBIDDEN" });
       return null;
     }
-    const learner = await ownLearner(db, learnerId, claims.sub);
+    const learner = await ownLearner(db, learnerId, claims.sub, claims.tenantId);
     if (!learner) {
       reply.code(403).send({ error: "FORBIDDEN" });
       return null;
@@ -46,7 +44,9 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
   };
 
   app.get("/api/family/learners/:learnerId/content-exclusions", async (request, reply) => {
-    const ok = await gate(request, reply);
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    const ok = await gate(request, reply, claims);
     if (!ok) return;
     const rows = await db
       .select({ topic: learnerWholeLearnerExclusions.topic, source: learnerWholeLearnerExclusions.source, setAt: learnerWholeLearnerExclusions.setAt })
@@ -56,8 +56,8 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     return { exclusions: rows };
   });
 
-  const change = async (request: any, reply: any, kind: "set" | "cleared") => {
-    const ok = await gate(request, reply);
+  const change = async (request: any, reply: any, kind: "set" | "cleared", claimsIn: any) => {
+    const ok = await gate(request, reply, claimsIn);
     if (!ok) return;
     const { topic } = request.params as { topic: string };
     if (!TOPICS.has(topic)) return reply.code(400).send({ error: "unknown_topic", topics: [...TOPICS] });
@@ -115,6 +115,16 @@ export async function registerContentExclusionRoutes(app: FastifyInstance) {
     return reply.code(result.status).send({ topic, source: result.source, change: kind, changed: result.changed });
   };
 
-  app.put("/api/family/learners/:learnerId/content-exclusions/:topic", (req, reply) => change(req, reply, "set"));
-  app.delete("/api/family/learners/:learnerId/content-exclusions/:topic", (req, reply) => change(req, reply, "cleared"));
+  app.put("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN" });
+    return change(request, reply, "set", claims);
+  });
+  app.delete("/api/family/learners/:learnerId/content-exclusions/:topic", async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    if (!claims.tenantId) return reply.code(403).send({ error: "FORBIDDEN" });
+    return change(request, reply, "cleared", claims);
+  });
 }
