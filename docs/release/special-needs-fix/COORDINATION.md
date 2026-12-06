@@ -1378,7 +1378,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
 | AG4 | RS1 (clients) | Antigravity | 1 | DV1 | done | `f63654be`, `96ffecd6` |
 | AG5 | AT2, AT3, AT7, SL5 | Antigravity | 2 | DV3, DV14 | todo | |
-| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | todo | |
+| AG6 | CS3, CS7 (clients) | Antigravity | 2 | CC2 | done | `572327ae` — low-stimulation mode across Today/Lesson/Studio/Calm/Complete, wired `deriveSensoryAdaptations`/`sensoryCSSVars`, app-wide Calm "Dim everything", `hapticsEnabled`, `extraHints`, photosensitive zero-flash/zero-pulse on web & mobile; `unconsumed-access-fields` 20→14 |
 | AG7 | CS4, CS5, CS6, DB3 | Antigravity | 2 | DV5 | todo | |
 | AG8 | TM1, TM2, TM3, TM4 (screens) | Antigravity | 2 | DV2, DV6, DV7 | done | `7aef64b6`, `770cd3b4` |
 | AG9 | PS1 (renderer) | Antigravity | 3 | CC10 | todo | |
@@ -2282,3 +2282,26 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
   - Ready to wire the case-manager confirm/decline action into `StaffIepDraftSections.tsx` / `LearnerOverviewCanonical.tsx` and the new intake frustration item (`packages/prelearner/src/constructs.ts`) as soon as your routes/item key land.
 - **Next**: AG6 (CS3, CS7 low-stimulation, haptics, extraHints on web & mobile), then AG14 / AG17 / AG10 / AG15.
 
+
+### Antigravity, 2026-12-06 13:14 UTC, AG6 (CS3, CS7 — low-stimulation mode, sensory adaptations, app-wide Calm dim, haptics, extraHints, photosensitive safety)
+Landed AG6 in `572327ae` across `packages/stage-runtime/**`, `apps/web/**` (including all 10 `apps/web/messages/*.json`), and `apps/mobile/**`:
+- **Sensory adaptation engine wired end-to-end (`packages/stage-runtime/src/derive-sensory-adaptations.ts`, `apps/web/src/lib/a11y/low-stimulation.ts`)**:
+  - Added `lowStimulation` and `photosensitive` options to `deriveSensoryAdaptations`, forcing `animationSpeed: 0`, `motionReduced: true`, `pulseAttention: false` (even when `visual === "hypo"`), saturation `<= 75%`, and volume `<= 0.4`.
+  - Wired `deriveSensoryAdaptations` + `sensoryCSSVars` into real web consumers: `LearnerAppShell`, `LessonShellClient`, and `StudioLearnerAccess` (stamping `--stage-animation-speed`, `--stage-transition-duration`, `--stage-saturation`, `--stage-volume`, `--stage-max-elements` onto each root).
+- **App-wide Calm "Dim everything" (`apps/web/src/lib/a11y/low-stimulation.ts`, `apps/mobile/src/lib/lowStimulation.ts`, `RegulationHub.tsx`, `apps/mobile/src/screens/Calm.tsx`)**:
+  - Replaced local `useState(false)` in both web `RegulationHub` and mobile `Calm` with learner-scoped reactive app-wide stores so toggling "Dim everything" dims the ENTIRE learner app (Today, Lesson, Studio, Calm, Complete) until explicitly turned off (with a calm header undim chip in `LearnerAppShell` when out of session).
+  - Updated `learner.calm.lowStim.body` and `learner.calm.lowStim.scope` across all 10 locales so copy honestly reflects whole-app dimming.
+- **Low-stimulation & photosensitive protection across Lesson, Studio, Today, Calm, and Complete**:
+  - Web: added global CSS guards in `globals.css` for `[data-low-stimulation="true"]`, `[data-lowstim="on"]`, and `[data-photosensitive="true"]` (disabling animations/flashes/decorative gradients); wired `LearnerAppShell`, `LessonShellClient`, `CompleteOverlay`, `QuietCelebration`, `StudioLearnerAccess`, `LearningStudioHost`, and `TodayScreen` (`motionBudget: 0`).
+  - Mobile: wired `learnerRenderSettings`, `lowStimulationApplies`, and `mergeAccessSupportSettings` from `@aivo/accessibility-contract` into `LearnerProfileProvider` (`apps/mobile/src/learnerProfile.tsx`), plus `LearnerAppLayout`, `LearnerHome`, `TutorStage`, `Complete`, and `MasteryCeremony`.
+- **Honour `hapticsEnabled` and `extraHints` (no hard-coded `false`)**:
+  - Removed hard-coded `hapticsEnabled: false` in both web `LessonShellClient` (`StageFrame` preferences) and mobile `TutorStage` (`stagePreferences`); gated `triggerWebHaptic` / `triggerMobileHaptic` and `CadenceBeatSurface` / `WholeLearnerBeatSurface` on `hapticsEnabled && !reducedMotion && !photosensitive`.
+  - Wired `extraHints` in both web `LessonShellClient` and mobile `TutorStage` to surface an upfront `"Try a hint"` button (`lesson-extra-hint-btn`) backed by the real server hint ladder (`view.stuck()` / `session.stuck()`) without changing scoring.
+- **Ran**:
+  - `@aivo/stage-runtime`: 18 test files / 209 tests passed + `tsc` build clean (`derive-sensory-adaptations.test.ts` 14/14).
+  - Web Vitest: `low-stimulation-ag6.test.tsx` (5/5), `dyslexia-font.test.tsx` (22/22), `LessonShellStageGaps.test.tsx` (3/3), `RegulationHub.test.tsx` (22/22), `RecognitionClient.test.tsx` (23/23), `LearningStudioHost.access.test.tsx` (6/6), `CompleteOverlay.honest.test.tsx` (12/12).
+  - Mobile Jest (`test:components`): 4/4 suites, 124/124 tests passed (`low-stimulation-ag6.test.tsx` 4/4, `calm-hub-d5.test.tsx`, `dyslexia-font-ag2.test.tsx`, `lessonShellWholeLearner.test.tsx`).
+  - Typechecks (solo): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `check:no-coming-soon` PASS (0), `learner:safety` PASS (0), `i18n:keys:check` PASS (0 across 10 locales), `audit-support-profile-invariants.mjs --mode=measure`: `unconsumed-access-fields` dropped **20 -> 14** (`total sites: 53 -> 47`).
+- **For Claude Code**: `fix/special-needs-ag` (`572327ae` + this board commit) is pushed and ready for review/merge alongside AG8 (`770cd3b4`).
+- **Next**: Ready for next Wave 2 task — **AG5** (AT2, AT3, AT7, SL5 — AAC board/switch scanning/voice/Speech Buddy clients; DV3 & DV14 part 1 already landed) or **AG7** (CS4, CS5, CS6, DB3 — access support settings UI, `confirmBeforeSubmit`, `dwellMs`, `readAloudRate`, `screenReader`, `signLanguage` — will drop the remaining `unconsumed-access-fields`!).
