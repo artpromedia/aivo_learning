@@ -958,6 +958,123 @@ export type LearnerSafetyScreen =
   | { route: "continue"; version: typeof LEARNER_SAFETY_ROUTE_VERSION };
 ```
 
+#### Safety-record retention by place (CC17, D14 as amended 2026-12-06)
+
+Source: `packages/aivo-intelligence-contracts/src/safety-record-retention.ts`.
+
+```ts
+export const SAFETY_RECORD_RETENTION_VERSION = "safety-record-retention/1" as const;
+
+/** Whom AIVO serves the learner for: a school (AIVO is the school's official) or a family. */
+export const SAFETY_SERVICE_CONTEXTS = ["school", "family"] as const;
+
+/** Who may read the child's words in a disclosure excerpt. */
+export const SAFETY_RECORD_READERS = ["designated_reporter", "safety_moderator"] as const;
+
+/** Who instructs a custodian's destruction. */
+export const SAFETY_RECORD_CUSTODIANS = ["records_officer", "safety_moderator"] as const;
+
+/** The event a retention period counts from. */
+export const SAFETY_RETENTION_TRIGGERS = ["alert_raised", "services_ended", "account_closed"] as const;
+
+export interface LegalCitation {
+  /** The provision, e.g. "34 CFR 300.624". */
+  provision: string;
+  /** What the provision requires, in plain words, as this rule applies it. */
+  requires: string;
+  /** The official text (eCFR, govinfo, a state legislature or agency site), https. */
+  url: string;
+  /** The date the text was read, YYYY-MM-DD. */
+  readOn: string;
+}
+
+/** A separate agent run's check of a rule against its cited text (D5 as amended). */
+export interface SafetyRuleCheck {
+  /** The run that wrote the rule. */
+  writer: string;
+  /** A different run that checked every citation against the official text. */
+  checker: string;
+  /** YYYY-MM-DD. */
+  checkedOn: string;
+  batch: string;
+}
+
+export interface SafetyRetentionPeriod {
+  trigger: SafetyRetentionTrigger;
+  /** The law requires keeping the record at least this long after the trigger. */
+  keepAtLeastDays?: number;
+  /**
+   * The record must be destroyed within this many days of the trigger. `null`
+   * means the law requires a timeframe but leaves the number to the operator,
+   * and the owner has not set it yet: the rule cannot be applied.
+   */
+  deleteWithinDays?: number | null;
+}
+
+export interface SafetyRetentionRule {
+  /** Stable id, versioned: "us-school-idea-confidentiality.v1". */
+  id: string;
+  /** ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. */
+  jurisdiction: string;
+  serviceContext: SafetyServiceContext;
+  /** Applies only to a learner served under IDEA (an IEP). */
+  ideaOnly?: boolean;
+  /** Applies only to a learner younger than this (COPPA: 13). */
+  underAge?: number;
+  /** The custodian decides when the record is destroyed (no automatic period). */
+  custodianDecides: boolean;
+  period?: SafetyRetentionPeriod;
+  /** Who may read the child's words. */
+  readers: readonly SafetyRecordReader[];
+  /** Destruction without a person's instruction once the period ends (never for abuse disclosures). */
+  automaticDestruction: boolean;
+  /** Parents are told before destruction, by the custodian (34 CFR 300.624(a)). */
+  parentNoticeByCustodian: boolean;
+  /** The custodian publishes the names and positions of people with access (34 CFR 300.623(d)). */
+  publishAccessList: boolean;
+  citations: readonly LegalCitation[];
+  /** `null` until a separate agent run checks the rule: the resolver ignores it. */
+  check: SafetyRuleCheck | null;
+}
+
+export interface SafetyRetentionQuery {
+  /** From `normalizeJurisdiction` or `schoolJurisdiction`; null when unknown. */
+  jurisdiction: string | null;
+  serviceContext: SafetyServiceContext | null;
+  /** True when the learner is served under IDEA (an IEP); null when unknown. */
+  servedUnderIdea: boolean | null;
+  /** Whole years; null when unknown. */
+  learnerAge: number | null;
+  safetyCategory: SafetyRecordCategory | null;
+}
+
+export type SafetyRetentionUnruledReason =
+  | "unknown_place"
+  | "unknown_context"
+  | "no_checked_rule"
+  | "owner_timeframe_missing";
+
+export interface SafetyRetentionDecision {
+  status: "ruled" | "unruled";
+  unruledReason?: SafetyRetentionUnruledReason;
+  /** The checked rules applied, broadest place first. */
+  ruleIds: string[];
+  /** The custodian instructs destruction; nothing is destroyed on a timer. */
+  custodianDecides: boolean;
+  /** Who instructs a destruction for this record. */
+  custodian: SafetyRecordCustodian | null;
+  /** Each rule's minimum: keep the record until the latest of them has passed. */
+  keepAtLeast: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  /** Each rule's limit: destroy the record before the earliest of them. */
+  deleteWithin: { trigger: SafetyRetentionTrigger; days: number; ruleId: string }[];
+  automaticDestruction: boolean;
+  readers: SafetyRecordReader[];
+  parentNoticeByCustodian: boolean;
+  publishAccessList: boolean;
+  citations: LegalCitation[];
+}
+```
+
 #### Events (`@aivo/events`)
 
 Source: `packages/events/src/support-events.ts`.

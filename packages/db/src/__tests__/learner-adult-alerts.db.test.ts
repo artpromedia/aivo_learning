@@ -183,6 +183,15 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
       "safety_category",
       "source_service",
       "raised_at",
+      // 0498 (CC17): where the child is served and the retention decision.
+      // None of them holds the child's words.
+      "jurisdiction",
+      "service_context",
+      "served_under_idea",
+      "retention_rule_ids",
+      "retention_resolved_at",
+      "keep_until",
+      "delete_due_at",
     ];
     const recipientColumns = [
       "id",
@@ -218,8 +227,10 @@ describe.runIf(!!url)("learner adult alerts (DB-07, live Postgres)", () => {
     expect(triggers).toEqual([
       { rel: "learner_adult_alert_recipients", tgname: "aivo_privacy_erasure_fence" },
       { rel: "learner_adult_alert_recipients", tgname: "learner_adult_alert_recipients_d14" },
+      { rel: "learner_adult_alert_recipients", tgname: "learner_adult_alert_recipients_safety_delete_guard" },
       { rel: "learner_adult_alerts", tgname: "aivo_privacy_erasure_fence" },
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_immutable" },
+      { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_safety_delete_guard" },
     ]);
     const [grants] = await sql`
       SELECT has_table_privilege('app_runtime', 'learner_adult_alerts', 'INSERT') AS alert_insert,

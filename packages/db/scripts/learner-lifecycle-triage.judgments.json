@@ -968,10 +968,10 @@
     "kind": "safeguarding: which adults an alert went to and its delivery status",
     "derived": "no",
     "owner": "family-svc",
-    "action": "decision needed",
+    "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
-    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
-    "note": "DB-07 (0476). Rows cascade from learner_adult_alerts; user_id is set null when the adult's account is deleted.",
+    "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Rows cascade from learner_adult_alerts; a safety alert's recipients are removed only with it (0498). user_id is set null when the adult's account is deleted.",
     "spot": true
   },
   "learnerAdultAlerts": {
@@ -979,10 +979,10 @@
     "kind": "safeguarding: alerts raised for the learner (reason code, urgency, safety category; no free text)",
     "derived": "no",
     "owner": "family-svc",
-    "action": "decision needed",
+    "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
-    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
-    "note": "DB-07 (0476). Written by family-svc and comms-svc. The foreign key to learners has no ON DELETE action, so a learner with alerts cannot be deleted until an owner handles them (D14 leaves safety retention to counsel).",
+    "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Only safety_concern alerts are kept: other alerts are erased with the learner (identity-svc deleteLearnerCascade). Since 0498 a safety_concern alert is removed only through aivo_destroy_safety_alert(), which records the destruction in safety_record_destructions (no learner id); a direct DELETE is refused. The foreign key to learners has no ON DELETE action.",
     "spot": true
   },
   "learnerAffiliationHistory": {
@@ -1719,10 +1719,10 @@
     "kind": "safeguarding: who read a disclosure excerpt, in which role, and when",
     "derived": "no",
     "owner": "comms-svc",
-    "action": "decision needed",
+    "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
-    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
-    "note": "DB-08 (0477). Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
+    "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
     "spot": true
   },
   "safetyDisclosureExcerpts": {
@@ -1730,10 +1730,10 @@
     "kind": "safeguarding: the child's own words around a safety flag (free text)",
     "derived": "no",
     "owner": "comms-svc",
-    "action": "decision needed",
+    "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
-    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
-    "note": "DB-08 (0477). The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
+    "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
+    "note": "Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md): the law where the child is served, from the cited rules in SAFETY_RECORD_RETENTION_RULES (CC17, @aivo/aivo-intelligence-contracts). No rule has been checked yet (CX13), so every record is unruled for now: kept, readable only by the named safeguarding contacts, never destroyed on a timer. The family-account deletion timeframe COPPA requires (16 CFR 312.10) is still the owner's decision. The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
     "spot": true
   },
   "schoolCalendars": {
