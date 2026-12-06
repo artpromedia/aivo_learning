@@ -25,6 +25,7 @@
  * descriptor is simply absent) and the lesson serves exactly as before.
  */
 import { createHash } from "node:crypto";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import { and, eq, sql } from "drizzle-orm";
 import {
   districtSettings,
@@ -313,6 +314,7 @@ export interface EnsureExplainerArgs {
   lessonVersion: number;
   /** sha256:<hex> of the served lesson content, the freshness binding. */
   lessonContentHash: string;
+  overviewLevel?: OverviewLevelInput | null;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
   locale: string;
@@ -480,7 +482,7 @@ export async function ensureExplainerForSession(
     tutorSlug: args.tutor.slug,
     accessibility: args.accessibility,
   });
-  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile));
+  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile, args.overviewLevel));
 
   // Generation strategy (ADR 0017 Decision 5): profile_cell shares one asset
   // per (content × safe profile) cell across learners. session_unique
@@ -495,6 +497,7 @@ export async function ensureExplainerForSession(
       profileFingerprint: fingerprint,
       locale: profile.locale,
       tutorSlug: profile.tutorSlug,
+      overviewLevel: args.overviewLevel,
     }) + (strategy === "session_unique" ? `|session:${sha256Hex(args.lessonSessionId).slice(0, 16)}` : ""),
   );
 
@@ -510,6 +513,7 @@ export async function ensureExplainerForSession(
       script = composeExplainerScript({
         lesson: args.lesson,
         profile,
+        overviewLevel: args.overviewLevel,
         tutor: { slug: args.tutor.slug, name: args.tutor.name, emoji: args.tutor.emoji },
         lessonTemplateId: args.lessonTemplateId,
         lessonVersion: args.lessonVersion,

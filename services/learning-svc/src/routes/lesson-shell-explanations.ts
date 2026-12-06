@@ -36,6 +36,7 @@ import { requireLearnerRelationshipAccess } from "../lib/learning-experience.js"
 import { READ_RELS } from "../services/projects/access.js";
 import { lessonExplainersEnabledForTenant } from "../services/lesson-explainer.js";
 import { ensureExpandedExplanation, getExpandedExplanation } from "../services/lesson-explanations.js";
+import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
 import { defaultExplainerMediaStorage } from "../services/explainer-media-storage.js";
 import { requiredKeysOf } from "../services/support-delivery.js";
 import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
@@ -129,6 +130,7 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
       lessonTemplateId: shell.templateId,
       lessonVersion: shell.lessonVersion,
       lessonContentHash: row.contentHash,
+      overviewLevel: await resolveServedShellOverviewLevel(db, row),
       renderProfile: shell.renderProfile,
       pacing: shell.adaptation.pacing,
       tutor: { slug: shell.tutorSlug, name: getTutorShell(shell.tutorSlug)?.name ?? shell.tutorSlug, emoji: getTutorShell(shell.tutorSlug)?.emoji ?? "" },

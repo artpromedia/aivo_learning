@@ -147,6 +147,8 @@ export const explainerScriptSchema = z
     tutorName: z.string().min(1),
     tutorEmoji: z.string().min(1),
     locale: z.string().min(2).max(10),
+    /** Omitted for the standard narrator pace and for older storyboards. */
+    narrationPace: z.literal("early_reader").optional(),
     targetDurationMs: z.number().int().min(1),
     totalDurationMs: z
       .number()

@@ -18,6 +18,7 @@
  * another tenant's session. No learner identity enters any key.
  */
 import { createHash } from "node:crypto";
+import type { OverviewLevelInput } from "@aivo/aivo-intelligence-contracts";
 import { and, eq } from "drizzle-orm";
 import { lessonExplainerAssets, lessonSessionExplanationRequests } from "@aivo/db";
 import {
@@ -189,6 +190,7 @@ export interface EnsureExpandedArgs {
   lessonTemplateId: string;
   lessonVersion: number;
   lessonContentHash: string;
+  overviewLevel?: OverviewLevelInput | null;
   renderProfile: RenderProfile;
   pacing: "slow" | "moderate" | "fast";
   tutor: { slug: string; name: string; emoji: string };
@@ -309,9 +311,15 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
   }
 
   const exposureKey = args.purpose === "recap" ? [...args.alreadyExposedStepIds].sort().join(",") : "";
-  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile));
+  const fingerprint = sha256Hex(canonicalProfileFingerprintInput(profile, args.overviewLevel));
   const cacheKey = sha256Hex(
-    canonicalCacheKeyInput({ lessonContentHash: args.lessonContentHash, profileFingerprint: fingerprint, locale: profile.locale, tutorSlug: profile.tutorSlug }) +
+    canonicalCacheKeyInput({
+      lessonContentHash: args.lessonContentHash,
+      profileFingerprint: fingerprint,
+      locale: profile.locale,
+      tutorSlug: profile.tutorSlug,
+      overviewLevel: args.overviewLevel,
+    }) +
       `|${EXPANDED_EXPLAINER_SCHEMA_VERSION}|${format}|${args.purpose}|focus:${args.focusStepId ?? ""}|exposed:${exposureKey}|ext:${extension?.digest ?? "none"}|scope:${args.contentScope}`,
   );
 
@@ -323,6 +331,7 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
         purpose: args.purpose,
         lesson: args.lesson as never,
         profile,
+        overviewLevel: args.overviewLevel,
         tutor: args.tutor,
         lessonTemplateId: args.lessonTemplateId,
         lessonVersion: args.lessonVersion,

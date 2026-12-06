@@ -522,6 +522,7 @@ import {
   recordExplainerEvent,
 } from "../services/lesson-explainer.js";
 import { scoredLessonServeFor } from "../services/scored-lesson-serve.js";
+import { resolveServedShellOverviewLevel } from "../services/lesson-overview-level.js";
 import { learnerEnrolledCourses } from "../services/course-enrollment.js";
 import { explainerEventRequestSchema, type LessonExplainerDescriptor } from "@aivo/lesson-media";
 import { recordExpandedExplanationEvent, renderInfoFor } from "../services/lesson-explanations.js";
@@ -6996,6 +6997,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             lessonTemplateId: composed.templateId,
             lessonVersion: composed.lessonVersion,
             lessonContentHash: contentHash,
+            overviewLevel: await resolveServedShellOverviewLevel(db, provenance),
             renderProfile: servedRenderProfile,
             pacing: adaptation.pacing,
             // Storyboard composition is English-only; passing the SERVED

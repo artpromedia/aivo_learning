@@ -124,13 +124,24 @@ diagnoses, IEP text, functioning levels, raw accommodations, mastery or
 assessment data — enforced by a strict schema that rejects unknown keys
 plus a leak-audit test over every learner-visible string.
 
+Owner decision VD3 allows a separate `OverviewLevelInput` for both composers.
+It carries the delivery level and optional reading demand of the generation
+cell that produced the lesson actually served. Lesson Shell uses the served
+script record. Learning Studio pins the generation winner's input, including
+reserve generations. Authored content and older Studio rows without a
+generation level use the standard narration pace. The composers use simpler
+copy where available and the early-reader narration pace when the reading
+demand is K–2, falling back to the delivery band when reading demand is absent.
+
 Profiles collapse into **personalization classes** P0 neutral · P1 pacing ·
 P2 modality · P3 access (design §5) for review sampling and caching. The
 cache key is
 `sha256(lessonContentHash · profileFingerprint · locale · tutorSlug ·
-storyboardVersion)` where the fingerprint hashes only safe render flags +
-pacing + tutor + composer version — **no learnerId, email, name, tenant
-name, diagnosis, assessment id, IEP id or school id**, proven by tests.
+storyboardVersion · overviewLevel)`. The fingerprint includes the served
+cell's level when available, alongside safe render flags, pacing, tutor and
+composer version. Neither identity includes learner, mastery, functioning
+level, diagnosis, IEP, school or contact information. Learners at the same
+lesson cell with the same presentation profile share one overview asset.
 `session_unique` generation (per-session visual seed) is contract-reserved,
 pilot-only, flag-gated and not the default; it is not implemented in v1.
 

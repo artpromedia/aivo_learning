@@ -377,6 +377,7 @@ export class LibfliteLocalFallbackProvider implements NarrationProvider {
         "lavfi",
         "-i",
         `flite=textfile=${textFile}:voice=${this.voice}`,
+        ...(req.slowTalk ? ["-af", "atempo=0.85"] : []),
         "-ar",
         "16000",
         "-ac",

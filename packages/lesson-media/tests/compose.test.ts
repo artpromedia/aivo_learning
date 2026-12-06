@@ -82,6 +82,19 @@ describe("composeExplainerScript", () => {
     expect(simple.scenes[1].cues[0].text).toBe(std.scenes[1].cues[0].text);
   });
 
+  it("uses simpler copy and longer speech cues for the served early reading band", () => {
+    const args = composeArgs();
+    const early = composeExplainerScript({ ...args, overviewLevel: { deliveryLevel: "4", readingDemand: "2", source: "lesson_cell" } });
+    const standard = composeExplainerScript({ ...args, overviewLevel: { deliveryLevel: "4", readingDemand: "3", source: "lesson_cell" } });
+    expect(early.narrationPace).toBe("early_reader");
+    expect(standard.narrationPace).toBeUndefined();
+    expect(early.scenes[0].cues[0].text).toBe("Hi! I'm Nova.");
+    expect(standard.scenes[0].cues[0].text).toBe("Hi, it's Nova!");
+    expect(early.scenes[1].cues[0].text).toBe(standard.scenes[1].cues[0].text);
+    expect(early.scenes[1].cues[0].durationMs).toBeGreaterThan(standard.scenes[1].cues[0].durationMs);
+    expect(early.totalDurationMs).toBeLessThanOrEqual(EXPLAINER_MAX_DURATION_MS);
+  });
+
   it("chunking splits the concept scene (design §5)", () => {
     const std = composeExplainerScript(composeArgs());
     const chunked = composeExplainerScript({ ...composeArgs(), profile: neutralProfile({ chunking: true }) });

@@ -1723,7 +1723,7 @@
         {
           "file": "tests/lesson-explainer.test.ts",
           "shard": 3,
-          "minCases": 11
+          "minCases": 12
         },
         {
           "file": "tests/lesson-mission-routes.test.ts",

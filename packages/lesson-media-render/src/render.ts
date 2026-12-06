@@ -66,6 +66,7 @@ export const CONTENT_TYPES: Record<RenditionKind, string> = {
 export interface RenderableScript {
   schemaVersion: string;
   locale: string;
+  narrationPace?: "early_reader";
   tutorName: string;
   lessonTitle: string;
   totalDurationMs: number;
@@ -259,6 +260,7 @@ async function renderNarrationCaptionsAndTranscriptOnce(
           text,
           locale: script.locale,
           outWavPath: wavFile,
+          ...(script.narrationPace === "early_reader" ? { slowTalk: true } : {}),
           signal: options.signal,
           timeoutMs: options.stepTimeoutMs ?? 60_000,
         });
@@ -372,6 +374,7 @@ async function renderExplainerVideoOnce(
           text,
           locale: script.locale,
           outWavPath: wavFile,
+          ...(script.narrationPace === "early_reader" ? { slowTalk: true } : {}),
           signal: options.signal,
           timeoutMs: options.stepTimeoutMs ?? 60_000,
         });
