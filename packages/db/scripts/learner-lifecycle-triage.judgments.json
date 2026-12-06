@@ -20,6 +20,16 @@
     "note": "The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. Written by family-svc.",
     "spot": true
   },
+  "aacVocabularyLocaleRepairs": {
+    "pd": "yes",
+    "kind": "assistive technology: backup of the learner's removed core AAC words, positions and colours",
+    "derived": "yes",
+    "owner": "integration-svc",
+    "action": "erase only",
+    "group": "CC-3F learning, tutor, messaging and integration activity",
+    "note": "DB-02 (0479). A repair backup written by the migration: the foreign key to learners is ON DELETE CASCADE, as on aac_vocabulary, and integration-svc's governance handler, which erases aac_vocabulary, does not yet erase it. Can be dropped once the repaired boards are confirmed.",
+    "spot": true
+  },
   "accessInvitations": {
     "pd": "yes",
     "kind": "adult contact (recipient email and phone), relationship to the child, invitation token hashes",

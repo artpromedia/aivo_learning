@@ -205,3 +205,5 @@ export * from "./learner-adult-alerts.js";
 export * from "./safeguarding.js";
 // Special-needs fix (CC9): backup of draft plans moved to canonical decision rules (DB-01, 0478).
 export * from "./sped-measurement-plan-rule-repairs.js";
+// Special-needs fix (CC9): backup of English core AAC rows removed from non-English boards (DB-02, 0479).
+export * from "./aac-vocabulary-locale-repairs.js";

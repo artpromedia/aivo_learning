@@ -3347,6 +3347,13 @@
       "when": 1795564800041,
       "tag": "0478_sped_decision_rule_canonical",
       "breakpoints": true
+    },
+    {
+      "idx": 478,
+      "version": "7",
+      "when": 1795564800042,
+      "tag": "0479_aac_vocabulary_locale_repair",
+      "breakpoints": true
     }
   ]
 }

@@ -20,6 +20,7 @@ WITH triage(sql_table, keyed) AS (
   VALUES
     ('aac_sync_state', 'learner_id IS NOT NULL'),
     ('aac_vocabulary', 'learner_id IS NOT NULL'),
+    ('aac_vocabulary_locale_repairs', 'learner_id IS NOT NULL'),
     ('access_invitations', 'learner_id IS NOT NULL'),
     ('accommodation_change_requests', 'learner_id IS NOT NULL'),
     ('adaptive_baseline_session_dedupes', 'learner_id IS NOT NULL'),
@@ -307,6 +308,7 @@ SELECT t.sql_table AS missing_table
 FROM (VALUES
     ('aac_sync_state'),
     ('aac_vocabulary'),
+    ('aac_vocabulary_locale_repairs'),
     ('access_invitations'),
     ('accommodation_change_requests'),
     ('adaptive_baseline_session_dedupes'),

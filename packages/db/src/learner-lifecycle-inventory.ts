@@ -4,6 +4,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["aacSyncState", "aac_sync_state", ["learner_id"], "review_required"],
   ["aacVocabulary", "aac_vocabulary", ["learner_id"], "review_required"],
   [
+    "aacVocabularyLocaleRepairs",
+    "aac_vocabulary_locale_repairs",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "accessBarrierEvents",
     "access_barrier_events",
     ["learner_id"],
