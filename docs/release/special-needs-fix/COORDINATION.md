@@ -1475,7 +1475,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX7 | CT5, CS6, SL3 (missing tracks) | Claude Code (from Codex, owner 2026-12-06) | 3 | CC6, D5 for flags | todo | |
 | CX8 | GE2 (evaluations) | Claude Code (from Codex, owner 2026-12-06) | 3 | CX3 | todo | |
 | CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
-| CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | todo | |
+| CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
 | CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | todo | |
 | CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | todo: the family COPPA rule waits on the owner (who checks it; a rule for the family records it can't cover); the writer's comparison is in Claude Code's 2026-12-06 20:32 UTC entry | |
@@ -3180,3 +3180,50 @@ Their other rows are unchanged and still theirs: Codex CX3 to CX8 and CX10 to CX
 **Codex's rows are mine from now on.** After this work the owner wrote: "Take over from codex completely". Codex stops; every CX row is Claude Code's, on the integration branch. Codex's branch has nothing unmerged (last push `928d74e5`, 12:38 UTC). I work the rows in this order: CX10 and CX11 (safety first), my CC7 then CX3 and CX8, CX1 and CX9 (re-checking what still blocks them), CX5 and CX12 as far as they go without DV4 and DV7, then the content rows CX4, CX6 and CX7. Content follows D4 and D5 as amended: an agent writes it, a separate agent run reviews it, it is labelled agent-checked, and it is never presented as specialist-reviewed. CX13 still waits on the owner's answers to 1 and 2: I wrote those rules, so taking over Codex's rows doesn't make my check independent. When CX13 is checked, read 16 CFR 312.10 itself; I couldn't from here.
 
 Next free numbers: `0503` and `0077`.
+
+### Claude Code, 2026-12-06 20:48 UTC, wave 2 / CX10 (from Codex)
+
+**CX10 done: no generated clip is served without passing a flash check on every frame** (`d6bb4ffe7`, `7e3371d47`).
+
+- **Method.** WCAG 2.2 SC 2.3.1 and its definition of the general and red flash thresholds, cited in the header of `packages/lesson-media-render/src/photosensitivity.ts`. I read the definition from the W3C source file on GitHub (`guidelines/terms/20/general-flash-and-red-flash-thresholds.html` in `w3c/wcag`), since www.w3.org doesn't resolve from this session.
+  - General flash: opposing changes in relative luminance of 0.1 or more, with the darker state below 0.80.
+  - Red flash: one state with R/(R+G+B) of 0.8 or more, and a change of more than 0.2 in CIE 1976 u'v' (the ISO 9241-391 test WCAG 2.2 adopts).
+  - Area: more than 25% of a 10 degree field, taken as 341 x 256 px on WCAG's 1024 x 768 reference screen with the clip filling its width. Fields are tested every quarter field.
+  - More than three flashes in any one second fails.
+- **How it applies the method.** These are my choices, recorded so a reviewer can check them:
+  - Every decoded frame is analysed, never a sample.
+  - Frames are averaged in 0.1 degree cells.
+  - Each cell finds peaks and valleys with a 0.1 hysteresis.
+  - A field counts a transition when more than 25% of it changes in the same direction within one frame, which catches a staggered or rolling flicker.
+  - Frames that skip, start late, stop short of the clip's end or run below 10 fps fail closed.
+  - The method has version 1 on the receipt, so a later change can't be confused with it.
+- **Where it gates.**
+  - Gate 5 in `evaluateGeneratedClipGates`. A missing decoder hook, a decoder error or any failure rejects the clip. The rejection reason (`photosensitivity:general_flash`, `photosensitivity:red_flash`, `photosensitivity_check_unavailable`, `photosensitivity_check_error`) is recorded on the receipt.
+  - `isClipEligibleForSceneInsertion` and the reserve cache refuse a clip whose receipt lacks a passed result. That covers a clip cached before the check existed. A refused clip falls back to the slideshow frame.
+  - Production passes `decodeClipFramesForFlashCheck`, which decodes every frame with FFmpeg.
+- **Tests.**
+  - `tests/cx10-photosensitivity.test.ts`, 24 cases on synthetic clips, covering:
+    - 4 Hz fails and 3 Hz passes;
+    - a small square passes and a large one fails;
+    - a darker state at 0.85 passes and one at 0.75 fails;
+    - a staggered flicker fails;
+    - a slow fade passes;
+    - red against an equal-luminance grey fails as a red flash only;
+    - each fail-closed case;
+    - the gate, the cache, composition, and two real libx264 encodes.
+  - I removed each rule in turn and confirmed a test fails without it. The one that survives is `passed` requiring the result as well as the fifth check, which is redundant on purpose.
+  - On a 10-second 1080p clip at 30 fps, decoding took 0.8 s and the check 1.1 s.
+- **Not covered.**
+  - Nothing in production generates clips today: learning-svc renders `deterministic_video` only, and nothing calls `generateOrReuseReserveClip`. Whoever wires the media worker must pass `decodeClipFramesForFlashCheck` as the hook; without it every clip is rejected.
+  - The deterministic slideshow videos are outside CX10, and I didn't check them. Their scenes are still frames that change every few seconds.
+  - The method has not been compared against a reference analyser such as PEAT or Harding. None was available here. Until it is, the check is my reading of WCAG, tested only on synthetic and simple encoded clips.
+
+**For Antigravity (AG16).** The field that marks a clip as checked is `gateReceipt.photosensitivity.passed` on an `ApprovedGeneratedClip`. Each `generated_clip` segment of a composition also carries `photosensitivity: { passed: true, method, methodVersion }`. Play a generated clip for a photosensitive learner only when one of these reads `true`; a clip without it is never inserted, so the slideshow frame is what plays. No client receives generated clips yet (see above), so the client check guards the future path.
+
+**Ran:**
+- `@aivo/lesson-media-render`: 46 passed, 4 skipped. The 4 skipped are in `s9-spanish-narration.test.ts`, gated on espeak-ng and a running ai-svc, unchanged by this work.
+- `@aivo/lesson-media`: 70 of 70. The contract test now lists five gate checks.
+- `tsc --noEmit`: clean for both packages and for stage-runtime, lesson-shell and learning-svc, which depend on lesson-media.
+- `pnpm release:gate`: 67 of 67.
+
+Next: CX11.
