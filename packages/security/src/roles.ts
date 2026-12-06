@@ -33,6 +33,16 @@ export enum Role {
   // wildcard — to do a job whose grant is security ops, audit, compliance and
   // impersonation. A dedicated role is a privilege REDUCTION for them.
   SECURITY = "SECURITY",
+  // Special-needs school staff (owner decision 2026-12-06; DB enum 0497).
+  // Least privilege: neither role bundles a permission (rolePermissions), so
+  // holding it opens no learner record. A service grants access by role and by
+  // assignment: family-svc's role-task feed serves only the kinds
+  // @aivo/role-tasks lists for the role, and a nurse receives an adult alert
+  // only as a named DB-07 recipient. Neither is a platform or enterprise admin.
+  /** A deafblind learner's one-to-one intervener. */
+  INTERVENER = "INTERVENER",
+  /** A school nurse, who receives health-check requests. */
+  SCHOOL_NURSE = "SCHOOL_NURSE",
 }
 
 export const allRoles = Object.values(Role) as Role[];
