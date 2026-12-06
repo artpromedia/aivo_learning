@@ -441,9 +441,9 @@ describe("P08 — two web replicas, one canonical guardian authority", () => {
         expect(html).toContain('data-testid="safety-notice-unavailable"');
         expect(html).not.toContain('data-testid="safety-notice-empty"');
         expect(html).toContain(notice.unavailableTitle.replace(/'/g, "&#x27;"));
-        // A retry to the same notice and the public lifelines — nothing about the child.
+        // A retry to the same notice and the verified safety guidance — nothing about the child.
         expect(html).toContain(`href="/safety/notice/${reviewId}"`);
-        expect(html).toContain("988 Suicide &amp; Crisis Lifeline");
+        expect(html).toContain("tell an adult near you right now");
         expectNothingDisclosed(html);
 
         const ack = await as(cookies.guardian, () => replica.ack(reviewId));
