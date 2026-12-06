@@ -54,6 +54,7 @@ jobs:
               tests/test_bakeoff_plan.py \
               tests/test_video_candidate_intake.py \
               tests/test_video_model_acquisition.py \
+              tests/test_lesson_video_eval.py \
               tests/test_runtime_proxy.py )
       - name: Run the CPU video worker tests
         run: |
