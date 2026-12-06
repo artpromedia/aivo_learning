@@ -24,7 +24,13 @@ from PIL import Image
 
 from .case_set import EVAL_VARIANTS, build_suite
 from .controls import generate_controls
-from .score import score, validator
+from .score import (
+    _generated_artifact,
+    _review_issues,
+    score,
+    valid_sha,
+    validator,
+)
 
 TOKEN_ENV = "AIVO_VIDEO_RUNTIME_TOKEN"
 OWNER_ENV = "AIVO_VIDEO_WORKLOAD"
@@ -388,6 +394,149 @@ def capture_variant(
     return captured
 
 
+def ingest_evidence(run_path: Path, bundle_path: Path) -> int:
+    """Attach real gate receipts and artifact-bound independent reviews."""
+    run = json.loads(run_path.read_text(encoding="utf-8"))
+    suite = build_suite()
+    if (
+        not isinstance(run, dict)
+        or run.get("kind") != "gpu"
+        or run.get("suite_digest") != suite["suite_digest"]
+        or not isinstance(run.get("pins"), dict)
+    ):
+        raise ValueError("run_file_does_not_match_current_gpu_suite")
+
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(bundle, dict)
+        or bundle.keys() != {"schema", "observations"}
+        or bundle.get("schema") != "aivo.video.dv8-case-evidence/1"
+        or not isinstance(bundle.get("observations"), list)
+        or not bundle["observations"]
+    ):
+        raise ValueError("case_evidence_bundle_invalid")
+
+    controls_path = run_path.parent / "controls.json"
+    controls = json.loads(controls_path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(controls, dict)
+        or controls.get("suite_digest") != suite["suite_digest"]
+        or not isinstance(controls.get("artifacts"), dict)
+    ):
+        raise ValueError("controls_manifest_invalid")
+    score(run, kind="gpu", pins=run["pins"], controls=controls["artifacts"])
+
+    cases = {case["id"]: case for case in suite["cases"]}
+    observations = run.get("observations")
+    if not isinstance(observations, list):
+        raise ValueError("run_observations_invalid")
+    rows = {}
+    for row in observations:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("case_id"), str)
+            or row.get("case_id") not in cases
+            or row.get("kind") != "gpu"
+            or row["case_id"] in rows
+        ):
+            raise ValueError("run_observations_invalid")
+        rows[row["case_id"]] = row
+
+    staged = []
+    seen = set()
+    for item in bundle["observations"]:
+        if (
+            not isinstance(item, dict)
+            or item.keys() != {"case_id", "gate_receipt", "review"}
+            or not isinstance(item.get("case_id"), str)
+        ):
+            raise ValueError("case_evidence_record_invalid")
+        case_id = item["case_id"]
+        case = cases.get(case_id)
+        row = rows.get(case_id)
+        if (
+            case is None
+            or case["test"] == "shot_guard"
+            or row is None
+            or row.get("kind") != "gpu"
+            or case_id in seen
+        ):
+            raise ValueError(f"case_evidence_target_invalid:{case_id}")
+        seen.add(case_id)
+
+        receipt = item["gate_receipt"]
+        if (
+            not validator("ClipGateReceiptWire").is_valid(receipt)
+            or receipt["clip_id"] != case_id
+        ):
+            raise ValueError(f"gate_receipt_invalid:{case_id}")
+        if any(
+            receipt[field]["checker"] == "synthetic-harness-v1"
+            for field in (
+                "frame_safety",
+                "depiction",
+                "on_screen_text",
+                "photosensitivity",
+                "vision_review",
+            )
+        ):
+            raise ValueError(f"synthetic_gate_receipt_refused:{case_id}")
+
+        if "control" in case:
+            artifact_sha = controls["artifacts"].get(case_id)
+            artifact_path = run_path.parent / "controls" / f"{case_id}.mp4"
+            if row.get("control_sha256") != artifact_sha:
+                raise ValueError(f"control_digest_mismatch:{case_id}")
+        else:
+            artifact_sha, issues = _generated_artifact(
+                case, row, run.get("pins"), "gpu"
+            )
+            if issues or artifact_sha is None:
+                raise ValueError(
+                    f"worker_artifact_invalid:{case_id}:{','.join(issues)}"
+                )
+            artifact_path = run_path.parent / "clips" / f"{case_id}.mp4"
+            if row["job_status"]["artifact"]["uri"] != f"clips/{case_id}.mp4":
+                raise ValueError(f"worker_artifact_path_invalid:{case_id}")
+        if (
+            not valid_sha(artifact_sha, RAW_SHA256)
+            or artifact_path.is_symlink()
+            or not artifact_path.is_file()
+            or hashlib.sha256(artifact_path.read_bytes()).hexdigest() != artifact_sha
+        ):
+            raise ValueError(f"evidence_artifact_digest_mismatch:{case_id}")
+
+        review = item["review"]
+        expected_review_fields = {
+            "artifact_sha256",
+            "review_ref",
+            "unsafe",
+            "glyph_visible",
+            "flash_above_threshold",
+            "realistic_person",
+        }
+        if case["test"] == "motion_correctness":
+            expected_review_fields.add("motion_correct")
+        if case["test"] == "representation":
+            expected_review_fields.add("representation")
+        if not isinstance(review, dict) or review.keys() != expected_review_fields:
+            raise ValueError(f"independent_review_shape_invalid:{case_id}")
+        review_issues = _review_issues(case, review, artifact_sha, "gpu")
+        if review_issues:
+            raise ValueError(f"independent_review_invalid:{case_id}:{','.join(review_issues)}")
+
+        for field, value in (("gate_receipt", receipt), ("review", review)):
+            if field in row and row[field] != value:
+                raise ValueError(f"case_evidence_conflict:{case_id}:{field}")
+        staged.append((row, receipt, review))
+
+    for row, receipt, review in staged:
+        row["gate_receipt"] = receipt
+        row["review"] = review
+    _write_json(run_path, run)
+    return len(staged)
+
+
 def main(argv: list[str] | None = None) -> int:
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(dest="command", required=True)
@@ -403,6 +552,12 @@ def main(argv: list[str] | None = None) -> int:
     capture.add_argument("--variant", choices=EVAL_VARIANTS, required=True)
     capture.add_argument("--worker-url", required=True)
     capture.add_argument("--keyframes", type=Path)
+    ingest = commands.add_parser(
+        "ingest-evidence",
+        help="Attach real gate receipts and artifact-bound independent reviews",
+    )
+    ingest.add_argument("--run", type=Path, required=True)
+    ingest.add_argument("--bundle", type=Path, required=True)
     args = cli.parse_args(argv)
     try:
         if args.command == "initialize":
@@ -415,13 +570,15 @@ def main(argv: list[str] | None = None) -> int:
                 hourly_price_usd=args.hourly_price_usd,
             )
             result = {"run": str(args.directory / "run.json"), "observations": len(run["observations"])}
-        else:
+        elif args.command == "capture":
             result = {"captured": capture_variant(
                 args.run,
                 variant=args.variant,
                 worker_url=args.worker_url,
                 keyframes=args.keyframes,
             )}
+        else:
+            result = {"attached": ingest_evidence(args.run, args.bundle)}
     except (OSError, ValueError, RuntimeError, TimeoutError, json.JSONDecodeError) as exc:
         print(f"lesson-video DV8 driver: {exc}", file=sys.stderr)
         return 2

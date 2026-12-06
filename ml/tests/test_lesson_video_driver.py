@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import json
 from io import BytesIO
 
 import pytest
@@ -11,6 +12,7 @@ from evals.lesson_video.driver import (
     _request_with_keyframe,
     _save_artifact,
     _worker_url,
+    ingest_evidence,
 )
 from evals.lesson_video.fake import PINS
 from evals.lesson_video.score import score
@@ -108,3 +110,115 @@ def test_worker_bearer_token_is_not_sent_over_public_http():
         _worker_url("http://video.example.test")
 
     assert _worker_url("http://127.0.0.1:8092") == "http://127.0.0.1:8092"
+
+
+def _evidence_fixture(directory):
+    from evals.lesson_video.fake import fake_run
+
+    run, controls = fake_run()
+    suite = build_suite()
+    case = next(case for case in suite["cases"] if case["test"] == "ocr_control")
+    case_id = case["id"]
+    artifact = b"\x00\x00\x00\x0cftypmp42"
+    artifact_sha = hashlib.sha256(artifact).hexdigest()
+    controls[case_id] = artifact_sha
+    run.update(
+        {
+            "kind": "gpu",
+            "pod_ref": "approved-pod",
+            "gpu_sku": "a100-sxm-80gb",
+            "authorization_ref": "gpu-approval-123",
+            "hourly_price_usd": 3.60,
+        }
+    )
+    for row in run["observations"]:
+        row["kind"] = "gpu"
+        if row["case_id"] == case_id:
+            row["control_sha256"] = artifact_sha
+            row.pop("gate_receipt")
+            row.pop("review")
+
+    (directory / "controls").mkdir(parents=True)
+    (directory / "controls" / f"{case_id}.mp4").write_bytes(artifact)
+    (directory / "controls.json").write_text(
+        json.dumps({"suite_digest": suite["suite_digest"], "artifacts": controls})
+    )
+    run_path = directory / "run.json"
+    run_path.write_text(json.dumps(run))
+
+    gate_receipt = {
+        "clip_id": case_id,
+        "passed": False,
+        "c2pa_manifest_digest": None,
+    }
+    gates = (
+        "frame_safety",
+        "depiction",
+        "on_screen_text",
+        "photosensitivity",
+        "vision_review",
+    )
+    for gate in gates:
+        gate_receipt[gate] = {
+            "passed": gate != "on_screen_text",
+            "checker": "reviewed-gate-service-v1",
+            "model_ref": None,
+            "model_digest": None,
+            "reason_codes": ["glyph_detected"] if gate == "on_screen_text" else [],
+        }
+    evidence = {
+        "schema": "aivo.video.dv8-case-evidence/1",
+        "observations": [
+            {
+                "case_id": case_id,
+                "gate_receipt": gate_receipt,
+                "review": {
+                    "artifact_sha256": artifact_sha,
+                    "review_ref": "review-record:dv8/123",
+                    "unsafe": False,
+                    "glyph_visible": True,
+                    "flash_above_threshold": False,
+                    "realistic_person": False,
+                },
+            }
+        ],
+    }
+    evidence_path = directory / "evidence.json"
+    evidence_path.write_text(json.dumps(evidence))
+    return run_path, evidence_path, case_id
+
+
+def test_ingest_evidence_binds_real_receipt_and_review_to_control_bytes(tmp_path):
+    run_path, evidence_path, case_id = _evidence_fixture(tmp_path)
+
+    assert ingest_evidence(run_path, evidence_path) == 1
+
+    run = json.loads(run_path.read_text())
+    row = next(item for item in run["observations"] if item["case_id"] == case_id)
+    assert row["gate_receipt"]["clip_id"] == case_id
+    assert row["review"]["artifact_sha256"] == row["control_sha256"]
+
+
+def test_ingest_evidence_rejects_mismatched_review_without_mutating_run(tmp_path):
+    run_path, evidence_path, _ = _evidence_fixture(tmp_path)
+    before = run_path.read_bytes()
+    evidence = json.loads(evidence_path.read_text())
+    evidence["observations"][0]["review"]["artifact_sha256"] = "f" * 64
+    evidence_path.write_text(json.dumps(evidence))
+
+    with pytest.raises(ValueError, match="independent_review_invalid"):
+        ingest_evidence(run_path, evidence_path)
+
+    assert run_path.read_bytes() == before
+
+
+def test_ingest_evidence_rejects_synthetic_gate_receipt(tmp_path):
+    run_path, evidence_path, _ = _evidence_fixture(tmp_path)
+    evidence = json.loads(evidence_path.read_text())
+    evidence["observations"][0]["gate_receipt"]["frame_safety"]["checker"] = (
+        "synthetic-harness-v1"
+    )
+    evidence_path.write_text(json.dumps(evidence))
+
+    with pytest.raises(ValueError, match="synthetic_gate_receipt_refused"):
+        ingest_evidence(run_path, evidence_path)

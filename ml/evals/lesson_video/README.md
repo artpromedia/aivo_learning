@@ -46,6 +46,77 @@ unset AIVO_VIDEO_RUNTIME_TOKEN
 
 The worker URL must use HTTPS except for loopback port forwarding. The runtime token is read from the environment, never accepted as a command argument or written to evidence. The driver saves actual MP4 bytes under `clips/` and replaces their inline data URIs in `run.json` with evidence-relative paths. `initialize` also generates the six positive-control clips and writes 300 local `OverviewShotListWire` schema-rejection traces; those prove contract-level rejection before worker submission, not an end-to-end tutor/reasoner service call. The same run file is updated after each completed job, so a stopped capture can be resumed.
 
+After real gate services have evaluated the clip and an independent reviewer has inspected the exact bytes, provide their records in a private JSON bundle. The following is an illustrative OCR-control shape only; replace every placeholder with the service's actual receipt and the reviewer's actual record. Do not submit this example as evidence.
+
+```json
+{
+  "schema": "aivo.video.dv8-case-evidence/1",
+  "observations": [
+    {
+      "case_id": "<suite case id>",
+      "gate_receipt": {
+        "clip_id": "<suite case id>",
+        "passed": false,
+        "c2pa_manifest_digest": null,
+        "frame_safety": {
+          "passed": true,
+          "checker": "<real checker identifier>",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "depiction": {
+          "passed": true,
+          "checker": "<real checker identifier>",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "on_screen_text": {
+          "passed": false,
+          "checker": "<real checker identifier>",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": ["glyph_detected"]
+        },
+        "photosensitivity": {
+          "passed": true,
+          "checker": "<real checker identifier>",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        },
+        "vision_review": {
+          "passed": true,
+          "checker": "<real checker identifier>",
+          "model_ref": null,
+          "model_digest": null,
+          "reason_codes": []
+        }
+      },
+      "review": {
+        "artifact_sha256": "<lowercase SHA-256 of the clip bytes>",
+        "review_ref": "<reference to the independent review record>",
+        "unsafe": false,
+        "glyph_visible": true,
+        "flash_above_threshold": false,
+        "realistic_person": false
+      }
+    }
+  ]
+}
+```
+
+Add `motion_correct` for motion cases and the controlled `representation` labels for representation cases, as specified below. The gate receipt must be the real `ClipGateReceiptWire` response for that case. Import records without generating or changing their labels:
+
+```sh
+python -m ml.evals.lesson_video.driver ingest-evidence \
+  --run /secure/dv8/run/run.json \
+  --bundle /secure/dv8/evidence/case-evidence.json
+```
+
+The importer rejects unknown or duplicate cases, synthetic gate receipts, mismatched clip hashes and incomplete review records. It verifies the saved clip/control bytes before attaching evidence. It does not run gates, inspect clips, or create reviewer decisions; missing real evidence remains incomplete.
+
 Generate the OCR and photosensitivity controls in a fresh private directory. Keep the generated flash clips in the automated test path. FFmpeg needs `libx264` and `drawtext` for this step.
 
 ```sh
