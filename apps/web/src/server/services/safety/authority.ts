@@ -146,8 +146,6 @@ export type SafetyAuthorityReason =
   | "no_relationship"
   | "canonical_unavailable";
 
-const SAFETY_CATEGORY_SET = new Set<string>(LEARNER_SAFETY_CATEGORIES);
-
 /**
  * Parse a closed `LearnerSafetyCategory` from an event payload or stored
  * notification/review reason string (e.g. `chat_safety_route:abuse_disclosure`
@@ -156,7 +154,9 @@ const SAFETY_CATEGORY_SET = new Set<string>(LEARNER_SAFETY_CATEGORIES);
 export function parseSafetyCategory(value: unknown): LearnerSafetyCategory | undefined {
   if (typeof value !== "string") return undefined;
   const trimmed = value.trim();
-  if (SAFETY_CATEGORY_SET.has(trimmed)) return trimmed as LearnerSafetyCategory;
+  if ((LEARNER_SAFETY_CATEGORIES as readonly string[]).includes(trimmed)) {
+    return trimmed as LearnerSafetyCategory;
+  }
   for (const cat of LEARNER_SAFETY_CATEGORIES) {
     if (trimmed.includes(`(${cat})`) || trimmed.includes(`:${cat}`) || trimmed.endsWith(` ${cat}`)) {
       return cat;
@@ -250,7 +250,7 @@ export interface FamilyAlertDispatchResult {
   error?: string;
 }
 
-const FAMILY_ALERT_ROLES = new Set<string>([...ADULT_ALERT_RECIPIENT_ROLES, "teacher"]);
+const FAMILY_ALERT_ROLES: readonly string[] = Object.freeze([...ADULT_ALERT_RECIPIENT_ROLES, "teacher"]);
 
 /**
  * Route an adult alert through Devin's DV1 family-svc endpoint
@@ -296,7 +296,7 @@ export async function dispatchAdultAlertViaFamilySvc(input: {
                 r &&
                   typeof r === "object" &&
                   typeof (r as { role?: unknown }).role === "string" &&
-                  FAMILY_ALERT_ROLES.has((r as { role: string }).role) &&
+                  FAMILY_ALERT_ROLES.includes((r as { role: string }).role) &&
                   (r as { status?: unknown }).status !== "failed",
               ),
           )

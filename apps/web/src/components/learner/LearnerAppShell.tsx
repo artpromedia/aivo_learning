@@ -90,15 +90,15 @@ export function LearnerAppShell({
   const sensoryVars = React.useMemo(
     () =>
       deriveWebSensoryCssVars({
-        functioningLevel: presentation.resolution.mode,
+        functioningLevel: presentation?.resolution?.mode,
         lowStimulation,
         reducedMotion,
         photosensitive,
       }),
-    [presentation.resolution.mode, lowStimulation, reducedMotion, photosensitive],
+    [presentation?.resolution?.mode, lowStimulation, reducedMotion, photosensitive],
   );
   const profileName =
-    presentation.learner.status === "success"
+    presentation?.learner?.status === "success"
       ? [presentation.learner.data?.firstName, presentation.learner.data?.lastName].filter(Boolean).join(" ")
       : "";
   const displayName = user.name || profileName || tShell("displayNameFallback");

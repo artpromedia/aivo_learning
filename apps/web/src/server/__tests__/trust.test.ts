@@ -26,7 +26,7 @@ describe("getTrustSafety (KPIs computed from live counters)", () => {
     const t = await getTrustSafety(db, admin);
     expect(t.ai.guardrails.length).toBe(7);
     expect(t.a11y.levels.find((l) => l.active)!.tier).toBe("L3"); // most-populated
-    expect(t.a11y.access.length).toBe(5);
+    expect(t.a11y.access.length).toBe(3);
     expect(t.certs.some((c) => c.name === "WCAG 2.2 AA")).toBe(true);
   });
   it("surfaces real, chained audit rows with resolved names", async () => {

@@ -311,6 +311,17 @@ export function LessonShellClient({
   // honors them alongside the canonical accessibility prefs (design §5:
   // flags consumed by every surface, either source alone is sufficient).
   const rpFlags = view.renderProfile;
+  const serverDyslexiaFont = Boolean((rpFlags as { dyslexiaFont?: boolean } | null)?.dyslexiaFont);
+  const effectiveReadingVars = React.useMemo(() => {
+    if (!serverDyslexiaFont || readingVars["--learner-font-family"]) return readingVars;
+    return {
+      ...readingPrefCssVars({
+        largeText: Boolean(a11yProfile?.largeText || rpFlags?.largeText),
+        dyslexiaFriendlyFont: true,
+      }),
+      ...readingVars,
+    };
+  }, [serverDyslexiaFont, readingVars, a11yProfile?.largeText, rpFlags?.largeText]);
   const rpExtras = rpFlags as {
     reducedAudio?: boolean;
     hapticsEnabled?: boolean;
@@ -1763,18 +1774,6 @@ export function LessonShellClient({
                 }}
               />
   ) : null;
-
-  const serverDyslexiaFont = Boolean((rpFlags as { dyslexiaFont?: boolean } | null)?.dyslexiaFont);
-  const effectiveReadingVars = React.useMemo(() => {
-    if (!serverDyslexiaFont || readingVars["--learner-font-family"]) return readingVars;
-    return {
-      ...readingPrefCssVars({
-        largeText: Boolean(a11yProfile?.largeText || rpFlags?.largeText),
-        dyslexiaFriendlyFont: true,
-      }),
-      ...readingVars,
-    };
-  }, [serverDyslexiaFont, readingVars, a11yProfile?.largeText, rpFlags?.largeText]);
 
   return (
     <ShellStateRoot uiState={uiState} access={access}>
