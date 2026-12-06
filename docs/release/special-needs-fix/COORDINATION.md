@@ -2796,3 +2796,11 @@ Next free numbers: `0501` and `0077`.
   - Typechecks (solo, sequential): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
   - Static gates: `i18n:keys:check` PASS (0 findings across 10 locales), `check:no-coming-soon` PASS (0), `learner:safety` PASS (0), `extract-bff-calls.mjs --check` 0 findings for new safety routes.
   - Not verified in a live browser or against live backend services.
+
+### Antigravity, 2026-12-06 16:21 UTC, AG19 part 2 — custodian destruction UI & parent request 429 handling (`478a7de9`)
+
+- Wired Devin's `64599a1b` DV19 endpoints into `fix/special-needs-ag`:
+  - **Custodian destruction (`CustodianDestructionAction.tsx`, mounted on `/admin/school/safeguarding-access`)**: Calls `POST /api/comms/safety-records/:alertId/destroy` (allowlisted in `bff-allowlist.ts`) with `{ parentNoticeConfirmed }` (checkbox unchecked by default). Surfaces permanent destruction receipt ID on `200`, explains `34 CFR 300.624` on `409 notice_required`, explains legal retention hold on `409 retained`, and handles `404`/`403` cleanly without sending notice or displaying any child's words.
+  - **Parent request rate-limit handling (`SchoolRecordsRequestSection.tsx`, `retention.ts`)**: Captures `429` + `Retry-After` on `POST /api/comms/safety-record-requests` and renders an honest localized rate-limit alert across all 10 locales.
+- **Ran**: `ag19-safety-retention.test.tsx` (7/7), `SafetyReviewQueue.test.tsx` (75/75), `i18n:keys:check` (0 findings across 10 locales), `check:no-coming-soon` (0), `learner:safety` (0), `extract-bff-calls.mjs --check` (0 findings for safety routes), `apps/web` `tsc --noEmit` (0 errors). Not verified in a live browser or against live backend services.
+- Ready for review/merge alongside `6e71a332` once 0501 lands on `ccr-ecadec0d-o88v9d`. Legal copy edits to `coppa.md` / `delete-account.md` remain queued awaiting owner wording approval.
