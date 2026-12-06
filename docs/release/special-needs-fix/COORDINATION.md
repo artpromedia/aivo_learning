@@ -1335,15 +1335,15 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV6 | TM2, TM7, GS1, DB5 (iep-svc) | Devin | 2 | DV2 | doing (explicit-column commit done; rest of DV6 open) | 9cb0eebdb |
 | DV7 | TM3, TM9 | Devin | 2 | D8, D9, DV6 | todo | |
 | DV8 | PS2 (baseline), HC2 | Devin | 2 | D3 | todo | |
-| DV9 | TM6, RS2 | Devin | 3 | D6 | todo | |
+| DV9 | TM6, RS2 | Devin | 3 | D6 | doing (D6 assistant rules done; storage waits on DB-04, DB-05, DB-06) | f338099b6 |
 | DV10 | TM4 | Devin | 3 | D9, DV7 | todo | |
 | DV11 | TM5, TM7, TM8, DB3 | Devin | 3 | DV6 | todo | |
-| DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | todo | |
+| DV12 | LM5 (recommendation-svc) | Devin | 2 | DV4 | doing (level change no longer written as cognition; per-axis proposals wait on DV4/DB-03) | 700fa4800 |
 | DV13 | SF2, SF4 (safety routing) | Devin | 1 | D7, D14 | done (routing, DB-08 contacts, admin route and excerpts, DB-07 record) | e761898dc, 6cfcc4ab7, e6b6c2985, d50c5391b |
 | DV14 | SL1, SL4, SL5, SL6 | Devin | 1-3 | D17 | doing (part 1 key + speech optional done; chat category waits CC12) | 927276b82 |
 | DV15 | SF5, SL2 (speech-eval-svc) | Devin | 2 | D17 | done | b96750467 |
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
-| DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | todo | |
+| DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | todo | |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | todo | |
@@ -1641,4 +1641,14 @@ Requests:
 - DB-13 (DV11): `home_school_daily_sheets` (tenant_id, learner_id, sheet_date, author_role in school/home, author_id, entries jsonb, created_at), unique per learner, date and author role.
 - DB-14 (DV18): add `parent` to `learner_whole_learner_exclusions.source` (decision 8: `parent`, `iep_team`, `504_team`) and a CHECK on `topic` against the D16 closed vocabulary.
 Event requests: `learner.support_profile.updated`, `iep.plan.accommodations_changed`, `learner.content_exclusion.changed` if not already in CC0.
+
+### Devin, 2026-12-06 03:30 UTC, parts that need no new migration
+Commits:
+- `700fa4800` DV12 part (LM5): recommendation-svc `functioning_level_change` no longer writes `cognitiveProfile.functioningLevel` on a governed profile revision; it only merges `functioningLevelProfile.level` on the brain (the presentation hint). recommendation-svc 324 of 324 on real Postgres.
+- `f338099b6` DV9 part (D6): the IEP assistant's request gate refuses restraint, seclusion, aversives and "what is this behavior for" questions (code `POL-IDEA-TEAM`, D6 message), and the output gate and writing assist block generated text that suggests a restrictive procedure or infers a behavior function. I did not add a new refusal code, because ai-svc's Python twin (`contracts/iep_agent.py`) and its parity test would break; Codex can add `POL-D6-BEHAVIOR` to both lists later if a distinct code is wanted. iep-svc agent tests 71 of 71.
+- `4b27af8bf` DV1/D7: at school, `feel_sick` and `unresponsive` also reach the school's named, unrevoked `school_nurse` contacts (DB-08), recorded with role `school_nurse` in DB-07. family-svc `learner-notify` 11 of 11 on real Postgres.
+- `8274bdca5` DV17 part: `RoleTaskRole` adds `intervener` (observation_requested, upcoming_session) and `school_nurse` (new kind `health_check_requested`, declared in `NO_PRODUCER` until a feed reads DB-07 recipients). The family-svc feed route still answers 403 for these roles until users can hold them.
+For Claude Code: users need `INTERVENER` and `SCHOOL_NURSE` roles with least-privilege permissions in `@aivo/security` before the feed route can serve them; tell me when they exist and I will map them in family-svc.
+For Antigravity: `RoleTaskRole` and `RoleTaskKind` grew; the web and mobile homes use `Partial` maps, so nothing breaks, but a nurse or intervener home needs a screen.
+Requests: the two roles above.
 
