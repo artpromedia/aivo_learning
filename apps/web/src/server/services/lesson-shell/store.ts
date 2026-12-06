@@ -35,6 +35,7 @@ import {
   revealFor,
   selectLesson,
   subjectFamilyKey,
+  withLearnerRenderSettings,
   HOMEWORK_SHELL,
   type AnswerResponse,
   type BrainSnapshotLike,
@@ -49,6 +50,10 @@ import {
   type Step,
   type TutorAdaptationProfile,
 } from "@aivo/lesson-shell/server";
+import {
+  learnerRenderSettings,
+  type StoredSensoryProfile,
+} from "@aivo/accessibility-contract";
 import { deriveTaskActivationCommandId } from "@aivo/tutor-surface-protocol";
 import { normalizeTodaySkillToken } from "../adaptive-plan/today-skill-token";
 import {
@@ -801,6 +806,7 @@ export async function prepareShellSession(db: Db, actor: Actor, input: PrepareIn
   const mergedRenderProfile = mergeLearnerDeliveryPrefsIntoRenderProfile(
     baseAdaptation.renderProfile,
     p,
+    { rawPrefs: deliveryContext.rawPrefs, sensory: deliveryContext.sensoryProfile },
   );
   const adaptation: TutorAdaptationProfile = {
     ...baseAdaptation,
@@ -1397,14 +1403,10 @@ export function learnerSupportTokensFromPrefs(
   return tokens;
 }
 
-export type WebRenderProfile = RenderProfile & {
-  /** True when the learner or adult enabled the dyslexia-friendly face (Atkinson Hyperlegible). */
-  dyslexiaFont?: boolean;
-};
-
 /**
- * Merge learner/adult delivery preferences into a RenderProfile without
- * conflating `dyslexiaFriendlyFont` into `largeText` (AG2 / CS1).
+ * Merge learner/adult delivery preferences into a RenderProfile using CC2's
+ * shared `learnerRenderSettings` + `withLearnerRenderSettings` rule so web
+ * matches learning-svc across every case in `render-settings-parity.json`.
  */
 export function mergeLearnerDeliveryPrefsIntoRenderProfile(
   base: RenderProfile,
@@ -1421,14 +1423,15 @@ export function mergeLearnerDeliveryPrefsIntoRenderProfile(
     highContrast: boolean;
     aacEnabled: boolean;
     aacInputMethod: string;
+    hapticsEnabled?: boolean;
+    extraHints?: boolean;
   },
-): WebRenderProfile {
-  const dyslexiaFont = Boolean((base as WebRenderProfile).dyslexiaFont || p.dyslexiaFriendlyFont);
-  const supports = [...base.supports];
-  if (dyslexiaFont && !supports.includes("Dyslexia-friendly font")) {
-    supports.push("Dyslexia-friendly font");
-  }
-  return {
+  extra?: {
+    rawPrefs?: unknown;
+    sensory?: StoredSensoryProfile | null;
+  },
+): RenderProfile {
+  const preMerged: RenderProfile = {
     ...base,
     readAloudAuto: base.readAloudAuto || p.readAloud || p.audioFirst,
     chunking: base.chunking || p.shorterSteps,
@@ -1441,7 +1444,17 @@ export function mergeLearnerDeliveryPrefsIntoRenderProfile(
     switchScan:
       base.switchScan ||
       (p.aacEnabled && (p.aacInputMethod === "switch_1" || p.aacInputMethod === "switch_2")),
-    ...(dyslexiaFont ? { dyslexiaFont: true } : {}),
-    supports,
   };
+  const rawRecord =
+    extra?.rawPrefs && typeof extra.rawPrefs === "object" && !Array.isArray(extra.rawPrefs)
+      ? (extra.rawPrefs as Record<string, unknown>)
+      : {};
+  const mergedInput: Record<string, unknown> = {
+    ...rawRecord,
+    ...(p.dyslexiaFriendlyFont ? { dyslexiaFriendlyFont: true } : {}),
+    ...(p.hapticsEnabled ? { hapticsEnabled: true } : {}),
+    ...(p.extraHints ? { extraHints: true } : {}),
+  };
+  const settings = learnerRenderSettings(mergedInput, extra?.sensory ?? null);
+  return withLearnerRenderSettings(preMerged, settings);
 }
