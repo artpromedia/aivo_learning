@@ -149,7 +149,7 @@ test("buildSymbolBoard includes fringe words layered on core", { skip: SKIP }, a
   }
 });
 
-test("a Spanish request is served the English board labelled as English until the Spanish set is reviewed (AT1)", { skip: SKIP }, async () => {
+test("a Spanish request is served the English board labelled as English until the Spanish set passes a separate agent review (AT1, amended D13)", { skip: SKIP }, async () => {
   const { db, aacVocabulary, buildSymbolBoard } = await ctx();
   const { eq } = await import("drizzle-orm");
   const ids = await seedLearner(db);
@@ -170,7 +170,8 @@ test("a Spanish request is served the English board labelled as English until th
     process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY = "true";
     const es = await buildSymbolBoard(db, ids.learner.id, "es-US");
     assert.equal(es.locale, "es");
-    assert.equal(es.language.reviewStatus, "pending_bilingual_slp_review");
+    assert.equal(es.language.reviewStatus, "pending_agent_review");
+    assert.ok(es.items.some((i) => i.label === "me duele / hurt"), "an unsigned safety word keeps the English beside it");
     assert.ok(es.items.some((i) => i.label === "quiero"));
   } finally {
     delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
