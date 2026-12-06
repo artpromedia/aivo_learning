@@ -144,6 +144,18 @@
       "activeTraffic": null,
       "ceiling": null,
       "highestStage": null,
+      "modelId": "aivo-video",
+      "pool": null,
+      "reasonCodes": [
+        "registry-database-unconfigured"
+      ],
+      "servable": null,
+      "totalBindings": null
+    },
+    {
+      "activeTraffic": null,
+      "ceiling": null,
+      "highestStage": null,
       "modelId": "aivo-math",
       "pool": null,
       "reasonCodes": [
