@@ -6,7 +6,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
-import { learnerAdultAlertRecipients, type TenantTransaction } from "@aivo/db";
+import { learnerAdultAlertRecipients, withTenantContext, type TenantTransaction } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import type { SafetyRetentionRule } from "@aivo/aivo-intelligence-contracts";
@@ -18,6 +18,8 @@ import { destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
 const PARENT_RECORD_REQUEST_RATE = { burst: 5, windowSeconds: 3600 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+class SafetyRecordAuditUnavailable extends Error {}
 
 async function caller(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -74,9 +76,25 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
     if (!tenantId || !UUID_RE.test(tenantId) || !UUID_RE.test(sub)) return reply.status(403).send({ error: "Forbidden" });
     const { alertId } = req.params as { alertId: string };
     if (!UUID_RE.test(alertId)) return reply.status(404).send({ error: "Not found" });
-    const result = await destroySchoolSafetyRecord(db, {
-      tenantId, alertId, officerId: sub, parentNoticeConfirmed: req.body?.parentNoticeConfirmed === true,
-    }, rules);
+    const result = await withTenantContext(db, tenantId, async (tx) => {
+      const outcome = await destroySchoolSafetyRecord(tx, {
+        tenantId, alertId, officerId: sub, parentNoticeConfirmed: req.body?.parentNoticeConfirmed === true,
+      }, rules);
+      const logged = await emitCommsAudit({
+        db: tx, request: req, eventType: "SAFETY_RECORD_DESTRUCTION_REQUESTED", tenantId, userId: sub,
+        resourceType: "safety_record", resourceId: alertId,
+        details: {
+          action: "destroy", outcome: outcome.status,
+          ...(outcome.status === "destroyed" ? { destructionId: outcome.destructionId } : {}),
+        },
+      });
+      if (!logged) throw new SafetyRecordAuditUnavailable();
+      return outcome;
+    }).catch((error: unknown) => {
+      if (error instanceof SafetyRecordAuditUnavailable) return null;
+      throw error;
+    });
+    if (!result) return reply.status(503).send({ error: "Safety audit unavailable" });
     if (result.status === "not_found") return reply.status(404).send({ error: "Not found" });
     if (result.status !== "destroyed") return reply.status(409).send({ error: result.status });
     return reply.header("cache-control", "no-store").send(result);
@@ -97,29 +115,37 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
       onDegraded: () => commsRouteLog.logger.warn("School records request limiter degraded to process-local bucket"),
     });
     if (!allowed) return;
-    const { classrooms, classroomEnrollments, learners, schoolSafeguardingContacts, schools, users, withTenantContext } = await import("@aivo/db");
+    const { classrooms, classroomEnrollments, learners, schoolSafeguardingContacts, schools, users } = await import("@aivo/db");
     const tenantId = user.tenantId;
     const routed = await withTenantContext(db, tenantId, async (tx) => {
+      const finish = async (outcome: "queued" | "not_found" | "unavailable") => {
+        const logged = await emitCommsAudit({
+          db: tx, request: req, eventType: "SAFETY_RECORD_REQUEST_SUBMITTED", tenantId, userId: user.sub,
+          resourceType: "learner", resourceId: learnerId, learnerId, details: { action, outcome },
+        });
+        if (!logged) throw new SafetyRecordAuditUnavailable();
+        return outcome;
+      };
       const [learner] = await tx.select({ schoolId: learners.schoolId, name: learners.name, email: users.email })
         .from(learners).innerJoin(users, and(eq(users.id, learners.parentId), eq(users.tenantId, tenantId)))
         .where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId), eq(learners.parentId, user.sub), isNull(users.deactivatedAt)));
-      if (!learner) return "not_found";
+      if (!learner) return finish("not_found");
       const enrolled = learner.schoolId ? [] : await tx.selectDistinct({ id: classrooms.schoolId })
         .from(classroomEnrollments).innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
         .where(and(eq(classroomEnrollments.learnerId, learnerId), eq(classrooms.tenantId, tenantId), isNull(classroomEnrollments.removedAt)))
         .limit(2);
       const schoolId = learner.schoolId ?? (enrolled.length === 1 ? enrolled[0]?.id : null);
-      if (!schoolId) return "unavailable";
+      if (!schoolId) return finish("unavailable");
       const [school] = await tx.select({ id: schools.id }).from(schools)
         .where(and(eq(schools.id, schoolId), eq(schools.tenantId, tenantId)));
-      if (!school) return "unavailable";
+      if (!school) return finish("unavailable");
       const officers = await tx.selectDistinct({ email: users.email })
         .from(schoolSafeguardingContacts)
         .innerJoin(users, and(eq(users.id, schoolSafeguardingContacts.userId), eq(users.tenantId, tenantId)))
         .where(and(eq(schoolSafeguardingContacts.schoolId, schoolId), eq(schoolSafeguardingContacts.tenantId, tenantId),
           eq(schoolSafeguardingContacts.role, "records_officer"), isNull(schoolSafeguardingContacts.revokedAt), isNull(users.deactivatedAt)));
       const recipients = officers.flatMap(({ email }) => email ? [email] : []);
-      if (!recipients.length) return "unavailable";
+      if (!recipients.length) return finish("unavailable");
       for (const to of recipients) {
         await enqueueEmail(tx, {
           kind: "raw", to, tenantId, tag: "school-records-request",
@@ -128,8 +154,12 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
           ...(learner.email ? { replyTo: learner.email } : {}),
         });
       }
-      return "queued";
+      return finish("queued");
+    }).catch((error: unknown) => {
+      if (error instanceof SafetyRecordAuditUnavailable) return null;
+      throw error;
     });
+    if (!routed) return reply.status(503).send({ error: "Safety audit unavailable" });
     if (routed === "not_found") return reply.status(404).send({ error: "Learner not found" });
     if (routed === "unavailable") return reply.status(409).send({ error: "School custodian unavailable", code: "school_custodian_unavailable" });
     return reply.header("cache-control", "no-store").status(202).send({ status: "queued", custodian: "school" });

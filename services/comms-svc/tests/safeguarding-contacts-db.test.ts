@@ -212,8 +212,8 @@ test("the child's words are kept apart and read only by a named reporter, every 
     );
     assert.deepEqual((reads as any[]).map((r) => [r.readerUserId, r.readerRole]), [[s.reporter.id, "designated_reporter"]]);
 
-    const { schoolSafeguardingContacts } = await import("@aivo/db");
-    const { sql } = await import("drizzle-orm");
+    const { auditEvents, schoolSafeguardingContacts } = await import("@aivo/db");
+    const { and, asc, sql } = await import("drizzle-orm");
     await db.insert(schoolSafeguardingContacts).values({
       tenantId: s.tenant.id, schoolId: s.school.id, userId: s.counselor.id, role: "designated_reporter", namedBy: s.admin.id,
     });
@@ -241,6 +241,18 @@ test("the child's words are kept apart and read only by a named reporter, every 
     const emails = await db.execute(sql`select to_email, text_body from email_outbox where tenant_id = ${s.tenant.id} and tag = 'school-records-request'`);
     assert.equal(emails.length, 4);
     assert.ok(emails.every((email) => email.to_email === s.admin.email && !String(email.text_body).includes("he hurts me")));
+    const requestAudits = await db.select().from(auditEvents).where(and(
+      eq(auditEvents.tenantId, s.tenant.id), eq(auditEvents.eventType, "SAFETY_RECORD_REQUEST_SUBMITTED"),
+    )).orderBy(asc(auditEvents.seq));
+    assert.deepEqual(requestAudits.map((row) => row.details), [
+      { action: "destroy", outcome: "unavailable" },
+      { action: "view", outcome: "queued" },
+      { action: "destroy", outcome: "queued" },
+      { action: "destroy", outcome: "queued" },
+      { action: "destroy", outcome: "queued" },
+    ].map((details) => ({ learnerId: s.learner.id, callerRole: null, ...details })));
+    assert.ok(requestAudits.every((row) => row.userId === s.parent.id && row.resourceType === "learner" &&
+      row.resourceId === s.learner.id && row.createdAt instanceof Date));
   } finally {
     await app.close();
     await (db as any).$client?.end?.({ timeout: 2 });
@@ -318,6 +330,18 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     assert.equal(instruction?.instructionRole, "records_officer");
     assert.equal(instruction?.schoolId, s.school.id);
     assert.ok(instruction?.destroyedAt);
+    const { auditEvents } = await import("@aivo/db");
+    const { and, asc } = await import("drizzle-orm");
+    const destructionAudits = await db.select().from(auditEvents).where(and(
+      eq(auditEvents.tenantId, s.tenant.id), eq(auditEvents.eventType, "SAFETY_RECORD_DESTRUCTION_REQUESTED"),
+    )).orderBy(asc(auditEvents.seq));
+    assert.deepEqual(destructionAudits.map((row) => ({ actor: row.userId, details: row.details })), [
+      { actor: s.counselor.id, details: { outcome: "not_found" } },
+      { actor: s.admin.id, details: { outcome: "notice_required" } },
+      { actor: s.admin.id, details: { outcome: "destroyed", destructionId: instruction?.id } },
+    ].map(({ actor, details }) => ({ actor, details: { action: "destroy", learnerId: null, callerRole: null, ...details } })));
+    assert.ok(destructionAudits.every((row) => row.resourceType === "safety_record" &&
+      row.resourceId === abuse!.id && row.createdAt instanceof Date));
 
     const [schoolAlert, familyAlert] = await db.insert(learnerAdultAlerts).values([
       make("distress", "US-IA"),
