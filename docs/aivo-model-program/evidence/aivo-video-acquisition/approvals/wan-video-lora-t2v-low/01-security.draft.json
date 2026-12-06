@@ -1,0 +1,10 @@
+{
+  "decidedAt": "",
+  "fromState": "metadata_unverified",
+  "rationale": "T2V low-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); weights are safetensors only (1 files), with no pickle-family (.bin/.pt/.pth/.ckpt/.pkl) and no Python file anywhere in the manifest, so no remote-code hook exists. Acquisition re-hashed every file against the signed manifest (verify: verified true) and loaded it with outbound network disabled (verify-offline: PASS). The snapshot document is signed with the acquisition receipt key V4. The weights are loaded only by the reviewed Diffusers Wan pipeline in the signed video-worker image, which carries no weights.",
+  "reviewKind": "security",
+  "reviewer": "Nnamdi Uzokwe",
+  "snapshotId": "snap-93b0ba5128791163",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:246c3c25bace6c9cac3da2eec680c5048c231c1b178691e1961a86629285b40f"
+}

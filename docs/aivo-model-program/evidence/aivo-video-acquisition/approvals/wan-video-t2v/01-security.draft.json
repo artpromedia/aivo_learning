@@ -1,0 +1,10 @@
+{
+  "decidedAt": "",
+  "fromState": "metadata_unverified",
+  "rationale": "T2V A14B base (Wan-AI/Wan2.2-T2V-A14B-Diffusers @ 5be7df9619b54f4e2667b2755bc6a756675b5cd7). The snapshot holds 42 files (126.2 GB); weights are safetensors only (28 files), with no pickle-family (.bin/.pt/.pth/.ckpt/.pkl) and no Python file anywhere in the manifest, so no remote-code hook exists. Acquisition re-hashed every file against the signed manifest (verify: verified true) and loaded it with outbound network disabled (verify-offline: PASS). The snapshot document is signed with the acquisition receipt key V4. The weights are loaded only by the reviewed Diffusers Wan pipeline in the signed video-worker image, which carries no weights.",
+  "reviewKind": "security",
+  "reviewer": "Nnamdi Uzokwe",
+  "snapshotId": "snap-d31041695b0dee57",
+  "toState": "security_reviewed",
+  "weightsDigest": "sha256:36c82a1d77846181699263ea9702a7a54bd92e60749f8fd5affedaad61e0413e"
+}
