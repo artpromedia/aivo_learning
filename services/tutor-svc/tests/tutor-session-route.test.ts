@@ -28,6 +28,7 @@ function makePack(skillId: string, subject = "math"): ContentPack {
         prompt: "Tap once.",
         difficulty: "intro",
         choices: [{ id: "ok", label: "OK", correct: true }],
+        adaptations: { functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"] },
       },
       {
         id: "a2",
