@@ -24,7 +24,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # (2026-12-05: three LESSON_SHELL contract rules: the scored steps and
     # the fresh check cover every action the objective names, a choice
     # label is only the answer term, a worked example is finished.)
-    "content_generation": "content-generation/2026-12-05.2",
+    "content_generation": "content-generation/2026-12-06.1",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema
@@ -38,7 +38,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     # files and those digests (tests/test_lesson_studio_protocol.py pins all
     # four together).
     "lesson_studio_v1": "lesson-studio/aivo.lesson.v1/2026-11-24.1",
-    "tutor_chat": "tutor-chat/2026-12-05.1",
+    "tutor_chat": "tutor-chat/2026-12-06.1",
     # prompts/tutor_personas.py — the 14 persona blocks + functioning-level adaptations
     "tutor_personas": "tutor-personas/2026-12-05.1",
     # agent/prompts.py — strict agent-turn reply protocol + decision policy
@@ -68,14 +68,14 @@ PROMPT_VERSIONS: dict[str, str] = {
     # wording changes; the schema and the adapter carry their own versions.
     # (2026-11-24: one more trusted-context line, on a turn the caller marks
     # transfer_eligible — a transfer is allowed and must be a new problem.)
-    "homework_coaching": "homework-coaching/2026-11-24.1",
+    "homework_coaching": "homework-coaching/2026-12-06.1",
     # services/homework_solution.py — the worked solution of an authorized
     # solution reveal (CR-F): the solution instruction, the trusted context
     # and the homework-solution/1 response schema, plus the method-explanation
     # and independent-check blocks. A separate family from homework_coaching:
     # the Socratic coaching contract is unchanged. Bump when any of those
     # blocks' wording changes.
-    "homework_solution": "homework-solution/2026-11-24.1",
+    "homework_solution": "homework-solution/2026-12-06.1",
     # services/iep_drafter.py — decision-support IEP draft
     "iep_draft": "iep-draft/2026-12-05.1",
     # prompts/iep_agent_turn.py — stateless IEP Agent model turn

@@ -247,6 +247,7 @@ _DENY_SENSITIVE_RE = re.compile(
 )
 
 MAX_PROBLEMS = 8
+MAX_SUPPORTS = 18
 
 
 def _utf16_len(text: str) -> int:
@@ -441,7 +442,7 @@ def _check_context(problems: _Problems, ctx: Any) -> None:
             problems,
             ctx["supports"],
             f"{path}.supports",
-            maximum=18,
+            maximum=MAX_SUPPORTS,
             allow_empty=True,
             item_rule=lambda v: _text_rule(v, 260),
         )

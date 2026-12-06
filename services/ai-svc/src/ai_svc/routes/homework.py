@@ -566,6 +566,7 @@ class HomeworkChatRequest(BaseModel):
     learner_id: str
     functioning_level: str = "STANDARD"
     brain_context: dict[str, Any] = Field(default_factory=dict)
+    support_context: dict[str, Any] | None = None
     # homework_context may carry, alongside subject/adapted_problems/
     # adaptation_stale: `current_problem_number` (the item the learner is
     # working on now) and `latest_analysis` (a validated recognizer summary
@@ -820,6 +821,8 @@ async def homework_chat(body: HomeworkChatRequest):
     # so the plan block was empty and the quality gate got None.
     access_plan = homework_access_plan(body.brain_context, gate_ctx.ctx)
     prompt_brain = dict(body.brain_context)
+    if body.support_context is not None:
+        prompt_brain["support_context"] = body.support_context
     if access_plan:
         prompt_brain["access_plan"] = access_plan
     band_info = body.brain_context.get("delivery_band")
