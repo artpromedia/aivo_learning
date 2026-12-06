@@ -1302,7 +1302,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | `e6163791` |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | done | `e46de80c` |
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
-| CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | todo | |
+| CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | todo | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
@@ -1441,6 +1441,19 @@ The lead runs these detection queries (audit section 14, DB4) on staging fixture
 ## Level-claim register
 
 Not measured yet: CC6 writes `docs/release/special-needs-fix/level-claim-register.json` with per-pack before counts and records the totals here; Codex adds after counts as it rewrites content.
+
+## Invariant counts
+
+`pnpm audit:support-profile-invariants` (CC4) in measure mode. Sites are places to look, from line-level heuristics; the rule on each site says why it was listed. Run it for the file and line list (`.sweep/findings-audit-support-profile-invariants.json`). CC11 switches it to enforcing once each count is zero or honestly unclaimed; it has no allowlist.
+
+| Check | Sites | Measured |
+| --- | --- | --- |
+| 1. Functioning level decides subjects, tutors, actions, choice caps, speech or difficulty outside `presentationFor` | 32 (subjects 12, difficulty 8, actions 6, choice caps 6, speech 4, tutors 2; a site can carry several) | `8ff9b431`, 2026-12-06 |
+| 1a. Other level branches outside `presentationFor`, no decision nearby (for CC5; never enforced) | 111 | `8ff9b431`, 2026-12-06 |
+| 2. Transform or generator marks a fixed choice correct | 0 | `8ff9b431`, 2026-12-06 |
+| 3. Learner-facing route writes mastery from self-report | 0 | `8ff9b431`, 2026-12-06 |
+| 4. Accessibility-contract field with no web or no mobile reader | 25 (9 web, 16 mobile) | `8ff9b431`, 2026-12-06 |
+| 5. Learner text channel without the shared screen | 3 (web brain turn: not calling it, and testing `CHAT_SAFETY_PATTERN` at `turn.ts:143`; Speech Buddy `safety.py`) | `8ff9b431`, 2026-12-06 |
 
 ## Specialist sign-off
 
@@ -1626,3 +1639,11 @@ What changed: `accessibility-at-support` is `withdrawn`, not `expired`. D11 said
 README line 42 quotes LM1 as found on 2026-12-05. When the LM1 fix merges, the lead updates that sentence.
 For Antigravity (AG3): the public accessibility page is already honest and needs no copy change. `apps/web/src/content/legal/publication.ts:119` still lists `accessibility-at-support` in the page's `claimIds`; please remove it (it only feeds a dev-mode attribute, so nothing breaks meanwhile), and `docs/compliance/legal-surface-map.md:22` mirrors that list. `apps/web/src/server/services/trust/accessibility.ts:41-48` marks VoiceOver, TalkBack, NVDA, switch, eye gaze and partner scanning as `pass` at every tier, and `symbolSet` names PCS, SymbolStix and ARASAAC with no licence or assets (D2 rules out ARASAAC without written permission). `services/trust/vpat.ts:14` names PCS in the 1.1.1 remark and `:29` says 4.1.2 was "tested with VoiceOver, TalkBack, NVDA". The VPAT is a downloadable document, so please change those to what is recorded (no AT run, no symbol set) and update `a11y.test.ts` to match.
 Next: CC4, then CC16's DB4 counts.
+
+### Claude Code, 2026-12-06 02:15 UTC, wave 1 / CC4
+Commit: `8ff9b431`. `scripts/audit-support-profile-invariants.mjs`, wired into `run-all-audits.mjs` as `audit:support-profile-invariants`, with `audit:support-profile-invariants:selftest`. Counts are in the new "Invariant counts" section above.
+Ran: self-test PASS; with each of the five detectors weakened by hand the self-test fails (5 of 5, restored); measure mode exits 0 with 60 sites and no findings; `--mode=enforce` gives 60 P1 and exits 1; `release-gate:selftest` 22 of 22; `run-all-audits` meta-tests 13 of 13.
+How it works: measure mode writes sites under `measurements` in the findings file, so the release gate stays green; only a failed self-test or a missing contract input is a finding (P0). Check 1 counts a branch on the functioning level (comparison, membership, switch, lookup) outside the file that defines `presentationFor`, and lists it as a site only when a subject, tutor, action, choice-cap, speech or difficulty decision is within eight lines; the other 111 branches are listed under `unclassifiedLevelBranches` for CC5. Check 2 is 0 because CC1 removed the Yes-is-correct recast; the self-test plants it. Check 3 is 0 because RT-04 fixed CS2 on the base; the self-test plants it.
+By owner, check 1: Codex 9 (ai-svc 6, brain-svc 3; brain-svc `adaptation_profile.py:320, 354` is LM2), Devin 4 (`tutor-svc/src/agent/planner.ts:748`, `profiles.ts:98`, `assessment-svc discovery-player.ts:53`, `homework-svc homework-profile-adapter.ts:36`), Antigravity 2 (`apps/web/src/server/brain/tutors.ts:68`, which is LM2's "advance" case, and mobile `lessonShellWholeLearnerShared.tsx:47`), the lead 9 (CC5 routes them through the adapter), and 8 in paths with no owner (`services/subject-brain-svc` 6, `packages/tutor-sdk` 2). Check 4: `hapticsEnabled` and `extraHints` have no web reader (CS7, AG6), and mobile has no reader for 16 of the 27 fields; AG2 and AG6 clear most of them by calling `learnerRenderSettings`. Check 5: the web brain turn is AG13's; Speech Buddy's `services/ai-svc/src/ai_svc/speech_buddy/safety.py` is Codex's and should read `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` (CC12's file for Python).
+To the owner: `services/subject-brain-svc` and `packages/tutor-sdk` have no owner in the Ownership table, and both branch on the level. Please name one, as with `services/responsible-ai-svc`.
+Next: CC16's DB4 counts, then the wave 1 merges as teammates report ready.
