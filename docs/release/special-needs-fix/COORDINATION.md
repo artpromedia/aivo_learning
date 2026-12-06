@@ -2171,3 +2171,10 @@ Commit: `cec5cda67`. The support-profile builder now reads the prelearner instru
 
 ### Devin, 2026-12-06 05:57 UTC, DV4 part 3 (switch and partner access items)
 Commit: `a4e9b6878`. `communication.ACC-SW-01` now adds `switch_1`, `switch_2` or `eye_gaze` to `access.inputs`, and sets `scanDelayMs` (2000) or `dwellMs` (800 or 1000) only where the option states a number. "Standard scan speed" sets nothing. Any `communication.ACC-PARTNER-01` answer adds `partner_assisted`. These write access only: never communication, functioning level or placement. Ran: support-profile suite 5 of 5.
+
+### Devin, 2026-12-06 06:08 UTC, family-svc full-suite fixes
+Commit: `46ef926be`. The full family-svc run found two regressions from my own DV11 and DV18 work, both now fixed.
+- The parent-only content-exclusion and daily-sheet reads gave a caregiver an untyped 403. They now return `code: "policy.denied_no_grant"`, so `caregiver-typed-denials` passes 14 of 14.
+- `db-certification-gate` now expects `aac-board.test.ts` to have one test that runs without a database, the core-vocabulary review check, so its counts are pass 1 and skip 3. The gate passes 5 of 5.
+
+The other two failures, `care-support-evidence` and `role-task-http`, need `AIVO_RLS_RUNTIME_DATABASE_URL` (the app_runtime login), which CI provisions and this container doesn't. They are environment failures, not code failures.
