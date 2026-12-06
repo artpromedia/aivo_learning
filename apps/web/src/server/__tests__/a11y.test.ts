@@ -4,7 +4,16 @@
  * recorded in docs/phase3/A11Y.md.
  */
 import { describe, it, expect } from "vitest";
-import { LEVEL_CONTRACTS, TIERS, AT_MATRIX, WCAG22_NEW, vpatCoversWcag22New, motionReducedAtSupportLevels, type Tier } from "../services/trust/accessibility";
+import {
+  LEVEL_CONTRACTS,
+  TIERS,
+  AT_MATRIX,
+  WCAG22_NEW,
+  atMatrixHasOnlyDatedPasses,
+  vpatCoversWcag22New,
+  motionReducedAtSupportLevels,
+  type Tier,
+} from "../services/trust/accessibility";
 import { buildVpat } from "../services/trust/vpat";
 
 describe("functioning-level UI contract (L1–L5)", () => {
@@ -13,6 +22,7 @@ describe("functioning-level UI contract (L1–L5)", () => {
       const c = LEVEL_CONTRACTS[tier];
       expect(c).toBeTruthy();
       expect(c.minTargetPx).toBeGreaterThanOrEqual(24); // 2.5.8 Target Size (Minimum)
+      expect(["Mulberry", "none"]).toContain(c.symbolSet);
     }
   });
   it("emergent levels get larger targets + alternative access; independent levels get full motion", () => {
@@ -27,20 +37,41 @@ describe("functioning-level UI contract (L1–L5)", () => {
   });
 });
 
-describe("assistive-tech matrix", () => {
-  it("screen readers pass at every level; switch/gaze cover the emergent levels", () => {
+describe("assistive-tech matrix (HC1 / AG3)", () => {
+  it("never claims pass without a dated evidence record", () => {
+    expect(atMatrixHasOnlyDatedPasses()).toBe(true);
+    expect(
+      atMatrixHasOnlyDatedPasses([
+        {
+          method: "Synthetic unbacked",
+          levels: { L1: "pass", L2: "n/a", L3: "n/a", L4: "n/a", L5: "n/a" },
+          verifiedOn: null,
+          evidence: null,
+        },
+      ]),
+    ).toBe(false);
+  });
+
+  it("reports VoiceOver, TalkBack, NVDA and eye-gaze honestly without unbacked pass claims", () => {
     const sr = AT_MATRIX.filter((r) => r.method.startsWith("Screen reader"));
     expect(sr.length).toBe(3);
-    for (const row of sr) for (const tier of TIERS) expect(row.levels[tier as Tier]).toBe("pass");
-    const sw = AT_MATRIX.find((r) => r.method.startsWith("Switch"))!;
-    expect(sw.levels.L1).toBe("pass");
+    for (const row of sr) {
+      for (const tier of TIERS) {
+        expect(row.levels[tier as Tier]).not.toBe("pass");
+      }
+    }
+    const gaze = AT_MATRIX.find((r) => r.method.includes("Eye-gaze"))!;
+    expect(gaze.levels.L1).toBe("not_implemented");
   });
 });
 
 describe("VPAT (WCAG 2.2 AA) coverage", () => {
-  it("covers every WCAG 2.2-new success criterion at Supports", () => {
+  it("covers every WCAG 2.2-new success criterion at Supports without unbacked AT or symbol-licence claims", () => {
     expect(vpatCoversWcag22New()).toBe(true);
-    for (const id of WCAG22_NEW) expect(buildVpat().criteria.some((c) => c.id === id)).toBe(true);
+    const v = buildVpat();
+    for (const id of WCAG22_NEW) expect(v.criteria.some((c) => c.id === id)).toBe(true);
+    const remarks = v.criteria.map((c) => c.remarks).join(" ");
+    expect(remarks).not.toMatch(/PCS|SymbolStix|ARASAAC|Tobii|tested with VoiceOver/i);
   });
   it("the VPAT summary reports majority full support", () => {
     const v = buildVpat();
