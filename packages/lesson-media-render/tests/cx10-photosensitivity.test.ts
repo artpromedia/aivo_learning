@@ -330,6 +330,15 @@ describe("CX10 the flash check is a fail-closed clip gate", () => {
       fromCache: false,
     };
     expect(isClipEligibleForSceneInsertion(approved)).toEqual({ eligible: true });
+    const inserted = composeSlideshowWithApprovedClips({
+      scenes: [{ scene: { id: "s-concept" } as never, durationMs: 6000, slideshowFramePath: "/tmp/scene-0.png" }],
+      approvedClips: [approved],
+      requestedMode: "deterministic_plus_generated_clips",
+    });
+    expect(inserted.segments[0]).toMatchObject({
+      kind: "generated_clip",
+      photosensitivity: { passed: true, method: FLASH_CHECK_METHOD, methodVersion: 1 },
+    });
 
     // A receipt from before CX10: four checks, all passed, no flash check.
     const { photosensitivity: _none, ...oldReceipt } = receipt;

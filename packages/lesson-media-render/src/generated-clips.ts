@@ -813,6 +813,12 @@ export interface ComposedSceneSegment {
   clipId?: string;
   clipVideoPath?: string;
   gateReceiptChecksum?: string;
+  /**
+   * CX10: on every `generated_clip` segment, the clip's flash check result.
+   * Only a clip with `passed: true` is ever inserted; a client that receives
+   * this composition plays a generated clip only when it reads `true` here.
+   */
+  photosensitivity?: { passed: true; method: string; methodVersion: number };
   droppedReason?: string;
 }
 
@@ -900,6 +906,11 @@ export function composeSlideshowWithApprovedClips(args: {
       clipId: clip.spec.clipId,
       clipVideoPath: clip.videoPath,
       gateReceiptChecksum: receiptDigest,
+      photosensitivity: {
+        passed: true,
+        method: clip.gateReceipt.photosensitivity!.method,
+        methodVersion: clip.gateReceipt.photosensitivity!.methodVersion,
+      },
     };
   });
 
