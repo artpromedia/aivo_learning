@@ -96,6 +96,10 @@ export const SUPPORT_KEYS = [
   "calculator",
   "manipulatives",
   "graphic_organizer",
+  // Special-needs fix CC2 (audit CS1, CS3): the first two of the contract's
+  // SUPPORT_TOKENS added this round, in the contract's order.
+  "dyslexia_font",
+  "low_stimulation",
 ] as const;
 export type SupportKey = (typeof SUPPORT_KEYS)[number];
 
@@ -132,7 +136,9 @@ export type SupportRenderFlag =
   | "reducedMotion"
   | "highContrast"
   | "switchScan"
-  | "voiceSupport";
+  | "voiceSupport"
+  | "dyslexiaFont"
+  | "lowStimulation";
 
 /**
  * An approved equivalent route for a support whose primary route is
@@ -424,6 +430,33 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
     equivalents: [{ route: "adult_provided", description: "The learner uses a printed organizer" }],
     changesConstructs: ["planning_sequencing", "written_composition"],
     label: "Graphic organizer",
+  },
+  // CC2 (CS1): a typeface, not bigger text. It used to be read as
+  // large_text, so a learner who chose it got larger text and the same face.
+  dyslexia_font: {
+    key: "dyslexia_font",
+    tokens: ["dyslexia_font", "dyslexia_friendly_font", "dyslexic_font"],
+    channel: "renderer",
+    renderFlag: "dyslexiaFont",
+    responseMethod: null,
+    capability: null,
+    equivalents: [],
+    changesConstructs: [],
+    label: "Easier-to-read letters",
+  },
+  // CC2 (CS3): no confetti, no decorative animation, no sound effects, no
+  // dense backgrounds. Presentation only: the lesson's content and demand
+  // are unchanged.
+  low_stimulation: {
+    key: "low_stimulation",
+    tokens: ["low_stimulation", "reduced_stimulation", "sensory_safe"],
+    channel: "renderer",
+    renderFlag: "lowStimulation",
+    responseMethod: null,
+    capability: null,
+    equivalents: [],
+    changesConstructs: [],
+    label: "Quiet, low-stimulation screens",
   },
 };
 

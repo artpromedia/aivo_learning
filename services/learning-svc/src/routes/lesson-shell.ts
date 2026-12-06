@@ -412,7 +412,7 @@ import {
   type ServingQualification,
 } from "../services/instruction-contract-enforcement.js";
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
-import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs, readLearnerSensoryProfile } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
 import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import {
@@ -2950,6 +2950,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
     const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
+    // CC2 (CS3): the sensory profile's hyper sensitivity or calm mode turns
+    // on low-stimulation presentation (best-effort).
+    const sensoryProfile = await readLearnerSensoryProfile(db, learnerId, learningRouteLog.logger);
     const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
     // D-C: the governing profile's planning inputs (accessProfile,
     // cognitiveProfile, brain + required accommodations, and the early
@@ -3477,7 +3480,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // B3/P06: an approved REQUIRED accommodation reaches the renderer even
     // when the brain-derived render profile lacks it, before composition
     // (chunking, reduced choices … shape the composed steps).
-    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs);
+    adaptation.renderProfile = enforceRequiredRenderFlags(adaptation.renderProfile, earlySupports, accessibilityPrefs, sensoryProfile);
     adaptation.renderProfile = renderProfileWithAppliedVariation(adaptation.renderProfile, appliedVariation);
 
     // CANONICAL INSTRUCTIONAL TARGET (syllabus-sync WS3): resolve the ONE
