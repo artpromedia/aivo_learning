@@ -7991,7 +7991,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           if (!verified.ok) {
             throw new AnswerReject(verified.status, { error: verified.error, detail: verified.detail, retryable: verified.retryable, stepId: step.id, attemptId: body.speech.attemptId });
           }
-          speechScoring = scoreSpeechAttempt({ step, attempt: verified.attempt, locale: feedbackLocale });
+          speechScoring = scoreSpeechAttempt({
+            step,
+            attempt: verified.attempt,
+            locale: feedbackLocale,
+            // CC13 (SL2): a first try below tolerance is a retry; only a later attempt is scored.
+            retryAttemptId: prior.speechRetries?.[step.id] ?? null,
+          });
         } else if (step.kind === "speak" && !taskSchema && !domainUnscored && !evidenceOutcome) {
           speechScoring = typedFallbackOutcome({
             step,
@@ -8360,9 +8366,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // task-support@v1: the verdict's own targeted feedback (miss #1) and a
         // solve-together reveal (miss #2) are assistance the NEXT attempt's
         // evidence must account for — recorded in the durable ledger now.
-        const applied = taskAttempt
+        const appliedWithTask = taskAttempt
           ? { ...appliedRaw, state: taskAttempt.ledgerRecords.reduce((s, r) => withAssistanceRecord(s, step.id, r), appliedRaw.state) }
           : appliedRaw;
+        // CC13 (SL2): remember which attempt got the first-try retry, so a
+        // later, different attempt on this step is the one scored.
+        const applied =
+          body.speech && speechEvidence?.reason === "retry_offered"
+            ? {
+                ...appliedWithTask,
+                state: {
+                  ...appliedWithTask.state,
+                  speechRetries: { ...(appliedWithTask.state.speechRetries ?? {}), [step.id]: body.speech.attemptId },
+                },
+              }
+            : appliedWithTask;
 
         // Adaptive continuation after the answer lands: a failed check branches
         // to the deterministic ADAPT/RETEACH sequence (reteach through another

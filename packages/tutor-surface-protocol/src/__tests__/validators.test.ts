@@ -3,6 +3,7 @@ import {
   buildGeometryCommand,
   buildScratchpadCommand,
   buildReadingAnnotationCommand,
+  normalizeTutorSurfaceResponse,
   validateTutorSurfaceCommand,
   validateTutorSurfaceCommands,
 } from "../index.js";
@@ -143,6 +144,39 @@ describe("validateTutorSurfaceCommand", () => {
       speechAvailable: false,
     });
     expect(result.issues.map((i) => i.code)).toContain("speech_required_for_non_verbal");
+  });
+
+  describe("CC13 (SL4): the speech gate follows presentationFor's speechRequired", () => {
+    function speechCommand() {
+      const command = buildReadingAnnotationCommand({ id: "c", surfaceId: "s", reason: "r", prompt: "p", altText: "a" });
+      command.commandType = "collect_answer";
+      return command;
+    }
+    const codes = (profile: Parameters<typeof validateTutorSurfaceCommand>[1]) =>
+      validateTutorSurfaceCommand(speechCommand(), profile).issues.map((i) => i.code);
+
+    it("refuses a speech-required command for a speaking child whose speech is optional", () => {
+      expect(codes({ functioningLevel: "STANDARD", speechAvailable: true, speechRequired: false })).toContain(
+        "speech_required_when_speech_optional",
+      );
+    });
+
+    it("allows one when speech is required, whatever the functioning level", () => {
+      const issues = codes({ functioningLevel: "NON_VERBAL", speechAvailable: false, speechRequired: true });
+      expect(issues).not.toContain("speech_required_for_non_verbal");
+      expect(issues).not.toContain("speech_required_when_speech_optional");
+    });
+
+    it("keeps the older NON_VERBAL rule only when speechRequired is absent", () => {
+      expect(codes({ functioningLevel: "NON_VERBAL", speechAvailable: false })).toContain("speech_required_for_non_verbal");
+      expect(codes({ functioningLevel: "STANDARD" })).toEqual([]);
+    });
+
+    it("the normalizer drops a command the gate refuses", () => {
+      const out = normalizeTutorSurfaceResponse({ commands: [speechCommand()] }, { speechRequired: false });
+      expect(out.commands).toHaveLength(0);
+      expect(out.issues.map((i) => i.code)).toContain("speech_required_when_speech_optional");
+    });
   });
 
   it("rejects long typed response for LOW_VERBAL learner", () => {

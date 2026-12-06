@@ -1125,6 +1125,13 @@ export interface LessonShellState {
    * it (absent = nothing recorded yet).
    */
   teaching?: TeachingShellLedger;
+  /**
+   * Special-needs CC13 (audit SL2): step id → the speech attempt id whose
+   * below-tolerance first try was answered with a retry, not a verdict. A
+   * resubmission of that same attempt gets the same retry; a different,
+   * later attempt on the step is scored. Absent = no retry offered yet.
+   */
+  speechRetries?: Record<string, string>;
 }
 
 /** Durable per-session record of adaptive actions (server-owned). */
