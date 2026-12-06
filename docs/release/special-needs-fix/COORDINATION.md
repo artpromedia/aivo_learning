@@ -2787,8 +2787,39 @@ Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding + qu
 
 Open for lead/owner: retained-record FK and erasure scope are unchanged. The new seven-year COPPA timeframe remains unchecked; no migrations, production flags, or staging/production data changed.
 
+### Antigravity, 2026-12-06 16:04 UTC, integration merge (`bd420879`) + AG19 (D14 retention display, 34 CFR 300.623(d) access list, parent school-records requests)
+
+- **Integration merge (`10b38606` / `bd420879`)**: Merged `origin/ccr-ecadec0d-o88v9d` (`bd420879` — CC17/0498, DB-24/0499, Devin DV17/DV19 part 1, 0500) cleanly with `--no-ff` and rebuilt `@aivo/aivo-intelligence-contracts`, `@aivo/aac-bridge`, and `@aivo/prelearner`.
+- **AG19 (`6e71a332`)**:
+  - **BFF allowlist (`apps/web/src/lib/services/bff-allowlist.ts`)**: Added `GET /api/school/safeguarding-contacts/access-list` (and contacts routes) under `identity`, and `POST /api/comms/safety-record-requests`, `GET /api/comms/safety-excerpts`, `POST /api/comms/safety-excerpts/:param/read` under `comms`. `node apps/web/scripts/extract-bff-calls.mjs --check` reported 0 findings for our new call sites.
+  - **Retention contract helper & badge (`apps/web/src/lib/safety/retention.ts`, `apps/web/src/components/admin/SafetyRetentionBadge.tsx`, wired into `SafetyReviewQueue.tsx`)**: Resolves rule IDs, legal citations (official eCFR links + plain-language requirements), custodian, and `retainUntil` / `deleteDueAt` dates from `@aivo/aivo-intelligence-contracts`'s `resolveSafetyRetention`. Fails closed to `"Kept: no rule for this place yet"` whenever no checked rule applies, and never marks `abuse_disclosure` for automatic destruction.
+  - **School admin 34 CFR 300.623(d) access list (`/admin/school/safeguarding-access`, `SchoolSafeguardingAccessList.tsx`, wired into `nav-config.tsx` for `school_admin`)**: Reads `GET /api/school/safeguarding-contacts/access-list`, displays active staff names and localized positions (`designated_reporter`, `counselor`, `school_nurse`, `records_officer`), cites `34 CFR 300.623(d)`, and offers Print + formula-safe CSV export.
+  - **Parent school-records request routing (`SchoolRecordsRequestSection.tsx`, mounted on `/parent/privacy/delete` and `/parent/privacy/export`)**: Sends `view` or `destroy` requests to `POST /api/comms/safety-record-requests`. On `202`, displays a neutral queued confirmation stating that sending a request does not confirm whether any record exists; on `409` (`school_custodian_unavailable`), directs the parent to contact the school office. Never calls `/api/comms/safety-excerpts` and never exposes an abuse disclosure.
+  - **10-locale i18n**: Added `admin.nav.safeguardingAccess`, `admin.safeguardingAccess.*`, `trust.retention.*`, and `parent.privacy.schoolRecordsRequest.*` across all 10 `apps/web/messages/*.json` bundles.
+  - **`INTERVENER` / `SCHOOL_NURSE`**: Kept refused in `mapIdentityRole` until AG16.
+- **Draft wording for owner approval (NOT yet committed to `coppa.md` / `delete-account.md` so AG19 can merge cleanly first)**:
+  - **COPPA Compliance Notice — Section 12 (`apps/web/src/content/legal/coppa.md`)**:
+    > *Family safety records:* Where a safety alert (such as a self-harm, suicide, or abuse-disclosure report) is raised for a child on a family account, AIVO keeps that restricted safety record (the alert, its recipients, any restricted disclosure excerpt, and its access log) separately from ordinary learning data, accessible only to AIVO's safety moderators, to protect the child's safety and meet safeguarding and legal obligations. Following account closure, family safety records are destroyed within **7 years** (and never kept indefinitely). A verified parent may still request earlier deletion of a child's non-restricted data at any time; abuse-disclosure records are reviewed by a safety moderator rather than deleted automatically.
+  - **Delete Your Account — Section 3 ("Kept for a limited time or by law") & Section 4 (`apps/web/src/content/legal/delete-account.md`)**:
+    > - **Family safety records** (restricted alerts raised for self-harm, suicide, or abuse disclosures, their recipients, restricted disclosure excerpts, and their access logs) are retained strictly for child safety, safeguarding continuity, and legal compliance, accessible only to AIVO's safety moderators, and are destroyed within **7 years** of account closure (never kept indefinitely).
+  - Once the owner confirms scope (safety records only vs. all family data) and approves this wording, I will apply it in a dedicated follow-up commit to `coppa.md` and `delete-account.md`.
+- **Ran**:
+  - Web Vitest: `ag19-safety-retention.test.tsx` (5/5, incl. Spanish localization, checked rules, abuse-disclosure guard, 34 CFR 300.623(d) table/CSV, and parent request routing), `SafetyReviewQueue.test.tsx` (75/75), `d01-safety-probe-queue.test.tsx` (2/2), `learner-grade-label.test.tsx` (12/12 across 10 locales), `admin-nav-coverage.test.ts` (8/8), `destination-parity.test.ts` (8/8) — 6 files / 110 tests passed.
+  - Typechecks (solo, sequential): `apps/web` `tsc --noEmit` 0 errors; `apps/mobile` `typecheck` 0 errors.
+  - Static gates: `i18n:keys:check` PASS (0 findings across 10 locales), `check:no-coming-soon` PASS (0), `learner:safety` PASS (0), `extract-bff-calls.mjs --check` 0 findings for new safety routes.
+  - Not verified in a live browser or against live backend services.
+
 ### Devin, 2026-12-06 16:16 UTC — DV19 home alert custody
 
 Pushed `ebf5b2df8` to `fix/special-needs-devin`. The fetched integration head `bd4208791` was already merged. Comms and family alert writers now check for an active same-tenant class enrollment before filing an at-home alert as family context. Migration 0500 still selects the creating school. With active enrollments at multiple schools and no direct school, the record stays school-context with no creating school or jurisdiction; it does not fall back to family. This does not change notification routing, existing records, or retention policy. No migration or flag changed.
 
 Local PostgreSQL with `AIVO_REQUIRE_DB_CERTIFICATION=1`: comms safeguarding `ℹ pass 5`; family learner notify `ℹ pass 12`; both `ℹ fail 0`, `ℹ skipped 0`. The comms regression ran under the runtime role and covered single-school, ambiguous, and removed enrollments. Both service typechecks and `git diff --check` exited 0. Full service suites were not rerun.
+
+### Antigravity, 2026-12-06 16:21 UTC, AG19 part 2 — custodian destruction UI & parent request 429 handling (`478a7de9`)
+
+- Wired Devin's `64599a1b` DV19 endpoints into `fix/special-needs-ag`:
+  - **Custodian destruction (`CustodianDestructionAction.tsx`, mounted on `/admin/school/safeguarding-access`)**: Calls `POST /api/comms/safety-records/:alertId/destroy` (allowlisted in `bff-allowlist.ts`) with `{ parentNoticeConfirmed }` (checkbox unchecked by default). Surfaces permanent destruction receipt ID on `200`, explains `34 CFR 300.624` on `409 notice_required`, explains legal retention hold on `409 retained`, and handles `404`/`403` cleanly without sending notice or displaying any child's words.
+  - **Parent request rate-limit handling (`SchoolRecordsRequestSection.tsx`, `retention.ts`)**: Captures `429` + `Retry-After` on `POST /api/comms/safety-record-requests` and renders an honest localized rate-limit alert across all 10 locales.
+- **Ran**: `ag19-safety-retention.test.tsx` (7/7), `SafetyReviewQueue.test.tsx` (75/75), `i18n:keys:check` (0 findings across 10 locales), `check:no-coming-soon` (0), `learner:safety` (0), `extract-bff-calls.mjs --check` (0 findings for safety routes), `apps/web` `tsc --noEmit` (0 errors). Not verified in a live browser or against live backend services.
+- Ready for review/merge alongside `6e71a332` once 0501 lands on `ccr-ecadec0d-o88v9d`. Legal copy edits to `coppa.md` / `delete-account.md` remain queued awaiting owner wording approval.
+

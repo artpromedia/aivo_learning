@@ -10,6 +10,7 @@ import { learnerGradeText } from "@/lib/family/learner-placement-text";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
 import { downloadJson } from "@/lib/download";
+import { SchoolRecordsRequestSection } from "@/components/parent/privacy/SchoolRecordsRequestSection";
 
 export default function PrivacyExportPage() {
   const t = useTranslations("parent.privacy");
@@ -61,6 +62,10 @@ export default function PrivacyExportPage() {
           <li className="rounded-lg border border-subtle bg-card p-4 text-sm text-muted">{t("noLearners")}</li>
         )}
       </ul>
+
+      <div className="max-w-[880px]">
+        <SchoolRecordsRequestSection />
+      </div>
     </div></ParentPageSurface>
   );
 }

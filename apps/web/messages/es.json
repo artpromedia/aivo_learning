@@ -7362,6 +7362,20 @@
           "substance_use": "Alcohol, tabaco y drogas",
           "personal_safety_abuse_prevention": "Seguridad personal"
         }
+      },
+      "schoolRecordsRequest": {
+        "title": "Solicitudes de registros escolares",
+        "body": "Si su hijo usa AIVO a través de una escuela, la escuela custodia los registros educativos y de seguridad. Envíe una solicitud al responsable de registros escolares para consultar o destruir registros.",
+        "chooseLearner": "Seleccionar estudiante",
+        "requestView": "Solicitar consulta de registros escolares",
+        "requestDestroy": "Solicitar destrucción de registros escolares",
+        "sending": "Enviando solicitud…",
+        "queuedViewTitle": "Solicitud de consulta enviada al responsable de registros",
+        "queuedDestroyTitle": "Solicitud de destrucción enviada al responsable de registros",
+        "queuedNeutralNote": "El responsable de registros de la escuela revisará esta solicitud como custodio. Enviar una solicitud no confirma la existencia de ningún registro.",
+        "custodianUnavailable": "Actualmente no hay un responsable de registros escolares designado en AIVO para este estudiante. Comuníquese directamente con la escuela.",
+        "error": "No se pudo enviar la solicitud a la escuela. Inténtelo de nuevo o comuníquese directamente con la escuela.",
+        "rateLimited": "Se han enviado demasiadas solicitudes de registros escolares recientemente. Espere e inténtelo más tarde."
       }
     },
     "recommendations": {
@@ -19698,7 +19712,8 @@
       "continuity": "Continuidad",
       "complianceHub": "Cumplimiento normativo",
       "wholeLearnerContent": "Contenido de salud y SEL",
-      "facilitators": "Facilitadores"
+      "facilitators": "Facilitadores",
+      "safeguardingAccess": "Lista de acceso de protección"
     },
     "overview": {
       "activeLearners": "Estudiantes activos",
@@ -21840,6 +21855,40 @@
         "dpia_required": "Tu región exige tener archivada una evaluación de impacto de protección de datos.",
         "version_conflict": "Alguien cambió la política mientras tanto. Vuelve a cargar e inténtalo de nuevo."
       }
+    },
+    "safeguardingAccess": {
+      "title": "Lista de acceso de protección",
+      "lede": "Nombres y cargos actuales del personal escolar autorizado a acceder a registros de protección con datos personales.",
+      "downloadCsv": "Descargar CSV",
+      "printList": "Imprimir lista",
+      "citationHeading": "Lista de acceso para inspección pública",
+      "citationBody": "Mantenida para inspección pública del personal autorizado a acceder a registros educativos y de protección con datos personales según",
+      "tableLabel": "Personal de protección autorizado",
+      "colName": "Nombre",
+      "colPosition": "Cargo",
+      "emptyTitle": "No hay contactos de protección activos",
+      "emptyBody": "Actualmente no hay personal escolar activo designado como contacto de protección para esta escuela.",
+      "positions": {
+        "designated_reporter": "Informante designado",
+        "counselor": "Consejero escolar",
+        "school_nurse": "Enfermero/a escolar",
+        "records_officer": "Responsable de registros"
+      }
+    },
+    "custodianDestroy": {
+      "title": "Instrucción de destrucción del responsable de registros",
+      "body": "Solo un responsable de registros activo y no revocado de la escuela que creó el registro de seguridad puede ordenar su destrucción. Esta acción no envía avisos a los padres ni muestra palabras del menor.",
+      "alertIdLabel": "ID de alerta del registro de seguridad",
+      "alertIdPlaceholder": "Ingrese el UUID de la alerta",
+      "noticeCheckbox": "Confirmo que se ha entregado el aviso a los padres cuando corresponde según 34 CFR 300.624",
+      "submit": "Ordenar destrucción",
+      "submitting": "Enviando instrucción de destrucción…",
+      "destroyedTitle": "Registro de seguridad destruido por instrucción del custodio",
+      "receiptId": "ID de recibo de destrucción: {id}",
+      "noticeRequired": "Destrucción bloqueada: debe confirmar el aviso a los padres antes de destruir este registro (34 CFR 300.624).",
+      "retained": "Destrucción bloqueada: este registro sigue dentro de su plazo legal de conservación, no tiene regla o espera su evento desencadenante.",
+      "notFoundOrDenied": "No se encontró ningún registro de seguridad accesible bajo su autoridad de responsable de registros escolares.",
+      "error": "No se pudo ejecutar la instrucción de destrucción. Inténtelo de nuevo."
     }
   },
   "mobile": {
@@ -29127,7 +29176,20 @@
     "ftcVal": "Alineado",
     "guardrailsSub": "Cada capa se aplica antes de que un solo token llegue a un estudiante. Toca para configurar.",
     "guardrailsTitle": "Salvaguardas de IA orientada a la infancia",
-    "retention": "Inmutable, a prueba de manipulaciones, conservado durante 7 años. Cada acceso al registro de un menor se registra para FERPA.",
+    "retention": {
+      "unruledTitle": "Conservado: aún no hay regla para este lugar",
+      "unruledBody": "Solo pueden leerlo los contactos de protección designados. Nunca se elimina automáticamente.",
+      "ruledTitle": "Regla de conservación",
+      "retainUntil": "Conservar hasta el {date}",
+      "deleteDue": "Destrucción programada antes del {date}",
+      "custodianDecides": "El custodio decide la destrucción; nunca se elimina automáticamente",
+      "pendingEventDate": "El plazo de conservación comienza cuando ocurre el evento correspondiente",
+      "custodianLabel": "Custodio: {custodian}",
+      "custodians": {
+        "records_officer": "Responsable de registros escolares",
+        "safety_moderator": "Moderador de seguridad de AIVO"
+      }
+    },
     "review": {
       "clear": "Resolver",
       "crisis": "Crisis",
