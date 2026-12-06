@@ -27388,7 +27388,7 @@
         "receiptLabel": "Enregistré",
         "done": "Terminé",
         "planTypeLabel": "Type de plan",
-        "noSchoolForPlan": "Cet élève n’est rattaché à aucune école. Les plans IEP, 504 et MTSS nécessitent une école ; les parents enregistrent les aménagements dans le profil de soutien."
+        "noSchoolForPlan": "Cet apprenant n’est rattaché à aucune école. Les plans IEP, 504 et MTSS nécessitent une école ; les parents enregistrent les aménagements dans le profil de soutien."
       }
     },
     "livingCanonical": {
@@ -27693,7 +27693,7 @@
           "cancel": "Annuler",
           "appliedBadge": "Appliqué dans les leçons : {support}",
           "suggestedBadge": "Suggéré : confirmer pour appliquer — {support}",
-          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’élève qu’après confirmation du référent.",
+          "suggestedBannerBody": "Les réglages suggérés ne s’appliquent aux leçons de l’apprenant qu’après confirmation du référent.",
           "declinedBadge": "Refusé — soutien manuel en classe",
           "agentCheckedBadge": "Vérifié par agent",
           "confirmAction": "Confirmer",
@@ -27735,7 +27735,7 @@
         },
         "transition": {
           "title": "Plan de transition",
-          "learnerVoiceLabel": "Paroles de l’élève (textuelles — lecture seule)",
+          "learnerVoiceLabel": "Paroles de l’apprenant (textuelles — lecture seule)",
           "postsecondaryLabel": "Objectifs postsecondaires",
           "addGoal": "+ Ajouter un objectif postsecondaire",
           "areaLabel": "Domaine (ex. études, emploi)",
@@ -28609,7 +28609,7 @@
       "breaks": "Pauses planifiées",
       "movement_breaks": "Pauses actives",
       "switch_access": "Accès par contacteur",
-      "aac": "Communication CAA",
+      "aac": "Communication AAC",
       "keyboard_input": "Saisie au clavier",
       "scribe": "Secrétaire de rédaction",
       "alternative_response": "Réponse alternative",

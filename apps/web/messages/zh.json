@@ -27693,13 +27693,13 @@
           "cancel": "取消",
           "appliedBadge": "已在课程中应用：{support}",
           "suggestedBadge": "建议：确认后应用 — {support}",
-          "suggestedBannerBody": "建议的课程设置在个案管理员确认之前不会应用到学习者的课程中。",
+          "suggestedBannerBody": "建议的课程设置在个案管理者确认之前不会应用到学习者的课程中。",
           "declinedBadge": "已拒绝 — 课堂人工支持",
           "agentCheckedBadge": "智能体核验",
           "confirmAction": "确认",
           "declineAction": "拒绝",
           "confirmSaving": "正在保存…",
-          "confirmError": "无法保存决定。只有指定的个案管理员可以确认或拒绝 IEP 或 504 课程设置。"
+          "confirmError": "无法保存决定。只有指定的个案管理者可以确认或拒绝 IEP 或 504 课程设置。"
         },
         "services": {
           "empty": "尚未规定支持服务",

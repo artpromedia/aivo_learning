@@ -27735,7 +27735,7 @@
         },
         "transition": {
           "title": "전환 계획",
-          "learnerVoiceLabel": "학생 본인의 말(원문 그대로 — 읽기 전용)",
+          "learnerVoiceLabel": "학습자 본인의 말(원문 그대로 — 읽기 전용)",
           "postsecondaryLabel": "졸업 후 목표",
           "addGoal": "+ 졸업 후 목표 추가",
           "areaLabel": "영역(예: 진학, 취업)",

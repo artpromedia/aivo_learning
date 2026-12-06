@@ -820,6 +820,10 @@
           "minCases": 4
         },
         {
+          "file": "src/routes/__tests__/accommodation-confirmations.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "src/routes/__tests__/activation-authority.test.ts",
           "minCases": 8
         },
@@ -958,6 +962,10 @@
         {
           "file": "src/routes/__tests__/notices.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "src/routes/__tests__/objective-links.test.ts",
+          "minCases": 1
         },
         {
           "file": "src/routes/__tests__/observations-atomic.test.ts",
