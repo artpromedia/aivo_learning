@@ -568,6 +568,81 @@ describe("generated lesson workspaces mounted through native StepActivity", () =
     expect(board.getByTestId("cell-A1").props.accessibilityLabel).toBe("A1, Piece");
   });
 
+  // fireEvent.press is a finger: it reaches only a touch handler, never the
+  // accessibility action. Mobile E2E run 47560151551 stalled on a generated
+  // "mark" step because Send was a ScanTarget around Text, which answered
+  // scanning and screen readers but not a tap.
+  it("answers a finger on every Studio control, by contract id", async () => {
+    const step = { ...stepFor("mark"), hintCount: 1 } as ClientStep;
+    const props = baseProps(step, { onStuck: jest.fn(async () => null) });
+    const screen = render(<StepActivity {...props} />);
+    fireEvent.press(screen.getByTestId("studio-send"));
+    expect(answerMock(props)).not.toHaveBeenCalled();
+    fireEvent.press(screen.getByTestId("studio-hint"));
+    expect(props.onStuck).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByTestId("studio-option-1"));
+    expect(screen.getByTestId("studio-option-1").props.accessibilityState.selected).toBe(true);
+    expect(screen.getByTestId("studio-option-0").props.accessibilityState.selected).toBe(false);
+    await React.act(async () => { fireEvent.press(screen.getByTestId("studio-send")); });
+    await waitFor(() => expect(answerMock(props)).toHaveBeenCalledTimes(1));
+    expect(answerMock(props)).toHaveBeenCalledWith({}, "tap", { studio: expect.objectContaining({ response: { action: "mark", selectedIds: ["option:1"] } }) });
+    screen.unmount();
+
+    const order = baseProps(stepFor("order"));
+    const ordered = render(<StepActivity {...order} />);
+    fireEvent.press(ordered.getByTestId("studio-tile-1"));
+    expect(ordered.queryByTestId("studio-tile-1")).toBeNull();
+    fireEvent.press(ordered.getByTestId("studio-tile-0"));
+    await React.act(async () => { fireEvent.press(ordered.getByTestId("studio-send")); });
+    await waitFor(() => expect(answerMock(order)).toHaveBeenCalledTimes(1));
+    expect(answerMock(order)).toHaveBeenCalledWith({}, "tap", { studio: expect.objectContaining({ response: { action: "order", orderedIds: ["item:1", "item:0"] } }) });
+    ordered.unmount();
+  });
+
+  it("answers a finger on the Studio conflict and changed-step controls", async () => {
+    const props = baseProps(stepFor("mark"));
+    props.generatedTask!.saveDraft = jest.fn(async () => ({ kind: "conflict" as const }));
+    const view = render(<StepActivity {...props} />);
+    fireEvent.press(screen.getByTestId("studio-option-0"));
+    await waitFor(() => expect(screen.getByText("This draft changed. Choose which work to keep.")).toBeTruthy());
+    const savedStudio = { taskId: "generated-mark", version: 1, revision: 7,
+      response: { action: "mark" as const, selectedIds: ["option:1"] } };
+    view.rerender(<StepActivity {...props} generatedTask={{ ...props.generatedTask!, revision: 7, savedStudio }} />);
+    fireEvent.press(screen.getByTestId("studio-use-saved"));
+    await waitFor(() => expect(screen.queryByText("This draft changed. Choose which work to keep.")).toBeNull());
+    expect(screen.getByTestId("studio-option-1").props.accessibilityState.selected).toBe(true);
+    view.unmount();
+
+    const changed = baseProps(stepFor("mark"));
+    const oldWork = { contractVersion: "learner-work/v1", disposition: "response", responseMode: "tap",
+      parts: [{ kind: "selection", id: "old", surfaceId: "step-mark:work", ids: ["option:0"] }], stimulus: null } as const;
+    const stale = render(<StepActivity {...changed} generatedTask={{ ...changed.generatedTask!, conflict: true, revision: 7, work: oldWork as never }} />);
+    fireEvent.press(stale.getByTestId("studio-exit"));
+    expect(changed.onExit).toHaveBeenCalledTimes(1);
+    fireEvent.press(stale.getByTestId("studio-start-fresh"));
+    expect(stale.getByTestId("generated-studio-workspace-native")).toBeTruthy();
+    expect(stale.getByTestId("studio-option-0").props.accessibilityState.selected).toBe(false);
+    stale.unmount();
+  });
+
+  it("answers a finger on every activity control, by contract id", async () => {
+    const step = activityStep("touched-actions", { skip: true });
+    const props = baseProps(step);
+    const screen = render(<StepActivity {...props} />);
+    expect(screen.getByTestId("activity-mode-type").props.accessibilityState.selected).toBe(true);
+    fireEvent.press(screen.getByTestId("activity-mode-tap"));
+    expect(screen.getByTestId("activity-mode-tap").props.accessibilityState.selected).toBe(true);
+    expect(screen.getByTestId("activity-mode-type").props.accessibilityState.selected).toBe(false);
+    await React.act(async () => { fireEvent.press(screen.getByTestId("activity-send")); });
+    await waitFor(() => expect(answerMock(props)).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("activity-skip").props.accessibilityState.disabled).toBe(false));
+    await React.act(async () => { fireEvent.press(screen.getByTestId("activity-skip")); });
+    await waitFor(() => expect(answerMock(props)).toHaveBeenCalledTimes(2));
+    fireEvent.press(screen.getByTestId("activity-exit"));
+    expect(props.onExit).toHaveBeenCalledTimes(1);
+    expect(bareStrings(screen.toJSON() as HostJson | HostJson[] | null)).toEqual([]);
+  });
+
   it("saves a Studio edit once, includes changes of input mode, and submits the acknowledged revision", async () => {
     jest.useFakeTimers();
     const step = stepFor("mark");
