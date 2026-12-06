@@ -30,6 +30,7 @@ import {
   learnerObservedStateCheckpoints,
   learnerSkillMastery,
   learners,
+  lessonSessions,
   learningSupportCases,
   mainBrainFindings,
   notificationTasks,
@@ -159,6 +160,7 @@ describeDb("Main Brain closed loop (Postgres)", () => {
       profileRecommendationSnapshots,
       profileRecommendationsV2,
       adaptiveMasteryEvidence,
+      lessonSessions,
       learnerSkillMastery,
       learnerAdaptiveProfiles,
       brainStates,
@@ -201,7 +203,18 @@ describeDb("Main Brain closed loop (Postgres)", () => {
         confidence: 0.8,
       },
     }));
-    const gen = await app.inject({
+    const sessions = [randomUUID(), randomUUID()];
+    await db.insert(lessonSessions).values(sessions.map((id, index) => ({
+      id, tenantId, learnerId, tutorSku: "synthetic-math", subject: "math",
+      status: index === 0 ? "COMPLETED" as const : "STARTED" as const,
+      completedAt: index === 0 ? new Date() : null,
+    })));
+    await db.insert(adaptiveMasteryEvidence).values(signals.map((signal, index) => ({
+      tenantId, learnerId, lessonSessionId: sessions[index % 2]!, subjectKey: "math",
+      skillId: signal.metadata.skillId, supportLevel: 0, attempted: 4, correct: 4,
+      outcome: "mastered_independent",
+    })));
+    const generate = () => app.inject({
       method: "POST",
       url: "/api/recommendations/candidates",
       headers: { ...serviceHeaders, "x-tenant-id": tenantId },
@@ -211,6 +224,12 @@ describeDb("Main Brain closed loop (Postgres)", () => {
         currentProfile: { gradeBand: "4", deliveryLevels: { math: "2" }, deliveryLevel: "2" },
       },
     });
+    const beforeSecondCompletion = await generate();
+    expect(beforeSecondCompletion.statusCode).toBe(200);
+    expect(beforeSecondCompletion.json().recommendations).toEqual([]);
+    await db.update(lessonSessions).set({ status: "COMPLETED", completedAt: new Date() })
+      .where(eq(lessonSessions.id, sessions[1]!));
+    const gen = await generate();
     expect(gen.statusCode).toBe(200);
     const upward = (gen.json() as { recommendations: Array<Record<string, unknown>> })
       .recommendations.find((r) => r.type === "delivery_level_change");
