@@ -450,6 +450,10 @@ describe("WS7 §5 D4 generated-video clip contract, gates, reserve cache, budget
     expect(plan.insertedClipIds).toEqual([spec.clipId]);
     expect(plan.segments[1]!.kind).toBe("generated_clip");
     expect(plan.segments[0]!.kind).toBe("slideshow_frame");
+    expect(plan.segments.filter((segment) => segment.sceneId === targetScene.id)).toMatchObject([
+      { kind: "generated_clip", durationMs: 5000 },
+      { kind: "slideshow_frame", durationMs: 1000 },
+    ]);
 
     // Rejects unverified clip -> slideshow-only fallback
     const unverifiedClip: ApprovedGeneratedClip = {

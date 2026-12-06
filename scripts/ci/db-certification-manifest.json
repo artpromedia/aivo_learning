@@ -2006,10 +2006,16 @@
           "minCases": 4
         },
         {
+          "file": "tests/lesson-video-clips.integration.test.ts",
+          "shard": 1,
+          "tools": ["ffmpeg", "openssl"],
+          "minCases": 5
+        },
+        {
           "file": "tests/pv-media.integration.test.ts",
           "shard": 1,
           "tools": ["ffmpeg"],
-          "minCases": 8
+          "minCases": 11
         },
         {
           "file": "tests/pv-oversight.integration.test.ts",

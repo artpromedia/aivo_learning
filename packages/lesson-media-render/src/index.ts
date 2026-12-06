@@ -3,6 +3,7 @@ export * from "./layout.js";
 export * from "./process.js";
 export * from "./timeline.js";
 export * from "./qc.js";
+export * from "./c2pa.js";
 export * from "./narration-provider.js";
 export * from "./generated-clips.js";
 export * from "./render.js";

@@ -44,6 +44,7 @@ import { applyExpandedExplanationExposure, shellOf } from "./lesson-shell.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { learningRouteLog } from "../lib/route-log.js";
 import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
+import { isVideoRendition, reportContainsGeneratedClips, videoModelKilled } from "../services/lesson-video-clip-policy.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 /** Media caching: private, bounded (re-authorised at least every 5 minutes). */
@@ -220,8 +221,11 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
     if (asset.contentScope !== "global" && asset.contentScope !== `tenant:${access.tenantId}`) {
       return reply.code(404).send({ error: "not_found" });
     }
-    const [job] = await db.select({ status: lessonExplainerRenderJobs.status }).from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.id, rendition.jobId));
+    const [job] = await db.select({ status: lessonExplainerRenderJobs.status, qcReport: lessonExplainerRenderJobs.qcReport }).from(lessonExplainerRenderJobs).where(eq(lessonExplainerRenderJobs.id, rendition.jobId));
     if (!job || job.status !== "ready") return reply.code(410).send({ error: "rendition_retired", code: "rendition_retired" });
+    if (isVideoRendition(rendition.kind) && videoModelKilled() && reportContainsGeneratedClips(job.qcReport)) {
+      return reply.code(410).send({ error: "rendition_retired", code: "rendition_retired" });
+    }
     // The asset must be bound to THIS session (quick assignment or a ready request).
     const [quick] = await db
       .select({ id: lessonSessionExplainers.id })

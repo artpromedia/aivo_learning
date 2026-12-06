@@ -36,6 +36,7 @@ import {
   lessonSessionExplanationRequests,
 } from "@aivo/db";
 import { PLATFORM_NARRATION_LANGUAGES, RENDERER_VERSION, RENDER_LANGUAGES } from "@aivo/lesson-media-render";
+import { reportContainsGeneratedClips } from "./lesson-video-clip-policy.js";
 
 export const RENDITION_SET = "standard-v1" as const;
 
@@ -460,6 +461,7 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
     durationMs: number | null;
     queuedAt: Date | null;
     startedAt: Date | null;
+    containsGeneratedClips: boolean;
   } | null;
   renditions: Array<typeof lessonExplainerRenditions.$inferSelect>;
 }> {
@@ -473,6 +475,7 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
       durationMs: lessonExplainerAssets.durationMs,
       queuedAt: lessonExplainerRenderJobs.queuedAt,
       startedAt: lessonExplainerRenderJobs.startedAt,
+      qcReport: lessonExplainerRenderJobs.qcReport,
     })
     .from(lessonExplainerRenderJobs)
     .leftJoin(lessonExplainerAssets, eq(lessonExplainerAssets.id, lessonExplainerRenderJobs.assetId))
@@ -495,6 +498,7 @@ export async function renderStateForAsset(db: any, assetId: string): Promise<{
       durationMs: job.durationMs ?? null,
       queuedAt: job.queuedAt ?? null,
       startedAt: job.startedAt ?? null,
+      containsGeneratedClips: reportContainsGeneratedClips(job.qcReport),
     },
     renditions,
   };

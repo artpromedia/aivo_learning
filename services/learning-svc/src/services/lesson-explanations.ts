@@ -42,6 +42,7 @@ import { effectiveReviewStatus } from "./content-review/status.js";
 import { stableDigest } from "../lib/learning-experience.js";
 import { lessonExplainerMode, safeExplainerProfile } from "./lesson-explainer.js";
 import { readVerifiedOverviewExtension } from "./lesson-overview-extensions.js";
+import { isVideoRendition, videoModelKilled } from "./lesson-video-clip-policy.js";
 import {
   renderAttemptLimit,
   renderRetryDelayMs,
@@ -140,6 +141,13 @@ export async function mediaForAsset(
         : {}),
     };
   }
+  const containsGeneratedClips = state.job.containsGeneratedClips;
+  if (containsGeneratedClips && videoModelKilled(env)) {
+    return {
+      render: { status: "not_requested", pending: false, reasonCode: "video_model_kill_switch", narration: null },
+      playbackMode: "storyboard_client_tts",
+    };
+  }
   const media: ExplainerRendition[] = state.renditions
     .filter((r) => !r.expiresAt || new Date(r.expiresAt).getTime() > nowMs)
     .map((r) => ({
@@ -153,6 +161,7 @@ export async function mediaForAsset(
       contentType: r.contentType,
       ...(r.durationMs ? { durationMs: r.durationMs } : {}),
       language: r.language,
+      containsGeneratedClips: isVideoRendition(r.kind) && containsGeneratedClips,
     }));
   return media.length > 0
     ? { render: { status: "ready", pending: false, narration: "synthetic_voice" }, media, playbackMode: "encoded_video" }

@@ -24,6 +24,9 @@ import { auditPaletteContrast } from "./palette.js";
 import { runProcess } from "./process.js";
 import { timelineCues, type RenderTimeline } from "./timeline.js";
 import type { RenderArtifact, RenderableScript, RenderOptions } from "./render.js";
+import type { ClipCompositionPlan } from "./generated-clips.js";
+
+export { checkClipPhotosensitivity, type ClipPhotosensitivityCheck, type ClipPhotosensitivityOptions } from "./photosensitivity.js";
 
 export type QcCheckName =
   | "container"
@@ -48,6 +51,9 @@ export interface QualityReport {
   passed: boolean;
   narrationProvider: string;
   narrationFallbackReason?: NarrationFallbackReason;
+  c2paManifestDigest?: string;
+  c2paRenditionManifestDigests?: { mp4: string; low_data_mp4: string };
+  clipComposition?: Pick<ClipCompositionPlan, "requestedMode" | "effectiveMode" | "insertedClipIds" | "rejectedClipIds">;
   checks: QcCheck[];
   measurements: {
     speechSegments: number;

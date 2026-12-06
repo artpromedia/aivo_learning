@@ -61,6 +61,15 @@ RUN echo "Building explainer render worker at commit ${GIT_COMMIT}"
 RUN pnpm turbo build --filter="@aivo/learning-svc..."
 RUN pnpm deploy --filter="@aivo/learning-svc" --prod --legacy /deploy
 
+# The render-worker images are built on Linux amd64. Install only the pinned
+# executable, leaving the upstream archive and development signing fixtures out.
+FROM ubuntu:24.04 AS c2pa-tool
+ADD --checksum=sha256:af5494722fc8c3f239980f36ceb3acf496d1481850d356a4bb34777b33b08043 https://github.com/contentauth/c2patool/releases/download/v0.29.0/v0.29.0-x86_64-unknown-linux-gnu.tar.gz /tmp/c2patool.tar.gz
+RUN test "$(dpkg --print-architecture)" = amd64 \
+    && tar -xzOf /tmp/c2patool.tar.gz c2patool/c2patool > /usr/local/bin/c2patool \
+    && chmod 755 /usr/local/bin/c2patool \
+    && test "$(c2patool --version)" = 'c2patool 0.29.0'
+
 # ---- Stage 2: runtime ----------------------------------------------------------
 FROM ubuntu:24.04 AS runner
 
@@ -79,6 +88,7 @@ RUN n=0; \
 
 # Node runtime from the official image (glibc build; Ubuntu 24.04's glibc is newer).
 COPY --from=node:22-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=c2pa-tool /usr/local/bin/c2patool /usr/local/bin/c2patool
 
 RUN groupadd -g 1001 nodejs && useradd -u 1001 -g nodejs -m -s /usr/sbin/nologin nodejs
 

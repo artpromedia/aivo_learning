@@ -62,8 +62,10 @@ function approvedClip() {
   };
 }
 
-test("a request for the unavailable generated-clip mode resolves to deterministic video", () => {
-  assert.equal(lessonExplainerMode({ AIVO_LESSON_EXPLAINER_MODE: "deterministic_plus_generated_clips" }), "deterministic_video");
+test("generated-clip mode resolves to deterministic video while aivo-video is held", () => {
+  const env = { AIVO_LESSON_EXPLAINER_MODE: "deterministic_plus_generated_clips" };
+  assert.equal(lessonExplainerMode(env), "deterministic_plus_generated_clips");
+  assert.equal(lessonExplainerMode({ ...env, AIVO_MODEL_KILL_SWITCH: "aivo-video" }), "deterministic_video");
 });
 
 test("separate producers share one durable clip and tenant-private clips stay scoped", { skip: SKIP }, async () => {

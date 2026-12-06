@@ -76,6 +76,7 @@ import {
 } from "../lib/metrics.js";
 import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
 import { isTenantFlagEnabled, resolveLearningTenantFlags } from "../lib/tenant-flags.js";
+import { videoModelKilled } from "./lesson-video-clip-policy.js";
 
 export const LESSON_EXPLAINER_MODE_ENV = "AIVO_LESSON_EXPLAINER_MODE";
 export const LESSON_EXPLAINER_KILL_ENV = "AIVO_KILL_LESSON_EXPLAINERS";
@@ -87,13 +88,13 @@ let loggedGeneratedClipModeFallback = false;
 
 export function lessonExplainerMode(env: EnvSource = process.env): ExplainerMode {
   const raw = String(env[LESSON_EXPLAINER_MODE_ENV] ?? "").trim().toLowerCase();
-  if (raw === "deterministic_plus_generated_clips" && !IMPLEMENTED_EXPLAINER_MODES.includes(raw)) {
+  if (raw === "deterministic_plus_generated_clips" && (!IMPLEMENTED_EXPLAINER_MODES.includes(raw) || videoModelKilled(env))) {
     if (!loggedGeneratedClipModeFallback) {
       loggedGeneratedClipModeFallback = true;
       modeLogger.warn({
         requestedMode: raw,
         effectiveMode: "deterministic_video",
-        reason: "generated_clip_pipeline_unavailable",
+        reason: videoModelKilled(env) ? "video_model_kill_switch" : "generated_clip_pipeline_unavailable",
       }, "Explainer mode fell back to deterministic video");
     }
     return "deterministic_video";

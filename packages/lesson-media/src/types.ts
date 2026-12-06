@@ -376,6 +376,7 @@ export const IMPLEMENTED_EXPLAINER_MODES: readonly ExplainerMode[] = [
   "off",
   "storyboard_only",
   "deterministic_video",
+  "deterministic_plus_generated_clips",
 ];
 
 // ---------------------------------------------------------------------------

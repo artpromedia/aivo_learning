@@ -737,27 +737,29 @@ export function composeSlideshowWithApprovedClips(args: {
   }
 
   const insertedClipIds: string[] = [];
-  const segments: ComposedSceneSegment[] = args.scenes.map(({ scene, durationMs, slideshowFramePath }) => {
+  const segments: ComposedSceneSegment[] = args.scenes.flatMap(({ scene, durationMs, slideshowFramePath }) => {
     const clip = eligibleByScene.get(scene.id);
-    if (!clip) {
-      return {
-        sceneId: scene.id,
-        kind: "slideshow_frame",
-        durationMs,
-        slideshowFramePath,
-      };
+    const slideshow: ComposedSceneSegment = { sceneId: scene.id, kind: "slideshow_frame", durationMs, slideshowFramePath };
+    if (!clip) return [slideshow];
+    const clipDurationMs = Math.min(5000, clip.durationMs);
+    if (!Number.isFinite(clipDurationMs) || clipDurationMs <= 0 || durationMs - clipDurationMs < 1000 / 15) {
+      rejectedClipIds.push({ clipId: clip.spec.clipId, reason: "no_slideshow_time" });
+      return [slideshow];
     }
     insertedClipIds.push(clip.spec.clipId);
     const receiptDigest = `sha256:${createHash("sha256").update(JSON.stringify(clip.gateReceipt)).digest("hex")}`;
-    return {
-      sceneId: scene.id,
-      kind: "generated_clip",
-      durationMs,
-      slideshowFramePath,
-      clipId: clip.spec.clipId,
-      clipVideoPath: clip.videoPath,
-      gateReceiptChecksum: receiptDigest,
-    };
+    return [
+      {
+        sceneId: scene.id,
+        kind: "generated_clip",
+        durationMs: clipDurationMs,
+        slideshowFramePath,
+        clipId: clip.spec.clipId,
+        clipVideoPath: clip.videoPath,
+        gateReceiptChecksum: receiptDigest,
+      },
+      { ...slideshow, durationMs: durationMs - clipDurationMs },
+    ];
   });
 
   return {
