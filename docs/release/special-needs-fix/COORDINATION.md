@@ -1258,7 +1258,7 @@ export type AccessSupportFloor = Partial<Record<AccessSupportBooleanField, true>
 
 A change in someone else's paths is a request in the handoff log, naming the owner.
 
-Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's.
+Two paths the table does not name, settled in Phase 0: `packages/content-pack/src/index.ts`, `authoring.ts` and `client.ts` are edited by the lead, and only to export names from `types.ts` and `validate-floor.ts`; `scripts/special-needs/**` is the lead's. A third, settled in wave 1: `packages/ui-state-contracts/**` has no owner; the lead edits it only to keep a fixture in step with a contract the lead owns (CC12 follow-up).
 
 ## Decisions
 
@@ -1291,7 +1291,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | Task | Findings | Owner | Wave | Depends on | Status | Commit |
 | --- | --- | --- | --- | --- | --- | --- |
 | CC0 | contracts, board | Claude Code | 0 | - | done | `f6b495a2` |
-| CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | the CC1 commit (SHA with the next board update) |
+| CC1 | CT4 | Claude Code | 1 | CC0, D4 | done | `e6163791` |
 | CC2 | CS1, CS3, CS7 (learning-svc) | Claude Code | 1 | CC0 | todo | |
 | CC3 | HC1 | Claude Code | 1 | D11 | todo | |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | todo | |
@@ -1525,5 +1525,14 @@ For Devin (DV5):
 - `PlanResponse` now carries `unavailable` (it extends `SessionPlan`).
 For Antigravity: when a plan or a 409 carries `unavailable`, show its `message` on the adult surface (teacher, parent, therapist). Never show it, or a level name, to the learner.
 For Codex (CX4): the runtime serves a NON_VERBAL or PRE_SYMBOLIC variant only when it declares `authoredBy: "human"` or `"generated_reviewed"`. A variant you do not rewrite stays `template` and is not served.
+Requests: none.
+Open questions: none.
+
+### Claude Code, 2026-12-06 00:40 UTC, wave 1 / CC12 follow-up
+Commits: `e6163791` is CC1 (its row now carries the SHA). The CC12 follow-up commit, `fix(special-needs): the homework safety fixture carries the version 2 reply (CC12 follow-up)`, adds this entry.
+- **CC12 missed one test.** `services/tutor-svc/tests/ix03-contract-answer-withholding.test.ts` compares the served homework safety reply to `FIXTURE_HOMEWORK_HELP_SAFETY_REPLY` in `packages/ui-state-contracts/src/payloads.ts`, which still held the version 1 reply. My CC12 run covered ten tutor-svc files and not this one; the full suite found it. The fixture now holds the version 2 English distress reply (the reply for "I'm scared, nobody likes me"), and `packages/ui-state-contracts/src/__tests__/safety-reply-twin.test.ts` keeps it equal to `replies.en.distress` in `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json`.
+Ran: `packages/ui-state-contracts` tests, 57 passed. tutor-svc full suite with this fix in place: `ix03-contract-answer-withholding.test.ts` passes (see the CC1 entry for the totals).
+Relied on: nothing outside this commit.
+For Devin: nothing to change for ix03. The CC12 item in `tests/homework-governed-safety.test.ts` and the CC1 item in `tests/tutor-session-route.test.ts` remain yours.
 Requests: none.
 Open questions: none.
