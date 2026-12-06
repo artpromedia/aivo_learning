@@ -39,6 +39,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { tenants } from "./tenants.js";
 import { learners } from "./learners.js";
+import { schools } from "./schools.js";
 import { users } from "./users.js";
 
 export const learnerAdultAlerts = pgTable(
@@ -81,11 +82,29 @@ export const learnerAdultAlerts = pgTable(
     keepUntil: timestamp("keep_until", { withTimezone: true }),
     /** Destroyed by this, by `aivo_destroy_safety_alert(id, 'retention_rule', null, null)`. Never set for an abuse disclosure. */
     deleteDueAt: timestamp("delete_due_at", { withTimezone: true }),
+    // Custody and retention events (migration 0500).
+    /**
+     * The school that created a school record, set when it is raised (from
+     * the learner's school or their one active classroom enrollment) and
+     * never changed. Only that school's records officer instructs its
+     * destruction. Null for a family record, or when the school is unknown.
+     */
+    schoolId: uuid("school_id"),
+    /** When the learner stopped attending `schoolId`; set and cleared by the database only. */
+    servicesEndedAt: timestamp("services_ended_at", { withTimezone: true }),
+    /** When a family deletion request covering the learner was carried out; set only by `aivo_safety_record_account_closed`. */
+    accountClosedAt: timestamp("account_closed_at", { withTimezone: true }),
   },
   (t) => [
     uniqueIndex("learner_adult_alerts_request_key_uidx").on(t.tenantId, t.learnerId, t.requestKey),
     uniqueIndex("learner_adult_alerts_scope_uidx").on(t.id, t.tenantId, t.learnerId),
     index("learner_adult_alerts_learner_idx").on(t.tenantId, t.learnerId, t.raisedAt),
+    foreignKey({
+      name: "learner_adult_alerts_school_fk",
+      columns: [t.schoolId, t.tenantId],
+      foreignColumns: [schools.id, schools.tenantId],
+    }),
+    index("learner_adult_alerts_school_idx").on(t.tenantId, t.schoolId).where(sql`school_id IS NOT NULL`),
   ],
 );
 

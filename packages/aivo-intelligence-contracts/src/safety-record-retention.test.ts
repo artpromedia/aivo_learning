@@ -100,11 +100,16 @@ describe("resolveSafetyRetention fails closed", () => {
     ]);
   });
 
-  it("IDEA rules apply only to a learner served under IDEA", () => {
+  it("IDEA rules apply unless the learner is known not to be served under IDEA", () => {
     const d = resolveSafetyRetention(school({ servedUnderIdea: false }), table);
     expect(d.ruleIds).toEqual([FERPA.id]);
     expect(d.parentNoticeByCustodian).toBe(false);
-    expect(resolveSafetyRetention(school({ servedUnderIdea: null }), table).ruleIds).toEqual([FERPA.id]);
+    // Unknown keeps the IDEA duties: a school may serve a child under IDEA
+    // without keeping the IEP in AIVO.
+    const unknown = resolveSafetyRetention(school({ servedUnderIdea: null }), table);
+    expect(unknown.ruleIds).toEqual([FERPA.id, IDEA.id]);
+    expect(unknown.parentNoticeByCustodian).toBe(true);
+    expect(unknown.publishAccessList).toBe(true);
   });
 
   it("a state rule adds to the federal ones; the longest minimum and every limit are kept", () => {
@@ -132,8 +137,15 @@ describe("family accounts (COPPA)", () => {
     ...over,
   });
 
+  it("carries the owner's 7 years as a limit from account closure, with no floor, and is not yet checked", () => {
+    expect(COPPA.period).toEqual({ trigger: "account_closed", deleteWithinDays: 2557 });
+    expect(COPPA.check).toBeNull();
+    expect(resolveSafetyRetention(family())).toMatchObject({ status: "unruled", unruledReason: "no_checked_rule" });
+  });
+
   it("without the owner's timeframe the rule cannot apply", () => {
-    expect(resolveSafetyRetention(family(), [checked(COPPA)])).toMatchObject({
+    const unset = checked(COPPA, { period: { trigger: "account_closed", deleteWithinDays: null } });
+    expect(resolveSafetyRetention(family(), [unset])).toMatchObject({
       status: "unruled",
       unruledReason: "owner_timeframe_missing",
       automaticDestruction: false,

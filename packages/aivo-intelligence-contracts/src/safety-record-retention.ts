@@ -85,7 +85,7 @@ export interface SafetyRetentionRule {
   /** ISO 3166-1 alpha-2 ("US") or ISO 3166-2 ("US-IA"), upper case. */
   jurisdiction: string;
   serviceContext: SafetyServiceContext;
-  /** Applies only to a learner served under IDEA (an IEP). */
+  /** Applies to a learner served under IDEA (an IEP), or whose IDEA status is unknown. */
   ideaOnly?: boolean;
   /** Applies only to a learner younger than this (COPPA: 13). */
   underAge?: number;
@@ -174,9 +174,17 @@ export const SAFETY_RECORD_RETENTION_RULES: readonly SafetyRetentionRule[] = [
     serviceContext: "family",
     underAge: 13,
     custodianDecides: false,
-    // COPPA requires a written deletion timeframe and sets no number: the
-    // owner sets `deleteWithinDays` (and may change the trigger).
-    period: { trigger: "account_closed", deleteWithinDays: null },
+    // COPPA requires a written deletion timeframe and sets no number, so the
+    // owner sets it. Owner, 2026-12-06: "We keep family accounts deleted but
+    // data will be stored for 7years before being completely destroyed."
+    // Applied here to safety records as a limit: destroyed within 7 years
+    // (2557 days covers any two leap days) of the account closing. There is
+    // no keep-at-least floor, because a floor would also refuse a parent's
+    // request to delete the child's information. Before Codex checks this
+    // rule (CX13), the COPPA notice and the Delete Your Account page must
+    // state this timeframe and its purpose: today they promise erasure within
+    // 30 days and do not list safety records as kept.
+    period: { trigger: "account_closed", deleteWithinDays: 2557 },
     readers: ["safety_moderator"],
     automaticDestruction: true,
     parentNoticeByCustodian: false,
@@ -295,7 +303,12 @@ export interface SafetyRetentionQuery {
   /** From `normalizeJurisdiction` or `schoolJurisdiction`; null when unknown. */
   jurisdiction: string | null;
   serviceContext: SafetyServiceContext | null;
-  /** True when the learner is served under IDEA (an IEP); null when unknown. */
+  /**
+   * True when the learner is served under IDEA (an IEP); null when unknown.
+   * Unknown is treated as served: an IDEA rule's duties (parent notice, a
+   * published access list) still apply. Only `false` drops them, and the
+   * database stores `false` for no one yet (migration 0500).
+   */
   servedUnderIdea: boolean | null;
   /** Whole years; null when unknown. */
   learnerAge: number | null;
@@ -379,7 +392,7 @@ export function resolveSafetyRetention(
 
   const matching = usableSafetyRetentionRules(table)
     .filter((r) => places.includes(r.jurisdiction) && r.serviceContext === query.serviceContext)
-    .filter((r) => !r.ideaOnly || query.servedUnderIdea === true)
+    .filter((r) => !r.ideaOnly || query.servedUnderIdea !== false)
     .filter((r) => r.underAge === undefined || (query.learnerAge !== null && query.learnerAge < r.underAge))
     .sort((a, b) => a.jurisdiction.length - b.jurisdiction.length);
   if (matching.length === 0) return unruled(query, "no_checked_rule");
