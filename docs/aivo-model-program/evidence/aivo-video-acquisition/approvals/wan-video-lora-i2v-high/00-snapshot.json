@@ -1,6 +1,44 @@
 {
   "acquiredByOperator": "Ofem Ofem",
-  "approvalState": "metadata_unverified",
+  "approvalState": "license_reviewed",
+  "approvals": [
+    {
+      "decidedAt": "2026-12-06T17:12:52Z",
+      "fromState": "metadata_unverified",
+      "rationale": "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning @ 18bccf8884ec0a078eed79785eb4ef13ea16ce1e). The snapshot holds 2 files (1.2 GB); its weights are safetensors and the manifest contains no listed pickle-family or Python files. Offline verification checked safetensors headers with sockets disabled; it did not load the weights on a GPU. The acquisition verify result reported matching file hashes. The snapshot document is signed with the V4 receipt key. The video image signing and GPU qualification are still pending.",
+      "reviewKind": "security",
+      "reviewer": "Nnamdi Uzokwe",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:8f52ed196bbe7206c4962324b1bda9811b7b36514a785fd3ecdc4d868eb7f800",
+        "signature": "71195c9283ab3a0bda68589173c3cb1805804133b6961bbc14676d076b6b7933",
+        "signedAt": "2026-12-06T17:12:52Z",
+        "signer": "Nnamdi Uzokwe"
+      },
+      "snapshotId": "snap-24dd46f266eadb23",
+      "toState": "security_reviewed",
+      "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
+    },
+    {
+      "decidedAt": "2026-12-06T17:14:07Z",
+      "fromState": "security_reviewed",
+      "rationale": "I2V high-noise LightX2V LoRA (lightx2v/Wan2.2-Lightning). No standalone LICENSE file ships in this repository; the license role is satisfied by the FROZEN model card in this snapshot, which declares license: apache-2.0 (modelCardDigest sha256:eb04ff5845b0df508f8c87a29339e8e00fa8e3f890b53732a846f984b40e0e38; licenseTextDigest is null and honestly so). Review basis: the canonical SPDX Apache-2.0 text plus the frozen model card. Apache-2.0 permits commercial use and derivative works with attribution and NOTICE preservation, and imposes no field-of-use or naming restriction; reviewed for use in the US, UK and EU.",
+      "reviewKind": "legal",
+      "reviewer": "Patrick Ukata",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 4,
+        "payloadSha256": "sha256:df13c5de9a4bc7315c3332e7d54dba8799aee6f648e7bef198cff210aa89804a",
+        "signature": "45443cd414720ff489621460c1d7727823bdb5643689a35accb63715dde4491b",
+        "signedAt": "2026-12-06T17:14:07Z",
+        "signer": "Patrick Ukata"
+      },
+      "snapshotId": "snap-24dd46f266eadb23",
+      "toState": "license_reviewed",
+      "weightsDigest": "sha256:88bfe115427e4fc71029a4664a3ee4a56970077c79fdb615e3ef88184d28201c"
+    }
+  ],
   "candidateId": "wan-video-lora-i2v-high",
   "capturedAt": "2026-12-06T15:05:58Z",
   "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
