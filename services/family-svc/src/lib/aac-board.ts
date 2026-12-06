@@ -9,7 +9,9 @@
  */
 import { and, eq } from "drizzle-orm";
 import { aacVocabulary } from "@aivo/db";
+import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import {
+  CORE_VOCABULARY_REVIEW,
   resolveCoreVocabulary,
   resolveSymbolUrl,
   CORE_GRID_COLS,
@@ -24,14 +26,15 @@ function symbolBaseUrl(): string | null {
 }
 
 /**
- * Locales whose core set may be served before review. Defaults to none: a
- * non-English set stays off until the bilingual SLP signs (D5, D13).
+ * Locales whose unreviewed core set may be served. Empty unless the
+ * `aacUnreviewedCoreVocabulary` flag (default off) is on: a non-English set
+ * stays off until the bilingual SLP signs it (D5, D13).
  */
 function unreviewedLocalesEnabled(): string[] {
-  return (process.env.AAC_UNREVIEWED_CORE_LOCALES || "")
-    .split(",")
-    .map((l) => l.trim())
-    .filter(Boolean);
+  if (!resolveEnterpriseFlags().aacUnreviewedCoreVocabulary) return [];
+  return Object.entries(CORE_VOCABULARY_REVIEW)
+    .filter(([, status]) => status !== "reviewed")
+    .map(([locale]) => locale);
 }
 
 /** The core set a learner asking for `requestedLocale` is served, and in which language. */

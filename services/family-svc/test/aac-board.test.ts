@@ -154,7 +154,7 @@ test("a Spanish request is served the English board labelled as English until th
   const { eq } = await import("drizzle-orm");
   const ids = await seedLearner(db);
   try {
-    delete process.env.AAC_UNREVIEWED_CORE_LOCALES;
+    delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
     const board = await buildSymbolBoard(db, ids.learner.id, "es");
     assert.equal(board.locale, "en");
     assert.deepEqual(
@@ -167,13 +167,13 @@ test("a Spanish request is served the English board labelled as English until th
       assert.ok(board.items.some((i) => i.id === key), `safety word ${key} on the board`);
     }
 
-    process.env.AAC_UNREVIEWED_CORE_LOCALES = "es";
+    process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY = "true";
     const es = await buildSymbolBoard(db, ids.learner.id, "es-US");
     assert.equal(es.locale, "es");
     assert.equal(es.language.reviewStatus, "pending_bilingual_slp_review");
     assert.ok(es.items.some((i) => i.label === "quiero"));
   } finally {
-    delete process.env.AAC_UNREVIEWED_CORE_LOCALES;
+    delete process.env.AIVO_FEATURE_AAC_UNREVIEWED_CORE_VOCABULARY;
     await cleanupLearner(db, ids);
     try {
       await (db as any).$client?.end?.({ timeout: 2 });
