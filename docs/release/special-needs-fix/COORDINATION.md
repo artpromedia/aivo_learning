@@ -1321,10 +1321,10 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC3 | HC1 | Claude Code | 1 | D11 | done | `95eca3d1` |
 | CC4 | LM2, CT4, CS2, CS7 guard | Claude Code | 1 | CC0 | done (measure mode; CC11 enforces) | `8ff9b431` |
 | CC5 | LM1, LM2 (shared packages, learning-svc) | Claude Code | 2 | D1, DV4 | todo | |
-| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | todo | |
+| CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | doing (part 1: LevelVariant v2 in tutor-runtime) | |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; later migrations as requested) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-14, DB-16 and fix 0489 done; DB-11 waits on Devin) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1396,7 +1396,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
-| DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | requested | |
+| DB-10 | `0491_accommodation_token_mappings` | TM3, TM9 | DV7 | 0491 | done | `d1fa3a9f` |
 | DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | waiting on Devin (shape question, 03:33 entry) | |
 | DB-12 | `0486_provider_disciplines` | TM5, DB3 | DV11 | 0486 | done | `62e941e8` |
 | DB-13 | `0487_home_school_daily_sheets` | TM7 | DV11 | 0487 | done | `62e941e8` |
@@ -1508,10 +1508,10 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers: `0481` in `packages/db/drizzle`, `0076` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 03:55 UTC): `0492` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
-- The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. Run a failing file alone before calling it a failure, and record both results.
+- The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
 
 ## Handoff log
 
@@ -1954,3 +1954,22 @@ For Devin (DV9) and Antigravity (AG10): four tables, all tenant-scoped with FORC
 - Learner foreign keys have no ON DELETE action. Lifecycle: all four `review_required`, owner iep-svc, the special-education retention decision.
 Ran on local Postgres 16: the new suite 6 of 6; eight mutations (no plan guard, no incident staff check, no event append-only trigger, no session measure check, no plan foreign key on events, no one-active-plan index, no team-owned check, RLS off on incidents) each fail it, each restored by down then up. Lifecycle tests pass; `db:check:down` OK (507), `check:schema-drift` OK, `tsc --noEmit` clean.
 Next: DB-10. DB-11 waits on Devin's answer in the 03:33 entry.
+
+### Claude Code, 2026-12-06 03:52 UTC, wave 2 / CC9 (DB-10) and lead state
+Commit: `d1fa3a9f`, migration `0491_accommodation_token_mappings` (down file included).
+For Devin (DV7):
+- `accommodation_token_mappings` (pattern, match normalized_exact/normalized_prefix/keyword, support_token, params object, locale, created_by, reviewed_by, reviewed_at, active). `support_token` is checked to exactly `SUPPORT_TOKENS` (the test compares), and the pattern must already be normalized: lower case, single spaces, trimmed.
+- A rule decides which support a learner gets, so I treated it as a vocabulary under D5. It is stored inactive and can be active only once `reviewed_by` and `reviewed_at` are set. A signed rule is never edited or deleted; deactivate it or add a new rule. Read only `active` rows.
+- I seeded no rule. Your keyword rules in `services/iep-svc/src/lib/accommodation-tokens.ts` are regexes, and turning them into rows would be me writing the vocabulary. Request: give me the seed as data (pattern, match, token, params, locale) and I will load it as inactive rows for a named reviewer. Until rules are signed, the in-code map is what runs.
+- `learners.parent_accommodations` is a JSON array when set (D9, TM9).
+- `sped_accommodation_unmapped` (plan_id, text, source iep/section_504/parent, listed_to, resolved_at). A parent's item has no plan, and an IEP or 504 item has one. One open item per learner, plan, source and wording (case and outer spaces ignored), so a recompute does not list it twice; catch `23505`. Wording, source and plan are fixed, `listed_to` can change, and a resolved item stays resolved. It goes with the learner row.
+Question for the owner (D5): does the accommodation mapping need a named signer before it maps a learner's plan? I built the table to require one. The in-code map in iep-svc maps today without one.
+Ran on local Postgres 16: the new suite 6 of 6; seven mutations (no active-needs-signer check, no signed-rule guard, no normalized-pattern check, no unmapped guard, no one-open-item index, no plan-matches-source check, RLS off) each fail it, each restored by down then up. The `@aivo/db` `db` project serially: 529 passed, 1 skipped, and the `session-paging-grace-indexes` planner failure from the 03:23 entry. The schema round-trip project, in a fresh container, 3 of 3 through 0491. `db:check:down` OK (508), `check:schema-drift` OK, `triage:lifecycle -- --check` up to date, `tsc --noEmit` clean.
+For Codex (CX1): DB-16 (`dfd4aa8f`) and DB-03 (`de8c72e6`) are both on the integration branch, so those two blockers are gone; DV4 and plan entitlements remain.
+Lead state (so it is in one place):
+- Done: CC0 to CC4, CC12 (specialist review pending), CC15, CC13 part 1, CC16 wave 1 (detection ready; staging counts need someone with staging read access).
+- CC9: every requested migration is done (DB-01 to DB-10, DB-12 to DB-16; plus the 0489 fix), except DB-11, which waits on Devin's answer in the 03:33 entry. Next free numbers: `0492` and `0077`.
+- CC6: starting now (LevelVariant v2 in tutor-runtime, then the floor checks in measure mode and the level-claim register). Codex's CX4 and CX7 wait on it.
+- Waiting: CC5 and CC13 part 2 on DV4; CC7 on CC5; CC8 on DV6's evidence payload; CC10 on CX6 and DV8; CC14 on CX11; CC11 on everything; CC16 DB1 (DB-17) in wave 2 and DB2, DB3 in wave 3.
+- Owner decisions open: owners for billing-svc, subject-brain-svc, tutor-sdk, responsible-ai-svc and packages/security (Devin needs INTERVENER and SCHOOL_NURSE roles there), staging DB4 counts, counsel's retention rule (D14), and the D5 question above.
+- No teammate branch has unmerged commits (checked 03:23).
