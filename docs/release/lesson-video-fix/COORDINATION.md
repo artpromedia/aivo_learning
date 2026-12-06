@@ -60,7 +60,7 @@ Shot subjects and motions come from the package's closed vocabularies. A shot's 
 | Owner | Paths |
 | --- | --- |
 | Codex (lead) | `services/learning-svc/**`, `services/subject-brain-svc/**`, `services/ai-svc/**`, `services/model-serving-svc/**`, `services/brain-svc/**`, `ml/**` except Devin’s paths below, `packages/lesson-media/**`, `packages/lesson-media-render/**`, `packages/lesson-shell/**`, `packages/aivo-intelligence-contracts/**`, `packages/db/**`, `packages/events/**`, `infra/helm/**` and `infra/k8s/**` except the worker values below, `.github/workflows/**`, `ci/components.json`, `scripts/ci/**`, `docker/Dockerfile.explainer-render-worker`, `docs/adr/**`, `docs/personalized-lesson-explainer.md`, `docs/aivo-model-program/MODEL_FAMILY_PLAN.md`, `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json`, and the structure of this board. |
-| Devin | `services/recommendation-svc/**`, `services/comms-svc/**`, `docker/Dockerfile.video-worker`, `infra/runpod/**`, video and render dashboards in `ops/dashboards/**`, the `infra/helm/aivo-service/values-*-video-worker.yaml` and `values-*-media-worker.yaml` files, `docs/aivo-model-program/evidence/aivo-video-acquisition/**`, `ml/approvals/wan-video/**`, `ml/approvals/longcat-video/**`, `ml/approvals/aivo-tts-*/**`. After CX1 is pushed, Devin owns the revision and digest fields of video and TTS candidate records and writes them through `acquire_base_model.py recheck-upstream --write` and `acquire`. |
+| Devin | `services/recommendation-svc/**`, `services/comms-svc/**`, `docker/Dockerfile.video-worker`, `infra/runpod/**`, video and render dashboards in `ops/dashboards/**`, the `infra/helm/aivo-service/values-*-video-worker.yaml` and `values-*-media-worker.yaml` files, `docs/aivo-model-program/evidence/aivo-video-acquisition/**`, `ml/approvals/wan-video*/**`, `ml/approvals/longcat-video/**`, `ml/approvals/aivo-tts-*/**`. After CX1 is pushed, Devin owns the revision and digest fields of video and TTS candidate records and writes them through `acquire_base_model.py recheck-upstream --write` and `acquire`. |
 | Antigravity | `apps/web/**`, including its API routes, server and message JSON files, and `apps/mobile/**`, including its message files. |
 
 Everyone edits their own rows and appends to the handoff log. Devin maintains the acquisition ledger. Request changes in another owner’s paths there. The lead allocates every migration number and handles integration.
@@ -111,12 +111,12 @@ Production readiness requires deployed, self-checked workers and a production sh
 
 | Task | Owner | Wave | Findings | Dependencies | Status | Commit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CC0 | Codex | 0 | contracts, board | — | done | Phase 0 commit | Shared types and schemas published with this board |
-| CC1 | Codex | 1 | RG1 | CC0 | todo | — | — |
-| CC2 | Codex | 1 | RG3, RG5 | CC0 | todo | — | — |
-| CC3 | Codex | 1 | MW3 (truth, durable store) | CC0 | todo | — | — |
-| CC4 | Codex | 1 | LV1, S4 remainder | CC0 | todo | — | — |
-| CC5 | Codex | 1 | MW2 (family alias), MW4 (plan), MW8 | CC0; VD4 for "planned" | todo | — | — |
+| CC0 | Codex | 0 | contracts, board | — | done | 859f2ceda | Fixture registration followed in `ddcd5be71`. |
+| CC1 | Codex | 1 | RG1 | CC0 | done | 9d96a9f5c | Owned 503 recovered locally and passed render QC. |
+| CC2 | Codex | 1 | RG3, RG5 | CC0 | done | 9db26e659 | 240 s overview, timeout retry and worker metrics passed on PG16. |
+| CC3 | Codex | 1 | MW3 (truth, durable store) | CC0 | done | bac0603a2 | Durable gated cache and atomic tenant budget. Generated clip mode serves the slideshow until CC12. |
+| CC4 | Codex | 1 | LV1, S4 remainder | CC0 | done | 7f68de7f2 | Live level parity and stale offline row rejection passed on PG16. |
+| CC5 | Codex | 1 | MW2 (family alias), MW4 (plan), MW8 | CC0; VD4 for "planned" | done | e4b631817 | Media family and 0477. Video and TTS inference plan in `db24ad300`. |
 | CC6 | Codex | 2 | EX1 | VD1 | todo | — | — |
 | CC7 | Codex | 2 | EX4 | VD3 | todo | — | — |
 | CC8 | Codex | 2 | EX2 | VD2, CX3, CX4 | todo | — | — |
@@ -129,8 +129,8 @@ Production readiness requires deployed, self-checked workers and a production sh
 | CC15 | Codex | 3 | EX3, LL3 | VD8, owner sign-off | blocked | — | Production evidence and value-change approvals |
 | CC16 | Codex | 3 | EX10, LL5, MW8 (docs) | all | todo | — | — |
 | CC17 | Codex | 4 | production go-live of generated clips | every go-live gate | blocked | — | Signed go-live gates and written go |
-| CX1 | Codex | 1 | MW4 (acquisition code) | CC0, VD4 | todo | — | — |
-| CX2 | Codex | 1 | MW2 (gateway alias) | CC5 | todo | — | — |
+| CX1 | Codex | 1 | MW4 (acquisition code) | CC0, VD4 | done | 4f1af6974 | Quarantine acquisition code and metadata-only recheck verified. |
+| CX2 | Codex | 1 | MW2 (gateway alias) | CC5 | done | d87b270b4 | Python binding and corpus parity. Unbound models remain unavailable. |
 | CX3 | Codex | 2 | MW1 (overview writer) | VD2 | todo | — | — |
 | CX4 | Codex | 2 | MW1 (overview verifier) | CX3 | todo | — | — |
 | CX5 | Codex | 2 | RG4 | VD7 | todo | — | — |
@@ -146,7 +146,7 @@ Production readiness requires deployed, self-checked workers and a production sh
 | DV3 | Devin | 1 | PD3 | DV2 | todo | — | — |
 | DV4 | Devin | 1 | PD4, PD5 | VD9 for the numbers | blocked | — | VD9 |
 | DV5 | Devin | 2 | PD7, PD8 | — | todo | — | — |
-| DV6 | Devin | 2 | acquisition run | CX1, VD4, VD7 for TTS | blocked | — | CX1 and approved GPU spend |
+| DV6 | Devin | 2 | acquisition run | CX1, VD4, VD7 for TTS | blocked | — | GPU spend approval pending. Ming runtime qualification is separate. |
 | DV7 | Devin | 2 | MW2 (GPU image; staging and production pools and values) | VD4 | blocked | — | Approved GPU spend |
 | DV8 | Devin | 3 | measurement on the staging and production pods | DV6, DV7, CX6 | blocked | — | DV6, DV7 and CX6 |
 | DV9 | Devin | 4 | production readiness: self-check, alerts, runbook, rollback drill | CC13, DV8 | blocked | — | CC13 and DV8 |
@@ -172,3 +172,5 @@ Devin records artifacts here as they are acquired. Record a 40-character source 
 
 - 2026-12-05 — Codex took the Claude Code lead assignment alongside the Codex assignment. The owner accepted VD1, VD2, VD3, VD5, VD6, VD7, VD8 and D5 in the chat. The release plan records VD4. VD9, the rollback choice and the human approvals are pending.
 - Phase 0 — Shared contracts, closed shot vocabularies and TypeScript/Python JSON Schemas. The package build, schema generation and 22 contract fixture checks passed. This commit is the starting point for Devin and Antigravity. DV6 also requires CX1 and approved GPU spend.
+- Wave 1 — CC1 and CC2 passed the full local PostgreSQL 16 media suite (10 cases). A 240 s overview encoded in 26 s and passed QC. The timeout test verified the durable requeue, terminal failure on the second timeout and Prometheus metrics. CC3 passed six real-Postgres cases. CC4 passed 19 DB cases across level parity, stale reserve and placement deferral. The 0476 and 0477 upgrade, rollback and reapply matched both reference schemas. CX2 passed 92 Python gateway and binding contract cases plus 64 corpus cases.
+- CX1 pushed at `4f1af6974`. DV6 can proceed once GPU spend is approved. 280 ML cases and six gateway registry cases passed. Metadata-only recheck verified all eight candidate layouts. The revisions remain unpinned in this commit. No weights or signed approvals are in the ledger. The LongCat acquisition path supports quarantine inspection. Full loading requires a reviewed compatible runtime. The Wan TI2V-5B upstream listing has no compatible reviewed four-step adapter. The I2V and T2V A14B downloads each require a higher acquisition byte cap than the default. Use a 150 GiB cap where the measured metadata size fits, and use 110 GiB for LongCat. Each LightX2V high/low adapter needs its verified base recorded before acquisition.
