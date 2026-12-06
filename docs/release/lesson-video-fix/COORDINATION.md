@@ -151,7 +151,7 @@ Production readiness requires deployed, self-checked workers and a production sh
 | DV8 | Devin | 3 | measurement on the staging and production pods | DV6, DV7, CX6 | blocked | — | DV6, DV7 and CX6 |
 | DV9 | Devin | 4 | production readiness: self-check, alerts, runbook, rollback drill | CC13, DV8 | blocked | — | CC13 and DV8 |
 | AG1 | Antigravity | 1 | EX7 | — | done | 6a2a733ee | BFF relays range headers and streams explainer media; 3-min MP4 Playwright 2:30 seek passed in Chromium. |
-| AG2 | Antigravity | 1 | EX6 | — | done | 74f10dd9d | Native `expo-video` (~3.0.16) player with WebVTT captions, 48 dp ScanTarget/switch controls, ±5 s seek, expanded video playback, error/offline storyboard fallback, and Maestro flow. |
+| AG2 | Antigravity | 1 | EX6 | — | done | ba2df05a6 | Native `expo-video` (~3.0.16) player (`74f10dd9d`) + review fixes (`ba2df05a6`: preserve pause/playhead across network switches, retry failed overview polls, transcript caption fallback). |
 | AG3 | Antigravity | 2 | EX1, EX9, EX10 | CC6 | todo | — | — |
 | AG4 | Antigravity | 2 | EX5 | CC9 | todo | — | — |
 | AG5 | Antigravity | 2 | PD6 | DV1, DV4 | todo | — | — |
@@ -188,3 +188,12 @@ Devin records artifacts here as they are acquired. Record a 40-character source 
     - `apps/mobile` `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: 0 errors.
   - Backend fields relied on: existing `LessonExplainerDescriptor` and `ExpandedExplainerDescriptor` `media[]` (`kind: "mp4" | "low_data_mp4" | "captions"`, `endpoint`, `durationMs`, `language`), `render.status`, `playbackMode`, `fallbackReason`, and `/api/learning/lesson-shell/:sessionId/explainer/media/:renditionId` HTTP 206 byte-range responses.
   - Ready for Wave 2 (`AG3`–`AG6`) once Codex lands `CC6`, `CC9`, `CC11` and Devin lands `DV1`, `DV4`. No open questions for Wave 1.
+- 2026-12-05 — Antigravity Wave 1 review fixes (`ba2df05a6` on `fix/lesson-video-ag`) ready for re-review and merge:
+  - Fixed P1 (`explainerShell.tsx`): preserved learner pause state and playhead (`playbackSnapshotRef`) across offline/reconnect and video-error transitions in both directions (`ExplainerVideoPlayerNative` <-> `ExplainerPlayerNative`), so audio never restarts after a learner pauses; also switched `ExplainerVideoPlayerNative` seek/replay handlers to ref-backed `playheadMsRef` and stabilized `player.addListener` subscriptions.
+  - Fixed P2 (`requiredSupports.tsx`): retried failed pending-render `getExpandedExplanation` polls up to `EXPANDED_MAX_POLLS` via bounded `pollTick` with `try/catch` and unmount cancellation instead of stalling on a transient error.
+  - Fixed P2 (`requiredSupports.tsx`): passed transcript-derived `fallbackCues` into `ExplainerVideoPlayerNative` so expanded overview captions still render by default when the WebVTT track is absent, slow, or fails to load.
+  - Verification pass counts:
+    - `apps/mobile` `npx jest --config jest.config.cjs src/__tests__/components/explainer-shell.test.tsx src/__tests__/components/required-supports-native.test.tsx`: 2 suites / 24 passed, 0 failed (includes new P1 offline/reconnect pause-preservation tests and P2 poll-retry + transcript-caption-fallback tests).
+    - `apps/mobile` `npm run audit:e2e`: pass (322 catalog strings matched, Maestro transport tags OK).
+    - `apps/mobile` `NODE_OPTIONS="--max-old-space-size=4096" npm run typecheck`: 0 errors.
+    - `node apps/web/scripts/extract-bff-calls.mjs --check`: pass (882 web sites / 914 requests).
