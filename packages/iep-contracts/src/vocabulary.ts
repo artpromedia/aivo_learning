@@ -610,3 +610,10 @@ export interface DailySheetEntry {
   topic: DailySheetTopic;
   text: string;
 }
+
+/**
+ * DV11 (TM5, DB-12): a provider assignment's discipline. Set only when an
+ * adult confirms it; never guessed from free-text specialty.
+ */
+export const PROVIDER_DISCIPLINES = ["slp", "ot", "pt", "bcba", "school_psychologist", "tvi", "tdhh", "counselor"] as const;
+export type ProviderDiscipline = (typeof PROVIDER_DISCIPLINES)[number];
