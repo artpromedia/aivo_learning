@@ -46,6 +46,7 @@ import { registerCareSupportEvidenceRoutes } from "./routes/care-support-evidenc
 import { registerContentExclusionRoutes } from "./routes/content-exclusions.js";
 import { registerDailySheetRoutes } from "./routes/daily-sheets.js";
 import { registerProviderDisciplineRoutes } from "./routes/provider-disciplines.js";
+import { registerLearnerTransitionRoutes } from "./routes/learner-transition.js";
 import { registerSuggestionRoutes } from "./routes/suggestions.js";
 import { registerSpeechBuddyConsentRoutes } from "./routes/speech-buddy-consent.js";
 import { registerSpeechCaptureConsentRoutes } from "./routes/speech-capture-consents.js";
@@ -158,6 +159,7 @@ export async function buildApp() {
   await registerContentExclusionRoutes(app);
   await registerDailySheetRoutes(app);
   await registerProviderDisciplineRoutes(app);
+  await registerLearnerTransitionRoutes(app);
   await registerSuggestionRoutes(app);
   await registerSpeechBuddyConsentRoutes(app);
   await registerSpeechCaptureConsentRoutes(app);
