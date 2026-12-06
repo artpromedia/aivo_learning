@@ -3333,6 +3333,13 @@
       "when": 1795564800039,
       "tag": "0476_generated_clip_assets_and_budget",
       "breakpoints": true
+    },
+    {
+      "idx": 476,
+      "version": "7",
+      "when": 1795564800040,
+      "tag": "0477_model_binding_media_families",
+      "breakpoints": true
     }
   ]
 }

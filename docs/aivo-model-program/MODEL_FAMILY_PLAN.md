@@ -127,6 +127,8 @@
 | `aivo-vision` | OCR/diagram understanding for worksheets | amend this plan + new data-rights class for images |
 | `aivo-asr` | speech-to-text for reading fluency | amend this plan + audio consent/rights class |
 | `aivo-tts` | read-aloud voices | amend this plan + voice-licensing review |
+| `aivo-image` | image generation | amend this plan with image data rights, safety evaluation and a serving surface |
+| `aivo-video` | short lesson scene clips | amend this plan with clip evaluation and serving gates |
 
 Campaign creation for these ids fails with
 `model_family_member_not_planned` (Phase 4 gate; contract-tested).
