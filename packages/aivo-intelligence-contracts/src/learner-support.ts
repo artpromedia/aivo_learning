@@ -982,6 +982,7 @@ export const ADULT_ALERT_RECIPIENT_ROLES = [
   "co_learning_adult",
   "school_contact",
   "designated_reporter",
+  "counselor",
   "school_nurse",
   "safety_moderator",
 ] as const;
