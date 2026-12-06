@@ -144,6 +144,8 @@ export interface ExplainerRendition {
   durationMs?: number;
   /** Language of the narration/captions actually encoded. */
   language?: string;
+  /** Whether this rendition includes generated video. Older descriptors may omit this. */
+  containsGeneratedClips?: boolean;
 }
 
 /**

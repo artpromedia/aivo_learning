@@ -1,0 +1,374 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/GeneratedOverviewExtensionWire.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/GeneratedOverviewExtensionWire",
+  "definitions": {
+    "GeneratedOverviewExtensionWire": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+            },
+            "ideas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "chunks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "title",
+                  "chunks"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 4
+            },
+            "misconceptions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "mistake": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "correction": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  }
+                },
+                "required": [
+                  "mistake",
+                  "correction"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 3
+            },
+            "connections": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+              },
+              "maxItems": 2
+            },
+            "extension_id": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+            },
+            "lesson_content_hash": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "level": {
+              "type": "object",
+              "properties": {
+                "delivery_level": {
+                  "type": "string",
+                  "enum": [
+                    "K",
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                    "6",
+                    "7",
+                    "8",
+                    "9",
+                    "10",
+                    "11",
+                    "12"
+                  ]
+                },
+                "reading_demand": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/level/properties/delivery_level"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "const": "lesson_cell"
+                }
+              },
+              "required": [
+                "delivery_level",
+                "reading_demand",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "worked_examples": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "prompt": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                    }
+                  },
+                  "answer": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  },
+                  "check": {
+                    "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                  }
+                },
+                "required": [
+                  "id",
+                  "prompt",
+                  "steps",
+                  "answer"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 3
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "writer_role": {
+                  "type": "string",
+                  "const": "aivo-tutor"
+                },
+                "writer_model_ref": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "prompt_version": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "verifier_role": {
+                  "type": "string",
+                  "const": "aivo-reasoner"
+                },
+                "verifier_model_ref": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "writer_role",
+                "writer_model_ref",
+                "prompt_version",
+                "verifier_role",
+                "verifier_model_ref"
+              ],
+              "additionalProperties": false
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "rejected",
+                    "not_run"
+                  ]
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "facts_match_lesson": {
+                      "type": "boolean"
+                    },
+                    "level_fit": {
+                      "type": "boolean"
+                    },
+                    "no_lesson_item_revealed": {
+                      "type": "boolean"
+                    },
+                    "objective_aligned": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "facts_match_lesson",
+                    "level_fit",
+                    "no_lesson_item_revealed",
+                    "objective_aligned"
+                  ],
+                  "additionalProperties": false
+                },
+                "verdict_id": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "checks",
+                "verdict_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "locale",
+            "ideas",
+            "misconceptions",
+            "connections",
+            "extension_id",
+            "lesson_content_hash",
+            "level",
+            "worked_examples",
+            "provenance",
+            "verification"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "locale": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/locale"
+            },
+            "ideas": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas"
+            },
+            "misconceptions": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/misconceptions"
+            },
+            "connections": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/connections"
+            },
+            "extension_id": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+            },
+            "lesson_content_hash": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/lesson_content_hash"
+            },
+            "level": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/level"
+            },
+            "worked_examples": {
+              "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/worked_examples"
+            },
+            "provenance": {
+              "type": "object",
+              "properties": {
+                "writer_role": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/provenance/properties/writer_role"
+                },
+                "writer_model_ref": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "prompt_version": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                },
+                "verifier_role": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/provenance/properties/verifier_role"
+                },
+                "verifier_model_ref": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                }
+              },
+              "required": [
+                "writer_role",
+                "writer_model_ref",
+                "prompt_version",
+                "verifier_role",
+                "verifier_model_ref"
+              ],
+              "additionalProperties": false
+            },
+            "verification": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "const": "verified"
+                },
+                "checks": {
+                  "type": "object",
+                  "properties": {
+                    "facts_match_lesson": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "level_fit": {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/1/properties/verification/properties/checks/properties/facts_match_lesson"
+                    },
+                    "no_lesson_item_revealed": {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/1/properties/verification/properties/checks/properties/facts_match_lesson"
+                    },
+                    "objective_aligned": {
+                      "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/1/properties/verification/properties/checks/properties/facts_match_lesson"
+                    }
+                  },
+                  "required": [
+                    "facts_match_lesson",
+                    "level_fit",
+                    "no_lesson_item_revealed",
+                    "objective_aligned"
+                  ],
+                  "additionalProperties": false
+                },
+                "verdict_id": {
+                  "$ref": "#/definitions/GeneratedOverviewExtensionWire/anyOf/0/properties/ideas/items/properties/title"
+                }
+              },
+              "required": [
+                "status",
+                "checks",
+                "verdict_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "locale",
+            "ideas",
+            "misconceptions",
+            "connections",
+            "extension_id",
+            "lesson_content_hash",
+            "level",
+            "worked_examples",
+            "provenance",
+            "verification"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,42 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/ShotReviewVerdict.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/ShotReviewVerdict",
+  "definitions": {
+    "ShotReviewVerdict": {
+      "type": "object",
+      "properties": {
+        "shotId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "scientific_inaccuracy",
+              "level_mismatch",
+              "depiction_policy_violation",
+              "on_screen_text",
+              "unsupported_subject",
+              "unsupported_motion",
+              "invalid_shot",
+              "review_unavailable"
+            ]
+          }
+        }
+      },
+      "required": [
+        "shotId",
+        "approved",
+        "reasons"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

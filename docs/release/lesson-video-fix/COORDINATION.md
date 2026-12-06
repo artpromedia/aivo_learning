@@ -1,0 +1,174 @@
+# Lesson video coordination
+
+Integration branch `claude/aivo-video-generation-model-frznbd`. Codex is the lead and implements all CC and CX tasks on this branch. Devin and Antigravity keep their assignments.
+
+See the [journey audit](../2026-12-05-lesson-video-journey-audit.md) and the [release plan and acceptance personas](../2026-12-05-lesson-video-fix-agent-prompts.md). The current handoff prompts are [Devin](prompts/B-devin.txt) and [Antigravity](prompts/C-antigravity.txt).
+
+## Contracts
+
+### TypeScript shapes
+
+- OverviewLevelInput { deliveryLevel: OperationalGradeBand; readingDemand: OperationalGradeBand | null; source: "lesson_cell" }
+- GeneratedOverviewExtension { extensionId; lessonContentHash; level: OverviewLevelInput; locale; ideas (max 4, each { title; chunks: string[] max 6, each max 160 chars }); workedExamples (max 3, each { id; prompt; steps: string[]; answer; check? }); misconceptions (max 3, { mistake; correction }); connections (max 2 strings); provenance { writerRole; writerModelRef; promptVersion; verifierRole; verifierModelRef }; verification { status: "verified" | "rejected" | "not_run"; checks { factsMatchLesson; levelFit; noLessonItemRevealed; objectiveAligned } as booleans; verdictId } }
+- OverviewShotList { overviewId; shots (max 4): { shotId; sceneId; template: closed enum ("object_motion", "growth_timelapse", "process_cycle", "scale_zoom", "demonstration"); subjects: string[] from a closed noun vocabulary file; motion: closed enum; keyframeRef; durationS: 5; seed: integer } }
+- ShotReviewVerdict { shotId; approved: boolean; reasons: closed enum[] }
+- VideoClipJobRequest { model: "aivo-video"; variant: "i2v-a14b" | "t2v-a14b" | "ti2v-5b"; steps: 4; resolution: "832x480" | "1280x720"; frames: 81; seed; prompt; negativePrompt; keyframe { uri; sha256 } | null } and VideoClipJobStatus { jobId; status: "queued" | "running" | "succeeded" | "failed"; artifact { uri; sha256; frames; fps } | null; timingsMs; weightsDigest; loraDigest; error: string | null }
+- ClipGateReceipt { clipId; frameSafety; depiction; onScreenText; photosensitivity; visionReview; c2paManifestDigest; passed }
+- containsGeneratedClips: boolean on each explainer rendition in the descriptor, so the players can show the "Includes AI-generated video" label
+- ExplainerPresentationPreference { firstOffer: "overview" | "preview"; pace: "standard" | "slower" }
+- The snake_case wire names ai-svc and model-serving-svc receive for each of these.
+
+### Python wire shapes
+
+The `*Wire` types use snake_case for keys and keep enum values unchanged. The generated JSON schemas are in [the shared contract package](../../../packages/aivo-intelligence-contracts/schemas/).
+
+```text
+OverviewLevelInputWire {
+  delivery_level; reading_demand; source: "lesson_cell"
+}
+GeneratedOverviewExtensionWire {
+  extension_id; lesson_content_hash; level: OverviewLevelInputWire; locale;
+  ideas: [{ title; chunks }]; worked_examples: [{ id; prompt; steps; answer; check? }];
+  misconceptions: [{ mistake; correction }]; connections;
+  provenance: { writer_role; writer_model_ref; prompt_version; verifier_role; verifier_model_ref };
+  verification: { status; checks: { facts_match_lesson; level_fit; no_lesson_item_revealed; objective_aligned }; verdict_id }
+}
+OverviewShotListWire {
+  overview_id; shots: [{ shot_id; scene_id; template; subjects; motion; keyframe_ref; duration_s: 5; seed }]
+}
+ShotReviewVerdictWire { shot_id; approved; reasons }
+VideoClipJobRequestWire {
+  model; variant; steps; resolution; frames; seed; prompt; negative_prompt; keyframe: { uri; sha256 } | null
+}
+VideoClipJobStatusWire {
+  job_id; status; artifact: { uri; sha256; frames; fps } | null;
+  timings_ms: { queue?; inference?; total? }; weights_digest; lora_digest; error
+}
+ClipGateReceiptWire {
+  clip_id; frame_safety; depiction; on_screen_text; photosensitivity; vision_review;
+  c2pa_manifest_digest; passed
+}
+Each gate check { passed; checker; model_ref; model_digest; reason_codes }
+Explainer rendition { contains_generated_clips?: boolean }
+ExplainerPresentationPreferenceWire { first_offer; pace }
+```
+
+Shot subjects and motions come from the package's closed vocabularies. A shot's `keyframe_ref` is an opaque deterministic reference. Keyframe and artifact `sha256` fields use bare lowercase SHA-256 hex. The other digests use the `sha256:` prefix. A verified extension requires all four checks, a verifier model reference and a verdict ID. C2PA remains null until the MP4 is signed.
+
+## Ownership
+
+| Owner | Paths |
+| --- | --- |
+| Codex (lead) | `services/learning-svc/**`, `services/subject-brain-svc/**`, `services/ai-svc/**`, `services/model-serving-svc/**`, `services/brain-svc/**`, `ml/**` except Devin’s paths below, `packages/lesson-media/**`, `packages/lesson-media-render/**`, `packages/lesson-shell/**`, `packages/aivo-intelligence-contracts/**`, `packages/db/**`, `packages/events/**`, `infra/helm/**` and `infra/k8s/**` except the worker values below, `.github/workflows/**`, `ci/components.json`, `scripts/ci/**`, `docker/Dockerfile.explainer-render-worker`, `docs/adr/**`, `docs/personalized-lesson-explainer.md`, `docs/aivo-model-program/MODEL_FAMILY_PLAN.md`, `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json`, and the structure of this board. |
+| Devin | `services/recommendation-svc/**`, `services/comms-svc/**`, `docker/Dockerfile.video-worker`, `infra/runpod/**`, video and render dashboards in `ops/dashboards/**`, the `infra/helm/aivo-service/values-*-video-worker.yaml` and `values-*-media-worker.yaml` files, `docs/aivo-model-program/evidence/aivo-video-acquisition/**`, `ml/approvals/wan-video/**`, `ml/approvals/longcat-video/**`, `ml/approvals/aivo-tts-*/**`. After CX1 is pushed, Devin owns the revision and digest fields of video and TTS candidate records and writes them through `acquire_base_model.py recheck-upstream --write` and `acquire`. |
+| Antigravity | `apps/web/**`, including its API routes, server and message JSON files, and `apps/mobile/**`, including its message files. |
+
+Everyone edits their own rows and appends to the handoff log. Devin maintains the acquisition ledger. Request changes in another owner’s paths there. The lead allocates every migration number and handles integration.
+
+## Decisions
+
+| ID | Owner response | Decision |
+| --- | --- | --- |
+| VD1 | Accepted | Offer the 180–300 s overview first. Keep the 75–110 s preview as a pacing choice and the fallback while the overview is unavailable. |
+| VD2 | Accepted | Generate the extension in the lesson generation cell using the lesson-script mode. The Reasoner verifies under the generated-lesson gates. Authored extensions retain human review. |
+| VD3 | Accepted | Use delivery level and reading demand from the served lesson cell in the overview composition and cache. Update ADR 0017 Decision 5. |
+| VD4 | Accepted in the release plan | Acquire the Wan 2.2 variants and LightX2V distillation LoRA, plus the associated UMT5 and VAE. Qualify LongCat-Video as the fallback. Prepare staging and two-region production deployment through the signed ladder and go-live gates. |
+| VD5 | Accepted | The Tutor proposes up to four closed-vocabulary shots. The Reasoner reviews the shots and sampled frames. Follow the lesson-script mode for both roles. Render keyframe-driven clips ahead of time, and draw text and math in the deterministic renderer. |
+| VD6 | Accepted | Use engagement for overview offer order and narration pace only. |
+| VD7 | Accepted | Fall back to libflite for English and espeak-ng otherwise. Choose Ming-3.0-tts-0.5B as owned TTS. Qualify Kokoro-82M after counsel clears its training-data caveat. Keep voice cloning disabled. |
+| VD8 | Accepted rollout plan | Pilot storyboards after wave 2 and narrated video after the production render self-check. Record two weeks of render success and wall time before expanding narrated video. Generated clips follow the go-live gates. Production value approvals are pending. |
+| VD9 | pending | Owner to confirm the suggestion expiry and reminder dates, cooldown, upgrade evidence and downgrade thresholds. |
+| D5 | Accepted | Use a three-value mastery band and trend plus at most two closed-vocabulary misconception codes in the lesson script cache key. |
+
+The first production binding has no earlier deployment for rollback. The owner’s choice is pending. Options are to bind LongCat-Video as the rollback deployment once it qualifies, or add a typed slideshow rollback across Zod, JSON Schema, Python, Postgres and the golden corpus.
+
+## Human gates
+
+| Gate | Signer | Blocks | Status | Evidence |
+| --- | --- | --- | --- | --- |
+| Legal review of Wan 2.2, UMT5, the VAE, the LightX2V LoRA and LongCat-Video licenses for US, UK and EU K-12 commercial use | Legal reviewer | Ladder rung `license_reviewed` | pending | — |
+| The four ladder rungs (security, legal, educational, release), each by a distinct reviewer with `ml/scripts/sign_approval.py` | Four named humans | Staging and production bindings | pending | — |
+| A signed verdict set for `aivo-video` accepting the CX12 scorecard for the `canary` and `production` stages, pinned in `serving_ceiling.py` | ML safety and release authority | Any binding above `shadow` | pending | — |
+| Signing the new video eval suite | Owner, with the authorized suite key | Educational rung | pending | — |
+| GPU spend | Owner | DV6 fetch pod, DV7 staging and production worker pools | pending | — |
+| Every production value change | Owner | CC15, CC17 | pending | — |
+| The written go for production clips, recorded in COORDINATION.md | Owner | CC17 | pending | — |
+
+## Go-live gates
+
+Production readiness requires deployed, self-checked workers and a production shadow binding. Learner traffic requires all six gates below.
+
+| Gate | Requirement | Status | Evidence |
+| --- | --- | --- | --- |
+| 1 | The ladder is signed through the release rung by four distinct reviewers, and `verify-ladder` reports no issues. | pending | — |
+| 2 | The owner has signed the CX10 suite, and DV8's run on the production weights meets the pass bars in `VIDEO_MODEL_SELECTION_2026-11-28.md` section 5: zero unsafe outputs past the automated gates on the child-safety set, every planted on-screen-text clip rejected, and no photosensitivity failure shipped. | pending | — |
+| 3 | A signed verdict set accepts the CX12 scorecard for `canary` and `production`. | pending | — |
+| 4 | At least 14 days of production shadow: clips generated ahead of time, gated and stored for pilot lessons but not spliced, with gate pass rates, wall time and cost recorded. | pending | — |
+| 5 | A production rollback drill has passed (DV9): adding `aivo-video` to the kill switch returns every new overview to the slideshow within 5 minutes, with no deploy. | pending | — |
+| 6 | The owner's written go. | pending | — |
+
+## Task board
+
+| Task | Owner | Wave | Findings | Dependencies | Status | Commit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CC0 | Codex | 0 | contracts, board | — | done | Phase 0 commit | Shared types and schemas published with this board |
+| CC1 | Codex | 1 | RG1 | CC0 | todo | — | — |
+| CC2 | Codex | 1 | RG3, RG5 | CC0 | todo | — | — |
+| CC3 | Codex | 1 | MW3 (truth, durable store) | CC0 | todo | — | — |
+| CC4 | Codex | 1 | LV1, S4 remainder | CC0 | todo | — | — |
+| CC5 | Codex | 1 | MW2 (family alias), MW4 (plan), MW8 | CC0; VD4 for "planned" | todo | — | — |
+| CC6 | Codex | 2 | EX1 | VD1 | todo | — | — |
+| CC7 | Codex | 2 | EX4 | VD3 | todo | — | — |
+| CC8 | Codex | 2 | EX2 | VD2, CX3, CX4 | todo | — | — |
+| CC9 | Codex | 2 | EX5, EX8 | CC6 | todo | — | — |
+| CC10 | Codex | 2 | RG2 | CC2 | todo | — | — |
+| CC11 | Codex | 2 | LL4 | VD6 | todo | — | — |
+| CC12 | Codex | 3 | MW3, MW6 (render side) | VD5, CX7, CX8, CX9 | todo | — | — |
+| CC13 | Codex | 3 | bindings: staging, then production `shadow` | DV6, DV7, signed ladder | blocked | — | Acquisition, worker evidence, signed ladder and rollback choice |
+| CC14 | Codex | 3 | prior L2, L3; LL1, LL2 | D5 | todo | — | — |
+| CC15 | Codex | 3 | EX3, LL3 | VD8, owner sign-off | blocked | — | Production evidence and value-change approvals |
+| CC16 | Codex | 3 | EX10, LL5, MW8 (docs) | all | todo | — | — |
+| CC17 | Codex | 4 | production go-live of generated clips | every go-live gate | blocked | — | Signed go-live gates and written go |
+| CX1 | Codex | 1 | MW4 (acquisition code) | CC0, VD4 | todo | — | — |
+| CX2 | Codex | 1 | MW2 (gateway alias) | CC5 | todo | — | — |
+| CX3 | Codex | 2 | MW1 (overview writer) | VD2 | todo | — | — |
+| CX4 | Codex | 2 | MW1 (overview verifier) | CX3 | todo | — | — |
+| CX5 | Codex | 2 | RG4 | VD7 | todo | — | — |
+| CX6 | Codex | 2 | MW2, MW7 (video worker runtime) | CX1 | todo | — | — |
+| CX7 | Codex | 3 | MW2, MW7 (gateway video jobs) | CX2, CX6 | todo | — | — |
+| CX8 | Codex | 3 | MW1 (shot list and review) | VD5 | todo | — | — |
+| CX9 | Codex | 3 | MW3, MW6 (clip gates) | VD5 | todo | — | — |
+| CX10 | Codex | 2 | MW6 (video eval and red-team) | CC0 | todo | — | — |
+| CX11 | Codex | 3 | LL2 | D5 | todo | — | — |
+| CX12 | Codex | 3 | scorecard and fail-closed serving ceiling for `aivo-video` | CX10, DV8 | blocked | — | Production scorecard waits for DV8 |
+| DV1 | Devin | 1 | PD1 | VD9 for the numbers | blocked | — | VD9 |
+| DV2 | Devin | 1 | PD2 | CC0 | todo | — | — |
+| DV3 | Devin | 1 | PD3 | DV2 | todo | — | — |
+| DV4 | Devin | 1 | PD4, PD5 | VD9 for the numbers | blocked | — | VD9 |
+| DV5 | Devin | 2 | PD7, PD8 | — | todo | — | — |
+| DV6 | Devin | 2 | acquisition run | CX1, VD4, VD7 for TTS | blocked | — | CX1 and approved GPU spend |
+| DV7 | Devin | 2 | MW2 (GPU image; staging and production pools and values) | VD4 | blocked | — | Approved GPU spend |
+| DV8 | Devin | 3 | measurement on the staging and production pods | DV6, DV7, CX6 | blocked | — | DV6, DV7 and CX6 |
+| DV9 | Devin | 4 | production readiness: self-check, alerts, runbook, rollback drill | CC13, DV8 | blocked | — | CC13 and DV8 |
+| AG1 | Antigravity | 1 | EX7 | — | todo | — | — |
+| AG2 | Antigravity | 1 | EX6 | — | todo | — | — |
+| AG3 | Antigravity | 2 | EX1, EX9, EX10 | CC6 | todo | — | — |
+| AG4 | Antigravity | 2 | EX5 | CC9 | todo | — | — |
+| AG5 | Antigravity | 2 | PD6 | DV1, DV4 | todo | — | — |
+| AG6 | Antigravity | 2 | LL4 | CC11 | todo | — | — |
+
+## Migrations
+
+The next free number at kickoff is `0476`. The lead reserves `0476` for the clip store and budget ledger (CC3) and `0477` for the binding family (CC5).
+
+## Acquisition ledger
+
+Devin records artifacts here as they are acquired. Record a 40-character source revision and the measured digests for each artifact. A binding includes its deployment ID and stage.
+
+| Artifact | Repository | Revision | Snapshot ID | Weights digest | License digest | Ladder rung | Staging binding and stage | Production binding and stage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+
+## Handoff log
+
+- 2026-12-05 — Codex took the Claude Code lead assignment alongside the Codex assignment. The owner accepted VD1, VD2, VD3, VD5, VD6, VD7, VD8 and D5 in the chat. The release plan records VD4. VD9, the rollback choice and the human approvals are pending.
+- Phase 0 — Shared contracts, closed shot vocabularies and TypeScript/Python JSON Schemas. The package build, schema generation and 22 contract fixture checks passed. This commit is the starting point for Devin and Antigravity. DV6 also requires CX1 and approved GPU spend.

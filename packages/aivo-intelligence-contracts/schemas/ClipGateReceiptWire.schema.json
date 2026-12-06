@@ -1,0 +1,170 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/ClipGateReceiptWire.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/ClipGateReceiptWire",
+  "definitions": {
+    "ClipGateReceiptWire": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "clip_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "frame_safety": {
+              "type": "object",
+              "properties": {
+                "passed": {
+                  "type": "boolean"
+                },
+                "checker": {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/clip_id"
+                },
+                "model_ref": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/clip_id"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "model_digest": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason_codes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/clip_id"
+                  }
+                }
+              },
+              "required": [
+                "passed",
+                "checker",
+                "model_ref",
+                "model_digest",
+                "reason_codes"
+              ],
+              "additionalProperties": false
+            },
+            "depiction": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety"
+            },
+            "on_screen_text": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety"
+            },
+            "photosensitivity": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety"
+            },
+            "vision_review": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety"
+            },
+            "c2pa_manifest_digest": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety/properties/model_digest/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "passed": {
+              "type": "boolean",
+              "const": false
+            }
+          },
+          "required": [
+            "clip_id",
+            "frame_safety",
+            "depiction",
+            "on_screen_text",
+            "photosensitivity",
+            "vision_review",
+            "c2pa_manifest_digest",
+            "passed"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "clip_id": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/clip_id"
+            },
+            "frame_safety": {
+              "type": "object",
+              "properties": {
+                "passed": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "checker": {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/clip_id"
+                },
+                "model_ref": {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety/properties/model_ref"
+                },
+                "model_digest": {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety/properties/model_digest"
+                },
+                "reason_codes": {
+                  "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/frame_safety/properties/reason_codes"
+                }
+              },
+              "required": [
+                "passed",
+                "checker",
+                "model_ref",
+                "model_digest",
+                "reason_codes"
+              ],
+              "additionalProperties": false
+            },
+            "depiction": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/1/properties/frame_safety"
+            },
+            "on_screen_text": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/1/properties/frame_safety"
+            },
+            "photosensitivity": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/1/properties/frame_safety"
+            },
+            "vision_review": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/1/properties/frame_safety"
+            },
+            "c2pa_manifest_digest": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/0/properties/c2pa_manifest_digest"
+            },
+            "passed": {
+              "$ref": "#/definitions/ClipGateReceiptWire/anyOf/1/properties/frame_safety/properties/passed"
+            }
+          },
+          "required": [
+            "clip_id",
+            "frame_safety",
+            "depiction",
+            "on_screen_text",
+            "photosensitivity",
+            "vision_review",
+            "c2pa_manifest_digest",
+            "passed"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

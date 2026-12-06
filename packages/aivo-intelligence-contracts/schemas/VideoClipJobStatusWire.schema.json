@@ -1,0 +1,166 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/VideoClipJobStatusWire.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/VideoClipJobStatusWire",
+  "definitions": {
+    "VideoClipJobStatusWire": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "timings_ms": {
+              "type": "object",
+              "properties": {
+                "queue": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "inference": {
+                  "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/timings_ms/properties/queue"
+                },
+                "total": {
+                  "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/timings_ms/properties/queue"
+                }
+              },
+              "additionalProperties": false
+            },
+            "weights_digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "lora_digest": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/weights_digest"
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "queued",
+                "running"
+              ]
+            },
+            "artifact": {
+              "type": "null"
+            },
+            "error": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "job_id",
+            "timings_ms",
+            "weights_digest",
+            "lora_digest",
+            "status",
+            "artifact",
+            "error"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/job_id"
+            },
+            "timings_ms": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/timings_ms"
+            },
+            "weights_digest": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/weights_digest"
+            },
+            "lora_digest": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/weights_digest"
+            },
+            "status": {
+              "type": "string",
+              "const": "succeeded"
+            },
+            "artifact": {
+              "type": "object",
+              "properties": {
+                "uri": {
+                  "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/job_id"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "frames": {
+                  "type": "number",
+                  "const": 81
+                },
+                "fps": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "uri",
+                "sha256",
+                "frames",
+                "fps"
+              ],
+              "additionalProperties": false
+            },
+            "error": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "job_id",
+            "timings_ms",
+            "weights_digest",
+            "lora_digest",
+            "status",
+            "artifact",
+            "error"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "job_id": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/job_id"
+            },
+            "timings_ms": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/timings_ms"
+            },
+            "weights_digest": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/weights_digest"
+            },
+            "lora_digest": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/weights_digest"
+            },
+            "status": {
+              "type": "string",
+              "const": "failed"
+            },
+            "artifact": {
+              "type": "null"
+            },
+            "error": {
+              "$ref": "#/definitions/VideoClipJobStatusWire/anyOf/0/properties/job_id"
+            }
+          },
+          "required": [
+            "job_id",
+            "timings_ms",
+            "weights_digest",
+            "lora_digest",
+            "status",
+            "artifact",
+            "error"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

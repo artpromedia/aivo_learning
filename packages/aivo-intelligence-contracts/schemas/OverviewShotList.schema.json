@@ -1,0 +1,146 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/OverviewShotList.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/OverviewShotList",
+  "definitions": {
+    "OverviewShotList": {
+      "type": "object",
+      "properties": {
+        "overviewId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "enum": [
+                  "object_motion",
+                  "growth_timelapse",
+                  "process_cycle",
+                  "scale_zoom",
+                  "demonstration"
+                ]
+              },
+              "subjects": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ball",
+                    "ramp",
+                    "block",
+                    "cube",
+                    "sphere",
+                    "cylinder",
+                    "cone",
+                    "lever",
+                    "pulley",
+                    "wheel",
+                    "cart",
+                    "pendulum",
+                    "spring",
+                    "magnet",
+                    "domino",
+                    "water",
+                    "ice",
+                    "water_vapor",
+                    "droplet",
+                    "cloud",
+                    "river",
+                    "ocean",
+                    "glass",
+                    "container",
+                    "sand",
+                    "soil",
+                    "rock",
+                    "salt",
+                    "seed",
+                    "root",
+                    "stem",
+                    "leaf",
+                    "flower",
+                    "plant",
+                    "tree",
+                    "fruit",
+                    "earth",
+                    "moon",
+                    "sun",
+                    "planet",
+                    "shadow",
+                    "light_beam",
+                    "prism",
+                    "mirror"
+                  ]
+                },
+                "minItems": 1
+              },
+              "motion": {
+                "type": "string",
+                "enum": [
+                  "roll_downhill",
+                  "fall",
+                  "bounce",
+                  "slide",
+                  "grow",
+                  "rotate",
+                  "orbit",
+                  "flow",
+                  "evaporate",
+                  "condense",
+                  "zoom_in",
+                  "zoom_out",
+                  "tilt",
+                  "stack",
+                  "separate",
+                  "dissolve",
+                  "mix",
+                  "remain_still"
+                ]
+              },
+              "seed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "shotId": {
+                "$ref": "#/definitions/OverviewShotList/properties/overviewId"
+              },
+              "sceneId": {
+                "$ref": "#/definitions/OverviewShotList/properties/overviewId"
+              },
+              "keyframeRef": {
+                "$ref": "#/definitions/OverviewShotList/properties/overviewId"
+              },
+              "durationS": {
+                "type": "number",
+                "const": 5
+              }
+            },
+            "required": [
+              "template",
+              "subjects",
+              "motion",
+              "seed",
+              "shotId",
+              "sceneId",
+              "keyframeRef",
+              "durationS"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "overviewId",
+        "shots"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

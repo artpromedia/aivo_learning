@@ -11,6 +11,9 @@
 import { z } from "zod";
 
 import { curriculumCrosswalkRecordSchema } from "./curriculum-crosswalk-schema.js";
+import { LESSON_VIDEO_CONTRACT_SCHEMAS } from "./lesson-video-schema.js";
+
+export * from "./lesson-video-schema.js";
 
 import {
   EVIDENCE_CHANNELS,
@@ -3593,6 +3596,7 @@ export const CONTRACT_SCHEMAS = {
   ObjectiveCoverageLearning: objectiveCoverageLearningSchema,
   ClassObjectiveStatusSignalMetadata: classObjectiveStatusSignalMetadataSchema,
   CurriculumSourceFallbackSignalMetadata: curriculumSourceFallbackSignalMetadataSchema,
+  ...LESSON_VIDEO_CONTRACT_SCHEMAS,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

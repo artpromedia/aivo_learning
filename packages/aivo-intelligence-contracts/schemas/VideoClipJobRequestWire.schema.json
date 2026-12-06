@@ -1,0 +1,178 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/VideoClipJobRequestWire.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/VideoClipJobRequestWire",
+  "definitions": {
+    "VideoClipJobRequestWire": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "type": "string",
+              "const": "aivo-video"
+            },
+            "steps": {
+              "type": "number",
+              "const": 4
+            },
+            "resolution": {
+              "type": "string",
+              "enum": [
+                "832x480",
+                "1280x720"
+              ]
+            },
+            "frames": {
+              "type": "number",
+              "const": 81
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "prompt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "negative_prompt": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+            },
+            "variant": {
+              "type": "string",
+              "const": "i2v-a14b"
+            },
+            "keyframe": {
+              "type": "object",
+              "properties": {
+                "uri": {
+                  "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "uri",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "model",
+            "steps",
+            "resolution",
+            "frames",
+            "seed",
+            "prompt",
+            "negative_prompt",
+            "variant",
+            "keyframe"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/model"
+            },
+            "steps": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/steps"
+            },
+            "resolution": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/resolution"
+            },
+            "frames": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/frames"
+            },
+            "seed": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/seed"
+            },
+            "prompt": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+            },
+            "negative_prompt": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+            },
+            "variant": {
+              "type": "string",
+              "const": "t2v-a14b"
+            },
+            "keyframe": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "model",
+            "steps",
+            "resolution",
+            "frames",
+            "seed",
+            "prompt",
+            "negative_prompt",
+            "variant",
+            "keyframe"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "model": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/model"
+            },
+            "steps": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/steps"
+            },
+            "resolution": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/resolution"
+            },
+            "frames": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/frames"
+            },
+            "seed": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/seed"
+            },
+            "prompt": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+            },
+            "negative_prompt": {
+              "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/prompt"
+            },
+            "variant": {
+              "type": "string",
+              "const": "ti2v-5b"
+            },
+            "keyframe": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/VideoClipJobRequestWire/anyOf/0/properties/keyframe"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "model",
+            "steps",
+            "resolution",
+            "frames",
+            "seed",
+            "prompt",
+            "negative_prompt",
+            "variant",
+            "keyframe"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,32 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.7.0/ExplainerPresentationPreferenceWire.schema.json",
+  "contractVersion": "1.7.0",
+  "$ref": "#/definitions/ExplainerPresentationPreferenceWire",
+  "definitions": {
+    "ExplainerPresentationPreferenceWire": {
+      "type": "object",
+      "properties": {
+        "first_offer": {
+          "type": "string",
+          "enum": [
+            "overview",
+            "preview"
+          ]
+        },
+        "pace": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "slower"
+          ]
+        }
+      },
+      "required": [
+        "first_offer",
+        "pace"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
