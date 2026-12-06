@@ -225,6 +225,7 @@ class HomeworkSolutionRequest(BaseModel):
     learner_id: str
     functioning_level: str = "STANDARD"
     brain_context: dict[str, Any] = Field(default_factory=dict)
+    support_context: dict[str, Any] | None = None
     instructional_context: dict | None = None
     profile_state: ProfileState | None = None
     subject: str | None = Field(default=None, max_length=64)
@@ -348,6 +349,8 @@ async def homework_solution(body: HomeworkSolutionRequest):
 
     access_plan = homework_access_plan(body.brain_context, gate_ctx.ctx)
     prompt_brain = dict(body.brain_context)
+    if body.support_context is not None:
+        prompt_brain["support_context"] = body.support_context
     if access_plan:
         prompt_brain["access_plan"] = access_plan
     tutor_system = build_tutor_system_prompt(

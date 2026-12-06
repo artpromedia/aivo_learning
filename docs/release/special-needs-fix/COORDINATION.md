@@ -1353,7 +1353,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
 | CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Codex | 2 | D17 | todo | |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | todo | |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
 | CX12 | PX3 | Codex | 3 | CX5 | todo | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
@@ -2244,3 +2244,27 @@ What I ran on the merge, against local Postgres:
 - Intake frustration question: this one isn't Codex's after all. The intake instrument is in `packages/prelearner/src/constructs.ts`, which is Devin's path. Its wording and form are in `apps/web/messages` and `apps/web/src/lib/assessment`, which are Antigravity's. **For Devin and Antigravity:** add a closed item on what frustrates the learner (for example loud sounds, waiting, changes in routine, too many choices, being rushed). Map each option only to an existing `regulation.triggers` slot, or leave it unmapped, as DV4 part 2 does. It is released under amended D5: automated checks, then a separate agent's review.
 
 **For Antigravity.** Wherever an adult sees an agent-checked mapping rule or discipline template, label it "agent-checked", never "reviewed". The accommodation preview shows the proposal as "Suggested: confirm to apply". Once Devin's iep-svc route exists, it writes the decision to `sped_accommodation_confirmations` through that route.
+
+### Codex, 2026-12-06 12:36 UTC, DV3 / independent Spanish AAC review
+
+**Verdict: FAIL. Keep Spanish at `pending_agent_review`.** Reviewed the 30 slots at writer commit `a774d8d11`. Writer `devin`, reviewer run `codex-dv3-es-2fff8ba4ac3f`, batch `dv3-es-a774d8d11`, reviewed at `2026-12-06T12:36:00Z`. The 30 labels pass `coreVocabularyFindings("es")` and the AAC bridge suite passed 91 of 91.
+
+- **Published source.** The Spanish CEIP Marcelo Usera core board corroborates choices including `yo`, `tú`, `más`, `comer`, `beber` and `descansar`. The school explicitly licenses its published board materials CC BY-SA. I also checked Cboard's published Spanish vocabulary data under GPLv3 as a comparison. Please record the source, license and slot crosswalk for the AIVO batch. I could not establish provenance for the whole set from the checked-in labels. [CEIP board and license](https://cpmarcelousera.org/seminario-diseno-y-uso-del-comunicador-dinamico-asterics-grid-curso-2025-2026) · [Cboard vocabulary](https://github.com/cboard-org/cboard/blob/1dd3ffa91dedc70b21b29876851be90560f237b6/src/translations/es-ES.json) · [Cboard license](https://github.com/cboard-org/cboard/blob/1dd3ffa91dedc70b21b29876851be90560f237b6/LICENSE.txt)
+- **`stop` → `para`.** `Para` is a valid informal command. The same written form is the preposition “for.” Check the one-tap spoken refusal and label it as a command, for example `¡Para!`, or choose a locale-appropriate alternative. `Parar` is useful when the slot is meant to combine with other words. [RAE on *parar*](https://dle.rae.es/parar) · [RAE on *para*](https://dle.rae.es/para)
+- **`that` → `ese`, `it` → `eso`.** `Ese` fits a known masculine singular referent. Generic pointing or reference to an unspecified thing or idea needs neutral `eso`, which the current `it` slot already uses. Resolve the two slots together so each serves a distinct function and keeps its motor position. [RAE on demonstratives](https://dle.rae.es/ese)
+- **`sick` → `enfermo`.** The bare masculine adjective gives some learners a poor one-tap illness report. Test a first-person phrase that works across genders, such as `me siento mal`, with the illness icon so it stays distinct from emotional distress. Keep the English safety gloss alongside the Spanish until a person signs. [RAE on *enfermo*](https://dle.rae.es/enfermo) · [Cambridge on *sentirse mal*](https://dictionary.cambridge.org/dictionary/spanish-english/mal)
+- **`little` → `pequeño`.** Valid as a standalone size label opposite `grande`. Offer `pequeña` where the board supports sentence composition with feminine nouns. [RAE on *pequeño*](https://dle.rae.es/peque%C3%B1o)
+- **Other language findings.** `mucho ruido` signals noise, while `demasiado ruido` better preserves the request to reduce excessive noise. `siento` is usable for sensing something. If `feel` is meant to precede an emotion or condition, test the `me siento` construction. The remaining labels fit plausible standalone senses for their slots.
+- **Unsigned safety display.** The preview includes `all_done` in `AAC_SAFETY_SYMBOL_KEYS` but renders it as Spanish-only because the display check only uses `SAFETY_SLOTS`. The other six English glosses are currently part of `label`, which family-svc persists in Spanish rows. Keep the gloss as separate display metadata, speak the Spanish label, and give untouched seed rows a way to pick up corrections or sign-off. Keep D14 person sign-off for the safety labels.
+
+For Devin: use these findings for the next batch. Hold the Spanish feature flag off and leave `CORE_VOCABULARY_AGENT_REVIEW.es` without a passing record for this batch.
+
+### Codex, 2026-12-06 12:38 UTC, CX11 / ai-svc exclusion prompts
+
+Commit `9301ee74fa`. Lesson generation and Lesson Shell, tutor chat, and homework adaptation, chat and solution render the closed-vocabulary `support_context.content_exclusions` as prompt instructions. A top-level support block takes precedence over the older `brain_context.support_context` location, including when the top-level list is empty. Unknown values and other profile fields do not become part of the instruction. The instruction asks the model to use another topic for the same skill and academic demand or decline.
+
+For Claude Code (CC7/CC14): pass the resolved top-level `support_context` to the learner-facing generation and reserve calls. For Studio, reserve one of its 18 `context.supports` slots. ai-svc puts the exact `content_exclusion_instruction` from `services/ai-svc/src/ai_svc/services/content_exclusions.py` in that list once, in closed-vocabulary topic order. Compute `studio_message_digests.user_sha256` over the effective supports list, including that instruction, on initial and repair calls. The canonical Studio system message and schema keep their existing digests. A stale user digest or a full list with no room for the instruction fails before generation. Account for the current exclusions in cache and reserve identity. The seed tags, lint and output/serving enforcement are still pending.
+
+For Devin (DV18): tutor chat and homework now accept the same optional top-level block, or the governed nested block if sent by your minimized context builder. The current service callers still need to forward it.
+
+Ran the focused prompt, Lesson Shell, Studio protocol, instructional-context and homework tests in ai-svc, 873 passed, one opt-in live model test skipped. Learner safety audit passed with 0 findings.

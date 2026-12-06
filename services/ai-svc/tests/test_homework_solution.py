@@ -349,6 +349,25 @@ def test_stub_the_route_needs_the_internal_token(monkeypatch):
     assert calls == []
 
 
+def test_stub_solution_and_its_independent_check_receive_topic_exclusions(monkeypatch):
+    client, calls, _ = _client(monkeypatch, [_solution(), CHECK_28])
+    response = client.post(
+        "/api/ai/homework/solution",
+        json=_body(
+            brain_context={"support_context": {"content_exclusions": ["death_and_grief"]}},
+            support_context={"content_exclusions": ["food_and_eating", "UNVALIDATED_TOPIC"]},
+        ),
+    )
+    assert response.status_code == 200, response.text
+    assert len(calls) == 2
+    for call in calls:
+        prompt = call["system_prompt"]
+        assert prompt.count("## Learner content exclusions") == 1
+        assert "food and eating" in prompt
+        assert "death and grief" not in prompt
+        assert "UNVALIDATED_TOPIC" not in prompt
+
+
 def test_stub_a_keyed_question_is_solved_to_the_key_in_one_call(monkeypatch):
     tc, calls, rai_calls = _client(monkeypatch, [_solution()])
     res = tc.post("/api/ai/homework/solution", json=_body(ground_truth=KEY))
