@@ -802,6 +802,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerSupportCardRevisions", "learner_support_card_revisions", ["learner_id"], "learning-svc/export+erase"],
+  [
+    "learnerSupportEvidence",
+    "learner_support_evidence",
+    ["learner_id"],
+    "review_required",
+  ],
   ["learnerTeachers", "learner_teachers", ["learner_id"], "review_required"],
   [
     "learnerThemeUses",

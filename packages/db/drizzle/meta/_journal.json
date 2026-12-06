@@ -3361,6 +3361,13 @@
       "when": 1795564800043,
       "tag": "0480_language_and_category",
       "breakpoints": true
+    },
+    {
+      "idx": 480,
+      "version": "7",
+      "when": 1795564800044,
+      "tag": "0481_learner_support_profile",
+      "breakpoints": true
     }
   ]
 }

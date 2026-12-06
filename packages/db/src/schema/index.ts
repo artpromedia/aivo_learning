@@ -209,3 +209,5 @@ export * from "./sped-measurement-plan-rule-repairs.js";
 export * from "./aac-vocabulary-locale-repairs.js";
 // Special-needs fix (CC9): backup of disability categories respelled to the federal-baseline name (DB-15, 0480).
 export * from "./disability-category-repairs.js";
+// Special-needs fix (CC9): evidence behind the stored support profile (DB-03, 0481).
+export * from "./learner-support-evidence.js";

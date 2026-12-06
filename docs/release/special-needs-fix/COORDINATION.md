@@ -508,6 +508,22 @@ export interface SupportSectionProvenance {
 }
 
 /**
+ * Where one stored piece of support-profile evidence came from
+ * (`learner_support_evidence.source`, DB-03). Each evidence row names one
+ * profile section (`SUPPORT_PROVENANCE_SECTIONS`) and one field; rows are
+ * appended and never edited, so a later row for the same field is the
+ * newer statement.
+ */
+export const SUPPORT_EVIDENCE_SOURCES = ["intake", "baseline", "care_team", "session", "iep"] as const;
+
+/**
+ * The only health fields the profile and its evidence may hold (D15): two
+ * yes/no flags. No medication, dose, diagnosis or medical note is stored;
+ * the database refuses any other `healthSafety` field.
+ */
+export const HEALTH_SAFETY_FIELDS = ["seizurePlanOnFile", "checkWhenUnresponsive"] as const;
+
+/**
  * The multi-axis learner support profile (D1). It replaces the five-level
  * functioning ladder at every runtime decision point. The legacy level
  * column stays readable for old rows only, as a presentation hint.
@@ -1373,7 +1389,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | --- | --- | --- | --- | --- | --- | --- |
 | DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
 | DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
-| DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | requested | |
+| DB-03 | `0481_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | 0481 | done | (this commit; see handoff) |
 | DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | requested | |
 | DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | requested | |
 | DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |

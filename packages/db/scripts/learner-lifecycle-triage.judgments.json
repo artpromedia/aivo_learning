@@ -1293,6 +1293,16 @@
     "note": "Stated basis: published Delete-account policy v1.3 section 3, billing and tax records (apps/web/src/content/legal/delete-account.md). The policy gives no period. No tenant_id column.",
     "spot": true
   },
+  "learnerSupportEvidence": {
+    "pd": "yes",
+    "kind": "support-profile evidence: who said what about the learner's communication, access, sensory, regulation, energy, two health flags and academic placement",
+    "derived": "no",
+    "owner": "assessment-svc",
+    "action": "export+erase",
+    "group": "CC-3C assessment and legacy IEP",
+    "note": "DB-03 (0481). Append-only. The foreign key to learners is ON DELETE CASCADE: deleting the learner row removes these rows whether or not an owner has exported and counted them. The profile itself is learners.support_profile and goes with the learner row. No export handler exists yet; assessment-svc (DV4) writes these rows and the profile.",
+    "spot": true
+  },
   "learnerTeachers": {
     "pd": "yes",
     "kind": "adult contact (teacher email), role, classroom, permissions, invitation token hash",

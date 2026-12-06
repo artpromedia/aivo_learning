@@ -420,6 +420,24 @@ export interface SupportSectionProvenance {
 }
 
 /**
+ * Where one stored piece of support-profile evidence came from
+ * (`learner_support_evidence.source`, DB-03). Each evidence row names one
+ * profile section (`SUPPORT_PROVENANCE_SECTIONS`) and one field; rows are
+ * appended and never edited, so a later row for the same field is the
+ * newer statement.
+ */
+export const SUPPORT_EVIDENCE_SOURCES = ["intake", "baseline", "care_team", "session", "iep"] as const;
+export type SupportEvidenceSource = (typeof SUPPORT_EVIDENCE_SOURCES)[number];
+
+/**
+ * The only health fields the profile and its evidence may hold (D15): two
+ * yes/no flags. No medication, dose, diagnosis or medical note is stored;
+ * the database refuses any other `healthSafety` field.
+ */
+export const HEALTH_SAFETY_FIELDS = ["seizurePlanOnFile", "checkWhenUnresponsive"] as const;
+export type HealthSafetyField = (typeof HEALTH_SAFETY_FIELDS)[number];
+
+/**
  * The multi-axis learner support profile (D1). It replaces the five-level
  * functioning ladder at every runtime decision point. The legacy level
  * column stays readable for old rows only, as a presentation hint.
