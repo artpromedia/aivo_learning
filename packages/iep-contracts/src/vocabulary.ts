@@ -479,6 +479,13 @@ export const TRANSLATION_STATES = [
 ] as const;
 export type TranslationState = (typeof TRANSLATION_STATES)[number];
 
+/**
+ * DV10: the kind of support plan a `sped_iep_plans` row is (DB-09, 0484).
+ * A stored plan never changes type; a 504 plan that becomes an IEP is a new plan.
+ */
+export const PLAN_TYPES = ["iep", "section_504", "mtss_tier2", "mtss_tier3"] as const;
+export type PlanType = (typeof PLAN_TYPES)[number];
+
 /* ------------------------- Service delivery ---------------------------- */
 
 export const SERVICE_SESSION_OUTCOMES = [
