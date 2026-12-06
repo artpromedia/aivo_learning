@@ -22,14 +22,14 @@ Security signs first. The legal record only applies to a snapshot that is alread
 
 `wan-video-ti2v` and `longcat-video` are not loaded by DV8 and are not part of this packet.
 
-## Evidence for the security reviewer
+## Evidence for the security reviewe
 
 - The manifests list safetensors weights and metadata; the base snapshots also contain tokenizer data. No listed pickle-family files (`.bin`, `.pt`, `.pth`, `.ckpt`, `.pkl`) or Python files were present.
 - Acquisition re-hashed every file against the signed manifest (`verify`: `verified: true`). The offline check inspected configuration and safetensors headers with sockets disabled; it did not load weights on a GPU. The logs are in [evidence/](evidence/).
 - Each snapshot document is signed with the acquisition receipt key V4.
 - The worker is designed to load the weights through the Diffusers Wan pipeline. The image was built locally without weights, but its supply-chain signing and GPU qualification are still pending.
 
-### Open decision: verification-key exposure on the worker
+### Open decision: verification-key exposure on the worke
 
 The worker verifies each snapshot's ladder with `keyring_from_env()`. That keyring is HMAC-based, so the key that verifies can also sign. The [template README](../../../../infra/runpod/templates/README.md) forbids delivering acquisition signing material to a serving pod. The text workers use the same pattern today, and the ES256 verifier-only design is recorded as not implemented. Choose one before DV8:
 
@@ -38,12 +38,26 @@ The worker verifies each snapshot's ladder with `keyring_from_env()`. That keyri
 3. **Block until ES256 verifier-only support lands.**
 
 Record the choice in the security rationale or as a separate signed note.
-The operator reports that both reviewers approved option 1, but their signed
-exception decisions and any required policy-owner authorization are still
-pending. See the [exception draft](DV8-KEY-EXCEPTION-DRAFT.md); it is not
-authorization to launch.
 
-## Evidence for the legal reviewer
+**Chosen: option 2 (verify on the operator host).** The V4 exception is no
+longer requested; the [exception draft](DV8-KEY-EXCEPTION-DRAFT.md) is
+superseded. In `--evaluation-only` mode the worker now:
+
+- refuses to start if any `*RECEIPT_KEY*` variable is present, so V4 neve
+  reaches the pod;
+- loads an approval document only if its SHA-256 matches the pin in
+  `AIVO_VIDEO_SNAPSHOT_DOCUMENT_DIGEST` o
+  `AIVO_VIDEO_LORA_{HIGH,LOW}_DOCUMENT_DIGEST`;
+- rechecks the approval chain's structure (`license_reviewed` or higher) and
+  re-hashes every weight file against the signed manifest.
+
+The pins come from `ml/scripts/attest_video_ladders.py`, run where V4 already
+lives (the Vault host). It verifies every signature and prints the document
+digests; the key is read from stdin and never leaves that host. Normal
+(non-evaluation) startup is unchanged and still requires verified signatures.
+Nnamdi's security sign-off on this design is still required before launch.
+
+## Evidence for the legal reviewe
 
 - None of these repositories ships a standalone LICENSE file. Each frozen model card declares `license: apache-2.0`. The card digest is in each snapshot's `modelCardDigest` field and in the draft rationale.
 - Review basis: the canonical SPDX Apache-2.0 text plus the frozen card. Use is reviewed for the US, UK and EU.

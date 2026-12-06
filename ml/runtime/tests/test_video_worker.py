@@ -6,6 +6,7 @@ import base64
 import hashlib
 import io
 import json
+import os
 import shutil
 import sys
 import threading
@@ -290,6 +291,49 @@ def test_digest_mismatch_and_unsigned_snapshot_fail_closed(tmp_path, monkeypatch
     )
     with pytest.raises(ValueError, match="digest_mismatch"):
         backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=False)
+
+
+def test_evaluation_only_needs_offpod_document_pin_and_no_signing_key(tmp_path, monkeypatch):
+    for name in [n for n in os.environ if "RECEIPT_KEY" in n]:
+        monkeypatch.delenv(name)
+    document = {
+        "candidateId": "wan-video",
+        "snapshotId": "fixture",
+        "weightsDigest": "sha256:" + "a" * 64,
+        "immutableRevision": "a" * 40,
+        "fileManifestDigest": "sha256:" + "b" * 64,
+    }
+    path = tmp_path / "base.json"
+    path.write_text(json.dumps(document))
+    pinned = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(backend, "load_snapshot_document", lambda _p: (document, []))
+    monkeypatch.setattr(
+        backend,
+        "verify_ladder",
+        lambda _doc: SimpleNamespace(
+            signature_verifiable=False,
+            structural_issues=[],
+            issues=["signature-unverifiable"],
+            provisional_state="license_reviewed",
+            verified_state="candidate",
+        ),
+    )
+    monkeypatch.setattr(
+        backend,
+        "validate_snapshot_digests",
+        lambda *_a, **_k: ({"revision": "a" * 40}, []),
+    )
+    for wrong in ("", "sha256:" + "f" * 64):
+        pin = backend.SnapshotPin(tmp_path, path, document["weightsDigest"], wrong)
+        with pytest.raises(ValueError, match="attestation_mismatch"):
+            backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=True)
+    pin = backend.SnapshotPin(tmp_path, path, document["weightsDigest"], pinned)
+    assert backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=True)
+    with pytest.raises(ValueError, match="ladder_not_qualified"):
+        backend._verified_snapshot(pin, "wan-video", max_bytes=10, evaluation_only=False)
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V4", "x")
+    with pytest.raises(ValueError, match="signing_key_present"):
+        backend.verify_video("i2v-a14b", "fixture", pin, pin, pin, evaluation_only=True)
 
 
 def test_stock_pipeline_offline_load_and_exact_sampling(tmp_path, monkeypatch):

@@ -88,7 +88,7 @@ AIVO_DV6_REVISION="$(jq -er '.revision' "$AIVO_DV6_CANDIDATE")"
 AIVO_DV6_RESULT="$AIVO_DV6_PRIVATE_DIR/${AIVO_DV6_SLUG}.acquire.json"
 (
   set -euo pipefail
-  set -o noclobber
+  set -o noclobbe
   python3 ml/scripts/acquire_base_model.py acquire \
     --candidate "$AIVO_DV6_CANDIDATE" --revision "$AIVO_DV6_REVISION" \
     --cache-root "$AIVO_DV6_CACHE_ROOT" --approvals-dir "$AIVO_DV6_APPROVALS_DIR" \
@@ -124,6 +124,8 @@ Pin CUDA, PyTorch and a compatible Diffusers Wan release alongside Accelerate, P
 Required worker configuration uses `AIVO_VIDEO_VARIANT` (`i2v-a14b` or `t2v-a14b`), `AIVO_VIDEO_MODEL_VERSION`, `AIVO_VIDEO_SNAPSHOT_DIR`, `AIVO_VIDEO_SNAPSHOT_DOCUMENT`, `AIVO_VIDEO_ARTIFACT_DIGEST` and `AIVO_VIDEO_LORA_{HIGH,LOW}_{DIR,DOCUMENT,DIGEST}`. The base and both LoRAs are separately pinned. Use `AIVO_VIDEO_RUNTIME_TOKEN` for authenticated probes and jobs, with worker port `AIVO_VIDEO_PORT` defaulting to 8092. The worker reports one variant and one combined adapter digest. DV8 needs an I2V and a T2V evaluation worker configuration. A released gateway serving both variants needs corresponding routing and digest configuration.
 
 Use a security- and legal-signed snapshot for each of the three loaded artifacts in a loopback evaluation run. This permits DV8 measurement before the educational and release signers decide. Normal worker startup requires the full release rung.
+
+The evaluation pod never receives a receipt key; `--evaluation-only` refuses to start if one is present. First verify the signatures on the Vault host with `ml/scripts/attest_video_ladders.py` (key on stdin only). Then set each printed document digest in `AIVO_VIDEO_SNAPSHOT_DOCUMENT_DIGEST` and `AIVO_VIDEO_LORA_{HIGH,LOW}_DOCUMENT_DIGEST`. The worker loads only those exact document bytes and still re-hashes every weight file.
 
 ```bash
 PYTHONPATH=ml/src python3 ml/runtime/video_worker.py --evaluation-only --self-check

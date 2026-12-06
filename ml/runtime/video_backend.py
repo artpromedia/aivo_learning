@@ -38,11 +38,18 @@ MODEL_PROFILES = {
 }
 
 
+EVALUATION_STATES = frozenset(
+    {"license_reviewed", "benchmark_qualified", "approved_for_adaptation"}
+)
+
+
 @dataclass(frozen=True)
 class SnapshotPin:
     directory: Path
     document: Path
     digest: str
+    # SHA-256 of the approval document bytes whose signatures were verified off the pod.
+    document_digest: str = ""
 
     @classmethod
     def from_env(cls, prefix: str, *, digest_env: str | None = None) -> SnapshotPin:
@@ -51,7 +58,8 @@ class SnapshotPin:
         digest = os.environ.get(digest_env or prefix + "_DIGEST", "")
         if not directory or not document or not _real_digest(digest):
             raise ValueError("video_snapshot_pins_required")
-        return cls(Path(directory), Path(document), digest)
+        document_digest = os.environ.get(prefix + "_DOCUMENT_DIGEST", "")
+        return cls(Path(directory), Path(document), digest, document_digest)
 
 
 @dataclass(frozen=True)
@@ -84,6 +92,12 @@ def _verified_snapshot(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     if not _real_digest(pin.digest) or pin.directory.is_symlink() or pin.document.is_symlink():
         raise ValueError("video_snapshot_pins_invalid")
+    if evaluation_only:
+        attested = "sha256:" + hashlib.sha256(pin.document.read_bytes()).hexdigest()
+        if not _real_digest(pin.document_digest) or not hmac.compare_digest(
+            attested, pin.document_digest
+        ):
+            raise ValueError("video_snapshot_document_attestation_mismatch")
     document, issues = load_snapshot_document(pin.document)
     if document is None or issues:
         raise ValueError("video_snapshot_document_invalid")
@@ -96,10 +110,21 @@ def _verified_snapshot(
     ):
         raise ValueError("video_snapshot_document_mismatch")
     ladder = verify_ladder(document)
-    eligible = {"approved_for_adaptation"}
     if evaluation_only:
-        eligible.update({"license_reviewed", "benchmark_qualified"})
-    if not ladder.signature_verifiable or ladder.issues or ladder.verified_state not in eligible:
+        # The pod holds no signing key: signatures were verified off the pod for
+        # exactly these document bytes, so only the chain's structure is rechecked.
+        qualified = (
+            not ladder.signature_verifiable
+            and not ladder.structural_issues
+            and ladder.provisional_state in EVALUATION_STATES
+        )
+    else:
+        qualified = (
+            ladder.signature_verifiable
+            and not ladder.issues
+            and ladder.verified_state == "approved_for_adaptation"
+        )
+    if not qualified:
         raise ValueError("video_snapshot_ladder_not_qualified")
     manifest, issues = validate_snapshot_digests(
         pin.directory, pin.digest, file_manifest_digest, max_total_bytes=max_bytes
@@ -135,6 +160,8 @@ def verify_video(
 ) -> VerifiedVideo:
     if variant not in MODEL_PROFILES or not model_version.strip():
         raise ValueError("video_variant_not_qualified")
+    if evaluation_only and any("RECEIPT_KEY" in name for name in os.environ):
+        raise ValueError("video_evaluation_signing_key_present")
     base_candidate, lora_variant = MODEL_PROFILES[variant]
     base_document, _ = _verified_snapshot(
         base, base_candidate, max_bytes=MAX_SNAPSHOT_BYTES, evaluation_only=evaluation_only

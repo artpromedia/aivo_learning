@@ -1,4 +1,8 @@
-# Draft: DV8 verification-key exception
+# Draft: DV8 verification-key exception (superseded)
+
+**Superseded: this exception is not needed.** DV8 uses option 2 in the
+[review packet](REVIEW-PACKET.md): signatures are verified on the Vault host
+and the evaluation pod receives no key. Kept for the record only.
 
 **Status: not signed or authorized. Do not launch a pod on the basis of this
 draft.** The operator reports that Nnamdi Uzokwe and Patrick Ukata personally
