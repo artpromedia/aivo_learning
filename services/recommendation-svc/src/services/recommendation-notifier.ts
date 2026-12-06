@@ -26,7 +26,13 @@ import {
   users,
 } from "@aivo/db";
 import type { ProfileRecommendation } from "./types.js";
-import { deliverParentRecommendationNotice, deliveryAttemptPatch } from "./notification-retry.js";
+import { canonicalSubjectKey, normalizeGradeBand } from "@aivo/scoring";
+import {
+  deliverParentRecommendationNotice,
+  deliverRecommendationNotice,
+  deliveryAttemptPatch,
+  type RecommendationNoticeKind,
+} from "./notification-retry.js";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -181,6 +187,7 @@ async function createTasksAndDeliver(
   /** Per-recipient kind/deep-link override (e.g. the parent's applied-change
    *  task becomes `profile_change` → the brain-profile change summary). */
   overrideFor?: (recipient: CareTeamRecipient) => { kind?: string; path?: string } | undefined,
+  notice?: RecommendationNoticeKind,
 ): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -231,9 +238,19 @@ async function createTasksAndDeliver(
     //    a backoff — the durable row stays for the bounded retry sweep
     //    (notification-retry.ts).
     if (recipient.role === "parent") {
-      const result = await deliverParentRecommendationNotice({
+      const idempotencyKey = `${recipientKind}:${rec.id}:${recipient.userId}`;
+      const result = notice ? await deliverRecommendationNotice({
         tenantId: rec.tenantId,
-        idempotencyKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
+        idempotencyKey,
+        userId: recipient.userId,
+        email: recipient.email ?? null,
+        learnerId: rec.learnerId,
+        template: notice,
+        body: body(recipient),
+        link: recipientPath,
+      }) : await deliverParentRecommendationNotice({
+        tenantId: rec.tenantId,
+        idempotencyKey,
         parentId: recipient.userId,
         parentEmail: recipient.email ?? null,
         learnerId: rec.learnerId,
@@ -305,7 +322,21 @@ export async function notifyCareTeamOfPending(
   }
 }
 
-/** Decision outcomes → applied/failed/declined tasks for the care team. */
+function describeLevelChange(rec: ProfileRecommendation): string {
+  const proposal = rec.proposedValue as { subjectKey?: unknown; subjectId?: unknown; to?: unknown; level?: unknown } | null;
+  const rawSubject = proposal?.subjectKey ?? proposal?.subjectId;
+  const subject = typeof rawSubject === "string" ? canonicalSubjectKey(rawSubject) : null;
+  const subjectLabel = subject && /^[a-z][a-z-]{0,50}$/.test(subject)
+    ? subject.replace(/(^|-)([a-z])/g, (_, separator, letter) => `${separator ? " " : ""}${letter.toUpperCase()}`)
+    : null;
+  const target = rec.appliedReceipt?.details?.immediateDeliveryLevel ?? proposal?.to ?? proposal?.level ?? rec.proposedValue;
+  const band = normalizeGradeBand(typeof target === "string" ? target : null);
+  const level = band === "K" ? "kindergarten work" : band ? `grade ${band} work` : null;
+  const lessons = subjectLabel ? `lessons in ${subjectLabel}` : "lesson difficulty";
+  return level ? `the change to ${level} for ${lessons}` : `the change to ${lessons}`;
+}
+
+/** Decision outcomes → applied/failed/declined/expired tasks for the care team. */
 export async function notifyDecisionOutcome(
   dbLike: DbLike,
   log: LogLike,
@@ -313,20 +344,25 @@ export async function notifyDecisionOutcome(
   action: "approved" | "amended" | "declined",
 ): Promise<void> {
   try {
-    const kind =
+    const kind: RecommendationNoticeKind | null =
       rec.status === "APPLIED"
         ? "recommendation_applied"
         : rec.status === "FAILED"
           ? "recommendation_failed"
-          : action === "declined"
+          : rec.status === "EXPIRED"
+            ? "recommendation_expired"
+            : action === "declined"
             ? "recommendation_declined"
-            : "recommendation_decided";
-    const title =
-      rec.status === "APPLIED"
-        ? `Change applied: ${rec.title}`
-        : rec.status === "FAILED"
-          ? `Change could not be applied: ${rec.title}`
-          : `Decision recorded: ${rec.title}`;
+            : null;
+    if (!kind) return;
+    const change = rec.type === "delivery_level_change" ? describeLevelChange(rec) : "the learning plan change";
+    const copy = {
+      recommendation_applied: ["Learning change applied", `We applied ${change}.`],
+      recommendation_failed: ["Learning change could not be applied", `We could not apply ${change}.`],
+      recommendation_declined: ["Learning change declined", `You or another approver declined ${change}.`],
+      recommendation_expired: ["Learning suggestion expired", `The suggestion for ${change} expired without a decision.`],
+    };
+    const [title, message] = copy[kind];
     // Doc-04 rung 3: an APPLIED governed-profile change the PARENT did not
     // decide is a "profile change awaiting acknowledgment" — the parent's
     // task carries the `profile_change` kind and deep-links to the
@@ -348,10 +384,7 @@ export async function notifyDecisionOutcome(
       rec,
       kind,
       title,
-      () =>
-        rec.status === "FAILED"
-          ? `The approved change could not be applied (${rec.declineReason ?? "unknown reason"}). The team has been notified and no partial change was made.`
-          : rec.parentSummary,
+      () => message,
       (recipient) =>
         parentProfileChange && recipient.role === "parent"
           ? {
@@ -359,6 +392,7 @@ export async function notifyDecisionOutcome(
               path: `/parent/learners/${rec.learnerId}/brain-profile`,
             }
           : undefined,
+      kind,
     );
   } catch (err) {
     log.warn(

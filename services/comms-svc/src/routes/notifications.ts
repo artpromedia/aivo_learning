@@ -1420,6 +1420,50 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     return { status: "created", id: row.id, emailStatus };
   });
 
+  app.post("/api/comms/internal/recommendation-notice", async (request, reply) => {
+    const caller = resolveCommsInternalCaller(request.headers);
+    if (caller?.kind !== "service" || caller.serviceName !== "recommendation-svc") {
+      return reply.code(401).send({ error: "Unauthorized" });
+    }
+    const { userId, email, learnerId, template, body, link, eventKey } =
+      (request.body ?? {}) as Record<string, unknown>;
+    const types = [
+      "recommendation_applied", "recommendation_declined", "recommendation_failed",
+      "recommendation_expired", "recommendation_reminder",
+    ];
+    const uuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i;
+    if (
+      typeof userId !== "string" || !uuid.test(userId) ||
+      typeof learnerId !== "string" || !uuid.test(learnerId) ||
+      typeof template !== "string" || !types.includes(template) ||
+      typeof body !== "string" || body.length === 0 || body.length > 500 ||
+      typeof link !== "string" || !/^\/(?:parent|teacher|caregiver|therapist)\/[\w/?=&.-]+$/.test(link) ||
+      typeof eventKey !== "string" || !/^[\w:.-]{1,200}$/.test(eventKey)
+    ) {
+      return reply.code(400).send({ error: "Invalid recommendation notice" });
+    }
+    const rendered = renderTemplate(template, { body });
+    const { inserted } = await insertParentInAppNotificationOnce(db, {
+      parentId: userId, learnerId, category: "recommendations", template,
+      title: rendered.subject, body: rendered.text, link, eventKey, push: false,
+    });
+    if (!inserted) return { status: "suppressed", reason: "duplicate_notice" };
+    let emailStatus = "skipped";
+    if (typeof email === "string" && email && isConfigured()) {
+      try {
+        const result = await sendEmail({
+          to: email, subject: rendered.subject, htmlBody: rendered.html,
+          textBody: rendered.text, tag: template,
+        });
+        emailStatus = result.status;
+      } catch (err) {
+        logger.error({ err, userId, learnerId }, "recommendation notice email failed");
+        emailStatus = "failed";
+      }
+    }
+    return { status: "created", emailStatus };
+  });
+
   // Authenticated reads/writes for the signed-in parent on their own
   // notifications. We never let one user read another's inbox.
   app.get(
@@ -3606,4 +3650,3 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     }
   });
 }
-

@@ -77,6 +77,31 @@ export interface ParentNoticeInput {
   reminder?: { stage: "24h" | "72h"; servedLevel: string | null };
 }
 
+export type RecommendationNoticeKind =
+  | "recommendation_applied" | "recommendation_declined" | "recommendation_failed"
+  | "recommendation_expired" | "recommendation_reminder";
+
+export async function deliverRecommendationNotice(
+  input: Pick<ParentNoticeInput, "tenantId" | "idempotencyKey" | "learnerId"> & {
+    userId: string;
+    email: string | null;
+    template: RecommendationNoticeKind;
+    body: string;
+    link: string;
+  },
+): Promise<{ ok: true } | { ok: false; error: string; status: number | null }> {
+  const { tenantId, idempotencyKey, ...body } = input;
+  const result = await callInternalService({
+    serviceName: SOURCE_SERVICE,
+    audience: "comms-svc",
+    url: `${COMMS_SVC_URL}/api/comms/internal/recommendation-notice`,
+    tenantId,
+    idempotencyKey,
+    body: { ...body, eventKey: idempotencyKey },
+  });
+  return result.ok ? { ok: true } : { ok: false, error: result.error, status: result.status };
+}
+
 /** One comms-svc recommendation-pending call. Never throws. */
 export async function deliverParentRecommendationNotice(
   input: ParentNoticeInput,

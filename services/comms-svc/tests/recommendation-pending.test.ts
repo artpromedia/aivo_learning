@@ -14,6 +14,50 @@ import { registerNotificationRoutes } from "../src/routes/notifications.js";
 
 const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || "aivo-internal-dev-key";
 
+test("recommendation outcomes and reminders use distinct dedupe templates, not pending copy", async (t) => {
+  const inserts: unknown[][] = [];
+  const seen = new Set<string>();
+  const app = await buildApp({
+    async execute(query: Parameters<import("drizzle-orm/pg-core").PgDialect["sqlToQuery"]>[0]) {
+      const { PgDialect } = await import("drizzle-orm/pg-core");
+      const { params } = new PgDialect().sqlToQuery(query);
+      const key = JSON.stringify(params);
+      if (seen.has(key)) return { rows: [] };
+      seen.add(key);
+      inserts.push(params);
+      return { rows: [{ id: "notice-1" }] };
+    },
+  });
+  t.after(() => app.close());
+  const headers = internalServiceHeaders({
+    serviceName: "recommendation-svc",
+    audience: "comms-svc",
+  });
+  const send = (template: string) => app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-notice",
+    headers,
+    payload: {
+      userId: PAYLOAD.parentId,
+      learnerId: PAYLOAD.learnerId,
+      link: `/parent/learners/${PAYLOAD.learnerId}`,
+      template,
+      body: "Math lessons: grade 4 work.",
+      eventKey: "same-recommendation",
+    },
+  });
+  for (const state of ["applied", "declined", "failed", "expired", "reminder"]) {
+    const template = `recommendation_${state}`;
+    const rendered = renderTemplate(template, { body: "Math lessons: grade 4 work." });
+    assert.match(rendered.text, /Math lessons: grade 4 work/);
+    assert.doesNotMatch(rendered.subject, /awaits your approval/i);
+    assert.equal((await send(template)).json().status, "created");
+    assert.equal((await send(template)).json().status, "suppressed");
+    assert.ok(inserts.at(-1)?.includes(template));
+  }
+  assert.equal(inserts.length, 5);
+});
+
 test("recommendation_pending template renders singular and plural copy", () => {
   const single = renderTemplate("recommendation_pending", {
     learnerName: "Sky",

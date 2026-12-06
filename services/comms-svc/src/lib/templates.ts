@@ -127,6 +127,16 @@ function rendererFor(templateId: string): ((data: TemplateData) => Rendered) | n
       return renderIEPUpdate;
     case "recommendation_pending":
       return renderRecommendationPending;
+    case "recommendation_applied":
+      return (data) => renderRecommendationNotice("Learning change applied", data);
+    case "recommendation_declined":
+      return (data) => renderRecommendationNotice("Learning change declined", data);
+    case "recommendation_failed":
+      return (data) => renderRecommendationNotice("Learning change could not be applied", data);
+    case "recommendation_expired":
+      return (data) => renderRecommendationNotice("Learning suggestion expired", data);
+    case "recommendation_reminder":
+      return (data) => renderRecommendationNotice("Reminder: review a learning change", data);
     case "mfa_code":
       return renderMfaCode;
     case "mfa_recovery_used":
@@ -689,6 +699,15 @@ function renderIEPUpdate(data: TemplateData) {
     subject: `IEP update for ${learnerName}: ${goalName}`,
     html,
     text: `IEP update for ${learnerName}: ${goalName}. ${(data.update as string) || ""}`,
+  };
+}
+
+function renderRecommendationNotice(subject: string, data: TemplateData): Rendered {
+  const body = String(data.body ?? "");
+  return {
+    subject,
+    text: body,
+    html: simpleArchetype({ subject, heading: esc(subject), bodyHtml: esc(body) }),
   };
 }
 
@@ -2002,6 +2021,11 @@ export const AVAILABLE_TEMPLATES = [
     name: "Recommendation Awaiting Approval",
     channels: ["email", "push"],
   },
+  { id: "recommendation_applied", name: "Recommendation Applied", channels: ["email", "in_app"] },
+  { id: "recommendation_declined", name: "Recommendation Declined", channels: ["email", "in_app"] },
+  { id: "recommendation_failed", name: "Recommendation Failed", channels: ["email", "in_app"] },
+  { id: "recommendation_expired", name: "Recommendation Expired", channels: ["email", "in_app"] },
+  { id: "recommendation_reminder", name: "Recommendation Reminder", channels: ["email", "in_app"] },
   { id: "mfa_code", name: "MFA Verification Code", channels: ["email"] },
   { id: "mfa_recovery_used", name: "MFA Backup Code Used (Security Notice)", channels: ["email"] },
   { id: "district_admin_invite", name: "District Admin Invite", channels: ["email"] },
