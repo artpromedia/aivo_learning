@@ -1662,6 +1662,28 @@
     "action": "export+erase",
     "group": "CC-3G family collaboration and settings"
   },
+  "safetyDisclosureExcerptReads": {
+    "pd": "yes",
+    "kind": "safeguarding: who read a disclosure excerpt, in which role, and when",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). Written only by aivo_read_safety_disclosure_excerpt(); append-only. Rows cascade from safety_disclosure_excerpts.",
+    "spot": true
+  },
+  "safetyDisclosureExcerpts": {
+    "pd": "yes",
+    "kind": "safeguarding: the child's own words around a safety flag (free text)",
+    "derived": "no",
+    "owner": "comms-svc",
+    "action": "decision needed",
+    "group": "CC-3H accountability records",
+    "decision": "Are moderation and safeguarding records about a learner kept after a deletion request, for how long and in what form?",
+    "note": "DB-08 (0477). The runtime roles cannot SELECT the excerpt column; aivo_read_safety_disclosure_excerpt() logs every read. Rows cascade from learner_adult_alerts. An export must not hand the excerpt to the parent by default (D14: the person named may be a family member).",
+    "spot": true
+  },
   "schoolCalendars": {
     "pd": "yes",
     "kind": "calendar; only rows with scope_type LEARNER carry a learner id",

@@ -201,3 +201,5 @@ export * from "./community-facilitator.js";
 
 // Special-needs fix (CC9): adult alerts and who was told (DB-07, 0476).
 export * from "./learner-adult-alerts.js";
+// Special-needs fix (CC9): safeguarding contacts, disclosure excerpts and their read log (DB-08, 0477).
+export * from "./safeguarding.js";

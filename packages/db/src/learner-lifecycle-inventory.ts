@@ -1116,6 +1116,20 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  // Safeguarding (0477, DB-08): disclosure excerpts and the log of who read
+  // them. Retention is counsel's decision (D14).
+  [
+    "safetyDisclosureExcerptReads",
+    "safety_disclosure_excerpt_reads",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
+    "safetyDisclosureExcerpts",
+    "safety_disclosure_excerpts",
+    ["learner_id"],
+    "review_required",
+  ],
   ["schoolCalendars", "school_calendars", ["learner_id"], "review_required"],
   // School support team (0429): family-svc's staff memberships, their notes
   // (scoped to the membership) and the membership audit trail. No family-svc
