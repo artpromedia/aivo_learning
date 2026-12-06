@@ -45,9 +45,9 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0498_safety_record_retention.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0498_safety_record_retention.down.sql"), "utf8");
-// 0500 and 0501 build on these columns; the round trip takes them off first,
+// 0500 to 0502 build on these columns; the round trip takes them off first,
 // newest first, and puts them back after.
-const LATER = ["0500_safety_record_custody_and_events", "0501_safety_record_subjects"];
+const LATER = ["0500_safety_record_custody_and_events", "0501_safety_record_subjects", "0502_safety_record_subjects_fence"];
 const LATER_UP = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/${tag}.sql`), "utf8"));
 const LATER_DOWN = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/down/${tag}.down.sql`), "utf8")).reverse();
 const ROLLBACK = new Error("rollback");

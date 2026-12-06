@@ -2754,7 +2754,7 @@
     "action": "retain with a stated legal basis",
     "group": "CC-3H accountability records",
     "decision": "How long are safeguarding records about a learner kept after a deletion request, who may read them, and how are they destroyed?",
-    "note": "0501. Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md); the owner chose on 2026-12-06 to keep the child's name and date of birth with a kept family safety record. Written only by the trigger that runs when a learner is deleted; removed by aivo_destroy_safety_alert() with the learner's last safety record. The runtime roles may only read it; a row is never edited. No privacy-erasure fence: it is written during erasure.",
+    "note": "0501. Stated basis: D14 as amended 2026-12-06 (docs/release/special-needs-fix/DECISIONS.md); the owner chose on 2026-12-06 to keep the child's name and date of birth with a kept family safety record. Written only by the trigger that runs when a learner is deleted; removed by aivo_destroy_safety_alert() with the learner's last safety record. The runtime roles may only read it; a row is never edited. It carries the privacy-erasure fence (0502); the family deletion flow sets no fence, and a privacy job writes inside its lease.",
     "spot": true
   }
 }

@@ -15,7 +15,8 @@
  *   - in a family tenant, closing the account records a family context on a
  *     safety record whose context is unknown; elsewhere it stays unknown;
  *   - the runtime roles only read a kept subject, within its tenant; a kept
- *     subject is never edited, and goes with the learner's last record;
+ *     subject is never edited, carries the privacy-erasure fence (0502),
+ *     and goes with the learner's last record;
  *   - the down file refuses while a subject is kept, and otherwise reverses
  *     the migration.
  *
@@ -42,6 +43,9 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0501_safety_record_subjects.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0501_safety_record_subjects.down.sql"), "utf8");
+// 0502 puts the privacy-erasure fence on the table; the round trip takes it off first and puts it back after.
+const FENCE_UP = readFileSync(path.join(DB_ROOT, "drizzle/0502_safety_record_subjects_fence.sql"), "utf8");
+const FENCE_DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0502_safety_record_subjects_fence.down.sql"), "utf8");
 const ROLLBACK = new Error("rollback");
 const CHILD_NAME = "Synthetic Child";
 const CHILD_DOB = "2016-04-02";
@@ -214,10 +218,12 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
     const triggers = await sql<{ rel: string; tgname: string }[]>`
       SELECT c.relname AS rel, g.tgname FROM pg_trigger g JOIN pg_class c ON c.oid = g.tgrelid
        WHERE g.tgname IN ('learner_adult_alerts_learner_exists', 'learners_safety_records', 'safety_record_subjects_immutable')
+          OR (c.relname = 'safety_record_subjects' AND g.tgname = 'aivo_privacy_erasure_fence')
        ORDER BY 1, 2`;
     expect(triggers).toEqual([
       { rel: "learner_adult_alerts", tgname: "learner_adult_alerts_learner_exists" },
       { rel: "learners", tgname: "learners_safety_records" },
+      { rel: "safety_record_subjects", tgname: "aivo_privacy_erasure_fence" },
       { rel: "safety_record_subjects", tgname: "safety_record_subjects_immutable" },
     ]);
     const [table] = await sql<{ relrowsecurity: boolean; relforcerowsecurity: boolean }[]>`
@@ -379,12 +385,14 @@ describe.runIf(!!url)("migration 0501 safety-record subjects (live Postgres)", (
       };
       const before = await objects();
       expect(before).toMatchObject({ fk: 0, subjects: "safety_record_subjects", triggers: 2 });
+      await tx.unsafe(FENCE_DOWN);
       await tx.unsafe(DOWN);
       const after = await objects();
       expect(after).toMatchObject({ fk: 1, subjects: null, triggers: 0 });
       expect(after.destroy).not.toContain("safety_record_subjects");
       expect(after.closed).not.toContain("B2C_FAMILY");
       await tx.unsafe(UP);
+      await tx.unsafe(FENCE_UP);
       expect(await objects()).toEqual(before);
     });
   });

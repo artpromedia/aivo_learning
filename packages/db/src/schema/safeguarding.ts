@@ -154,7 +154,8 @@ export const safetyRecordDestructions = pgTable(
  * keep the child's name and date of birth). Written only by the trigger that
  * runs when a learner is deleted, and removed by `aivo_destroy_safety_alert`
  * with the learner's last safety record. The runtime roles may only read it;
- * a row is never edited. FORCE ROW LEVEL SECURITY on `app.tenant_id`.
+ * a row is never edited. FORCE ROW LEVEL SECURITY on `app.tenant_id`, and
+ * the privacy-erasure fence (0502).
  */
 export const safetyRecordSubjects = pgTable(
   "safety_record_subjects",
