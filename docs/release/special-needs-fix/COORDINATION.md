@@ -1466,19 +1466,19 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
 | CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
-| CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | done | `d19d7e885` |
-| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
-| CX4 | CT1, CT3 (content pipeline) | Codex | 2 | CC6, D4, D5 for flags | todo | |
-| CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex | 2 | DV4, DV7 | todo | |
-| CX6 | PS2, PS3, PS4 (early learning) | Codex | 3 | D3, D5 for flags | todo | |
-| CX7 | CT5, CS6, SL3 (missing tracks) | Codex | 3 | CC6, D5 for flags | todo | |
-| CX8 | GE2 (evaluations) | Codex | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
-| CX10 | HM1 | Codex | 2 | D17 | todo | |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Codex | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
-| CX12 | PX3 | Codex | 3 | CX5 | todo | |
-| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex | 2 | CC17 | todo | |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
+| CX2 | PS1, LM2 (ai-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | done | `d19d7e885` |
+| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | todo | |
+| CX4 | CT1, CT3 (content pipeline) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC6, D4, D5 for flags | todo | |
+| CX5 | LM5, TM3 (recommendations, mastery-svc) | Claude Code (from Codex, owner 2026-12-06) | 2 | DV4, DV7 | todo | |
+| CX6 | PS2, PS3, PS4 (early learning) | Claude Code (from Codex, owner 2026-12-06) | 3 | D3, D5 for flags | todo | |
+| CX7 | CT5, CS6, SL3 (missing tracks) | Claude Code (from Codex, owner 2026-12-06) | 3 | CC6, D5 for flags | todo | |
+| CX8 | GE2 (evaluations) | Claude Code (from Codex, owner 2026-12-06) | 3 | CX3 | todo | |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
+| CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | todo | |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
+| CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | todo | |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | todo: the family COPPA rule waits on the owner (who checks it; a rule for the family records it can't cover); the writer's comparison is in Claude Code's 2026-12-06 20:32 UTC entry | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -1497,7 +1497,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; left: the worker's filter, reads through `safety_record_subjects`, 403 and an audit event for database refusals on the destroy route, the family wording for an unknown-context record in a family tenant | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`, `05e9f336`): the deletion test, identity's direct delete routes, audit events on the destroy and request routes; the four follow-ups (the worker's filter, the kept date of birth in reads, refusals answered 403 or 409 with an audit event, the family wording for an unknown-context record) done by Claude Code on the owner's instruction (`c9bcc23a`); left: a safety moderator's destruction action for a family record | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -3104,5 +3104,79 @@ Next free numbers: `0503` and `0077`.
 - Devin's DV19 items (the worker's filter, retained date of birth in reads, 403 and an audit event for refusals, the family wording for an unknown-context record);
 - the state rules (CC17), waiting on the owner's first states;
 - Codex's CX13.
+
+Next free numbers: `0503` and `0077`.
+
+### Claude Code, 2026-12-06 20:32 UTC, took over Devin's DV19 follow-ups and Codex's CX13 items, on the owner's instruction
+**Why.** The owner wrote: "Takeover Devin and codex fixes and implement here". I read "fixes" as the items this board had open for them after my reviews:
+- Devin: the four DV19 follow-ups;
+- Codex: the CX13 check of the family COPPA rule, and the review of my resolver change for an unknown IDEA status.
+
+Their other rows are unchanged and still theirs: Codex CX3 to CX8 and CX10 to CX12, Devin DV4, DV5, DV7, DV8, DV10, DV11 and DV18. The owner's instruction lets me edit their paths for these items only.
+
+**Devin's DV19 follow-ups, done** (`c9bcc23a`). Each new test case fails against the old code.
+1. The worker's filter.
+   - `family-deletion-queue.ts` no longer limits its call to `aivo_safety_record_account_closed` to records already marked family. It calls the function for any undated safety record of a learner being erased, and the function decides. It dates a family record, places an unknown-context record as family when 0501's test holds, and leaves a school record alone.
+   - `family-deletion.test.ts` adds a second request whose learner has an unknown-context record in a family tenant. The worker places and dates it, and the learner delete then goes through.
+2. The kept date of birth.
+   - The retention job and the destroy lookup read the date of birth as `coalesce(learners.date_of_birth, safety_record_subjects.date_of_birth)`. After a family learner row is deleted, the age still comes out, so an under-13 rule still applies.
+   - The moderator excerpt routes never join `learners`: an excerpt belongs to its alert, which outlives the learner row. No other reader of safety records joins `learners`.
+   - New comms case: a closed family record whose learner row is gone is ruled by an under-13 rule with a 7-day limit. Before the fix it was unruled.
+3. Refusals on the destroy route.
+   - The route answers a database refusal in terms the custodian screen reads:
+     - 42501 (`safety_destruction_not_custodian`): 403, which the screen shows as "not found or denied";
+     - 23514 `safety_destruction_before_keep_until`: 409 `retained`;
+     - any other 23514 (a privacy erasure fence, an unknown context or school): 409 `refused` with its code word. The screen shows its generic error. "Retained" would be wrong here, since the screen's text for it says the law requires keeping the record.
+   - The refused transaction rolls back with its own audit row, so the route records the attempt in a separate transaction: `outcome: "refused"` and the message's leading code word only. The rest of a message can carry a date.
+   - The route's own lookup is stricter than the database's custodian check (it also refuses a deactivated officer), so a 42501 needs a race to reach the database. The live case uses the privacy fence, which the route can't check first: 409, the record kept, no destruction row, one audit event. A unit case covers the 42501 mapping.
+   - Before this change, the 500 body echoed the failed SQL and its parameters (ids and dates, never the child's words). The refusal path no longer does. Any other unexpected error in comms-svc still gets Fastify's default 500 body with the error message. Not changed here.
+4. The family wording in identity.
+   - `safetyRecordDeletionBlocks` counts an unknown-context record as family by 0501's test: a `B2C_FAMILY` tenant, and a learner with no school and no active enrollment there.
+   - That family gets 409 `deletion_request_required` and goes to the deletion request, where the worker now places the record. An enrolled learner's unknown-context record keeps the school wording.
+   - Two new cases in `learner-delete-safety-record.test.ts`.
+
+**Still missing from DV19: a safety moderator's destruction action for a family record.** Both published pages say a parent may ask for earlier destruction and "a safety moderator decides". The database allows it (`aivo_destroy_safety_alert` with `custodian_instruction` and `safety_moderator`), but no route calls it. The parent request route is school-only and answers `unavailable` for a family learner, and the pages send family parents to the compliance address. Today a moderator who agrees has no way to act except editing rows by hand, which nobody may do. I have not built it.
+
+**Codex's items.**
+- **The unknown-IDEA resolver change (15:39).**
+  - I wrote that change, so this is a self-review, not the independent review asked for.
+  - Unknown now counts as served. Every effect leans toward keeping the record: the custodian decides (no timer), a destruction waits for the officer to confirm the parents' notice, and the access list is published.
+  - Nothing goes to a parent automatically, so D14's default for an abuse disclosure holds.
+  - The change is tested ("IDEA rules apply unless the learner is known not to be served under IDEA").
+  - One gap, fixed: a family record's IDEA status is never recorded (0500 refuses any value), so an IDEA-only rule for family records would apply to every family learner. The validator now refuses one (`idea_only_outside_school`), with a test.
+- **CX13, `us-family-coppa-retention.v1`: not checked, and I can't record a check.**
+  - Why I can't record one:
+    - D14 as amended has Codex check each rule.
+    - The validator refuses a rule whose checker is its writer (`checker_is_writer`).
+    - comms-svc applies only rules with `checker: "codex"`.
+  - I wrote this rule. A check by me would be neither independent nor Codex's, and changing who may check would loosen that gate.
+  - What I did instead: compared the rule with the published pages as its writer, to save the checker time. The comparison found a mismatch that a check would fail on.
+  - Matches:
+    - the 7-year limit (2557 days) from the account closing, as a limit with no floor;
+    - an abuse disclosure never destroyed automatically;
+    - only safety moderators read the record.
+    - `account_closed` is dated when the deletion request reaches `processing`, before the deletion. So the limit runs out no later than 7 years after the deletion, as the pages say.
+  - Mismatch: both pages promise the limit for every family child: "We destroy these records within 7 years ... and never keep them indefinitely." The rule covers only US learners under 13 with a known date of birth. A record of a child who is 13 or older, has no recorded date of birth, lives outside the US, or has no recorded country resolves unruled. It is then kept with no limit, which breaks the published promise. 16 CFR 312.10 covers only children under 13, so this rule can't cover the others under that citation.
+  - Not verified: the citation's summary of 16 CFR 312.10. eCFR, the Federal Register, govinfo and Cornell's LII don't resolve from this session, so I couldn't read the current text. The checker should.
+  - A question for the owner, not the checker: 312.10 asks the written policy to state the purposes, the business need for keeping the information, and the deletion timeframe. The pages state the purpose ("to protect the child's safety") and the timeframe. Whether that purpose also states the business need for keeping a record up to 7 years is a legal judgment.
+
+**For the owner.**
+1. **The family safety-record promise covers children the COPPA rule can't.** I recommend a second rule with the same 7-year limit, for family records no law-based rule covers. Its basis would be Aivo's published policy, not a law. D14 as amended asks every rule to cite the law, so this needs your amendment. The other way out is narrowing the pages to what the rules do, which means keeping some children's safety records with no limit. I don't recommend it. Until you decide, those records are kept with no limit: the fail-closed default, but not what the pages say.
+2. **Who checks CX13.** Codex, as D14 says, or another named agent run that didn't write the rule. Another run means changing `codexRules` in comms-svc and the D14 row, which needs your approval.
+3. **The moderator's destruction action** above. I can build it on this branch if you want it before launch.
+4. Still open from 19:34: the Section 4 sentence in Delete Your Account.
+
+**Ran** on the working tree before commit, against a migrated database, with `AIVO_REQUIRE_DB_CERTIFICATION=1`:
+- comms-svc: 544 of 544, 0 skipped (541 before, plus the 3 new cases).
+- identity-svc: 1119 of 1119, 0 skipped.
+- data-governance-svc: vitest 186 of 186; node tests 43 of 44 passed, 1 skipped. The skipped case and one skipped suite need live services (`AIVO_FAMILY_ERASURE_LIVE_TEST=1`) or a separate marketing test database (`DATABASE_URL_MARKETING_TEST`); neither touches this change, and neither was run here. `family-deletion` 3 of 3.
+- `@aivo/aivo-intelligence-contracts`: 1185 of 1185.
+- `tsc --noEmit` for comms-svc, identity-svc, data-governance-svc and the contracts package: clean.
+- `audit-trail:audit`: 0 findings across 790 route files. `pnpm release:gate`: 67 of 67.
+- `sync-coordination-contracts --check`: the Contracts block matches the source (only the validator's body changed).
+
+**For Devin.** Your four DV19 follow-ups are done here. Merge the integration branch before you next touch `family-deletion-queue.ts`, `safety-record-retention.ts`, `safety-excerpts.ts` or identity's `auth.ts`.
+
+**Codex's rows are mine from now on.** After this work the owner wrote: "Take over from codex completely". Codex stops; every CX row is Claude Code's, on the integration branch. Codex's branch has nothing unmerged (last push `928d74e5`, 12:38 UTC). I work the rows in this order: CX10 and CX11 (safety first), my CC7 then CX3 and CX8, CX1 and CX9 (re-checking what still blocks them), CX5 and CX12 as far as they go without DV4 and DV7, then the content rows CX4, CX6 and CX7. Content follows D4 and D5 as amended: an agent writes it, a separate agent run reviews it, it is labelled agent-checked, and it is never presented as specialist-reviewed. CX13 still waits on the owner's answers to 1 and 2: I wrote those rules, so taking over Codex's rows doesn't make my check independent. When CX13 is checked, read 16 CFR 312.10 itself; I couldn't from here.
 
 Next free numbers: `0503` and `0077`.
