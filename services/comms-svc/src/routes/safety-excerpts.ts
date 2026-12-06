@@ -8,8 +8,14 @@ import type { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { learnerAdultAlertRecipients, type TenantTransaction } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { enforceRateLimitResilient } from "@aivo/rate-limit";
+import type { SafetyRetentionRule } from "@aivo/aivo-intelligence-contracts";
 import { emitCommsAudit } from "../lib/audit.js";
 import { enqueueEmail } from "../lib/email-outbox.js";
+import { commsRouteLog } from "../lib/route-log.js";
+import { destroySchoolSafetyRecord } from "../lib/safety-record-retention.js";
+
+const PARENT_RECORD_REQUEST_RATE = { burst: 5, windowSeconds: 3600 };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -62,7 +68,20 @@ async function readerScope(db: any, req: any, reply: any, requestedTenant?: stri
   return { tenantId, role: "designated_reporter" as const };
 }
 
-export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
+export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules?: readonly SafetyRetentionRule[]) {
+  app.post("/api/comms/safety-records/:alertId/destroy", { preHandler: caller }, async (req: any, reply) => {
+    const { sub, tenantId } = req.user as { sub: string; tenantId?: string };
+    if (!tenantId || !UUID_RE.test(tenantId) || !UUID_RE.test(sub)) return reply.status(403).send({ error: "Forbidden" });
+    const { alertId } = req.params as { alertId: string };
+    if (!UUID_RE.test(alertId)) return reply.status(404).send({ error: "Not found" });
+    const result = await destroySchoolSafetyRecord(db, {
+      tenantId, alertId, officerId: sub, parentNoticeConfirmed: req.body?.parentNoticeConfirmed === true,
+    }, rules);
+    if (result.status === "not_found") return reply.status(404).send({ error: "Not found" });
+    if (result.status !== "destroyed") return reply.status(409).send({ error: result.status });
+    return reply.header("cache-control", "no-store").send(result);
+  });
+
   app.post("/api/comms/safety-record-requests", { preHandler: caller }, async (req: any, reply) => {
     const user = req.user as { sub: string; role: string; tenantId?: string };
     if (user.role !== "PARENT" || !user.tenantId || !UUID_RE.test(user.tenantId) || !UUID_RE.test(user.sub)) {
@@ -72,6 +91,12 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any) {
     if (typeof learnerId !== "string" || !UUID_RE.test(learnerId) || (action !== "view" && action !== "destroy")) {
       return reply.status(400).send({ error: "learnerId and a view or destroy action are required" });
     }
+    const allowed = await enforceRateLimitResilient(db, {
+      scope: "comms.school-record-request", subject: user.sub, ...PARENT_RECORD_REQUEST_RATE,
+    }, reply, {
+      onDegraded: () => commsRouteLog.logger.warn("School records request limiter degraded to process-local bucket"),
+    });
+    if (!allowed) return;
     const { classrooms, classroomEnrollments, learners, schoolSafeguardingContacts, schools, users, withTenantContext } = await import("@aivo/db");
     const tenantId = user.tenantId;
     const routed = await withTenantContext(db, tenantId, async (tx) => {

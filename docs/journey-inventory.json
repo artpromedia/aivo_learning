@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 402,
+    "routes": 403,
     "personas": {
       "any_authenticated": 9,
       "caregiver": 17,
@@ -12,7 +12,7 @@
       "org_admin": 12,
       "parent": 84,
       "public": 98,
-      "school_admin": 18,
+      "school_admin": 19,
       "staff": 37,
       "teacher": 33,
       "therapist": 13
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 31,
     "perApp": {
       "web": {
-        "routes": 402,
+        "routes": 403,
         "apis": 308,
         "controls": 777
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 501,
+      "routes": 502,
       "apis": 338,
       "screens": 119,
       "controls": 1856
@@ -1350,6 +1350,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/admin/school/safeguarding-access",
+      "file": "apps/web/src/app/admin/school/safeguarding-access/page.tsx",
+      "persona": "school_admin",
+      "controls": []
     },
     {
       "route": "/admin/school/sped",

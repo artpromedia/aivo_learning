@@ -29,7 +29,7 @@
  *   adult will see.
  */
 import { FastifyInstance } from "fastify";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   classroomEnrollments,
   classrooms,
@@ -424,22 +424,17 @@ export async function recordAdultAlert(
   }
   try {
     return await withTenantContext(db, a.tenantId, async (tx: any) => {
+      const activeEnrollment = tx.select({ one: sql`1` }).from(classroomEnrollments)
+        .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+        .where(and(eq(classroomEnrollments.learnerId, a.learnerId), eq(classrooms.tenantId, a.tenantId), isNull(classroomEnrollments.removedAt)));
       const [learner] = await tx.select({
         schoolId: learners.schoolId, country: learners.country, region: learners.region,
+        hasEnrollment: sql<boolean>`exists (${activeEnrollment})`,
       }).from(learners).where(and(eq(learners.id, a.learnerId), eq(learners.tenantId, a.tenantId)));
       if (!learner) return null;
-      const enrolled: Array<{ id: string }> = !learner.schoolId && a.context === "school_session"
-        ? await tx.selectDistinct({ id: classrooms.schoolId }).from(classroomEnrollments)
-          .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
-          .where(and(eq(classroomEnrollments.learnerId, a.learnerId), eq(classrooms.tenantId, a.tenantId), isNull(classroomEnrollments.removedAt)))
-          .limit(2)
-        : [];
-      const schoolId = learner.schoolId ?? (enrolled.length === 1 ? enrolled[0]?.id : null);
-      const serviceContext = schoolId || a.context === "school_session" ? "school" : a.context === "home" ? "family" : null;
-      const [school] = schoolId ? await tx.select({ state: schools.state }).from(schools)
-        .where(and(eq(schools.id, schoolId), eq(schools.tenantId, a.tenantId))) : [];
-      const jurisdiction = serviceContext === "school" ? schoolJurisdiction(school?.state)
-        : serviceContext === "family" ? normalizeJurisdiction(learner) : null;
+      const serviceContext = learner.schoolId || learner.hasEnrollment || a.context === "school_session"
+        ? "school" : a.context === "home" ? "family" : null;
+      const jurisdiction = serviceContext === "family" ? normalizeJurisdiction(learner) : null;
       const [row] = await tx
         .insert(learnerAdultAlerts)
         .values({
@@ -455,8 +450,17 @@ export async function recordAdultAlert(
           jurisdiction,
         })
         .onConflictDoNothing({ target: [learnerAdultAlerts.tenantId, learnerAdultAlerts.learnerId, learnerAdultAlerts.requestKey] })
-        .returning({ id: learnerAdultAlerts.id });
-      if (row) return row.id as string;
+        .returning({ id: learnerAdultAlerts.id, schoolId: learnerAdultAlerts.schoolId });
+      if (row) {
+        if (row.schoolId) {
+          const [school] = await tx.select({ state: schools.state }).from(schools)
+            .where(and(eq(schools.id, row.schoolId), eq(schools.tenantId, a.tenantId)));
+          const place = schoolJurisdiction(school?.state);
+          if (place) await tx.update(learnerAdultAlerts).set({ jurisdiction: place })
+            .where(and(eq(learnerAdultAlerts.id, row.id), eq(learnerAdultAlerts.tenantId, a.tenantId)));
+        }
+        return row.id as string;
+      }
       const [existing] = await tx
         .select({ id: learnerAdultAlerts.id })
         .from(learnerAdultAlerts)

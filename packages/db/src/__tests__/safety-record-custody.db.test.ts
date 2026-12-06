@@ -43,6 +43,11 @@ if (!url && strict) {
 const DB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const UP = readFileSync(path.join(DB_ROOT, "drizzle/0500_safety_record_custody_and_events.sql"), "utf8");
 const DOWN = readFileSync(path.join(DB_ROOT, "drizzle/down/0500_safety_record_custody_and_events.down.sql"), "utf8");
+// 0501 and 0502 build on 0500; the round trip takes them off first, newest
+// first, and puts them back after.
+const LATER = ["0501_safety_record_subjects", "0502_safety_record_subjects_fence"];
+const LATER_UP = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/${tag}.sql`), "utf8"));
+const LATER_DOWN = LATER.map((tag) => readFileSync(path.join(DB_ROOT, `drizzle/down/${tag}.down.sql`), "utf8")).reverse();
 const ROLLBACK = new Error("rollback");
 
 interface PgError {
@@ -391,6 +396,7 @@ describe.runIf(!!url)("migration 0500 safety-record custody and events (live Pos
         ).map((r) => r.column_name);
       const before = await columns();
       expect(before.slice(-3)).toEqual(["school_id", "services_ended_at", "account_closed_at"]);
+      for (const file of LATER_DOWN) await tx.unsafe(file);
       await tx.unsafe(DOWN);
       expect(await columns()).toEqual(before.slice(0, -3));
       expect(
@@ -398,6 +404,7 @@ describe.runIf(!!url)("migration 0500 safety-record custody and events (live Pos
       ).toHaveLength(0);
       expect(await tx`SELECT 1 FROM pg_proc WHERE proname = 'aivo_destroy_safety_alert'`).toHaveLength(1);
       await tx.unsafe(UP);
+      for (const file of LATER_UP) await tx.unsafe(file);
       expect(await columns()).toEqual(before);
     });
   });
