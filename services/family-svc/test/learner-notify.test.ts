@@ -6,11 +6,23 @@
  * proves the row an adult actually sees, and that the response is
  * unambiguous about acceptance so an offline client can queue honestly.
  */
-import { test } from "node:test";
+import { after, test } from "node:test";
+import { cleanupTenants } from "./cleanup-tenants.js";
 import assert from "node:assert/strict";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
+const CREATED_TENANTS: string[] = [];
+after(async () => {
+  if (SKIP || CREATED_TENANTS.length === 0) return;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  try {
+    await cleanupTenants(db, CREATED_TENANTS);
+  } finally {
+    await closeDb(db);
+  }
+});
 
 const LEARNER_ROW_ID = "77777777-7777-4777-8777-777777777777";
 const OTHER_LEARNER_ID = "88888888-8888-4888-8888-888888888888";
@@ -282,6 +294,7 @@ async function seedSchoolLearner(
     await import("@aivo/db");
   const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
   const [t] = await db.insert(tenants).values({ name: `d7-${stamp}`, type: "B2B_DISTRICT" } as any).returning();
+  CREATED_TENANTS.push(t.id);
   const [school] = await db.insert(schools).values({ tenantId: t.id, name: `School ${stamp}` } as any).returning();
   const mk = async (role: string, name: string) =>
     (

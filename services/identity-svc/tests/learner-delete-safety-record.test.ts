@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import { cleanupTenants } from "./cleanup-tenants.js";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -10,9 +11,11 @@ test("a learner with a safety_concern alert is reported; other alerts go with th
   const { eq } = await import("drizzle-orm");
   const { learnersWithSafetyRecords, deleteLearnerCascade } = await import("../src/routes/auth");
   const db = createDb(process.env.DATABASE_URL!);
+  const created: string[] = [];
   try {
     const tag = crypto.randomBytes(4).toString("hex");
     const [tenant] = await db.insert(tenants).values({ name: `DEL ${tag}`, type: "B2C_FAMILY" } as any).returning();
+    created.push(tenant.id);
     const [parent] = await db.insert(users).values({ tenantId: tenant.id, role: "PARENT", name: "P", email: `del-${tag}@example.com` } as any).returning();
     const mkLearner = async (name: string) => {
       const [child] = await db.insert(users).values({ tenantId: tenant.id, role: "LEARNER", name, email: `del-${name}-${tag}@example.com` } as any).returning();
@@ -47,6 +50,7 @@ test("a learner with a safety_concern alert is reported; other alerts go with th
     const left = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.learnerId, kept.id));
     assert.deepEqual(left.map((r: any) => r.reason), ["safety_concern"]);
   } finally {
-    await closeDb?.();
+    await cleanupTenants(db, created);
+    await closeDb?.(db);
   }
 });

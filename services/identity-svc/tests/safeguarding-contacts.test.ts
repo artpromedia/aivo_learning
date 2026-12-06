@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import { cleanupTenants } from "./cleanup-tenants.js";
 
 const SKIP = !process.env.DATABASE_URL;
 
@@ -20,10 +21,12 @@ test("a school admin names, lists and revokes safeguarding contacts; only own ac
   (app as any).db = db;
   await registerSafeguardingContactRoutes(app);
   await app.ready();
+  const created: string[] = [];
   try {
     const tag = crypto.randomBytes(4).toString("hex");
     const [tenant] = await db.insert(tenants).values({ name: `SG ${tag}`, type: "B2B_DISTRICT" } as any).returning();
     const [other] = await db.insert(tenants).values({ name: `SG other ${tag}`, type: "B2B_DISTRICT" } as any).returning();
+    created.push(tenant.id, other.id);
     const [school] = await db.insert(schools).values({ tenantId: tenant.id, name: "North" } as any).returning();
     const mk = async (tenantId: string, role: string, label: string, extra: object = {}) =>
       (await db.insert(users).values({ tenantId, role, name: label, email: `sg-${label}-${tag}@example.com`, ...extra } as any).returning())[0];
@@ -59,6 +62,7 @@ test("a school admin names, lists and revokes safeguarding contacts; only own ac
     assert.equal(twice.statusCode, 404);
   } finally {
     await app.close();
+    await cleanupTenants(db, created);
     await closeDb(db);
   }
 });
