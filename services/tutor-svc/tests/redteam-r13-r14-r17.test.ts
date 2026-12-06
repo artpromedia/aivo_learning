@@ -6,6 +6,7 @@ import { getTutorDefinition } from "../src/modes/registry.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { activityResponseMethods, composeLearningPlan } from "../src/agent/planner.js";
+import { withTestAgentCheckedVariants } from "./helpers/honest-levels.js";
 import { projectKStep, responseModeOf } from "../src/lib/k-lesson-steps.js";
 import {
   normalizeOfferedResponseModes,
@@ -90,7 +91,11 @@ test("R13: projectKStep preserves full activity.stimulus and [Source note:] acro
 });
 
 test("R14: presentational narration returns null response methods and AAC-only / switch-only learners bind complete K12-8 loops", () => {
-  const pack = getSeededPack("ela-6-8-loops-fall-2026")!;
+  const seeded = getSeededPack("ela-6-8-loops-fall-2026")!;
+  // R14 is about access methods, not level coverage: the starter pack's
+  // NON_VERBAL variants are templates (not served under D4), so the loop
+  // uses a test-only agent-checked variant that passes the floor checks.
+  const pack = withTestAgentCheckedVariants(seeded, [seeded.activities[0]!.skillId]);
   const narration = pack.activities.find((a) => a.type === "narration")!;
   assert.equal(activityResponseMethods(narration, "NON_VERBAL"), null);
   assert.equal(responseModeOf(narration, "NON_VERBAL"), null);

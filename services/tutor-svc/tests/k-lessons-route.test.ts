@@ -31,6 +31,7 @@ import { SEEDED_PACKS, getSeededPack, type Activity, type ContentPack } from "@a
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { composeLearningPlan } from "../src/agent/planner.js";
+import { levelHasServableContent } from "./helpers/honest-levels.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import {
   binsOf,
@@ -333,11 +334,17 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
         aiPersonalizationConsent: false,
         now: NOW,
       });
-      const plan = composeLearningPlan({
+      const compose = () => composeLearningPlan({
         tutorKey: "nova", def, pedagogyPack, contentPack: kPack, adaptiveState,
         tenantId: "00000000-0000-4000-8000-000000000001", learnerId: "00000000-0000-4000-8000-000000000002",
         tutorProfileVersion: "test", objectiveSkillIds: [lessonSkill], allowScaffold: true, priorExposedActivityIds: [], now: NOW,
       });
+      if (!levelHasServableContent([kPack], lessonSkill, level)) {
+        // D4: template variants are not served; the planner refuses and names the gap.
+        assert.throws(compose, { code: "no_usable_content" });
+        continue;
+      }
+      const plan = compose();
       const projection = projectKSteps(plan, kPack, level);
       assert.ok(projection.sequence.length >= 5, `${level}: ${projection.sequence.length} steps`);
       assert.doesNotMatch(JSON.stringify(projection.steps.map((s) => s.step)), KEY_RE);

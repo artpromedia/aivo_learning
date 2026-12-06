@@ -19,6 +19,7 @@ import { SEED_GRAPHS } from "@aivo/skill-graphs";
 import type { TutorFunctioningLevel } from "@aivo/tutor-sdk";
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { composeLearningPlan, PlannerError } from "../src/agent/planner.js";
+import { levelHasServableContent } from "./helpers/honest-levels.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { getTutorDefinition } from "../src/modes/registry.js";
 import { resolvePinnedContentPack, resolvePlanContentPacks } from "../src/routes/learningPlan.js";
@@ -115,6 +116,12 @@ function assertFullLoop(plan: ReturnType<typeof planFor>["plan"], skillId: strin
   assert.ok(plan.segments.filter((s) => s.phase === "guided_practice" || s.phase === "worked_example").every((s) => s.evidenceChannel === "supported"));
 }
 
+/** D4: an authored-only level with no servable variant in any candidate pack must refuse. */
+function servableAt(tutorKey: string, enrolledBand: string, skillId: string, level: TutorFunctioningLevel): boolean {
+  const packs = resolvePlanContentPacks(tutorKey, undefined, enrolledBand, PRODUCTION).map((c) => c.pack);
+  return levelHasServableContent(packs, skillId, level);
+}
+
 describe("K12-7 — kindergarten-anchored band objectives bind a reviewed loop at the skill's own grade", () => {
   for (const { entry, skillId, tutor, packId } of [...K_BAND_REPAIR, ...PREREQUISITE_ONLY]) {
     const def = getTutorDefinition(tutor)!;
@@ -123,6 +130,10 @@ describe("K12-7 — kindergarten-anchored band objectives bind a reviewed loop a
       assert.ok(grade === "1" || grade === "2", `${skillId} is a grade-1 or grade-2 skill (got ${grade})`);
       for (const band of K2_BANDS) {
         for (const level of def.functioningLevels) {
+          if (!servableAt(tutor, band, skillId, level)) {
+            assert.throws(() => planFor(tutor, band, skillId, level), /no candidate teaches/);
+            continue;
+          }
           const { plan, pack, draft, tried } = planFor(tutor, band, skillId, level);
           const label = `${skillId} @ enrolled ${band}/${level}`;
           assert.equal(pack.id, packId, `${label}: first pack that binds (tried ${tried.join(" → ")})`);
@@ -154,6 +165,10 @@ describe("K12-7 — kindergarten-anchored band objectives bind a reviewed loop a
     for (const [tutor, skillId, prerequisite] of cases) {
       assert.ok((skillPrerequisites.get(skillId) ?? []).includes(prerequisite), `${skillId} declares ${prerequisite} in its graph`);
       for (const level of getTutorDefinition(tutor)!.functioningLevels) {
+        if (!servableAt(tutor, skillGrade.get(skillId)!, skillId, level)) {
+          assert.throws(() => planFor(tutor, skillGrade.get(skillId)!, skillId, level), /no candidate teaches/);
+          continue;
+        }
         const { plan, pack } = planFor(tutor, skillGrade.get(skillId)!, skillId, level);
         const probe = plan.segments[0]!;
         assert.equal(probe.phase, "prerequisite_check");
@@ -197,6 +212,10 @@ describe("K12-7 — Grade 1–2 math loops completed in math-1 and math-2", () =
     it(`${skillId} binds through ${packId} for grade-1 and grade-2 learners at ${nova.functioningLevels.join("/")}`, () => {
       for (const band of ["1", "2"] as const) {
         for (const level of nova.functioningLevels) {
+          if (!servableAt("nova", band, skillId, level)) {
+            assert.throws(() => planFor("nova", band, skillId, level), /no candidate teaches/);
+            continue;
+          }
           const { plan, pack, draft } = planFor("nova", band, skillId, level);
           const label = `${skillId} @ enrolled ${band}/${level}`;
           assert.equal(pack.id, packId, label);
@@ -256,6 +275,10 @@ function describeUnits(title: string, tutor: string, units: readonly UnitSkill[]
         for (const level of intentionallyUnbound) assert.ok(def.functioningLevels.includes(level), `${level} is a level ${tutor} declares`);
         for (const band of ["1", "2"] as const) {
           for (const level of bound) {
+            if (!servableAt(tutor, band, skillId, level)) {
+              assert.throws(() => planFor(tutor, band, skillId, level), /no candidate teaches/);
+              continue;
+            }
             const { plan, pack, draft } = planFor(tutor, band, skillId, level);
             const label = `${skillId} @ enrolled ${band}/${level}`;
             assert.equal(pack.id, packId, label);
