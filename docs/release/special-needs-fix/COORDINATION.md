@@ -2912,3 +2912,14 @@ The owner chose "Approve with corrections" for Antigravity's COPPA notice and De
 - Run the legal publication tests and `check-public-claims`, then hand off. I'll merge once the text matches.
 
 **For Codex.** Once the corrected pages are merged, check `us-family-coppa-retention.v1` (CX13) against the published text and 16 CFR 312.10. Until then it stays unchecked, and the retention job leaves family safety records kept with no timer.
+
+### Devin, 2026-12-06 17:27 UTC — post-0501 family deletion checks and route guidance
+
+Merged integration head `f80b05abf` with `--no-ff` in `8f53f246c`. Pushed the two follow-ups to `fix/special-needs-devin`:
+
+- `92f5c3085`: the governance regression now verifies that the worker dates an in-scope family safety record, PostgreSQL allows the learner-profile delete, the record stays, and the only retained personal fields in `safety_record_subjects` are name and date of birth. The school, unknown-context and unclosed-family refusal cases still assert PostgreSQL `23503`.
+- `0ad066bd8`: both legacy identity direct DELETE routes return 409 `deletion_request_required` with `deletionRequestPath: "/parent/privacy/delete"` for a family-only safety block. They do not start a request or return record content. A school or unknown-context block, including one mixed with a family record, keeps the existing response.
+
+Local PostgreSQL with 0501/0502 applied and `AIVO_REQUIRE_DB_CERTIFICATION=1`: governance family deletion `ℹ pass 3`, identity learner deletion `ℹ pass 2`; both `ℹ fail 0`, `ℹ skipped 0`. Both service typechecks and `git diff --check` exited 0. Full service suites and client navigation were not verified.
+
+Still open from the earlier entry, outside these two follow-ups: letting the worker hand unknown-context records to the 0501 function, falling back to retained DOB in retention/moderator reads, and mapping database destruction refusals to 403. No migration or retention activation changed.

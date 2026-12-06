@@ -292,17 +292,23 @@ function isNativeClient(req: { headers: Record<string, string | string[] | undef
 
 /**
  * D14: a learner's safety_concern adult alerts (and any restricted disclosure
- * excerpt attached to them) are safeguarding records. Until counsel sets their
- * retention, deleting the learner is refused rather than erasing them.
+ * excerpt attached to them) cannot be erased by the direct delete routes.
  */
-export async function learnersWithSafetyRecords(db: any, learnerIds: string[]): Promise<string[]> {
+async function safetyRecordDeletionBlocks(db: any, learnerIds: string[]): Promise<Array<{ learner_id: string; family_only: boolean }>> {
   const ids = learnerIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
   if (ids.length === 0) return [];
   const rows = await db.execute(
-    sql`select distinct learner_id from learner_adult_alerts
-        where reason = 'safety_concern' and learner_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})`,
+    sql`select a.learner_id,
+          bool_and(a.service_context is not distinct from 'family' and t.type is not distinct from 'B2C_FAMILY') as family_only
+        from learner_adult_alerts a left join tenants t on t.id = a.tenant_id
+        where a.reason = 'safety_concern' and a.learner_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
+        group by a.learner_id`,
   );
-  return ((rows as any).rows ?? rows).map((r: any) => String(r.learner_id));
+  return rows.rows ?? rows;
+}
+
+export async function learnersWithSafetyRecords(db: any, learnerIds: string[]): Promise<string[]> {
+  return (await safetyRecordDeletionBlocks(db, learnerIds)).map((row) => row.learner_id);
 }
 
 const SAFETY_RECORD_RETAINED = {
@@ -310,6 +316,18 @@ const SAFETY_RECORD_RETAINED = {
   detail:
     "This learner has a safeguarding record that must be kept. Contact the school's designated safeguarding lead or support to arrange deletion.",
 };
+
+const DELETION_REQUEST_REQUIRED = {
+  error: "deletion_request_required",
+  detail: "Submit a deletion request in Privacy settings to continue.",
+  deletionRequestPath: "/parent/privacy/delete",
+};
+
+async function safetyRecordDeletionResponse(db: any, learnerIds: string[]) {
+  const blocks = await safetyRecordDeletionBlocks(db, learnerIds);
+  if (blocks.length === 0) return null;
+  return blocks.every((row) => row.family_only) ? DELETION_REQUEST_REQUIRED : SAFETY_RECORD_RETAINED;
+}
 
 export async function deleteLearnerCascade(db: any, learnerId: string) {
   const dependentTables = [
@@ -4421,9 +4439,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .select()
         .from(learners)
         .where(eq(learners.parentId, payload.sub));
-      if ((await learnersWithSafetyRecords(db, userLearners.map((l: any) => l.id))).length > 0) {
-        return reply.status(409).send(SAFETY_RECORD_RETAINED);
-      }
+      const block = await safetyRecordDeletionResponse(db, userLearners.map((l: any) => l.id));
+      if (block) return reply.status(409).send(block);
       for (const l of userLearners) {
         await deleteLearnerCascade(db, l.id);
         if (l.userId) {
@@ -4476,9 +4493,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (learner.parentId !== payload.sub)
         return reply.status(403).send({ error: "You can only delete your own learners" });
 
-      if ((await learnersWithSafetyRecords(db, [learnerId])).length > 0) {
-        return reply.status(409).send(SAFETY_RECORD_RETAINED);
-      }
+      const block = await safetyRecordDeletionResponse(db, [learnerId]);
+      if (block) return reply.status(409).send(block);
       try {
         await deleteLearnerCascade(db, learnerId);
         if (learner.userId) {
