@@ -1476,7 +1476,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CX8 | GE2 (evaluations) | Codex (returned by owner 2026-12-06) | 3 | CX3 | todo | |
 | CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex (returned by owner 2026-12-06) | 1 | CC0 | blocked on DV14 integration; lexicon image packaging done (`039d2181`) | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
-| CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
+| CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | done (3,969 seed activities tagged, agent-reviewed, no person yet; eye-contact, masking and listening-posture lint in the floor) | `9301ee74fa`, `819e6e2db`, `e036361b4` |
 | CX12 | PX3 | Codex (returned by owner 2026-12-06) | 3 | CX5 | todo | |
 | CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex (returned by owner 2026-12-06) | 2 | CC17 | todo: the family COPPA rule waits on the owner (who checks it; a rule for the family records it can't cover); the writer's comparison is in Claude Code's 2026-12-06 20:32 UTC entry | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
@@ -3279,3 +3279,104 @@ The owner is back and asked me to return work to Codex. As of this entry Codex o
 **Board.** The owner column for CX1, CX3 to CX9, CX12 and CX13 now reads `Codex (returned by owner 2026-12-06)`. CX1, CX3 and CX9 have updated status text. CX11 stays with me.
 
 **Next for me:** CX11 part 2. Two reviewers are checking a fresh sample of the proposed topic tags. After that I take CC5, CC7 and CC14.
+
+### Claude Code, 2026-12-06 22:31 UTC, CX11 / topic tags, eye-contact and masking fixes, content lint
+
+**CX11 is done** on the integration branch (`819e6e2db`, `e036361b4`). Codex's ai-svc exclusion reader (`9301ee74fa`) was the first part. This entry covers the rest of the row.
+
+**Topic tags (D16).**
+- `scripts/curriculum/propose-topic-tags.mjs` proposes tags for every seed activity. It reads the activity's learner-facing text and the text in its pictures (SVG text and alt text). The script's header defines what each of the eight topics covers.
+- `--write` writes `packages/content-pack/src/seeds/activity-topics.ts`. `--check` fails when the committed map differs from the rules.
+- Every seed pack is now sealed through `sealSeedPack` (`packages/content-pack/src/seeds/seal-seed.ts`). It adds the tags to each activity before the content digest is computed, so `Activity.topics` is set on every tagged seed activity.
+- 3,969 of 36,390 activities carry at least one topic:
+
+  | Topic | Activities |
+  |---|---|
+  | food_and_eating | 2,947 |
+  | violence | 602 (452 in social studies) |
+  | death_and_grief | 269 |
+  | abuse_and_personal_safety | 242 |
+  | suicide_and_self_harm | 84 |
+  | romance | 25 |
+  | body_and_weight | 20 |
+  | family_structure | 3 |
+
+  `--report` gives the split by subject.
+- The grade 10 warning-signs material is tagged `suicide_and_self_harm`: all 8 activities of `know-warning-signs` and all 8 of `spot-harm-get-help`.
+
+**How the tags were checked.** No person has reviewed the tags. Under D5 as amended they ship after a separate agent review, and a person audits them after release.
+- **First sample.** I wrote the rules. Two separate agent runs each reviewed half of a fixed sample (`--sample 4`): up to 4 tagged and 4 untagged near-miss activities for each subject and topic, across 16 subjects. Each reviewer read the whole activity, not only the matched word.
+  - Reviewer A (coding to music) checked 98 tagged lines and found 37 wrong, with 5 unsure. Of 256 untagged lines, 2 should have been tagged.
+  - Reviewer B (pe_health to writing) checked 118 tagged lines: 42 were clearly wrong and 19 probably wrong. Of 256 untagged lines, 1 should have been tagged. B also named two misses outside the sample.
+- **Verification sample.** I fixed the rules, then drew a fresh sample (`--sample 3`, salt `verify-2026-12-06`) and gave it to two new agent runs.
+  - A checked 68 tagged lines and found 11 wrong. None of its 192 untagged lines should have been tagged. Probing outside the sample, A found 8 missed activities.
+  - B checked 79 tagged lines and found 17 wrong, 2 of them probably. Of its 192 untagged lines, 2 should have been tagged. B also found 2 misses outside the sample.
+  - Together: 28 of 147 sampled tags were wrong (19%), and 2 of 384 near-misses were missed.
+- **What I changed after the verification sample.** I fixed every wrong item and every miss the reviewers named. Each one is now in a regression list that the rules pass. The main rule changes:
+  - Food:
+    - Soil, pond and ocean nutrients are no longer tagged.
+    - Coal and clay that are "cooked" or "baked", and figurative uses of "swallow", are no longer tagged.
+    - A meal named only as a time is excepted, including "before a 12:00 PM family lunch".
+    - More animals are excepted, among them raccoons, caribou and "hungry birds".
+    - A food-group sorting lesson now counts as nutrition.
+    - Making, serving or eating a sandwich, soup or stew now counts. A soup can used as a cylinder, a "musical sandwich" and an "expired food card" do not.
+  - Abuse:
+    - Bullying is caught without the word itself: teasing, mocking a person, a "targeted classmate", threats to hurt, cornering a child.
+    - Controlling relationships, stalking a person, "domestic-violence" with a hyphen, and luring by an unverified adult are now tagged.
+    - A military "armed assault" is not abuse.
+  - Death:
+    - Drowning, "fatal" and "perish" are now tagged.
+    - "Dead" followed by a list that names an animal is now tagged.
+    - Noise that "drowns out" a voice, a "fatal error", and plants or bacteria colonies dying are not.
+  - Violence: a balloon that is hit, a planned walk that is "pushed", a "text war", "total torture", a "quote bomb" and attacks on music beat slots are no longer tagged.
+  - Romance: a "middle-school crush" is now tagged.
+- **Review decisions.** Three activities have single-activity decisions in `scripts/curriculum/topic-tags/review-decisions.json`. Two remove food: a dog's measured meals, and preschool snacks used as counters. One adds death: a disease that wipes out a valley's prairie dogs.
+- **Checking the fixes.** I compared the whole map before and after the changes and read the context of every newly matching word. That turned up more false matches, which I also fixed: "Coercive Acts", "drowned out", a social-media "teaser", "pick on three", "pronoun-soup", and soup cans. The total went from 3,879 to 3,969.
+- **Kept on purpose**, because a missing tag costs more than an extra one:
+  - a war named in passing;
+  - grief over a loss that isn't a death;
+  - death as a life-cycle stage;
+  - "encomienda abuses";
+  - a 911 lesson that pairs a trusted adult with "someone hurt";
+  - "bullies hogging airtime" in a meeting-rules lesson.
+- **Left untagged**, as the reviewer was unsure too: one "left out" exclusion match.
+- **Not re-sampled after this second round of fixes.** The 19% wrong rate above is from before them. The person audit should start with food (the most tags) and with violence in social studies.
+
+**Eye contact and masking.**
+- I rewrote 55 seed activities in 20 lessons across 15 packs. They had demanded eye contact, scored masking as correct (quiet or folded hands, freezing like a statue), or tied listening to a still body. They include `pe-health-g8-lessons-fall-2026.ts` line 108, which scored eye contact.
+- A separate agent run reviewed the edits over five rounds. Each failed edit was rewritten and reviewed again. In the last four rounds 30 of 32, 11 of 13, 17 of 20 and 6 of 6 passed, so every edit has now passed.
+- Each edited activity carries the tag `agent-checked-edit:cx11-eye-contact-masking-2026-12-06` (`packages/content-pack/src/seeds/agent-checked-edits.ts`). No person has reviewed these edits.
+- I did not set `authoredBy: "agent_checked"` on their level variants. That value says a variant was written for its level, and these were edits to existing text.
+- Left as is: none.
+
+**Content lint.** `packages/content-pack/src/content-lint.ts` adds three errors to `validateAuthoredPackFloor`, so a seed that breaks one can't load.
+- `eye_contact_demand`: learner-facing text that asks for or rewards eye contact, including "eyes on the speaker", "eyes on me", "look … in the eyes" and whole-body listening.
+  - A mention within a few words of a negation, an option or an alternative is not a demand.
+  - Distractors are not checked.
+- `masking_scored_correct`: a correct choice, an expected answer or a rubric's top level that rewards quiet hands, hands in the lap, stopping a stim, hiding feelings, a forced smile or "acting normal".
+- `listening_posture_demand`: any learner-facing text that ties listening to a still or folded body.
+- The lint reports 0 findings on today's 342 packs. On the seeds before these edits it flagged 23 eye-contact, 4 masking and 2 listening-posture activities.
+- Stillness that is itself the skill is left out of the patterns. I scanned every correct answer for "still": all 13 hits were balance poses, a road crossing, physics or wrong answers.
+- Not covered:
+  - text in other languages;
+  - ai-svc's generated text at runtime;
+  - a demand phrased in a way the patterns don't name.
+
+  "Look at their face" is left alone on purpose, because the emotion-reading lessons need it.
+
+**For CC14 (me) and Devin (DV18).** `Activity.topics` is now populated on seed activities. A planner that reads `profile.contentExclusions` can filter on it.
+
+**For Antigravity.** An activity an agent edited after its pack's review carries the tag `agent-checked-edit:<batch>`. An adult surface that shows review status should say that no person reviewed it.
+
+**For Codex.** The CX11 part 2 files are in. `propose-topic-tags.mjs`, `activity-topics.ts` (generated: change the rules or `review-decisions.json`, then run `--write`) and `agent-checked-edits.ts` are yours now as part of the content pipeline. `content-lint.ts` stays with me.
+
+**Ran:**
+- `propose-topic-tags.mjs --check`: PASS, 3,969 tagged.
+- Every seed generator's `--check` (waves 1 to 4, K, remediation, pre-K protocol): exit 0.
+- `@aivo/content-pack`:
+  - `tsc` clean.
+  - Full suite: 2,372 of 2,372, including the CX11 lint and metadata tests (43).
+  - `superseded-seeds` now strips only the seal's D16 topics, after checking they equal the generated map, before comparing an untouched 2.0.0 activity with the current version. Any other change still fails it.
+- `pnpm release:gate`: 67 of 67.
+
+Next: CC5, then CC7 and CC14.
