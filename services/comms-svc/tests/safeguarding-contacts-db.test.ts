@@ -114,6 +114,59 @@ test("a routed abuse disclosure is recorded without the guardian, idempotent on 
   }
 });
 
+test("home safety alerts keep school custody for active class enrollments without guessing between schools", { skip: SKIP }, async () => {
+  const { createDb, closeDb, learners, learnerAdultAlerts, schools, classrooms, classroomEnrollments } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const { recordSafetyAlert } = await import("../src/lib/safety-routing.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const runtimeUrl = process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  assert.ok(runtimeUrl, "AIVO_RLS_RUNTIME_DATABASE_URL is required for the live custody test");
+  const runtime = createDb(runtimeUrl);
+  try {
+    const s = await seed(db);
+    assert.equal(s.learner.schoolId, null);
+    await db.update(learners).set({ country: "US", region: "Utah" }).where(eq(learners.id, s.learner.id));
+
+    const homeAlert = async () => {
+      const id = await recordSafetyAlert(runtime, {
+        learnerId: s.learner.id,
+        tenantId: s.tenant.id,
+        correlationId: crypto.randomUUID(),
+        category: "distress",
+        contacts: { context: "home", designatedReporters: [], counselors: [] },
+        recipients: [],
+      });
+      assert.ok(id);
+      const [alert] = await db.select({
+        context: learnerAdultAlerts.context,
+        serviceContext: learnerAdultAlerts.serviceContext,
+        schoolId: learnerAdultAlerts.schoolId,
+        jurisdiction: learnerAdultAlerts.jurisdiction,
+      }).from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, id));
+      return alert;
+    };
+
+    assert.deepEqual(await homeAlert(), {
+      context: "home", serviceContext: "school", schoolId: s.school.id, jurisdiction: "US-IA",
+    });
+
+    const [otherSchool] = await db.insert(schools).values({ tenantId: s.tenant.id, name: "Other school", state: "Utah" }).returning();
+    const [otherRoom] = await db.insert(classrooms).values({ tenantId: s.tenant.id, schoolId: otherSchool!.id, name: "Other room" }).returning();
+    await db.insert(classroomEnrollments).values({ classroomId: otherRoom!.id, learnerId: s.learner.id });
+    assert.deepEqual(await homeAlert(), {
+      context: "home", serviceContext: "school", schoolId: null, jurisdiction: null,
+    });
+
+    await db.update(classroomEnrollments).set({ removedAt: new Date() }).where(eq(classroomEnrollments.learnerId, s.learner.id));
+    assert.deepEqual(await homeAlert(), {
+      context: "home", serviceContext: "family", schoolId: null, jurisdiction: "US-UT",
+    });
+  } finally {
+    await closeDb(runtime);
+    await closeDb(db);
+  }
+});
+
 test("the child's words are kept apart and read only by a named reporter, every read logged", { skip: SKIP }, async () => {
   const Fastify = (await import("fastify")).default;
   const { createDb, safetyDisclosureExcerptReads, withTenantContext } = await import("@aivo/db");

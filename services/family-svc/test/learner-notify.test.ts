@@ -348,6 +348,37 @@ async function seedSchoolLearner(
 }
 
 test(
+  "adult alerts recorded at home retain school custody for a learner enrolled only through a class",
+  { skip: SKIP },
+  async () => {
+    const { createDb, closeDb, learnerAdultAlerts } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { recordAdultAlert } = await import("../src/routes/learner-notify.js");
+    const db = createDb(process.env.DATABASE_URL!);
+    try {
+      const s = await seedSchoolLearner(db, { withParent: true, withTeacher: false, withCaseManager: false });
+      assert.equal(s.learner.schoolId, null);
+      const id = await recordAdultAlert(db, {
+        tenantId: s.learner.tenantId,
+        learnerId: s.learner.id,
+        requestKey: crypto.randomUUID(),
+        reason: "get_my_adult",
+        urgency: "immediate",
+        context: "home",
+      });
+      assert.ok(id);
+      const [alert] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, id));
+      assert.equal(alert?.context, "home");
+      assert.equal(alert?.serviceContext, "school");
+      assert.equal(alert?.schoolId, s.schoolAdmin.schoolId);
+      assert.equal(alert?.jurisdiction, "US-IA");
+    } finally {
+      await closeDb(db);
+    }
+  },
+);
+
+test(
   "notify (D7): in a school session the teacher, the case manager and the parent are all told",
   { skip: SKIP },
   async () => {

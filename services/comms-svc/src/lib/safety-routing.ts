@@ -14,7 +14,7 @@
  * learner's flag always reaches a designated reporter or the moderator.
  * Bodies never carry the child's words (speechBuddySafetyMessage).
  */
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 
 export type SafetyContext = "school" | "home" | "unknown";
 export type SafetyRecipientRole = "guardian" | "designated_reporter" | "counselor" | "moderator";
@@ -182,13 +182,18 @@ export async function recordSafetyAlert(
   });
   if (issues.length > 0) return null;
   try {
-    const { learnerAdultAlerts, learnerAdultAlertRecipients, learners, schools, withTenantContext } = await import("@aivo/db");
+    const { classroomEnrollments, classrooms, learnerAdultAlerts, learnerAdultAlertRecipients, learners, schools, withTenantContext } = await import("@aivo/db");
     return await withTenantContext(db, tenantId, async (tx: any) => {
+      const activeEnrollment = tx.select({ one: sql`1` }).from(classroomEnrollments)
+        .innerJoin(classrooms, eq(classrooms.id, classroomEnrollments.classroomId))
+        .where(and(eq(classroomEnrollments.learnerId, learnerId), eq(classrooms.tenantId, tenantId), isNull(classroomEnrollments.removedAt)));
       const [learner] = await tx.select({
         schoolId: learners.schoolId, country: learners.country, region: learners.region,
+        hasEnrollment: sql<boolean>`exists (${activeEnrollment})`,
       }).from(learners).where(and(eq(learners.id, learnerId), eq(learners.tenantId, tenantId)));
       if (!learner) return null;
-      const serviceContext = learner.schoolId || context === "school_session" ? "school" : context === "home" ? "family" : null;
+      const serviceContext = learner.schoolId || learner.hasEnrollment || context === "school_session"
+        ? "school" : context === "home" ? "family" : null;
       const jurisdiction = serviceContext === "family" ? normalizeJurisdiction(learner) : null;
       const requestKey = `safety:${input.correlationId}`.slice(0, 160);
       const [row] = await tx
