@@ -349,8 +349,9 @@ export type ReportedCategory = (typeof REPORTED_CATEGORIES)[number];
  * (D8) and a parent's accommodations for a learner with no school plan (TM9)
  * both arrive as these tokens.
  *
- * The first 21 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
- * order. The rest were added in this round; each is honoured by the task
+ * The first 23 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
+ * order (`dyslexia_font` and `low_stimulation` joined the catalogue with
+ * CC2). The rest were added in this round; each is honoured by the task
  * named beside it, and until that task lands the support plan reports the
  * token as unmapped rather than guessing.
  */

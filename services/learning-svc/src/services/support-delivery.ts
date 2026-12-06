@@ -40,8 +40,10 @@ import {
   type SupportReadiness,
   type SupportUnavailableCause,
 } from "@aivo/pedagogy";
+import { learnerRenderSettings, type StoredSensoryProfile } from "@aivo/accessibility-contract";
 import {
   RESPONSE_METHODS,
+  withLearnerRenderSettings,
   withRequiredRenderFlags,
   type ClientCapabilities,
   type LessonSupportsWire,
@@ -93,10 +95,17 @@ function authorityOf(a: string): SupportAuthority {
  * The learner's own stored accessibility preferences (learner_accessibility_prefs,
  * @aivo/accessibility-contract) → learner-selected supports. A false flag is
  * "not selected", never an "off" request: only an explicit choice could be.
+ *
+ * CC2 (audit CS1, CS3): the dyslexia font is read from the contract field
+ * `dyslexiaFriendlyFont` (an older blob's `dyslexiaFont` too) and is the
+ * `dyslexia_font` support, not larger text; the stored low-stimulation,
+ * photosensitivity and CVI settings are the `low_stimulation` support. Both
+ * come from the one shared rule, `learnerRenderSettings`.
  */
 export function learnerPreferencesFromPrefs(prefs: unknown): LearnerSupportPreference[] {
   if (!prefs || typeof prefs !== "object") return [];
   const p = prefs as Record<string, unknown>;
+  const settings = learnerRenderSettings(prefs);
   const on = (flag: string, token: string): LearnerSupportPreference[] => (p[flag] === true ? [{ token, preference: "on" }] : []);
   const off = (flag: string, token: string): LearnerSupportPreference[] => (p[flag] === true ? [{ token, preference: "off" }] : []);
   return [
@@ -104,7 +113,8 @@ export function learnerPreferencesFromPrefs(prefs: unknown): LearnerSupportPrefe
     ...off("audioOff", "read_aloud"),
     ...on("captionsAlwaysOn", "captions"),
     ...on("largeText", "large_text"),
-    ...on("dyslexiaFont", "large_text"),
+    ...(settings.dyslexiaFont ? [{ token: "dyslexia_font", preference: "on" as const }] : []),
+    ...(settings.lowStimulation ? [{ token: "low_stimulation", preference: "on" as const }] : []),
     ...on("highContrast", "high_contrast"),
     ...on("reducedMotion", "reduced_motion"),
     ...on("quietCelebration", "reduced_motion"),
@@ -153,12 +163,26 @@ export function resolveSessionSupports(args: {
   return { supports, subjectSlug: row?.slug ?? null };
 }
 
-/** Required and construct-valid learner-selected supports' render flags applied to the profile the client renders. */
+/**
+ * Required and construct-valid learner-selected supports' render flags
+ * applied to the profile the client renders, then the learner's stored
+ * settings (CC2: dyslexia font, low stimulation from the prefs and the
+ * sensory profile, haptics, extra hints) through the shared
+ * `learnerRenderSettings` rule.
+ */
 export function enforceRequiredRenderFlags(
   profile: RenderProfile,
   supports: ContractSupports,
   prefs?: unknown,
+  sensory?: StoredSensoryProfile | null,
 ): RenderProfile {
+  return withLearnerRenderSettings(
+    requiredAndSelectedRenderFlags(profile, supports, prefs),
+    learnerRenderSettings(prefs, sensory),
+  );
+}
+
+function requiredAndSelectedRenderFlags(profile: RenderProfile, supports: ContractSupports, prefs?: unknown): RenderProfile {
   const selectedValidFlags = supports.requirements
     .filter((r) => r.level === "learner_selected" && r.taskValidity === "valid")
     .map((r) => SUPPORT_CATALOG[r.key]?.renderFlag)
@@ -201,6 +225,8 @@ export function servedSupportFacts(args: {
       highContrast: rp.highContrast,
       switchScan: rp.switchScan,
       voiceSupport: rp.voiceSupport,
+      dyslexiaFont: rp.dyslexiaFont === true,
+      lowStimulation: rp.lowStimulation === true,
     },
     // The lesson shell accepts every response method on every step (D1);
     // a method switch never changes scoring.

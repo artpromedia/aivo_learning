@@ -93,6 +93,8 @@ const SUPPORT_CHIP: Partial<Record<keyof RenderProfile, string>> = {
   reducedMotion: "Calm screens",
   highContrast: "High contrast",
   switchScan: "Switch scanning",
+  dyslexiaFont: "Easy-read letters",
+  lowStimulation: "Quiet screens",
 };
 
 export function normalizeAccommodations(raw: unknown): string[] {
@@ -327,6 +329,34 @@ export function standardRenderProfile(): RenderProfile {
  * derivation. Sets each flag and adds its learner-safe chip (required chips
  * lead so the five-chip cap can never drop one). Pure; returns a new profile.
  */
+/** The stored-settings flags @aivo/accessibility-contract `learnerRenderSettings` returns. */
+export interface LearnerRenderSettingsInput {
+  dyslexiaFont: boolean;
+  lowStimulation: boolean;
+  hapticsEnabled: boolean;
+  extraHints: boolean;
+}
+
+/**
+ * Special-needs CC2 (audit CS1, CS3, CS7): apply the learner's stored
+ * settings to the profile the client renders. Only turns flags on: low
+ * stimulation also turns positional animation off; the dyslexia font and
+ * low stimulation get a support chip; haptics and extra hints are carried
+ * for the client to honour. Content, choices and scoring are unchanged.
+ */
+export function withLearnerRenderSettings(profile: RenderProfile, settings: LearnerRenderSettingsInput): RenderProfile {
+  const flags: RenderFlag[] = [];
+  if (settings.dyslexiaFont) flags.push("dyslexiaFont");
+  if (settings.lowStimulation) flags.push("lowStimulation", "reducedMotion");
+  const next = withRequiredRenderFlags(profile, flags);
+  if (!settings.hapticsEnabled && !settings.extraHints) return next;
+  return {
+    ...next,
+    ...(settings.hapticsEnabled ? { hapticsEnabled: true } : {}),
+    ...(settings.extraHints ? { extraHints: true } : {}),
+  };
+}
+
 export function withRequiredRenderFlags(
   profile: RenderProfile,
   flags: ReadonlyArray<keyof Omit<RenderProfile, "supports" | "brainLine">>,
