@@ -1314,7 +1314,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC13 | SL2, SL4, PX2 | Claude Code | 1-2 | CC0, D17 | doing (part 1 done; part 2 waits on DV4) | `9f89e55a` |
 | CC14 | SF6, GS1 (enforcement) | Claude Code | 2 | D16, CX11 | todo | |
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
-| CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | todo | |
+| CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
 | CX1 | LM1, LM2, LM5 (brain-svc) | Codex | 1 | CC0, D1, D12 | todo | |
 | CX2 | PS1, LM2 (ai-svc) | Codex | 1 | CC0 | todo | |
 | CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex | 2 | CC7 | todo | |
@@ -1429,14 +1429,18 @@ State at the Phase 0 sync (2026-12-05 22:51 UTC, base branch at `22aab2f1`). Sou
 
 The lead runs these detection queries (audit section 14, DB4) on staging fixtures before any repair and records the counts here. Nobody repairs by hand.
 
+The queries are in `scripts/special-needs/db4-detection.mjs` (`189fc5b9`): read-only, counts only (rows and distinct learners, never an id, name or text). The staging persona seed writes none of these tables, so a count on seeded fixtures would be 0 by construction and say nothing about stored data; the counts below wait for a person with read access to staging to run, from a checkout of this branch:
+`PLATFORM_DATABASE_URL=<staging platform, read-only role> WEB_DATABASE_URL=<staging web, read-only role> node scripts/special-needs/db4-detection.mjs`
+and paste the output here. The lead does not connect to staging. A table reported missing is not a zero.
+
 | Defect | Detection | Count | Measured |
 | --- | --- | --- | --- |
-| TM1 decision rules the calculator rejects | `sped_measurement_plans WHERE decision_rule_kind NOT IN ('consecutive_vs_aimline','trend_vs_aimline','mastery_criterion','gas_scale')` | not measured | |
-| AT1 English labels stored under other locales | `aac_vocabulary` core rows with a non-`en` locale whose (symbol key, label) pair matches the English core list | not measured | |
-| CS2 mastery written before RT-04 | Web `event_log WHERE type = 'brain.mastery.updated' AND source = 'special-needs'` | not measured | |
-| CS2 canned plans (count only; RT-04 hides them and nothing is deleted) | Web `ef_plans WHERE title = 'Book report' AND due_label = 'due Friday'` with the four canned steps | not measured | |
-| LM1 levels set from the access method | `learner_functioning_levels WHERE determined_by = 'parent_assessment_access_compat'` with eye gaze or switch access | not measured | |
-| LM5 level stored as cognition | `learner_adaptive_profiles WHERE cognitive_profile ? 'functioningLevel'` | not measured | |
+| TM1 decision rules the calculator rejects | `sped_measurement_plans WHERE decision_rule_kind NOT IN ('consecutive_vs_aimline','trend_vs_aimline','mastery_criterion','gas_scale')` | not measured on staging | query ready `189fc5b9` |
+| AT1 English labels stored under other locales | `aac_vocabulary` core rows with a non-`en` locale whose (symbol key, label) pair matches the English core list | not measured on staging | query ready `189fc5b9` (the 16 pairs of the English board before DV3) |
+| CS2 mastery written before RT-04 | Web `event_log WHERE type = 'brain.mastery.updated' AND source = 'special-needs'` | not measured on staging | query ready `189fc5b9` |
+| CS2 canned plans (count only; RT-04 hides them and nothing is deleted) | Web `ef_plans WHERE title = 'Book report' AND due_label = 'due Friday'` with the four canned steps | not measured on staging | query ready `189fc5b9` (exactly the four steps, in order, as `isOldSeedPlan` reads them) |
+| LM1 levels set from the access method | `learner_functioning_levels WHERE determined_by = 'parent_assessment_access_compat'` with eye gaze or switch access | not measured on staging | query ready `189fc5b9` (eye gaze or switch in `deviceInteraction` or `responseMethod`) |
+| LM5 level stored as cognition | `learner_adaptive_profiles WHERE cognitive_profile ? 'functioningLevel'` | not measured on staging | query ready `189fc5b9` |
 
 ## Level-claim register
 
@@ -1647,3 +1651,9 @@ How it works: measure mode writes sites under `measurements` in the findings fil
 By owner, check 1: Codex 9 (ai-svc 6, brain-svc 3; brain-svc `adaptation_profile.py:320, 354` is LM2), Devin 4 (`tutor-svc/src/agent/planner.ts:748`, `profiles.ts:98`, `assessment-svc discovery-player.ts:53`, `homework-svc homework-profile-adapter.ts:36`), Antigravity 2 (`apps/web/src/server/brain/tutors.ts:68`, which is LM2's "advance" case, and mobile `lessonShellWholeLearnerShared.tsx:47`), the lead 9 (CC5 routes them through the adapter), and 8 in paths with no owner (`services/subject-brain-svc` 6, `packages/tutor-sdk` 2). Check 4: `hapticsEnabled` and `extraHints` have no web reader (CS7, AG6), and mobile has no reader for 16 of the 27 fields; AG2 and AG6 clear most of them by calling `learnerRenderSettings`. Check 5: the web brain turn is AG13's; Speech Buddy's `services/ai-svc/src/ai_svc/speech_buddy/safety.py` is Codex's and should read `packages/aivo-intelligence-contracts/fixtures/learner-safety-lexicon.json` (CC12's file for Python).
 To the owner: `services/subject-brain-svc` and `packages/tutor-sdk` have no owner in the Ownership table, and both branch on the level. Please name one, as with `services/responsible-ai-svc`.
 Next: CC16's DB4 counts, then the wave 1 merges as teammates report ready.
+
+### Claude Code, 2026-12-06 02:18 UTC, wave 1 / CC16 (DB4)
+Commit: `189fc5b9`. `scripts/special-needs/db4-detection.mjs` runs the six DB4 detection queries read-only and prints counts only.
+Ran: `--self-test` PASS against local Postgres 16 migrated to this branch (the platform database through 0480, and a fresh web database through 0075), with every column the queries read found in both; three hand mutations each fail it (restored). Local counts are all 0, which is expected for unused databases and is not recorded as a measurement.
+Not done: the staging counts. "Staging fixtures" here would be the persona seed, which writes none of these six tables, so its counts are 0 by construction. The real counts need someone with read access to staging; the command is under "Bad-data counts". I do not connect to staging. Owner: please run it, or name who will, before any DB4 repair migration is written.
+State of the lead's wave 1 tasks: CC0, CC1, CC2, CC3, CC4, CC12 (specialist review pending), CC13 part 1, CC15 and the wave 1 CC9 requests are done; CC16 wave 1 is done except the staging counts above. Waiting: CC13 part 2 on DV4. Next: merge teammates' wave 1 branches (Codex, Devin, Antigravity, in that order) when their handoffs say ready, then wave 2 (CC5 after D1 and DV4).
