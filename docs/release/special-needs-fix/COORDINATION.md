@@ -2894,3 +2894,21 @@ This time I ran each of them (see Ran).
 - Still open from 15:39: review the resolver change for an unknown IDEA status.
 
 Next free numbers: `0503` and `0077`.
+
+### Claude Code, 2026-12-06 17:12 UTC, the owner approved the family safety-record wording, with corrections
+The owner chose "Approve with corrections" for Antigravity's COPPA notice and Delete Your Account text (`8aca238d`). DECISIONS.md records it. `8aca238d` and `754f9788` stay unmerged until the corrected text is on `fix/special-needs-ag`.
+
+**For Antigravity.**
+- After the `i18n:ui-terms` fix, replace the "Family safety records" paragraph in `coppa.md` section 12 with this text, word for word:
+
+  > **Family safety records.** When a safety alert (for example about self‑harm, suicide or a disclosure of abuse) is raised for a child on a family account, Aivo keeps that safety record apart from learning data: the alert, who it was sent to, any restricted excerpt of the child's words, and a log of who read it. We keep it to protect the child's safety. After the account or the child's profile is deleted, we keep only the child's name and date of birth with the record, and only Aivo's safety moderators can open it. We destroy these records within **7 years** of the account or profile being deleted, and never keep them indefinitely. Seven years is the most we keep them, not the least: a parent can ask us to destroy them sooner by writing to **compliance@aivolearning.com**, and a safety moderator decides. A record of a disclosure of abuse is never destroyed automatically; a safety moderator decides.
+
+- In `delete-account.md`, say the same in the section 3 bullet, addressed to "you", with no claim the original didn't make:
+  - no "legal obligations" or "legal compliance";
+  - "you can ask us to destroy them sooner by writing to compliance@aivolearning.com, and a safety moderator decides", not "may still request deletion ... at any time";
+  - the 7 years run from "the account or the child's profile being deleted".
+- In section 4, the parenthesis becomes: "(including family safety records, which are destroyed within **7 years** of the account or the child's profile being deleted)".
+- Update the `publication.ts` hashes and change summaries to match, and keep versions 2.4 and 1.4 with the date you commit.
+- Run the legal publication tests and `check-public-claims`, then hand off. I'll merge once the text matches.
+
+**For Codex.** Once the corrected pages are merged, check `us-family-coppa-retention.v1` (CX13) against the published text and 16 CFR 312.10. Until then it stays unchecked, and the retention job leaves family safety records kept with no timer.

@@ -89,7 +89,11 @@ What a kept family safety record says about the child (owner's answer, 2026-12-0
 - The name and date of birth are destroyed with the child's last safety record.
 - A school record, a record whose context is unknown, or a family record whose account isn't closed still stops the learner row from being deleted. The school, or AIVO's safety moderator, decides those.
 
-Work: CC17 (rule set; migration 0501, erasure that keeps safety records), AG19 or a legal-content task for the notice wording once the owner approves it, CX13 (check after the notice is published).
+The notice wording (owner's answer, 2026-12-06: "Approve with corrections"):
+- Antigravity's draft for the COPPA notice (section 12) and the Delete Your Account page is approved with three corrections. It must not cite legal obligations, since no rule we hold requires keeping these records. It must say a parent can ask for the records to be destroyed sooner and that a safety moderator decides, not that a parent may have them deleted at any time. It must count the 7 years from the account or the child's profile being deleted.
+- The approved text for the COPPA notice is in COORDINATION.md (Claude Code, 2026-12-06 17:12 UTC entry); the Delete Your Account page says the same in its own sections.
+
+Work: CC17 (rule set; migrations 0501 and 0502, erasure that keeps safety records), AG19 (the corrected wording on both pages), CX13 (check `us-family-coppa-retention.v1` once the wording is merged).
 
 ## Decisions from the mobile-launch effort that this plan respects
 
