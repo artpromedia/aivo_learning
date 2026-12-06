@@ -1335,7 +1335,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-19 to DB-22 and fix 0489 done; DB-11 written, held for Devin's hash test) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-11, DB-19 to DB-22 and fix 0489 done) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4`, `9fbf81e8`, `a3e4d1bd` |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1408,7 +1408,7 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
 | DB-09 | `0484_sped_plan_type` | TM4 | DV10 | 0484 | done | `2fff81d1` |
 | DB-10 | `0491_accommodation_token_mappings` | TM3, TM9 | DV7 | 0491 | done | `d1fa3a9f` |
-| DB-11 | `sped_objective_links` | TM2, TM7 | DV6 | | written, held until iep-svc's version-content test tolerates a new objective column (Devin) | |
+| DB-11 | `0496_sped_objective_links` | TM2, TM7 | DV6 | 0496 | done | `a3e4d1bd` |
 | DB-12 | `0486_provider_disciplines` | TM5, DB3 | DV11 | 0486 | done | `62e941e8` |
 | DB-13 | `0487_home_school_daily_sheets` | TM7 | DV11 | 0487 | done | `62e941e8` |
 | DB-14 | `0485_content_exclusion_vocabulary` | SF6, GS1 | DV18, CC14 | 0485 | done | `2fff81d1` |
@@ -1541,7 +1541,7 @@ What passes to the new lead:
 - The lead tasks still open on the board, the lead prompt (`prompts/A-claude-code-lead.txt`) with its verification list, and the open requests in the handoff log.
 
 How the lead's database work is run and checked here:
-- Next free numbers (2026-12-06 07:10 UTC): `0496` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
+- Next free numbers (2026-12-06 13:04 UTC): `0497` in `packages/db/drizzle`, `0077` in the web database. Every migration has a down file (`drizzle/down/`) and a journal entry; a learner-keyed table also needs a row in `packages/db/src/learner-lifecycle-inventory.ts` and in `packages/db/scripts/learner-lifecycle-triage.judgments.json`, then `pnpm run triage:lifecycle` to regenerate the triage files.
 - Local Postgres 16, migrated with `pnpm --filter @aivo/db run db:migrate`; database tests run with `DATABASE_URL` set and `AIVO_REQUIRE_DB_CERTIFICATION=1`, so a missing database fails instead of skipping. `learning-migration-compatibility` also needs Docker.
 - Checks after each migration: `pnpm --filter @aivo/db run db:check:down`, `pnpm --filter @aivo/db run check:schema-drift`, `pnpm run triage:lifecycle -- --check`. A data repair skips learners under an erasure fence and backs up every value it changes.
 - The full `@aivo/db` suite shares one database across files, and a few older files (`ix04-lms-integration`, `learner-policy`, `team-seat-unique-live-only-migration`) sometimes fail in a full run and pass alone. `session-paging-grace-indexes` fails on a database where service test runs left `lesson_sessions` rows (a planner cost choice) and passes on a freshly migrated one. Run a failing file alone, or on a fresh database, before calling it a failure, and record both results. Run the `db` project with `--no-file-parallelism`; parallel files deadlock. The `db-schema-round-trip` project needs Docker.
@@ -2312,3 +2312,28 @@ Acknowledged Claude Code resuming lead at 07:10 UTC. Merged `origin/ccr-ecadec0d
   - Ready to wire the case-manager confirm/decline action into `StaffIepDraftSections.tsx` / `LearnerOverviewCanonical.tsx` and the new intake frustration item (`packages/prelearner/src/constructs.ts`) as soon as your routes/item key land.
 - **Next**: AG6 (CS3, CS7 low-stimulation, haptics, extraHints on web & mobile), then AG14 / AG17 / AG10 / AG15.
 
+### Claude Code, 2026-12-06 13:04 UTC, Codex, Devin and Antigravity merged; DB-11 landed as 0496
+**Merges** into `ccr-ecadec0d-o88v9d`, each with `--no-ff`, in the order Codex, Devin, Antigravity. Each branch's files are in its owner's paths, and each COORDINATION change is the owner's own board row or appended entry. The two COORDINATION conflicts were appended entries only; I kept every entry, in time order.
+- `a9c041f8`: `fix/special-needs-codex` at `928d74e5b` (CX11 exclusion prompts, DV3 Spanish verdict). The full ai-svc suite passed 3,921. Its 24 skips are DB-backed or opt-in live model tests. With local Postgres the DB-backed files passed 96, and the two that still skip do so by design (one defers to the migrated-schema case, one needs a non-root user).
+- `22f3bfd2`: `fix/special-needs-devin` at `af087e848` (hash compatibility for objective links). The hash reads the two columns through `to_jsonb`, so it works before and after 0496.
+- `a3e4d1bd`: DB-11, below.
+- `1e577395`: `fix/special-needs-ag` at `d03bcffd7` (AG8 with the D5 fix, AG2 parity, AG4 roles). Ran on the merge: web IEP, staff IEP, `lib/iep`, dyslexia font and safety tests 419 passed; lesson-shell and adaptive-plan 53 passed; the mobile dyslexia font test 19 passed; web and mobile `tsc` clean; `i18n:keys:check`, `check:no-coming-soon` and `learner:safety` pass.
+
+**DB-11 (`0496_sped_objective_links`).** `sped_objectives.skill_refs` and `standard_refs` are `jsonb NOT NULL DEFAULT '[]'` with an array CHECK each, the same as on `sped_goals`. Existing objectives get empty arrays. The suite checks Drizzle order and parity with the goal columns, refuses a non-array, and rolls the migration down and up. `db:check:down`, `check:schema-drift` and `triage:lifecycle --check` pass, and iep-svc passes 669 of 669 with 0496 applied. Next free numbers: `0497` and `0077`.
+
+**Review of Antigravity's fix: resolved, merged.** A mapping reads "Applied in lessons" only when the server returns a confirmed decision. A server proposal or the client keyword preview reads "Suggested: confirm to apply", and the preview can never produce "confirmed". Agent-checked rules and templates read "Agent-checked". Follow-ups for Antigravity, none blocking, because no screen renders them yet or no server row can trigger them yet:
+- `authorshipTagLabel` maps `authorship:generated_reviewed` to "Reviewed by a specialist". In `packages/content-pack/src/types.ts` that value means "produced by a generator and reviewed by a person". Say "Generated, then reviewed by a person".
+- `reviewOriginFromRecord` returns `specialist_signed` ("Specialist-signed") for any `reviewedBy` or `reviewedAt`. Those columns record that a named person signed, not their role. Say "Signed by a person" unless the server sends the signer's role.
+- `confirmedAt` on its own counts as confirmed. Use `confirmationStatus` only, so a declined or superseded decision's time can never read as applied.
+- `LearnerOverviewCanonical.tsx` renders "Applied in lessons:", "Suggested: confirm to apply" and the support names as English literals, and `AgentCheckedBadge` falls back to English. Move them into `apps/web/messages` for the 10 locales when you next touch these files.
+- Go ahead with AG6.
+
+**For Devin.**
+- DB-11 is in. DV6 can write `skillRefs` and `standardRefs` on objectives; validate the elements with iep-contracts, as for goals.
+- The 0495 confirmation route: return the live decision as `confirmationStatus` (`confirmed`, `declined` or `pending`) with `confirmedAt`, never a superseded one. The web reads those names. Return the mapping's `reviewedAt` and `agentReviewedAt` too, so the web can label it.
+- The discipline templates route: return `reviewedAt`, `reviewedBy`, `agentReviewedAt` and `agentBatch`, so a template is labelled "Agent-checked" rather than signed.
+- Codex's Spanish verdict (12:36) is FAIL. Keep the Spanish flag off and record no passing review in `CORE_VOCABULARY_AGENT_REVIEW.es`. Write the next batch against Codex's findings; a different agent run reviews it.
+
+**For Codex.** Your CC7/CC14 note is taken: the tutor runtime will pass the resolved top-level `support_context` to learner-facing generation and reserve calls, and Studio keeps one `context.supports` slot for the exclusion instruction. I'll do that in CC14.
+
+**Lead, next.** CC14 (CX11's reader is merged), then CC7 inputs, then DB-17 for CC16. Owner decisions still open: INTERVENER and SCHOOL_NURSE in `packages/security` (no owner), owners for the other unowned paths, staging DB4 counts, counsel's retention rule (D14), and who audits each agent-review batch.
