@@ -280,6 +280,10 @@ export function safetyRetentionRuleFindings(rule: SafetyRetentionRule): string[]
     if (!ISO_DATE.test(c.readOn)) out.push("citation_read_on");
   }
   if (rule.readers.length === 0) out.push("no_readers");
+  // IDEA status is recorded only for school records; a family record's stays
+  // unknown (0500), and unknown counts as served, so a family IDEA-only rule
+  // would apply to every family learner.
+  if (rule.ideaOnly && rule.serviceContext !== "school") out.push("idea_only_outside_school");
   if (rule.custodianDecides && rule.automaticDestruction) out.push("custodian_and_automatic");
   if (rule.automaticDestruction && rule.period?.deleteWithinDays === undefined) out.push("automatic_without_period");
   if (rule.period) {

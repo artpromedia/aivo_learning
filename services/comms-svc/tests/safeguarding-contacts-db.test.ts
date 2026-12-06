@@ -373,3 +373,136 @@ test("retention keeps unruled and abuse records and destroys only a due record u
     await closeDb(db);
   }
 });
+
+test("a closed family record keeps its age rule after the learner row is deleted", { skip: SKIP }, async () => {
+  const runtimeUrl = process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  assert.ok(runtimeUrl, "AIVO_RLS_RUNTIME_DATABASE_URL is required for the live retention test");
+  const { createDb, closeDb, tenants, users, learners, learnerAdultAlerts, safetyRecordSubjects, withTenantContext } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { runSafetyRecordRetentionOnce } = await import("../src/lib/safety-record-retention.js");
+  const db = createDb(process.env.DATABASE_URL!);
+  const runtime = createDb(runtimeUrl);
+  try {
+    const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+    const [t] = await db.insert(tenants).values({ name: `d14-family-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+    CREATED_TENANTS.push(t!.id);
+    const [parent] = await db.insert(users).values({ tenantId: t!.id, name: "parent", role: "PARENT", email: `parent-${stamp}@test.local` } as any).returning();
+    const [login] = await db.insert(users).values({ tenantId: t!.id, name: "Ari", role: "LEARNER" } as any).returning();
+    const [learner] = await db.insert(learners).values({
+      tenantId: t!.id, userId: login!.id, parentId: parent!.id, name: "Ari", dateOfBirth: "2015-03-04",
+    } as any).returning();
+    const [alert] = await db.insert(learnerAdultAlerts).values({
+      tenantId: t!.id, learnerId: learner!.id, requestKey: crypto.randomUUID(), reason: "safety_concern", urgency: "immediate",
+      context: "home", serviceContext: "family", safetyCategory: "distress", sourceService: "comms-svc", jurisdiction: "US",
+      raisedAt: new Date("2020-01-01T00:00:00Z"),
+    } as any).returning();
+    await db.execute(sql`insert into account_deletion_requests (tenant_id,user_id,scope,status)
+      values (${t!.id},${parent!.id},'account','processing')`);
+    await withTenantContext(runtime, t!.id, (tx) => tx.execute(sql`select public.aivo_safety_record_account_closed(${learner!.id}::uuid)`));
+    await db.delete(learners).where(eq(learners.id, learner!.id));
+    const [kept] = await db.select().from(safetyRecordSubjects).where(eq(safetyRecordSubjects.learnerId, learner!.id));
+    assert.equal(kept?.dateOfBirth, "2015-03-04");
+
+    const underThirteen = {
+      id: "fixture-family-under-13.v1", jurisdiction: "US", serviceContext: "family", underAge: 13, custodianDecides: false,
+      readers: ["safety_moderator"], automaticDestruction: true, parentNoticeByCustodian: false, publishAccessList: false,
+      period: { trigger: "account_closed", deleteWithinDays: 7 },
+      citations: [{ provision: "Test fixture", requires: "Test fixture", url: "https://example.test/rule", readOn: "2000-01-01" }],
+      check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
+    } as const;
+    assert.deepEqual(await runSafetyRecordRetentionOnce(runtime, { tenantId: t!.id, rules: [underThirteen] }), {
+      scanned: 1, unruled: 0, pendingTrigger: 0, conflicts: 0, privacyFenced: 0, destroyed: 0,
+    }, "the age comes from the kept date of birth, so the under-13 rule still applies");
+    const [ruled] = await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id));
+    assert.deepEqual(ruled?.retentionRuleIds, [underThirteen.id]);
+    assert.ok(ruled?.accountClosedAt);
+    assert.equal(ruled.deleteDueAt?.getTime(), ruled.accountClosedAt.getTime() + 7 * 86_400_000);
+  } finally {
+    await closeDb(runtime);
+    await closeDb(db);
+  }
+});
+
+test("a destruction the database refuses answers 409 and still leaves an audit event", { skip: SKIP }, async () => {
+  const runtimeUrl = process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  assert.ok(runtimeUrl, "AIVO_RLS_RUNTIME_DATABASE_URL is required for the live destruction test");
+  const { createDb, closeDb, learnerAdultAlerts, safetyRecordDestructions, schoolSafeguardingContacts, auditEvents } = await import("@aivo/db");
+  const { and, eq, sql } = await import("drizzle-orm");
+  const db = createDb(process.env.DATABASE_URL!);
+  const runtime = createDb(runtimeUrl);
+  const app = (await import("fastify")).default();
+  let fencedTenant: string | undefined;
+  try {
+    const s = await seed(db);
+    fencedTenant = s.tenant.id;
+    const [alert] = await db.insert(learnerAdultAlerts).values({
+      tenantId: s.tenant.id, learnerId: s.learner.id, requestKey: crypto.randomUUID(), reason: "safety_concern",
+      urgency: "immediate", context: "school_session", serviceContext: "school", safetyCategory: "distress",
+      sourceService: "comms-svc", jurisdiction: "CA", raisedAt: new Date("2000-01-01T00:00:00Z"),
+    } as any).returning();
+    await db.insert(schoolSafeguardingContacts).values({
+      tenantId: s.tenant.id, schoolId: s.school.id, userId: s.admin.id, role: "records_officer", namedBy: s.admin.id,
+    } as any);
+    // A privacy erasure of this learner is under way: every write for them is fenced.
+    const [policy] = await db.execute(sql`insert into privacy_execution_policies (version,manifest_json,manifest_hash,proposed_by)
+      values (${"d14-fence-" + crypto.randomUUID()},'{}'::jsonb,${"a".repeat(64)},${s.admin.id}::uuid) returning id`);
+    const [job] = await db.execute(sql`insert into privacy_execution_jobs
+      (tenant_id,subject_id,operation,policy_id,requested_by,operation_hash,request_hash,plan_json,status)
+      values (${s.tenant.id}::uuid,${s.learner.id}::uuid,'erase',${policy!.id}::uuid,${s.admin.id}::uuid,${"b".repeat(64)},${"c".repeat(64)},'{}','running')
+      returning id`);
+    await db.execute(sql`insert into privacy_erasure_fences (tenant_id,subject_id,job_id) values (${s.tenant.id}::uuid,${s.learner.id}::uuid,${job!.id}::uuid)`);
+
+    const rule = {
+      id: "fixture-school.v1", jurisdiction: "CA", serviceContext: "school", custodianDecides: false,
+      readers: ["designated_reporter"], automaticDestruction: true, parentNoticeByCustodian: false, publishAccessList: false,
+      period: { trigger: "alert_raised", keepAtLeastDays: 1, deleteWithinDays: 2 },
+      citations: [{ provision: "Test fixture", requires: "Test fixture", url: "https://example.test/rule", readOn: "2000-01-01" }],
+      check: { writer: "test-writer", checker: "codex", checkedOn: "2000-01-02", batch: "test" },
+    } as const;
+    const { registerSafetyExcerptRoutes } = await import("../src/routes/safety-excerpts.js");
+    const { initKeys, signJWT } = await import("@aivo/security");
+    await initKeys();
+    registerSafetyExcerptRoutes(app, runtime, [rule]);
+    const refused = await app.inject({
+      method: "POST", url: `/api/comms/safety-records/${alert!.id}/destroy`, payload: { parentNoticeConfirmed: true },
+      headers: { authorization: `Bearer ${await signJWT({ sub: s.admin.id, tenantId: s.tenant.id, role: s.admin.role })}` },
+    });
+    assert.equal(refused.statusCode, 409, refused.body);
+    assert.deepEqual(refused.json(), { error: "refused", code: "subject_erasure_fenced" });
+    assert.equal((await db.select().from(learnerAdultAlerts).where(eq(learnerAdultAlerts.id, alert!.id))).length, 1);
+    assert.equal((await db.select().from(safetyRecordDestructions).where(eq(safetyRecordDestructions.alertId, alert!.id))).length, 0);
+    const audits = await db.select().from(auditEvents).where(and(
+      eq(auditEvents.tenantId, s.tenant.id), eq(auditEvents.eventType, "SAFETY_RECORD_DESTRUCTION_REQUESTED"),
+    ));
+    assert.deepEqual(audits.map((row) => ({ actor: row.userId, resource: row.resourceId, details: row.details })), [{
+      actor: s.admin.id, resource: alert!.id,
+      details: { action: "destroy", outcome: "refused", refusal: "subject_erasure_fenced", learnerId: null, callerRole: null },
+    }]);
+  } finally {
+    // Lift the fence, or the tenant cleanup's own writes for this learner are refused.
+    if (fencedTenant) await db.execute(sql`delete from privacy_erasure_fences where tenant_id = ${fencedTenant}::uuid`);
+    await app.close();
+    await closeDb(runtime);
+    await closeDb(db);
+  }
+});
+
+test("database refusals of a destruction map to the answers the custodian screen reads", async () => {
+  const { safetyDestructionRefusal } = await import("../src/routes/safety-excerpts.js");
+  const failed = (code: string, message: string) =>
+    Object.assign(new Error("Failed query"), { cause: Object.assign(new Error(message), { code }) });
+  assert.deepEqual(
+    safetyDestructionRefusal(failed("42501", "safety_destruction_not_custodian: a school record is destroyed on the instruction of the records officer")),
+    { refusal: "safety_destruction_not_custodian", status: 403, body: { error: "Forbidden" } },
+  );
+  assert.deepEqual(
+    safetyDestructionRefusal(failed("23514", "safety_destruction_before_keep_until: the law where the child is served requires keeping it until 2031-01-01")),
+    { refusal: "safety_destruction_before_keep_until", status: 409, body: { error: "retained" } },
+  );
+  assert.deepEqual(
+    safetyDestructionRefusal(failed("23514", "safety_destruction_context_unknown: record the alert's service context first")),
+    { refusal: "safety_destruction_context_unknown", status: 409, body: { error: "refused", code: "safety_destruction_context_unknown" } },
+  );
+  assert.equal(safetyDestructionRefusal(failed("40001", "could not serialize access")), null);
+  assert.equal(safetyDestructionRefusal(new Error("connection reset")), null);
+});

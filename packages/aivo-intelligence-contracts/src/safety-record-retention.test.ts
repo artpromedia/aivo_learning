@@ -58,6 +58,13 @@ describe("the shipped rule table", () => {
     expect(usableSafetyRetentionRules([self])).toEqual([]);
     expect(usableSafetyRetentionRules([{ ...checked(FERPA), citations: [] }])).toEqual([]);
   });
+
+  it("refuses an IDEA-only rule outside school records, where IDEA status is never recorded", () => {
+    const family = { ...checked(FERPA), serviceContext: "family" as const, ideaOnly: true };
+    expect(safetyRetentionRuleFindings(family)).toContain("idea_only_outside_school");
+    expect(usableSafetyRetentionRules([family])).toEqual([]);
+    expect(safetyRetentionRuleFindings({ ...family, serviceContext: "school" })).not.toContain("idea_only_outside_school");
+  });
 });
 
 describe("resolveSafetyRetention fails closed", () => {

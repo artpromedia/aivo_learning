@@ -297,10 +297,20 @@ function isNativeClient(req: { headers: Record<string, string | string[] | undef
 async function safetyRecordDeletionBlocks(db: any, learnerIds: string[]): Promise<Array<{ learner_id: string; family_only: boolean }>> {
   const ids = learnerIds.filter((id) => /^[0-9a-f-]{36}$/i.test(id));
   if (ids.length === 0) return [];
+  // A record of unknown context counts as a family record by 0501's test (the
+  // one `aivo_safety_record_account_closed` uses to place it): a B2C_FAMILY
+  // tenant, and a learner with no school and no active enrollment there.
   const rows = await db.execute(
     sql`select a.learner_id,
-          bool_and(a.service_context is not distinct from 'family' and t.type is not distinct from 'B2C_FAMILY') as family_only
-        from learner_adult_alerts a left join tenants t on t.id = a.tenant_id
+          bool_and(t.type is not distinct from 'B2C_FAMILY' and (
+            a.service_context is not distinct from 'family'
+            or (a.service_context is null and l.id is not null and l.school_id is null and not exists (
+              select 1 from classroom_enrollments e join classrooms c on c.id = e.classroom_id
+               where e.learner_id = a.learner_id and c.tenant_id = a.tenant_id and e.removed_at is null))
+          )) as family_only
+        from learner_adult_alerts a
+        left join tenants t on t.id = a.tenant_id
+        left join learners l on l.id = a.learner_id and l.tenant_id = a.tenant_id
         where a.reason = 'safety_concern' and a.learner_id in (${sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `)})
         group by a.learner_id`,
   );

@@ -21,6 +21,24 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 class SafetyRecordAuditUnavailable extends Error {}
 
+/**
+ * A destruction `aivo_destroy_safety_alert` (or a trigger it fires) refused,
+ * as the HTTP answer the custodian screen understands. 42501: the instructing
+ * person is not the record's custodian. 23514: the record is still in its
+ * kept period, or something else holds it (its context or school is unknown,
+ * a privacy erasure is running). Only the message's leading code word is kept:
+ * a message can carry a date. Anything else is not a refusal and is rethrown.
+ */
+export function safetyDestructionRefusal(error: unknown) {
+  const cause = ((error as { cause?: unknown })?.cause ?? error) as { code?: unknown; message?: unknown } | null;
+  const code = cause?.code;
+  if (code !== "42501" && code !== "23514") return null;
+  const refusal = /^[a-z_]{1,64}/.exec(typeof cause?.message === "string" ? cause.message : "")?.[0] ?? "unknown";
+  if (code === "42501") return { refusal, status: 403, body: { error: "Forbidden" } } as const;
+  if (refusal === "safety_destruction_before_keep_until") return { refusal, status: 409, body: { error: "retained" } } as const;
+  return { refusal, status: 409, body: { error: "refused", code: refusal } } as const;
+}
+
 async function caller(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) return void reply.status(401).send({ error: "Missing authorization header" });
@@ -76,25 +94,35 @@ export function registerSafetyExcerptRoutes(app: FastifyInstance, db: any, rules
     if (!tenantId || !UUID_RE.test(tenantId) || !UUID_RE.test(sub)) return reply.status(403).send({ error: "Forbidden" });
     const { alertId } = req.params as { alertId: string };
     if (!UUID_RE.test(alertId)) return reply.status(404).send({ error: "Not found" });
-    const result = await withTenantContext(db, tenantId, async (tx) => {
+    const audit = (tx: TenantTransaction, details: Record<string, unknown>) => emitCommsAudit({
+      db: tx, request: req, eventType: "SAFETY_RECORD_DESTRUCTION_REQUESTED", tenantId, userId: sub,
+      resourceType: "safety_record", resourceId: alertId, details: { action: "destroy", ...details },
+    });
+    const attempt = await withTenantContext(db, tenantId, async (tx) => {
       const outcome = await destroySchoolSafetyRecord(tx, {
         tenantId, alertId, officerId: sub, parentNoticeConfirmed: req.body?.parentNoticeConfirmed === true,
       }, rules);
-      const logged = await emitCommsAudit({
-        db: tx, request: req, eventType: "SAFETY_RECORD_DESTRUCTION_REQUESTED", tenantId, userId: sub,
-        resourceType: "safety_record", resourceId: alertId,
-        details: {
-          action: "destroy", outcome: outcome.status,
-          ...(outcome.status === "destroyed" ? { destructionId: outcome.destructionId } : {}),
-        },
+      const logged = await audit(tx, {
+        outcome: outcome.status,
+        ...(outcome.status === "destroyed" ? { destructionId: outcome.destructionId } : {}),
       });
       if (!logged) throw new SafetyRecordAuditUnavailable();
-      return outcome;
+      return { outcome } as const;
     }).catch((error: unknown) => {
-      if (error instanceof SafetyRecordAuditUnavailable) return null;
-      throw error;
+      if (error instanceof SafetyRecordAuditUnavailable) return { auditUnavailable: true } as const;
+      const refused = safetyDestructionRefusal(error);
+      if (!refused) throw error;
+      return { refused } as const;
     });
-    if (!result) return reply.status(503).send({ error: "Safety audit unavailable" });
+    if ("auditUnavailable" in attempt) return reply.status(503).send({ error: "Safety audit unavailable" });
+    if ("refused" in attempt) {
+      // The refused transaction rolled back, with its audit row: record the attempt on its own.
+      const { refused } = attempt;
+      const logged = await withTenantContext(db, tenantId, (tx) => audit(tx, { outcome: "refused", refusal: refused.refusal }));
+      if (!logged) return reply.status(503).send({ error: "Safety audit unavailable" });
+      return reply.status(refused.status).send(refused.body);
+    }
+    const result = attempt.outcome;
     if (result.status === "not_found") return reply.status(404).send({ error: "Not found" });
     if (result.status !== "destroyed") return reply.status(409).send({ error: result.status });
     return reply.header("cache-control", "no-store").send(result);

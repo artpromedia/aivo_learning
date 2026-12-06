@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
-import { learnerAdultAlerts as alerts, learners, schoolSafeguardingContacts, tenants, users, withTenantContext, type Database, type TenantTransaction } from "@aivo/db";
+import { learnerAdultAlerts as alerts, learners, safetyRecordSubjects as keptSubjects, schoolSafeguardingContacts, tenants, users, withTenantContext, type Database, type TenantTransaction } from "@aivo/db";
 import {
   SAFETY_RECORD_RETENTION_RULES,
   resolveSafetyRetention,
@@ -14,8 +14,14 @@ const retentionFields = {
   id: alerts.id, raisedAt: alerts.raisedAt, jurisdiction: alerts.jurisdiction,
   context: alerts.serviceContext, category: alerts.safetyCategory, idea: alerts.servedUnderIdea,
   servicesEndedAt: alerts.servicesEndedAt, accountClosedAt: alerts.accountClosedAt,
-  birthDate: learners.dateOfBirth, previousKeepUntil: alerts.keepUntil,
+  // A closed family record outlives the learner row (0501); its date of birth
+  // is then read from the kept subject, so an age-based rule still applies.
+  birthDate: sql<string | null>`coalesce(${learners.dateOfBirth}, ${keptSubjects.dateOfBirth})::text`,
+  previousKeepUntil: alerts.keepUntil,
 };
+
+const learnerJoin = and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId));
+const keptSubjectJoin = and(eq(keptSubjects.learnerId, alerts.learnerId), eq(keptSubjects.tenantId, alerts.tenantId));
 
 function ageAt(birthDate: string | null, date: Date): number | null {
   if (!birthDate) return null;
@@ -69,7 +75,8 @@ export async function destroySchoolSafetyRecord(
   rules?: readonly SafetyRetentionRule[],
 ) {
   const [row] = await tx.select(retentionFields).from(alerts)
-    .leftJoin(learners, and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId)))
+    .leftJoin(learners, learnerJoin)
+    .leftJoin(keptSubjects, keptSubjectJoin)
     .innerJoin(schoolSafeguardingContacts, and(eq(schoolSafeguardingContacts.schoolId, alerts.schoolId),
       eq(schoolSafeguardingContacts.tenantId, alerts.tenantId), eq(schoolSafeguardingContacts.userId, input.officerId),
       eq(schoolSafeguardingContacts.role, "records_officer"), isNull(schoolSafeguardingContacts.revokedAt)))
@@ -105,7 +112,8 @@ export async function runSafetyRecordRetentionOnce(
     for (;;) {
       const batch = await withTenantContext(db, tenantId, async (tx) => {
         const rows = await tx.select(retentionFields).from(alerts)
-          .leftJoin(learners, and(eq(learners.id, alerts.learnerId), eq(learners.tenantId, alerts.tenantId)))
+          .leftJoin(learners, learnerJoin)
+          .leftJoin(keptSubjects, keptSubjectJoin)
           .where(and(eq(alerts.tenantId, tenantId), eq(alerts.reason, "safety_concern"), after ? gt(alerts.id, after) : undefined))
           .orderBy(asc(alerts.id)).limit(BATCH_SIZE).for("update", { of: alerts });
 
