@@ -617,7 +617,7 @@ export interface ExpandedExplainerDescriptor {
   /** Language the narration/captions/transcript are actually in. */
   language?: string;
   /** Review status of the extension content used, when any (adult/operator data). */
-  extensionReview?: "reviewed" | "draft_pending_review" | null;
+  extensionReview?: "reviewed" | "draft_pending_review" | "verified_generated" | null;
   /** Keyed lesson items this explanation narrates: guided practice from now on. */
   narratedStepIds?: string[];
   media?: ExplainerRendition[];

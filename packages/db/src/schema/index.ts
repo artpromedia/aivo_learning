@@ -126,6 +126,7 @@ export * from "./operation-receipts.js";
 export * from "./account-deletion.js";
 export * from "./classroom-sync.js";
 export * from "./lesson-explainer.js";
+export * from "./lesson-overview-extensions.js";
 export * from "./generated-clips.js";
 export * from "./access-barriers.js";
 export * from "./decision-settlement.js";

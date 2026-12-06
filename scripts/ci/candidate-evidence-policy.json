@@ -687,6 +687,7 @@
                 "tests/gate-fallback-to-authored.integration.test.ts": 3,
                 "tests/generated-clip-persistence.test.ts": 6,
                 "tests/generated-lessons-resilience.test.ts": 3,
+                "tests/generated-overview-extensions.integration.test.ts": 2,
                 "tests/generation-current-mastery.integration.test.ts": 1,
                 "tests/golden-path-adaptive.test.ts": 1,
                 "tests/governance-erase-adaptive.test.ts": 1,

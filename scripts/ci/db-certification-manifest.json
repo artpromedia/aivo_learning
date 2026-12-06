@@ -1596,6 +1596,11 @@
           "minCases": 3
         },
         {
+          "file": "tests/generated-overview-extensions.integration.test.ts",
+          "shard": 2,
+          "minCases": 2
+        },
+        {
           "file": "tests/generation-current-mastery.integration.test.ts",
           "shard": 2,
           "minCases": 1
