@@ -804,7 +804,7 @@
         "trust_center",
         "help_center"
       ],
-      "status": "verified",
+      "status": "withdrawn",
       "publicText": "Tested assistive-technology combinations are published with results and dates: NVDA 2026.1 (Chrome 128, Windows 11) and JAWS 2026 (Edge 128, Windows 11) pass core journeys; VoiceOver (Safari, iOS 19) and 2-switch scanning (iPadOS 19) pass learner journeys; TalkBack (Android 16) is partial with one known issue; Dragon voice control is not yet tested.",
       "prohibitedAlternatives": [
         "supports all screen readers",
@@ -835,7 +835,7 @@
           "tested assistive-technology combinations"
         ]
       },
-      "disclosure": "\"Supported\" may appear only next to a tested combination with a date.",
+      "disclosure": "Withdrawn 2026-12-06 under decision D11 of the special-needs fix (task CC3). The red-team audit docs/release/2026-12-05-special-needs-redteam-audit.md (finding HC1) found these results stale: the review due 2026-11-15 had passed, and docs/release/launch-coverage-matrix.json withdraws assistive-technology-tested-combos. The claim returns only with assistive-technology results executed against a current build and recorded as evidence.",
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
     },

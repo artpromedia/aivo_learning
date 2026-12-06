@@ -181,7 +181,7 @@
       "dimensions": { "curriculum": ["aivo-authored"], "subject": ["math", "reading"], "gradeBand": ["K-2"], "language": ["en"], "learningProfile": ["at:voiceover", "at:talkback", "at:nvda", "at:switch-os", "at:keyboard", "at:aac-companion"], "device": ["web", "ios-phone", "android-phone"], "connectivity": ["online"] },
       "advertised": true,
       "links": { "rights": "rights:aivo-packs-k2-core", "evaluation": null, "journey": "journey.family-learning" },
-      "notes": "Registry claim accessibility-at-support publishes tested AT combinations with dates and limits. The required (config x surface) accessibility matrix is unbound at any release SHA (docs/release/launch-evidence.json accessibilityMatrix is null)."
+      "notes": "Registry claim accessibility-at-support is withdrawn (2026-12-06, special-needs fix CC3, decision D11): its internal AT results were past their review date. The required (config x surface) accessibility matrix is unbound at any release SHA (docs/release/launch-evidence.json accessibilityMatrix is null)."
     },
     {
       "id": "neurodivergent-profiles-web",
