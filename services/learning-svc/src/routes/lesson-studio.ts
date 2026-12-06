@@ -54,6 +54,7 @@ import {
   STUDIO_HOST_KEY_CONTRACT,
   STUDIO_TOOLS_ALL,
   ensureStudioAssignmentForOccurrence,
+  occurrencePinOf,
   resolveStudioPlan,
   studioConstraintsKeptByZero,
   studioStepOccurrences,
@@ -166,10 +167,7 @@ export function pinnedPlan(resolved: ResolvedStudioPlan, generation: { generatio
   };
 }
 
-/** The pins the assignment is served under (the approval version is part of the occurrence pin). */
-export function occurrencePinOf(assignment: Pick<StudioAssignmentRow, "occurrenceId" | "approvalVersion">): string {
-  return assignment.approvalVersion > 1 ? `${assignment.occurrenceId}:a${assignment.approvalVersion}` : assignment.occurrenceId;
-}
+export { occurrencePinOf } from "../services/lesson-studio-plan.js";
 
 export async function resolveForAssignment(db: any, assignment: StudioAssignmentRow, options: { expectedGenerationId?: string } = {}): Promise<ResolvedStudioPlan | LessonStudioRefusal> {
   const resolved = await resolveStudioPlan(db, assignment, options);

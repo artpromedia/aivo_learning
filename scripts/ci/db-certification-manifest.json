@@ -1436,6 +1436,11 @@
           "minCases": 10
         },
         {
+          "file": "tests/lesson-video-served-level.integration.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
           "file": "tests/cc9-reserve-curriculum-check.test.ts",
           "shard": 3,
           "minCases": 10

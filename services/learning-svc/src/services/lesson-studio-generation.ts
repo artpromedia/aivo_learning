@@ -512,7 +512,7 @@ const invokePort: GenerationPorts["invoke"] = async (messages: GenerationMessage
     subject: ctx.resolved.plan.subject,
     topic: (ctx.assignment.objective as StudioObjective).text.slice(0, 200),
     gradeTarget: ctx.resolved.server.targetGrade,
-    deliveryLevel: ctx.resolved.presentation.access.readingDemand,
+    deliveryLevel: ctx.resolved.server.deliveryLevel,
     functioningLevel: ctx.resolved.server.functioningLevel,
     brainContext: {},
     curriculumContext: curriculumContextFor(ctx),

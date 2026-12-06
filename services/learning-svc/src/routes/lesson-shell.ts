@@ -363,8 +363,8 @@ import {
   placementDeferralWire,
   placementFreeAlignment,
   readPlacementDeferralMarker,
-  writePlacementDeferralMarker,
 } from "../services/placement-deferral.js";
+import { resolveServedLessonPlacement } from "../services/served-lesson-level.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import { servedContentVersion } from "../services/mastery-observation-contract.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
@@ -587,10 +587,6 @@ import { answerNumeralLocale } from "../services/answer-locale.js";
 import { effortRewardFor, rapidGuessExemptAtServe, rapidGuessSlowdown } from "../services/answer-pace.js";
 import {
   type ActiveAppliedVariation,
-  activeAppliedVariation,
-  alignmentWithAppliedVariation,
-  appliedVariationRecordedAt,
-  completedLessonsSince,
   renderProfileWithAppliedVariation,
 } from "../services/applied-variations.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
@@ -2815,39 +2811,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // bank covers the grade. Placement is deferred only on assessment-svc's
     // own verdict (no answer keeps baseline_required); the teach / consent
     // gate above has already run and is unchanged.
-    const baselineCompleted = Boolean(release.active_revision_id || profileRow?.baselineCompletedAt);
-    const baselineGate = decideBaselineGate({
+    const { baselineGate, alignment, appliedVariation } = await resolveServedLessonPlacement(db, {
+      learnerId,
+      subject: identity.subject,
       mode,
-      baselineCompleted,
-      enrolledGrade: learnerRow.gradeLevel ?? null,
-      coverage:
-        mode === "lesson" && !baselineCompleted ? await fetchBaselineBankCoverage(learnerRow.gradeLevel ?? null) : null,
-      existingMarker: readPlacementDeferralMarker(learnerRow.curriculumAlignment),
-      now: new Date(),
+      learner: learnerRow,
+      brainAlignment: brainRow.curriculumAlignment,
+      baselineCompleted: Boolean(release.active_revision_id || profileRow?.baselineCompletedAt),
+      recordMarker: true,
     });
-    if (baselineGate.markerWrite) {
-      const marker = baselineGate.markerWrite;
-      const logMarker = () =>
-        learningRouteLog.logger.info(
-          { event: "lesson_shell.placement_deferral", learnerId, status: marker.status, bankVersion: marker.bank?.version ?? null },
-          "placement deferral marker written",
-        );
-      if (baselineGate.kind === "placement_deferred") {
-        // The deferral is recorded BEFORE the lesson serves (never a serve
-        // without its durable marker).
-        if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
-      } else {
-        // baseline_due / resolved are bookkeeping: never block the gate.
-        try {
-          if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
-        } catch (err) {
-          learningRouteLog.logger.warn(
-            { event: "lesson_shell.placement_deferral_write_failed", learnerId, status: marker.status, err },
-            "placement deferral marker transition not written (retried on the next prepare)",
-          );
-        }
-      }
-    }
     if (baselineGate.kind === "baseline_required") {
       return state("baseline_required", { stateContext: { subject: identity.subject } });
     }
@@ -2860,24 +2832,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? ("placement_deferred" as const)
         : ("ready" as const);
 
-    // Curriculum: a resolvable grade context is the minimum unit of alignment.
-    // A deferred placement plans placement-free at the enrolled grade's entry
-    // level: no delivery band (nothing measured one) and no placement probe.
-    const storedAlignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    // D-08: an approved difficulty variation decides this subject's served band.
-    const variationSubject = canonicalSubjectKey(identity.subject);
-    const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
-    const appliedVariation = placementDeferral
-      ? null
-      : activeAppliedVariation(
-          learnerRow.curriculumAlignment,
-          variationSubject,
-          new Date(),
-          variationRecordedAt ? await completedLessonsSince(db, learnerId, identity.subject, variationRecordedAt) : null,
-        );
-    const alignment = placementDeferral
-      ? placementFreeAlignment(storedAlignment, placementDeferral)
-      : alignmentWithAppliedVariation(storedAlignment, appliedVariation);
     // BX02 item 5: a subject the baseline could not measure (status
     // insufficient_items / not_measured) is NOT blocked — its first lesson
     // serves as a labelled PLACEMENT PROBE and the completion writes the
@@ -2886,7 +2840,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // mirror lands when brain-svc applies the inbox command (J4.2).
     const learnerPending = ((learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>).placement_probe_pending;
     const brainPending = alignment.placement_probe_pending;
-    const placementProbe = placementProbeFor(
+    const placementProbe = placementDeferral ? null : placementProbeFor(
       {
         ...alignment,
         placement_probe_pending: {

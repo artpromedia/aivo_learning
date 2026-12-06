@@ -40,6 +40,7 @@ import {
   curriculumVersions,
   curriculumVersionUnits,
   learnerPlanTaskOccurrences,
+  learnerProfiles,
   learners,
   lessonStudioAssignments,
   type GoverningProfileLookup,
@@ -53,8 +54,10 @@ import { STUDIO_RESPONSE_MODES, type LessonErrorCode, type StudioResponseMode } 
 import type { ModelLessonContext, TrustedLessonPlan } from "./generated-studio-v1/index.js";
 import type { GeneratedTool } from "./generated-studio-v1/model-kit/validate.js";
 import type { Instrument } from "./generated-studio-v1/src/core/instrument.js";
-import { canonicalSubjectKey, umbrellaSubjectKeys } from "@aivo/scoring";
-import { activeAppliedVariation, appliedVariationRecordedAt, completedLessonsSince, type ActiveAppliedVariation } from "./applied-variations.js";
+import { canonicalSubjectKey } from "@aivo/scoring";
+import type { ActiveAppliedVariation } from "./applied-variations.js";
+import { readDiscoveryRelease } from "./discovery-release.js";
+import { resolveServedGradeTargets, resolveServedLessonPlacement } from "./served-lesson-level.js";
 import { lookupGoverningProfile } from "./governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "./governed-planning-inputs.js";
 import {
@@ -216,6 +219,11 @@ export function studioProfileRevisionPin(input: { tenantId: string; learnerId: s
   return `pr_${sha256(stableStringify(["aivo.lesson-studio.profile-pin/1", input.tenantId, input.learnerId, input.revision?.id ?? "none", input.revision?.profileVersion ?? 0, input.access])).slice(0, 40)}`;
 }
 
+/** The pins the assignment is served under (the approval version is part of the occurrence pin). */
+export function occurrencePinOf(assignment: Pick<StudioAssignmentRow, "occurrenceId" | "approvalVersion">): string {
+  return assignment.approvalVersion > 1 ? `${assignment.occurrenceId}:a${assignment.approvalVersion}` : assignment.occurrenceId;
+}
+
 /** The step (child) occurrences of an assignment occurrence: stable for the occurrence, opaque, 1 to 8. */
 export function studioStepOccurrences(assignmentRowId: string, count: number): string[] {
   const stem = sha256(`aivo.lesson-studio.step-occurrence/1|${assignmentRowId}`).slice(0, 20);
@@ -327,16 +335,6 @@ export function accessPlanSupports(facts: StudioPresentationFacts): string[] {
 }
 
 /* ------------------------------- Plan build ------------------------------- */
-
-const GRADE_ORDER: readonly Grade[] = ["Pre-K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"] as Grade[];
-
-/** D-08 stretch: a delivery level at most one band above the enrolled grade. */
-function withinStretchLimit(level: string, enrolled: Grade | null): string {
-  const at = gradeOf(level);
-  if (!at || !enrolled) return level;
-  const limit = Math.min(GRADE_ORDER.length - 1, GRADE_ORDER.indexOf(enrolled) + 1);
-  return GRADE_ORDER.indexOf(at) > limit ? GRADE_ORDER[limit]! : level;
-}
 
 const VARIATION_SUPPORT_LINES: Record<string, string> = {
   more_visual_support: "Lead each step with a picture, diagram or model before the words.",
@@ -464,6 +462,8 @@ export interface ResolvedStudioPlan {
     brainVersion: number | null;
     functioningLevel: string;
     targetGrade: Grade;
+    /** The served subject placement, distinct from the reading-demand cap. */
+    deliveryLevel: string;
     /** D-07: the grade the readability gate measures against ("K", "1"…"12"), never a descriptive phrase. */
     readingLevel: string;
     /** D-07: the BCP-47 code of the instruction language ("en", "es"). */
@@ -479,6 +479,8 @@ export interface ResolveStudioPlanOptions {
   iepDeps?: LoadGovernedIepGoalsDeps;
   /** The generation id to reopen (a pinned resume). */
   expectedGenerationId?: string;
+  /** Offline validation resolves placement without updating learner markers. */
+  recordPlacementMarker?: boolean;
   /** WS4.7: custom governed interest-theme resolver; defaults to reading profile/brain context if available. */
   resolveInterestTheme?: () => Promise<string | null>;
   /** WS4.1: optional learner-context resolver override (tests can inject a throwing or fixed resolver). */
@@ -746,34 +748,51 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
   const brainAccommodations = ((brainRow.activeAccommodations as string[] | null) ?? []).filter((token) => typeof token === "string");
   const governed = governedPlanningInputs({ lookup, tutorSlug: assignment.tutorSlug, brainAccommodations, prefs });
 
-  const alignment = (brainRow.curriculumAlignment ?? learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-  const enrolled = gradeOf((typeof alignment.grade_band === "string" ? alignment.grade_band : null) ?? learnerRow.gradeLevel);
-  const targetGrade = gradeOf(planRecord.targetGrade ?? null) ?? enrolled;
-  if (!targetGrade) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
-  const deliveryLevels = (alignment.delivery_levels ?? {}) as Record<string, unknown>;
   const subjectKey = planRecord.subjectSlug;
-  // SUB-05: read the level under every key a writer uses for this subject (the probe and the finalizer write
-  // canonical keys; Compass writes its umbrella domain's key).
-  const keyedDeliveryLevel = deliveryLevelKeysFor(planRecord)
-    .map((key) => deliveryLevels[key])
-    .find((level): level is string => typeof level === "string");
-  const storedDeliveryLevel =
-    (keyedDeliveryLevel ?? null) ??
-    (typeof alignment.delivery_level === "string" ? alignment.delivery_level : null) ??
-    (targetGrade === "Pre-K" ? "K" : targetGrade);
-  // D-08: an approved difficulty variation (smaller_step, later_start,
-  // narrower_scope, same_level_with_supports) decides this subject's served
-  // band and its supports; an approved stretch never passes one band above
-  // the enrolled grade.
-  const variationSubject = canonicalSubjectKey(planRecord.subject) ?? subjectKey;
-  const variationRecordedAt = appliedVariationRecordedAt(learnerRow.curriculumAlignment, variationSubject);
-  const appliedVariation = activeAppliedVariation(
-    learnerRow.curriculumAlignment,
-    variationSubject,
-    new Date(),
-    variationRecordedAt ? await completedLessonsSince(db, learnerId, planRecord.subject, variationRecordedAt) : null,
-  );
-  const deliveryLevel = withinStretchLimit(appliedVariation?.servedBand ?? storedDeliveryLevel, enrolled);
+  const subject = canonicalSubjectKey(planRecord.subject) === canonicalSubjectKey(subjectKey)
+    ? planRecord.subject
+    : subjectKey;
+  const release = await readDiscoveryRelease(db, tenantId, learnerId).catch(() => null);
+  if (!release) return { ok: false, code: "lesson_generation_unavailable", reason: "discovery_release_unavailable" };
+  if (release.managed && (
+    !release.active_revision_id ||
+    brainRow.id !== release.brain_id ||
+    brainRow.learningProfileRevisionId !== release.active_revision_id ||
+    lookup.status !== "approved" ||
+    lookup.revision.id !== release.active_revision_id
+  )) {
+    return { ok: false, code: "lesson_generation_unavailable", reason: "pending_parent_approval" };
+  }
+  const [profileRow] = await db
+    .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
+    .from(learnerProfiles)
+    .where(eq(learnerProfiles.learnerId, learnerId))
+    .limit(1);
+  const { baselineGate, alignment, appliedVariation } = await resolveServedLessonPlacement(db, {
+    learnerId,
+    subject,
+    mode: "lesson",
+    learner: learnerRow,
+    brainAlignment: brainRow.curriculumAlignment,
+    baselineCompleted: Boolean(release.active_revision_id || profileRow?.baselineCompletedAt),
+    recordMarker: options.recordPlacementMarker ?? true,
+  });
+  if (baselineGate.kind === "baseline_required") {
+    return { ok: false, code: "lesson_generation_unavailable", reason: "baseline_required" };
+  }
+  const targets = resolveServedGradeTargets({
+    alignment,
+    academicPlacements: governed.plannerInputs.academicPlacements,
+    learnerGradeLevel: learnerRow.gradeLevel,
+    subject,
+  });
+  if (!targets.ok) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
+  // The assignment still owns its objective grade. The learner's delivery
+  // and reading levels govern how that objective is taught.
+  const enrolled = gradeOf(typeof alignment.grade_band === "string" ? alignment.grade_band : learnerRow.gradeLevel);
+  const targetGrade = gradeOf(planRecord.targetGrade) ?? enrolled ?? gradeOf(targets.gradeTarget);
+  if (!targetGrade) return { ok: false, code: "lesson_generation_unavailable", reason: "grade_target_unresolvable" };
+  const deliveryLevel = targets.deliveryLevel;
   const functioningLevel = ((brainRow.functioningLevelProfile as { level?: string } | null)?.level as string | undefined) ?? "STANDARD";
 
   const { plan: rawAccess } = resolveAccessLevel({
@@ -871,14 +890,26 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
     ]),
   ].slice(0, 18);
   const readingGrade = gradeOf(access.readingDemand) ?? targetGrade;
-  const instructionalLevel =
-    readingGrade === targetGrade ? gradePhrase(targetGrade) : `${gradePhrase(readingGrade)} reading level; ${gradePhrase(targetGrade)} objective`;
+  const instructionalLevel = readingGrade === deliveryLevel && deliveryLevel === targetGrade
+    ? gradePhrase(targetGrade)
+    : [
+        `${gradePhrase(readingGrade)} reading level`,
+        ...(readingGrade === deliveryLevel ? [] : [`${gradePhrase(deliveryLevel)} delivery level`]),
+        `${gradePhrase(targetGrade)} objective`,
+      ].join(", ");
 
   const profileRevision = studioProfileRevisionPin({
     tenantId,
     learnerId,
     revision: governed.plannerInputs.profileRevision,
-    access: { presentation: presentation.presentation, access: presentation.access, maxChoices: presentation.maxChoices ?? null, supports },
+    access: {
+      presentation: presentation.presentation,
+      access: presentation.access,
+      maxChoices: presentation.maxChoices ?? null,
+      supports,
+      // Reading demand already pins the delivery level when they match.
+      ...(deliveryLevel === access.readingDemand ? {} : { deliveryLevel }),
+    },
   });
   const effectiveStepCount = Math.min(planRecord.stepCount, executiveFunction.maxStepCount);
   const stepOccurrences = (assignment.stepOccurrences as string[]).slice(0, effectiveStepCount);
@@ -938,6 +969,7 @@ export async function resolveStudioPlan(db: any, assignment: StudioAssignmentRow
       brainVersion: typeof brainRow.version === "number" ? brainRow.version : null,
       functioningLevel,
       targetGrade,
+      deliveryLevel,
       readingLevel: readingGrade === "Pre-K" ? "K" : readingGrade,
       locale: studioLocaleCode(planRecord.language),
       appliedVariation: appliedVariation
@@ -977,18 +1009,6 @@ const CANONICAL_SUBJECT_LABELS: Record<string, string> = {
   speech: "Speech & Language",
   health: "Health & Wellness",
 };
-
-function deliveryLevelKeysFor(plan: Pick<StudioPlanRecord, "subject" | "subjectSlug">): string[] {
-  const meta = isSubjectId(plan.subjectSlug) ? getSubjectMeta(plan.subjectSlug) : null;
-  const keys = [
-    plan.subjectSlug,
-    canonicalSubjectKey(plan.subjectSlug),
-    canonicalSubjectKey(plan.subject),
-    ...(meta ? [canonicalSubjectKey(meta.name), canonicalSubjectKey(meta.domain)] : []),
-    ...umbrellaSubjectKeys(plan.subject),
-  ].filter((key): key is string => typeof key === "string" && key.length > 0);
-  return [...new Set(keys.flatMap((key) => [key, key.replace(/-/g, "_")]))];
-}
 
 let servingSkills: Map<string, Skill> | null = null;
 function servingSkillById(id: string): Skill | null {

@@ -289,7 +289,7 @@ export async function fillStudioReserve(
         // enforced gate makes a row count as gated.
         safetyGateResult: { passed: gate.receipts.allPassed === true && gate.receipts.status === "passed", status: gate.receipts.status, mode: decision.state },
         groundingReceipt: null,
-        activityPlan: null,
+        activityPlan: { deliveryLevel: resolvedPlan.server.deliveryLevel },
         script: stored,
         model: stored.modelVersion,
         metering: { attribution: "platform", trigger: input.trigger, servingMode: decision.state, assignmentRowId: assignment.id },
