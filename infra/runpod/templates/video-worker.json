@@ -1,0 +1,64 @@
+{
+  "$comment": "Review template only, not a deployment. Resolve the base and both matching LoRA pins, reviewed image digest and real shared volume ID in a PRIVATE operator copy. This lane requires full release approvals; DV8 evaluation-only runs remain loopback and separate.",
+  "name": "aivo-video-i2v-staging-a",
+  "runtimeKind": "video",
+  "workload": "inference",
+  "cloudType": "SECURE_CLOUD",
+  "gpuProfile": "h100-pcie-80gb",
+  "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-video-worker",
+  "imageDigest": null,
+  "modelSnapshotDigest": null,
+  "snapshotObjectKey": "",
+  "adapterDigests": [],
+  "region": "us",
+  "dataCenterIds": ["US-KS-2"],
+  "costCeilingUsdPerHour": 4,
+  "maxReplicas": 1,
+  "containerDiskGb": 30,
+  "volumeGb": 750,
+  "volumeMountPath": "/workspace",
+  "volumeReadOnly": true,
+  "volumeKind": "network-volume",
+  "ports": [],
+  "portPolicies": [],
+  "principal": "aivo-model-inference-ro",
+  "spendControls": {
+    "maxRunHours": 4,
+    "idleShutdownMinutes": 15,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 20
+  },
+  "secretRefs": [
+    {"envVar": "AIVO_VIDEO_RUNTIME_TOKEN", "secretName": "AIVO_VIDEO_RUNTIME_TOKEN"}
+  ],
+  "env": {
+    "AIVO_VIDEO_VARIANT": "i2v-a14b",
+    "AIVO_VIDEO_MODEL_VERSION": "",
+    "AIVO_VIDEO_SNAPSHOT_DIR": "/workspace/video/base",
+    "AIVO_VIDEO_SNAPSHOT_DOCUMENT": "/workspace/video/approvals/base.json",
+    "AIVO_VIDEO_ARTIFACT_DIGEST": "",
+    "AIVO_VIDEO_LORA_HIGH_DIR": "/workspace/video/lora-high",
+    "AIVO_VIDEO_LORA_HIGH_DOCUMENT": "/workspace/video/approvals/high.json",
+    "AIVO_VIDEO_LORA_HIGH_DIGEST": "",
+    "AIVO_VIDEO_LORA_LOW_DIR": "/workspace/video/lora-low",
+    "AIVO_VIDEO_LORA_LOW_DOCUMENT": "/workspace/video/approvals/low.json",
+    "AIVO_VIDEO_LORA_LOW_DIGEST": "",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "AIVO_RUNTIME_EGRESS_DISABLED": "1"
+  },
+  "storageBindings": [
+    {
+      "purpose": "weights-cache",
+      "kind": "runpod-network-volume",
+      "resourceId": null,
+      "dataCenterId": "US-KS-2",
+      "capacityGb": 750,
+      "mountPath": "/workspace",
+      "accessMode": "ro",
+      "principal": "aivo-model-inference-ro"
+    }
+  ],
+  "idempotencyKey": "aivo-video-i2v-staging-a-v1"
+}

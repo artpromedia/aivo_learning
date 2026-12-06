@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 else:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     import video_backend as backend
+    import video_startup
     import video_worker as worker
 
 TOKEN = "test-private-video-worker-token-" + "a" * 32
@@ -395,3 +396,28 @@ def test_python_job_wire_validator_matches_typescript_fixtures():
         else:
             with pytest.raises(ValueError):
                 validate(case["payload"])
+
+
+def test_video_entrypoint_refuses_root_and_writable_nested_snapshots(monkeypatch, tmp_path):
+    for key in ("AIVO_VIDEO_SNAPSHOT_DIR", "AIVO_VIDEO_LORA_HIGH_DIR", "AIVO_VIDEO_LORA_LOW_DIR"):
+        monkeypatch.setenv(key, str(tmp_path))
+    nested = tmp_path / "weights.safetensors"
+    nested.write_bytes(b"fixture")
+    for key in ("AIVO_VIDEO_SNAPSHOT_DOCUMENT", "AIVO_VIDEO_LORA_HIGH_DOCUMENT", "AIVO_VIDEO_LORA_LOW_DOCUMENT"):
+        monkeypatch.setenv(key, str(nested))
+    monkeypatch.setattr(video_startup.os, "geteuid", lambda: 0)
+    with pytest.raises(ValueError, match="video_runtime_root_refused"):
+        video_startup.verify_read_only_snapshots()
+    monkeypatch.setattr(video_startup.os, "geteuid", lambda: 10001)
+    monkeypatch.setattr(video_startup.os, "access", lambda path, _mode: path == nested)
+    with pytest.raises(ValueError, match="video_snapshot_mount_not_read_only"):
+        video_startup.verify_read_only_snapshots()
+    monkeypatch.setattr(video_startup.os, "access", lambda *_args: False)
+    video_startup.verify_read_only_snapshots()
+
+
+def test_video_entrypoint_never_starts_worker_after_mount_failure(monkeypatch, caplog):
+    monkeypatch.setattr(video_startup.os, "geteuid", lambda: 0)
+    monkeypatch.setattr(worker, "main", lambda: pytest.fail("worker must not start"))
+    assert video_startup.main() == 1
+    assert "video_mount_preflight_failed" in caplog.text

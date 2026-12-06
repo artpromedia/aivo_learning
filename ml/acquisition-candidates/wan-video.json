@@ -3,7 +3,7 @@
   "candidateSlug": "wan-video",
   "modelRef": "hf:Wan-AI/Wan2.2-I2V-A14B-Diffusers",
   "provider": "huggingface",
-  "revision": null,
+  "revision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
   "displayName": "Wan2.2-I2V-A14B-Diffusers",
   "artifactKind": "diffusers_video",
   "adapterPath": null,
@@ -13,5 +13,561 @@
   "metadataVerified": false,
   "servingIntent": {
     "familyId": "aivo-video"
+  },
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+    "resolvedAt": "2026-12-06T13:23:12Z",
+    "method": "HEAD commit sha reported by the Hugging Face model API"
+  },
+  "upstreamRecheck": {
+    "recheckVersion": "1.0.0",
+    "recheckedAtUtc": "2026-12-06T13:23:12Z",
+    "pinnedRevision": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+    "headCommitAtRecheck": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+    "pinnedRevisionIsHead": true,
+    "gated": false,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": null,
+    "safetensorsParameterTotal": 14288901184,
+    "safetensorsParameters": {
+      "F32": 14288901184
+    },
+    "weightsDownloaded": false,
+    "fileManifestPinned": [
+      {
+        "path": ".gitattributes",
+        "byteSize": 1860,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "75b8d68701da756cee0d6c9fe3bc7b5ed74955a6",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "README.md",
+        "byteSize": 18554,
+        "sha256": "73072ac9184b853fbc100a2caf1ff07a5c93baa46f06751e8d480eb8e0d874f4",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "14f92430cf8b3e904b0e631f16e48ae8f68ac47c",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "assets/comp_effic.png",
+        "byteSize": 202156,
+        "sha256": "75ee012dcfb08365bec67a3ec7afc126fc2817f79b9f80e38711792d4770e32b",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "bdc26da30b575b80d78f5972a08811eca9a6c455",
+        "lfsSize": 202156,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "assets/logo.png",
+        "byteSize": 56322,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "0c55854cbd9692975f217714ffd83fd4b37f5dca",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "assets/moe_2.png",
+        "byteSize": 527914,
+        "sha256": "4ea471ccb64349bd08bc9a78f336ae000e9ca3b40da9a652b8028b214a8c6093",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "c788c691cf96bbf9c0598cb440c23935848e8619",
+        "lfsSize": 527914,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "assets/moe_arch.png",
+        "byteSize": 74900,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "7822af1e65215ee2a9449c9b7616afd713f67a01",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "assets/performance.png",
+        "byteSize": 306535,
+        "sha256": "97ef99c13c8ae717a8a11c8d8ec927b69077c647cc6689755d08fc38e7fbb830",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "ca558e3e33efc415814aeb3b103ae2e2b34ba233",
+        "lfsSize": 306535,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "assets/vae.png",
+        "byteSize": 165486,
+        "sha256": "4aaea5e187f1c5908e15ade5bef24c9fb59882986bc3d2ad75f7fe820f3d772f",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "7d290425cf3f7ab20e2d80bece0d780259b24303",
+        "lfsSize": 165486,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "examples/i2v_input.JPG",
+        "byteSize": 250628,
+        "sha256": "077e3d965090c9028c69c00931675f42e1acc815c6eb450ab291b3b72d211a8e",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "8c7fabd943752179587eb717362db32ce1eb4800",
+        "lfsSize": 250628,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "model_index.json",
+        "byteSize": 600,
+        "sha256": "50ba96f2b36888eab6b33afb4a74254652fb4f43be4767cea633f4bcda67f5d8",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "c99946583be7c48275201d474ad6a3be91dad941",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "scheduler/scheduler_config.json",
+        "byteSize": 820,
+        "sha256": "40624e058848feddf4bc2da5e8a232668b9a6f4a4939365810bebd9ce0166578",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "b5c4eaa781a10db1471bba005afeb90ce0391df5",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "text_encoder/config.json",
+        "byteSize": 855,
+        "sha256": "a2bcb24699f6c009a2427432bdd483ef8b2b42a712abc9503759cdc77d171f07",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "ab4a73bce055c6e32e66133032dcb3adfb26ee8d",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "text_encoder/model-00001-of-00003.safetensors",
+        "byteSize": 4935812536,
+        "sha256": "a8e861969c7433e707cc5a74065d795d36cca07ec96eb6763eb4083df7248f58",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "3e671d382b9dd6c7fff4cb11756526032d5e6f6c",
+        "lfsSize": 4935812536,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "text_encoder/model-00002-of-00003.safetensors",
+        "byteSize": 4983103192,
+        "sha256": "d57d948ece4837d850b7a859a4415121d57cacf8b9ee1d4db200c67f592902d7",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "b35fc9ac361a2b8ee0289121cd045e00cfe57e49",
+        "lfsSize": 4983103192,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "text_encoder/model-00003-of-00003.safetensors",
+        "byteSize": 1442935480,
+        "sha256": "0da9ee284e21d1406df708788db1d502d95d75f69faa25cd26151bf8829b7c5f",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "a76bb7245d7e1cb456132b1a8abe2b1e48a87481",
+        "lfsSize": 1442935480,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "text_encoder/model.safetensors.index.json",
+        "byteSize": 22476,
+        "sha256": "31c4c7bcce679eaa0dd4667462394ddb013dc2f748e0bffc893dc9146a320dab",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "f3d3d4da90eb33e14c92d88ea346370fa3c0b5b2",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer/special_tokens_map.json",
+        "byteSize": 7079,
+        "sha256": "456b58fd240a06c743a7c2cf8008bec501240d68ebd1fc4018ea569505fea270",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "2ed25bf989a28d20b5d4b5822fbc24666d12a6f7",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer/spiece.model",
+        "byteSize": 4548313,
+        "sha256": "e3909a67b780650b35cf529ac782ad2b6b26e6d1f849d3fbb6a872905f452458",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "2fe5f347e9f9367585589ae89e997dfbd5cf802c",
+        "lfsSize": 4548313,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer/tokenizer.json",
+        "byteSize": 16837459,
+        "sha256": "20a46ac256746594ed7e1e3ef733b83fbc5a6f0922aa7480eda961743de080ef",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "9c6427ab2f801c942da4ee9740f1a750d3978a3b",
+        "lfsSize": 16837459,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer/tokenizer_config.json",
+        "byteSize": 61758,
+        "sha256": "1d8d2a216bf8e70ac15b7ddcea566c4dd0433c024b39a58ca5e4c66bd78defbd",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "09d434f9457238f697f4c208aab47f58caa15bfe",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/config.json",
+        "byteSize": 495,
+        "sha256": "6809423c4a92f886feded9f85f55c667d73a2332d5e011fab4172f3448dd5666",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "58cfe341409e2fc54fd74fc51a0483586319087e",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00001-of-00012.safetensors",
+        "byteSize": 4864810208,
+        "sha256": "0400c403bd7cfe6c1c29b47ff9cb575495dc590c9be2511a3b44ae5795add106",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "2e8daa68525c8d9f1e728e40e8c665059d3060f6",
+        "lfsSize": 4864810208,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00002-of-00012.safetensors",
+        "byteSize": 4919594456,
+        "sha256": "0da8ce107f7ccbe323be7b35c5e81ce90504995b9cf0a0c06e4132f836474ba4",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "7096f7cbdadad1e79e16864c5e7587e9cba115df",
+        "lfsSize": 4919594456,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00003-of-00012.safetensors",
+        "byteSize": 4919465128,
+        "sha256": "4bee4dbbb916f167ce96d3f795ae316cd221713302ee427b7df457ea4dafe034",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "3b5761941f8486fc7fef0dcd9c70a4a57bd8a2ea",
+        "lfsSize": 4919465128,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00004-of-00012.safetensors",
+        "byteSize": 4919594536,
+        "sha256": "e6fec68a39ce49cfde2e6464061df64b853f0354151ca17931f8dd028dd47ff6",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "9fd00fd46a0d72d8880ddc2d09b92389aaf2eac2",
+        "lfsSize": 4919594536,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00005-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "cf66f3fcf66788d2e939d0e60da015fa0953c48da92ae67f04ff085c4e826104",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "46c934bf4dda971e8c7849de625ead1ecf291ec0",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00006-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "cdc4bb9e21d17e8577c915215429827ad5d58bee2021ed0d63c6854596b06c90",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "e88512b958722dc6ed10623bb072fd31fbcabd77",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00007-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "c9c48dfd22c8546e20a805a5e5d698f6fbebc7b1426db92d693b75ccd10e574c",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "74df92b42c80cc55d2132d24603fc884c04950bc",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00008-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "1bed82c03707de72ef06f624f2bbc9d43370cc208d657989dd07b08b1ff998ab",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "e98de073820663319f689931a0b022712ba4dace",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00009-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "779d7d8901239b5deef86597f74a4eccaf91fee674f05854dfc3d808e556805b",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "767f4850bf19b784de11ca34b23ea3782b4cd919",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00010-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "ea1ebb7975f001bda912c56bf8095865605e6a019b0c180e1de74129cfbfef98",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "ac8e09d90578cdbe99b7588e52ecd93969e396c8",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00011-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "38d9349f1c29a99c1f78ef53d228c1f51dde301bd3e33296db1a7e7f8c25f6fe",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "12cf0733e53421335be29996a51a1c40fbae3f3e",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model-00012-of-00012.safetensors",
+        "byteSize": 3095607280,
+        "sha256": "978ff94fe927dab5dc2a60030297043abff35a7d93524ce286b07c49025edfe1",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "926636d7f73156b7d74f9fc9f287f2ecd9b4112e",
+        "lfsSize": 3095607280,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer/diffusion_pytorch_model.safetensors.index.json",
+        "byteSize": 97307,
+        "sha256": "fb80e949700c1a9a1d761d7bf56e78e6c5592d819bb600d76092e65497b9dfa5",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "bb6f70836ab1706721e8ed7434f5fe5fa75f64a6",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/config.json",
+        "byteSize": 495,
+        "sha256": "6809423c4a92f886feded9f85f55c667d73a2332d5e011fab4172f3448dd5666",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "58cfe341409e2fc54fd74fc51a0483586319087e",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00001-of-00012.safetensors",
+        "byteSize": 4864810208,
+        "sha256": "95256668a2f7f60fd80db7b0ef2edd0700d18bfd44365a546c4eb75150b43518",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "b8da83276f4f1206856c0bff2223474ee2fc3dcd",
+        "lfsSize": 4864810208,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00002-of-00012.safetensors",
+        "byteSize": 4919594456,
+        "sha256": "3af2c8d8990a9a214fa13d2206dabc6ddd7148260ceffa570a93ff3a077d0ea0",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "0cc0867b60401d97f5a45102b5d105ff331ffb2e",
+        "lfsSize": 4919594456,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00003-of-00012.safetensors",
+        "byteSize": 4919465128,
+        "sha256": "47895d51e50eb833cfb729a55c0a88d69801171c3da64b895b44a2128315894f",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "fd028f6da1609f9fd5ee6460f926cb595b6cfa5e",
+        "lfsSize": 4919465128,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00004-of-00012.safetensors",
+        "byteSize": 4919594536,
+        "sha256": "c60f290bf6173bcd451ce4bb69054de077e6bc68609dc575033123996feebe70",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "12bc39aad050d24e73dc7902106bf0ac353ae9a2",
+        "lfsSize": 4919594536,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00005-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "fa53bebbb015efcf3de972a3029a34d4a8535a8d098f8f6e6210ea92d392b8f3",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "86ac0b9d18ed1fd686dee50a74445c2edad37dd7",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00006-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "11afdf78c0219e950484e72e046ee0aa2a583052d048f57c339ce4eee3737130",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "03ad937d873ce4b0bf333b964638fe779e8333dc",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00007-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "8dc3fc3f8398854f6e1a521ef79d7e2199da7d039caa38625929acf83ab0f41c",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "0966123e5cfb8695a6f447c05736a73e242a3838",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00008-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "fcf286f8a4745b6e7dd557d50f2e8126ac20037c1f4c3d75493b2a32861b29a4",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "4dd6d2aeffc588a281efc2e7cf565f2eae619ba7",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00009-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "2571fe8aefce8557b97809e9879e7d2650b9033944cf28e77007977cb1b6d7b7",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "7b679317c9d81f2f8d9158228b086274ad240630",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00010-of-00012.safetensors",
+        "byteSize": 4919594552,
+        "sha256": "8496ff20bb26d39484c940bc27047f0a7ca107f8ee23ef4ba7b2bd2f36c1dbfd",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "da9d097e76a2dceee6751532d2dce3aca632eda4",
+        "lfsSize": 4919594552,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00011-of-00012.safetensors",
+        "byteSize": 4919465224,
+        "sha256": "2bb74907c0cfffcdae0be5efe462a05179f199eee21be79b5ad20ea296a45869",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "56bae9ed4aa1e197eef5e47394cc9e4aec642c82",
+        "lfsSize": 4919465224,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model-00012-of-00012.safetensors",
+        "byteSize": 3095607280,
+        "sha256": "2d3f1aca89bc664f029efd5a9cf848b47fa671d781681ce05dfeb4671a5bd77d",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "84c825e871d83ee7acef8e1a52ad858924344591",
+        "lfsSize": 3095607280,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "transformer_2/diffusion_pytorch_model.safetensors.index.json",
+        "byteSize": 97307,
+        "sha256": "fb80e949700c1a9a1d761d7bf56e78e6c5592d819bb600d76092e65497b9dfa5",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "bb6f70836ab1706721e8ed7434f5fe5fa75f64a6",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "vae/config.json",
+        "byteSize": 724,
+        "sha256": "47e8bcf55e93e9c182e1962a8c7a0650faeb34ea0f66826d6f8aaa9f73e08ec9",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "c190b2929391232ec2f6e493dfe93542927e74ea",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "vae/diffusion_pytorch_model.safetensors",
+        "byteSize": 507591892,
+        "sha256": "d6e524b3fffede1787a74e81b30976dce5400c4439ba64222168e607ed19e793",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "af13d1f7b1bc28a9f1e9cd85cac5da951aead1b3",
+        "lfsSize": 507591892,
+        "policyDisposition": "acquirable"
+      }
+    ],
+    "pinnedManifestDigest": "sha256:71519a7a6e125e9c0961be6db5938af4bc4d8b56941e72ec269273cbf24a4e41",
+    "weightFilesDigestPinned": true,
+    "config": {
+      "available": false
+    },
+    "tokenizer": {
+      "tokenizerClass": null,
+      "tokenizerClassReviewed": null,
+      "modelMaxLength": null,
+      "chatTemplateLocation": "none",
+      "chatTemplateFileAcquirableUnderPolicy": false,
+      "chatTemplateIdenticalInBothLocations": null,
+      "mistralNativeTokenizerPresent": false
+    },
+    "safetensorsIndex": {
+      "available": true,
+      "totalSizeBytes": 11361820672,
+      "tensors": 242,
+      "visionTensors": 0,
+      "weightScaleTensors": 0,
+      "shards": [
+        "model-00001-of-00003.safetensors",
+        "model-00002-of-00003.safetensors",
+        "model-00003-of-00003.safetensors"
+      ]
+    },
+    "license": {
+      "licenseFile": null,
+      "noticeFile": null,
+      "modelCardFrontMatter": {
+        "license": "apache-2.0"
+      },
+      "modelCardDeclaresExtraGatedDescription": false,
+      "modelCardLicenseStatements": [
+        "The models in this repository are licensed under the Apache 2.0 License. We claim no rights over the your generated contents, granting you the freedom to use them while ensuring that your usage complies with the provisions of this license. "
+      ],
+      "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+      "modelCardSha256": "73072ac9184b853fbc100a2caf1ff07a5c93baa46f06751e8d480eb8e0d874f4"
+    },
+    "driftFindings": [],
+    "issues": [],
+    "status": "PASS",
+    "videoMetadata": {
+      "kind": "diffusers_video",
+      "pipeline": {
+        "_class_name": "WanImageToVideoPipeline",
+        "_diffusers_version": "0.35.0.dev0",
+        "boundary_ratio": 0.9,
+        "image_encoder": [
+          null,
+          null
+        ],
+        "image_processor": [
+          null,
+          null
+        ],
+        "scheduler": [
+          "diffusers",
+          "UniPCMultistepScheduler"
+        ],
+        "text_encoder": [
+          "transformers",
+          "UMT5EncoderModel"
+        ],
+        "tokenizer": [
+          "transformers",
+          "T5TokenizerFast"
+        ],
+        "transformer": [
+          "diffusers",
+          "WanTransformer3DModel"
+        ],
+        "transformer_2": [
+          "diffusers",
+          "WanTransformer3DModel"
+        ],
+        "vae": [
+          "diffusers",
+          "AutoencoderKLWan"
+        ]
+      },
+      "adapterPath": null,
+      "baseCandidate": null
+    }
   }
 }

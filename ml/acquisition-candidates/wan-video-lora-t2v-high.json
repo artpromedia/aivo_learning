@@ -3,7 +3,7 @@
   "candidateSlug": "wan-video-lora-t2v-high",
   "modelRef": "hf:lightx2v/Wan2.2-Lightning",
   "provider": "huggingface",
-  "revision": null,
+  "revision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
   "displayName": "wan-video-lora-t2v-high",
   "artifactKind": "video_lora",
   "adapterPath": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/high_noise_model.safetensors",
@@ -13,5 +13,284 @@
   "metadataVerified": false,
   "servingIntent": {
     "familyId": "aivo-video"
+  },
+  "revisionProvenance": {
+    "resolvedFrom": "https://huggingface.co/api/models/lightx2v/Wan2.2-Lightning",
+    "resolvedAt": "2026-12-06T13:23:05Z",
+    "method": "HEAD commit sha reported by the Hugging Face model API"
+  },
+  "upstreamRecheck": {
+    "recheckVersion": "1.0.0",
+    "recheckedAtUtc": "2026-12-06T13:23:05Z",
+    "pinnedRevision": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+    "headCommitAtRecheck": "18bccf8884ec0a078eed79785eb4ef13ea16ce1e",
+    "pinnedRevisionIsHead": true,
+    "gated": false,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": null,
+    "safetensorsParameterTotal": null,
+    "safetensorsParameters": null,
+    "weightsDownloaded": false,
+    "fileManifestPinned": [
+      {
+        "path": ".gitattributes",
+        "byteSize": 1877,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "83cda31de66df2df900b26532b28a302d5b521ac",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "README.md",
+        "byteSize": 19309,
+        "sha256": "64b4ea3438f4712e9a58c31e1cde57bb5a0bf6dee825d7a4ef63f75dbb78303c",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "b09d34b9a4c813488351048377666d01f386d905",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1-NativeComfy.json",
+        "byteSize": 21634,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "d18892e02cf72bba3e70ec1f950f7ab632a3200e",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1-forKJ.json",
+        "byteSize": 36429,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "df82522874644a49c9d5a95b58d208612a3d7c07",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1-forKJ.mp4",
+        "byteSize": 2221979,
+        "sha256": "00ac830ba5d017dcc77cf11b0ae9776ca6e73434030eb70c494e2f7246ea6815",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "bb1fc5097a08cc62c00d2f0e33501fcb9094270a",
+        "lfsSize": 2221979,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/high_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "d176c808d6fc461999b68e321efcb7501b20b8c3797523ed0df14f7d1deff11e",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "c1ff2fcf4c0733034e4d679256b806474765a192",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-I2V-A14B-4steps-lora-rank64-Seko-V1/low_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "2f29f8732916b98c3c8d0074256f9bc4f7739ad5",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-250928-dyno/Wan2.2-T2V-A14B-4steps-250928-dyno-NativeComfy.json",
+        "byteSize": 20203,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "504ba60cada66743ee3835851f78eb17df24f680",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-250928-dyno/Wan2.2-T2V-A14B-4steps-250928-dyno-high-lightx2v.safetensors",
+        "byteSize": 28577096680,
+        "sha256": "1cf8032c0094bd98c66c25b7c7b48652fc831056eaf67d0795a78618d01a5458",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "53b61c8d667625678de3cc5bf79d4f4b218bf175",
+        "lfsSize": 28577096680,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-250928/high_noise_model.safetensors",
+        "byteSize": 2453812864,
+        "sha256": "905950365a2e663d57463cd08ddfd51e2db29a49208317fdc7d97d17e61be8d3",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "2f793febda8621921ee41c68ebf83ac53afda5c5",
+        "lfsSize": 2453812864,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-250928/low_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "09b26832d05c2a2fdfa344da126dd90ed4ff6663c30511e735e915df3c8646af",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "0aca45cb9f3e32f0e41818ae5cf603703ee7f1df",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-250928/v1.1-vs-250928.mp4",
+        "byteSize": 47178256,
+        "sha256": "19d0d1d83ba7f9eb731d9f27cf6c773ca1296c4952cd853d08b50f3d36223fee",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "08731ebb520cf14b15bb5b0327447700f04bce1f",
+        "lfsSize": 47178256,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1-NativeComfy.json",
+        "byteSize": 20133,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "7a86bf84f0c68a0a06baa4fa2fcefe26617753d4",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1-forKJ.json",
+        "byteSize": 32864,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "6e70cde4323f2d037b12163ce76413493ac0dc62",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1-forKJ.mp4",
+        "byteSize": 2023012,
+        "sha256": "655a6001c4265e4cfa86338aa21060584218140a0d6aa7bec15a3e022fc67884",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "b1688878baaa7b827919675ed9d5dce3baebffb1",
+        "lfsSize": 2023012,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/high_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "698321cb86bd30c4af06c9b84e656a1048c8cb54e06d50694536fb5de37fde41",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "3952d1f32a32500bf85198000ce6db16e214c16c",
+        "lfsSize": 1226977424,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/low_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "ec95216e614b3c132c11bfb387b11feedf62163150ccc9068bca8a189771e75a",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "0727223ed4ca199c947b39eced4a7a95ee246353",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1/README.md",
+        "byteSize": 2340,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "6e47285595eb3465287af1e0e034f11416a4c021",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1/Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1-NativeComfy.json",
+        "byteSize": 20122,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "4a429ec274c5538db5a02efb7be4c8703de9b1d1",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1/high_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "91f453891a620b883b6ae1014c05d853626a108c1b69181fe8924845ede8eff6",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "04f620aa6d1b3988efc379343c9e9a679c75b754",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1/low_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "fab25c7892fd02c3f7d0a2c2c868db1081ef26814055eeec9001196d3e2d812f",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "8537aa7282570685dac941108c72a23f127d913b",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V2.0/config.json",
+        "byteSize": 0,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V2.0/high_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "78cc2c9b44aca9ded8f69c6619639edca7459308051161253c3aa04ac6169a58",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "cef2ef54c1f3f696218c15e1c2916f95b34365c8",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V2.0/low_noise_model.safetensors",
+        "byteSize": 1226977424,
+        "sha256": "6bb498f926e71217106c3642e75273580c1de2dec0a6902cbae8e83d2402d5cf",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "061578face45889989e12133290d25c8d37337eb",
+        "lfsSize": 1226977424,
+        "policyDisposition": "not-allowlisted"
+      }
+    ],
+    "pinnedManifestDigest": "sha256:b8aff1a3eff1b073727da5fa57527cf62766a41e7b307bd329c1558bc374f226",
+    "weightFilesDigestPinned": true,
+    "config": {
+      "available": false
+    },
+    "tokenizer": {
+      "tokenizerClass": null,
+      "tokenizerClassReviewed": null,
+      "modelMaxLength": null,
+      "chatTemplateLocation": "none",
+      "chatTemplateFileAcquirableUnderPolicy": false,
+      "chatTemplateIdenticalInBothLocations": null,
+      "mistralNativeTokenizerPresent": false
+    },
+    "safetensorsIndex": {
+      "available": false
+    },
+    "license": {
+      "licenseFile": null,
+      "noticeFile": null,
+      "modelCardFrontMatter": {
+        "license": "apache-2.0",
+        "base_model": "",
+        "library_name": "diffusers"
+      },
+      "modelCardDeclaresExtraGatedDescription": false,
+      "modelCardLicenseStatements": [
+        "The models in this repository are licensed under the Apache 2.0 License. We claim no rights over the your generated contents, granting you the freedom to use them while ensuring that your usage complies with the provisions of this license. ",
+        "We built upon and reused code from the following projects: [Wan2.1](https://github.com/Wan-Video/Wan2.1), [Wan2.2](https://github.com/Wan-Video/Wan2.2), licensed under the Apache License 2.0.",
+        "We also adopt the evaluation text prompts from [Movie Gen Bench](https://github.com/facebookresearch/MovieGenBench), which is licensed under the Creative Commons Attribution-NonCommercial 4.0 (CC BY-NC 4.0) License. The original license can"
+      ],
+      "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+      "modelCardSha256": "64b4ea3438f4712e9a58c31e1cde57bb5a0bf6dee825d7a4ef63f75dbb78303c"
+    },
+    "driftFindings": [],
+    "issues": [],
+    "status": "PASS",
+    "videoMetadata": {
+      "kind": "video_lora",
+      "pipeline": null,
+      "adapterPath": "Wan2.2-T2V-A14B-4steps-lora-rank64-Seko-V1.1/high_noise_model.safetensors",
+      "baseCandidate": "wan-video-t2v"
+    }
   }
 }
