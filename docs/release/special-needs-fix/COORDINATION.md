@@ -1372,18 +1372,18 @@ The lead writes every `packages/db` migration; Antigravity writes web database m
 | --- | --- | --- | --- | --- | --- | --- |
 | DB-01 | `0478_sped_decision_rule_canonical` | TM1 | DV2 | 0478 | done | `1e356266` |
 | DB-02 | `0479_aac_vocabulary_locale_repair` | AT1, SL5 | DV3 | 0479 | done | `6f6d4a4d` |
-| DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | not requested | |
-| DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | not requested | |
-| DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | not requested | |
-| DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | not requested | |
+| DB-03 | `0478_learner_support_profile` | LM1, LM3, LM4, LM5, AT8, AT9, HM2, HM3, HM4, SL4, PX1, TM9 | DV4, CC5 | | requested | |
+| DB-04 | `0479_learner_trial_records` | TM6, PS2, PS4 | CC8, CC10, DV9 | | requested | |
+| DB-05 | `0480_sped_task_analyses` | TM6 | DV9 | | requested | |
+| DB-06 | `0481_sped_behavior_records` | RS2 | DV9 | | requested | |
 | DB-07 | `0476_learner_adult_alerts` | RS1, RS3, SF2, SF4 | DV1, DV13 | 0476 | done | `c63d0c10` |
 | DB-08 | `0477_safeguarding` | SF2 | DV13 | 0477 | done | `e08d9f49` |
-| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | not requested | |
-| DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | not requested | |
-| DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | not requested | |
-| DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | not requested | |
-| DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | not requested | |
-| DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | not requested | |
+| DB-09 | `0484_sped_plan_type` | TM4 | DV10 | | requested | |
+| DB-10 | `0485_accommodation_token_mappings` | TM3, TM9 | DV7 | | requested | |
+| DB-11 | `0486_sped_objective_links` | TM2, TM7 | DV6 | | requested | |
+| DB-12 | `0487_provider_disciplines` | TM5, DB3 | DV11 | | requested | |
+| DB-13 | `0488_home_school_daily_sheets` | TM7 | DV11 | | requested | |
+| DB-14 | `0489_learner_content_exclusions` | SF6, GS1 | DV18, CC14 | | requested | |
 | DB-15 | `0480_language_and_category` | EL1, EC1 | DV16 | 0480 | done | `1e42b153` |
 | DB-16 | `0491_brain_seed_templates_vnext` | LM1 | CX1 | | not requested | |
 | DB-17 | `0492_special_needs_rls_backstop` | DB1 | CC16 | | not requested | |
@@ -1626,3 +1626,19 @@ Ran: `safeguarding-contacts-db.test.ts` 3 of 3 on real Postgres plus `speech-bud
 For Codex: ai-svc may send `excerpt` with abuse_disclosure, suicide, self_harm and distress flags (together with `learnerId` and `tenantId`); without those ids nothing is stored.
 For Antigravity: a designated reporter's screen can list and open excerpts through these routes; show the words only after an explicit "open" action.
 Requests: none.
+
+### Devin, 2026-12-06 02:50 UTC, wave 2 and 3 migration requests
+Every remaining Devin task stores something new, so I am requesting the rest of my migrations together. Until they land I do the parts that need no new column (DV12's stop-writing fix, DV7's token map, DV4's profile builder, D6 assistant rules, DV17 roles) and keep them unwired from storage.
+Requests:
+- DB-03 (DV4, CC5): on `learners`, `support_profile jsonb` (a `LearnerSupportProfile`, `learnerSupportProfileSchema`, null until written), `support_profile_version integer`, `support_profile_updated_at timestamptz`, `support_profile_updated_by uuid null`. Keep `functioning_level` as the presentation hint. Plus `learner_support_evidence` (tenant_id, learner_id, axis in communication/access/sensory/regulation/health/earlyLearning/academic, field, value jsonb, source in intake/baseline/care_team/session/iep, source_ref, reporter_role, recorded_by, recorded_at), append-only, RLS by tenant.
+- DB-04 (DV8, DV9, CC8, CC10): `learner_trial_records` per the TrialRecord contract (tenant_id, learner_id, plan_id null, goal_id null, objective_id null, task_analysis_step_id null, skill_ref, prompt_level, outcome, recorded_by, recorder_role, session_ref, observed_at, source), append-only; corrections as new rows with `corrects_id`.
+- DB-05 (DV9): `sped_task_analyses` (tenant_id, learner_id, plan_id, goal_id, title, chaining in forward/backward/total, created_by, retired_at) and `sped_task_analysis_steps` (task_analysis_id, position, description, mastery_criterion).
+- DB-06 (DV9): `sped_behavior_plans` (tenant_id, learner_id, plan_id, target_behaviors jsonb, replacement_behaviors jsonb, antecedent_strategies jsonb, reinforcement jsonb, crisis_plan_ref text, owned_by_team true, created_by), `sped_behavior_events` (ABC: antecedent, behavior, consequence, setting, observed_at, recorded_by), `sped_behavior_sessions` (kind in frequency/duration/interval, target_behavior_ref, started_at, ended_at, count, duration_seconds, intervals jsonb, recorded_by), `sped_behavior_incidents` (tenant_id, learner_id, occurred_at, description, recorded_by, recorder_role). No column for restraint, seclusion, aversives or inferred function.
+- DB-09 (DV10): `sped_iep_plans.plan_type varchar(20) not null default 'iep'` checked to iep/section_504/mtss_tier2/mtss_tier3. It joins `VERSION_CONTENT_COLUMNS` only if it lives on a version table; on the plan row it does not.
+- DB-10 (DV7): `accommodation_token_mappings` (id, pattern text, match in normalized_prefix/normalized_exact/keyword, support_token varchar(60), params jsonb, locale, reviewed_by, active) seeded with the canonical accommodations including "Extended time (1.5x)" to `extended_time` {factor: 1.5}; `learners.parent_accommodations jsonb null`; and `sped_accommodation_unmapped` (tenant_id, learner_id, plan_id null, text, source in iep/section_504/parent, listed_to uuid, resolved_at).
+- DB-11 (DV6): `sped_objective_links` (tenant_id, learner_id, objective_id, linked_kind in benchmark/short_term_objective/therapy_goal, linked_id) so links are typed, not text.
+- DB-12 (DV11): `learner_therapists.discipline varchar(40)` checked to slp/ot/pt/bcba/school_psychologist/tvi/tdhh/counselor, plus `discipline_data_templates` (discipline, version, fields jsonb, reviewed_by).
+- DB-13 (DV11): `home_school_daily_sheets` (tenant_id, learner_id, sheet_date, author_role in school/home, author_id, entries jsonb, created_at), unique per learner, date and author role.
+- DB-14 (DV18): add `parent` to `learner_whole_learner_exclusions.source` (decision 8: `parent`, `iep_team`, `504_team`) and a CHECK on `topic` against the D16 closed vocabulary.
+Event requests: `learner.support_profile.updated`, `iep.plan.accommodations_changed`, `learner.content_exclusion.changed` if not already in CC0.
+
