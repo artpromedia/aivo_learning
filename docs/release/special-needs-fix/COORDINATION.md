@@ -1457,7 +1457,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC6 | CT2, CT3, CT6 | Claude Code | 2 | CC0, D4 | done (measure mode; CC11 enforces) | `19c6fad7a`, `fe971db67`, `33f89adf5` |
 | CC7 | LM4, GE1, PX4 inputs | Claude Code | 2 | CC5 | todo | |
 | CC8 | TM2 (learning-svc) | Claude Code | 2 | DV6 | todo | |
-| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-11, DB-19 to DB-22 and fix 0489 done) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4`, `9fbf81e8`, `a3e4d1bd` |
+| CC9 | database manifest, events, flags, Helm, CI | Claude Code | 1-3 | requests | doing (wave 1 requests done: DB-07, DB-08, DB-01, DB-02, DB-15, AAC flag; wave 2: DB-03 to DB-06, DB-09, DB-10, DB-12 to DB-16, DB-11, DB-19 to DB-22 and fix 0489 done) | `c63d0c10`, `e08d9f49`, `1e356266`, `6f6d4a4d`, `1e42b153`, `3b55f0d4`, `9fbf81e8`, `a3e4d1bd`, `25a573c8` (15 DB suites listed) |
 | CC10 | PS1, PS2 (lesson path) | Claude Code | 3 | D3, CX6, DV8 | todo | |
 | CC11 | enforce gates, HC2, personas, PRs | Claude Code | 3 | all | todo | |
 | CC12 | SF1, SF3 (shared screen) | Claude Code | 1 | CC0, D14 | done (review pending, see sign-off) | `2d4eb678` |
@@ -1497,7 +1497,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | DV16 | EL1, EC1 | Devin | 2 | - | doing (notice gate, headings, category, DB-15 not_feasible and plan notice language done; transitions/age rules pending) | 605e48e42, d892fe441 |
 | DV17 | AT8, HM2, HM4 | Devin | 3 | D15 | doing (role-tasks roles done; flags, fatigue producer, review dates wait on DB-03) | 8274bdca5 |
 | DV18 | SF6 (exclusion writers) | Devin | 2 | D16 | todo | |
-| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501: the deletion test, the worker's filter, reads through `safety_record_subjects`, identity's direct delete routes | |
+| DV19 | SF2, SF4 (retention services: record place and context, retention job, access list, custodian requests) | Devin | 2 | CC17 | doing: place, retention job, access list, parent requests, event dates, officer destruction, the account-closed call and home custody merged (`9e8b278c`); after 0501, merged (`12ca4433`): the deletion test and identity's direct delete routes; left: the worker's filter, reads through `safety_record_subjects`, 403 on database refusals, audit events on the destroy and request routes, the family wording for an unknown-context record in a family tenant | |
 | AG1 | CS2 (remaining), WEB-DB-02 | Antigravity | 1 | D10, D17 | done | `9033e8d4` |
 | AG2 | CS1 (clients) | Antigravity | 1 | CC2 | done | `349edb37`, `cabbb151` |
 | AG3 | HC1 (app claims) | Antigravity | 1 | D11 | done | `f320af94` |
@@ -1516,7 +1516,7 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | AG16 | AT8, AT9, HM1 (clients) | Antigravity | 3 | DV17, CX10 | todo | |
 | AG17 | SF6, GS1, EL1, EC1, TM9 (screens) | Antigravity | 2 | DV16, DV18 | todo | |
 | AG18 | SL3, SL6 (clients) | Antigravity | 3 | DV14, CX7 | todo | |
-| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | doing: retention badge, access list, destruction action and parent requests merged (`0c515c87`); `i18n:ui-terms` findings to fix; the notice wording waits on the owner | |
+| AG19 | SF2, SF4 (retention on adult screens: rule and citation, access list, custodian actions) | Antigravity | 2 | CC17, DV19 | doing: retention badge, access list, destruction action and parent requests merged (`0c515c87`); to fix: the AG2 lesson-screen crash (hook after early returns), `staffIep.supportTokens.aac` in 6 locales, 19 `i18n:ui-terms` findings (12 from AG8), 3 `ci:design-system` findings (AG6, AG8, AG19); then the corrected notice wording (owner approved, 17:12 entry) | |
 
 ## Migrations
 
@@ -2923,3 +2923,80 @@ Merged integration head `f80b05abf` with `--no-ff` in `8f53f246c`. Pushed the tw
 Local PostgreSQL with 0501/0502 applied and `AIVO_REQUIRE_DB_CERTIFICATION=1`: governance family deletion `ℹ pass 3`, identity learner deletion `ℹ pass 2`; both `ℹ fail 0`, `ℹ skipped 0`. Both service typechecks and `git diff --check` exited 0. Full service suites and client navigation were not verified.
 
 Still open from the earlier entry, outside these two follow-ups: letting the worker hand unknown-context records to the 0501 function, falling back to retained DOB in retention/moderator reads, and mapping database destruction refusals to 403. No migration or retention activation changed.
+
+### Claude Code, 2026-12-06 18:06 UTC, gates after the mobile-launch merge; merged Devin (post-0501); a lesson-screen crash from AG2; handoff to the mobile-launch branch
+**Why.** The mobile-launch lead's branch `claude/charming-pasteur-fm2wzq` merges this branch before its pull request to `main`. After its third merge (our `bd420879`) three gates failed there: the DB certification manifest, the web i18n strict check (AAC), and `i18n:ui-terms`. It fixed them on its own branch (`4e4978d0`, `e46ccbaa`, `93487a9f`) and is holding its pull request until this branch carries the fixes. I then ran the CI gates I had not run on this branch, and found more.
+
+**Blocker: the learner lesson screen crashes.** AG2 (`349edb37`) added `React.useMemo` for the server dyslexia font at `apps/web/src/components/learner/lesson-shell/LessonShellClient.tsx:1768`, after the component's early returns (`loading` at line 735, `error`, `resumeOffer`, `saving`, `complete` and others). When the screen moves from one of those states to a step, React sees one more hook than in the last render and throws "Rendered more hooks than during the previous render". The web lint reports it (`react-hooks/rules-of-hooks`), and the lesson-shell tests fail with that error. I merged AG2 without running the web lint or the full web suite. `main` doesn't have this code; the mobile-launch branch does. The full web suite fails 115 of its 13,261 tests, in 27 files; 102 of those failures are this crash, in the lesson-shell and stage tests.
+
+**Taken here.**
+- `25a573c8`: the DB certification manifest and the release policy pin, unchanged from the mobile-launch branch, so the two branches merge cleanly. They list the 15 DB suites `check-manifest` reported as unlisted:
+  - family-svc: content-exclusions, daily-sheets, learner-transition, provider-disciplines;
+  - iep-svc: version-content, accommodation-confirmations, behavior, content-exclusions, daily-sheets, objective-links, plan-type, restamp-rule-repairs, task-analyses, trials;
+  - assessment-svc: support-profile (pinned at 5; the file now has 6 cases).
+- `6395297c`: the journey inventory, regenerated. AG19's `/admin/school/safeguarding-access` was missing from it.
+
+**Not taken: the catalog strings.** `apps/web/messages` is Antigravity's. The mobile-launch branch's values are in `93487a9f`; see For Antigravity.
+
+**Merged Devin, `be0fdb4f`** (post-0501), with `--no-ff` at `12ca4433`.
+- `family-deletion.test.ts` now checks that the learner delete goes through, the safety record stays, and `safety_record_subjects` holds only the name and date of birth. School, unknown-context and unclosed family records are still refused with 23503.
+- identity-svc's direct `DELETE` routes answer 409 `deletion_request_required` with `deletionRequestPath: "/parent/privacy/delete"` when every safety record is a family record in a `B2C_FAMILY` tenant. A school or unknown-context record keeps the old answer.
+- Review note: in a `B2C_FAMILY` tenant, a learner whose safety record context is still unknown gets the old answer, which tells the family to contact "the school's designated safeguarding lead". 0501's `aivo_safety_record_account_closed` places that record as a family record when the learner has no school and no active enrollment. Use the same test in `safetyRecordDeletionBlocks`, or at least drop the school wording in a family tenant.
+
+**Gates I had not run on this branch until now.** My 17:05 entry listed web checks that passed; these were not among them.
+- `pnpm turbo lint` for `@aivo/web` (CI `verify-static`): 1 error, the AG2 hook above.
+- The full web suite (CI `verify-web-test`): 115 failed, 13,098 passed, 48 skipped. 102 failures are the AG2 crash. The other 13:
+  - `components/learner/LearnerAppShell.test.tsx`, 6: `presentation.resolution` is undefined at `LearnerAppShell.tsx:98` (AG6).
+  - `server/__tests__/trust.test.ts`, 1: it expects 5 access methods and gets 3, after AG3 removed the unbacked ones.
+  - `server/__tests__/safety-guardrails-review-link.test.ts`, 1: the crisis event's reason is now "Crisis language detected (suicide)" (AG13).
+  - `server/services/safety/__tests__/p08-ack-disclosure-inventory.test.ts`, 1: `authority.ts` declares module-level `new Set` at lines 149 and 253 (AG4).
+  - `lib/api/learning-experience/transport.test.ts`, 3: its `../wire/base` mock has no `currentUnauthorizedHandler` (RT-27, from the mobile-launch branch).
+  - `server/__tests__/bff-allowlist.test.ts`, 1: the same 619 call sites as the extractor (RT-27).
+  - The 48 skips. 45 are the 12 web Postgres suites, which I then ran as CI's `db-certification-web` does, on a fresh database: 45 of 45, none skipped. 2 are `c12-probe-live-intake`, which needs the live services of the `real-service-journeys` job, and 1 is the live NATS case in `server/events/transport.contract.test.ts`, unchanged from `main`; neither was run here.
+- `pnpm --filter @aivo/web i18n:check -- --strict` (CI `verify-test`): 6 issues. `staffIep.supportTokens.aac` translates the do-not-translate term AAC in es, fr, de, pt, ar and hi.
+- `pnpm ci:design-system` (CI `verify-static`): 3 findings, see For Antigravity.
+- `pnpm release:gate`: 3 auditors failed.
+  - `journeys:inventory`: fixed above.
+  - `audit-trail:audit`: 2 P2 findings, see For Devin.
+  - `route-intent:contract`: 1 P2 at `apps/mobile/src/components/navchrome.tsx:28`. That file came from the mobile-launch branch (`7ef26963`), and `main` has no finding, so it is on the handoff list.
+- `node apps/web/scripts/extract-bff-calls.mjs --check` (CI `verify-static`): 619 unresolved call sites and 1 stale entry. RT-27 (`9dddf86d`, from the mobile-launch branch) passes the request init to `fetchWithDeadline` as a function, so the extractor can no longer read the method. On the handoff list.
+
+**Ran** on `12ca4433` plus `6395297c`.
+- The 15 newly listed suites, on a migrated database with `AIVO_REQUIRE_DB_CERTIFICATION=1`: iep-svc 14 of 14 in 10 files, family-svc 5 of 5, assessment-svc 6 of 6, none skipped. `check-manifest` passes; its self-test 103 of 103; `verify-candidate-evidence` 160 of 160.
+- Devin's two suites: data-governance `family-deletion` 3 of 3 and identity `learner-delete-safety-record` 2 of 2, none skipped.
+- identity-svc full suite 1119 of 1119. The three workforce suites that need an empty database each skip in that run; alone on fresh ones they passed 10 of 10, 4 of 4 and 4 of 4.
+- `tsc --noEmit` is clean in identity-svc and data-governance-svc.
+- The web DB certification (CI `db-certification-web`), on a fresh database: 45 of 45 in 12 suites, none skipped.
+- Static gates that pass:
+  - docker build context, workspace shards, journey manifest, certification markers, identity_links writers, unbound fetch, log hygiene, ExternalSecret delivery, step-up operations;
+  - admin separation, adaptive no-bypass, main-brain invariants, ports, platform-admin no-fixtures, subject coverage;
+  - web feature flags, flag parity, guardrail render, rendered web env, boot parity;
+  - assessment bank, public claims, `i18n:call-sites`, `i18n:keys:check`, `i18n:untranslated:strict`;
+  - coordination sync, `db:check:down`, lifecycle triage.
+
+**For Antigravity**, in this order. After these, apply the corrected notice wording from the 17:12 entry.
+1. The lesson-screen crash. In `LessonShellClient.tsx`, move `serverDyslexiaFont` and the `effectiveReadingVars` `useMemo` up to just after `const rpFlags = view.renderProfile;` (line 313), above every early return. I checked this on this branch without committing it: the lesson-shell and stage tests then pass, 2895 of 2895 in 145 files, and the lint error is gone. Then run the web lint and the full web suite.
+2. The four web test failures from AG3, AG4, AG6 and AG13 listed under Gates. For each, decide whether the test or the code is wrong. For `trust.test.ts`, the honest list of 3 is right, so update the test. A category in the crisis event's reason is allowed; the child's words are not.
+3. `staffIep.supportTokens.aac` in es, fr, de, pt, ar and hi: keep "AAC", as the glossary's do-not-translate list requires.
+4. `i18n:ui-terms`, 19 findings. Use the catalog's word for "learner" (fr apprenant, pt aluno, de Lernende:r, ko 학습자, ar متعلّم), and zh 个案管理者 for "case manager".
+   - 12 from AG8: `iep.canonical.assignCaseManager.noSchoolForPlan`, `staffIep.author.edit.accommodations.suggestedBannerBody` and `.confirmError`, `staffIep.author.edit.transition.learnerVoiceLabel`.
+   - 7 from AG19: `parent.privacy.schoolRecordsRequest.chooseLearner` and `.custodianUnavailable` in fr, pt and ar, and `.chooseLearner` in de.
+   - For item 3 and the 12 AG8 strings, the mobile-launch branch already wrote the values in `93487a9f`. Use the same values (`git show 93487a9f -- apps/web/messages | git apply` applies cleanly here), so the two branches merge without a conflict.
+5. `ci:design-system`: `components/admin/SafetyRetentionBadge.tsx` (AG19) and `components/iep-canonical/GoalMeasurementPlanBuilder.tsx` (AG8) use 2 arbitrary text sizes each, and `app/globals.css` declares the colour literal `#F4F5F6` (AG6). Use the type-scale tokens, and add the colour to `packages/design-tokens/tokens.json`.
+6. Before you push, run the web lint, the full web suite, `pnpm --filter @aivo/web i18n:check -- --strict`, `pnpm i18n:ui-terms` and `pnpm ci:design-system`. Every non-English string is a machine translation and is recorded as needing native review.
+
+**For Devin.**
+1. `audit-trail:audit`: the release gate blocks on every P0 to P3 finding. `POST /api/comms/safety-records/:alertId/destroy` and `POST /api/comms/safety-record-requests` in `services/comms-svc/src/routes/safety-excerpts.ts` emit no audit event. Call `emitCommsAudit` (`src/lib/audit.ts`) in both, with ids and the outcome only, never the child's words.
+2. The unknown-context family case in identity (review note above).
+3. Still open: the worker's `service_context='family'` filter, the retained date of birth in the retention job and moderator reads, and 403 for database refusals on the destroy route.
+
+**Handoff to the mobile-launch branch (`claude/charming-pasteur-fm2wzq`)**, relayed by the owner.
+- Don't open the pull request to `main` yet. The AG2 lesson-screen crash above is on your branch too, and so are the four other web test failures from AG3, AG4, AG6 and AG13. They are with Antigravity here; merge this branch again once their fix lands.
+- This branch now carries the same manifest and policy files as yours, so merging `ccr-ecadec0d-o88v9d` again clears `check-manifest` without a conflict. Your catalog fixes in `93487a9f` are with Antigravity here, with the same values.
+- Since `bd420879` this branch adds 0501 and 0502, AG19, Devin's home-alert custody and his post-0501 changes. Merging it now also brings AG19's 7 `i18n:ui-terms` findings, until Antigravity's fix lands.
+- These fail on your head `93487a9f` from your own side:
+  - `extract-bff-calls --check`: 619 unresolved call sites from RT-27 (`9dddf86d`). A fix I checked on `main` plus RT-27: give `fetchWithAuthRetry` the init object and a function that returns fresh headers, keep the object literal (with `method: init.method`) at the `viaService` and `viaServiceWrite` call sites, and rename one MANUAL_REVIEW key in `apps/web/src/lib/services/bff-allowlist.ts` from `approve(item.approveVia!)` to `approveClassroomNextTeaching(approveVia)`. The extractor then covers 882 call sites, and RT-27's transport test passes 14 of 14.
+  - The web suite: `lib/api/learning-experience/transport.test.ts` (3, the `../wire/base` mock needs `currentUnauthorizedHandler`) and `server/__tests__/bff-allowlist.test.ts` (1, the same 619 call sites).
+  - `release:gate`: `route-intent:contract` P2 at `apps/mobile/src/components/navchrome.tsx:28` (from `7ef26963`). Its `audit-trail:audit` P2 for `POST /api/comms/safety-record-requests` is Devin's item 1.
+
+Next free numbers: `0503` and `0077`.
