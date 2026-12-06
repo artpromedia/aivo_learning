@@ -2536,6 +2536,14 @@ export const getIepTeacherImplementationLearnerSchema = {
  * with the committed OpenAPI document in both directions.
  */
 export const INLINE_ROUTE_OPERATION_IDS = [
+  "createBehaviorPlan",
+  "getBehaviorPlan",
+  "recordBehaviorEvent",
+  "listBehaviorEvents",
+  "recordBehaviorSession",
+  "listBehaviorSessions",
+  "recordBehaviorIncident",
+  "listBehaviorIncidents",
   "createTaskAnalysis",
   "listTaskAnalyses",
   "retireTaskAnalysis",
