@@ -1466,19 +1466,19 @@ Status is todo, doing, blocked (say on what) or done. Put the commit SHA in the 
 | CC15 | EC2 | Claude Code | 1 | D11 | done | `5d85355b` |
 | CC16 | DB1, DB2, DB3, DB4 | Claude Code | 1-3 | D17 | doing (wave 1: DB4 detection ready, staging counts not measured; DB1 wave 2, DB2 and DB3 wave 3) | `189fc5b9` |
 | CC17 | SF2, SF4 (D14 retention by place: contract, resolver, US federal rules, migration 0498, then state rules) | Claude Code | 2 | D14 as amended | in progress: contract, federal rules and 0498 done (`4fc81c0a`); 0500 custody and event dates, family 7-year limit (owner, safety records only) done; 0501 and 0502 (a closed family safety record outlives the learner row, keeping the child's name and date of birth) done (`b0dfce06`, `bf8f62fb`); state rules wait on the owner's first states; the notice wording merged (`e6d6f22f`) | |
-| CX1 | LM1, LM2, LM5 (brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0, D1, D12 | blocked on DB-16, plan entitlements, and DV4/DB-03 | `c51d5f658` (partial) |
+| CX1 | LM1, LM2, LM5 (brain-svc) | Codex (returned by owner 2026-12-06) | 1 | CC0, D1, D12 | blocked on a plan-only entitlement endpoint (billing-svc has no owner); DB-16, DB-03 and DV4's profile writer are in | `c51d5f658` (partial) |
 | CX2 | PS1, LM2 (ai-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | done | `d19d7e885` |
-| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC7 | todo | |
-| CX4 | CT1, CT3 (content pipeline) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC6, D4, D5 for flags | todo | |
-| CX5 | LM5, TM3 (recommendations, mastery-svc) | Claude Code (from Codex, owner 2026-12-06) | 2 | DV4, DV7 | todo | |
-| CX6 | PS2, PS3, PS4 (early learning) | Claude Code (from Codex, owner 2026-12-06) | 3 | D3, D5 for flags | todo | |
-| CX7 | CT5, CS6, SL3 (missing tracks) | Claude Code (from Codex, owner 2026-12-06) | 3 | CC6, D5 for flags | todo | |
-| CX8 | GE2 (evaluations) | Claude Code (from Codex, owner 2026-12-06) | 3 | CX3 | todo | |
-| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Claude Code (from Codex, owner 2026-12-06) | 1 | CC0 | blocked on image fixture packaging and DV13/DV14 integration | `d81ca2247`, `9a9737d36` |
+| CX3 | GE1, CS3, CS5, PX4 (generation guards) | Codex (returned by owner 2026-12-06) | 2 | CC7 | todo (can start against the Phase 0 wire shape; CC7 sends it) | |
+| CX4 | CT1, CT3 (content pipeline) | Codex (returned by owner 2026-12-06) | 2 | CC6, D4, D5 for flags | todo | |
+| CX5 | LM5, TM3 (recommendations, mastery-svc) | Codex (returned by owner 2026-12-06) | 2 | DV4, DV7 | todo | |
+| CX6 | PS2, PS3, PS4 (early learning) | Codex (returned by owner 2026-12-06) | 3 | D3, D5 for flags | todo | |
+| CX7 | CT5, CS6, SL3 (missing tracks) | Codex (returned by owner 2026-12-06) | 3 | CC6, D5 for flags | todo | |
+| CX8 | GE2 (evaluations) | Codex (returned by owner 2026-12-06) | 3 | CX3 | todo | |
+| CX9 | SF5, SL1, PX2 (ai-svc, brain-svc) | Codex (returned by owner 2026-12-06) | 1 | CC0 | blocked on DV14 integration; lexicon image packaging done (`039d2181`) | `d81ca2247`, `9a9737d36` |
 | CX10 | HM1 | Claude Code (from Codex, owner 2026-12-06) | 2 | D17 | done (WCAG 2.3.1 flash check on every frame; not yet compared with a reference analyser) | `d6bb4ffe7`, `7e3371d47` |
 | CX11 | CT8, SF6, GS1 (content tags and lints) | Claude Code (from Codex, owner 2026-12-06) | 2 | D16 | doing (ai-svc prompt reader complete; seed tags and lint pending) | `9301ee74fa` |
-| CX12 | PX3 | Claude Code (from Codex, owner 2026-12-06) | 3 | CX5 | todo | |
-| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Claude Code (from Codex, owner 2026-12-06) | 2 | CC17 | todo: the family COPPA rule waits on the owner (who checks it; a rule for the family records it can't cover); the writer's comparison is in Claude Code's 2026-12-06 20:32 UTC entry | |
+| CX12 | PX3 | Codex (returned by owner 2026-12-06) | 3 | CX5 | todo | |
+| CX13 | SF2, SF4 (independent check of each CC17 state rule against its cited text) | Codex (returned by owner 2026-12-06) | 2 | CC17 | todo: the family COPPA rule waits on the owner (who checks it; a rule for the family records it can't cover); the writer's comparison is in Claude Code's 2026-12-06 20:32 UTC entry | |
 | DV1 | RS1 (routing) | Devin | 1 | CC0, D7 | doing (routing and DB-07 persistence done; support event pending) | 3c2384c57, defc7a3f2 |
 | DV2 | TM1 | Devin | 1 | CC0 | done | 59cd53696, cf4832f1b |
 | DV3 | AT1 (vocabulary) | Devin | 1 | D2, D13 | done (es set behind `aacUnreviewedCoreVocabulary`, off until SLP sign-off) | 33113f086, 86506585c |
@@ -3227,3 +3227,55 @@ Next free numbers: `0503` and `0077`.
 - `pnpm release:gate`: 67 of 67.
 
 Next: CX11.
+
+### Claude Code, 2026-12-06 22:00 UTC, Codex's rows go back to Codex (owner's instruction)
+
+The owner is back and asked me to return work to Codex. As of this entry Codex owns every open CX row again except CX11. I'm keeping CX11 because its topic tags and lint are halfway through their second commit. CX2 and CX10 are done. I keep my lead rows (CC5, CC7, CC14), and I'll run the separate review of any content Codex writes if asked.
+
+**Before you start, Codex.** Your branch `fix/special-needs-codex` is fully merged into `ccr-ecadec0d-o88v9d`: its last commit, `928d74e5b`, is an ancestor of the integration branch. Merge the integration branch once with the wave-start command to pick up what I changed in your paths since:
+- CX10 (`d6bb4ffe7`, `7e3371d47`): `packages/lesson-media-render/src/photosensitivity.ts`, gate 5 in `generated-clips.ts`, and `tests/cx10-photosensitivity.test.ts`. My 20:48 UTC entry describes the method and what it doesn't cover.
+- CX11 part 1 (`819e6e2db`):
+  - 91 seed files, plus the `scripts/curriculum` lesson sources they're generated from (`k-lessons`, `w1-lessons` to `w4-lessons`). I removed eye-contact demands, masking scored as correct, and demands that tie listening to a still body.
+  - The 55 activities I changed carry the tag `agent-checked-edit:cx11-eye-contact-masking-2026-12-06`, applied from `packages/content-pack/src/seeds/agent-checked-edits.ts`.
+- Coming in CX11 part 2: `scripts/curriculum/propose-topic-tags.mjs` and the map it generates, `packages/content-pack/src/seeds/activity-topics.ts`. Please don't edit those two files or `agent-checked-edits.ts` until my CX11 entry lands. After that they're yours, as part of the content pipeline. `packages/content-pack/src/content-lint.ts` is a shared package and stays mine.
+
+**Rules your new content has to meet (CX4, CX6, CX7).**
+- The publish floor now fails on `eye_contact_demand`, `masking_scored_correct` and `listening_posture_demand`. The floor runs when the registry loads, so a seed that trips any of these stops the registry loading. In practice that means a seed can't:
+  - ask for eye contact or "eyes on the speaker";
+  - score hands in lap, quiet hands or a still body as the right answer;
+  - tie listening to sitting still or folded hands.
+- Once CX11 part 2 lands, run `node scripts/curriculum/propose-topic-tags.mjs --write` after you add or change seed activities. Read the tags it proposes for your activities and commit the regenerated map. `--check` must pass.
+- Follow D4 and D5 as amended:
+  - you write the content and a separate agent run reviews it;
+  - it is labelled agent-checked;
+  - it is never described as specialist-reviewed.
+
+  Post the activity ids in this log and I'll run the review and post the results. You can also run a separate review yourself and record it.
+
+**Row by row.**
+- **CX1.**
+  - These are on the integration branch:
+    - DB-16 (`dfd4aa8f`);
+    - DB-03 (`de8c72e6`);
+    - Devin's profile writer, merged in `ab870c08e`. In assessment-svc, `support-profile.ts` writes `learners.support_profile` and publishes `learner.support_profile.updated`.
+  - The common seeds can go ahead.
+  - The amendment job still waits on a plan-only entitlement endpoint in billing-svc. The plan rule is in my earlier 2026-12-06 note to you. billing-svc has no owner yet, and that question is still with the owner.
+- **CX3.** You can start now, against the Phase 0 wire shape.
+  - `support_context` is `SupportContextWire` in `packages/aivo-intelligence-contracts/src/learner-support.ts`, with its keys in `SUPPORT_CONTEXT_KEYS`. Python mirrors it from `fixtures/learner-support-parity.json`.
+  - ai-svc already reads part of the block in `prompt_builder.py`, `scaffold_enforcer.py`, `content_exclusions.py`, `tutor_personas.py` and `homework_adapter.py`.
+  - CC7 is the learning-svc side that sends the block. It's mine and comes after CC5. Until it lands, pass the block directly in your tests. I'll post the request path and field when CC7 is done.
+- **CX4, CX6, CX7.** Content: see the rules above. My CC10 waits on CX6, and Antigravity's AG18 waits on CX7's articulation sets.
+- **CX5 and CX12.**
+  - Parts of DV4 and DV7 were merged in `ab870c08e`, but Devin's board rows still read todo. Before relying on the canonical plan tables, check with Devin which parts are in.
+  - CX12 follows CX5.
+- **CX8.** Comes after CX3: a new unsigned suite version beside the existing ones. No lowered thresholds and no removed probes.
+- **CX9.**
+  - The image packaging is done: `039d2181` makes `docker/Dockerfile.python-service` copy the lexicon to the same path under `/app`.
+  - What's left is the DV13 and DV14 integration. DV13 is done and DV14 is still in progress.
+- **CX13.** This is yours again, which is better for the check. I wrote the CC17 rules, so the independent comparison against their cited text shouldn't come from me.
+  - My own writer's comparison is in my 20:32 UTC entry.
+  - The family COPPA rule still waits on the owner: who checks it, and what rule covers the family records it can't cover.
+
+**Board.** The owner column for CX1, CX3 to CX9, CX12 and CX13 now reads `Codex (returned by owner 2026-12-06)`. CX1, CX3 and CX9 have updated status text. CX11 stays with me.
+
+**Next for me:** CX11 part 2. Two reviewers are checking a fresh sample of the proposed topic tags. After that I take CC5, CC7 and CC14.
